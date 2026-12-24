@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.16**
+**Version 0.0.0.17**
 
 ## Play
 
@@ -11,6 +11,13 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.17
+
+- Graphics: grass tufts and flowers scattered on grass, autumn leaf
+  patches and pale birch-like trunks, warm baked light pools around glow
+  blocks, ambient pollen by day / fireflies at night, chunkier block-break
+  particles.
 
 ## What's new in 0.0.0.16
 

@@ -460,6 +460,11 @@ export function createWorld(opts = {}) {
     // Faces far below their column top (caves, under canopy/platforms)
     // darken; exposed terrace risers and beaches stay full-bright. This
     // replaces the old absolute-y depth gradient that darkened lowlands.
+    const glowPts = [];
+    for (let y = 0; y <= Math.min(chunk.maxY ?? 0, WORLD_HEIGHT - 1); y++)
+      for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++)
+        if (data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] === 12 && glowPts.length < 96)
+          glowPts.push([lx + 0.5, y + 0.5, lz + 0.5]);
     const colTop = new Int16Array((CHUNK_SIZE + 2) * (CHUNK_SIZE + 2));
     for (let lz = -1; lz <= CHUNK_SIZE; lz++) for (let lx = -1; lx <= CHUNK_SIZE; lx++) {
       let top = -1;
@@ -518,9 +523,22 @@ export function createWorld(opts = {}) {
             if (b === 1 || b === 6) {
               const patch = fbm(wx * 0.045 + 300, wz * 0.045 - 300, 2, 813);
               tr *= 0.82 + patch * 0.42; tg *= 0.94 + patch * 0.10; tb *= 0.78 + patch * 0.30;
-              if (b === 6) { const v = 0.88 + hash3(wx, y, wz, 815) * 0.24; tr *= v; tg *= v; tb *= v; }
+              if (b === 6) { const v = 0.88 + hash3(wx, y, wz, 815) * 0.24; tr *= v; tg *= v; tb *= v;
+                if (patch > 0.80) { tr *= 1.9; tg *= 0.95; tb *= 0.45; } } // autumn canopy patches
+            } else if (b === 4) { // occasional pale birch-like trunk column
+              if (hash2(wx, wz, 819) < 0.16) { tr *= 1.55; tg *= 1.48; tb *= 1.32; }
             } else if (b === 3 || b === 10 || b === 11) {
               const v = 0.92 + hash3(wx, y, wz, 817) * 0.14; tr *= v; tg *= v; tb *= v * 1.02;
+            }
+            if (glowPts.length && b !== 12) {
+              let glow = 0;
+              for (const gp of glowPts) {
+                const dx = gp[0] - (lx + 0.5), dy = gp[1] - (y + 0.5), dz = gp[2] - (lz + 0.5);
+                const d2 = dx * dx + dy * dy + dz * dz;
+                if (d2 < 49) glow = Math.max(glow, 1 - Math.sqrt(d2) / 7);
+              }
+              if (glow > 0) { const g = glow * glow * 0.85;
+                tr += g; tg += g * 0.72; tb += g * 0.38; }
             }
             if (vCount + 4 > cap) grow();
             const ndx = vCount;
@@ -549,6 +567,54 @@ export function createWorld(opts = {}) {
               indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
             }
           }
+        }
+      }
+    }
+    // Ground decoration: grass tufts + occasional flowers on exposed grass.
+    // Cross quads, vertex-colour gradient, no collision. Deterministic.
+    {
+      const quad = (cx, cy, cz, dx, dz, wHalf, hgt, tile, r, g, bcol, topMul) => {
+        if (vCount + 4 > cap) grow();
+        const ndx = vCount, tCol = tile % 4, tRow = Math.floor(tile / 4);
+        const corners = [
+          [cx - dx * wHalf, cy, cz - dz * wHalf, 0, 0, 0.72],
+          [cx + dx * wHalf, cy, cz + dz * wHalf, 1, 0, 0.72],
+          [cx + dx * wHalf, cy + hgt, cz + dz * wHalf, 1, 1, topMul],
+          [cx - dx * wHalf, cy + hgt, cz - dz * wHalf, 0, 1, topMul]];
+        for (const c of corners) {
+          const vi = vCount * 3, ui = vCount * 2;
+          positions[vi] = c[0]; positions[vi + 1] = c[1]; positions[vi + 2] = c[2];
+          normals[vi] = 0; normals[vi + 1] = 1; normals[vi + 2] = 0;
+          const inset = 0.5 / 64;
+          uvs[ui] = (tCol + inset + c[3] * (1 - 2 * inset)) / 4;
+          uvs[ui + 1] = 1 - (tRow + 1 - (inset + c[4] * (1 - 2 * inset))) / 5;
+          colours[vi] = r * c[5]; colours[vi + 1] = g * c[5]; colours[vi + 2] = bcol * c[5];
+          vCount++;
+        }
+        indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+        indices[iCount++] = ndx; indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 3;
+        indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx;
+        indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2; indices[iCount++] = ndx;
+      };
+      for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+        const top = colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)];
+        if (top < 0 || top >= WORLD_HEIGHT - 1) continue;
+        if (data[(top * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] !== 1) continue;
+        if (local(lx, top + 1, lz) !== 0) continue;
+        const wx = x0 + lx, wz = z0 + lz;
+        const h = hash3(wx, top, wz, 821);
+        const ox = 0.25 + hash3(wx, top, wz, 823) * 0.5;
+        const oz = 0.25 + hash3(wx, top, wz, 825) * 0.5;
+        if (h < 0.17) { // tuft
+          const v = 0.85 + hash3(wx, top, wz, 827) * 0.35;
+          quad(lx + ox, top + 1, lz + oz, 1, 0, 0.17, 0.50, 7, 0.50 * v, 1.0 * v, 0.40 * v, 1.3);
+          quad(lx + ox, top + 1, lz + oz, 0, 1, 0.17, 0.50, 7, 0.50 * v, 1.0 * v, 0.40 * v, 1.3);
+        } else if (h < 0.205) { // flower: green stem cross + coloured head
+          quad(lx + ox, top + 1, lz + oz, 1, 0, 0.07, 0.34, 0, 0.35, 0.85, 0.30, 1.1);
+          const cols = [[1.5,0.35,0.35],[1.5,1.25,0.30],[1.45,1.45,1.45],[1.25,0.55,1.35]];
+          const c = cols[Math.floor(hash3(wx, top, wz, 829) * 4) % 4];
+          quad(lx + ox, top + 1.30, lz + oz, 1, 0, 0.16, 0.20, 13, c[0], c[1], c[2], 1.15);
+          quad(lx + ox, top + 1.30, lz + oz, 0, 1, 0.16, 0.20, 13, c[0], c[1], c[2], 1.15);
         }
       }
     }
