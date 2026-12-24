@@ -480,7 +480,7 @@ export function runCommand(raw) {
         ? args[0]
         : (args[0]?.toLowerCase() === 'set' ? args[1] : args[0])) || '';
       const when = String(raw).toLowerCase();
-      const fractions = { day: 0.25, noon: 0.5, night: 0.75, midnight: 0 };
+      const fractions = { day: 0.22, noon: 0.3, night: 0.75, midnight: 0.9 };
       let fraction = fractions[when];
       if (fraction === undefined && when !== '' && Number.isFinite(Number(when))) {
         const n = Number(when);
@@ -516,7 +516,7 @@ export function runCommand(raw) {
       }
       return true;
     case 'version':
-      say('Voxemere 0.0.0.2');
+      say(`Voxemere ${window.VoxHandles?.version || '0.0.0.4'}`);
       return true;
     case 'say':
       state.hooks.sendChat?.(args.join(' ')) ||
