@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.9**
+**Version 0.0.0.10**
 
 ## Play
 
@@ -12,12 +12,19 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
 
-## What's new in 0.0.0.9
+## What's new in 0.0.0.10
 
-- New generative music: sparse piano-ish pentatonic pieces with soft
-  pads and reverb, long silence gaps between pieces, calmer minor-key
-  pieces at night. Music toggle + volume in the menu (remembered on
-  your device). All original, synthesised live — no audio files.
+- Creative mode: flying (double-tap Jump or press F; Space/Jump up,
+  Shift/Crouch down), invincibility, instant mine, infinite blocks.
+  Switch with `/gamemode creative|survival` or the Creative toggle in
+  settings.
+- Inventory/position/health/XP now restore reliably on rejoin
+  (per-account keys, restore-before-save race fixed); zero-count items
+  no longer linger in the inventory.
+- Hold Jump to keep jumping; day/night cycle lengthened to 20 minutes.
+- Desktop drag-look fallback when pointer lock doesn't engage,
+  Respawn button, full chat history in the chat overlay, brief spawn
+  protection, and a fix for slow-motion falling stuck to block edges.
 
 ## What's in the game
 

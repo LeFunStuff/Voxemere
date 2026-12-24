@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.9</title>
+<title>Voxemere 0.0.0.10</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -765,7 +765,7 @@
   #vm-arm { right:6px; bottom:-46px; width:17px; height:50px; transform:rotate(14deg);
     background:linear-gradient(180deg,var(--vm-skin,#f2b98a) 0 30%,var(--vm-sleeve,#d92b2b) 30% 100%); }
 
-  /* ---- 0.0.0.9 live-watch fixes ---- */
+  /* ---- 0.0.0.10 live-watch fixes ---- */
   /* Proper blocky arm: wide, skin hand on top, sleeve below, side shading,
      angled up into the held block (was a thin red stick). */
   #viewmodel { width:46px; height:46px; }
@@ -802,6 +802,71 @@
     .menu-main .btn-row{ flex-wrap:wrap; }
     #pack-select{ max-width:100%; }
   }
+
+  /* ---- 0.0.0.10 inventory + menu overhaul ---- */
+  #inventory-panel { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:min(640px,94vw); max-height:92dvh; overflow-y:auto; z-index:60; padding:14px;
+    background:#c6c6c6 !important; color:#222; }
+  .inv-head { display:flex; gap:12px; align-items:stretch; }
+  #inv-avatar { width:76px; flex:0 0 76px; background:#8b8b8b; border:2px solid;
+    border-color:#373737 #fff #fff #373737; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; padding:8px 0 4px; }
+  #inv-avatar .pv-head{width:34px;height:34px;background:var(--pv-skin,#f2b98a);
+    box-shadow:inset 0 10px 0 var(--pv-hair,#3a2415);border:2px solid rgba(0,0,0,.35)}
+  #inv-avatar .pv-body{width:40px;height:42px;background:var(--pv-top,#d92b2b);
+    border:2px solid rgba(0,0,0,.35);margin-top:2px}
+  #inv-avatar .pv-legs{display:flex;gap:3px;margin-top:2px}
+  #inv-avatar .pv-legs i{width:17px;height:34px;background:var(--pv-legs,#2b3a67);
+    border:2px solid rgba(0,0,0,.35)}
+  #inv-avatar .pv-name{font-size:11px;font-weight:700;margin-top:4px;max-width:72px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .inv-main{flex:1;min-width:0}
+  .inv-tabs{display:flex;gap:4px;margin-bottom:8px}
+  .inv-tab{flex:1;padding:8px 4px;font-weight:700;font-size:13px;background:#8b8b8b;color:#222;
+    border:2px solid;border-color:#fff #555 #555 #fff;cursor:pointer}
+  .inv-tab.active{background:#e8e8e8;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+  #inv-search{width:100%;padding:8px;margin-bottom:8px;border:2px solid #555;
+    background:#1e1e1e;color:#fff;font-size:14px}
+  #inventory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px}
+  .inv-slot{position:relative;aspect-ratio:1;cursor:pointer}
+  .inv-slot .name{position:absolute;left:2px;bottom:1px;font-size:9px;font-weight:700;
+    color:#fff;text-shadow:1px 1px 0 #000;max-width:96%;overflow:hidden;white-space:nowrap}
+  .inv-slot .count{position:absolute;right:3px;top:1px;font-weight:800;color:#fff;
+    text-shadow:1px 1px 0 #000}
+  .inv-slot.picked{outline:3px solid #fff;outline-offset:-3px}
+  #inv-hotbar{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:10px}
+  #inv-hotbar .inv-slot{aspect-ratio:1}
+  #inv-hotbar .inv-slot.selected{outline:3px solid #fff;outline-offset:-3px}
+  .inv-hint{font-size:11px;color:#333;margin:8px 0 0}
+  #craft-list{display:grid;gap:5px}
+  .craft-btn{padding:9px;text-align:left;font-weight:700;background:#e8e8e8;color:#222;
+    border:2px solid;border-color:#fff #555 #555 #fff;cursor:pointer}
+  /* Settings as its own screen, not crammed into the menu */
+  .menu-row{display:none !important}
+  body.settings-open .menu-row{display:flex !important;position:fixed;left:50%;top:50%;
+    transform:translate(-50%,-50%);width:min(420px,92vw);max-height:88dvh;overflow-y:auto;
+    background:rgba(24,24,24,.94);border:2px solid;border-color:#8b8b8b #1c1c1c #1c1c1c #8b8b8b;
+    padding:16px;z-index:70;flex-direction:column;align-items:stretch;gap:8px}
+  body.settings-open .menu-row::before{content:"Settings";color:#fff;font-size:20px;
+    font-weight:800;text-align:center;text-shadow:2px 2px 0 #000}
+  body.settings-open .menu-row .ghost-btn,body.settings-open .menu-row select{width:100%;
+    justify-content:center;padding:11px !important;font-size:14px !important}
+  #settings-back{display:none}
+  body.settings-open #settings-back{display:block}
+  /* Menu polish: no overlap either orientation */
+  .menu-main{max-height:96dvh;overflow-y:auto;scrollbar-width:none}
+  .menu-main::-webkit-scrollbar{display:none}
+  @media (orientation:landscape) and (max-height:500px){
+    .menu-main{left:38%;width:min(320px,52vw);top:2%}
+    .menu-account{width:min(240px,40vw);max-height:86dvh;bottom:24px}
+    #pack-status,#start-controls{display:none}
+  }
+  @media (orientation:portrait) and (max-width:700px){
+    .menu-main{width:min(330px,92vw)}
+    .menu-account{max-height:34dvh}
+    #inventory-panel{width:96vw;padding:10px}
+    #inv-avatar{flex-basis:60px;width:60px}
+  }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -812,10 +877,10 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.9</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.10</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
-<div class="hud" id="hint">Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · V camera · Left-click mine · Right-click place · E inventory</div>
+<div class="hud" id="hint">Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory</div>
 <div class="hud" id="block-name"></div>
 <div class="hud" id="hotbar" aria-label="Hotbar"></div>
 <div id="game-ui-root"></div>
@@ -835,11 +900,29 @@
 <button class="touch-ui round-btn" id="crouch-btn" type="button" aria-label="Crouch"><span class="btn-ico">▼</span><span class="btn-lbl">Crouch</span></button>
 
 <div id="inventory-panel" class="hidden">
-  <h3>Inventory</h3>
-  <div id="inventory-grid"></div>
-  <h3 style="margin-top:14px">Crafting</h3>
-  <div id="craft-list"></div>
-  <div class="btn-row"><button class="secondary-btn" id="inventory-close" type="button">Close (E)</button></div>
+  <div class="inv-head">
+    <div id="inv-avatar" aria-hidden="true">
+      <div class="pv-head"></div><div class="pv-body"></div>
+      <div class="pv-legs"><i></i><i></i></div>
+      <div class="pv-name" id="inv-avatar-name">Player</div>
+    </div>
+    <div class="inv-main">
+      <div class="inv-tabs">
+        <button class="inv-tab active" id="inv-tab-items" type="button">Inventory</button>
+        <button class="inv-tab" id="inv-tab-craft" type="button">Crafting</button>
+        <button class="inv-tab hidden" id="inv-tab-creative" type="button">Creative</button>
+      </div>
+      <input id="inv-search" type="search" placeholder="Search blocks…" autocomplete="off">
+      <div id="inventory-grid"></div>
+      <div id="craft-list" class="hidden"></div>
+      <p class="inv-hint" id="inv-hint">Tap a block, then tap a hotbar slot to move it there.</p>
+    </div>
+  </div>
+  <div id="inv-hotbar" aria-label="Hotbar"></div>
+  <div class="btn-row" style="margin-top:10px">
+    <button class="secondary-btn" id="inv-respawn" type="button">Respawn</button>
+    <button class="secondary-btn" id="inventory-close" type="button">Close (E)</button>
+  </div>
 </div>
 
 <div class="hud hidden" id="online-panel">
@@ -861,15 +944,15 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.9</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.10</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
       </div>
       <button id="play-btn" type="button">Play</button>
       <button id="guest-btn" class="menu-btn" type="button">Guest (offline)</button>
+      <button id="settings-btn" class="ghost-btn" type="button">Settings</button>
       <div class="btn-row menu-row">
-        <button id="settings-btn" class="ghost-btn" type="button">Settings</button>
         <button id="fullscreen-menu-btn" class="ghost-btn" type="button">Fullscreen</button>
         <select id="pack-select" class="ghost-btn" aria-label="Texture pack">
           <option value="cartoon">Textures: Cartoon</option>
@@ -878,6 +961,9 @@
         </select>
         <button id="pack-btn" class="ghost-btn" type="button">Load pack…</button>
         <button id="pack-reset" class="ghost-btn hidden" type="button">Reset pack</button>
+        <button id="settings-back" class="ghost-btn" type="button">← Back</button>
+        <button id="respawn-btn" class="ghost-btn" type="button">Respawn</button>
+        <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="creative-toggle" type="checkbox"> Creative mode</label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="autojump-toggle" type="checkbox"> Auto-jump</label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="fps-toggle" type="checkbox"> FPS</label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="fancy-toggle" type="checkbox"> Fancy leaves</label>
@@ -925,7 +1011,7 @@
     </section>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.9 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.10 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <script src="config.js"></script>
@@ -940,7 +1026,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.9';
+const VOXEMERE_VERSION = '0.0.0.10';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1194,6 +1280,58 @@ let lookSensitivity = 1;
 let sprintToggle = false;
 let crouchToggle = false;
 let crouching = false;
+// ---- Creative mode + flight (0.0.0.10) ----
+let creativeMode = false;
+let flying = false;
+let jumpHeld = false;
+let spawnProtectUntil = 0;
+const spawnProtected = () => performance.now() < spawnProtectUntil;      // Space / touch Jump held (fly up)
+let lastJumpTap = 0;       // double-tap jump toggles flight
+function setFlying(on, quiet) {
+  flying = Boolean(on && creativeMode);
+  if (flying) { player.vel.y = Math.max(player.vel.y, 0); player.peakY = player.pos.y; }
+  else player.peakY = player.pos.y;
+  document.body.classList.toggle('flying', flying);
+  const jb = document.getElementById('jump-btn');
+  if (jb) jb.querySelector('.btn-lbl').textContent = flying ? 'Up' : 'Jump';
+  const cb = document.getElementById('crouch-btn');
+  if (cb) cb.querySelector('.btn-lbl').textContent = flying ? 'Down' : 'Crouch';
+  if (!quiet && typeof addChatMessage === 'function')
+    addChatMessage('Voxemere', flying ? 'Flying on — Jump/Space up, Crouch/Shift down, double-tap Jump or F to stop.'
+                                      : 'Flying off.');
+}
+function setCreative(on, quiet) {
+  creativeMode = Boolean(on);
+  document.body.classList.toggle('creative', creativeMode);
+  const ct = document.getElementById('creative-toggle');
+  if (ct) ct.checked = creativeMode;
+  if (!creativeMode && flying) setFlying(false, true);
+  if (creativeMode) renderHotbar(); // ∞ counts
+  else renderHotbar();
+  if (!quiet && typeof addChatMessage === 'function')
+    addChatMessage('Voxemere', creativeMode
+      ? 'Creative mode: invincible, instant mine, infinite blocks. Double-tap Jump or press F to fly.'
+      : 'Survival mode.');
+  return creativeMode;
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('respawn-btn')?.addEventListener('click', () => {
+    window.VoxHandles?.respawnAtSpawn?.();
+    window.VoxGame?.respawn?.();
+    addChatMessage('Voxemere', 'Respawned at spawn (5s protection).');
+  });
+  document.getElementById('creative-toggle')?.addEventListener('change', (e) => {
+    const mode = e.target.checked ? 'creative' : 'survival';
+    setCreative(e.target.checked);
+    window.VoxGame?.runCommand?.(`/gamemode ${mode}`); // game owns invincibility state
+  });
+});
+function jumpTap() {
+  const now = performance.now();
+  if (creativeMode && now - lastJumpTap < 320) { setFlying(!flying); lastJumpTap = 0; return; }
+  lastJumpTap = now;
+  player.jumpBuffer = 0.14;
+}
 
 // ---------------------------------------------------------------------------
 // Voxel world (js/world.js) + inventory / hotbar / crafting (shell slice).
@@ -1212,19 +1350,24 @@ const RECIPES = [
   { out: 4, outCount: 1, needs: { 5: 4 }, label: 'Log ← 4 Planks (undo)' }
 ];
 const inventory = { counts: {}, hotbar: [2, 5, 3, 4, 8, 12, 9, 10, 15], selected: 0 };
-function invKey() { return `voxemere-inventory-${(myUsername || 'guest').toLowerCase()}`; }
+function invKey() { return `voxemere-inventory-${(typeof currentUser !== 'undefined' && currentUser && (typeof playAsGuest === 'undefined' || !playAsGuest)) ? 'id-' + currentUser.id : (myUsername || 'guest').toLowerCase()}`; }
 function loadInventory() {
   try {
-    const saved = JSON.parse(localStorage.getItem(invKey()) || 'null');
-    if (saved && saved.counts) { inventory.counts = saved.counts; inventory.hotbar = saved.hotbar || inventory.hotbar; return; }
+    const saved = JSON.parse(localStorage.getItem(invKey()) ||
+      localStorage.getItem(`voxemere-inventory-${(myUsername || 'guest').toLowerCase()}`) || 'null');
+    if (saved && saved.counts) { inventory.counts = Object.fromEntries(Object.entries(saved.counts).filter(([,n]) => n > 0)); inventory.hotbar = saved.hotbar || inventory.hotbar; return; }
   } catch { /* fresh start */ }
   inventory.counts = { 2: 64, 5: 32, 8: 16, 12: 8, 15: 1 }; // starter kit
 }
 function saveInventory() {
+  for (const id of Object.keys(inventory.counts))
+    if (!(inventory.counts[id] > 0)) delete inventory.counts[id];
   try { localStorage.setItem(invKey(), JSON.stringify(inventory)); } catch { /* private mode */ }
 }
 function invCount(id) { return inventory.counts[id] || 0; }
-function invAdd(id, n) { inventory.counts[id] = Math.max(0, invCount(id) + n); saveInventory(); renderHotbar(); renderInventory(); }
+function invAdd(id, n) { inventory.counts[id] = Math.max(0, invCount(id) + n);
+  if (inventory.counts[id] <= 0) delete inventory.counts[id]; // no zero-count ghosts
+  saveInventory(); renderHotbar(); renderInventory(); }
 function tileBg(tile) {
   const col = tile % 4, row = Math.floor(tile / 4);
   return `${col * 33.333}% ${row * 25}%`;
@@ -1239,7 +1382,11 @@ function showBlockName(id) {
   blockNameTimer = setTimeout(() => { blockNameEl.style.opacity = 0; }, 1200);
 }
 function selectSlot(i) {
-  inventory.selected = ((i % 9) + 9) % 9;
+  const idx = ((i % 9) + 9) % 9;
+  if (!creativeMode && invCount(inventory.hotbar[idx]) <= 0) {
+    showBlockName(inventory.hotbar[idx]); voxAudio.play?.('error'); return; // can't select empty
+  }
+  inventory.selected = idx;
   renderHotbar();
   showBlockName(inventory.hotbar[inventory.selected]);
   voxAudio.play?.('click');
@@ -1250,7 +1397,7 @@ function renderHotbar() {
     d.className = 'hot-slot' + (i === inventory.selected ? ' selected' : '');
     d.style.backgroundPosition = tileBg(BLOCK_TILE[id] ?? 3);
     d.title = BLOCKS[id]?.name || '';
-    d.innerHTML = `<span class="key">${i + 1}</span><span class="count">${invCount(id) || ''}</span>`;
+    d.innerHTML = `<span class="key">${i + 1}</span><span class="count">${creativeMode ? '∞' : (invCount(id) || '')}</span>`;
     d.addEventListener('pointerdown', (e) => { e.preventDefault(); selectSlot(i); });
     return d;
   }));
@@ -1266,16 +1413,22 @@ const inventoryPanel = document.getElementById('inventory-panel');
 function renderInventory() {
   const grid = document.getElementById('inventory-grid');
   if (!grid) return;
-  grid.replaceChildren(...Object.keys(BLOCKS).filter((id) => +id > 0).map((idStr) => {
+  const q = (document.getElementById('inv-search')?.value || '').toLowerCase();
+  document.getElementById('inv-tab-creative')?.classList.toggle('hidden', !creativeMode);
+  const showAll = creativeMode && invTab === 'creative';
+  grid.replaceChildren(...Object.keys(BLOCKS).filter((id) => +id > 0 &&
+    (showAll || invCount(+id) > 0) && BLOCKS[id].name.toLowerCase().includes(q)).map((idStr) => {
     const id = +idStr;
     const d = document.createElement('div');
     d.className = 'inv-slot';
     d.style.backgroundPosition = tileBg(BLOCK_TILE[id] ?? 3);
     d.title = `${BLOCKS[id].name} — tap to put in selected hotbar slot`;
-    d.innerHTML = `<span class="count">${invCount(id) || ''}</span><span class="name">${BLOCKS[id].name}</span>`;
+    d.innerHTML = `<span class="count">${creativeMode ? '∞' : invCount(id)}</span><span class="name">${BLOCKS[id].name}</span>`;
+    if (invPicked === id) d.classList.add('picked');
     d.addEventListener('click', () => {
+      invPicked = id; // tap-to-pick, then tap a hotbar slot below
       inventory.hotbar[inventory.selected] = id;
-      saveInventory(); renderHotbar(); showBlockName(id); voxAudio.play?.('click');
+      saveInventory(); renderHotbar(); renderInventory(); showBlockName(id); voxAudio.play?.('click');
     });
     return d;
   }));
@@ -1293,8 +1446,44 @@ function renderInventory() {
     });
     return b;
   }));
+  const hb = document.getElementById('inv-hotbar');
+  if (hb) hb.replaceChildren(...inventory.hotbar.map((id, i) => {
+    const d = document.createElement('div');
+    d.className = 'inv-slot' + (i === inventory.selected ? ' selected' : '');
+    d.style.backgroundPosition = tileBg(BLOCK_TILE[id] ?? 3);
+    d.title = BLOCKS[id]?.name || '';
+    d.innerHTML = `<span class="count">${creativeMode ? '∞' : (invCount(id) || '')}</span>`;
+    d.addEventListener('click', () => {
+      if (invPicked !== null) { inventory.hotbar[i] = invPicked; invPicked = null; saveInventory(); }
+      inventory.selected = i; renderHotbar(); renderInventory(); voxAudio.play?.('click');
+    });
+    return d;
+  }));
+  const nm = document.getElementById('inv-avatar-name');
+  if (nm) nm.textContent = myUsername || 'Player';
+  const av = document.getElementById('inv-avatar');
+  if (av && typeof myAvatar !== 'undefined' && myAvatar) {
+    av.style.setProperty('--pv-skin', myAvatar.skin); av.style.setProperty('--pv-hair', myAvatar.hair);
+    av.style.setProperty('--pv-top', myAvatar.top); av.style.setProperty('--pv-legs', myAvatar.legs);
+  }
 }
 let inventoryOpen = false;
+let invTab = 'items'; let invPicked = null;
+function setInvTab(tab) {
+  invTab = tab;
+  for (const t of ['items','craft','creative'])
+    document.getElementById(`inv-tab-${t}`)?.classList.toggle('active', t === tab);
+  document.getElementById('inventory-grid')?.classList.toggle('hidden', tab === 'craft');
+  document.getElementById('craft-list')?.classList.toggle('hidden', tab !== 'craft');
+  document.getElementById('inv-search')?.classList.toggle('hidden', tab === 'craft');
+  renderInventory();
+}
+for (const t of ['items','craft','creative'])
+  document.getElementById(`inv-tab-${t}`)?.addEventListener('click', () => setInvTab(t));
+document.getElementById('inv-search')?.addEventListener('input', () => renderInventory());
+document.getElementById('inv-respawn')?.addEventListener('click', () => {
+  window.VoxHandles?.respawnAtSpawn?.(); window.VoxGame?.respawn?.(); toggleInventory(false);
+});
 function toggleInventory(force) {
   inventoryOpen = force !== undefined ? force : !inventoryOpen;
   inventoryPanel.classList.toggle('hidden', !inventoryOpen);
@@ -1347,10 +1536,10 @@ function updateBreaking(dt) {
     if(b.life<=0){ scene.remove(b.pts); particleBursts.splice(i,1);} }
   if (!breaking.active || !started || inventoryOpen) { if (!breaking.active) crackMesh.visible=false; return; }
   const hit = currentTarget();
-  if (!hit || hit.block === 11) { stopBreaking(); breaking.active = true; return; }
+  if (!hit || (hit.block === 11 && !creativeMode)) { stopBreaking(); breaking.active = true; return; }
   const key = `${hit.x},${hit.y},${hit.z}`;
   if (key !== breaking.key) { breaking.key = key; breaking.progress = 0; breaking.stage = -1; }
-  breaking.progress += dt / (HARDNESS[hit.block] ?? .8);
+  breaking.progress += creativeMode ? 10 : dt / (HARDNESS[hit.block] ?? .8); // creative: instant
   const stage = Math.min(9, Math.floor(breaking.progress * 10));
   crackMesh.position.set(hit.x+.5, hit.y+.5, hit.z+.5);
   crackMesh.material.map = crackTextures[stage];
@@ -1382,6 +1571,20 @@ function eyePos() { const e = crouching ? EYE_HEIGHT - 0.32 : EYE_HEIGHT;
   return { x: player.pos.x, y: player.pos.y + e, z: player.pos.z }; }
 function currentTarget() {
   if (!world) return null;
+  if (!firstPerson && started) {
+    // Ray through the crosshair (camera centre) so outline matches it.
+    const d = new THREE.Vector3();
+    camera.getWorldDirection(d);
+    const hit = world.raycastBlock(
+      { x: camera.position.x, y: camera.position.y, z: camera.position.z },
+      { x: d.x, y: d.y, z: d.z }, 14);
+    if (hit) {
+      const e = eyePos();
+      if (Math.hypot(hit.x + .5 - e.x, hit.y + .5 - e.y, hit.z + .5 - e.z) <= 7.5) return hit;
+      return null;
+    }
+    return null;
+  }
   const d = lookDir();
   return world.raycastBlock(eyePos(), { x: d.x, y: d.y, z: d.z }, 7);
 }
@@ -1390,24 +1593,23 @@ function swingViewmodel() { const vm = document.getElementById('viewmodel');
   setTimeout(() => vm.classList.remove('swing'), 340); }
 function mineBlock() { swingViewmodel();
   const hit = currentTarget();
-  if (!hit || hit.block === 11) { if (hit) voxAudio.play?.('error'); return; } // bedrock unbreakable
+  if (!hit || (hit.block === 11 && !creativeMode)) { if (hit) voxAudio.play?.('error'); return; } // bedrock: survival only
   world.setBlock(hit.x, hit.y, hit.z, 0, { broadcast: true });
-  invAdd(DROP_BLOCK[hit.block] ?? hit.block, 1);
-  gainXP(2);
+  if (!creativeMode) { invAdd(DROP_BLOCK[hit.block] ?? hit.block, 1); gainXP(2); }
   voxAudio.play?.('break');
 }
 function placeBlock() { swingViewmodel();
   const hit = currentTarget();
   if (!hit) return;
   const id = inventory.hotbar[inventory.selected];
-  if (invCount(id) <= 0) { voxAudio.play?.('error'); showBlockName(id); return; }
+  if (!creativeMode && invCount(id) <= 0) { voxAudio.play?.('error'); showBlockName(id); return; }
   const x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz;
   // don't place inside the player
   const px = Math.floor(player.pos.x), pz = Math.floor(player.pos.z);
   if (x === px && z === pz && (y === Math.floor(player.pos.y) || y === Math.floor(player.pos.y + 1))) return;
   if (world.getBlock(x, y, z) !== 0) return;
   world.setBlock(x, y, z, id, { broadcast: true });
-  invAdd(id, -1);
+  if (!creativeMode) invAdd(id, -1); // creative: infinite blocks
   voxAudio.play?.('place');
 }
 
@@ -1482,18 +1684,23 @@ if (isTouch) {
     'Left stick to move, drag to look around.<br>Tap a block to place, hold to mine.';
 }
 
-function start() {
+async function start() {
   voxAudio.unlock?.();
   if (started) return;
   started = true;
-  loadInventory(); renderHotbar();
-  restorePlayerState();
+  // Identity BEFORE any load/restore: keys are per-account, and auth may
+  // still be resolving when Play is tapped (the rejoin-reset race).
   myUsername = cleanUsername(usernameInput.value) || myUsername || 'Guest';
+  try { await Promise.race([window.__voxAuthReady, new Promise(r => setTimeout(r, 2500))]); } catch {}
+  if (currentUser && !playAsGuest) myUsername = cleanUsername(usernameInput.value) || myUsername;
+  loadInventory(); renderHotbar();
+  await restorePlayerState();
   myAvatar = readAvatarFromForm();
   rebuildLocalCharacter();
   startCard.classList.add('hidden');
   document.body.classList.remove('menu-open');
   if (!isTouch) canvas.requestPointerLock?.()?.catch?.(() => {});
+  spawnProtectUntil = performance.now() + 5000;
   joinWorld();
 }
 playBtn.addEventListener('click', start);
@@ -1525,9 +1732,12 @@ for (const ev of ['fullscreenchange', 'webkitfullscreenchange', 'orientationchan
   document.addEventListener(ev, () => setTimeout(() => window.dispatchEvent(new Event('resize')), 60));
 }
 document.getElementById('settings-btn')?.addEventListener('click', () => {
-  if (window.VoxUI?.openSettings) window.VoxUI.openSettings();
-  else document.getElementById('auth-status').textContent = 'Settings load with the game UI — try again in a moment.';
+  const row = document.querySelector('.menu-row');
+  if (row && row.parentElement !== document.body) document.body.appendChild(row);
+  document.body.classList.add('settings-open'); // own settings screen
 });
+document.getElementById('settings-back')?.addEventListener('click', () =>
+  document.body.classList.remove('settings-open'));
 // Avatar preview mirrors the colour inputs (presets fire input events too).
 {
   const map = [['avatar-top','--pv-top'],['avatar-legs','--pv-legs'],['avatar-accent','--pv-accent'],
@@ -1768,21 +1978,28 @@ window.addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
-  if (e.code === 'Space') player.jumpBuffer = 0.14;
+  if (e.code === 'Space') { jumpHeld = true; if (started) jumpTap(); else player.jumpBuffer = 0.14; }
   if (e.code === 'KeyV' || e.code === 'KeyC') toggleCamera();
   if (started && e.code === 'KeyE') toggleInventory();
   if (started && /^Digit[1-9]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
-  if (started && e.code === 'KeyF') { if (!window.VoxGame?.attack?.()) mineBlock(); }
+  if (started && e.code === 'KeyF') { if (creativeMode) setFlying(!flying); else if (!window.VoxGame?.attack?.()) mineBlock(); }
   if (started && e.code === 'KeyR') placeBlock();
   if (!started && (e.code === 'Enter' || e.code === 'Space')) start();
 });
-window.addEventListener('keyup', (e) => keys.delete(e.code));
-window.addEventListener('blur', () => keys.clear());
+window.addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space') jumpHeld = false; });
+window.addEventListener('blur', () => { keys.clear(); jumpHeld = false; });
 
+let dragLook = null;
 document.addEventListener('mousemove', (e) => {
-  if (document.pointerLockElement !== canvas) return;
-  player.yaw -= e.movementX * 0.0022 * lookSensitivity;
-  player.pitch -= e.movementY * 0.0022 * lookSensitivity;
+  if (document.pointerLockElement === canvas) {
+    player.yaw -= e.movementX * 0.0022 * lookSensitivity;
+    player.pitch -= e.movementY * 0.0022 * lookSensitivity;
+  } else if (dragLook && started && !isTouch) {
+    // Pointer-lock fallback (cloud browsers etc.): drag to look.
+    player.yaw -= (e.clientX - dragLook.x) * 0.005 * lookSensitivity;
+    player.pitch -= (e.clientY - dragLook.y) * 0.005 * lookSensitivity;
+    dragLook = { x: e.clientX, y: e.clientY };
+  } else return;
   player.pitch = THREE.MathUtils.clamp(player.pitch, -1.45, 1.45);
 });
 
@@ -1876,16 +2093,21 @@ for (const ev of ['pointerup', 'pointercancel']) {
 }
 
 const jumpBtn = document.getElementById('jump-btn');
-jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); start(); player.jumpBuffer = 0.14; });
+jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); start(); jumpHeld = true; jumpTap(); });
+for (const ev of ['pointerup','pointercancel','pointerleave'])
+  jumpBtn.addEventListener(ev, () => { jumpHeld = false; });
 document.getElementById('camera-btn').addEventListener('pointerdown', (e) => {
   e.preventDefault(); start(); toggleCamera();
 });
 const sprintBtn = document.getElementById('sprint-btn');
-document.getElementById('crouch-btn')?.addEventListener('pointerdown', (e) => {
+const crouchBtnEl = document.getElementById('crouch-btn');
+crouchBtnEl?.addEventListener('pointerdown', (e) => {
   e.preventDefault();
-  crouchToggle = !crouchToggle;
-  e.currentTarget.classList.toggle('active', crouchToggle);
+  if (flying) { crouchToggle = true; } // hold Down
+  else { crouchToggle = !crouchToggle; e.currentTarget.classList.toggle('active', crouchToggle); }
 });
+for (const ev of ['pointerup','pointercancel','pointerleave'])
+  crouchBtnEl?.addEventListener(ev, () => { if (flying) crouchToggle = false; });
 sprintBtn.addEventListener('pointerdown', (e) => {
   e.preventDefault(); start();
   sprintToggle = !sprintToggle;
@@ -1899,11 +2121,15 @@ let mouseMine = false, mousePlace = false, actionTimer = 0;
 canvas.addEventListener('mousedown', (e) => {
   if (!started || inventoryOpen) return;
   voxAudio.unlock?.();
-  if (!isTouch && document.pointerLockElement !== canvas) return; // click first locks
+  if (!isTouch && document.pointerLockElement !== canvas) {
+    canvas.requestPointerLock?.()?.catch?.(() => {});
+    dragLook = { x: e.clientX, y: e.clientY }; // fallback if lock never engages
+  }
   if (e.button === 0) { mouseMine = true; if (!window.VoxGame?.attack?.()) startBreaking(); }
   if (e.button === 2) { mousePlace = true; placeBlock(); actionTimer = 0.24; }
 });
 window.addEventListener('mouseup', (e) => {
+  dragLook = null;
   if (e.button === 0) { mouseMine = false; stopBreaking(); }
   if (e.button === 2) mousePlace = false;
 });
@@ -1942,10 +2168,11 @@ function shortestAngle(a) {
 
 function step(dt) {
   const input = readInput();
-  crouching = keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle;
+  crouching = !flying && (keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle);
   const sprinting = !crouching && (keys.has('ControlLeft') || keys.has('ControlRight') ||
     sprintToggle || (joy.active && joy.mag > 0.92));
-  const speed = (crouching ? WALK_SPEED * 0.32 : sprinting ? SPRINT_SPEED : WALK_SPEED) *
+  const speed = (flying ? (sprinting ? 16 : 10.5)
+    : crouching ? WALK_SPEED * 0.32 : sprinting ? SPRINT_SPEED : WALK_SPEED) *
     (joy.active ? Math.max(0.25, joy.mag) : 1);
 
   // Wish direction relative to camera yaw.
@@ -1959,13 +2186,13 @@ function step(dt) {
   if (moving) wishDir.normalize();
 
   // Smooth horizontal acceleration / friction (frame-rate independent).
-  const accel = player.grounded ? (moving ? 18 : 16) : 6; // snappy start/stop, Bedrock-like
+  const accel = flying ? 7 : player.grounded ? (moving ? 18 : 16) : 6; // flight: smooth // snappy start/stop, Bedrock-like
   const blend = 1 - Math.exp(-accel * dt);
   player.vel.x += (wishDir.x * speed * (moving ? 1 : 0) - player.vel.x) * blend;
   player.vel.z += (wishDir.z * speed * (moving ? 1 : 0) - player.vel.z) * blend;
 
   // Auto-jump (Bedrock): grounded + moving into a 1-block step with headroom.
-  if (autoJump && player.grounded && !crouching && moving && Math.hypot(player.vel.x, player.vel.z) > 1.2 && world?.isSolid) {
+  if (!flying && autoJump && player.grounded && !crouching && moving && Math.hypot(player.vel.x, player.vel.z) > 1.2 && world?.isSolid) {
     const ax = Math.floor(player.pos.x + wishDir.x * 0.62);
     const az = Math.floor(player.pos.z + wishDir.z * 0.62);
     const fy = Math.floor(player.pos.y + 0.1);
@@ -1975,15 +2202,25 @@ function step(dt) {
   // Gravity + jumping (coyote time + input buffering = forgiving jumps).
   player.coyote = player.grounded ? 0.12 : Math.max(0, player.coyote - dt);
   player.jumpBuffer = Math.max(0, player.jumpBuffer - dt);
-  if (player.jumpBuffer > 0 && (player.grounded || player.coyote > 0)) {
-    player.vel.y = JUMP_VELOCITY;
-    player.grounded = false;
-    player.coyote = 0;
+  if (!flying && (jumpHeld || keys.has('Space'))) player.jumpBuffer = Math.max(player.jumpBuffer, 0.12); // hold = continuous jump
+  if (flying) {
+    // Creative flight: Space/Jump up, Shift/Crouch down, smooth vertical accel.
+    const down = keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle;
+    const targetY = (jumpHeld || keys.has('Space') ? 9 : 0) + (down ? -9 : 0);
+    player.vel.y += (targetY - player.vel.y) * (1 - Math.exp(-8 * dt));
     player.jumpBuffer = 0;
-    player.squash = -0.35; // stretch on take-off
+    player.peakY = player.pos.y; // never accumulate fall distance while flying
+  } else {
+    if (player.jumpBuffer > 0 && (player.grounded || player.coyote > 0)) {
+      player.vel.y = JUMP_VELOCITY;
+      player.grounded = false;
+      player.coyote = 0;
+      player.jumpBuffer = 0;
+      player.squash = -0.35; // stretch on take-off
+    }
+    player.vel.y -= GRAVITY * dt;
+    player.vel.y = Math.max(player.vel.y, -42);
   }
-  player.vel.y -= GRAVITY * dt;
-  player.vel.y = Math.max(player.vel.y, -42);
 
   const wasGrounded = player.grounded;
   const fallSpeed = player.vel.y;
@@ -2001,7 +2238,7 @@ function step(dt) {
       prevPos, delta, 0.32, crouching ? 1.5 : 1.8,
       wasGrounded && player.vel.y <= 0.5);
     // Sneak edge-stop: while crouched+grounded, refuse moves off a ledge.
-    if (crouching && wasGrounded && !res.onGround && world.groundHeight) {
+    if (!flying && crouching && wasGrounded && !res.onGround && world.groundHeight) {
       const aheadGround = world.groundHeight(res.pos.x, res.pos.z);
       if (aheadGround < prevPos.y - 0.6) {
         res.pos.x = prevPos.x; res.pos.z = prevPos.z;
@@ -2015,7 +2252,7 @@ function step(dt) {
     if (res.hitY || player.grounded) {
       if (!wasGrounded) {
         const fallDistance = Math.max(0, (player.peakY ?? player.pos.y) - player.pos.y);
-        if (fallDistance > 0.5 && fallSpeed < -3) {
+        if (!flying && !creativeMode && !spawnProtected() && fallDistance > 0.5 && fallSpeed < -3) {
           window.VoxGame?.onLand?.(fallSpeed, fallDistance);
         }
         if (fallDistance > 1.2 && fallSpeed < -6) {
@@ -2041,7 +2278,8 @@ function step(dt) {
     }
   }
   // Void safety net (proper void respawn is Gold's slice; never fall forever)
-  if (player.pos.y < -16 && world?.spawnPoint) {
+  if (flying && player.pos.y < 1) { player.pos.y = 1; player.vel.y = Math.max(player.vel.y, 0); }
+  if (!flying && player.pos.y < -16 && world?.spawnPoint) {
     const s = world.spawnPoint();
     player.pos.set(s.x, s.y, s.z);
     player.vel.set(0, 0, 0);
@@ -2179,6 +2417,11 @@ world = createWorld({
     }
   }
 });
+world.setCreative = (on) => setCreative(on);
+world.isCreative = () => creativeMode;
+world.setFlying = (on) => { if (creativeMode) setFlying(on); return flying; };
+world.isFlying = () => flying;
+world.isSpawnProtected = spawnProtected;
 window.VoxWorld = world;
 {
   const s = world.spawnPoint();
@@ -2210,13 +2453,56 @@ window.VoxHandles = {
   broadcast: (event, payload) => {
     if (joinedWorld && worldChannel) worldChannel.send({ type: 'broadcast', event, payload });
   },
-  isTouch, toggleCamera,
+  isTouch, toggleCamera, setCreative, isCreative: () => creativeMode, setFlying, isFlying: () => flying,
   respawnAtSpawn: () => {
     const s = world.spawnPoint();
     player.pos.set(s.x, s.y, s.z); player.vel.set(0, 0, 0);
-  }
+    spawnProtectUntil = performance.now() + 5000;
+    player.peakY = player.pos.y;
+  },
+  isSpawnProtected: spawnProtected,
 };
 window.VoxShell = window.VoxHandles;
+// Gamemode ownership: js/game.js owns state, exposes current + change
+// callback; shell reads it for flying/infinite/instant-mine. Fallback:
+// shell /gamemode intercept above if hooks are absent.
+(function syncGamemodeFromGame() {
+  let registered = false;
+  const readMode = () => {
+    const g = window.VoxGame; if (!g) return null;
+    try {
+      if (typeof g.gamemode === 'function') return g.gamemode();
+      if (typeof g.currentGamemode === 'function') return g.currentGamemode();
+      if (typeof g.currentGamemode === 'string') return g.currentGamemode;
+      if (typeof g.gamemode === 'string') return g.gamemode;
+      if (typeof g.isCreative === 'function') return g.isCreative() ? 'creative' : 'survival';
+      if (typeof g.creative === 'boolean') return g.creative ? 'creative' : 'survival';
+    } catch {}
+    return null;
+  };
+  const apply = (mode) => {
+    if (mode === 'creative' || mode === 'survival') {
+      const want = mode === 'creative';
+      if (want !== creativeMode) setCreative(want, true);
+    }
+  };
+  const timer = setInterval(() => {
+    const g = window.VoxGame;
+    if (g && !registered) {
+      const cb = (mode) => apply(typeof mode === 'string' ? mode
+        : (mode && (mode.gamemode || mode.mode)) || readMode());
+      try {
+        if (typeof g.onGamemodeChange === 'function') { g.onGamemodeChange(cb); registered = true; }
+        else if (typeof g.onCreativeChange === 'function') {
+          g.onCreativeChange((on) => apply(on ? 'creative' : 'survival')); registered = true;
+        }
+      } catch {}
+    }
+    apply(readMode()); // poll covers hooks that appear/change silently
+    if (registered && readMode()) clearInterval(timer);
+  }, 1000);
+  setTimeout(() => clearInterval(timer), 60000);
+})();
 // Gold's Muse's gameplay/UI modules (js/game.js + js/ui.js). Every hook is
 // provided here; both modules degrade gracefully if absent.
 function blockIdFromName(name) {
@@ -2297,7 +2583,7 @@ const voxGameHooks = {
     return best;
   },
   applyKnockback: (kb) => {
-    if (!kb) return;
+    if (!kb || spawnProtected() || creativeMode) return; // spawn protection / creative
     const now = performance.now();
     if (now - (player.lastKbAt || 0) < 250) return; // no stacking impulses
     player.lastKbAt = now;
@@ -2504,9 +2790,8 @@ function addChatMessage(username, text) {
   strong.textContent = `${username}: `;
   div.append(strong, document.createTextNode(text));
   chatLog.appendChild(div);
-  while (chatLog.children.length > 4) chatLog.firstChild.remove();
-  setTimeout(() => div.classList.add('fading'), 9000);
-  setTimeout(() => div.remove(), 10500);
+  while (chatLog.children.length > 50) chatLog.firstChild.remove();
+  setTimeout(() => div.classList.add('fading'), 9000); // history kept for overlay
 }
 
 function updateOnlinePanel() {
@@ -2663,6 +2948,16 @@ chatForm.addEventListener('submit', async (e) => {
       chatInput.blur();
       return;
     }
+    const gm = text.toLowerCase().match(/^\/gamemode\s+(creative|survival|c|s)\b/);
+    if (gm) {
+      const mode = (gm[1] === 'creative' || gm[1] === 'c') ? 'creative' : 'survival';
+      setCreative(mode === 'creative', true);
+      if (!window.VoxGame?.runCommand?.(`/gamemode ${mode}`))
+        addChatMessage('Voxemere', `Game mode set to ${mode}${mode === 'creative' ? ' (invincible, double-tap Jump or F to fly)' : ''}`);
+      else if (mode === 'creative')
+        addChatMessage('Voxemere', 'Double-tap Jump or press F to fly. Instant mine, infinite blocks.');
+      chatInput.blur(); return;
+    }
     if (window.VoxGame?.runCommand?.(text)) { chatInput.blur(); return; }
     if (text === '/help') addChatMessage('Voxemere', 'Commands coming with the gameplay update. Mine: left-click/F · Place: right-click/R · Inventory: E');
     else if (text === '/spawn') { window.VoxHandles.respawnAtSpawn(); addChatMessage('Voxemere', 'Back at spawn.'); }
@@ -2735,13 +3030,13 @@ function updateMultiplayer(dt) {
         facing: player.facing,
         speed,
         grounded: player.grounded,
-        crouching
+        crouching, flying, creative: creativeMode, gamemode: creativeMode ? 'creative' : 'survival'
       }
     });
   }
 }
 
-refreshAuthUI();
+window.__voxAuthReady = refreshAuthUI();
 window.addEventListener('beforeunload', () => { leaveWorld(); });
 
 // Fixed-timestep physics for consistent movement on any refresh rate,
@@ -2939,7 +3234,7 @@ try { const u = new URL(location.href);
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
-const RUNNING_VERSION = '0.0.0.9';
+const RUNNING_VERSION = '0.0.0.10';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -2962,11 +3257,38 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('focus', checkForUpdate);
 
-function playerStateKey() {
-  return `voxemere-player-${(myUsername || 'guest').toLowerCase()}`;
+// Per-account identity: auth UUID when logged in, else username. Old
+// username-only keys are migrated on first load.
+function identityKey() {
+  return (currentUser && !playAsGuest) ? `id-${currentUser.id}` : (myUsername || 'guest').toLowerCase();
+}
+function playerStateKey() { return `voxemere-player-${identityKey()}`; }
+let stateRestored = false; // saves blocked until restore settles (no overwrite race)
+function applySavedState(s) {
+  if (!s) return;
+  if (Number.isFinite(s.xp)) { xpTotal = s.xp; renderXP(); }
+  const pos = s.pos || s.position;
+  if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.z)) {
+    player.pos.set(pos.x, Math.max(Number.isFinite(pos.y) ? pos.y : 20, 1), pos.z);
+    const yaw = Number.isFinite(s.yaw) ? s.yaw : pos.yaw;
+    const pitch = Number.isFinite(s.pitch) ? s.pitch : pos.pitch;
+    if (Number.isFinite(yaw)) player.yaw = yaw;
+    if (Number.isFinite(pitch)) player.pitch = pitch;
+    player.vel.set(0, 0, 0);
+  }
+  if (s.inventory?.counts) {
+    inventory.counts = s.inventory.counts;
+    if (Array.isArray(s.inventory.hotbar) && s.inventory.hotbar.length === 9)
+      inventory.hotbar = s.inventory.hotbar;
+    if (Number.isFinite(s.inventory.selected)) inventory.selected = s.inventory.selected;
+    saveInventory(); renderHotbar(); renderInventory();
+  }
+  if (Number.isFinite(s.health))
+    (window.VoxGame?.importState ? window.VoxGame.importState({ health: s.health })
+                                 : window.VoxGame?.setHealth?.(s.health));
 }
 function savePlayerState() {
-  if (!started) return;
+  if (!started || !stateRestored) return; // never overwrite before restore
   const state = {
     pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z },
     yaw: player.yaw, pitch: player.pitch,
@@ -2977,8 +3299,6 @@ function savePlayerState() {
     savedAt: Date.now()
   };
   try { localStorage.setItem(playerStateKey(), JSON.stringify(state)); } catch {}
-  // Supabase player_state if the table exists (schema.sql proposal);
-  // silently keep local-only until Gold runs it in the dashboard.
   if (supabaseClient && currentUser && !playAsGuest) {
     supabaseClient.from('player_state').upsert({
       id: currentUser.id, position: { ...state.pos, yaw: state.yaw, pitch: state.pitch }, inventory: state.inventory,
@@ -2987,42 +3307,42 @@ function savePlayerState() {
     }).then(() => {}, () => {});
   }
 }
-function restorePlayerState() {
-  // Supabase player_state (id, position, inventory, health, xp, spawn)
-  if (supabaseClient && currentUser && !playAsGuest) {
-    supabaseClient.from('player_state').select('*').eq('id', currentUser.id)
-      .maybeSingle().then(({ data }) => {
-        if (!data) return;
-        if (Number.isFinite(data.xp)) { xpTotal = data.xp; renderXP(); }
-        const pos = data.position;
-        if (pos && Number.isFinite(pos.x)) {
-          player.pos.set(pos.x, Math.max(pos.y ?? 20, 1), pos.z);
-          if (Number.isFinite(pos.yaw)) player.yaw = pos.yaw;
-          if (Number.isFinite(pos.pitch)) player.pitch = pos.pitch;
-        }
-        if (data.inventory?.counts) {
-          inventory.counts = data.inventory.counts;
-          if (Array.isArray(data.inventory.hotbar)) inventory.hotbar = data.inventory.hotbar;
-          renderHotbar();
-        }
-        if (Number.isFinite(data.health)) window.VoxGame?.setHealth?.(data.health);
-      }, () => {});
-  }
+async function restorePlayerState() {
+  stateRestored = false;
+  // 1) Local first (synchronous, includes inventory + health now),
+  //    migrating the old username-only key if present.
+  let local = null;
   try {
-    const s = JSON.parse(localStorage.getItem(playerStateKey()) || 'null');
-    if (Number.isFinite(s?.xp)) { xpTotal = s.xp; renderXP(); }
-    if (s?.pos && Number.isFinite(s.pos.x)) {
-      player.pos.set(s.pos.x, Math.max(s.pos.y, 1), s.pos.z);
-      if (Number.isFinite(s.yaw)) player.yaw = s.yaw;
-      if (Number.isFinite(s.pitch)) player.pitch = s.pitch;
+    local = JSON.parse(localStorage.getItem(playerStateKey()) || 'null');
+    if (!local) {
+      const oldKey = `voxemere-player-${(myUsername || 'guest').toLowerCase()}`;
+      if (oldKey !== playerStateKey()) local = JSON.parse(localStorage.getItem(oldKey) || 'null');
     }
   } catch {}
+  if (local) applySavedState(local);
+  // 2) Supabase, awaited; newer of local/DB wins. Saves stay blocked
+  //    until this settles so defaults can't clobber the stored row.
+  if (supabaseClient && currentUser && !playAsGuest) {
+    try {
+      const { data } = await Promise.race([
+        supabaseClient.from('player_state').select('*').eq('id', currentUser.id).maybeSingle(),
+        new Promise(r => setTimeout(() => r({ data: null }), 3000))
+      ]);
+      if (data) {
+        const dbAt = Date.parse(data.updated_at || '') || 0;
+        if (!local || dbAt >= (local.savedAt || 0)) applySavedState(data);
+      }
+    } catch {}
+  }
+  stateRestored = true;
+  savePlayerState(); // persist merged state under the correct key
 }
 setInterval(savePlayerState, 5000);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') savePlayerState();
 });
 window.addEventListener('beforeunload', savePlayerState);
+window.addEventListener('pagehide', savePlayerState);
 </script>
 </body>
 </html>

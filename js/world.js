@@ -61,7 +61,7 @@
 //
 // DAY/NIGHT
 //   Deterministic from epoch so all clients agree without syncing:
-//   full cycle 600s, timeOfDay() = ((Date.now()/1000) % 600) / 600.
+//   full cycle 1200s (Minecraft-like 20min), timeOfDay() = ((Date.now()/1000) % 1200) / 1200.
 //   0.00 dawn, 0.25 noon, 0.50 dusk, 0.75 midnight.
 //   setTimeOfDay(t) shifts a local offset (debug); setTimeOfDay(null)
 //   returns to pure epoch time.
@@ -90,7 +90,7 @@ export const WORLD_HEIGHT = 48;
 export const CHUNK_SIZE = 16;
 const REGION_CHUNKS = 8; // 128x128 blocks per DB fetch region
 const DEFAULT_RENDER_DISTANCE = 4;
-const DAY_LENGTH_S = 600;
+const DAY_LENGTH_S = 1200;
 const LS_KEY = 'voxemere-edits-v1';
 const DB_TABLE = 'world_blocks';
 const DB_PAGE = 1000;
@@ -821,8 +821,14 @@ export function createWorld(opts = {}) {
     };
     // Y first (gravity/ground), then X, then Z.
     if (delta.y !== 0) {
+      const prevY = p.y;
       p.y += delta.y;
-      const hits = overlaps();
+      // Only blocks actually below the feet (falling) / above the head
+      // (rising) collide vertically. Side blocks of a pillar you're
+      // falling alongside must NOT ground you (edge-stick slow-mo bug).
+      const hits = overlaps().filter(h => delta.y < 0
+        ? h[1] + 1 <= prevY + 0.02
+        : h[1] >= prevY + height - 0.02);
       if (hits.length) {
         if (delta.y < 0) { p.y = Math.max(...hits.map(h => h[1])) + 1; out.onGround = true; }
         else p.y = Math.min(...hits.map(h => h[1])) - height - EPS;
@@ -850,7 +856,7 @@ export function createWorld(opts = {}) {
       }
     }
     // Standing still on ground still counts as onGround.
-    if (!out.onGround && delta.y <= 0) {
+    if (!out.onGround && delta.y <= 0 && Math.abs(p.y - Math.round(p.y)) < 0.02) {
       const below = p.y - 0.01;
       if (isSolid(Math.floor(p.x - radius), Math.floor(below), Math.floor(p.z - radius)) ||
           isSolid(Math.floor(p.x + radius - EPS), Math.floor(below), Math.floor(p.z - radius)) ||
