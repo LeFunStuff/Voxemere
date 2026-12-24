@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.11</title>
+<title>Voxemere 0.0.0.12</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -765,7 +765,7 @@
   #vm-arm { right:6px; bottom:-46px; width:17px; height:50px; transform:rotate(14deg);
     background:linear-gradient(180deg,var(--vm-skin,#f2b98a) 0 30%,var(--vm-sleeve,#d92b2b) 30% 100%); }
 
-  /* ---- 0.0.0.11 live-watch fixes ---- */
+  /* ---- 0.0.0.12 live-watch fixes ---- */
   /* Proper blocky arm: wide, skin hand on top, sleeve below, side shading,
      angled up into the held block (was a thin red stick). */
   #viewmodel { width:46px; height:46px; }
@@ -803,7 +803,7 @@
     #pack-select{ max-width:100%; }
   }
 
-  /* ---- 0.0.0.11 inventory + menu overhaul ---- */
+  /* ---- 0.0.0.12 inventory + menu overhaul ---- */
   #inventory-panel { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
     width:min(640px,94vw); max-height:92dvh; overflow-y:auto; z-index:60; padding:14px;
     background:#c6c6c6 !important; color:#222; }
@@ -868,7 +868,7 @@
     #inv-avatar{flex-basis:60px;width:60px}
   }
 
-  /* ---- 0.0.0.11 HUD diet + menu/login/loading (Minecraft reference) ---- */
+  /* ---- 0.0.0.12 HUD diet + menu/login/loading (Minecraft reference) ---- */
   :root{ --slot:clamp(30px,7.6vmin,38px); --btn:clamp(44px,11.5vmin,54px); }
   body:not(.menu-open) #title{ display:none !important; }
   #crosshair{ mix-blend-mode:difference; opacity:.9; }
@@ -1036,7 +1036,7 @@
   #loading-tip{ font-size:13px; color:#ffe98a; font-weight:700;
     text-shadow:1px 1px 0 #000; max-width:88vw; margin:0; }
 
-  /* ---- 0.0.0.11b menu fixes, hand, in-game settings ---- */
+  /* ---- 0.0.0.12b menu fixes, hand, in-game settings ---- */
   #update-banner{ left:10px; transform:none; font-size:12px; padding:6px 10px; }
   .auth-grid{ display:grid; grid-template-columns:1fr; gap:7px; }
   .menu-account .btn-row button{ white-space:nowrap; font-size:13px; }
@@ -1149,7 +1149,7 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.11</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.12</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint">Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory</div>
@@ -1217,7 +1217,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.11</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.12</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1307,7 +1307,7 @@
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.11 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.12 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <script src="config.js"></script>
@@ -1322,7 +1322,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.11';
+const VOXEMERE_VERSION = '0.0.0.12';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1586,7 +1586,7 @@ let lookSensitivity = 1;
 let sprintToggle = false;
 let crouchToggle = false;
 let crouching = false;
-// ---- Creative mode + flight (0.0.0.11) ----
+// ---- Creative mode + flight (0.0.0.12) ----
 let creativeMode = false;
 let flying = false;
 let jumpHeld = false;
@@ -2578,6 +2578,11 @@ function step(dt) {
     player.peakY = player.pos.y; player.airTime = 0;
   }
   player.lastFallSpeed = fallSpeed; // exposed for fall damage (Gold's slice)
+  // Exact Minecraft fall distance: accumulate DOWNWARD travel only while
+  // airborne. Jumping up / knockback up / flying resets it, so a jump
+  // then a 3-block drop is a 3-block fall (peak-to-land overreported).
+  if (flying || player.vel.y > 0) player.fallDist = 0;
+  const prevY = player.pos.y;
   const delta = player.vel.clone().multiplyScalar(dt);
   if (world?.resolveMovement) {
     const prevPos = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
@@ -2593,15 +2598,22 @@ function step(dt) {
       }
     }
     player.pos.set(res.pos.x, res.pos.y, res.pos.z);
+    if (!wasGrounded && !flying && player.vel.y < 0 && player.pos.y < prevY)
+      player.fallDist = (player.fallDist || 0) + (prevY - player.pos.y);
     player.grounded = Boolean(res.onGround);
     if (res.hitX) player.vel.x = 0;
     if (res.hitZ) player.vel.z = 0;
     if (res.hitY || player.grounded) {
       if (!wasGrounded) {
-        const fallDistance = Math.max(0, (player.peakY ?? player.pos.y) - player.pos.y);
-        if (!flying && !creativeMode && !spawnProtected() && fallDistance > 0.5 && fallSpeed < -3) {
-          window.VoxGame?.onLand?.(fallSpeed, fallDistance);
+        const fallDistance = Math.max(0, player.fallDist || 0);
+        // Minecraft rule: safe 3 blocks, then 1 HP (half heart) per extra
+        // block, ceil. Jade: use damageHP / fallDistance, not fall speed.
+        const damageHP = Math.max(0, Math.ceil(fallDistance - 3));
+        player.lastFallDistance = fallDistance; player.lastFallDamage = damageHP;
+        if (!flying && !creativeMode && !spawnProtected() && fallDistance > 0.5) {
+          window.VoxGame?.onLand?.(fallSpeed, fallDistance, damageHP);
         }
+        player.fallDist = 0;
         if (fallDistance > 1.2 && fallSpeed < -6) {
           player.squash = Math.min(0.55, -fallSpeed * 0.028);
           player.landDip = Math.min(0.22, -fallSpeed * 0.012);
@@ -3555,6 +3567,7 @@ function gainXP(n) {
   }
   savePlayerState();
 }
+window.VoxFallDamage = (dist) => Math.max(0, Math.ceil(dist - 3)); // HP, MC rule
 window.VoxXP = { gain: gainXP, total: () => xpTotal,
   level: () => xpLevelInfo(xpTotal).level };
 const LOC_COLOURS = ['#ffd23f','#4cc9f0','#f72585','#80ed99','#ff9f1c','#c77dff','#90e0ef','#ff6b6b'];
@@ -3600,7 +3613,7 @@ try { const u = new URL(location.href);
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
-const RUNNING_VERSION = '0.0.0.11';
+const RUNNING_VERSION = '0.0.0.12';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -3710,7 +3723,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('beforeunload', savePlayerState);
 window.addEventListener('pagehide', savePlayerState);
 
-// ---- 0.0.0.11 shell extras: loading, hint fade, HUD idle, tooltip, online pill ----
+// ---- 0.0.0.12 shell extras: loading, hint fade, HUD idle, tooltip, online pill ----
 (() => {
   const tips = ['Tip: tap to place, hold to mine.',
     'Tip: double-tap Jump to fly in Creative.',
