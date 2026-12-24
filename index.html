@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Voxemere</title>
+<style>
+  :root {
+    --red: #d92b2b;
+    --gold: #ffb627;
+    --teal: #0e7c7b;
+    --ink: #17202a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #79b5e8; font-family: ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
+    touch-action: none; overscroll-behavior: none; user-select: none; -webkit-user-select: none;
+  }
+  #game { position: fixed; inset: 0; display: block; }
+  .hud {
+    position: fixed; z-index: 10; pointer-events: none; color: #fff;
+    text-shadow: 0 2px 10px rgba(10, 35, 60, .45);
+  }
+  #title {
+    top: max(14px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left));
+  }
+  #title h1 {
+    margin: 0; font-size: clamp(26px, 5vw, 42px); line-height: 1; letter-spacing: .04em;
+    font-weight: 900; color: #fff;
+  }
+  #title h1 span { color: var(--gold); }
+  #title p { margin: 5px 0 0; font-size: clamp(12px, 2.4vw, 15px); font-weight: 700; opacity: .95; }
+  #hint {
+    left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+    width: max-content; max-width: calc(100vw - 24px); text-align: center;
+    padding: 9px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    background: rgba(18, 38, 58, .42); border: 1px solid rgba(255,255,255,.35);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  #crosshair {
+    left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%);
+    opacity: 0; transition: opacity .18s ease;
+  }
+  #crosshair::before, #crosshair::after {
+    content: ""; position: absolute; background: rgba(255,255,255,.95);
+    box-shadow: 0 1px 4px rgba(0,0,0,.45); border-radius: 2px;
+  }
+  #crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
+  #crosshair::after { left: 0; top: 8px; width: 18px; height: 2px; }
+  body.first-person #crosshair { opacity: 1; }
+
+  .touch-ui { display: none; }
+  body.touch .touch-ui { display: block; }
+  body.touch #hint { display: none; }
+
+  #joystick {
+    position: fixed; z-index: 20; left: max(20px, env(safe-area-inset-left));
+    bottom: max(28px, env(safe-area-inset-bottom)); width: 132px; height: 132px;
+    border-radius: 50%; border: 2px solid rgba(255,255,255,.55);
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.28), rgba(20,45,70,.28));
+    box-shadow: 0 12px 30px rgba(10,35,60,.28), inset 0 0 0 10px rgba(255,255,255,.06);
+    touch-action: none;
+  }
+  #stick {
+    position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 35% 28%, #ffe29a, var(--gold) 58%, #e8890c);
+    border: 2px solid rgba(255,255,255,.8);
+    box-shadow: 0 8px 18px rgba(10,35,60,.35);
+  }
+  .round-btn {
+    position: fixed; z-index: 20; width: 68px; height: 68px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.75); color: #fff; font-weight: 900; font-size: 13px;
+    display: grid; place-items: center; text-align: center; line-height: 1.05;
+    box-shadow: 0 12px 26px rgba(10,35,60,.32); touch-action: none; cursor: pointer;
+  }
+  .round-btn:active, .round-btn.active { transform: scale(.94); filter: brightness(1.12); }
+  #jump-btn {
+    right: max(22px, env(safe-area-inset-right)); bottom: max(34px, env(safe-area-inset-bottom));
+    width: 82px; height: 82px; font-size: 15px;
+    background: radial-gradient(circle at 35% 28%, #ff8a7a, var(--red) 62%, #9e1414);
+  }
+  #camera-btn {
+    right: max(116px, calc(env(safe-area-inset-right) + 116px));
+    bottom: max(30px, env(safe-area-inset-bottom));
+    background: radial-gradient(circle at 35% 28%, #5fd3c7, var(--teal) 64%, #075e5d);
+  }
+  #sprint-btn {
+    right: max(30px, env(safe-area-inset-right));
+    bottom: max(132px, calc(env(safe-area-inset-bottom) + 132px));
+    background: radial-gradient(circle at 35% 28%, #ffe29a, #f59e0b 62%, #b45309);
+  }
+  #start-card {
+    position: fixed; z-index: 30; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(430px, calc(100vw - 32px)); padding: 24px 24px 20px; border-radius: 24px;
+    color: var(--ink); text-align: center; pointer-events: auto;
+    background: linear-gradient(160deg, rgba(255,255,255,.96), rgba(255,244,214,.94));
+    border: 3px solid rgba(255,182,39,.9);
+    box-shadow: 0 24px 60px rgba(10,35,60,.38);
+  }
+  #start-card h2 { margin: 0 0 6px; font-size: 34px; letter-spacing: .03em; }
+  #start-card h2 span { color: var(--red); }
+  #start-card p { margin: 7px 0; line-height: 1.45; font-weight: 650; }
+  #play-btn {
+    margin-top: 14px; border: 0; border-radius: 999px; padding: 14px 30px;
+    font: inherit; font-size: 18px; font-weight: 900; color: #fff; cursor: pointer;
+    background: linear-gradient(180deg, #f04438, #b91c1c);
+    box-shadow: 0 10px 22px rgba(185,28,28,.38), inset 0 2px 0 rgba(255,255,255,.35);
+  }
+  #play-btn:active { transform: scale(.97); }
+  .hidden { display: none !important; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div class="hud" id="title">
+  <h1>VOXE<span>MERE</span></h1>
+  <p>Alpha prototype</p>
+</div>
+<div class="hud" id="crosshair"></div>
+<div class="hud" id="hint">Click to look around · WASD move · Space jump · Shift sprint · V camera</div>
+
+<div class="touch-ui" id="joystick"><div id="stick"></div></div>
+<button class="touch-ui round-btn" id="jump-btn" type="button">JUMP</button>
+<button class="touch-ui round-btn" id="camera-btn" type="button">CAMERA</button>
+<button class="touch-ui round-btn" id="sprint-btn" type="button">SPRINT</button>
+
+<div id="start-card">
+  <h2>VOXE<span>MERE</span></h2>
+  <p>A tiny Alpha-style block world.</p>
+  <p id="start-controls">WASD to move, mouse to look, Space to jump.<br>Press V for first / third person.</p>
+  <button id="play-btn" type="button">Play</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+// ---------------------------------------------------------------------------
+// Renderer / scene — saturated, clean, polished "festival" look:
+// vivid blue sky, warm sunlight, soft shadows, rich red/gold/teal accents.
+// ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x9fd0f2, 55, 190);
+
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 600);
+
+// Always-blue sky dome with a soft sun glow. It follows the player so it
+// can never be reached or left behind.
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(420, 32, 18),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    uniforms: {
+      top:     { value: new THREE.Color(0x2f7fe0) },
+      horizon: { value: new THREE.Color(0xbfe6ff) },
+      sunDir:  { value: new THREE.Vector3(0.55, 0.72, 0.35).normalize() },
+      sunCol:  { value: new THREE.Color(0xfff2c4) }
+    },
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      varying vec3 vDir;
+      uniform vec3 top; uniform vec3 horizon; uniform vec3 sunDir; uniform vec3 sunCol;
+      void main() {
+        float h = clamp(vDir.y, -0.08, 1.0);
+        vec3 col = mix(horizon, top, pow(max(h, 0.0), 0.62));
+        float sun = pow(max(dot(normalize(vDir), sunDir), 0.0), 220.0);
+        float glow = pow(max(dot(normalize(vDir), sunDir), 0.0), 8.0);
+        col += sunCol * (sun * 0.95 + glow * 0.20);
+        gl_FragColor = vec4(col, 1.0);
+      }`
+  })
+);
+scene.add(sky);
+
+// A few soft, flat, stylised clouds drifting slowly. They wrap around the
+// player so the sky always feels alive without ever changing colour.
+const cloudGroup = new THREE.Group();
+scene.add(cloudGroup);
+{
+  const cloudMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff, roughness: 1, metalness: 0,
+    emissive: 0xdcefff, emissiveIntensity: 0.35, flatShading: true
+  });
+  const puff = new THREE.IcosahedronGeometry(1, 0);
+  let seed = 7;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 26; i++) {
+    const cloud = new THREE.Group();
+    const puffs = 3 + Math.floor(rand() * 4);
+    for (let p = 0; p < puffs; p++) {
+      const m = new THREE.Mesh(puff, cloudMat);
+      m.position.set(p * (1.6 + rand()), rand() * 0.7, (rand() - 0.5) * 2.4);
+      m.scale.set(2.2 + rand() * 2.6, 0.85 + rand() * 0.6, 1.7 + rand() * 1.6);
+      cloud.add(m);
+    }
+    cloud.position.set((rand() - 0.5) * 340, 42 + rand() * 26, (rand() - 0.5) * 340);
+    cloudGroup.add(cloud);
+  }
+}
+
+// Lighting: warm sun + blue sky bounce.
+const sun = new THREE.DirectionalLight(0xfff1d6, 2.9);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -34; sun.shadow.camera.right = 34;
+sun.shadow.camera.top = 34; sun.shadow.camera.bottom = -34;
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 140;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.03;
+scene.add(sun);
+scene.add(sun.target);
+scene.add(new THREE.HemisphereLight(0xbfe3ff, 0x8a8f96, 0.95));
+
+// ---------------------------------------------------------------------------
+// Infinite grey baseplate: a large tiled plane that follows the player,
+// snapped to the tile grid so the pattern never swims.
+// ---------------------------------------------------------------------------
+function makeBaseplateTexture() {
+  const size = 256, tile = 64;
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d');
+  for (let y = 0; y < size / tile; y++) {
+    for (let x = 0; x < size / tile; x++) {
+      const light = (x + y) % 2 === 0;
+      const grad = g.createLinearGradient(x * tile, y * tile, x * tile, (y + 1) * tile);
+      grad.addColorStop(0, light ? '#a7adb5' : '#969da6');
+      grad.addColorStop(1, light ? '#979ea8' : '#878f99');
+      g.fillStyle = grad;
+      g.fillRect(x * tile, y * tile, tile, tile);
+      // subtle speckle so it does not look flat
+      g.fillStyle = 'rgba(255,255,255,0.05)';
+      for (let s = 0; s < 26; s++) {
+        g.fillRect(x * tile + Math.random() * tile, y * tile + Math.random() * tile, 2, 2);
+      }
+      g.fillStyle = 'rgba(40,48,58,0.06)';
+      for (let s = 0; s < 20; s++) {
+        g.fillRect(x * tile + Math.random() * tile, y * tile + Math.random() * tile, 2, 2);
+      }
+    }
+  }
+  g.strokeStyle = 'rgba(52,60,70,0.55)';
+  g.lineWidth = 3;
+  for (let i = 0; i <= size / tile; i++) {
+    g.beginPath(); g.moveTo(i * tile, 0); g.lineTo(i * tile, size); g.stroke();
+    g.beginPath(); g.moveTo(0, i * tile); g.lineTo(size, i * tile); g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return tex;
+}
+
+const TILE = 4;                 // world units per texture repeat (4 tiles of 1m)
+const PLATE = 480;              // plane size; fog hides the edge
+const plateTex = makeBaseplateTexture();
+plateTex.repeat.set(PLATE / TILE, PLATE / TILE);
+const baseplate = new THREE.Mesh(
+  new THREE.PlaneGeometry(PLATE, PLATE),
+  new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.94, metalness: 0.02 })
+);
+baseplate.rotation.x = -Math.PI / 2;
+baseplate.receiveShadow = true;
+scene.add(baseplate);
+
+// ---------------------------------------------------------------------------
+// Player model: a cheerful blocky character in red / gold / teal.
+// ---------------------------------------------------------------------------
+function box(w, h, d, color, x = 0, y = 0, z = 0, roughness = 0.72) {
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.02 })
+  );
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = false;
+  return m;
+}
+
+const playerModel = new THREE.Group();
+const body = new THREE.Group();
+playerModel.add(body);
+
+// Legs (pivot at the hip so they swing naturally)
+function makeLeg(side) {
+  const hip = new THREE.Group();
+  hip.position.set(0.14 * side, 0.82, 0);
+  hip.add(box(0.24, 0.72, 0.27, 0x14532d, 0, -0.36, 0));       // trousers (deep green)
+  hip.add(box(0.26, 0.14, 0.34, 0x3b2a1e, 0, -0.76, 0.035));   // shoe
+  body.add(hip);
+  return hip;
+}
+const legL = makeLeg(-1), legR = makeLeg(1);
+
+// Torso: festive red top with a gold sash and teal trim
+body.add(box(0.62, 0.78, 0.34, 0xd92b2b, 0, 1.21, 0));
+body.add(box(0.64, 0.16, 0.36, 0xffb627, 0, 0.94, 0));         // gold belt
+body.add(box(0.64, 0.10, 0.36, 0x0e7c7b, 0, 1.55, 0));         // teal collar
+body.add(box(0.16, 0.62, 0.03, 0xffb627, 0, 1.24, 0.185));     // gold front stripe
+
+// Arms (pivot at the shoulder)
+function makeArm(side) {
+  const shoulder = new THREE.Group();
+  shoulder.position.set(0.40 * side, 1.52, 0);
+  shoulder.add(box(0.21, 0.34, 0.24, 0xd92b2b, 0, -0.17, 0));  // sleeve
+  shoulder.add(box(0.20, 0.38, 0.22, 0xf2b98a, 0, -0.52, 0));  // forearm / hand
+  shoulder.rotation.z = 0.06 * side;
+  body.add(shoulder);
+  return shoulder;
+}
+const armL = makeArm(-1), armR = makeArm(1);
+
+// Head with hair, eyes and a gold headband
+const head = new THREE.Group();
+head.position.set(0, 1.60, 0);
+head.add(box(0.52, 0.52, 0.50, 0xf2b98a, 0, 0.26, 0));         // face
+head.add(box(0.56, 0.20, 0.54, 0x2b2118, 0, 0.48, -0.01));     // hair top
+head.add(box(0.56, 0.34, 0.10, 0x2b2118, 0, 0.30, -0.24));     // hair back
+head.add(box(0.54, 0.11, 0.52, 0xffb627, 0, 0.40, 0));         // gold headband
+head.add(box(0.07, 0.10, 0.02, 0x17202a, -0.13, 0.26, 0.26));  // eye
+head.add(box(0.07, 0.10, 0.02, 0x17202a,  0.13, 0.26, 0.26));  // eye
+head.add(box(0.16, 0.035, 0.02, 0x8a4b2a, 0, 0.10, 0.26));     // mouth
+body.add(head);
+scene.add(playerModel);
+
+// Soft blob shadow helper (in addition to the real shadow, keeps grounding
+// readable at glancing angles on small screens)
+const blob = new THREE.Mesh(
+  new THREE.CircleGeometry(0.52, 28),
+  new THREE.MeshBasicMaterial({ color: 0x1c2733, transparent: true, opacity: 0.28, depthWrite: false })
+);
+blob.rotation.x = -Math.PI / 2;
+blob.position.y = 0.02;
+scene.add(blob);
+
+// ---------------------------------------------------------------------------
+// Player physics: smooth acceleration, gravity, jumping with coyote time
+// and jump buffering. Ground is the baseplate at y = 0 (for now).
+// ---------------------------------------------------------------------------
+const player = {
+  pos: new THREE.Vector3(0, 0, 6),
+  vel: new THREE.Vector3(),
+  yaw: Math.PI,          // facing -Z... model is built facing +Z, handled below
+  pitch: -0.08,
+  grounded: true,
+  coyote: 0,
+  jumpBuffer: 0,
+  walkCycle: 0,
+  squash: 0,
+  facing: Math.PI
+};
+const WALK_SPEED = 5.6;
+const SPRINT_SPEED = 8.6;
+const GRAVITY = 30;
+const JUMP_VELOCITY = 10.2;
+const EYE_HEIGHT = 1.78;
+
+let firstPerson = false;
+let sprintToggle = false;
+
+// ---------------------------------------------------------------------------
+// Input — keyboard / mouse
+// ---------------------------------------------------------------------------
+const keys = new Set();
+let started = false;
+const startCard = document.getElementById('start-card');
+const playBtn = document.getElementById('play-btn');
+const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+if (isTouch) {
+  document.body.classList.add('touch');
+  document.getElementById('start-controls').innerHTML =
+    'Left stick to move, drag to look around.<br>Buttons to jump, sprint and switch camera.';
+}
+
+function start() {
+  if (started) return;
+  started = true;
+  startCard.classList.add('hidden');
+  if (!isTouch) canvas.requestPointerLock?.();
+}
+playBtn.addEventListener('click', start);
+canvas.addEventListener('click', () => {
+  if (started && !isTouch && document.pointerLockElement !== canvas) {
+    canvas.requestPointerLock?.();
+  }
+});
+
+window.addEventListener('keydown', (e) => {
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (e.repeat) return;
+  keys.add(e.code);
+  if (e.code === 'Space') player.jumpBuffer = 0.14;
+  if (e.code === 'KeyV' || e.code === 'KeyC') toggleCamera();
+  if (!started && (e.code === 'Enter' || e.code === 'Space')) start();
+});
+window.addEventListener('keyup', (e) => keys.delete(e.code));
+window.addEventListener('blur', () => keys.clear());
+
+document.addEventListener('mousemove', (e) => {
+  if (document.pointerLockElement !== canvas) return;
+  player.yaw -= e.movementX * 0.0022;
+  player.pitch -= e.movementY * 0.0022;
+  player.pitch = THREE.MathUtils.clamp(player.pitch, -1.45, 1.45);
+});
+
+function toggleCamera() {
+  firstPerson = !firstPerson;
+  document.body.classList.toggle('first-person', firstPerson);
+  playerModel.visible = !firstPerson;
+}
+
+// ---------------------------------------------------------------------------
+// Input — touch joystick, look-drag and buttons
+// ---------------------------------------------------------------------------
+const joy = { active: false, id: null, x: 0, y: 0, mag: 0 };
+const joystickEl = document.getElementById('joystick');
+const stickEl = document.getElementById('stick');
+
+function setStick(dx, dy) {
+  const max = 42;
+  const len = Math.hypot(dx, dy);
+  const scale = len > max ? max / len : 1;
+  stickEl.style.transform = `translate(calc(-50% + ${dx * scale}px), calc(-50% + ${dy * scale}px))`;
+  joy.x = (dx * scale) / max;
+  joy.y = (dy * scale) / max;
+  joy.mag = Math.min(1, len / max);
+}
+function resetStick() {
+  joy.active = false; joy.id = null; joy.x = joy.y = joy.mag = 0;
+  stickEl.style.transform = 'translate(-50%, -50%)';
+}
+joystickEl.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); start();
+  joy.active = true; joy.id = e.pointerId;
+  joystickEl.setPointerCapture(e.pointerId);
+  const r = joystickEl.getBoundingClientRect();
+  setStick(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+});
+joystickEl.addEventListener('pointermove', (e) => {
+  if (!joy.active || e.pointerId !== joy.id) return;
+  const r = joystickEl.getBoundingClientRect();
+  setStick(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+});
+for (const ev of ['pointerup', 'pointercancel']) {
+  joystickEl.addEventListener(ev, (e) => { if (e.pointerId === joy.id) resetStick(); });
+}
+
+// Drag anywhere on the right / empty part of the screen to look.
+let look = { id: null, x: 0, y: 0 };
+canvas.addEventListener('pointerdown', (e) => {
+  if (!isTouch) return;
+  start();
+  look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!isTouch || e.pointerId !== look.id) return;
+  player.yaw -= (e.clientX - look.x) * 0.0052;
+  player.pitch -= (e.clientY - look.y) * 0.0052;
+  player.pitch = THREE.MathUtils.clamp(player.pitch, -1.45, 1.45);
+  look.x = e.clientX; look.y = e.clientY;
+});
+for (const ev of ['pointerup', 'pointercancel']) {
+  canvas.addEventListener(ev, (e) => { if (e.pointerId === look.id) look.id = null; });
+}
+
+const jumpBtn = document.getElementById('jump-btn');
+jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); start(); player.jumpBuffer = 0.14; });
+document.getElementById('camera-btn').addEventListener('pointerdown', (e) => {
+  e.preventDefault(); start(); toggleCamera();
+});
+const sprintBtn = document.getElementById('sprint-btn');
+sprintBtn.addEventListener('pointerdown', (e) => {
+  e.preventDefault(); start();
+  sprintToggle = !sprintToggle;
+  sprintBtn.classList.toggle('active', sprintToggle);
+});
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// ---------------------------------------------------------------------------
+// Movement + animation
+// ---------------------------------------------------------------------------
+const inputVec = new THREE.Vector2();
+const wishDir = new THREE.Vector3();
+const camTarget = new THREE.Vector3();
+const camPos = new THREE.Vector3(0, 4, 12);
+let fovKick = 72;
+
+function readInput() {
+  let x = 0, y = 0;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) y += 1;
+  if (keys.has('KeyS') || keys.has('ArrowDown')) y -= 1;
+  if (keys.has('KeyA') || keys.has('ArrowLeft')) x -= 1;
+  if (keys.has('KeyD') || keys.has('ArrowRight')) x += 1;
+  if (joy.active) { x += joy.x; y += -joy.y; }
+  inputVec.set(x, y);
+  if (inputVec.length() > 1) inputVec.normalize();
+  return inputVec;
+}
+
+function shortestAngle(a) {
+  while (a > Math.PI) a -= Math.PI * 2;
+  while (a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
+function step(dt) {
+  const input = readInput();
+  const sprinting = keys.has('ShiftLeft') || keys.has('ShiftRight') || sprintToggle ||
+    (joy.active && joy.mag > 0.92);
+  const speed = (sprinting ? SPRINT_SPEED : WALK_SPEED) *
+    (joy.active ? Math.max(0.25, joy.mag) : 1);
+
+  // Wish direction relative to camera yaw.
+  const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
+  wishDir.set(
+    input.x * cos - input.y * sin,
+    0,
+    -input.x * sin - input.y * cos
+  );
+  const moving = wishDir.lengthSq() > 0.0001;
+  if (moving) wishDir.normalize();
+
+  // Smooth horizontal acceleration / friction (frame-rate independent).
+  const accel = player.grounded ? 14 : 4.5;
+  const blend = 1 - Math.exp(-accel * dt);
+  player.vel.x += (wishDir.x * speed * (moving ? 1 : 0) - player.vel.x) * blend;
+  player.vel.z += (wishDir.z * speed * (moving ? 1 : 0) - player.vel.z) * blend;
+
+  // Gravity + jumping (coyote time + input buffering = forgiving jumps).
+  player.coyote = player.grounded ? 0.12 : Math.max(0, player.coyote - dt);
+  player.jumpBuffer = Math.max(0, player.jumpBuffer - dt);
+  if (player.jumpBuffer > 0 && (player.grounded || player.coyote > 0)) {
+    player.vel.y = JUMP_VELOCITY;
+    player.grounded = false;
+    player.coyote = 0;
+    player.jumpBuffer = 0;
+    player.squash = -0.35; // stretch on take-off
+  }
+  player.vel.y -= GRAVITY * dt;
+  player.vel.y = Math.max(player.vel.y, -42);
+
+  const wasGrounded = player.grounded;
+  const fallSpeed = player.vel.y;
+  player.pos.addScaledVector(player.vel, dt);
+
+  if (player.pos.y <= 0) {
+    player.pos.y = 0;
+    if (!wasGrounded && fallSpeed < -6) player.squash = Math.min(0.55, -fallSpeed * 0.028);
+    player.vel.y = 0;
+    player.grounded = true;
+  } else {
+    player.grounded = false;
+  }
+
+  // Face movement direction smoothly (third person); face camera in first.
+  const hSpeed = Math.hypot(player.vel.x, player.vel.z);
+  if (firstPerson) {
+    player.facing = player.yaw + Math.PI;
+  } else if (hSpeed > 0.35) {
+    const target = Math.atan2(player.vel.x, player.vel.z);
+    player.facing += shortestAngle(target - player.facing) * (1 - Math.exp(-12 * dt));
+  }
+
+  // Walk-cycle animation, scaled by actual speed.
+  const stride = THREE.MathUtils.clamp(hSpeed / WALK_SPEED, 0, 1.7);
+  if (player.grounded && hSpeed > 0.25) player.walkCycle += dt * (4.2 + hSpeed * 1.35);
+  const swing = Math.sin(player.walkCycle) * 0.72 * Math.min(1, stride);
+  const airPose = player.grounded ? 0 : 1;
+  legL.rotation.x += ((airPose ? 0.45 : swing) - legL.rotation.x) * (1 - Math.exp(-16 * dt));
+  legR.rotation.x += ((airPose ? -0.30 : -swing) - legR.rotation.x) * (1 - Math.exp(-16 * dt));
+  armL.rotation.x += ((airPose ? -2.35 : -swing * 0.85) - armL.rotation.x) * (1 - Math.exp(-14 * dt));
+  armR.rotation.x += ((airPose ? -2.05 : swing * 0.85) - armR.rotation.x) * (1 - Math.exp(-14 * dt));
+
+  // Bob + squash-and-stretch.
+  player.squash += (0 - player.squash) * (1 - Math.exp(-10 * dt));
+  const bob = player.grounded && hSpeed > 0.25
+    ? Math.abs(Math.sin(player.walkCycle)) * 0.055 * Math.min(1, stride) : 0;
+  body.position.y = bob;
+  body.scale.set(1 + player.squash * 0.35, 1 - player.squash * 0.45, 1 + player.squash * 0.35);
+  body.rotation.x = THREE.MathUtils.clamp(hSpeed * 0.012, 0, 0.10) * (player.grounded ? 1 : 0.4);
+  head.rotation.x = -player.pitch * 0.45;
+
+  playerModel.position.copy(player.pos);
+  playerModel.rotation.y = player.facing;
+
+  // Blob shadow shrinks/fades as you jump.
+  blob.position.set(player.pos.x, 0.02, player.pos.z);
+  const blobScale = THREE.MathUtils.clamp(1 - player.pos.y * 0.07, 0.45, 1);
+  blob.scale.setScalar(blobScale);
+  blob.material.opacity = 0.28 * blobScale;
+
+  // Infinite world illusion: plate, sky, clouds and sun follow the player.
+  baseplate.position.set(
+    Math.round(player.pos.x / TILE) * TILE, 0,
+    Math.round(player.pos.z / TILE) * TILE
+  );
+  sky.position.copy(player.pos);
+  cloudGroup.position.set(player.pos.x, 0, player.pos.z);
+  for (const cloud of cloudGroup.children) {
+    cloud.position.x += dt * 0.55;
+    if (cloud.position.x > 190) cloud.position.x -= 380;
+  }
+  sun.position.set(player.pos.x + 34, 46, player.pos.z + 22);
+  sun.target.position.copy(player.pos);
+
+  // Camera.
+  const eye = camTarget.set(player.pos.x, player.pos.y + EYE_HEIGHT, player.pos.z);
+  if (firstPerson) {
+    camera.position.copy(eye);
+    camera.rotation.order = 'YXZ';
+    camera.rotation.set(player.pitch, player.yaw, 0);
+    camPos.copy(camera.position);
+  } else {
+    const dist = 6.4;
+    const cx = eye.x + Math.sin(player.yaw) * Math.cos(player.pitch) * dist;
+    const cy = Math.max(0.55, eye.y - Math.sin(player.pitch) * dist + 0.7);
+    const cz = eye.z + Math.cos(player.yaw) * Math.cos(player.pitch) * dist;
+    const k = 1 - Math.exp(-14 * dt);
+    camPos.x += (cx - camPos.x) * k;
+    camPos.y += (cy - camPos.y) * k;
+    camPos.z += (cz - camPos.z) * k;
+    camera.position.copy(camPos);
+    camera.lookAt(eye.x, eye.y + 0.15, eye.z);
+  }
+
+  // Subtle FOV kick while sprinting.
+  const targetFov = sprinting && hSpeed > WALK_SPEED ? 77 : 72;
+  fovKick += (targetFov - fovKick) * (1 - Math.exp(-6 * dt));
+  if (Math.abs(camera.fov - fovKick) > 0.01) {
+    camera.fov = fovKick;
+    camera.updateProjectionMatrix();
+  }
+}
+
+// Fixed-timestep physics for consistent movement on any refresh rate,
+// with rendering interpolated by simply running at display rate.
+let last = performance.now();
+let accumulator = 0;
+const STEP = 1 / 120;
+function frame(now) {
+  requestAnimationFrame(frame);
+  let dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+  accumulator += dt;
+  let guard = 0;
+  while (accumulator >= STEP && guard++ < 24) {
+    step(STEP);
+    accumulator -= STEP;
+  }
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(frame);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
