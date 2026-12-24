@@ -663,6 +663,18 @@ export function runCommand(raw) {
 export function initVoxGame(hooks = {}) {
   state.hooks = hooks;
   buildHud();
+  // Touch MINE button calls mineBlock directly in the shell, bypassing
+  // attack — intercept in capture phase so punching players works on phones.
+  const mineBtn = document.getElementById('mine-btn');
+  if (mineBtn && !mineBtn.dataset.voxAttack) {
+    mineBtn.dataset.voxAttack = '1';
+    mineBtn.addEventListener('pointerdown', (e) => {
+      if (attack()) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+      }
+    }, true);
+  }
   // Fall damage comes from the shell's onLand hook; no polling tracker
   // (it double-counted spawn falls). Void is handled by onVoidRespawn.
   window.VoxGame = {
