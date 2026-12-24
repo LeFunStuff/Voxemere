@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.17</title>
+<title>Voxemere 0.0.0.18</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1145,7 +1145,7 @@
   #settings-back{ order:-1; }
   #viewmodel{ width:58px; height:58px; }
 
-  /* ---- 0.0.0.17 home + catalogue ---- */
+  /* ---- 0.0.0.18 home + catalogue ---- */
   #start-card h3,.cat-head h3{text-shadow:none !important;letter-spacing:0}
   body.catalogue-open .menu-grid,body.catalogue-open .menu-footer,
   body.catalogue-open #auth-status{visibility:hidden}
@@ -1180,7 +1180,7 @@
     #auth-status{left:36%;max-width:52vw}
   }
 
-  /* ---- 0.0.0.17 close buttons everywhere ---- */
+  /* ---- 0.0.0.18 close buttons everywhere ---- */
   .vox-close{position:absolute;top:6px;right:6px;z-index:130;width:38px;height:38px;min-width:38px;
     display:flex;align-items:center;justify-content:center;padding:0;border:2px solid #000;
     background:linear-gradient(180deg,#c0392b,#922b21);color:#fff;font-size:20px;font-weight:900;
@@ -1220,7 +1220,7 @@
   body.menu-open #help-btn{display:none}
   #game-ui-root .vox-close{z-index:999}
 
-  /* ---- 0.0.0.17b grey Ore UI, green highlights only ---- */
+  /* ---- 0.0.0.18b grey Ore UI, green highlights only ---- */
   .vox-close{background:#4a4a4a !important}
   .vox-close:hover,.vox-close:focus-visible{background:#5a5a5a !important;outline-color:#7ee787}
   #play-btn,#cat-done-btn{background:#3c8527 !important;color:#fff !important}
@@ -1248,7 +1248,7 @@
     #account-reopen{left:50%;right:auto;transform:translateX(-50%);bottom:52px}
   }
 
-  /* ---- 0.0.0.17c Ore bevel buttons, square, no gradients ---- */
+  /* ---- 0.0.0.18c Ore bevel buttons, square, no gradients ---- */
   button,select,.ghost-btn,.menu-btn,.secondary-btn,.cat-tab,.inv-tab,.cat-card{
     border-radius:0 !important;background-image:none !important;
     font-family:"Trebuchet MS",Verdana,system-ui,sans-serif !important;
@@ -1264,6 +1264,12 @@
     #auth-status{bottom:calc(44dvh + 66px) !important;left:50% !important;max-width:92vw !important;
       text-align:center;background:rgba(0,0,0,.45);padding:4px 8px}
   }
+  /* 0.0.0.18 post feel: soft vignette + underwater tint */
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
+    background:radial-gradient(ellipse at center,transparent 62%,rgba(8,14,24,.26) 100%);}
+  #underwater{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;
+    background:radial-gradient(ellipse at center,rgba(20,90,180,.28),rgba(6,40,110,.55));
+    transition:opacity .25s;}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1271,6 +1277,7 @@
 </head>
 <body class="menu-open">
 <canvas id="game"></canvas>
+<div id="vignette"></div><div id="underwater"></div>
 <div id="loading-screen" aria-label="Loading">
   <h1 id="loading-logo">VOXE<span>MERE</span></h1>
   <p id="loading-status">Loading world…</p>
@@ -1280,7 +1287,7 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.17</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.18</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory</div>
@@ -1349,7 +1356,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.17</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.18</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1439,7 +1446,7 @@
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.17 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.18 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1464,7 +1471,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.17';
+const VOXEMERE_VERSION = '0.0.0.18';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1586,7 +1593,7 @@ for (let i = 0; i < moteCount; i++) {
 }
 const moteGeo = new THREE.BufferGeometry();
 moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
-const moteMat = new THREE.PointsMaterial({ color: 0xfff2b0, size: 0.14, transparent: true,
+const moteMat = new THREE.PointsMaterial({ color: 0xfff2b0, size: 0.09, transparent: true,
   opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending });
 const motes = new THREE.Points(moteGeo, moteMat);
 motes.frustumCulled = false;
@@ -3859,7 +3866,12 @@ function frame(now) {
         if (a.array[i * 3 + 1] < -1) a.array[i * 3 + 1] = 10;
       }
       a.needsUpdate = true; }
-    scene.fog.color.copy(sky.material.uniforms.horizon.value); // sky-matched fog // one shared material, set once
+    scene.fog.color.copy(sky.material.uniforms.horizon.value); // sky-matched fog
+    sky.material.uniforms.sunCol.value.setHex(0xfff2c4).lerp(new THREE.Color(0xff8a3c), dusk * 0.8);
+    const uw = started && camera.position.y < 12.82;
+    document.getElementById('underwater').style.opacity = uw ? '1' : '0';
+    scene.fog.near = uw ? 2 : 40; scene.fog.far = uw ? 26 : 80;
+    if (uw) scene.fog.color.setHex(0x144a8a);
     if (now - (frame._musicMoodAt || 0) > 2000) { frame._musicMoodAt = now; voxAudio.setDayNight?.(t); }
   }
   if (!started) { // slow panorama orbit behind the main menu
@@ -4019,7 +4031,7 @@ try { const u = new URL(location.href);
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
-const RUNNING_VERSION = '0.0.0.17';
+const RUNNING_VERSION = '0.0.0.18';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -4336,7 +4348,7 @@ window.addEventListener('pagehide', savePlayerState);
 
 </script>
 <script>
-// ---- 0.0.0.17 close buttons + Esc stack (shell) ----
+// ---- 0.0.0.18 close buttons + Esc stack (shell) ----
 {
   const $=id=>document.getElementById(id);
   const closeCatalogue=()=>{ $('avatar-catalogue')?.classList.remove('open');

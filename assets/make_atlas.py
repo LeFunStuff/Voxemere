@@ -151,15 +151,16 @@ def bevel(img, light_a=70, dark_a=80):
     d.rectangle([S - w, 0, S - 1, S - 1], fill=(0, 0, 0, dark_a // 2))
 
 
+
 def finish(img, do_bevel=True):
     if do_bevel:
         bevel(img, light_a=95, dark_a=105)
     out = img.resize((TILE, TILE), Image.LANCZOS)
     # Education/Dragon Dance direction: brighter, cleaner, punchier colour
     # with defined edges (original art; style reference only).
-    out = ImageEnhance.Color(out).enhance(1.14)
+    out = ImageEnhance.Color(out).enhance(0.88)  # 0.0.0.18 de-neon grade
     out = ImageEnhance.Contrast(out).enhance(1.07)
-    out = ImageEnhance.Brightness(out).enhance(1.04)
+    out = ImageEnhance.Brightness(out).enhance(0.99)
     out = ImageEnhance.Sharpness(out).enhance(1.35)
     return out
 
@@ -838,6 +839,23 @@ def education_tiles():
                 for x in range(max(0, x0), min(16, x0 + 7)):
                     px[x, y] = C(rng.choice(["#7d7d7d", "#858585", "#757575"]))
     tiles.append(img)
+    # 0.0.0.18 detail pass (education pack)
+    rng = random.Random(301); px = tiles[0].load()
+    for _ in range(46): px[rng.randrange(16), rng.randrange(16)] = C(rng.choice(["#4a7d38", "#86c96a"]))
+    rng = random.Random(302); px = tiles[3].load()
+    for _ in range(7):
+        x, y = rng.randrange(12), rng.randrange(16)
+        for i in range(4): px[min(15, x + i), y] = C("#5f5f5f")
+    rng = random.Random(303); px = tiles[6].load()
+    for _ in range(26):
+        x, y = rng.randrange(13), rng.randrange(16)
+        if y % 4 != 3: px[x, y] = C("#8a6f42"); px[x + 1, y] = C("#8a6f42")
+    rng = random.Random(304); px = tiles[2].load()
+    for _ in range(14): px[rng.randrange(16), rng.randrange(16)] = C("#b8a58c")
+    rng = random.Random(305); px = tiles[7].load()
+    for _ in range(24):
+        x, y = rng.randrange(16), rng.randrange(16)
+        if px[x, y][3]: px[x, y] = C("#5da244")
     return [t.resize((TILE, TILE), Image.NEAREST) for t in tiles]
 
 
