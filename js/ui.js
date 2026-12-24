@@ -28,7 +28,7 @@ function injectStyles() {
   style.textContent = `
     /* Education-style cleanup: chunky rounded panels, clear type. */
     #start-card { border-radius: 22px; }
-    #hint { font-size: 12.5px; }
+    #hint { font-size: 12.5px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 64px) !important; }
     /* Phone fixes from Azure's screenshot: chat/Send/Sprint overlap and
        oversized touch buttons. */
     @media (max-width: 700px) {

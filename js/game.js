@@ -452,7 +452,8 @@ export function runCommand(raw) {
 export function initVoxGame(hooks = {}) {
   state.hooks = hooks;
   buildHud();
-  setInterval(tickFall, 100);
+  // Fall damage comes from the shell's onLand hook; no polling tracker
+  // (it double-counted spawn falls). Void is handled by onVoidRespawn.
   window.VoxGame = {
     health, damage, heal, onDeath, respawn, attack, emote,
     runCommand, handleRemoteEvent, killFeed, score, EMOTES,
