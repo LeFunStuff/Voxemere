@@ -111,6 +111,12 @@
   #play-btn:active { transform: scale(.97); }
   .hidden { display: none !important; }
   #start-card { max-height: calc(100dvh - 24px); overflow-y: auto; }
+  body.menu-open #title, body.menu-open #hint { display: none; }
+  @media (max-width: 560px) {
+    #start-card { padding: 18px 16px 16px; border-radius: 20px; }
+    #start-card h2 { font-size: 28px; }
+    .colour-row { grid-template-columns: repeat(2, 1fr); }
+  }
   .auth-grid { display: grid; gap: 9px; margin-top: 14px; text-align: left; }
   .auth-grid label { font-size: 13px; font-weight: 850; }
   .auth-grid input, .auth-grid select {
@@ -167,7 +173,7 @@
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
 </head>
-<body>
+<body class="menu-open">
 <canvas id="game"></canvas>
 
 <div class="hud" id="title">
@@ -547,6 +553,7 @@ function start() {
   myAvatar = readAvatarFromForm();
   rebuildLocalCharacter();
   startCard.classList.add('hidden');
+  document.body.classList.remove('menu-open');
   if (!isTouch) canvas.requestPointerLock?.();
   joinWorld();
 }
