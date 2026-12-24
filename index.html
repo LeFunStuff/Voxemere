@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.14</title>
+<title>Voxemere 0.0.0.15</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1145,7 +1145,7 @@
   #settings-back{ order:-1; }
   #viewmodel{ width:58px; height:58px; }
 
-  /* ---- 0.0.0.14 home + catalogue ---- */
+  /* ---- 0.0.0.15 home + catalogue ---- */
   #start-card h3,.cat-head h3{text-shadow:none !important;letter-spacing:0}
   body.catalogue-open .menu-grid,body.catalogue-open .menu-footer,
   body.catalogue-open #auth-status{visibility:hidden}
@@ -1179,6 +1179,91 @@
     .menu-account .menu-note{display:none}
     #auth-status{left:36%;max-width:52vw}
   }
+
+  /* ---- 0.0.0.15 close buttons everywhere ---- */
+  .vox-close{position:absolute;top:6px;right:6px;z-index:130;width:38px;height:38px;min-width:38px;
+    display:flex;align-items:center;justify-content:center;padding:0;border:2px solid #000;
+    background:linear-gradient(180deg,#c0392b,#922b21);color:#fff;font-size:20px;font-weight:900;
+    line-height:1;cursor:pointer;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.35)}
+  .vox-close:hover,.vox-close:focus-visible{filter:brightness(1.18);outline:2px solid #fff;outline-offset:-4px}
+  .vox-close:active{transform:translateY(1px)}
+  #inventory-panel,#online-panel,#chat-box,.menu-account,.cat-panel{position:relative}
+  #inventory-panel{position:fixed}
+  #online-panel{position:fixed}
+  body.chat-open #chat-box{position:fixed}
+  .menu-account{position:absolute}
+  #chat-close{display:none}
+  body.chat-open #chat-close{display:flex;top:calc(var(--sat) + 6px);right:calc(var(--sar,0px) + 6px)}
+  body.chat-open #chat-log{margin-top:44px}
+  #settings-close{display:none}
+  body.settings-open #settings-close{display:flex}
+  body.settings-open .menu-row{position:fixed;padding-top:48px !important}
+  #account-reopen{display:none;position:absolute;right:12px;bottom:30px;z-index:60;padding:10px 14px;
+    background:rgba(24,24,24,.9);color:#fff;border:2px solid #000;font-weight:800;cursor:pointer}
+  body.account-collapsed .menu-account{display:none !important}
+  body.account-collapsed #account-reopen{display:block}
+  body.menu-open #account-reopen{bottom:30px}
+  #hint{padding-right:44px}
+  #hint-close{width:30px;height:30px;min-width:30px;font-size:16px;top:50%;transform:translateY(-50%)}
+  #loading-tip{position:relative;padding-right:40px}
+  #loading-tip-close{width:30px;height:30px;min-width:30px;font-size:16px;top:50%;transform:translateY(-50%)}
+  #update-banner{padding-right:48px}
+  #update-close{width:30px;height:30px;min-width:30px;font-size:16px;top:50%;transform:translateY(-50%)}
+  #help-panel{position:fixed;inset:0;z-index:125;display:none;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.55);padding:14px;box-sizing:border-box}
+  #help-panel.open{display:flex}
+  .help-card{position:relative;width:min(560px,96vw);max-height:90dvh;overflow:auto;background:#c6c6c6;color:#222;
+    border:3px solid #000;padding:18px 20px;box-shadow:inset 0 0 0 2px #fff}
+  .help-card h3{margin:0 44px 10px 0;font-size:22px}
+  .help-card li{margin:6px 0;font-weight:600}
+  #help-btn{position:fixed;z-index:36;top:var(--sat);right:calc(var(--sar,0px) + 92px);width:34px;height:34px}
+  body.menu-open #help-btn{display:none}
+  #game-ui-root .vox-close{z-index:999}
+
+  /* ---- 0.0.0.15b grey Ore UI, green highlights only ---- */
+  .vox-close{background:#4a4a4a !important}
+  .vox-close:hover,.vox-close:focus-visible{background:#5a5a5a !important;outline-color:#7ee787}
+  #play-btn,#cat-done-btn{background:#3c8527 !important;color:#fff !important}
+  #guest-btn,#settings-btn,.menu-btn,.secondary-btn,.ghost-btn,#cat-upload-btn,
+  #inventory-close,#chat-send,#help-btn,#account-reopen,#avatar-pick-btn{
+    background:#6f6f6f !important;color:#fff !important}
+  #login-btn,#signup-btn{background:#6f6f6f !important;color:#fff !important}
+  .cat-tab,.inv-tab{background:#8b8b8b !important;color:#222 !important}
+  .cat-tab.active,.inv-tab.active{background:#e8e8e8 !important;box-shadow:inset 0 -4px 0 #3c8527}
+  .cat-card{background:#8b8b8b !important}
+  .cat-card.selected{outline:3px solid #3c8527 !important}
+  .cat-preview{background:linear-gradient(180deg,#aebfc7 55%,#8b8b8b 55%) !important;color:#222}
+  .menu-sub,.menu-footer,#auth-status{color:#e8e8e8 !important}
+  .menu-main h2 span,#loading-logo span{color:#7ee787 !important}
+  #splash,.splash{color:#e8e8e8 !important}
+  #loading-tip{color:#e8e8e8 !important}
+  #loading-fill{background:#3c8527 !important}
+  #update-banner{background:#4a4a4a !important;color:#fff !important}
+  #fps-meter{left:calc(var(--sal) + 6px) !important;top:calc(var(--sat) + 6px) !important;color:#e8e8e8 !important}
+  body.menu-open #fps-meter{top:calc(var(--sat) + 6px) !important}
+  @media (orientation:portrait){
+    .menu-account{left:50% !important;right:auto !important;transform:translateX(-50%);
+      width:min(340px,94vw) !important;max-height:44dvh !important;overflow-y:auto !important;
+      bottom:52px !important}
+    #account-reopen{left:50%;right:auto;transform:translateX(-50%);bottom:52px}
+  }
+
+  /* ---- 0.0.0.15c Ore bevel buttons, square, no gradients ---- */
+  button,select,.ghost-btn,.menu-btn,.secondary-btn,.cat-tab,.inv-tab,.cat-card{
+    border-radius:0 !important;background-image:none !important;
+    font-family:"Trebuchet MS",Verdana,system-ui,sans-serif !important;
+    font-weight:800;letter-spacing:.3px;text-shadow:1px 1px 0 rgba(0,0,0,.45);
+    border:2px solid #000 !important;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.35),
+      inset 2px 0 0 rgba(255,255,255,.18),inset -2px 0 0 rgba(0,0,0,.22) !important}
+  button:active,select:active{box-shadow:inset 0 3px 0 rgba(0,0,0,.35) !important;transform:translateY(1px)}
+  #play-btn,#cat-done-btn{background:#3c8527 !important}
+  .menu-sub::after{color:#e8e8e8 !important}
+  input{border-radius:0 !important}
+  @media (orientation:portrait){
+    #auth-status{bottom:calc(44dvh + 66px) !important;left:50% !important;max-width:92vw !important;
+      text-align:center;background:rgba(0,0,0,.45);padding:4px 8px}
+  }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1190,27 +1275,28 @@
   <h1 id="loading-logo">VOXE<span>MERE</span></h1>
   <p id="loading-status">Loading world…</p>
   <div id="loading-bar"><div id="loading-fill"></div></div>
-  <p id="loading-tip">Tip: tap to place, hold to mine.</p>
+  <p id="loading-tip"><span id="loading-tip-text">Tip: tap to place, hold to mine.</span><button class="vox-close" id="loading-tip-close" type="button" aria-label="Dismiss tip">✕</button></p>
 </div>
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.14</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.15</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
-<div class="hud" id="hint">Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory</div>
+<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory</div>
 <div class="hud" id="block-name"></div>
 <div class="hud" id="hotbar" aria-label="Hotbar"></div>
 <div id="game-ui-root"></div>
 <button id="fullscreen-btn" type="button" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
 <button id="ingame-settings-btn" type="button" title="Settings" aria-label="Settings">⚙</button>
 <button id="chat-toggle" type="button" title="Chat" aria-label="Toggle chat">💬</button>
+<button id="help-btn" type="button" title="Help (H)" aria-label="Help">?</button>
 <div id="crack-bar"><div id="crack-fill"></div></div>
 <div id="viewmodel" aria-hidden="true"><div id="vm-arm"></div></div>
 <div id="locator-bar" aria-hidden="true"><span class="loc-centre"></span></div>
 <div id="fps-meter" class="hidden" aria-hidden="true"></div>
 <div id="xp-wrap"><div id="xp-level">0</div><div id="xp-bar"><div id="xp-fill"></div></div></div>
-<button id="update-banner" type="button" class="hidden">Update available — tap to reload</button>
+<button id="update-banner" type="button" class="hidden">Update available — tap to reload<span class="vox-close" id="update-close" role="button" aria-label="Dismiss update">✕</span></button>
 
 <div class="touch-ui" id="joystick"><div id="stick"></div></div>
 <button class="touch-ui round-btn" id="jump-btn" type="button" aria-label="Jump"><span class="btn-ico">▲</span><span class="btn-lbl">Jump</span></button>
@@ -1218,7 +1304,7 @@
 <button class="touch-ui round-btn" id="sprint-btn" type="button" aria-label="Sprint"><span class="btn-ico">»</span><span class="btn-lbl">Sprint</span></button>
 <button class="touch-ui round-btn" id="crouch-btn" type="button" aria-label="Crouch"><span class="btn-ico">▼</span><span class="btn-lbl">Crouch</span></button>
 
-<div id="inventory-panel" class="hidden">
+<div id="inventory-panel" class="hidden" role="dialog" aria-label="Inventory"><button class="vox-close" id="inventory-x" type="button" aria-label="Close inventory">✕</button>
   <div class="inv-head">
     <div id="inv-avatar" aria-hidden="true">
       <div class="pv-head"></div><div class="pv-body"></div>
@@ -1243,12 +1329,12 @@
   </div>
 </div>
 
-<div class="hud hidden" id="online-panel">
+<div class="hud hidden" id="online-panel"><button class="vox-close" id="online-close" type="button" aria-label="Close player list">✕</button>
   <div id="online-count">Offline</div>
   <ul id="online-list"></ul>
 </div>
 
-<div class="hud" id="chat-box">
+<div class="hud" id="chat-box"><button class="vox-close" id="chat-close" type="button" aria-label="Close chat">✕</button>
   <div id="chat-log"></div>
   <div id="chat-suggest" class="hidden"></div>
   <form id="chat-form">
@@ -1263,7 +1349,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.14</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.15</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1271,7 +1357,7 @@
       <button id="play-btn" type="button">Play</button>
       <button id="guest-btn" class="menu-btn" type="button">Guest (offline)</button>
       <button id="settings-btn" class="ghost-btn" type="button">Settings</button>
-      <div class="btn-row menu-row">
+      <div class="btn-row menu-row"><button class="vox-close" id="settings-close" type="button" aria-label="Close settings">✕</button>
         <button id="fullscreen-menu-btn" class="ghost-btn" type="button">Fullscreen</button>
         <select id="pack-select" class="ghost-btn" aria-label="Texture pack">
           <option value="cartoon">Textures: Cartoon</option>
@@ -1293,7 +1379,7 @@
       <p id="pack-status">Default Voxemere textures. A pack you pick stays on this device only — never uploaded.</p>
       <p id="start-controls">WASD to move, mouse to look, Space to jump.<br>Left-click mine, right-click place, E inventory, V camera.</p>
     </section>
-    <section class="menu-account">
+    <section class="menu-account"><button class="vox-close" id="account-close" type="button" aria-label="Close account panel">✕</button>
       <h3>Account &amp; avatar</h3>
       <div class="auth-grid">
         <label>Username
@@ -1333,7 +1419,7 @@
   </div>
   <div id="avatar-catalogue" role="dialog" aria-label="Choose skin">
     <div class="cat-panel">
-      <div class="cat-head"><h3>Choose your skin</h3></div>
+      <div class="cat-head"><h3>Choose your skin</h3><button class="vox-close" id="cat-close" type="button" aria-label="Close skin catalogue">✕</button></div>
       <div class="cat-tabs">
         <button class="cat-tab active" data-cat="all" type="button">Skins (25)</button>
         <button class="cat-tab" data-cat="custom" type="button">Custom</button>
@@ -1353,9 +1439,19 @@
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.14 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.15 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
+<div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
+<button class="vox-close" id="help-close" type="button" aria-label="Close help">✕</button>
+<h3>Help</h3><ul>
+<li>Move: WASD / dynamic joystick · Look: mouse / drag</li>
+<li>Mine: hold left-click or tap-and-hold · Place: right-click or tap</li>
+<li>Jump: Space (hold to keep jumping) · Sprint: Ctrl · Crouch: Shift</li>
+<li>Inventory: E · Camera: V · Chat: 💬 or Enter · Help: H</li>
+<li>Creative: double-tap Jump or F to fly, hold Jump up / Crouch down</li>
+<li>Commands: type /help in chat · Close any menu: ✕ or Esc</li></ul></div></div>
+<button id="account-reopen" type="button">Account ›</button>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
@@ -1368,7 +1464,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.14';
+const VOXEMERE_VERSION = '0.0.0.15';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -3317,7 +3413,7 @@ async function loadProfile() {
 async function refreshAuthUI() {
   if (!multiplayerConfigured) {
     setAuthStatus('Multiplayer is not set up yet — add your Supabase URL and anon key in config.js. You can still play as a guest.');
-    playBtn.textContent = 'Play as guest';
+    playBtn.textContent = 'Play as guest'; document.getElementById('guest-btn')?.classList.add('hidden');
     return;
   }
   const { data } = await supabaseClient.auth.getSession();
@@ -3326,10 +3422,10 @@ async function refreshAuthUI() {
   if (currentUser) {
     await loadProfile();
     setAuthStatus(`Logged in as ${myUsername} (${currentUser.email}). Your avatar will be saved.`);
-    playBtn.textContent = 'Play multiplayer';
+    playBtn.textContent = 'Play multiplayer'; document.getElementById('guest-btn')?.classList.remove('hidden');
   } else {
     setAuthStatus('Create an account or log in for multiplayer, or play as a guest.');
-    playBtn.textContent = 'Play as guest';
+    playBtn.textContent = 'Play as guest'; document.getElementById('guest-btn')?.classList.add('hidden');
   }
 }
 
@@ -3712,10 +3808,10 @@ function frame(now) {
   if (!started) { // slow panorama orbit behind the main menu
 const a = now * 0.000045;
     const sp = world?.spawnPoint ? world.spawnPoint() : player.pos; // fixed scenic spawn panorama
-    const px = sp.x + Math.sin(a) * 24, pz = sp.z + Math.cos(a) * 24;
+    const px = sp.x + Math.sin(a) * 18, pz = sp.z + Math.cos(a) * 18;
     const ground = world?.groundHeight ? world.groundHeight(Math.floor(px), Math.floor(pz)) : sp.y;
-    camera.position.set(px, Math.max(sp.y + 10, ground + 7), pz); // above canopy/water, slow pan
-    camera.lookAt(sp.x, sp.y + 2, sp.z);
+    camera.position.set(px, Math.max(sp.y + 16, ground + 12), pz); // elevated scenic spawn clearing, above trees
+    camera.lookAt(sp.x, sp.y + 1, sp.z);
   }
   renderer.render(scene, camera);
 }
@@ -3866,7 +3962,7 @@ try { const u = new URL(location.href);
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
-const RUNNING_VERSION = '0.0.0.14';
+const RUNNING_VERSION = '0.0.0.15';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -3983,7 +4079,7 @@ window.addEventListener('pagehide', savePlayerState);
     'Tip: middle-click a block to pick it.',
     'Tip: /gamemode creative for flight and infinite blocks.',
     'Tip: the locator bar replaces XP when friends are online.'];
-  const tipEl = document.getElementById('loading-tip');
+  const tipEl = (document.getElementById('loading-tip-text')||document.getElementById('loading-tip'));
   const fillEl = document.getElementById('loading-fill');
   const statusEl = document.getElementById('loading-status');
   let tipI = 0;
@@ -4181,6 +4277,64 @@ window.addEventListener('pagehide', savePlayerState);
     setPreviewYaw: v => { previewYaw = v; } };
 })();
 
+</script>
+<script>
+// ---- 0.0.0.15 close buttons + Esc stack (shell) ----
+{
+  const $=id=>document.getElementById(id);
+  const closeCatalogue=()=>{ $('avatar-catalogue')?.classList.remove('open');
+    document.body.classList.remove('catalogue-open'); $('cat-done-btn')?.click?.(); };
+  // cat-done already removes classes; avoid recursion by direct handler below
+  $('cat-close')?.addEventListener('click',()=>{ $('avatar-catalogue')?.classList.remove('open');
+    document.body.classList.remove('catalogue-open'); });
+  $('inventory-x')?.addEventListener('click',()=>$('inventory-close')?.click());
+  $('chat-close')?.addEventListener('click',()=>document.body.classList.remove('chat-open'));
+  $('settings-close')?.addEventListener('click',()=>document.body.classList.remove('settings-open'));
+  $('account-close')?.addEventListener('click',()=>document.body.classList.add('account-collapsed'));
+  $('account-reopen')?.addEventListener('click',()=>document.body.classList.remove('account-collapsed'));
+  $('online-close')?.addEventListener('click',e=>{e.stopPropagation();$('online-panel')?.classList.add('hidden');});
+  $('hint-close')?.addEventListener('click',()=>$('hint')?.classList.add('faded'));
+  $('loading-tip-close')?.addEventListener('click',()=>{const t=$('loading-tip');if(t)t.style.display='none';});
+  $('update-close')?.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();
+    $('update-banner')?.classList.add('hidden');});
+  const help=$('help-panel');
+  const toggleHelp=force=>help?.classList.toggle('open',force!==undefined?force:!help.classList.contains('open'));
+  $('help-btn')?.addEventListener('click',()=>toggleHelp(true));
+  $('help-close')?.addEventListener('click',()=>toggleHelp(false));
+  help?.addEventListener('click',e=>{if(e.target===help)toggleHelp(false);});
+  $('avatar-catalogue')?.addEventListener('click',e=>{
+    if(e.target.id==='avatar-catalogue'){$('avatar-catalogue').classList.remove('open');
+      document.body.classList.remove('catalogue-open');}});
+  // Pause/help/death panels from Gold's ui.js: inject X into visible panels
+  const root=$('game-ui-root');
+  const inject=()=>{ if(!root)return;
+    for(const el of root.querySelectorAll(':scope > div, :scope > section')){
+      if(el.querySelector(':scope > .vox-close'))continue;
+      const txt=(el.textContent||'').trim(); if(!txt)continue;
+      if(getComputedStyle(el).position==='static')el.style.position='relative';
+      const b=document.createElement('button');b.type='button';b.className='vox-close';
+      b.textContent='✕';b.setAttribute('aria-label','Close panel');
+      b.addEventListener('click',e=>{e.stopPropagation();
+        const btn=[...el.querySelectorAll('button')].find(x=>x!==b&&
+          /resume|close|back|done|continue/i.test(x.textContent||''));
+        if(btn)btn.click(); else el.style.display='none';});
+      el.appendChild(b);
+    }};
+  if(root){inject();new MutationObserver(inject).observe(root,{childList:true,subtree:true});}
+  window.addEventListener('keydown',e=>{
+    if(e.code==='KeyH'&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))toggleHelp();
+    if(e.code!=='Escape')return;
+    if(help?.classList.contains('open'))toggleHelp(false);
+    else if(document.body.classList.contains('catalogue-open')){
+      $('avatar-catalogue')?.classList.remove('open');document.body.classList.remove('catalogue-open');}
+    else if(document.body.classList.contains('settings-open'))document.body.classList.remove('settings-open');
+    else if(!$('inventory-panel')?.classList.contains('hidden'))$('inventory-close')?.click();
+    else if(document.body.classList.contains('chat-open'))document.body.classList.remove('chat-open');
+    else return;
+    e.preventDefault();e.stopPropagation();
+  },true);
+  window.VoxClose={toggleHelp};
+}
 </script>
 </body>
 </html>

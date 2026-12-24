@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.14**
+**Version 0.0.0.15**
 
 ## Play
 
@@ -11,6 +11,10 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.15
+
+- Every menu/panel/modal has a clear ✕ close button top-right (catalogue, inventory, settings, pause/help panels, chat, account, player list, hint, loading tip, update banner) plus Esc to close the topmost menu and H for help.
 
 ## What's new in 0.0.0.14
 
