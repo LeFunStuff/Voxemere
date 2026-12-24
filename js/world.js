@@ -186,7 +186,7 @@ function isTreeAt(x, z) {
   const candX = cellX * 6 + Math.floor(hash2(cellX, cellZ, 701) * 6);
   const candZ = cellZ * 6 + Math.floor(hash2(cellX, cellZ, 702) * 6);
   if (x !== candX || z !== candZ) return false;
-  if (hash2(cellX, cellZ, 703) > 0.38) return false;
+  if (hash2(cellX, cellZ, 703) > 0.24) return false; // sparser woods, not leaf walls
   const h = terrainHeight(x, z);
   return surfaceBlock(x, z, h) === 1; // grass only
 }
@@ -199,7 +199,9 @@ function leafAt(tx, tz, x, y, z) {
   const adx = Math.abs(dx), adz = Math.abs(dz);
   if (dy === -2 || dy === -1) {
     if (adx > 2 || adz > 2) return false;
-    if (adx === 2 && adz === 2 && hash3(x, y, z, 705) < 0.6) return false; // ragged corners
+    if (adx === 2 && adz === 2) return false; // no square corners
+    if (adx + adz >= 3 && hash3(x, y, z, 705) < 0.55) return false; // ragged edges
+    if (dy === -2 && adx + adz === 2 && hash3(x, y, z, 707) < 0.3) return false;
     return true;
   }
   if (dy === 0) {
@@ -260,6 +262,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export function createWorld(opts = {}) {
   const scene = opts.scene || null;
   const renderDistance = Math.max(1, opts.renderDistance ?? DEFAULT_RENDER_DISTANCE);
+  const fancyLeaves = opts.fancyLeaves !== false;
   const supabase = opts.supabase || null;
   const lights = opts.lights || { sun: opts.sun, hemi: opts.hemi };
   let disposed = false;
@@ -391,7 +394,7 @@ export function createWorld(opts = {}) {
     }
     atlasTexture = new THREE.DataTexture(fb, 16, 16);
     atlasTexture.needsUpdate = true;
-    material = new THREE.MeshLambertMaterial({ map: atlasTexture, vertexColors: true });
+    material = new THREE.MeshLambertMaterial({ map: atlasTexture, vertexColors: true, alphaTest: 0.5 }); // leaf cutout holes in custom packs
     setAtlasUrl(opts.atlasUrl || new URL('../assets/atlas.png', import.meta.url).href);
   }
   // Swap the texture atlas at runtime (e.g. a user-supplied local texture
@@ -422,7 +425,28 @@ export function createWorld(opts = {}) {
     if (!scene) { chunk.dirty = false; return; }
     const { cx, cz, data } = chunk;
     const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE;
-    const positions = [], normals = [], uvs = [], colours = [], indices = [];
+    // Reused typed scratch buffers (grown as needed): no per-rebuild array
+    // churn / GC hitches on edit. Geometry gets sliced copies.
+    let cap = meshChunk.cap || (meshChunk.cap = 16384);
+    let positions = meshChunk.pos, normals = meshChunk.nor, uvs = meshChunk.uv,
+        colours = meshChunk.col, indices = meshChunk.idx;
+    if (!positions) {
+      positions = meshChunk.pos = new Float32Array(cap * 3);
+      normals = meshChunk.nor = new Float32Array(cap * 3);
+      colours = meshChunk.col = new Float32Array(cap * 3);
+      uvs = meshChunk.uv = new Float32Array(cap * 2);
+      indices = meshChunk.idx = new Uint32Array(cap * 6);
+    }
+    let vCount = 0, iCount = 0;
+    const grow = () => {
+      cap *= 2; meshChunk.cap = cap;
+      const cp = (old, n) => { const a = new old.constructor(cap * n); a.set(old); return a; };
+      positions = meshChunk.pos = cp(positions, 3);
+      normals = meshChunk.nor = cp(normals, 3);
+      colours = meshChunk.col = cp(colours, 3);
+      uvs = meshChunk.uv = cp(uvs, 2);
+      indices = meshChunk.idx = cp(indices, 6);
+    };
     const local = (lx, y, lz) => {
       if (y < 0) return 11;
       if (y >= WORLD_HEIGHT) return 0;
@@ -449,35 +473,44 @@ export function createWorld(opts = {}) {
             } else {
               n = local(lx + face.dir[0], y + face.dir[1], lz + face.dir[2]);
             }
-            if (n && (BLOCKS[n].opaque || n === b)) continue; // hidden face
+            if (n && ((BLOCKS[n].opaque && !(fancyLeaves && n === 6)) || (n === b && !(fancyLeaves && b === 6)))) continue; // hidden face
             const tile = def.tiles[face.kind];
             // Depth gradient: underground/cave faces darken with depth;
             // glow blocks stay warm-bright (emissive feel, no extra lights).
             const depthF = b === 12 ? 1 : Math.min(1, 0.42 + (y / 26) * 0.58);
             const shade = (b === 12 ? 1.4 : face.shade) * depthF;
-            const ndx = positions.length / 3;
+            if (vCount + 4 > cap) grow();
+            const ndx = vCount;
+            const tCol = tile % 4, tRow = Math.floor(tile / 4);
             for (const c of face.corners) {
-              positions.push(lx + c[0], y + c[1], lz + c[2]);
-              normals.push(face.dir[0], face.dir[1], face.dir[2]);
-              // Upright textures on sides; planar on top/bottom.
+              const vi = vCount * 3, ui = vCount * 2;
+              positions[vi] = lx + c[0]; positions[vi + 1] = y + c[1]; positions[vi + 2] = lz + c[2];
+              normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
               const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
               const v = face.dir[1] !== 0 ? c[2] : c[1];
-              const [uu, vv] = tileUV(tile, u, v);
-              uvs.push(uu, vv);
-              if (b === 12) colours.push(shade, shade * 0.88, shade * 0.62); else colours.push(shade, shade, shade);
+              const inset = 0.5 / 64;
+              uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+              uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+              colours[vi] = shade;
+              colours[vi + 1] = b === 12 ? shade * 0.88 : shade;
+              colours[vi + 2] = b === 12 ? shade * 0.62 : shade;
+              vCount++;
             }
-            indices.push(ndx, ndx + 1, ndx + 2, ndx + 2, ndx + 1, ndx + 3);
+            indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+            indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
           }
         }
       }
     }
     const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
-    geo.setIndex(indices);
-    geo.computeBoundingSphere();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions.slice(0, vCount * 3), 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals.slice(0, vCount * 3), 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs.slice(0, vCount * 2), 2));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colours.slice(0, vCount * 3), 3));
+    geo.setIndex(new THREE.BufferAttribute(indices.slice(0, iCount), 1));
+    geo.boundingSphere = new THREE.Sphere(
+      new THREE.Vector3(CHUNK_SIZE / 2, WORLD_HEIGHT / 2, CHUNK_SIZE / 2),
+      Math.hypot(CHUNK_SIZE, WORLD_HEIGHT, CHUNK_SIZE) / 2);
     if (chunk.mesh) {
       chunk.mesh.geometry.dispose();
       chunk.mesh.geometry = geo;
@@ -903,8 +936,12 @@ export function createWorld(opts = {}) {
     const elev = Math.sin(ang);               // sun elevation -1..1
     const dayF = clamp((elev + 0.12) / 0.45, 0, 1);
     const duskF = clamp(1 - Math.abs(elev) / 0.28, 0, 1) * (elev > -0.25 ? 1 : 0);
-    let [r, g, b] = SKY.night.map((n, i) => lerp(n, SKY.day[i], dayF));
-    [r, g, b] = [r, g, b].map((c, i) => lerp(c, SKY.sunset[i], duskF * 0.65));
+    let r = lerp(SKY.night[0], SKY.day[0], dayF);
+    let g = lerp(SKY.night[1], SKY.day[1], dayF);
+    let b = lerp(SKY.night[2], SKY.day[2], dayF);
+    r = lerp(r, SKY.sunset[0], duskF * 0.65);
+    g = lerp(g, SKY.sunset[1], duskF * 0.65);
+    b = lerp(b, SKY.sunset[2], duskF * 0.65);
     if (scene) {
       if (!scene.background || typeof scene.background.setRGB !== 'function') {
         scene.background = new THREE.Color(r, g, b);
@@ -975,18 +1012,19 @@ export function createWorld(opts = {}) {
       ensureRegionsAround(pcx, pcz);
     }
     const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    const budgetMs = 7; // keep frames smooth on phones
+    const budgetMs = 5; // keep frames smooth on phones; checked BEFORE work
+    const elapsed = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
     // Edited chunks first (player is looking at them), then new terrain.
+    // Always rebuild at least one dirty chunk so edits feel instant.
     let rebuilt = 0;
     for (const c of chunks.values()) {
       if (!c.dirty) continue;
+      if (rebuilt >= 1 && elapsed() > budgetMs) break;
       meshChunk(c);
       if (++rebuilt >= 4) break;
-      const nowR = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-      if (nowR - t0 > budgetMs) break; // remaining dirty chunks next frame
     }
     let built = 0;
-    while (buildQueue.length && built < 2) {
+    while (buildQueue.length && built < 2 && elapsed() <= budgetMs) {
       const [cx, cz] = buildQueue.shift();
       queued.delete(chunkKey(cx, cz));
       if (chunks.has(chunkKey(cx, cz))) continue;
@@ -995,8 +1033,6 @@ export function createWorld(opts = {}) {
       chunks.set(chunkKey(cx, cz), chunk);
       meshChunk(chunk);
       built++;
-      const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-      if (now - t0 > budgetMs) break;
     }
     updateSky();
   }

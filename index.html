@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.6</title>
+<title>Voxemere 0.0.0.7</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -173,7 +173,7 @@
     border: 0; border-radius: 999px; padding: 0 17px; font: inherit; font-weight: 900;
     color: #fff; background: var(--red); cursor: pointer;
   }
-  /* ---- 0.0.0.6 shell: compact HUD, hotbar, inventory (UI polish: Gold's slice) ---- */
+  /* ---- 0.0.0.7 shell: compact HUD, hotbar, inventory (UI polish: Gold's slice) ---- */
   #version-tag { font-size: 11px; font-weight: 900; letter-spacing: .08em; opacity: .9; }
   #hotbar {
     left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -364,7 +364,7 @@
     #inventory-panel { padding: 12px; }
     #inventory-panel h3 { font-size: 17px; margin-bottom: 6px; }
   }
-  /* ---- 0.0.0.6 Education-style menu + HUD proportions (own CSS/art) ---- */
+  /* ---- 0.0.0.7 Education-style menu + HUD proportions (own CSS/art) ---- */
   #menu-vignette {
     position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none;
     background:
@@ -543,7 +543,7 @@
     box-shadow: 0 6px 18px rgba(0,0,0,.3);
   }
 
-  /* ---- 0.0.0.6: locator bar, XP, crouch ---- */
+  /* ---- 0.0.0.7: locator bar, XP, crouch ---- */
   #crouch-btn { background: rgba(90,90,110,.82); right: calc(var(--sar) + var(--btn) + 10px);
     bottom: calc(var(--sab) + var(--btn) * 2.36 + 20px); }
   @media (orientation: portrait) and (max-width: 700px) {
@@ -573,7 +573,7 @@
   #xp-fill { height: 100%; width: 0%; background: #57d93d;
     transition: width .25s ease; }
 
-  /* ---- 0.0.0.6: Bedrock/Education HUD restyle ---- */
+  /* ---- 0.0.0.7: Bedrock/Education HUD restyle ---- */
   :root { --btn: clamp(46px, 11vmin, 58px); }
   body:not(.menu-open) #title { background:none; border:none; box-shadow:none; padding:2px 4px; opacity:.85; }
   body:not(.menu-open) #title h1 { font-size:13px; letter-spacing:.5px; text-shadow:1px 1px 0 rgba(0,0,0,.55); }
@@ -624,7 +624,7 @@
   #crack-fill { height:100%; width:0%; background:#fff; }
   body.menu-open #crack-bar { display:none !important; }
 
-  /* ---- 0.0.0.6 round 2 ---- */
+  /* ---- 0.0.0.7 round 2 ---- */
   .hot-slot { background-color:rgba(0,0,0,.45) !important; }
   #locator-bar { width:min(190px,34vw); height:8px; bottom:calc(var(--sab) + var(--slot) + 40px); }
   #xp-wrap { width:min(260px,46vw); }
@@ -643,7 +643,7 @@
     background-image:var(--atlas); background-size:400% 500%; background-position:var(--vm-pos,0 0);
     image-rendering:pixelated; transform:skewY(-38deg); transform-origin:top left; filter:brightness(.72); }
 
-  /* ---- 0.0.0.6 Ore UI theme (Education/Bedrock, own CSS) ---- */
+  /* ---- 0.0.0.7 Ore UI theme (Education/Bedrock, own CSS) ---- */
   body { font-family:"Segoe UI",system-ui,sans-serif; }
   .hot-slot,.inv-slot { background-image:var(--atlas) !important; background-size:400% 500% !important;
     image-rendering:pixelated; }
@@ -671,7 +671,7 @@
   #chat-log div,#online-panel { border-radius:2px !important; }
   .hot-more { background:#6f6f6f; border:2px solid; border-color:#a8a8a8 #2b2b2b #2b2b2b #a8a8a8; }
 
-  /* ---- 0.0.0.6 Education menu + Bedrock chat overlay ---- */
+  /* ---- 0.0.0.7 Education menu + Bedrock chat overlay ---- */
   body.menu-open #title { display:none; }
   #start-card { background:transparent !important; border:none; box-shadow:none;
     width:100vw; height:100dvh; max-width:none; max-height:none; padding:0; overflow:hidden; }
@@ -744,6 +744,26 @@
   @keyframes vm-swing { 0%{transform:perspective(220px) rotateY(-24deg) rotateX(10deg)}
     40%{transform:perspective(220px) rotateY(-38deg) rotateX(46deg) translate(-16px,14px)}
     100%{transform:perspective(220px) rotateY(-24deg) rotateX(10deg)} }
+  /* ---- 0.0.0.7 perf/feel + screenshot fixes ---- */
+  #fps-meter { position:fixed; z-index:30; left:calc(var(--sal) + 6px); top:calc(var(--sat) + 52px);
+    background:rgba(0,0,0,.55); color:#7ee787; font:700 12px monospace; padding:3px 7px;
+    border-radius:2px; pointer-events:none; }
+  #locator-bar { width:min(150px,30vw) !important; }
+  /* hearts aligned to hotbar left edge (hotbar is centred, ~392px wide) */
+  body > div[style*="z-index:15"], body > div[style*="z-index: 15"] {
+    left:calc(50% - 196px) !important; bottom:calc(var(--sab) + var(--slot) + 58px) !important; }
+  .round-btn { display:none; flex-direction:column; gap:0; line-height:1.05; }
+  body.touch .round-btn.touch-ui { display:flex !important; align-items:center; justify-content:center; }
+  .round-btn .btn-ico { font-size:17px; }
+  .round-btn .btn-lbl { font-size:9px; font-weight:700; letter-spacing:.3px; }
+  /* viewmodel: smaller, lower, left of touch cluster; arm attached under block */
+  #viewmodel { width:38px; height:38px;
+    right:calc(var(--sar) + var(--btn)*2 + 34px);
+    bottom:calc(var(--sab) + var(--slot) + 44px); }
+  #viewmodel::before { top:-11px; height:11px; }
+  #viewmodel::after { right:-11px; width:11px; }
+  #vm-arm { right:6px; bottom:-46px; width:17px; height:50px; transform:rotate(14deg);
+    background:linear-gradient(180deg,var(--vm-skin,#f2b98a) 0 30%,var(--vm-sleeve,#d92b2b) 30% 100%); }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -754,7 +774,7 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.6</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.7</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint">Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · V camera · Left-click mine · Right-click place · E inventory</div>
@@ -766,14 +786,15 @@
 <div id="crack-bar"><div id="crack-fill"></div></div>
 <div id="viewmodel" aria-hidden="true"><div id="vm-arm"></div></div>
 <div id="locator-bar" aria-hidden="true"><span class="loc-centre"></span></div>
+<div id="fps-meter" class="hidden" aria-hidden="true"></div>
 <div id="xp-wrap"><div id="xp-level">0</div><div id="xp-bar"><div id="xp-fill"></div></div></div>
 <button id="update-banner" type="button" class="hidden">Update available — tap to reload</button>
 
 <div class="touch-ui" id="joystick"><div id="stick"></div></div>
-<button class="touch-ui round-btn" id="jump-btn" type="button" aria-label="Jump">▲</button>
-<button class="touch-ui round-btn" id="camera-btn" type="button" aria-label="Camera">◉</button>
-<button class="touch-ui round-btn" id="sprint-btn" type="button" aria-label="Sprint">»</button>
-<button class="touch-ui round-btn" id="crouch-btn" type="button" aria-label="Crouch">▼</button>
+<button class="touch-ui round-btn" id="jump-btn" type="button" aria-label="Jump"><span class="btn-ico">▲</span><span class="btn-lbl">Jump</span></button>
+<button class="touch-ui round-btn" id="camera-btn" type="button" aria-label="Camera"><span class="btn-ico">◉</span><span class="btn-lbl">Camera</span></button>
+<button class="touch-ui round-btn" id="sprint-btn" type="button" aria-label="Sprint"><span class="btn-ico">»</span><span class="btn-lbl">Sprint</span></button>
+<button class="touch-ui round-btn" id="crouch-btn" type="button" aria-label="Crouch"><span class="btn-ico">▼</span><span class="btn-lbl">Crouch</span></button>
 
 <div id="inventory-panel" class="hidden">
   <h3>Inventory</h3>
@@ -802,7 +823,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.6</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.7</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -820,6 +841,8 @@
         <button id="pack-btn" class="ghost-btn" type="button">Load pack…</button>
         <button id="pack-reset" class="ghost-btn hidden" type="button">Reset pack</button>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="autojump-toggle" type="checkbox"> Auto-jump</label>
+        <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="fps-toggle" type="checkbox"> FPS</label>
+        <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="fancy-toggle" type="checkbox"> Fancy leaves</label>
       </div>
       <input id="pack-input" type="file" accept=".zip,image/png,image/jpeg,image/webp" multiple hidden>
       <p id="pack-status">Default Voxemere textures. A pack you pick stays on this device only — never uploaded.</p>
@@ -862,7 +885,7 @@
     </section>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.6 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.7 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <script src="config.js"></script>
@@ -877,7 +900,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.6';
+const VOXEMERE_VERSION = '0.0.0.7';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -887,11 +910,12 @@ window.VoxAudio = voxAudio;
 // ---------------------------------------------------------------------------
 const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const canvas = document.getElementById('game');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const MAX_PIXEL_RATIO = isTouchDevice ? 1.5 : 2; // phone GPU: fill-rate is the bottleneck
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouchDevice, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = isTouchDevice ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.18;
@@ -938,10 +962,14 @@ scene.add(sky);
 
 // A few soft, flat, stylised clouds drifting slowly. They wrap around the
 // player so the sky always feels alive without ever changing colour.
+const SKY_TOP_NIGHT = new THREE.Color(0x0b1e3a), SKY_TOP_DAY = new THREE.Color(0x2f7fe0);
+const SKY_HOR_NIGHT = new THREE.Color(0x16283f), SKY_HOR_DAY = new THREE.Color(0xbfe6ff);
+const SKY_DUSK = new THREE.Color(0xff9a4d);
+let cloudMatShared = null;
 const cloudGroup = new THREE.Group();
 scene.add(cloudGroup);
 {
-  const cloudMat = new THREE.MeshStandardMaterial({
+  const cloudMat = cloudMatShared = new THREE.MeshStandardMaterial({
     color: 0xffffff, roughness: 1, metalness: 0,
     emissive: 0xdcefff, emissiveIntensity: 0.35, flatShading: true
   });
@@ -1117,8 +1145,8 @@ const player = {
 };
 const WALK_SPEED = 5.6;
 const SPRINT_SPEED = 8.6;
-const GRAVITY = 30;
-const JUMP_VELOCITY = 10.2;
+const GRAVITY = 32;
+const JUMP_VELOCITY = 9.6; // ~1.44-block jump, less floaty
 const EYE_HEIGHT = 1.78;
 
 let firstPerson = false;
@@ -1353,6 +1381,35 @@ const playBtn = document.getElementById('play-btn');
 const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 let autoJump = (() => { try { const v = localStorage.getItem('vox-autojump');
   return v === null ? isTouch : v === '1'; } catch { return isTouch; } })();
+let fpsMeterOn = (() => { try { return localStorage.getItem('vox-fps') === '1'; } catch { return false; } })();
+const fpsEl = document.getElementById('fps-meter');
+function applyFpsMeter() { if (fpsEl) fpsEl.classList.toggle('hidden', !fpsMeterOn); }
+{
+  const t = document.getElementById('fps-toggle');
+  if (t) { t.checked = fpsMeterOn; applyFpsMeter();
+    t.addEventListener('change', () => { fpsMeterOn = t.checked; applyFpsMeter();
+      try { localStorage.setItem('vox-fps', fpsMeterOn ? '1' : '0'); } catch {} }); }
+}
+const fpsRing = new Float32Array(120); let fpsIdx = 0, fpsCount = 0, fpsLastPaint = 0;
+function updateFpsMeter(now, dt) {
+  if (!fpsMeterOn || !fpsEl) return;
+  fpsRing[fpsIdx] = dt * 1000; fpsIdx = (fpsIdx + 1) % fpsRing.length;
+  fpsCount = Math.min(fpsCount + 1, fpsRing.length);
+  if (now - fpsLastPaint < 500) return;
+  fpsLastPaint = now;
+  const arr = [...fpsRing.slice(0, fpsCount)].sort((a, b) => a - b);
+  const med = arr[Math.floor(arr.length / 2)] || 0;
+  const p95 = arr[Math.floor(arr.length * 0.95)] || med;
+  fpsEl.textContent = `${Math.round(1000 / Math.max(med, 0.01))} FPS · ${med.toFixed(1)}ms · p95 ${p95.toFixed(1)}ms`;
+}
+{
+  const t = document.getElementById('fancy-toggle');
+  if (t) { try { t.checked = localStorage.getItem('vox-fancy') !== '0'; } catch { t.checked = true; }
+    t.addEventListener('change', () => {
+      try { localStorage.setItem('vox-fancy', t.checked ? '1' : '0'); } catch {}
+      addChatMessage?.('Voxemere', 'Fancy leaves ' + (t.checked ? 'on' : 'off') + ' — reload to apply.');
+    }); }
+}
 {
   const t = document.getElementById('autojump-toggle');
   if (t) { t.checked = autoJump;
@@ -1419,6 +1476,9 @@ document.getElementById('settings-btn')?.addEventListener('click', () => {
   const sync = () => { for (const [id, prop] of map) {
     const el = document.getElementById(id);
     if (el && preview) preview.style.setProperty(prop, el.value);
+    if (el) { const vm = document.getElementById('viewmodel');
+      if (vm && prop === '--pv-skin') vm.style.setProperty('--vm-skin', el.value);
+      if (vm && prop === '--pv-top') vm.style.setProperty('--vm-sleeve', el.value); }
   } };
   for (const [id] of map) document.getElementById(id)?.addEventListener('input', sync);
   sync();
@@ -1839,7 +1899,7 @@ function step(dt) {
   if (moving) wishDir.normalize();
 
   // Smooth horizontal acceleration / friction (frame-rate independent).
-  const accel = player.grounded ? 14 : 4.5;
+  const accel = player.grounded ? (moving ? 18 : 16) : 6; // snappy start/stop, Bedrock-like
   const blend = 1 - Math.exp(-accel * dt);
   player.vel.x += (wishDir.x * speed * (moving ? 1 : 0) - player.vel.x) * blend;
   player.vel.z += (wishDir.z * speed * (moving ? 1 : 0) - player.vel.z) * blend;
@@ -1894,6 +1954,7 @@ function step(dt) {
         const fallDistance = Math.max(0, (player.peakY ?? player.pos.y) - player.pos.y);
         if (fallDistance > 1.2 && (player.airTime || 0) > 0.25 && fallSpeed < -6) {
           player.squash = Math.min(0.55, -fallSpeed * 0.028);
+          player.landDip = Math.min(0.22, -fallSpeed * 0.012);
           voxAudio.play?.('land');
           window.VoxGame?.onLand?.(fallSpeed, fallDistance);
         }
@@ -1922,8 +1983,13 @@ function step(dt) {
     window.VoxGame?.onVoidRespawn?.();
   }
 
+  player.hSpeed = Math.hypot(player.vel.x, player.vel.z);
+  player.sprinting = sprinting;
+}
+function updateVisual(dt) {
+  const sprinting = player.sprinting;
   // Face movement direction smoothly (third person); face camera in first.
-  const hSpeed = Math.hypot(player.vel.x, player.vel.z);
+  const hSpeed = player.hSpeed || 0;
   if (firstPerson) {
     player.facing = player.yaw + Math.PI;
   } else if (hSpeed > 0.35) {
@@ -1976,7 +2042,8 @@ function step(dt) {
   sun.target.position.copy(player.pos);
 
   // Camera.
-  const eye = camTarget.set(player.pos.x, player.pos.y + (crouching ? EYE_HEIGHT - 0.32 : EYE_HEIGHT), player.pos.z);
+  player.landDip = (player.landDip || 0) * Math.exp(-9 * dt);
+  const eye = camTarget.set(player.pos.x, player.pos.y + (crouching ? EYE_HEIGHT - 0.32 : EYE_HEIGHT) - player.landDip, player.pos.z);
   if (firstPerson) {
     camera.position.copy(eye);
     camera.rotation.order = 'YXZ';
@@ -2028,6 +2095,7 @@ let joinedWorld = false;
 // to broadcast + localStorage. See js/world.js.
 world = createWorld({
   scene, camera, renderer,
+  fancyLeaves: (() => { try { return localStorage.getItem('vox-fancy') !== '0'; } catch { return true; } })(),
   atlasUrl: window.__voxPackUrl || ATLAS_DATA_URL,
   lights: { sun, hemi },
   getPlayerPos: () => ({ x: player.pos.x, y: player.pos.y, z: player.pos.z }),
@@ -2605,7 +2673,7 @@ window.addEventListener('beforeunload', () => { leaveWorld(); });
 // with rendering interpolated by simply running at display rate.
 let last = performance.now();
 let accumulator = 0;
-const STEP = 1 / 120;
+const STEP = 1 / 60; // physics 60Hz; visuals/camera run per display frame
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = Math.min(0.1, (now - last) / 1000);
@@ -2616,8 +2684,10 @@ function frame(now) {
     step(STEP);
     accumulator -= STEP;
   }
+  updateVisual(dt);
   updateMultiplayer(dt);
   updateBreaking(dt);
+  updateFpsMeter(now, dt);
   world?.update?.(dt);
   // Night readability floor (never pitch black on a phone)
   if (hemi.intensity < 0.38) hemi.intensity = 0.38;
@@ -2639,15 +2709,11 @@ function frame(now) {
     const sunH = Math.sin(t * Math.PI * 2);
     const day = THREE.MathUtils.clamp(sunH * 1.6 + 0.25, 0, 1);
     const dusk = Math.max(0, 1 - Math.abs(sunH) * 3.2);
-    const top = new THREE.Color(0x0b1e3a).lerp(new THREE.Color(0x2f7fe0), day);
-    const horizon = new THREE.Color(0x16283f).lerp(new THREE.Color(0xbfe6ff), day)
-      .lerp(new THREE.Color(0xff9a4d), dusk * 0.55);
-    sky.material.uniforms.top.value.copy(top);
-    sky.material.uniforms.horizon.value.copy(horizon);
+    sky.material.uniforms.top.value.copy(SKY_TOP_NIGHT).lerp(SKY_TOP_DAY, day);
+    sky.material.uniforms.horizon.value.copy(SKY_HOR_NIGHT).lerp(SKY_HOR_DAY, day)
+      .lerp(SKY_DUSK, dusk * 0.55);
     sky.material.uniforms.sunDir.value.set(Math.cos(t * Math.PI * 2), Math.max(sunH, -0.25), 0.35).normalize();
-    cloudGroup.children.forEach((c) => c.children.forEach((m) => {
-      m.material.emissiveIntensity = 0.05 + day * 0.3;
-    }));
+    cloudMatShared.emissiveIntensity = 0.05 + day * 0.3; // one shared material, set once
   }
   if (!started) { // slow panorama orbit behind the main menu
     const a = now * 0.000045;
@@ -2658,12 +2724,15 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-window.addEventListener('resize', () => {
+function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
   renderer.setSize(window.innerWidth, window.innerHeight);
-});
+}
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', () => setTimeout(onResize, 60));
+window.visualViewport?.addEventListener('resize', onResize);
 
 
 
@@ -2726,7 +2795,7 @@ window.addEventListener('resize', () => {
   });
 }
 
-// ---- XP + locator bar (0.0.0.6) ----
+// ---- XP + locator bar (0.0.0.7) ----
 let xpTotal = 0;
 function xpLevelInfo(total) {
   let level = 0, rest = total, need = 20;
@@ -2764,24 +2833,26 @@ window.VoxLocator = { rel: locatorRel };
 function renderLocator() {
   const bar = document.getElementById('locator-bar');
   if (!bar) return;
-  bar.querySelectorAll('.loc-dot').forEach((d) => d.remove());
+  const pool = renderLocator.pool || (renderLocator.pool = []);
   let i = 0;
   for (const remote of remotePlayers.values()) {
     const dx = remote.targetPos.x - player.pos.x;
     const dz = remote.targetPos.z - player.pos.z;
     const dist = Math.hypot(dx, dz);
     const rel = locatorRel(player.yaw, dx, dz);
-    const dot = document.createElement('span');
-    dot.className = 'loc-dot';
+    let dot = pool[i];
+    if (!dot) { dot = document.createElement('span'); dot.className = 'loc-dot'; pool[i] = dot; }
     dot.title = `${remote.username} · ${Math.round(dist)}m`;
     dot.style.background = remote.avatar?.top || LOC_COLOURS[i % LOC_COLOURS.length];
     const clamped = Math.max(-1, Math.min(1, rel / (Math.PI * 0.75)));
     dot.style.left = `${50 + clamped * 47}%`;
     const behind = Math.abs(rel) > Math.PI * 0.62;
     dot.style.opacity = String(behind ? 0.18 : Math.max(0.4, 1 - dist / 120));
-    bar.appendChild(dot);
+    if (dot.parentNode !== bar) bar.appendChild(dot);
+    dot.style.display = '';
     i++;
   }
+  for (let j = i; j < pool.length; j++) pool[j].style.display = 'none';
 }
 setInterval(renderLocator, 200);
 renderXP();
@@ -2791,8 +2862,8 @@ try { const u = new URL(location.href);
   if (u.searchParams.has('v')) { u.searchParams.delete('v');
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
-// ---- update check + player persistence (0.0.0.6) ----
-const RUNNING_VERSION = '0.0.0.6';
+// ---- update check + player persistence (0.0.0.7) ----
+const RUNNING_VERSION = '0.0.0.7';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
