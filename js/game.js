@@ -147,7 +147,8 @@ export function attack() {
   });
   if (hit.health !== undefined && hit.health - dmg <= 0) {
     state.score.kills += 1;
-    killFeed(`⚔️ You slew ${hit.username || 'a player'}`);
+    window.VoxXP?.gain?.(7);
+    killFeed(`⚔️ You slew ${hit.username || 'a player'} (+7 XP)`);
   }
   return true;
 }
@@ -159,6 +160,15 @@ export function handleRemoteEvent(event, payload = {}) {
     if (payload.knockback) state.hooks.applyKnockback?.(payload.knockback);
   } else if (event === 'death') {
     killFeed(`☠️ ${payload.username || 'A player'} was slain by ${payload.by || 'the world'}`);
+  } else if (event === 'command-effect') {
+    const me = state.hooks.myId?.();
+    if (payload.target !== 'all' && payload.target !== me) return;
+    if (payload.effect === 'heal') heal(payload.amount || MAX_HEALTH);
+    else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command');
+    else if (payload.effect === 'give') state.hooks.give?.(payload.block, payload.count || 1);
+    else if (payload.effect === 'tp' && payload.pos) {
+      state.hooks.teleport?.(payload.pos.x, payload.pos.y, payload.pos.z);
+    }
   } else if (event === 'emote') {
     killFeed(`${payload.username || 'A player'} ${emoteText(payload.emote)}`);
   }
@@ -177,6 +187,50 @@ export function emote(name = 'wave') {
   state.hooks.sendEvent?.('emote', { emote: name });
   state.hooks.onEmote?.(name);
   return true;
+}
+
+// Shell hooks: landing (fallSpeed is negative), void safety-net respawn,
+// and incoming chat (for emote triggers like "gg" -> cheer is too magic;
+// onChat just surfaces remote emotes typed as /emote in chat).
+export function onLand(fallSpeed) {
+  const blocks = (fallSpeed * fallSpeed) / 60; // gravity 30 => v^2 / 2g
+  if (blocks > SAFE_FALL + 0.5) {
+    damage(Math.floor(blocks - SAFE_FALL), 'a fall');
+  }
+}
+
+export function onVoidRespawn() {
+  if (state.dead) return;
+  state.score.deaths += 1;
+  state.health = MAX_HEALTH;
+  renderHearts();
+  killFeed('🕳️ You fell into the void and respawned at spawn');
+  state.hooks.sendEvent?.('death', { by: 'the void' });
+}
+
+export function onChat(payload = {}) {
+  const text = String(payload.text || '').trim();
+  if (text.startsWith('/emote ')) {
+    const name = text.slice(7).trim().toLowerCase();
+    if (EMOTES.includes(name)) {
+      killFeed(`${payload.username || 'A player'} ${emoteText(name)}`);
+    }
+  }
+}
+
+// State export/import for shell persistence (player_state).
+export function exportState() {
+  return { health: state.health, score: { ...state.score } };
+}
+export function importState(saved = {}) {
+  if (Number.isFinite(saved.health)) {
+    state.health = Math.max(1, Math.min(MAX_HEALTH, saved.health));
+  }
+  if (saved.score) {
+    state.score.kills = saved.score.kills | 0;
+    state.score.deaths = saved.score.deaths | 0;
+  }
+  renderHearts();
 }
 
 // --- Fall damage + void, polled from the engine's player position --------
@@ -206,6 +260,26 @@ function tickFall() {
 }
 
 // --- Commands (applicable real Minecraft commands) -------------------------
+function resolveTarget(selector) {
+  const players = state.hooks.players?.() || [];
+  const me = players.find((p) => p.self) ||
+    { id: state.hooks.myId?.(), username: 'you', self: true };
+  if (!selector || selector === '@s') return me;
+  if (selector === '@a') return { id: 'all', username: 'everyone', self: false };
+  if (selector === '@p') {
+    const others = players.filter((p) => !p.self && p.pos && me.pos);
+    if (!others.length) return me;
+    return others.sort((a, b) =>
+      Math.hypot(a.pos.x - me.pos.x, a.pos.z - me.pos.z) -
+      Math.hypot(b.pos.x - me.pos.x, b.pos.z - me.pos.z))[0];
+  }
+  if (selector === '@r') {
+    return players[Math.floor(Math.random() * players.length)] || me;
+  }
+  const name = selector.replace(/^@e\[name=|\]$/g, '').toLowerCase();
+  return players.find((p) => p.username?.toLowerCase() === name) || null;
+}
+
 export function runCommand(raw) {
   const text = String(raw || '').trim();
   if (!text.startsWith('/')) return false;
@@ -216,28 +290,51 @@ export function runCommand(raw) {
   switch (cmd.toLowerCase()) {
     case 'help':
       say('Commands: /tp x y z · /spawn · /heal · /kill · /give <block> [n] · ' +
-          '/time set day|night · /clear · /list · /seed · /me <action> · ' +
+          '/timeset day|night|noon|midnight · /clear · /list · /seed · /me <action> · ' +
           '/emote <name> · /version');
       return true;
     case 'tp':
     case 'teleport': {
-      const [x, y, z] = args.map(Number);
+      if (args.length === 1) {
+        const target = resolveTarget(args[0]);
+        if (!target?.pos) { say(`No player matches ${args[0]}`); return true; }
+        state.hooks.teleport?.(target.pos.x, target.pos.y, target.pos.z);
+        say(`Teleported to ${target.username}`);
+        return true;
+      }
+      const me = state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
+      const parse = (v, base) => v?.startsWith('~')
+        ? base + (Number(v.slice(1)) || 0) : Number(v);
+      const x = parse(args[0], me.x), y = parse(args[1], me.y), z = parse(args[2], me.z);
       if ([x, y, z].some(Number.isNaN)) { say('Usage: /tp x y z'); return true; }
       state.hooks.teleport?.(x, y, z);
-      say(`Teleported to ${x}, ${y}, ${z}`);
+      say(`Teleported to ${Math.round(x)}, ${Math.round(y)}, ${Math.round(z)}`);
       return true;
     }
     case 'spawn':
       state.hooks.teleport?.(0, null, 6);
       say('Teleported to spawn');
       return true;
-    case 'heal':
-      heal();
-      say('Healed ❤️');
+    case 'heal': {
+      const target = resolveTarget(args[0]);
+      if (!target) { say(`No player matches ${args[0]}`); return true; }
+      if (target.self) { heal(); say('Healed ❤️'); }
+      else {
+        state.hooks.sendCommandEffect?.(target.id, 'heal', { amount: MAX_HEALTH });
+        say(`Healed ${target.username}`);
+      }
       return true;
-    case 'kill':
-      damage(MAX_HEALTH, 'the /kill command');
+    }
+    case 'kill': {
+      const target = resolveTarget(args[0]);
+      if (!target) { say(`No player matches ${args[0]}`); return true; }
+      if (target.self) damage(MAX_HEALTH, 'the /kill command');
+      else {
+        state.hooks.sendCommandEffect?.(target.id, 'kill', {});
+        say(`Killed ${target.username}`);
+      }
       return true;
+    }
     case 'give': {
       const block = (args[0] || '').toLowerCase();
       const count = Math.max(1, Math.min(64, parseInt(args[1], 10) || 1));
@@ -246,13 +343,24 @@ export function runCommand(raw) {
       else say(`Unknown block: ${block}`);
       return true;
     }
-    case 'time': {
-      const when = (args[1] || args[0] || '').toLowerCase();
-      if (when !== 'day' && when !== 'night') {
-        say('Usage: /time set day|night');
+    case 'time':
+    case 'timeset': {
+      const raw = (cmd.toLowerCase() === 'timeset'
+        ? args[0]
+        : (args[0]?.toLowerCase() === 'set' ? args[1] : args[0])) || '';
+      const when = String(raw).toLowerCase();
+      const fractions = { day: 0.25, noon: 0.5, night: 0.75, midnight: 0 };
+      let fraction = fractions[when];
+      if (fraction === undefined && when !== '' && Number.isFinite(Number(when))) {
+        const n = Number(when);
+        fraction = n > 1 ? (n % 24000) / 24000 : n; // Minecraft ticks or 0-1
+      }
+      if (fraction === undefined) {
+        say('Usage: /timeset day|night|noon|midnight|<ticks>');
         return true;
       }
-      state.hooks.setTime?.(when);
+      if (window.VoxWorld?.setTimeOfDay) window.VoxWorld.setTimeOfDay(fraction);
+      else state.hooks.setTime?.(fraction >= 0.6 || fraction < 0.1 ? 'night' : 'day');
       say(`Time set to ${when}`);
       return true;
     }
@@ -277,7 +385,7 @@ export function runCommand(raw) {
       }
       return true;
     case 'version':
-      say('Voxemere 0.0.0.0');
+      say('Voxemere 0.0.0.2');
       return true;
     default:
       say(`Unknown command: /${cmd} — try /help`);
@@ -292,7 +400,8 @@ export function initVoxGame(hooks = {}) {
   setInterval(tickFall, 100);
   window.VoxGame = {
     health, damage, heal, onDeath, respawn, attack, emote,
-    runCommand, handleRemoteEvent, killFeed, score, EMOTES
+    runCommand, handleRemoteEvent, killFeed, score, EMOTES,
+    onLand, onVoidRespawn, onChat, exportState, importState
   };
   return window.VoxGame;
 }

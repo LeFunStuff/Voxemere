@@ -138,6 +138,7 @@ function openSettings(hooks) {
       <button class="vox-btn" id="vox-cam-first" type="button">First person</button>
     </div>
     <div class="vox-row">
+      <button class="vox-btn" id="vox-fullscreen" type="button">⛶ Fullscreen</button>
       <button class="vox-btn" id="vox-resume" type="button">Back to game</button>
       <button class="vox-btn red" id="vox-quit" type="button">Save &amp; quit to menu</button>
     </div>`;
@@ -164,6 +165,11 @@ function openSettings(hooks) {
   });
   panel.querySelector('#vox-cam-first').addEventListener('click', () => {
     settings.camera = 'first'; hooks.setCamera?.('first');
+  });
+  panel.querySelector('#vox-fullscreen').addEventListener('click', () => {
+    if (window.VoxShell?.toggleFullscreen) window.VoxShell.toggleFullscreen();
+    else if (document.fullscreenElement) document.exitFullscreen?.();
+    else document.documentElement.requestFullscreen?.().catch(() => {});
   });
   panel.querySelector('#vox-resume').addEventListener('click', closePanel);
   panel.querySelector('#vox-quit').addEventListener('click', () => {
@@ -219,6 +225,9 @@ export function initVoxUI(hooks = {}) {
     document.body.appendChild(bar);
   }
 
+  document.addEventListener('fullscreenchange', () => {
+    window.dispatchEvent(new Event('resize'));
+  });
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape' && panel) closePanel();
     if (e.code === 'Tab') { e.preventDefault(); openPlayerList(hooks); }
