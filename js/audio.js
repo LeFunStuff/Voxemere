@@ -2,8 +2,9 @@
 // ============================
 // Everything is synthesized live with WebAudio (oscillators + filtered
 // noise). No audio files, no imports, no copyrighted melodies: the music
-// is an original generative ambient loop (slow Cmaj7–Am7–Fmaj7–G6 pad
-// with occasional soft pentatonic plucks).
+// is original generative piano-ish music in the calm block-game
+// tradition: sparse pentatonic phrases over soft pads, long silence
+// gaps between pieces, day/night moods, generated-impulse reverb.
 //
 // Usage (ES module):
 //   import { createAudio } from './audio.js';
@@ -34,7 +35,9 @@
 //   isMuted()           Current mute state.
 //   setVolume(v)        Master volume, 0..1 (default 1).
 //   setSfxVolume(v)     Effects volume, 0..1 (default 0.25).
-//   setMusicVolume(v)   Music volume, 0..1 (default 0.05 — keep quiet).
+//   setMusicVolume(v)   Music volume, 0..1 (default 0.5 of a quiet bus).
+//   setDayNight(t)      0 dawn, .25 noon, .5 dusk, .75 midnight —
+//                       picks day/night mood for the next piece.
 //   isUnlocked()        Whether the AudioContext exists and is running.
 //
 // Sounds: break, place, step, jump, land, hurt, death, respawn, chat,
@@ -78,17 +81,41 @@ const clamp01 = (v) => {
 const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const rand = (lo, hi) => lo + Math.random() * (hi - lo);
 
-// Original ambient progression (MIDI note numbers), one chord per bar.
-// Cmaj7 – Am7 – Fmaj7 – G6, voiced low and close so it sits under play.
-const CHORDS = [
-  [48, 52, 55, 59], // Cmaj7: C3 E3 G3 B3
-  [45, 52, 55, 60], // Am7:   A2 E3 G3 C4
-  [41, 53, 57, 60], // Fmaj7: F2 F3 A3 C4
-  [43, 50, 55, 59], // G6:    G2 D3 G3 B3 (E implied by melody)
-];
-const CHORD_SECONDS = 8;
-// C-major pentatonic pluck notes, two octaves above the pad.
-const PLUCK_NOTES = [72, 74, 76, 79, 81, 84, 86, 88];
+// --- generative music data (all original) ------------------------------
+// Pieces, not loops: a short phrase-based piece plays, then silence for
+// a while, like the calm block games this is inspired by. Day pieces
+// sit in major pentatonic over add9/maj7 colours; night pieces drop to
+// minor pentatonic, slower and sparser, an octave of mood lower.
+const MUSIC = {
+  day: {
+    tempo: [52, 60],           // bpm range, picked per piece
+    bars: [8, 12],
+    gap: [10, 26],             // seconds of silence between pieces
+    density: 0.62,             // chance a melody slot sounds
+    melodyBase: 72,            // C5-ish register
+    scale: [0, 2, 4, 7, 9],    // major pentatonic
+    // root, chord tones (semitone offsets), pad voicing offsets
+    progressions: [
+      [[0,[0,4,7,11]],[9,[0,3,7,10]],[5,[0,4,7,11]],[7,[0,4,7,9]]],   // I vi IV V-ish
+      [[0,[0,4,7,14]],[7,[0,4,7,11]],[9,[0,3,7,14]],[5,[0,4,7,11]]],
+      [[5,[0,4,7,11]],[0,[0,4,7,14]],[9,[0,3,7,10]],[7,[0,4,7,11]]],
+    ],
+    keyRoots: [48, 50, 53],    // C3 D3 F3
+  },
+  night: {
+    tempo: [42, 50],
+    bars: [6, 10],
+    gap: [16, 38],
+    density: 0.42,
+    melodyBase: 69,            // A4-ish register
+    scale: [0, 3, 5, 7, 10],   // minor pentatonic
+    progressions: [
+      [[0,[0,3,7,10]],[8,[0,4,7,11]],[3,[0,4,7,11]],[10,[0,4,7,10]]], // i VI III VII
+      [[0,[0,3,7,14]],[5,[0,3,7,10]],[8,[0,4,7,11]],[7,[0,4,7,10]]],
+    ],
+    keyRoots: [45, 43, 41],    // A2 G2 F2
+  },
+};
 
 export function createAudio() {
   let ctx = null;
@@ -101,14 +128,15 @@ export function createAudio() {
   let musicOn = true; // default ON after unlock, but very quiet
   let masterVolume = 1;
   let sfxVolume = 0.25;
-  let musicVolume = 0.05;
+  let musicVolume = 0.5; // of an internally quiet music bus
 
   const lastPlayed = Object.create(null);
 
   // Music scheduler state.
   let musicTimer = null;
-  let nextChordTime = 0;
-  let chordIndex = 0;
+  let nextPieceTime = 0;
+  let dayNightT = 0.25; // noon until the shell says otherwise
+  let musicBus = null;  // dry + reverb send, built once
   const activeMusicNodes = new Set();
 
   function audioContextCtor() {
@@ -295,81 +323,188 @@ export function createAudio() {
     },
   };
 
-  // --- ambient music -----------------------------------------------------
+  // --- generative music --------------------------------------------------
+  // Signal chain: notes -> musicBus -> musicGain (dry)
+  //                          \-> convolver (generated impulse) -> musicGain
+  //                          \-> feedback delay -> musicGain (a little)
+  // One convolver + one delay total, however many notes: cheap on phone.
 
-  function schedulePadChord(notes, t0) {
+  function ensureMusicBus() {
+    if (musicBus || !ctx) return musicBus;
+    musicBus = ctx.createGain();
+    musicBus.gain.value = 0.16; // internally quiet; slider scales from here
+    musicBus.connect(musicGain);
+    try {
+      const verb = ctx.createConvolver();
+      const len = Math.floor(ctx.sampleRate * 2.8);
+      const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = impulse.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+        }
+      }
+      verb.buffer = impulse;
+      const verbGain = ctx.createGain();
+      verbGain.gain.value = 0.55;
+      musicBus.connect(verb);
+      verb.connect(verbGain);
+      verbGain.connect(musicGain);
+      const delay = ctx.createDelay(1);
+      delay.delayTime.value = 0.42;
+      const fb = ctx.createGain(); fb.gain.value = 0.32;
+      const damp = ctx.createBiquadFilter();
+      damp.type = 'lowpass'; damp.frequency.value = 1600;
+      const delayGain = ctx.createGain(); delayGain.gain.value = 0.16;
+      musicBus.connect(delay);
+      delay.connect(damp); damp.connect(fb); fb.connect(delay);
+      delay.connect(delayGain); delayGain.connect(musicGain);
+    } catch (_) { /* dry only is fine */ }
+    return musicBus;
+  }
+
+  // Piano-ish voice: triangle fundamental + sine octave partial, fast
+  // hammer attack, long exponential decay, brightness follows velocity.
+  function pianoNote(note, t0, velocity, decay) {
+    const freq = midi(note);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 900 + velocity * 2600;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.exponentialRampToValueAtTime(Math.max(0.001, velocity), t0 + 0.008);
+    env.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+    filter.connect(env);
+    env.connect(ensureMusicBus());
+    for (const [type, mult, level] of [['triangle', 1, 1], ['sine', 2, 0.35], ['sine', 3, 0.1]]) {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.value = freq * mult;
+      const g = ctx.createGain();
+      g.gain.value = level;
+      osc.connect(g); g.connect(filter);
+      osc.start(t0);
+      osc.stop(t0 + decay + 0.1);
+      activeMusicNodes.add(osc);
+      osc.onended = () => activeMusicNodes.delete(osc);
+    }
+  }
+
+  // Very soft detuned pad under some bars — felt more than heard.
+  function padChord(notes, t0, dur) {
     for (const note of notes) {
-      const freq = midi(note);
-      // Two slightly detuned oscillators per note = soft chorus pad.
-      for (const detune of [-4, 4]) {
+      for (const detune of [-5, 5]) {
         const osc = ctx.createOscillator();
-        osc.type = note < 50 ? 'sine' : 'triangle';
-        osc.frequency.value = freq;
+        osc.type = 'triangle';
+        osc.frequency.value = midi(note);
         osc.detune.value = detune;
         const filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = 750;
+        filter.type = 'lowpass'; filter.frequency.value = 620;
         const env = ctx.createGain();
-        const peak = note < 50 ? 0.32 : 0.16;
         env.gain.setValueAtTime(0.0001, t0);
-        env.gain.exponentialRampToValueAtTime(peak, t0 + 2.6); // slow attack
-        env.gain.setValueAtTime(peak, t0 + CHORD_SECONDS - 1.8);
-        env.gain.exponentialRampToValueAtTime(0.0001, t0 + CHORD_SECONDS + 1.2);
-        osc.connect(filter);
-        filter.connect(env);
-        env.connect(musicGain);
-        osc.start(t0);
-        osc.stop(t0 + CHORD_SECONDS + 1.4);
+        env.gain.exponentialRampToValueAtTime(0.045, t0 + dur * 0.35);
+        env.gain.setValueAtTime(0.045, t0 + dur * 0.7);
+        env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur + 1.5);
+        osc.connect(filter); filter.connect(env); env.connect(ensureMusicBus());
+        osc.start(t0); osc.stop(t0 + dur + 1.7);
         activeMusicNodes.add(osc);
         osc.onended = () => activeMusicNodes.delete(osc);
       }
     }
   }
 
-  function schedulePluck(t0) {
-    const note = PLUCK_NOTES[Math.floor(Math.random() * PLUCK_NOTES.length)];
-    const freq = midi(note);
-    const osc = ctx.createOscillator();
-    osc.type = 'triangle';
-    osc.frequency.value = freq;
-    const env = ctx.createGain();
-    env.gain.setValueAtTime(0.0001, t0);
-    env.gain.exponentialRampToValueAtTime(0.22, t0 + 0.012);
-    env.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.9);
-    osc.connect(env);
-    env.connect(musicGain);
-    osc.start(t0);
-    osc.stop(t0 + 2.0);
-    activeMusicNodes.add(osc);
-    osc.onended = () => activeMusicNodes.delete(osc);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const randInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+
+  // Compose one piece starting at t0; returns when it ends. Melody is a
+  // motif (4-6 scale steps) stated, varied, answered, then resolved —
+  // phrasing with rests, not a random pluck every few seconds.
+  function schedulePiece(t0) {
+    const night = dayNightT > 0.52 && dayNightT < 0.98;
+    const M = night ? MUSIC.night : MUSIC.day;
+    const bpm = rand(M.tempo[0], M.tempo[1]);
+    const beat = 60 / bpm;
+    const barDur = beat * 4;
+    const bars = randInt(M.bars[0], M.bars[1]);
+    const keyRoot = pick(M.keyRoots);
+    const progression = pick(M.progressions);
+    const scaleNote = (degree) => {
+      const oct = Math.floor(degree / M.scale.length);
+      const step = M.scale[((degree % M.scale.length) + M.scale.length) % M.scale.length];
+      const pcShift = ((keyRoot - M.melodyBase + 6) % 12 + 12) % 12 - 6;
+      return M.melodyBase + pcShift + step + oct * 12;
+    };
+    // Motif: stepwise-ish random walk in scale degrees.
+    const motif = [];
+    let deg = randInt(2, 5);
+    for (let i = 0; i < randInt(4, 6); i++) {
+      motif.push(deg);
+      deg += pick([-2, -1, -1, 0, 1, 1, 2]);
+      deg = Math.max(0, Math.min(9, deg));
+    }
+    for (let bar = 0; bar < bars; bar++) {
+      const barT = t0 + bar * barDur;
+      const [rootOff, tones] = progression[bar % progression.length];
+      const root = keyRoot + rootOff;
+      const lastBar = bar === bars - 1;
+      // Bass root on beat 1 (soft piano), fifth/octave sometimes on 3.
+      pianoNote(root, barT, 0.5, barDur * 1.1);
+      if (!lastBar && Math.random() < 0.45) {
+        pianoNote(root + pick([7, 12]), barT + beat * 2, 0.26, barDur * 0.8);
+      }
+      // Pad on alternate bars only, so harmony breathes.
+      if (bar % 2 === 0 && Math.random() < 0.8) {
+        padChord(tones.map((o) => root + 12 + o), barT, barDur);
+      }
+      // Melody phrase: motif in first half, variation/answer in second.
+      const phrase = bar % 4;
+      if (lastBar) {
+        // Resolve: one high tonic-ish note, let it ring into silence.
+        pianoNote(scaleNote(motif[0] + 5), barT + beat * 0.5, 0.34, barDur * 1.6);
+        pianoNote(root + 12, barT + beat * 0.5, 0.2, barDur * 1.4);
+        continue;
+      }
+      if (phrase === 3 && Math.random() < 0.5) continue; // a bar of rest
+      const shift = phrase === 1 ? pick([-1, 0, 1]) : phrase === 2 ? pick([0, 2]) : 0;
+      let slot = pick([0, 0.5, 1]);
+      for (let i = 0; i < motif.length && slot < 4; i++) {
+        if (Math.random() < M.density + (i === 0 ? 0.25 : 0)) {
+          const human = rand(-0.02, 0.02);
+          const vel = rand(0.22, 0.42) * (i === 0 ? 1.15 : 1);
+          pianoNote(scaleNote(motif[i] + shift), barT + slot * beat + human, vel, rand(2.2, 3.6));
+          // Occasional soft harmony third below, quieter.
+          if (Math.random() < 0.18) {
+            pianoNote(scaleNote(motif[i] + shift - 2), barT + slot * beat + human, vel * 0.45, 2.4);
+          }
+        }
+        slot += pick([0.5, 1, 1, 1.5, 2]);
+      }
+    }
+    return t0 + bars * barDur;
   }
 
   function scheduleMusic() {
     if (!ctx || !musicOn) return;
-    // Lookahead scheduler: keep the next chord queued ~1s ahead.
-    while (nextChordTime < ctx.currentTime + 1.0) {
-      const t0 = Math.max(nextChordTime, ctx.currentTime + 0.05);
-      schedulePadChord(CHORDS[chordIndex % CHORDS.length], t0);
-      // Occasional plucks — sparse on purpose, never a busy melody.
-      for (const offset of [1.6, 3.8, 5.9]) {
-        if (Math.random() < 0.45) {
-          schedulePluck(t0 + offset + rand(-0.25, 0.25));
-        }
-      }
-      chordIndex += 1;
-      nextChordTime = t0 + CHORD_SECONDS;
+    // Keep one piece queued; after it ends, silence for a gap, then next.
+    while (nextPieceTime < ctx.currentTime + 1.5) {
+      const t0 = Math.max(nextPieceTime, ctx.currentTime + 0.1);
+      const end = schedulePiece(t0);
+      const night = dayNightT > 0.52 && dayNightT < 0.98;
+      const M = night ? MUSIC.night : MUSIC.day;
+      nextPieceTime = end + rand(M.gap[0], M.gap[1]);
     }
   }
 
   function startMusic() {
     if (!ctx || musicTimer !== null) return;
     try {
+      ensureMusicBus();
       const now = ctx.currentTime;
       musicGain.gain.cancelScheduledValues(now);
       musicGain.gain.setTargetAtTime(musicVolume, now, 0.4);
-      nextChordTime = now + 0.1;
+      nextPieceTime = now + 0.6; // first piece soon after joining
       scheduleMusic();
-      musicTimer = setInterval(scheduleMusic, 400);
+      musicTimer = setInterval(scheduleMusic, 500);
     } catch (_) {
       musicTimer = null;
     }
@@ -386,16 +521,10 @@ export function createAudio() {
       musicGain.gain.cancelScheduledValues(now);
       musicGain.gain.setTargetAtTime(0.0001, now, 0.15);
       for (const osc of activeMusicNodes) {
-        try {
-          osc.stop(now + 0.6);
-        } catch (_) {
-          /* already stopped */
-        }
+        try { osc.stop(now + 0.6); } catch (_) { /* already stopped */ }
       }
       activeMusicNodes.clear();
-    } catch (_) {
-      /* never throw */
-    }
+    } catch (_) { /* never throw */ }
   }
 
   // --- public API --------------------------------------------------------
@@ -466,6 +595,13 @@ export function createAudio() {
 
     isMusicOn() {
       return musicOn;
+    },
+
+    // 0 dawn, .25 noon, .5 dusk, .75 midnight (world.timeOfDay()).
+    // Only affects the next piece; never cuts the current one off.
+    setDayNight(t) {
+      const n = Number(t);
+      if (Number.isFinite(n)) dayNightT = ((n % 1) + 1) % 1;
     },
 
     setMuted(m) {

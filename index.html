@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.7</title>
+<title>Voxemere 0.0.0.8</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -774,7 +774,7 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.7</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.8</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint">Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · V camera · Left-click mine · Right-click place · E inventory</div>
@@ -823,7 +823,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.7</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.8</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -843,6 +843,8 @@
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="autojump-toggle" type="checkbox"> Auto-jump</label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="fps-toggle" type="checkbox"> FPS</label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="fancy-toggle" type="checkbox"> Fancy leaves</label>
+        <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="music-toggle" type="checkbox" checked> Music</label>
+        <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center">Music vol <input id="music-volume" type="range" min="0" max="100" value="50" style="width:70px"></label>
       </div>
       <input id="pack-input" type="file" accept=".zip,image/png,image/jpeg,image/webp" multiple hidden>
       <p id="pack-status">Default Voxemere textures. A pack you pick stays on this device only — never uploaded.</p>
@@ -885,7 +887,7 @@
     </section>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.7 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.8 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <script src="config.js"></script>
@@ -900,7 +902,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.7';
+const VOXEMERE_VERSION = '0.0.0.8';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1409,6 +1411,26 @@ function updateFpsMeter(now, dt) {
       try { localStorage.setItem('vox-fancy', t.checked ? '1' : '0'); } catch {}
       addChatMessage?.('Voxemere', 'Fancy leaves ' + (t.checked ? 'on' : 'off') + ' — reload to apply.');
     }); }
+}
+{
+  // Music on/off + volume, persisted per device (vox-music / vox-music-vol)
+  const mt = document.getElementById('music-toggle');
+  const mv = document.getElementById('music-volume');
+  let musicOnPref = true, musicVolPref = 0.5;
+  try {
+    musicOnPref = localStorage.getItem('vox-music') !== '0';
+    const v = parseFloat(localStorage.getItem('vox-music-vol'));
+    if (Number.isFinite(v)) musicVolPref = Math.min(1, Math.max(0, v));
+  } catch {}
+  voxAudio.setMusic?.(musicOnPref);
+  voxAudio.setMusicVolume?.(musicVolPref);
+  if (mt) { mt.checked = musicOnPref;
+    mt.addEventListener('change', () => { voxAudio.setMusic?.(mt.checked);
+      try { localStorage.setItem('vox-music', mt.checked ? '1' : '0'); } catch {} }); }
+  if (mv) { mv.value = String(Math.round(musicVolPref * 100));
+    mv.addEventListener('input', () => { const v = Number(mv.value) / 100;
+      voxAudio.setMusicVolume?.(v);
+      try { localStorage.setItem('vox-music-vol', String(v)); } catch {} }); }
 }
 {
   const t = document.getElementById('autojump-toggle');
@@ -2714,6 +2736,7 @@ function frame(now) {
       .lerp(SKY_DUSK, dusk * 0.55);
     sky.material.uniforms.sunDir.value.set(Math.cos(t * Math.PI * 2), Math.max(sunH, -0.25), 0.35).normalize();
     cloudMatShared.emissiveIntensity = 0.05 + day * 0.3; // one shared material, set once
+    if (now - (frame._musicMoodAt || 0) > 2000) { frame._musicMoodAt = now; voxAudio.setDayNight?.(t); }
   }
   if (!started) { // slow panorama orbit behind the main menu
     const a = now * 0.000045;
@@ -2863,7 +2886,7 @@ try { const u = new URL(location.href);
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
-const RUNNING_VERSION = '0.0.0.7';
+const RUNNING_VERSION = '0.0.0.8';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });

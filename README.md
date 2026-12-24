@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.7**
+**Version 0.0.0.8**
 
 ## Play
 
@@ -12,7 +12,14 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
 
-## What's in 0.0.0.7
+## What's new in 0.0.0.8
+
+- New generative music: sparse piano-ish pentatonic pieces with soft
+  pads and reverb, long silence gaps between pieces, calmer minor-key
+  pieces at night. Music toggle + volume in the menu (remembered on
+  your device). All original, synthesised live — no audio files.
+
+## What's in the game
 
 - Chunked procedural voxel terrain with hills, trees, sand, snow and an
   underground — generated deterministically on your device, so the world
