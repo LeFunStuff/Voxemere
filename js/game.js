@@ -134,7 +134,7 @@ function die(by) {
   if (sub) sub.textContent = `Slain by ${by} · Score ${state.score.kills} kills / ${state.score.deaths} deaths`;
   deathEl.style.display = 'grid';
   killFeed(`☠️ You were slain by ${by}`);
-  state.hooks.sendEvent?.('death', { by });
+  state.hooks.sendEvent?.('death', { by, killer: by });
   for (const cb of state.deathCallbacks) {
     try { cb(by); } catch { /* listener errors must not break respawn */ }
   }
@@ -162,7 +162,8 @@ export function attack() {
   if (!hit) return false;
   const dmg = 2 + Math.floor(Math.random() * 3); // 1–2 hearts
   state.hooks.sendEvent?.('damage', {
-    target: hit.id, amount: dmg, knockback: hit.direction || null
+    target: hit.id, amount: dmg, knockback: hit.direction || null,
+    attacker: state.hooks.self?.()?.username || 'a player'
   });
   if (hit.health !== undefined && hit.health - dmg <= 0) {
     state.score.kills += 1;
@@ -175,10 +176,10 @@ export function attack() {
 // Remote events arriving from the broadcast channel.
 export function handleRemoteEvent(event, payload = {}) {
   if (event === 'damage' && payload.target === state.hooks.myId?.()) {
-    damage(payload.amount || 2, payload.by || 'a player');
+    damage(payload.amount || 2, payload.attacker || payload.by || 'a player');
     if (payload.knockback) state.hooks.applyKnockback?.(payload.knockback);
   } else if (event === 'death') {
-    killFeed(`☠️ ${payload.username || 'A player'} was slain by ${payload.by || 'the world'}`);
+    killFeed(`☠️ ${payload.username || 'A player'} was slain by ${payload.killer || payload.by || 'the world'}`);
   } else if (event === 'command-effect') {
     const me = state.hooks.myId?.();
     if (payload.target !== 'all' && payload.target !== me) return;
