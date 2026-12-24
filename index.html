@@ -110,6 +110,58 @@
   }
   #play-btn:active { transform: scale(.97); }
   .hidden { display: none !important; }
+  #start-card { max-height: calc(100dvh - 24px); overflow-y: auto; }
+  .auth-grid { display: grid; gap: 9px; margin-top: 14px; text-align: left; }
+  .auth-grid label { font-size: 13px; font-weight: 850; }
+  .auth-grid input, .auth-grid select {
+    width: 100%; margin-top: 4px; padding: 11px 12px; border-radius: 12px;
+    border: 2px solid rgba(23,32,42,.16); font: inherit; font-weight: 700; background: #fff;
+  }
+  .colour-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .colour-row input[type="color"] { height: 42px; padding: 3px; cursor: pointer; }
+  .btn-row { display: flex; gap: 9px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+  .secondary-btn {
+    border: 0; border-radius: 999px; padding: 12px 20px; font: inherit; font-weight: 900;
+    color: #fff; cursor: pointer; background: linear-gradient(180deg, #159a97, #0e7c7b);
+    box-shadow: 0 8px 18px rgba(14,124,123,.32);
+  }
+  .ghost-btn {
+    border: 2px solid rgba(23,32,42,.18); border-radius: 999px; padding: 11px 18px;
+    font: inherit; font-weight: 900; color: var(--ink); cursor: pointer; background: rgba(255,255,255,.75);
+  }
+  #auth-status { min-height: 22px; font-size: 13px; }
+  #online-panel {
+    top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
+    min-width: 132px; padding: 10px 12px; border-radius: 16px; text-align: left;
+    background: rgba(18,38,58,.42); border: 1px solid rgba(255,255,255,.35);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font-size: 13px; font-weight: 800;
+  }
+  #online-panel ul { margin: 6px 0 0; padding: 0; list-style: none; font-weight: 700; }
+  #chat-box {
+    left: max(14px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom));
+    width: min(340px, calc(100vw - 190px)); pointer-events: none;
+  }
+  body.touch #chat-box { left: 50%; transform: translateX(-50%); bottom: 176px; width: min(420px, calc(100vw - 28px)); }
+  #chat-log {
+    display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px;
+    font-size: 13px; font-weight: 750;
+  }
+  #chat-log div {
+    width: fit-content; max-width: 100%; padding: 7px 10px; border-radius: 12px;
+    background: rgba(18,38,58,.48); border: 1px solid rgba(255,255,255,.25);
+    overflow-wrap: anywhere;
+  }
+  #chat-form { display: none; gap: 7px; pointer-events: auto; }
+  body.multiplayer #chat-form { display: flex; }
+  #chat-input {
+    flex: 1; min-width: 0; padding: 11px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,.5);
+    font: inherit; font-weight: 700; background: rgba(255,255,255,.92);
+  }
+  #chat-send {
+    border: 0; border-radius: 999px; padding: 0 17px; font: inherit; font-weight: 900;
+    color: #fff; background: var(--red); cursor: pointer;
+  }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -130,12 +182,62 @@
 <button class="touch-ui round-btn" id="camera-btn" type="button">CAMERA</button>
 <button class="touch-ui round-btn" id="sprint-btn" type="button">SPRINT</button>
 
+<div class="hud hidden" id="online-panel">
+  <div id="online-count">Offline</div>
+  <ul id="online-list"></ul>
+</div>
+
+<div class="hud" id="chat-box">
+  <div id="chat-log"></div>
+  <form id="chat-form">
+    <input id="chat-input" maxlength="180" autocomplete="off" placeholder="Chat… (Enter)">
+    <button id="chat-send" type="submit">Send</button>
+  </form>
+</div>
+
 <div id="start-card">
   <h2>VOXE<span>MERE</span></h2>
   <p>A tiny Alpha-style block world.</p>
   <p id="start-controls">WASD to move, mouse to look, Space to jump.<br>Press V for first / third person.</p>
+
+  <div class="auth-grid">
+    <label>Username
+      <input id="username-input" maxlength="20" autocomplete="username" placeholder="e.g. GoldWing">
+    </label>
+    <label>Email
+      <input id="email-input" type="email" autocomplete="email" placeholder="you@example.com">
+    </label>
+    <label>Password
+      <input id="password-input" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+    </label>
+    <div class="colour-row">
+      <label>Top<input id="avatar-top" type="color" value="#d92b2b"></label>
+      <label>Trousers<input id="avatar-legs" type="color" value="#14532d"></label>
+      <label>Accent<input id="avatar-accent" type="color" value="#ffb627"></label>
+      <label>Skin<input id="avatar-skin" type="color" value="#f2b98a"></label>
+      <label>Hair<input id="avatar-hair" type="color" value="#2b2118"></label>
+      <label>Accessory
+        <select id="avatar-accessory">
+          <option value="headband">Headband</option>
+          <option value="hat">Hat</option>
+          <option value="crown">Crown</option>
+          <option value="none">None</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <p id="auth-status">Checking multiplayer…</p>
+  <div class="btn-row">
+    <button class="secondary-btn" id="signup-btn" type="button">Create account</button>
+    <button class="secondary-btn" id="login-btn" type="button">Log in</button>
+    <button class="ghost-btn hidden" id="logout-btn" type="button">Log out</button>
+  </div>
   <button id="play-btn" type="button">Play</button>
+  <p style="font-size:12px;opacity:.75">Accounts are handled by Supabase Auth. Voxemere never stores your password.</p>
 </div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
 <script type="module">
 import * as THREE from 'three';
@@ -299,51 +401,95 @@ function box(w, h, d, color, x = 0, y = 0, z = 0, roughness = 0.72) {
   return m;
 }
 
-const playerModel = new THREE.Group();
-const body = new THREE.Group();
-playerModel.add(body);
+const DEFAULT_AVATAR = {
+  top: '#d92b2b', legs: '#14532d', accent: '#ffb627',
+  skin: '#f2b98a', hair: '#2b2118', accessory: 'headband'
+};
+let myAvatar = { ...DEFAULT_AVATAR };
+let myUsername = 'Guest';
 
-// Legs (pivot at the hip so they swing naturally)
-function makeLeg(side) {
-  const hip = new THREE.Group();
-  hip.position.set(0.14 * side, 0.82, 0);
-  hip.add(box(0.24, 0.72, 0.27, 0x14532d, 0, -0.36, 0));       // trousers (deep green)
-  hip.add(box(0.26, 0.14, 0.34, 0x3b2a1e, 0, -0.76, 0.035));   // shoe
-  body.add(hip);
-  return hip;
+function makeCharacter(avatar = DEFAULT_AVATAR) {
+  const a = { ...DEFAULT_AVATAR, ...(avatar || {}) };
+  const group = new THREE.Group();
+  const body = new THREE.Group();
+  group.add(body);
+
+  function makeLeg(side) {
+    const hip = new THREE.Group();
+    hip.position.set(0.14 * side, 0.82, 0);
+    hip.add(box(0.24, 0.72, 0.27, a.legs, 0, -0.36, 0));
+    hip.add(box(0.26, 0.14, 0.34, 0x3b2a1e, 0, -0.76, 0.035));
+    body.add(hip);
+    return hip;
+  }
+  const legL = makeLeg(-1), legR = makeLeg(1);
+
+  body.add(box(0.62, 0.78, 0.34, a.top, 0, 1.21, 0));
+  body.add(box(0.64, 0.16, 0.36, a.accent, 0, 0.94, 0));
+  body.add(box(0.64, 0.10, 0.36, 0x0e7c7b, 0, 1.55, 0));
+  body.add(box(0.16, 0.62, 0.03, a.accent, 0, 1.24, 0.185));
+
+  function makeArm(side) {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(0.40 * side, 1.52, 0);
+    shoulder.add(box(0.21, 0.34, 0.24, a.top, 0, -0.17, 0));
+    shoulder.add(box(0.20, 0.38, 0.22, a.skin, 0, -0.52, 0));
+    shoulder.rotation.z = 0.06 * side;
+    body.add(shoulder);
+    return shoulder;
+  }
+  const armL = makeArm(-1), armR = makeArm(1);
+
+  const head = new THREE.Group();
+  head.position.set(0, 1.60, 0);
+  head.add(box(0.52, 0.52, 0.50, a.skin, 0, 0.26, 0));
+  head.add(box(0.56, 0.20, 0.54, a.hair, 0, 0.48, -0.01));
+  head.add(box(0.56, 0.34, 0.10, a.hair, 0, 0.30, -0.24));
+  if (a.accessory === 'headband') {
+    head.add(box(0.54, 0.11, 0.52, a.accent, 0, 0.40, 0));
+  } else if (a.accessory === 'hat') {
+    head.add(box(0.72, 0.07, 0.72, a.accent, 0, 0.56, 0));
+    head.add(box(0.46, 0.30, 0.46, a.accent, 0, 0.72, 0));
+  } else if (a.accessory === 'crown') {
+    head.add(box(0.54, 0.16, 0.54, 0xffc933, 0, 0.62, 0, 0.35));
+    for (const [x, z] of [[-0.2,-0.2],[0.2,-0.2],[-0.2,0.2],[0.2,0.2],[0,0]]) {
+      head.add(box(0.11, 0.22, 0.11, 0xffc933, x, 0.79, z, 0.35));
+    }
+  }
+  head.add(box(0.07, 0.10, 0.02, 0x17202a, -0.13, 0.26, 0.26));
+  head.add(box(0.07, 0.10, 0.02, 0x17202a,  0.13, 0.26, 0.26));
+  head.add(box(0.16, 0.035, 0.02, 0x8a4b2a, 0, 0.10, 0.26));
+  body.add(head);
+
+  return { group, body, legL, legR, armL, armR, head, walkCycle: 0 };
 }
-const legL = makeLeg(-1), legR = makeLeg(1);
 
-// Torso: festive red top with a gold sash and teal trim
-body.add(box(0.62, 0.78, 0.34, 0xd92b2b, 0, 1.21, 0));
-body.add(box(0.64, 0.16, 0.36, 0xffb627, 0, 0.94, 0));         // gold belt
-body.add(box(0.64, 0.10, 0.36, 0x0e7c7b, 0, 1.55, 0));         // teal collar
-body.add(box(0.16, 0.62, 0.03, 0xffb627, 0, 1.24, 0.185));     // gold front stripe
-
-// Arms (pivot at the shoulder)
-function makeArm(side) {
-  const shoulder = new THREE.Group();
-  shoulder.position.set(0.40 * side, 1.52, 0);
-  shoulder.add(box(0.21, 0.34, 0.24, 0xd92b2b, 0, -0.17, 0));  // sleeve
-  shoulder.add(box(0.20, 0.38, 0.22, 0xf2b98a, 0, -0.52, 0));  // forearm / hand
-  shoulder.rotation.z = 0.06 * side;
-  body.add(shoulder);
-  return shoulder;
+function disposeCharacter(character) {
+  character.group.traverse((obj) => {
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) {
+      if (obj.material.map) obj.material.map.dispose();
+      obj.material.dispose();
+    }
+  });
+  scene.remove(character.group);
 }
-const armL = makeArm(-1), armR = makeArm(1);
 
-// Head with hair, eyes and a gold headband
-const head = new THREE.Group();
-head.position.set(0, 1.60, 0);
-head.add(box(0.52, 0.52, 0.50, 0xf2b98a, 0, 0.26, 0));         // face
-head.add(box(0.56, 0.20, 0.54, 0x2b2118, 0, 0.48, -0.01));     // hair top
-head.add(box(0.56, 0.34, 0.10, 0x2b2118, 0, 0.30, -0.24));     // hair back
-head.add(box(0.54, 0.11, 0.52, 0xffb627, 0, 0.40, 0));         // gold headband
-head.add(box(0.07, 0.10, 0.02, 0x17202a, -0.13, 0.26, 0.26));  // eye
-head.add(box(0.07, 0.10, 0.02, 0x17202a,  0.13, 0.26, 0.26));  // eye
-head.add(box(0.16, 0.035, 0.02, 0x8a4b2a, 0, 0.10, 0.26));     // mouth
-body.add(head);
+let localCharacter = makeCharacter(myAvatar);
+let playerModel = localCharacter.group;
 scene.add(playerModel);
+
+function rebuildLocalCharacter() {
+  const wasVisible = playerModel.visible;
+  disposeCharacter(localCharacter);
+  localCharacter = makeCharacter(myAvatar);
+  playerModel = localCharacter.group;
+  playerModel.visible = wasVisible;
+  playerModel.position.copy(player.pos);
+  playerModel.rotation.y = player.facing;
+  scene.add(playerModel);
+}
+
 
 // Soft blob shadow helper (in addition to the real shadow, keeps grounding
 // readable at glancing angles on small screens)
@@ -397,8 +543,12 @@ if (isTouch) {
 function start() {
   if (started) return;
   started = true;
+  myUsername = cleanUsername(usernameInput.value) || myUsername || 'Guest';
+  myAvatar = readAvatarFromForm();
+  rebuildLocalCharacter();
   startCard.classList.add('hidden');
   if (!isTouch) canvas.requestPointerLock?.();
+  joinWorld();
 }
 playBtn.addEventListener('click', start);
 canvas.addEventListener('click', () => {
@@ -588,19 +738,19 @@ function step(dt) {
   if (player.grounded && hSpeed > 0.25) player.walkCycle += dt * (4.2 + hSpeed * 1.35);
   const swing = Math.sin(player.walkCycle) * 0.72 * Math.min(1, stride);
   const airPose = player.grounded ? 0 : 1;
-  legL.rotation.x += ((airPose ? 0.45 : swing) - legL.rotation.x) * (1 - Math.exp(-16 * dt));
-  legR.rotation.x += ((airPose ? -0.30 : -swing) - legR.rotation.x) * (1 - Math.exp(-16 * dt));
-  armL.rotation.x += ((airPose ? -2.35 : -swing * 0.85) - armL.rotation.x) * (1 - Math.exp(-14 * dt));
-  armR.rotation.x += ((airPose ? -2.05 : swing * 0.85) - armR.rotation.x) * (1 - Math.exp(-14 * dt));
+  localCharacter.legL.rotation.x += ((airPose ? 0.45 : swing) - localCharacter.legL.rotation.x) * (1 - Math.exp(-16 * dt));
+  localCharacter.legR.rotation.x += ((airPose ? -0.30 : -swing) - localCharacter.legR.rotation.x) * (1 - Math.exp(-16 * dt));
+  localCharacter.armL.rotation.x += ((airPose ? -2.35 : -swing * 0.85) - localCharacter.armL.rotation.x) * (1 - Math.exp(-14 * dt));
+  localCharacter.armR.rotation.x += ((airPose ? -2.05 : swing * 0.85) - localCharacter.armR.rotation.x) * (1 - Math.exp(-14 * dt));
 
   // Bob + squash-and-stretch.
   player.squash += (0 - player.squash) * (1 - Math.exp(-10 * dt));
   const bob = player.grounded && hSpeed > 0.25
     ? Math.abs(Math.sin(player.walkCycle)) * 0.055 * Math.min(1, stride) : 0;
-  body.position.y = bob;
-  body.scale.set(1 + player.squash * 0.35, 1 - player.squash * 0.45, 1 + player.squash * 0.35);
-  body.rotation.x = THREE.MathUtils.clamp(hSpeed * 0.012, 0, 0.10) * (player.grounded ? 1 : 0.4);
-  head.rotation.x = -player.pitch * 0.45;
+  localCharacter.body.position.y = bob;
+  localCharacter.body.scale.set(1 + player.squash * 0.35, 1 - player.squash * 0.45, 1 + player.squash * 0.35);
+  localCharacter.body.rotation.x = THREE.MathUtils.clamp(hSpeed * 0.012, 0, 0.10) * (player.grounded ? 1 : 0.4);
+  localCharacter.head.rotation.x = -player.pitch * 0.45;
 
   playerModel.position.copy(player.pos);
   playerModel.rotation.y = player.facing;
@@ -654,6 +804,332 @@ function step(dt) {
   }
 }
 
+
+// ---------------------------------------------------------------------------
+// Accounts, avatars and multiplayer (Supabase Auth + Realtime).
+// Passwords are handled only by Supabase Auth — never stored by Voxemere.
+// Fill in config.js with your Supabase project URL and anon/public key.
+// The anon key is safe to publish when Row Level Security is enabled
+// (see supabase/schema.sql). Never put a service-role key in the browser.
+// ---------------------------------------------------------------------------
+const voxConfig = window.VOXEMERE_CONFIG || {};
+const multiplayerConfigured = Boolean(voxConfig.supabaseUrl && voxConfig.supabaseAnonKey && window.supabase);
+const supabaseClient = multiplayerConfigured
+  ? window.supabase.createClient(voxConfig.supabaseUrl, voxConfig.supabaseAnonKey)
+  : null;
+
+const authStatus = document.getElementById('auth-status');
+const usernameInput = document.getElementById('username-input');
+const emailInput = document.getElementById('email-input');
+const passwordInput = document.getElementById('password-input');
+const logoutBtn = document.getElementById('logout-btn');
+const onlinePanel = document.getElementById('online-panel');
+const onlineCount = document.getElementById('online-count');
+const onlineList = document.getElementById('online-list');
+const chatLog = document.getElementById('chat-log');
+const chatForm = document.getElementById('chat-form');
+const chatInput = document.getElementById('chat-input');
+
+let currentUser = null;
+let worldChannel = null;
+let joinedWorld = false;
+let broadcastTimer = 0;
+const remotePlayers = new Map();
+
+function setAuthStatus(message) { authStatus.textContent = message; }
+
+function readAvatarFromForm() {
+  return {
+    top: document.getElementById('avatar-top').value,
+    legs: document.getElementById('avatar-legs').value,
+    accent: document.getElementById('avatar-accent').value,
+    skin: document.getElementById('avatar-skin').value,
+    hair: document.getElementById('avatar-hair').value,
+    accessory: document.getElementById('avatar-accessory').value
+  };
+}
+function writeAvatarToForm(avatar) {
+  const a = { ...DEFAULT_AVATAR, ...(avatar || {}) };
+  document.getElementById('avatar-top').value = a.top;
+  document.getElementById('avatar-legs').value = a.legs;
+  document.getElementById('avatar-accent').value = a.accent;
+  document.getElementById('avatar-skin').value = a.skin;
+  document.getElementById('avatar-hair').value = a.hair;
+  document.getElementById('avatar-accessory').value = a.accessory;
+}
+for (const id of ['avatar-top','avatar-legs','avatar-accent','avatar-skin','avatar-hair','avatar-accessory']) {
+  document.getElementById(id).addEventListener('input', () => {
+    myAvatar = readAvatarFromForm();
+    rebuildLocalCharacter();
+  });
+}
+
+function cleanUsername(value) {
+  return String(value || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+}
+
+async function saveProfile() {
+  if (!supabaseClient || !currentUser) return;
+  myUsername = cleanUsername(usernameInput.value) || myUsername || 'Player';
+  myAvatar = readAvatarFromForm();
+  const { error } = await supabaseClient.from('profiles').upsert({
+    id: currentUser.id,
+    username: myUsername,
+    avatar: myAvatar,
+    updated_at: new Date().toISOString()
+  });
+  if (error) console.warn('Could not save profile:', error.message);
+}
+
+async function loadProfile() {
+  if (!supabaseClient || !currentUser) return;
+  const { data, error } = await supabaseClient
+    .from('profiles').select('username, avatar').eq('id', currentUser.id).maybeSingle();
+  if (!error && data) {
+    myUsername = data.username || myUsername;
+    usernameInput.value = myUsername;
+    myAvatar = { ...DEFAULT_AVATAR, ...(data.avatar || {}) };
+    writeAvatarToForm(myAvatar);
+    rebuildLocalCharacter();
+  }
+}
+
+async function refreshAuthUI() {
+  if (!multiplayerConfigured) {
+    setAuthStatus('Multiplayer is not set up yet — add your Supabase URL and anon key in config.js. You can still play as a guest.');
+    playBtn.textContent = 'Play as guest';
+    return;
+  }
+  const { data } = await supabaseClient.auth.getSession();
+  currentUser = data.session?.user || null;
+  logoutBtn.classList.toggle('hidden', !currentUser);
+  if (currentUser) {
+    await loadProfile();
+    setAuthStatus(`Logged in as ${myUsername} (${currentUser.email}). Your avatar will be saved.`);
+    playBtn.textContent = 'Play multiplayer';
+  } else {
+    setAuthStatus('Create an account or log in for multiplayer, or play as a guest.');
+    playBtn.textContent = 'Play as guest';
+  }
+}
+
+document.getElementById('signup-btn').addEventListener('click', async () => {
+  if (!multiplayerConfigured) { setAuthStatus('Add your Supabase details in config.js first — see README.'); return; }
+  const username = cleanUsername(usernameInput.value);
+  if (username.length < 3) { setAuthStatus('Pick a username with at least 3 characters.'); return; }
+  setAuthStatus('Creating your account…');
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: emailInput.value.trim(),
+    password: passwordInput.value,
+    options: { data: { username } }
+  });
+  if (error) { setAuthStatus(error.message); return; }
+  myUsername = username;
+  currentUser = data.user;
+  if (data.session) {
+    await saveProfile();
+    await refreshAuthUI();
+    setAuthStatus('Account created — you are logged in. Press Play multiplayer.');
+  } else {
+    setAuthStatus('Account created. Check your email to confirm it, then log in.');
+  }
+});
+
+document.getElementById('login-btn').addEventListener('click', async () => {
+  if (!multiplayerConfigured) { setAuthStatus('Add your Supabase details in config.js first — see README.'); return; }
+  setAuthStatus('Logging in…');
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: emailInput.value.trim(),
+    password: passwordInput.value
+  });
+  if (error) { setAuthStatus(error.message); return; }
+  currentUser = data.user;
+  await refreshAuthUI();
+});
+
+logoutBtn.addEventListener('click', async () => {
+  await leaveWorld();
+  await supabaseClient?.auth.signOut();
+  currentUser = null;
+  await refreshAuthUI();
+});
+
+function makeNameplate(name) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 128;
+  const g = c.getContext('2d');
+  g.font = '900 54px system-ui, sans-serif';
+  const w = Math.min(500, g.measureText(name).width + 44);
+  g.fillStyle = 'rgba(18,38,58,0.62)';
+  g.beginPath(); g.roundRect((512 - w) / 2, 24, w, 80, 24); g.fill();
+  g.fillStyle = '#ffffff';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(name, 256, 66, 470);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sprite.scale.set(2.2, 0.55, 1);
+  sprite.position.y = 2.55;
+  return sprite;
+}
+
+function addChatMessage(username, text) {
+  const div = document.createElement('div');
+  const strong = document.createElement('strong');
+  strong.textContent = `${username}: `;
+  div.append(strong, document.createTextNode(text));
+  chatLog.appendChild(div);
+  while (chatLog.children.length > 6) chatLog.firstChild.remove();
+  setTimeout(() => div.remove(), 12000);
+}
+
+function updateOnlinePanel() {
+  const names = [myUsername, ...[...remotePlayers.values()].map((r) => r.username)];
+  onlineCount.textContent = joinedWorld ? `Online (${names.length})` : 'Offline';
+  onlineList.replaceChildren(...names.map((name) => {
+    const li = document.createElement('li');
+    li.textContent = name;
+    return li;
+  }));
+}
+
+function ensureRemotePlayer(state) {
+  let remote = remotePlayers.get(state.id);
+  if (!remote) {
+    const character = makeCharacter(state.avatar);
+    character.group.add(makeNameplate(state.username || 'Player'));
+    character.group.position.set(state.pos.x, state.pos.y, state.pos.z);
+    scene.add(character.group);
+    remote = {
+      id: state.id,
+      username: state.username || 'Player',
+      avatar: state.avatar,
+      character,
+      targetPos: new THREE.Vector3(state.pos.x, state.pos.y, state.pos.z),
+      targetYaw: state.facing || 0,
+      speed: 0,
+      grounded: true,
+      lastSeen: performance.now()
+    };
+    remotePlayers.set(state.id, remote);
+    updateOnlinePanel();
+  }
+  return remote;
+}
+
+function removeRemotePlayer(id) {
+  const remote = remotePlayers.get(id);
+  if (!remote) return;
+  disposeCharacter(remote.character);
+  remotePlayers.delete(id);
+  updateOnlinePanel();
+}
+
+async function joinWorld() {
+  if (!supabaseClient || !currentUser || joinedWorld) return;
+  await saveProfile();
+  worldChannel = supabaseClient.channel('voxemere-world', {
+    config: { presence: { key: currentUser.id }, broadcast: { self: false } }
+  });
+  worldChannel
+    .on('broadcast', { event: 'state' }, ({ payload }) => {
+      if (!payload || payload.id === currentUser.id) return;
+      const remote = ensureRemotePlayer(payload);
+      remote.username = payload.username || remote.username;
+      remote.targetPos.set(payload.pos.x, payload.pos.y, payload.pos.z);
+      remote.targetYaw = payload.facing || 0;
+      remote.speed = payload.speed || 0;
+      remote.grounded = payload.grounded !== false;
+      remote.lastSeen = performance.now();
+    })
+    .on('broadcast', { event: 'chat' }, ({ payload }) => {
+      if (payload?.username && payload?.text) addChatMessage(payload.username, payload.text);
+    })
+    .on('presence', { event: 'leave' }, ({ leftPresences }) => {
+      for (const presence of leftPresences || []) removeRemotePlayer(presence.key);
+    });
+  await new Promise((resolve) => {
+    worldChannel.subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        joinedWorld = true;
+        document.body.classList.add('multiplayer');
+        onlinePanel.classList.remove('hidden');
+        await worldChannel.track({ username: myUsername, avatar: myAvatar });
+        updateOnlinePanel();
+        addChatMessage('Voxemere', 'You joined the world.');
+        resolve();
+      }
+    });
+  });
+}
+
+async function leaveWorld() {
+  if (worldChannel) {
+    await supabaseClient.removeChannel(worldChannel);
+    worldChannel = null;
+  }
+  joinedWorld = false;
+  document.body.classList.remove('multiplayer');
+  onlinePanel.classList.add('hidden');
+  for (const id of [...remotePlayers.keys()]) removeRemotePlayer(id);
+}
+
+chatForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = chatInput.value.trim().slice(0, 180);
+  if (!text || !joinedWorld) return;
+  chatInput.value = '';
+  addChatMessage(myUsername, text);
+  await worldChannel.send({
+    type: 'broadcast', event: 'chat',
+    payload: { id: currentUser.id, username: myUsername, text }
+  });
+  chatInput.blur();
+});
+chatInput.addEventListener('keydown', (e) => e.stopPropagation());
+
+function updateMultiplayer(dt) {
+  const now = performance.now();
+  for (const remote of [...remotePlayers.values()]) {
+    if (now - remote.lastSeen > 6000) { removeRemotePlayer(remote.id); continue; }
+    const k = 1 - Math.exp(-12 * dt);
+    remote.character.group.position.lerp(remote.targetPos, k);
+    const currentYaw = remote.character.group.rotation.y;
+    remote.character.group.rotation.y =
+      currentYaw + shortestAngle(remote.targetYaw - currentYaw) * k;
+    if (remote.grounded && remote.speed > 0.25) {
+      remote.character.walkCycle += dt * (4.2 + remote.speed * 1.35);
+    }
+    const swing = Math.sin(remote.character.walkCycle) *
+      0.72 * Math.min(1, remote.speed / WALK_SPEED);
+    remote.character.legL.rotation.x = remote.grounded ? swing : 0.45;
+    remote.character.legR.rotation.x = remote.grounded ? -swing : -0.30;
+    remote.character.armL.rotation.x = remote.grounded ? -swing * 0.85 : -2.35;
+    remote.character.armR.rotation.x = remote.grounded ? swing * 0.85 : -2.05;
+  }
+
+  if (!joinedWorld || !worldChannel) return;
+  broadcastTimer -= dt;
+  if (broadcastTimer <= 0) {
+    broadcastTimer = 1 / 12;
+    worldChannel.send({
+      type: 'broadcast', event: 'state',
+      payload: {
+        id: currentUser.id,
+        username: myUsername,
+        avatar: myAvatar,
+        pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z },
+        facing: player.facing,
+        speed: Math.hypot(player.vel.x, player.vel.z),
+        grounded: player.grounded
+      }
+    });
+  }
+}
+
+refreshAuthUI();
+window.addEventListener('beforeunload', () => { leaveWorld(); });
+
 // Fixed-timestep physics for consistent movement on any refresh rate,
 // with rendering interpolated by simply running at display rate.
 let last = performance.now();
@@ -669,6 +1145,7 @@ function frame(now) {
     step(STEP);
     accumulator -= STEP;
   }
+  updateMultiplayer(dt);
   renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);
