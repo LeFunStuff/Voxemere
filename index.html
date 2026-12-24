@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.4</title>
+<title>Voxemere 0.0.0.5</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -173,7 +173,7 @@
     border: 0; border-radius: 999px; padding: 0 17px; font: inherit; font-weight: 900;
     color: #fff; background: var(--red); cursor: pointer;
   }
-  /* ---- 0.0.0.4 shell: compact HUD, hotbar, inventory (UI polish: Gold's slice) ---- */
+  /* ---- 0.0.0.5 shell: compact HUD, hotbar, inventory (UI polish: Gold's slice) ---- */
   #version-tag { font-size: 11px; font-weight: 900; letter-spacing: .08em; opacity: .9; }
   #hotbar {
     left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -364,7 +364,7 @@
     #inventory-panel { padding: 12px; }
     #inventory-panel h3 { font-size: 17px; margin-bottom: 6px; }
   }
-  /* ---- 0.0.0.4 Education-style menu + HUD proportions (own CSS/art) ---- */
+  /* ---- 0.0.0.5 Education-style menu + HUD proportions (own CSS/art) ---- */
   #menu-vignette {
     position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none;
     background:
@@ -543,7 +543,7 @@
     box-shadow: 0 6px 18px rgba(0,0,0,.3);
   }
 
-  /* ---- 0.0.0.4: locator bar, XP, crouch ---- */
+  /* ---- 0.0.0.5: locator bar, XP, crouch ---- */
   #crouch-btn { background: rgba(90,90,110,.82); right: calc(var(--sar) + var(--btn) + 10px);
     bottom: calc(var(--sab) + var(--btn) * 2.36 + 20px); }
   @media (orientation: portrait) and (max-width: 700px) {
@@ -573,7 +573,7 @@
   #xp-fill { height: 100%; width: 0%; background: #57d93d;
     transition: width .25s ease; }
 
-  /* ---- 0.0.0.4: Bedrock/Education HUD restyle ---- */
+  /* ---- 0.0.0.5: Bedrock/Education HUD restyle ---- */
   :root { --btn: clamp(46px, 11vmin, 58px); }
   body:not(.menu-open) #title { background:none; border:none; box-shadow:none; padding:2px 4px; opacity:.85; }
   body:not(.menu-open) #title h1 { font-size:13px; letter-spacing:.5px; text-shadow:1px 1px 0 rgba(0,0,0,.55); }
@@ -624,7 +624,7 @@
   #crack-fill { height:100%; width:0%; background:#fff; }
   body.menu-open #crack-bar { display:none !important; }
 
-  /* ---- 0.0.0.4 round 2 ---- */
+  /* ---- 0.0.0.5 round 2 ---- */
   .hot-slot { background-color:rgba(0,0,0,.45) !important; }
   #locator-bar { width:min(190px,34vw); height:8px; bottom:calc(var(--sab) + var(--slot) + 40px); }
   #xp-wrap { width:min(260px,46vw); }
@@ -643,7 +643,7 @@
     background-image:var(--atlas); background-size:400% 500%; background-position:var(--vm-pos,0 0);
     image-rendering:pixelated; transform:skewY(-38deg); transform-origin:top left; filter:brightness(.72); }
 
-  /* ---- 0.0.0.4 Ore UI theme (Education/Bedrock, own CSS) ---- */
+  /* ---- 0.0.0.5 Ore UI theme (Education/Bedrock, own CSS) ---- */
   body { font-family:"Segoe UI",system-ui,sans-serif; }
   .hot-slot,.inv-slot { background-image:var(--atlas) !important; background-size:400% 500% !important;
     image-rendering:pixelated; }
@@ -671,7 +671,7 @@
   #chat-log div,#online-panel { border-radius:2px !important; }
   .hot-more { background:#6f6f6f; border:2px solid; border-color:#a8a8a8 #2b2b2b #2b2b2b #a8a8a8; }
 
-  /* ---- 0.0.0.4 Education menu + Bedrock chat overlay ---- */
+  /* ---- 0.0.0.5 Education menu + Bedrock chat overlay ---- */
   body.menu-open #title { display:none; }
   #start-card { background:transparent !important; border:none; box-shadow:none;
     width:100vw; height:100dvh; max-width:none; max-height:none; padding:0; overflow:hidden; }
@@ -742,7 +742,7 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.4</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.5</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint">Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · V camera · Left-click mine · Right-click place · E inventory</div>
@@ -790,7 +790,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.4</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.5</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -850,7 +850,7 @@
     </section>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.4 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.5 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <script src="config.js"></script>
@@ -865,7 +865,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.4';
+const VOXEMERE_VERSION = '0.0.0.5';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2472,16 +2472,36 @@ chatForm.addEventListener('submit', async (e) => {
   chatInput.value = '';
   // Slash commands belong to Gold's slice; minimal fallback until it lands.
   if (text.startsWith('/')) {
-    const fillMatch = text.match(/^\/fill\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(\S+)$/i);
+    const parseTriple = (toks) => {
+      const base = [Math.floor(player.pos.x), Math.floor(player.pos.y), Math.floor(player.pos.z)];
+      if (toks.every((t) => t.startsWith('^'))) {
+        const n = toks.map((t) => t === '^' ? 0 : parseFloat(t.slice(1)));
+        if (n.some(Number.isNaN)) return null;
+        const f = lookDir(); const fwd = new THREE.Vector3(f.x, 0, f.z).normalize();
+        const left = new THREE.Vector3(fwd.z, 0, -fwd.x);
+        const v = new THREE.Vector3(player.pos.x, player.pos.y, player.pos.z)
+          .addScaledVector(left, n[0]).add(new THREE.Vector3(0, n[1], 0))
+          .addScaledVector(fwd, n[2]);
+        return [Math.floor(v.x), Math.floor(v.y), Math.floor(v.z)];
+      }
+      const out = toks.map((t, i) => t.startsWith('~')
+        ? base[i] + (t === '~' ? 0 : parseFloat(t.slice(1)))
+        : parseFloat(t));
+      return out.some(Number.isNaN) ? null : out.map(Math.floor);
+    };
+    const fillParts = text.split(/\s+/);
+    const fillMatch = fillParts.length === 8 && fillParts[0].toLowerCase() === '/fill'
+      ? [text, ...fillParts.slice(1)] : null;
+    const c1 = fillMatch && parseTriple(fillParts.slice(1, 4));
+    const c2 = fillMatch && parseTriple(fillParts.slice(4, 7));
     if (text.toLowerCase().startsWith('/fill')) {
-      if (!fillMatch) {
-        addChatMessage('Voxemere', 'Usage: /fill x1 y1 z1 x2 y2 z2 <block|air>');
+      if (!fillMatch || !c1 || !c2) {
+        addChatMessage('Voxemere', 'Usage: /fill x1 y1 z1 x2 y2 z2 <block|air> (~ relative, ^ local)');
       } else {
         const id = blockIdFromName(fillMatch[7]);
         if (id === null) addChatMessage('Voxemere', `Unknown block: ${fillMatch[7]}`);
         else {
-          const res = world.fill(+fillMatch[1], +fillMatch[2], +fillMatch[3],
-            +fillMatch[4], +fillMatch[5], +fillMatch[6], id);
+          const res = world.fill(c1[0], c1[1], c1[2], c2[0], c2[1], c2[2], id);
           addChatMessage('Voxemere', res.ok
             ? `Filled ${res.count} block${res.count === 1 ? '' : 's'} with ${BLOCKS[id].name}.`
             : `Fill failed: ${res.reason}.`);
@@ -2691,7 +2711,7 @@ window.addEventListener('resize', () => {
   });
 }
 
-// ---- XP + locator bar (0.0.0.4) ----
+// ---- XP + locator bar (0.0.0.5) ----
 let xpTotal = 0;
 function xpLevelInfo(total) {
   let level = 0, rest = total, need = 20;
@@ -2756,8 +2776,8 @@ try { const u = new URL(location.href);
   if (u.searchParams.has('v')) { u.searchParams.delete('v');
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
-// ---- update check + player persistence (0.0.0.4) ----
-const RUNNING_VERSION = '0.0.0.4';
+// ---- update check + player persistence (0.0.0.5) ----
+const RUNNING_VERSION = '0.0.0.5';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
