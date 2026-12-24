@@ -47,15 +47,19 @@ create policy "Users can delete their own profile"
   to authenticated
   using (auth.uid() = id);
 
+
 -- World block edits: one row per block that differs from generated terrain.
--- Placing a block upserts a row; breaking a placed block deletes its row;
--- breaking a generated block upserts block_type = 'air'.
+-- b is the contract block ID (0 air, 1 grass, 2 dirt, 3 stone, 4 log,
+-- 5 planks, 6 leaves, 7 sand, 8 glass, 9 brick, 10 cobblestone, 11 bedrock,
+-- 12 glow block, 13 snow, 14 gravel, 15 crafting table).
+-- Breaking any block upserts b = 0 (air tombstone) so broken generated
+-- blocks do not regenerate on reload; rows are not deleted.
 -- The client loads all rows on join and uses Realtime broadcast for live sync.
 create table if not exists public.world_blocks (
   x integer not null,
   y integer not null,
   z integer not null,
-  block_type text not null check (char_length(block_type) between 1 and 40),
+  b integer not null check (b between 0 and 15),
   updated_by uuid references auth.users (id) on delete set null,
   updated_at timestamptz not null default now(),
   primary key (x, y, z)
@@ -86,37 +90,3 @@ create policy "Logged-in players can remove blocks"
   on public.world_blocks for delete
   to authenticated
   using (true);
-
--- Player state persistence (0.0.0.1 proposal — Gold's side to run in the
--- Supabase dashboard; client falls back to localStorage until this exists).
--- One row per account: position, inventory, health, spawn point.
-create table if not exists public.player_state (
-  id uuid primary key references auth.users (id) on delete cascade,
-  pos jsonb not null default '{}'::jsonb,
-  inventory jsonb not null default '{}'::jsonb,
-  health integer not null default 20 check (health between 0 and 20),
-  xp integer not null default 0 check (xp >= 0),
-  spawn jsonb,
-  updated_at timestamptz not null default now()
-);
-
-alter table public.player_state enable row level security;
-
-drop policy if exists "Players can view their own state" on public.player_state;
-create policy "Players can view their own state"
-  on public.player_state for select
-  to authenticated
-  using (auth.uid() = id);
-
-drop policy if exists "Players can insert their own state" on public.player_state;
-create policy "Players can insert their own state"
-  on public.player_state for insert
-  to authenticated
-  with check (auth.uid() = id);
-
-drop policy if exists "Players can update their own state" on public.player_state;
-create policy "Players can update their own state"
-  on public.player_state for update
-  to authenticated
-  using (auth.uid() = id)
-  with check (auth.uid() = id);
