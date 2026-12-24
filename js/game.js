@@ -516,7 +516,7 @@ export function runCommand(raw) {
       }
       return true;
     case 'version':
-      say(`Voxemere ${window.VoxHandles?.version || '0.0.0.4'}`);
+      say(`Voxemere ${window.VoxHandles?.version || '0.0.0.6'}`);
       return true;
     case 'say':
       state.hooks.sendChat?.(args.join(' ')) ||
