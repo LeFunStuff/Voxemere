@@ -456,6 +456,19 @@ export function createWorld(opts = {}) {
       return getBlock(x0 + lx, y, z0 + lz); // border: neighbour chunk / procedural
     };
     const STRIDE_Y = CHUNK_SIZE * CHUNK_SIZE;
+    // Sky exposure: highest solid block per column (incl. border columns).
+    // Faces far below their column top (caves, under canopy/platforms)
+    // darken; exposed terrace risers and beaches stay full-bright. This
+    // replaces the old absolute-y depth gradient that darkened lowlands.
+    const colTop = new Int16Array((CHUNK_SIZE + 2) * (CHUNK_SIZE + 2));
+    for (let lz = -1; lz <= CHUNK_SIZE; lz++) for (let lx = -1; lx <= CHUNK_SIZE; lx++) {
+      let top = -1;
+      for (let y = WORLD_HEIGHT - 1; y >= 0; y--) {
+        const n = local(lx, y, lz);
+        if (n && BLOCKS[n].opaque) { top = y; break; }
+      }
+      colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)] = top;
+    }
     const yTop = Math.min(chunk.maxY ?? WORLD_HEIGHT - 1, WORLD_HEIGHT - 1);
     for (let y = 0; y <= yTop; y++) {
       for (let lz = 0; lz < CHUNK_SIZE; lz++) {
@@ -492,8 +505,23 @@ export function createWorld(opts = {}) {
             });
             // Depth gradient: underground/cave faces darken with depth;
             // glow blocks stay warm-bright (emissive feel, no extra lights).
-            const depthF = b === 12 ? 1 : Math.min(1, 0.42 + (y / 26) * 0.58);
-            const shade = (b === 12 ? 1.4 : face.shade) * depthF;
+            const topHere = colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)];
+            const depthBelow = Math.max(0, topHere - y);
+            const skyF = b === 12 ? 1 : Math.max(0.34, 1 - depthBelow * 0.11);
+            const shade = (b === 12 ? 1.4 : face.shade) * skyF;
+            // Per-block tint: subtle deterministic jitter kills the flat
+            // tiled look; grass/leaves get biome patch hue (yellow-green
+            // to deep green) from low-frequency noise.
+            const wx = x0 + lx, wz = z0 + lz;
+            const jit = 0.95 + hash3(wx, y, wz, 811) * 0.09;
+            let tr = jit, tg = jit, tb = jit;
+            if (b === 1 || b === 6) {
+              const patch = fbm(wx * 0.045 + 300, wz * 0.045 - 300, 2, 813);
+              tr *= 0.82 + patch * 0.42; tg *= 0.94 + patch * 0.10; tb *= 0.78 + patch * 0.30;
+              if (b === 6) { const v = 0.88 + hash3(wx, y, wz, 815) * 0.24; tr *= v; tg *= v; tb *= v; }
+            } else if (b === 3 || b === 10 || b === 11) {
+              const v = 0.92 + hash3(wx, y, wz, 817) * 0.14; tr *= v; tg *= v; tb *= v * 1.02;
+            }
             if (vCount + 4 > cap) grow();
             const ndx = vCount;
             const tCol = tile % 4, tRow = Math.floor(tile / 4);
@@ -508,9 +536,9 @@ export function createWorld(opts = {}) {
               const inset = 0.5 / 64;
               uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
               uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
-              colours[vi] = vShade;
-              colours[vi + 1] = b === 12 ? vShade * 0.88 : vShade;
-              colours[vi + 2] = b === 12 ? vShade * 0.62 : vShade;
+              colours[vi] = vShade * tr;
+              colours[vi + 1] = (b === 12 ? vShade * 0.88 : vShade) * tg;
+              colours[vi + 2] = (b === 12 ? vShade * 0.62 : vShade) * tb;
               vCount++;
             }
             if (ao[0] + ao[3] > ao[1] + ao[2]) { // flip diagonal for clean AO interpolation
@@ -538,6 +566,8 @@ export function createWorld(opts = {}) {
       chunk.mesh.geometry = geo;
     } else {
       chunk.mesh = new THREE.Mesh(geo, material);
+      chunk.mesh.castShadow = true;
+      chunk.mesh.receiveShadow = true;
       chunk.mesh.position.set(x0, 0, z0);
       chunk.mesh.matrixAutoUpdate = false;
       chunk.mesh.updateMatrix();
@@ -958,8 +988,9 @@ export function createWorld(opts = {}) {
           const cv = document.createElement('canvas'); cv.width = cv.height = 64;
           const ctx = cv.getContext('2d');
           const grad = ctx.createRadialGradient(32, 32, 4, 32, 32, 32);
-          grad.addColorStop(0, inner); grad.addColorStop(0.55, inner); grad.addColorStop(1, outer);
+          grad.addColorStop(0, outer); grad.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = grad; ctx.fillRect(0, 0, 64, 64);
+          ctx.fillStyle = inner; ctx.fillRect(18, 18, 28, 28); // square sun/moon
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({
             map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, fog: false,
           }));
@@ -967,8 +998,8 @@ export function createWorld(opts = {}) {
           scene.add(sp);
           return sp;
         };
-        sunSprite = disc('rgba(255,240,190,1)', 'rgba(255,180,60,0)');
-        moonSprite = disc('rgba(230,238,255,1)', 'rgba(160,180,255,0)');
+        sunSprite = disc('rgba(255,244,200,1)', 'rgba(255,190,80,0.55)');
+        moonSprite = disc('rgba(232,240,255,1)', 'rgba(160,180,255,0.35)');
         moonSprite.scale.set(22, 22, 1);
       }
     } catch (e) { console.info('[VoxWorld] sky extras unavailable:', e && e.message); }
@@ -1021,7 +1052,7 @@ export function createWorld(opts = {}) {
     const dl = Math.hypot(sunDir.x, sunDir.y, sunDir.z);
     sunDir.x /= dl; sunDir.y /= dl; sunDir.z /= dl;
     if (lights.sun) {
-      lights.sun.intensity = 0.24 + dayF * 1.0;
+      lights.sun.intensity = 0.28 + dayF * 1.55;
       if (lights.sun.color) lights.sun.color.setRGB(1, lerp(0.55, 0.97, dayF), lerp(0.35, 0.9, dayF));
       lights.sun.position.set(p.x + sunDir.x * 90, p.y + Math.max(sunDir.y, 0.06) * 90, p.z + sunDir.z * 90);
       if (lights.sun.target) {
@@ -1030,7 +1061,13 @@ export function createWorld(opts = {}) {
         if (lights.sun.target.updateMatrixWorld) lights.sun.target.updateMatrixWorld();
       }
     }
-    if (lights.hemi) lights.hemi.intensity = 0.45 + dayF * 0.55;
+    if (lights.hemi) {
+      lights.hemi.intensity = 0.34 + dayF * 0.42;
+      if (lights.hemi.color) lights.hemi.color.setRGB(
+        lerp(0.35, 0.75, dayF), lerp(0.42, 0.89, dayF), lerp(0.65, 1.0, dayF));
+      if (lights.hemi.groundColor) lights.hemi.groundColor.setRGB(
+        lerp(0.10, 0.42, dayF), lerp(0.12, 0.48, dayF), lerp(0.16, 0.30, dayF));
+    }
     if (stars) {
       stars.position.set(p.x, p.y, p.z);
       stars.material.opacity = clamp((-elev - 0.05) / 0.4, 0, 1) * 0.9;

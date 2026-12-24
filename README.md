@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.15**
+**Version 0.0.0.16**
 
 ## Play
 
@@ -11,6 +11,14 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.16
+
+- Graphics: terrain now casts/receives sun shadows; sky-exposure shading
+  (caves/canopy darken, beaches/terraces stay bright); per-block tint and
+  grass/leaves biome patch colour; blocky flat clouds tinted by time of
+  day; square sun/moon; animated translucent water in the lowlands;
+  retuned sun/hemisphere light and fog.
 
 ## What's new in 0.0.0.15
 

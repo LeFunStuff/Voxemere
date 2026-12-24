@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.15</title>
+<title>Voxemere 0.0.0.16</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1145,7 +1145,7 @@
   #settings-back{ order:-1; }
   #viewmodel{ width:58px; height:58px; }
 
-  /* ---- 0.0.0.15 home + catalogue ---- */
+  /* ---- 0.0.0.16 home + catalogue ---- */
   #start-card h3,.cat-head h3{text-shadow:none !important;letter-spacing:0}
   body.catalogue-open .menu-grid,body.catalogue-open .menu-footer,
   body.catalogue-open #auth-status{visibility:hidden}
@@ -1180,7 +1180,7 @@
     #auth-status{left:36%;max-width:52vw}
   }
 
-  /* ---- 0.0.0.15 close buttons everywhere ---- */
+  /* ---- 0.0.0.16 close buttons everywhere ---- */
   .vox-close{position:absolute;top:6px;right:6px;z-index:130;width:38px;height:38px;min-width:38px;
     display:flex;align-items:center;justify-content:center;padding:0;border:2px solid #000;
     background:linear-gradient(180deg,#c0392b,#922b21);color:#fff;font-size:20px;font-weight:900;
@@ -1220,7 +1220,7 @@
   body.menu-open #help-btn{display:none}
   #game-ui-root .vox-close{z-index:999}
 
-  /* ---- 0.0.0.15b grey Ore UI, green highlights only ---- */
+  /* ---- 0.0.0.16b grey Ore UI, green highlights only ---- */
   .vox-close{background:#4a4a4a !important}
   .vox-close:hover,.vox-close:focus-visible{background:#5a5a5a !important;outline-color:#7ee787}
   #play-btn,#cat-done-btn{background:#3c8527 !important;color:#fff !important}
@@ -1248,7 +1248,7 @@
     #account-reopen{left:50%;right:auto;transform:translateX(-50%);bottom:52px}
   }
 
-  /* ---- 0.0.0.15c Ore bevel buttons, square, no gradients ---- */
+  /* ---- 0.0.0.16c Ore bevel buttons, square, no gradients ---- */
   button,select,.ghost-btn,.menu-btn,.secondary-btn,.cat-tab,.inv-tab,.cat-card{
     border-radius:0 !important;background-image:none !important;
     font-family:"Trebuchet MS",Verdana,system-ui,sans-serif !important;
@@ -1280,7 +1280,7 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.15</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.16</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory</div>
@@ -1349,7 +1349,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.15</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.16</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1439,7 +1439,7 @@
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.15 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.16 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1464,7 +1464,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.15';
+const VOXEMERE_VERSION = '0.0.0.16';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1482,10 +1482,10 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = isTouchDevice ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.18;
+renderer.toneMappingExposure = 1.02;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xbfe6ff, 34, 82); // hides chunk edge (render dist 4)
+scene.fog = new THREE.Fog(0xbfe6ff, 40, 80); // hides chunk edge (render dist 4)
 
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 600);
 
@@ -1537,22 +1537,45 @@ scene.add(cloudGroup);
     color: 0xffffff, roughness: 1, metalness: 0,
     emissive: 0xdcefff, emissiveIntensity: 0.35, flatShading: true
   });
-  const puff = new THREE.IcosahedronGeometry(1, 0);
+  const puff = new THREE.BoxGeometry(1, 1, 1);
   let seed = 7;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 30; i++) {
     const cloud = new THREE.Group();
-    const puffs = 3 + Math.floor(rand() * 4);
-    for (let p = 0; p < puffs; p++) {
+    const slabs = 3 + Math.floor(rand() * 4);
+    for (let p = 0; p < slabs; p++) {
       const m = new THREE.Mesh(puff, cloudMat);
-      m.position.set(p * (1.6 + rand()), rand() * 0.7, (rand() - 0.5) * 2.4);
-      m.scale.set(2.2 + rand() * 2.6, 0.85 + rand() * 0.6, 1.7 + rand() * 1.6);
+      m.position.set(p * (3.5 + rand() * 3), (rand() - 0.5) * 0.8, (rand() - 0.5) * 5);
+      m.scale.set(5 + rand() * 7, 1.1, 3.5 + rand() * 4);
       cloud.add(m);
     }
-    cloud.position.set((rand() - 0.5) * 340, 42 + rand() * 26, (rand() - 0.5) * 340);
+    cloud.position.set((rand() - 0.5) * 340, 46 + rand() * 22, (rand() - 0.5) * 340);
     cloudGroup.add(cloud);
   }
 }
+
+// Water: translucent animated plane at lowland level, follows the player.
+// Visual only (no swimming yet); shores are the sand ring at h<=13.
+const waterMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, fog: false,
+  uniforms: { uTime: { value: 0 }, uDay: { value: 1 } },
+  vertexShader: `varying vec2 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0);
+    vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `varying vec2 vW; uniform float uTime; uniform float uDay;
+    void main(){
+      float w1 = sin(vW.x * 0.9 + uTime * 1.4) * sin(vW.y * 0.8 - uTime * 1.1);
+      float w2 = sin((vW.x + vW.y) * 2.3 - uTime * 2.0);
+      vec3 deep = mix(vec3(0.02,0.08,0.20), vec3(0.05,0.32,0.72), uDay);
+      vec3 lite = mix(vec3(0.10,0.20,0.38), vec3(0.35,0.65,0.95), uDay);
+      vec3 col = mix(deep, lite, 0.5 + 0.28 * w1 + 0.14 * w2);
+      gl_FragColor = vec4(col, 0.62);
+    }`
+});
+const water = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), waterMat);
+water.rotation.x = -Math.PI / 2;
+water.position.y = 12.82;
+water.renderOrder = 2;
+scene.add(water);
 
 // Lighting: warm sun + blue sky bounce.
 const sun = new THREE.DirectionalLight(0xfff1d6, 2.9);
@@ -1561,8 +1584,9 @@ sun.shadow.mapSize.set(isTouchDevice ? 1024 : 2048, isTouchDevice ? 1024 : 2048)
 sun.shadow.camera.left = -34; sun.shadow.camera.right = 34;
 sun.shadow.camera.top = 34; sun.shadow.camera.bottom = -34;
 sun.shadow.camera.near = 1; sun.shadow.camera.far = 140;
-sun.shadow.bias = -0.0004;
-sun.shadow.normalBias = 0.03;
+sun.shadow.bias = -0.0002;
+sun.shadow.normalBias = 0.06;
+sun.shadow.radius = 2;
 scene.add(sun);
 scene.add(sun.target);
 const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x8a8f96, 0.95);
@@ -3802,6 +3826,11 @@ function frame(now) {
       .lerp(SKY_DUSK, dusk * 0.55);
     sky.material.uniforms.sunDir.value.set(Math.cos(t * Math.PI * 2), Math.max(sunH, -0.25), 0.35).normalize();
     cloudMatShared.emissiveIntensity = 0.05 + day * 0.3;
+    cloudMatShared.color.setRGB(0.32 + day * 0.68, 0.36 + day * 0.62, 0.48 + day * 0.52)
+      .lerp(new THREE.Color(0xffb37a), dusk * 0.45);
+    waterMat.uniforms.uTime.value = now * 0.001;
+    waterMat.uniforms.uDay.value = day;
+    water.position.x = player.pos.x; water.position.z = player.pos.z;
     scene.fog.color.copy(sky.material.uniforms.horizon.value); // sky-matched fog // one shared material, set once
     if (now - (frame._musicMoodAt || 0) > 2000) { frame._musicMoodAt = now; voxAudio.setDayNight?.(t); }
   }
@@ -3962,7 +3991,7 @@ try { const u = new URL(location.href);
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
-const RUNNING_VERSION = '0.0.0.15';
+const RUNNING_VERSION = '0.0.0.16';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -4279,7 +4308,7 @@ window.addEventListener('pagehide', savePlayerState);
 
 </script>
 <script>
-// ---- 0.0.0.15 close buttons + Esc stack (shell) ----
+// ---- 0.0.0.16 close buttons + Esc stack (shell) ----
 {
   const $=id=>document.getElementById(id);
   const closeCatalogue=()=>{ $('avatar-catalogue')?.classList.remove('open');
