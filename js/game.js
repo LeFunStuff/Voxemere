@@ -277,6 +277,18 @@ function tickFall() {
 }
 
 // --- Commands (applicable real Minecraft commands) -------------------------
+const BLOCK_IDS = {
+  air: 0, grass: 1, dirt: 2, stone: 3, log: 4, planks: 5, leaves: 6,
+  sand: 7, glass: 8, brick: 9, cobblestone: 10, bedrock: 11,
+  'glow block': 12, glow: 12, snow: 13, gravel: 14, 'crafting table': 15
+};
+function blockId(name) {
+  const n = String(name || '').toLowerCase().replace(/_/g, ' ');
+  if (n in BLOCK_IDS) return BLOCK_IDS[n];
+  const id = parseInt(n, 10);
+  return String(id) === n && id >= 0 && id <= 15 ? id : null;
+}
+
 function resolveTarget(selector) {
   const players = state.hooks.players?.() || [];
   const me = players.find((p) => p.self) ||
@@ -373,8 +385,10 @@ export function runCommand(raw) {
         say(`Fill too big: ${volume} blocks (max 32768)`);
         return true;
       }
+      const blockNum = blockId(block);
+      if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
       if (window.VoxWorld?.fill) {
-        const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, block);
+        const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
           : `Filled ${volume} blocks with ${block}`);
       } else if (window.VoxWorld?.setBlock) {
@@ -386,7 +400,7 @@ export function runCommand(raw) {
         for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++)
           for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++)
             for (let z = Math.min(z1, z2); z <= Math.max(z1, z2); z++)
-              if (window.VoxWorld.setBlock(x, y, z, block) !== false) placed++;
+              if (window.VoxWorld.setBlock(x, y, z, blockNum) !== false) placed++;
         say(placed ? `Filled ${placed} blocks with ${block}`
           : `Unknown block: ${block}`);
       } else {
@@ -404,7 +418,9 @@ export function runCommand(raw) {
         say('Usage: /setblock x y z <block>');
         return true;
       }
-      const done = window.VoxWorld?.setBlock?.(x, y, z, block);
+      const blockNum = blockId(block);
+      if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
+      const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
         : `Set ${block} at ${x}, ${y}, ${z}`);
