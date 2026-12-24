@@ -3,7 +3,7 @@
 Voxemere texture atlas generator (original, procedural art).
 
 Produces, next to this script:
-  atlas.png          256x256, 4x4 grid of 64x64 tiles
+  atlas.png          256x320, 4x5 grid of 64x64 tiles
   atlas-preview.png  atlas upscaled 3x with nearest-neighbour
 
 Tile layout (row-major, index = row*4 + col, row 0 at the TOP):
@@ -25,7 +25,7 @@ import math
 import os
 import random
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageEnhance
 
 TILE = 64          # final tile size in px
 SS = 4             # supersampling factor while drawing
@@ -153,8 +153,15 @@ def bevel(img, light_a=70, dark_a=80):
 
 def finish(img, do_bevel=True):
     if do_bevel:
-        bevel(img)
-    return img.resize((TILE, TILE), Image.LANCZOS)
+        bevel(img, light_a=95, dark_a=105)
+    out = img.resize((TILE, TILE), Image.LANCZOS)
+    # Education/Dragon Dance direction: brighter, cleaner, punchier colour
+    # with defined edges (original art; style reference only).
+    out = ImageEnhance.Color(out).enhance(1.14)
+    out = ImageEnhance.Contrast(out).enhance(1.07)
+    out = ImageEnhance.Brightness(out).enhance(1.04)
+    out = ImageEnhance.Sharpness(out).enhance(1.35)
+    return out
 
 
 # ------------------------------------------------------------------- tiles
@@ -551,6 +558,82 @@ def gravel():
     return finish(img)
 
 
+
+def crafting_top():
+    rng = random.Random(117)
+    img, d = canvas(C("#b57e42"))
+    vgrad(img, C("#c99657"), C("#a56f36"))
+    d = BlendDraw(img)
+    # 3x3 crafting grid with dark grooves + lit cells
+    for i in range(4):
+        p = 8 + i * 16
+        line(d, [(p, 8), (p, 56)], C("#6e451b"), width=2.2)
+        line(d, [(8, p), (56, p)], C("#6e451b"), width=2.2)
+        line(d, [(p + 1.4, 8), (p + 1.4, 56)], C("#e0aa68", 180), width=0.9)
+    for gx in range(3):
+        for gy in range(3):
+            rrect(d, 11 + gx * 16, 11 + gy * 16, 21 + gx * 16, 21 + gy * 16, 2,
+                  C("#d9a55e", 150))
+    rrect(d, 2, 2, 62, 62, 3, (0, 0, 0, 0), outline=C("#7c4f20"), width=3)
+    speckles(d, rng, 30, [C("#9c6a33"), C("#dda763")], 0.35, 0.8)
+    return finish(img)
+
+
+def crafting_side():
+    rng = random.Random(118)
+    img, d = canvas(C("#a56f36"))
+    vgrad(img, C("#bb8346"), C("#8a5a28"))
+    d = BlendDraw(img)
+    rrect(d, 3, 6, 61, 58, 3, C("#c08a4c"), outline=C("#6e451b"), width=2.4)
+    # tool silhouettes: saw + hammer shapes, chunky and readable
+    d.polygon([(x * SS, y * SS) for x, y in
+               [(12, 22), (34, 16), (38, 22), (30, 26), (32, 30), (24, 27), (22, 31), (14, 28)]],
+              fill=C("#c9d2da"), outline=C("#5f666f"), width=int(1.2 * SS))
+    rrect(d, 40, 14, 54, 22, 2, C("#8d939c"), outline=C("#565d66"), width=1.4)
+    line(d, [(47, 22), (43, 44)], C("#7a4a22"), width=4)
+    line(d, [(47, 22), (43, 44)], C("#a06a34"), width=1.6)
+    rrect(d, 10, 42, 34, 52, 2, C("#8a5a28"), outline=C("#5f3817"), width=1.6)
+    ell(d, 22, 47, 2.2, 2.2, C("#e8c07a"))
+    speckles(d, rng, 34, [C("#9c6a33"), C("#dda763")], 0.35, 0.8)
+    return finish(img)
+
+
+def snow_side():
+    rng = random.Random(119)
+    img, d = canvas(C("#9c5a2e"))
+    vgrad(img, C("#b26c39"), C("#8a4f26"))
+    d = BlendDraw(img)
+    dirt_base(d, rng)
+    pts = [(0, 0), (64, 0), (64, 15)]
+    x = 64
+    while x > 0:
+        w = rng.uniform(8, 13); depth = rng.uniform(16, 24)
+        pts += [(x - w * 0.25, depth), (x - w * 0.75, depth - 3)]
+        x -= w
+    pts.append((0, 15))
+    d.polygon([(px * SS, py * SS) for px, py in pts], fill=C("#eef7ff"))
+    d.rectangle([0, 0, S, 10 * SS], fill=C("#ffffff"))
+    line(d, [(px, py + 0.8) for px, py in pts[2:-1]], C("#b9d6f2"), width=1.8)
+    speckles(d, rng, 40, [C("#c4e2fa"), C("#ffffff")], 0.4, 0.9)
+    return finish(img)
+
+
+def stone_bricks():
+    rng = random.Random(120)
+    img, d = canvas(C("#6b7280"))
+    vgrad(img, C("#7c838d"), C("#5f666f"))
+    d = BlendDraw(img)
+    for row in range(4):
+        y0 = row * 16; offset = -16 if row % 2 else 0
+        for col in range(-1, 4):
+            x0 = offset + col * 32
+            rrect(d, x0 + 1.5, y0 + 2.5, x0 + 30.5, y0 + 15.5, 2, C("#4c525a"))
+            rrect(d, x0 + 1.5, y0 + 1.5, x0 + 30.5, y0 + 14.5, 2,
+                  C(rng.choice(["#99a0a9", "#a4abb4", "#8f96a0"])))
+            rrect(d, x0 + 3, y0 + 2.5, x0 + 29, y0 + 5, 1.5, C("#c3c9d1", 170))
+    speckles(d, rng, 60, [C("#767e88"), C("#b4bbc4")], 0.35, 0.85)
+    return finish(img)
+
 TILES = [
     ("grass_top", grass_top), ("grass_side", grass_side),
     ("dirt", dirt), ("stone", stone),
@@ -560,12 +643,14 @@ TILES = [
     ("brick", brick), ("cobblestone", cobblestone),
     ("bedrock", bedrock), ("glow", glow),
     ("snow", snow), ("gravel", gravel),
+    ("crafting_top", crafting_top), ("crafting_side", crafting_side),
+    ("snow_side", snow_side), ("stone_bricks", stone_bricks),
 ]
 
 
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
-    atlas = Image.new("RGBA", (TILE * 4, TILE * 4), (0, 0, 0, 0))
+    atlas = Image.new("RGBA", (TILE * 4, TILE * 5), (0, 0, 0, 0))
     for index, (name, fn) in enumerate(TILES):
         tile = fn()
         assert tile.size == (TILE, TILE), (name, tile.size)
@@ -573,7 +658,7 @@ def main():
         print(f"{index:2d} {name}")
     atlas_path = os.path.join(here, "atlas.png")
     atlas.save(atlas_path)
-    preview = atlas.resize((TILE * 4 * 3, TILE * 4 * 3), Image.NEAREST)
+    preview = atlas.resize((TILE * 4 * 3, TILE * 5 * 3), Image.NEAREST)
     preview_path = os.path.join(here, "atlas-preview.png")
     preview.save(preview_path)
     print("wrote", atlas_path, atlas.size)
@@ -582,3 +667,189 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# ------------------------------------------------------- Education-style pack
+# Second built-in pack: closer to vanilla/Education look — 16x16 pixel
+# tiles, flat colours, per-pixel noise, hard edges, muted palette.
+# Original procedural art (style reference only, no copied pixels).
+
+def _px_tile(rng, palette, weights=None):
+    img = Image.new("RGBA", (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            px[x, y] = C(rng.choices(palette, weights)[0]) if weights else C(rng.choice(palette))
+    return img
+
+
+def _px_rect(img, x0, y0, x1, y1, col):
+    d = ImageDraw.Draw(img)
+    d.rectangle([x0, y0, x1, y1], fill=C(col))
+    return img
+
+
+def education_tiles():
+    tiles = []
+    # 0 grass top
+    rng = random.Random(201)
+    tiles.append(_px_tile(rng, ["#6aa84f", "#5d9c46", "#74b557", "#548c3e", "#7fbf63"],
+                          [5, 3, 2, 1, 1]))
+    # 1 grass side: dirt + grass strip with jagged edge
+    rng = random.Random(202)
+    img = _px_tile(rng, ["#8a5f3c", "#7d5535", "#96683f", "#6e4a2c"], [5, 3, 2, 1])
+    px = img.load()
+    for x in range(16):
+        depth = 3 + (1 if (x * 7) % 5 < 2 else 0) + (1 if (x * 3) % 7 == 0 else 0)
+        for y in range(depth):
+            px[x, y] = C(rng.choice(["#6aa84f", "#5d9c46", "#74b557"]))
+    tiles.append(img)
+    # 2 dirt
+    tiles.append(_px_tile(random.Random(203),
+                          ["#8a5f3c", "#7d5535", "#96683f", "#6e4a2c", "#a4744a"], [5, 3, 2, 1, 1]))
+    # 3 stone
+    tiles.append(_px_tile(random.Random(204),
+                          ["#7d7d7d", "#757575", "#858585", "#6e6e6e"], [5, 3, 2, 1]))
+    # 4 log side: vertical bark stripes
+    rng = random.Random(205)
+    img = Image.new("RGBA", (16, 16)); px = img.load()
+    for x in range(16):
+        base = ["#6b5436", "#5d4830", "#77603c", "#52402a"][x % 4]
+        for y in range(16):
+            px[x, y] = C(base if rng.random() > 0.18 else rng.choice(["#4e3b26", "#82704a"]))
+    tiles.append(img)
+    # 5 log top: rings
+    rng = random.Random(206)
+    img = Image.new("RGBA", (16, 16)); px = img.load()
+    for y in range(16):
+        for x in range(16):
+            d = max(abs(x - 7.5), abs(y - 7.5))
+            if d > 6.5:
+                px[x, y] = C(rng.choice(["#6b5436", "#5d4830"]))
+            else:
+                px[x, y] = C("#b89a5e" if int(d) % 2 == 0 else "#a0844e")
+    tiles.append(img)
+    # 6 planks: 4 boards
+    rng = random.Random(207)
+    img = _px_tile(rng, ["#a98a56", "#9c7f4f", "#b59461"], [5, 3, 2])
+    px = img.load()
+    for y in (3, 7, 11, 15):
+        for x in range(16):
+            px[x, y] = C("#7a6238")
+    for (jx, jy) in [(5, 0), (11, 4), (3, 8), (13, 12)]:
+        for y in range(jy, jy + 4):
+            px[jx, y] = C("#7a6238")
+    tiles.append(img)
+    # 7 leaves: dark green noise + holes
+    rng = random.Random(208)
+    img = _px_tile(rng, ["#3a6b2a", "#2f5c22", "#477d33", "#264d1c"], [4, 3, 2, 2])
+    px = img.load()
+    for _ in range(14):
+        px[rng.randrange(16), rng.randrange(16)] = (24, 48, 18, 0)
+    tiles.append(img)
+    # 8 sand
+    tiles.append(_px_tile(random.Random(209),
+                          ["#dcd29e", "#d4c892", "#e6dcb0", "#cbbd84"], [5, 3, 2, 1]))
+    # 9 glass: frame + streak
+    img = Image.new("RGBA", (16, 16), (210, 240, 248, 0)); px = img.load()
+    for i in range(16):
+        px[i, 0] = px[i, 15] = px[0, i] = px[15, i] = C("#dff4fa")
+    for (x, y) in [(3, 11), (4, 10), (5, 9), (6, 8), (10, 5), (11, 4)]:
+        px[x, y] = (255, 255, 255, 190)
+    tiles.append(img)
+    # 10 brick
+    rng = random.Random(210)
+    img = _px_tile(rng, ["#b8a89c", "#ac9c90"], [3, 1]); px = img.load()
+    for row in range(4):
+        y0 = row * 4; off = -4 if row % 2 else 0
+        for col in range(-1, 3):
+            x0 = off + col * 8
+            for y in range(y0, y0 + 3):
+                for x in range(max(0, x0), min(16, x0 + 7)):
+                    px[x, y] = C(rng.choice(["#96604e", "#8a5644", "#a26a54"]))
+    tiles.append(img)
+    # 11 cobblestone: cells
+    rng = random.Random(211)
+    img = _px_tile(rng, ["#5c5c5c", "#545454"], [3, 1]); px = img.load()
+    cells = [(0, 0, 7, 5), (8, 0, 15, 4), (0, 6, 5, 11), (6, 5, 11, 10),
+             (12, 5, 15, 11), (0, 12, 8, 15), (9, 11, 15, 15)]
+    for (x0, y0, x1, y1) in cells:
+        base = rng.choice(["#7d7d7d", "#858585", "#757575", "#8a8a84"])
+        for y in range(y0 + 1, y1):
+            for x in range(x0 + 1, x1):
+                px[x, y] = C(base if rng.random() > 0.2 else "#6e6e6e")
+        for x in range(x0 + 1, x1):
+            px[x, y0 + 1] = C("#9a9a9a")
+    tiles.append(img)
+    # 12 bedrock
+    rng = random.Random(212)
+    img = _px_tile(rng, ["#3a3a3a", "#2e2e2e", "#484848", "#222222"], [3, 3, 2, 2])
+    px = img.load()
+    for _ in range(10):
+        x, y = rng.randrange(13), rng.randrange(13)
+        for dy in range(3):
+            for dx in range(3):
+                px[x + dx, y + dy] = C(rng.choice(["#555555", "#1c1c1c"]))
+    tiles.append(img)
+    # 13 glowstone
+    rng = random.Random(213)
+    img = _px_tile(rng, ["#c9963c", "#b9862f", "#dda94e", "#8a5f1e"], [4, 3, 2, 1])
+    px = img.load()
+    for _ in range(18):
+        px[rng.randrange(16), rng.randrange(16)] = C("#ffe9a8")
+    tiles.append(img)
+    # 14 snow
+    tiles.append(_px_tile(random.Random(214),
+                          ["#f2fbfb", "#e8f4f4", "#ffffff"], [5, 3, 1]))
+    # 15 gravel
+    tiles.append(_px_tile(random.Random(215),
+                          ["#8a7f7a", "#7a6f6a", "#998c84", "#6b5f58", "#a89a8c"],
+                          [4, 3, 2, 1, 1]))
+    # 16 crafting top: planks + grid
+    img = tiles[6].copy(); px = img.load()
+    for i in (2, 6, 10, 14):
+        for j in range(2, 15):
+            px[i, j] = C("#5d4830"); px[j, i] = C("#5d4830")
+    tiles.append(img)
+    # 17 crafting side: planks + dark band + tools hint
+    img = tiles[6].copy(); px = img.load()
+    for y in range(2, 6):
+        for x in range(2, 14):
+            px[x, y] = C("#6b5436" if y in (2, 5) else "#8a7a5a")
+    for (x, y) in [(4, 10), (5, 11), (6, 12), (11, 10), (10, 11), (9, 12)]:
+        px[x, y] = C("#4e3b26")
+    tiles.append(img)
+    # 18 snow side
+    rng = random.Random(216)
+    img = tiles[2].copy(); px = img.load()
+    for x in range(16):
+        depth = 4 + (1 if (x * 5) % 6 < 2 else 0)
+        for y in range(depth):
+            px[x, y] = C(rng.choice(["#f2fbfb", "#e8f4f4", "#ffffff"]))
+    tiles.append(img)
+    # 19 stone bricks
+    rng = random.Random(217)
+    img = _px_tile(rng, ["#6e6e6e", "#666666"], [3, 1]); px = img.load()
+    for row in range(4):
+        y0 = row * 4; off = -4 if row % 2 else 0
+        for col in range(-1, 3):
+            x0 = off + col * 8
+            for y in range(y0, y0 + 3):
+                for x in range(max(0, x0), min(16, x0 + 7)):
+                    px[x, y] = C(rng.choice(["#7d7d7d", "#858585", "#757575"]))
+    tiles.append(img)
+    return [t.resize((TILE, TILE), Image.NEAREST) for t in tiles]
+
+
+def main_education():
+    here = os.path.dirname(os.path.abspath(__file__))
+    atlas = Image.new("RGBA", (TILE * 4, TILE * 5), (0, 0, 0, 0))
+    for index, tile in enumerate(education_tiles()):
+        atlas.paste(tile, ((index % 4) * TILE, (index // 4) * TILE))
+    path = os.path.join(here, "atlas-education.png")
+    atlas.save(path)
+    print("wrote", path, atlas.size)
+
+
+if __name__ == "__main__":
+    main_education()

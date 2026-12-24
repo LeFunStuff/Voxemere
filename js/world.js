@@ -1,5 +1,5 @@
 // ============================================================================
-// Voxemere 0.0.0.0 — js/world.js  (Muse's slice: voxel engine / world)
+// Voxemere 0.0.0.2 — js/world.js  (Muse's slice: voxel engine / world)
 //
 // Chunked, deterministic, seeded voxel terrain for Three.js 0.160.
 // The shell (index.html) imports this module; gameplay/UI/combat live elsewhere.
@@ -67,12 +67,8 @@
 //   returns to pure epoch time.
 //
 // BLOCK -> TILE CHOICES (atlas 4x4, row 0 at top; see TILE indices in BLOCKS)
-//   snow:          top 14, side 14, bottom 2 (dirt) — no dedicated snow-side
-//                  tile exists in the atlas spec, so the side reuses the
-//                  snow tile rather than grass_side.
-//   crafting table: top 6 (planks), side 4 (log_side), bottom 6 (planks) —
-//                  no dedicated tile exists; log side reads as a workbench
-//                  frame. Swap here when the atlas gains a real tile.
+//   Atlas is 4 cols x 5 rows (20 tiles): 16 crafting_top, 17 crafting_side,
+//   18 snow_side, 19 stone_bricks (spare).
 //
 // NOTES / LIMITATIONS
 //   - Face-culled meshing (not greedy), one BufferGeometry per chunk,
@@ -117,9 +113,9 @@ export const BLOCKS = {
   10: { name: 'cobblestone',    tiles: { top: 11, side: 11, bottom: 11 }, solid: true,  opaque: true  },
   11: { name: 'bedrock',        tiles: { top: 12, side: 12, bottom: 12 }, solid: true,  opaque: true  },
   12: { name: 'glow',           tiles: { top: 13, side: 13, bottom: 13 }, solid: true,  opaque: true  },
-  13: { name: 'snow',           tiles: { top: 14, side: 14, bottom: 2  }, solid: true,  opaque: true  },
+  13: { name: 'snow',           tiles: { top: 14, side: 18, bottom: 2  }, solid: true,  opaque: true  },
   14: { name: 'gravel',         tiles: { top: 15, side: 15, bottom: 15 }, solid: true,  opaque: true  },
-  15: { name: 'crafting table', tiles: { top: 6,  side: 4,  bottom: 6  }, solid: true,  opaque: true  },
+  15: { name: 'crafting table', tiles: { top: 16, side: 17, bottom: 6  }, solid: true,  opaque: true  },
 };
 
 // ---- deterministic noise ---------------------------------------------------
@@ -241,19 +237,19 @@ function genBlock(x, y, z) {
 // Corner order + index pattern follow the standard voxel-geometry table;
 // shade is the baked per-face brightness (top brightest).
 const FACES = [
-  { dir: [-1, 0, 0], shade: 0.80, kind: 'side',   corners: [[0, 1, 0], [0, 0, 0], [0, 1, 1], [0, 0, 1]] },
-  { dir: [ 1, 0, 0], shade: 0.80, kind: 'side',   corners: [[1, 1, 1], [1, 0, 1], [1, 1, 0], [1, 0, 0]] },
-  { dir: [0, -1, 0], shade: 0.55, kind: 'bottom', corners: [[1, 0, 1], [0, 0, 1], [1, 0, 0], [0, 0, 0]] },
+  { dir: [-1, 0, 0], shade: 0.82, kind: 'side',   corners: [[0, 1, 0], [0, 0, 0], [0, 1, 1], [0, 0, 1]] },
+  { dir: [ 1, 0, 0], shade: 0.82, kind: 'side',   corners: [[1, 1, 1], [1, 0, 1], [1, 1, 0], [1, 0, 0]] },
+  { dir: [0, -1, 0], shade: 0.50, kind: 'bottom', corners: [[1, 0, 1], [0, 0, 1], [1, 0, 0], [0, 0, 0]] },
   { dir: [0,  1, 0], shade: 1.00, kind: 'top',    corners: [[0, 1, 1], [1, 1, 1], [0, 1, 0], [1, 1, 0]] },
-  { dir: [0, 0, -1], shade: 0.68, kind: 'side',   corners: [[1, 0, 0], [0, 0, 0], [1, 1, 0], [0, 1, 0]] },
-  { dir: [0, 0,  1], shade: 0.68, kind: 'side',   corners: [[0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]] },
+  { dir: [0, 0, -1], shade: 0.70, kind: 'side',   corners: [[1, 0, 0], [0, 0, 0], [1, 1, 0], [0, 1, 0]] },
+  { dir: [0, 0,  1], shade: 0.70, kind: 'side',   corners: [[0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]] },
 ];
 function tileUV(tile, u, v) {
   const col = tile % 4, row = Math.floor(tile / 4);
   const inset = 0.5 / 64; // half-texel inset against atlas bleeding
   const uu = inset + u * (1 - 2 * inset);
   const vv = inset + v * (1 - 2 * inset);
-  return [(col + uu) / 4, 1 - (row + 1 - vv) / 4];
+  return [(col + uu) / 4, 1 - (row + 1 - vv) / 5];
 }
 const key3 = (x, y, z) => x + ',' + y + ',' + z;
 const chunkKey = (cx, cz) => cx + ',' + cz;
@@ -395,7 +391,13 @@ export function createWorld(opts = {}) {
     atlasTexture = new THREE.DataTexture(fb, 16, 16);
     atlasTexture.needsUpdate = true;
     material = new THREE.MeshLambertMaterial({ map: atlasTexture, vertexColors: true });
-    const url = opts.atlasUrl || new URL('../assets/atlas.png', import.meta.url).href;
+    setAtlasUrl(opts.atlasUrl || new URL('../assets/atlas.png', import.meta.url).href);
+  }
+  // Swap the texture atlas at runtime (e.g. a user-supplied local texture
+  // pack composed by the shell). Never uploads anything; url may be a
+  // data: URL. Returns false when there is no scene/material yet.
+  function setAtlasUrl(url) {
+    if (!scene || !material || !url) return false;
     try {
       new THREE.TextureLoader().load(url, (tex) => {
         tex.magFilter = THREE.NearestFilter;
@@ -411,7 +413,8 @@ export function createWorld(opts = {}) {
         atlasTexture.dispose();
         atlasTexture = tex;
       }, undefined, () => console.info('[VoxWorld] atlas failed to load, using fallback texture:', url));
-    } catch (e) { console.info('[VoxWorld] atlas loader unavailable:', e && e.message); }
+    } catch (e) { console.info('[VoxWorld] atlas loader unavailable:', e && e.message); return false; }
+    return true;
   }
 
   function meshChunk(chunk) {
@@ -447,7 +450,10 @@ export function createWorld(opts = {}) {
             }
             if (n && (BLOCKS[n].opaque || n === b)) continue; // hidden face
             const tile = def.tiles[face.kind];
-            const shade = b === 12 ? 1.35 : face.shade; // glow reads as emissive
+            // Depth gradient: underground/cave faces darken with depth;
+            // glow blocks stay warm-bright (emissive feel, no extra lights).
+            const depthF = b === 12 ? 1 : Math.min(1, 0.42 + (y / 26) * 0.58);
+            const shade = (b === 12 ? 1.4 : face.shade) * depthF;
             const ndx = positions.length / 3;
             for (const c of face.corners) {
               positions.push(lx + c[0], y + c[1], lz + c[2]);
@@ -457,7 +463,7 @@ export function createWorld(opts = {}) {
               const v = face.dir[1] !== 0 ? c[2] : c[1];
               const [uu, vv] = tileUV(tile, u, v);
               uvs.push(uu, vv);
-              colours.push(shade, shade, shade);
+              if (b === 12) colours.push(shade, shade * 0.88, shade * 0.62); else colours.push(shade, shade, shade);
             }
             indices.push(ndx, ndx + 1, ndx + 2, ndx + 2, ndx + 1, ndx + 3);
           }
@@ -862,7 +868,7 @@ export function createWorld(opts = {}) {
     } catch (e) { console.info('[VoxWorld] sky extras unavailable:', e && e.message); }
   }
   const SKY = {
-    day: [0.53, 0.78, 0.98], sunset: [0.98, 0.55, 0.30], night: [0.03, 0.05, 0.13],
+    day: [0.53, 0.78, 0.98], sunset: [0.98, 0.55, 0.30], night: [0.08, 0.11, 0.24],
   };
   function timeOfDay() {
     const now = Date.now() / 1000 + (timeOffset || 0);
@@ -893,7 +899,7 @@ export function createWorld(opts = {}) {
     const dl = Math.hypot(sunDir.x, sunDir.y, sunDir.z);
     sunDir.x /= dl; sunDir.y /= dl; sunDir.z /= dl;
     if (lights.sun) {
-      lights.sun.intensity = 0.08 + dayF * 1.15;
+      lights.sun.intensity = 0.24 + dayF * 1.0;
       if (lights.sun.color) lights.sun.color.setRGB(1, lerp(0.55, 0.97, dayF), lerp(0.35, 0.9, dayF));
       lights.sun.position.set(p.x + sunDir.x * 90, p.y + Math.max(sunDir.y, 0.06) * 90, p.z + sunDir.z * 90);
       if (lights.sun.target) {
@@ -902,7 +908,7 @@ export function createWorld(opts = {}) {
         if (lights.sun.target.updateMatrixWorld) lights.sun.target.updateMatrixWorld();
       }
     }
-    if (lights.hemi) lights.hemi.intensity = 0.22 + dayF * 0.75;
+    if (lights.hemi) lights.hemi.intensity = 0.45 + dayF * 0.55;
     if (stars) {
       stars.position.set(p.x, p.y, p.z);
       stars.material.opacity = clamp((-elev - 0.05) / 0.4, 0, 1) * 0.9;
@@ -1021,7 +1027,7 @@ export function createWorld(opts = {}) {
     collide: resolveMovement, // alias
     playerPos, playerVel,
     onBlockEdit(cb) { listeners.add(cb); return () => listeners.delete(cb); },
-    update, timeOfDay, setTimeOfDay,
+    update, timeOfDay, setTimeOfDay, setAtlasUrl,
     loadedRadius, isReadyAtSpawn,
     flushEdits: () => flushDb(),
     stats: () => ({

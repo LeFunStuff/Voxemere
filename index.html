@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.0</title>
+<title>Voxemere 0.0.0.2</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -170,7 +173,7 @@
     border: 0; border-radius: 999px; padding: 0 17px; font: inherit; font-weight: 900;
     color: #fff; background: var(--red); cursor: pointer;
   }
-  /* ---- 0.0.0.0 shell: compact HUD, hotbar, inventory (UI polish: Gold's slice) ---- */
+  /* ---- 0.0.0.2 shell: compact HUD, hotbar, inventory (UI polish: Gold's slice) ---- */
   #version-tag { font-size: 11px; font-weight: 900; letter-spacing: .08em; opacity: .9; }
   #hotbar {
     left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -180,7 +183,7 @@
   .hot-slot {
     width: 44px; height: 44px; border-radius: 8px; position: relative; cursor: pointer;
     border: 2px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12);
-    background-image: var(--atlas); background-size: 400% 400%;
+    background-image: var(--atlas); background-size: 400% 500%;
     image-rendering: pixelated;
   }
   .hot-slot.selected { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,182,39,.55); }
@@ -209,7 +212,7 @@
   .inv-slot {
     aspect-ratio: 1; border-radius: 8px; position: relative; cursor: pointer;
     border: 2px solid rgba(23,32,42,.18); background-color: rgba(23,32,42,.06);
-    background-image: var(--atlas); background-size: 400% 400%;
+    background-image: var(--atlas); background-size: 400% 500%;
     image-rendering: pixelated;
   }
   .inv-slot .count {
@@ -240,26 +243,335 @@
     width: 58px; height: 58px; font-size: 11px;
     background: radial-gradient(circle at 35% 28%, #8be0a4, #16a34a 62%, #166534);
   }
-  /* Compact phone layout: smaller controls, chat clear of buttons/hotbar */
-  @media (max-width: 700px) {
-    #title h1 { font-size: 24px; }
-    #title p { font-size: 11px; }
-    #online-panel { min-width: 96px; padding: 7px 9px; font-size: 11px; }
-    #joystick { width: 104px; height: 104px; bottom: 76px; }
-    #stick { width: 44px; height: 44px; }
-    .round-btn { width: 56px; height: 56px; font-size: 11px; }
-    #jump-btn { width: 66px; height: 66px; bottom: 76px; }
-    #camera-btn { right: 96px; bottom: 76px; }
-    #sprint-btn { bottom: 152px; }
-    #mine-btn { bottom: 152px; right: 96px; }
-    #place-btn { bottom: 218px; }
-    body.touch #chat-box { bottom: auto; top: 92px; width: min(320px, calc(100vw - 28px)); }
-    #chat-log { font-size: 12px; }
-    .hot-slot { width: 36px; height: 36px; }
-    #hotbar { max-width: calc(100vw - 12px); overflow-x: auto; }
-    #block-name { bottom: 60px; }
-    #hint { display: none; }
+  /* ---- UI fix (Azure phone playtest): compact Education-style HUD ----
+     Root cause of the cramped landscape layout: the old compact rules only
+     applied under 700px wide, so a 915px-wide landscape phone got desktop
+     sizes. These rules key off touch + viewport height as well as width,
+     scale with vmin, and reserve separate zones: title/chat top-left,
+     Pause/Players top-centre, online top-right, joystick bottom-left,
+     hearts+hotbar bottom-centre, action cluster bottom-right. */
+  :root {
+    --sat: max(8px, env(safe-area-inset-top));
+    --sab: max(8px, env(safe-area-inset-bottom));
+    --sal: max(10px, env(safe-area-inset-left));
+    --sar: max(10px, env(safe-area-inset-right));
+    --slot: clamp(32px, 8.5vmin, 42px);
+    --btn: clamp(48px, 13vmin, 58px);
   }
+  #title {
+    top: var(--sat); left: var(--sal); padding: 5px 10px 6px; border-radius: 12px;
+    background: rgba(18,38,58,.38); border: 1px solid rgba(255,255,255,.28);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  #title h1 { font-size: clamp(16px, 4.5vmin, 21px); }
+  #title p { margin: 1px 0 0; font-size: 10px; }
+  #online-panel {
+    top: var(--sat); right: var(--sar); min-width: 0; max-width: 168px;
+    padding: 6px 9px; border-radius: 12px; font-size: 11px; pointer-events: auto;
+    cursor: pointer;
+  }
+  #online-panel ul { margin: 2px 0 0; }
+  #online-panel li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #online-panel.collapsed ul { display: none; }
+  /* Gold's Muse injected Pause/Players bar: move clear of online + buttons */
+  #vox-ui-buttons {
+    top: var(--sat) !important; right: auto !important; left: 50%;
+    transform: translateX(-50%); gap: 6px !important; z-index: 19 !important;
+  }
+  #vox-ui-buttons button { padding: 6px 11px !important; font-size: 11px !important; }
+  body.menu-open #vox-ui-buttons { display: none !important; }
+  /* Gold's Muse hearts (z15) + kill feed (z16) have no ids; target inline z */
+  body > div[style*="z-index:15"], body > div[style*="z-index: 15"] {
+    font-size: clamp(11px, 3.4vmin, 14px) !important; letter-spacing: 1px !important;
+    bottom: calc(var(--sab) + var(--slot) + 14px) !important;
+    white-space: nowrap;
+  }
+  body > div[style*="z-index:16"], body > div[style*="z-index: 16"] {
+    top: calc(var(--sat) + 58px) !important; right: var(--sar) !important;
+    font-size: 11px !important;
+  }
+  body.menu-open > div[style*="z-index:15"], body.menu-open > div[style*="z-index: 15"],
+  body.menu-open > div[style*="z-index:16"], body.menu-open > div[style*="z-index: 16"] {
+    display: none !important;
+  }
+  #hotbar { bottom: var(--sab); gap: 3px; padding: 3px; max-width: calc(100vw - 8px); }
+  .hot-slot { width: var(--slot); height: var(--slot); }
+  .hot-slot .count { font-size: 11px; }
+  #block-name { bottom: calc(var(--sab) + var(--slot) + 36px); font-size: 12px; padding: 4px 10px; }
+  #hint { bottom: calc(var(--sab) + var(--slot) + 40px); font-size: 12px; padding: 6px 12px; }
+  #chat-box { left: var(--sal); bottom: var(--sab); width: min(300px, 38vw); }
+  #chat-log { font-size: 11.5px; gap: 4px; margin-bottom: 6px; }
+  #chat-log div { padding: 4px 8px; border-radius: 9px; transition: opacity 1.2s ease; }
+  #chat-log div.fading { opacity: 0; }
+  #chat-input { padding: 8px 11px; font-size: 13px; }
+  #chat-send { padding: 0 13px; font-size: 13px; }
+  /* Touch: chat sits under the title, clear of joystick/hotbar/buttons */
+  body.touch #chat-box {
+    left: var(--sal); right: auto; transform: none;
+    top: calc(var(--sat) + 48px); bottom: auto;
+    width: min(290px, 36vw);
+  }
+  body.touch #hint { display: none; }
+  #joystick {
+    left: var(--sal); bottom: var(--sab);
+    width: clamp(88px, 24vmin, 112px); height: clamp(88px, 24vmin, 112px);
+    opacity: .92;
+  }
+  #stick { width: 42%; height: 42%; }
+  .round-btn {
+    width: var(--btn); height: var(--btn); font-size: 10.5px; opacity: .92;
+    border-width: 1.5px; box-shadow: 0 6px 16px rgba(10,35,60,.30);
+  }
+  #jump-btn {
+    right: var(--sar); bottom: var(--sab);
+    width: calc(var(--btn) * 1.18); height: calc(var(--btn) * 1.18); font-size: 12px;
+  }
+  #camera-btn { right: calc(var(--sar) + var(--btn) * 1.18 + 10px); bottom: var(--sab); }
+  #sprint-btn { right: var(--sar); bottom: calc(var(--sab) + var(--btn) * 1.18 + 10px); }
+  #mine-btn {
+    right: calc(var(--sar) + var(--btn) + 8px);
+    bottom: calc(var(--sab) + var(--btn) + 8px);
+    width: var(--btn); height: var(--btn); font-size: 10.5px;
+  }
+  #place-btn {
+    right: var(--sar);
+    bottom: calc(var(--sab) + var(--btn) * 2.18 + 20px);
+    width: var(--btn); height: var(--btn); font-size: 10.5px;
+  }
+  /* Portrait phones: hotbar owns the bottom edge, controls sit above it;
+     Pause/Players drops below the title/online row */
+  @media (orientation: portrait) and (max-width: 700px) {
+    body.touch #chat-box { width: min(300px, 64vw); }
+    #vox-ui-buttons { top: calc(var(--sat) + 46px) !important; }
+    #joystick { bottom: calc(var(--sab) + var(--slot) + 22px); }
+    #jump-btn, #camera-btn { bottom: calc(var(--sab) + var(--slot) + 22px); }
+    #sprint-btn { bottom: calc(var(--sab) + var(--slot) + var(--btn) * 1.18 + 32px); }
+    #mine-btn { bottom: calc(var(--sab) + var(--slot) + var(--btn) + 30px); }
+    #place-btn { bottom: calc(var(--sab) + var(--slot) + var(--btn) * 2.18 + 42px); }
+    #start-card { padding: 16px 14px 14px; }
+    #start-card h2 { font-size: 26px; }
+  }
+  /* Short landscape screens: compact menus so they fit without clipping */
+  @media (max-height: 500px) {
+    #start-card { width: min(560px, calc(100vw - 24px)); padding: 12px 16px; }
+    #start-card h2 { font-size: 22px; margin-bottom: 2px; }
+    #start-card p { margin: 3px 0; font-size: 12.5px; }
+    .auth-grid { gap: 6px; margin-top: 8px; }
+    .auth-grid input, .auth-grid select { padding: 7px 10px; }
+    .colour-row input[type="color"] { height: 30px; }
+    .secondary-btn, .ghost-btn { padding: 8px 15px; }
+    #play-btn { margin-top: 8px; padding: 10px 26px; font-size: 16px; }
+    #inventory-panel { padding: 12px; }
+    #inventory-panel h3 { font-size: 17px; margin-bottom: 6px; }
+  }
+  /* ---- 0.0.0.2 Education-style menu + HUD proportions (own CSS/art) ---- */
+  #menu-vignette {
+    position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none;
+    background:
+      linear-gradient(180deg, rgba(10,30,55,.18), transparent 30%, transparent 62%, rgba(8,24,14,.42));
+  }
+  body.menu-open #menu-vignette { display: block; }
+  #start-card {
+    width: min(760px, calc(100vw - 24px)); text-align: left;
+    padding: 20px 22px 14px; border-radius: 18px;
+    border: 3px solid rgba(23,32,42,.55);
+    box-shadow: 0 24px 60px rgba(10,35,60,.45), inset 0 2px 0 rgba(255,255,255,.8);
+  }
+  .menu-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 22px; }
+  .menu-main { text-align: center; display: flex; flex-direction: column; align-items: stretch; }
+  .menu-main h2 {
+    font-size: clamp(34px, 7vmin, 52px); margin: 2px 0 0; letter-spacing: .02em;
+    text-shadow: 0 3px 0 rgba(23,32,42,.25);
+  }
+  .menu-sub { margin: 2px 0 8px; font-weight: 800; opacity: .85; }
+  #avatar-preview { margin: 4px auto 10px; width: 54px; filter: drop-shadow(0 6px 8px rgba(10,35,60,.35)); }
+  #preview-head {
+    width: 34px; height: 30px; margin: 0 auto; border-radius: 5px;
+    background: linear-gradient(180deg, var(--pv-hair,#2b2118) 0 34%, var(--pv-skin,#f2b98a) 34% 100%);
+    border: 2px solid rgba(23,32,42,.45); position: relative;
+  }
+  #preview-head::after {
+    content: ""; position: absolute; left: 6px; right: 6px; top: 15px; height: 4px;
+    background: linear-gradient(90deg, #17202a 0 5px, transparent 5px 15px, #17202a 15px 20px);
+  }
+  #preview-body {
+    width: 46px; height: 34px; margin: 2px auto 0; border-radius: 5px;
+    background: linear-gradient(90deg, var(--pv-top,#d92b2b) 0 38%, var(--pv-accent,#ffb627) 38% 62%, var(--pv-top,#d92b2b) 62%);
+    border: 2px solid rgba(23,32,42,.45);
+  }
+  #preview-legs { display: flex; gap: 4px; justify-content: center; margin-top: 2px; }
+  #preview-legs i {
+    width: 19px; height: 30px; border-radius: 4px; display: block;
+    background: var(--pv-legs,#14532d); border: 2px solid rgba(23,32,42,.45);
+  }
+  #play-btn, .menu-btn {
+    width: 100%; margin-top: 8px; border-radius: 10px; padding: 13px 18px;
+    font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; color: #fff;
+    border: 2px solid rgba(23,32,42,.55);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -4px 0 rgba(0,0,0,.22), 0 5px 12px rgba(10,35,60,.28);
+  }
+  #play-btn { background: linear-gradient(180deg, #57ba3b, #2f8a20); }
+  .menu-btn { background: linear-gradient(180deg, #159a97, #0e7c7b); font-size: 15px; padding: 11px 18px; }
+  #play-btn:active, .menu-btn:active { transform: translateY(2px); }
+  .menu-row { margin-top: 8px; }
+  .menu-row .ghost-btn { flex: 1; padding: 9px 10px; border-radius: 10px; }
+  #pack-status { font-size: 11.5px; opacity: .8; margin: 8px 0 0; }
+  #pack-select { flex: 1.4; font: inherit; font-weight: 900; cursor: pointer; }
+  #start-controls { font-size: 12px; opacity: .8; margin: 8px 0 0; }
+  .menu-account h3 { margin: 4px 0 2px; font-size: 17px; }
+  .menu-account .auth-grid { margin-top: 6px; }
+  .menu-note { font-size: 11.5px; opacity: .75; }
+  #auth-status { text-align: center; margin: 10px 0 0; }
+  .menu-footer { text-align: center; font-size: 11px; opacity: .65; margin: 4px 0 0; font-weight: 700; }
+  #vox-presets { margin-top: 6px; }
+  /* Education-style slots: pale bevel, dark outline, chunky selected ring */
+  #hotbar { background: rgba(23,32,42,.55); border: 2px solid rgba(23,32,42,.6); border-radius: 8px; }
+  .hot-slot {
+    border: 2px solid rgba(23,32,42,.65); border-radius: 4px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.5), inset 0 -2px 0 rgba(0,0,0,.25);
+  }
+  .hot-slot.selected { border-color: #fff; box-shadow: 0 0 0 2px #17202a, 0 0 0 4px var(--gold); }
+  .inv-slot { border-radius: 4px; box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.18); }
+  #crosshair { width: 22px; height: 22px; mix-blend-mode: difference; }
+  #crosshair::before { left: 10px; width: 2px; height: 22px; }
+  #crosshair::after { top: 10px; width: 22px; height: 2px; }
+  @media (orientation: portrait) and (max-width: 700px) {
+    .menu-grid { grid-template-columns: 1fr; gap: 10px; }
+    #start-card { padding: 16px 16px 12px; }
+    #avatar-preview { display: none; }
+  }
+  @media (max-height: 500px) {
+    #start-card { padding: 12px 18px 10px; }
+    .menu-grid { gap: 16px; }
+    #avatar-preview { transform: scale(.72); margin: -8px auto -4px; }
+    #play-btn, .menu-btn { padding: 9px 14px; font-size: 15px; margin-top: 6px; }
+    #pack-status, #start-controls { display: none; }
+    .menu-account h3 { font-size: 15px; }
+  }
+
+  /* ---- iteration fixes + fullscreen ---- */
+  body.menu-open .touch-ui, body.menu-open #fullscreen-btn { display: none !important; }
+  #fullscreen-btn {
+    position: fixed; z-index: 36; top: var(--sat); left: calc(50% + 92px);
+    width: 34px; height: 33px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.5); color: #fff; font-size: 16px; font-weight: 900;
+    background: rgba(18,38,58,.48); backdrop-filter: blur(8px);
+  }
+  body > div[style*="z-index:16"], body > div[style*="z-index: 16"] {
+    top: calc(var(--sat) + 104px) !important;
+  }
+  @media (orientation: portrait) and (max-width: 700px) {
+    #fullscreen-btn { top: calc(var(--sat) + 46px); }
+    body.touch #chat-box { top: calc(var(--sat) + 92px); }
+    body > div[style*="z-index:15"], body > div[style*="z-index: 15"] {
+      bottom: calc(var(--sab) + var(--slot) + 34px) !important;
+      font-size: 12px !important;
+    }
+    #pack-status, #start-controls { display: none; }
+  }
+  @media (max-height: 500px) {
+    #start-card { padding: 10px 18px 8px; }
+    .menu-main h2 { font-size: 30px; }
+    #avatar-preview { transform: scale(.55); margin: -16px auto -12px; }
+    .auth-grid { grid-template-columns: 1fr 1fr; }
+    .auth-grid > label:first-child, .colour-row { grid-column: 1 / -1; }
+    .colour-row { grid-template-columns: repeat(6, 1fr); }
+    .colour-row label { font-size: 10.5px; }
+    .colour-row select { font-size: 11px; padding: 5px 2px; }
+    .colour-row input[type="color"] { height: 24px; }
+    .auth-grid input, .auth-grid select { padding: 5px 9px; }
+    .menu-account .btn-row { margin-top: 6px; }
+    .secondary-btn { padding: 7px 14px; }
+    #auth-status { margin-top: 5px; font-size: 12px; }
+    .menu-footer { display: none; }
+  }
+
+  /* ---- Bedrock-style HUD proportions (Azure reference) ---- */
+  body.menu-open.touch .touch-ui, body.menu-open.touch .round-btn.touch-ui,
+  body.menu-open #chat-toggle, body.menu-open #viewmodel { display: none !important; }
+  /* hearts: small row top-left under title (Bedrock), not bottom-centre */
+  body > div[style*="z-index:15"], body > div[style*="z-index: 15"] {
+    left: var(--sal) !important; top: calc(var(--sat) + 52px) !important;
+    bottom: auto !important; transform: none !important;
+    font-size: 13px !important; letter-spacing: 0 !important;
+  }
+  body.touch #chat-box { top: calc(var(--sat) + 78px); }
+  #vox-ui-buttons button { border-radius: 8px !important; }
+  #chat-toggle {
+    position: fixed; z-index: 36; top: var(--sat); left: calc(50% - 126px);
+    width: 34px; height: 33px; border-radius: 8px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.5); color: #fff; font-size: 15px;
+    background: rgba(18,38,58,.48); backdrop-filter: blur(8px);
+  }
+  #chat-box.chat-hidden { display: none !important; }
+  /* D-pad feel: rounded-square translucent joystick base */
+  #joystick { border-radius: 26%; background: rgba(18,38,58,.30); }
+  #stick { border-radius: 30%; }
+  .round-btn { opacity: .82; }
+  #jump-btn { opacity: .95; }
+  .hot-more {
+    width: var(--slot); height: var(--slot); border-radius: 4px; cursor: pointer;
+    border: 2px solid rgba(23,32,42,.65); color: #fff; font-weight: 900; font-size: 16px;
+    background: rgba(46,139,60,.85);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.5), inset 0 -2px 0 rgba(0,0,0,.25);
+  }
+  /* held-block viewmodel, first person only */
+  #viewmodel {
+    position: fixed; z-index: 12; right: 17vw; bottom: 15vh;
+    width: clamp(64px, 18vmin, 110px); height: clamp(64px, 18vmin, 110px);
+    background-image: var(--atlas); background-size: 400% 500%;
+    image-rendering: pixelated; display: none; pointer-events: none;
+    transform: perspective(300px) rotateY(-18deg) rotateX(8deg);
+    filter: drop-shadow(-8px 10px 10px rgba(0,0,0,.35));
+    border: 2px solid rgba(23,32,42,.35);
+  }
+  body.first-person #viewmodel { display: block; }
+  @media (orientation: portrait) and (max-width: 700px) {
+    #chat-toggle { top: calc(var(--sat) + 46px); }
+    body.touch #chat-box { top: calc(var(--sat) + 124px); }
+    body > div[style*="z-index:15"], body > div[style*="z-index: 15"] {
+      top: calc(var(--sat) + 88px) !important; bottom: auto !important;
+      font-size: 12px !important;
+    }
+  }
+
+  #update-banner {
+    position: fixed; z-index: 60; left: 50%; transform: translateX(-50%);
+    top: calc(var(--sat) + 44px); padding: 9px 18px; border-radius: 999px;
+    border: 2px solid rgba(23,32,42,.5); cursor: pointer; font-weight: 900;
+    color: #17202a; background: #ffd23f;
+    box-shadow: 0 6px 18px rgba(0,0,0,.3);
+  }
+
+  /* ---- 0.0.0.2: locator bar, XP, crouch ---- */
+  #crouch-btn { background: rgba(90,90,110,.82); right: calc(var(--sar) + var(--btn) + 10px);
+    bottom: calc(var(--sab) + var(--btn) * 2.36 + 20px); }
+  @media (orientation: portrait) and (max-width: 700px) {
+    #crouch-btn { bottom: calc(var(--sab) + var(--slot) + var(--btn) * 2.36 + 42px); }
+  }
+  body.menu-open #locator-bar, body.menu-open #xp-wrap { display: none !important; }
+  #locator-bar {
+    position: fixed; z-index: 14; left: 50%; transform: translateX(-50%);
+    bottom: calc(var(--sab) + var(--slot) + 46px);
+    width: min(340px, 52vw); height: 10px; border-radius: 999px;
+    background: rgba(18,38,58,.45); border: 1px solid rgba(255,255,255,.35);
+    backdrop-filter: blur(6px); overflow: hidden;
+  }
+  .loc-centre { position: absolute; left: 50%; top: 1px; width: 2px; height: 8px;
+    background: rgba(255,255,255,.8); transform: translateX(-50%); }
+  .loc-dot { position: absolute; top: 2px; width: 6px; height: 6px; border-radius: 50%;
+    border: 1px solid rgba(0,0,0,.5); transform: translateX(-50%); }
+  #xp-wrap {
+    position: fixed; z-index: 14; left: 50%; transform: translateX(-50%);
+    bottom: calc(var(--sab) + var(--slot) + 14px);
+    width: min(340px, 52vw); text-align: center; pointer-events: none;
+  }
+  #xp-level { font-size: 12px; font-weight: 900; color: #7ee787;
+    text-shadow: 0 1px 2px rgba(0,0,0,.8); line-height: 1; margin-bottom: 2px; }
+  #xp-bar { height: 5px; border-radius: 999px; overflow: hidden;
+    background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.25); }
+  #xp-fill { height: 100%; width: 0%; background: #57d93d;
+    transition: width .25s ease; }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -270,18 +582,25 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.0</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.2</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
-<div class="hud" id="hint">Click to look · WASD move · Space jump · Shift sprint · V camera · Left-click mine · Right-click place · E inventory</div>
+<div class="hud" id="hint">Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · V camera · Left-click mine · Right-click place · E inventory</div>
 <div class="hud" id="block-name"></div>
 <div class="hud" id="hotbar" aria-label="Hotbar"></div>
 <div id="game-ui-root"></div>
+<button id="fullscreen-btn" type="button" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
+<button id="chat-toggle" type="button" title="Chat" aria-label="Toggle chat">💬</button>
+<div id="viewmodel" aria-hidden="true"></div>
+<div id="locator-bar" aria-hidden="true"><span class="loc-centre"></span></div>
+<div id="xp-wrap"><div id="xp-level">0</div><div id="xp-bar"><div id="xp-fill"></div></div></div>
+<button id="update-banner" type="button" class="hidden">Update available — tap to reload</button>
 
 <div class="touch-ui" id="joystick"><div id="stick"></div></div>
 <button class="touch-ui round-btn" id="jump-btn" type="button">JUMP</button>
 <button class="touch-ui round-btn" id="camera-btn" type="button">CAMERA</button>
 <button class="touch-ui round-btn" id="sprint-btn" type="button">SPRINT</button>
+<button class="touch-ui round-btn" id="crouch-btn" type="button">CROUCH</button>
 <button class="touch-ui round-btn" id="mine-btn" type="button">MINE</button>
 <button class="touch-ui round-btn" id="place-btn" type="button">PLACE</button>
 
@@ -306,45 +625,71 @@
   </form>
 </div>
 
+<div id="menu-vignette"></div>
 <div id="start-card">
-  <h2>VOXE<span>MERE</span></h2>
-  <p>A tiny Alpha-style block world · <strong>0.0.0.0</strong></p>
-  <p id="start-controls">WASD to move, mouse to look, Space to jump.<br>Left-click mine, right-click place, E inventory, V camera.</p>
-
-  <div class="auth-grid">
-    <label>Username
-      <input id="username-input" maxlength="20" autocomplete="username" placeholder="e.g. GoldWing">
-    </label>
-    <label>Email
-      <input id="email-input" type="email" autocomplete="email" placeholder="you@example.com">
-    </label>
-    <label>Password
-      <input id="password-input" type="password" autocomplete="current-password" placeholder="At least 6 characters">
-    </label>
-    <div class="colour-row">
-      <label>Top<input id="avatar-top" type="color" value="#d92b2b"></label>
-      <label>Trousers<input id="avatar-legs" type="color" value="#14532d"></label>
-      <label>Accent<input id="avatar-accent" type="color" value="#ffb627"></label>
-      <label>Skin<input id="avatar-skin" type="color" value="#f2b98a"></label>
-      <label>Hair<input id="avatar-hair" type="color" value="#2b2118"></label>
-      <label>Accessory
-        <select id="avatar-accessory">
-          <option value="headband">Headband</option>
-          <option value="hat">Hat</option>
-          <option value="crown">Crown</option>
-          <option value="none">None</option>
+  <div class="menu-grid">
+    <section class="menu-main">
+      <h2>VOXE<span>MERE</span></h2>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.2</strong></p>
+      <div id="avatar-preview" aria-hidden="true">
+        <div id="preview-head"></div><div id="preview-body"></div>
+        <div id="preview-legs"><i></i><i></i></div>
+      </div>
+      <button id="play-btn" type="button">Play</button>
+      <button id="guest-btn" class="menu-btn" type="button">Guest (offline)</button>
+      <div class="btn-row menu-row">
+        <button id="settings-btn" class="ghost-btn" type="button">Settings</button>
+        <button id="fullscreen-menu-btn" class="ghost-btn" type="button">Fullscreen</button>
+        <select id="pack-select" class="ghost-btn" aria-label="Texture pack">
+          <option value="cartoon">Textures: Cartoon</option>
+          <option value="education">Textures: Education</option>
+          <option value="custom">Textures: Custom…</option>
         </select>
-      </label>
-    </div>
+        <button id="pack-btn" class="ghost-btn" type="button">Load pack…</button>
+        <button id="pack-reset" class="ghost-btn hidden" type="button">Reset pack</button>
+      </div>
+      <input id="pack-input" type="file" accept=".zip,image/png,image/jpeg,image/webp" multiple hidden>
+      <p id="pack-status">Default Voxemere textures. A pack you pick stays on this device only — never uploaded.</p>
+      <p id="start-controls">WASD to move, mouse to look, Space to jump.<br>Left-click mine, right-click place, E inventory, V camera.</p>
+    </section>
+    <section class="menu-account">
+      <h3>Account &amp; avatar</h3>
+      <div class="auth-grid">
+        <label>Username
+          <input id="username-input" maxlength="20" autocomplete="username" placeholder="e.g. GoldWing">
+        </label>
+        <label>Email
+          <input id="email-input" type="email" autocomplete="email" placeholder="you@example.com">
+        </label>
+        <label>Password
+          <input id="password-input" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+        </label>
+        <div class="colour-row">
+          <label>Top<input id="avatar-top" type="color" value="#d92b2b"></label>
+          <label>Trousers<input id="avatar-legs" type="color" value="#14532d"></label>
+          <label>Accent<input id="avatar-accent" type="color" value="#ffb627"></label>
+          <label>Skin<input id="avatar-skin" type="color" value="#f2b98a"></label>
+          <label>Hair<input id="avatar-hair" type="color" value="#2b2118"></label>
+          <label>Accessory
+            <select id="avatar-accessory">
+              <option value="headband">Headband</option>
+              <option value="hat">Hat</option>
+              <option value="crown">Crown</option>
+              <option value="none">None</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="secondary-btn" id="signup-btn" type="button">Create account</button>
+        <button class="secondary-btn" id="login-btn" type="button">Log in</button>
+        <button class="ghost-btn hidden" id="logout-btn" type="button">Log out</button>
+      </div>
+      <p class="menu-note">Accounts are handled by Supabase Auth. Voxemere never stores your password.</p>
+    </section>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <div class="btn-row">
-    <button class="secondary-btn" id="signup-btn" type="button">Create account</button>
-    <button class="secondary-btn" id="login-btn" type="button">Log in</button>
-    <button class="ghost-btn hidden" id="logout-btn" type="button">Log out</button>
-  </div>
-  <button id="play-btn" type="button">Play</button>
-  <p style="font-size:12px;opacity:.75">Accounts are handled by Supabase Auth. Voxemere never stores your password.</p>
+  <p class="menu-footer">Voxemere 0.0.0.2 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <script src="config.js"></script>
@@ -352,12 +697,12 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createWorld, BLOCKS } from './js/world.js';
-import { createAudio } from './js/audio.js';
-import { ATLAS_DATA_URL } from './assets/atlas-data.js';
+import { createWorld, BLOCKS } from './js/world.js?v=0.0.0.2';
+import { createAudio } from './js/audio.js?v=0.0.0.2';
+import { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } from './assets/atlas-data.js?v=0.0.0.2';
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.0';
+const VOXEMERE_VERSION = '0.0.0.2';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -365,6 +710,7 @@ window.VoxAudio = voxAudio;
 // Renderer / scene — saturated, clean, polished "festival" look:
 // vivid blue sky, warm sunlight, soft shadows, rich red/gold/teal accents.
 // ---------------------------------------------------------------------------
+const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const canvas = document.getElementById('game');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -373,10 +719,10 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.18;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x9fd0f2, 55, 190);
+scene.fog = new THREE.Fog(0x9fd0f2, 48, 165);
 
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 600);
 
@@ -444,7 +790,7 @@ scene.add(cloudGroup);
 // Lighting: warm sun + blue sky bounce.
 const sun = new THREE.DirectionalLight(0xfff1d6, 2.9);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(isTouchDevice ? 1024 : 2048, isTouchDevice ? 1024 : 2048);
 sun.shadow.camera.left = -34; sun.shadow.camera.right = 34;
 sun.shadow.camera.top = 34; sun.shadow.camera.bottom = -34;
 sun.shadow.camera.near = 1; sun.shadow.camera.far = 140;
@@ -487,24 +833,24 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
 
   function makeLeg(side) {
     const hip = new THREE.Group();
-    hip.position.set(0.14 * side, 0.82, 0);
-    hip.add(box(0.24, 0.72, 0.27, a.legs, 0, -0.36, 0));
-    hip.add(box(0.26, 0.14, 0.34, 0x3b2a1e, 0, -0.76, 0.035));
+    hip.position.set(0.13 * side, 0.76, 0);
+    hip.add(box(0.23, 0.64, 0.26, a.legs, 0, -0.32, 0));
+    hip.add(box(0.25, 0.12, 0.33, 0x3b2a1e, 0, -0.70, 0.035));
     body.add(hip);
     return hip;
   }
   const legL = makeLeg(-1), legR = makeLeg(1);
 
-  body.add(box(0.62, 0.78, 0.34, a.top, 0, 1.21, 0));
-  body.add(box(0.64, 0.16, 0.36, a.accent, 0, 0.94, 0));
-  body.add(box(0.64, 0.10, 0.36, 0x0e7c7b, 0, 1.55, 0));
-  body.add(box(0.16, 0.62, 0.03, a.accent, 0, 1.24, 0.185));
+  body.add(box(0.58, 0.74, 0.32, a.top, 0, 1.13, 0));
+  body.add(box(0.60, 0.13, 0.34, a.accent, 0, 0.83, 0));
+  body.add(box(0.60, 0.09, 0.34, a.accent, 0, 1.46, 0));
+  body.add(box(0.15, 0.58, 0.03, a.accent, 0, 1.15, 0.175));
 
   function makeArm(side) {
     const shoulder = new THREE.Group();
-    shoulder.position.set(0.40 * side, 1.52, 0);
-    shoulder.add(box(0.21, 0.34, 0.24, a.top, 0, -0.17, 0));
-    shoulder.add(box(0.20, 0.38, 0.22, a.skin, 0, -0.52, 0));
+    shoulder.position.set(0.375 * side, 1.45, 0);
+    shoulder.add(box(0.20, 0.32, 0.23, a.top, 0, -0.16, 0));
+    shoulder.add(box(0.19, 0.36, 0.21, a.skin, 0, -0.50, 0));
     shoulder.rotation.z = 0.06 * side;
     body.add(shoulder);
     return shoulder;
@@ -512,10 +858,13 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
   const armL = makeArm(-1), armR = makeArm(1);
 
   const head = new THREE.Group();
-  head.position.set(0, 1.60, 0);
-  head.add(box(0.52, 0.52, 0.50, a.skin, 0, 0.26, 0));
-  head.add(box(0.56, 0.20, 0.54, a.hair, 0, 0.48, -0.01));
-  head.add(box(0.56, 0.34, 0.10, a.hair, 0, 0.30, -0.24));
+  head.position.set(0, 1.50, 0);
+  head.add(box(0.50, 0.50, 0.48, a.skin, 0, 0.25, 0));
+  head.add(box(0.54, 0.17, 0.52, a.hair, 0, 0.455, -0.01));
+  head.add(box(0.54, 0.30, 0.08, a.hair, 0, 0.32, -0.23));
+  head.add(box(0.08, 0.30, 0.50, a.hair, -0.24, 0.32, 0));
+  head.add(box(0.08, 0.30, 0.50, a.hair, 0.24, 0.32, 0));
+  
   if (a.accessory === 'headband') {
     head.add(box(0.54, 0.11, 0.52, a.accent, 0, 0.40, 0));
   } else if (a.accessory === 'hat') {
@@ -527,8 +876,11 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
       head.add(box(0.11, 0.22, 0.11, 0xffc933, x, 0.79, z, 0.35));
     }
   }
-  head.add(box(0.07, 0.10, 0.02, 0x17202a, -0.13, 0.26, 0.26));
-  head.add(box(0.07, 0.10, 0.02, 0x17202a,  0.13, 0.26, 0.26));
+  head.add(box(0.08, 0.11, 0.02, 0xffffff, -0.12, 0.26, 0.245));
+  head.add(box(0.045, 0.09, 0.02, 0x2b4a7a, -0.12, 0.255, 0.255));
+  head.add(box(0.08, 0.11, 0.02, 0xffffff,  0.12, 0.26, 0.245));
+  head.add(box(0.045, 0.09, 0.02, 0x2b4a7a,  0.12, 0.255, 0.255));
+  head.add(box(0.07, 0.07, 0.03, a.skin, 0, 0.17, 0.25));
   head.add(box(0.16, 0.035, 0.02, 0x8a4b2a, 0, 0.10, 0.26));
   body.add(head);
 
@@ -597,6 +949,8 @@ const EYE_HEIGHT = 1.78;
 let firstPerson = false;
 let lookSensitivity = 1;
 let sprintToggle = false;
+let crouchToggle = false;
+let crouching = false;
 
 // ---------------------------------------------------------------------------
 // Voxel world (js/world.js) + inventory / hotbar / crafting (shell slice).
@@ -604,7 +958,7 @@ let sprintToggle = false;
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:6 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16 };
 const DROP_BLOCK = { 1:2, 13:2 }; // grass/snow drop dirt
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
@@ -630,7 +984,7 @@ function invCount(id) { return inventory.counts[id] || 0; }
 function invAdd(id, n) { inventory.counts[id] = Math.max(0, invCount(id) + n); saveInventory(); renderHotbar(); renderInventory(); }
 function tileBg(tile) {
   const col = tile % 4, row = Math.floor(tile / 4);
-  return `${col * 33.333}% ${row * 33.333}%`;
+  return `${col * 33.333}% ${row * 25}%`;
 }
 const hotbarEl = document.getElementById('hotbar');
 const blockNameEl = document.getElementById('block-name');
@@ -657,6 +1011,13 @@ function renderHotbar() {
     d.addEventListener('pointerdown', (e) => { e.preventDefault(); selectSlot(i); });
     return d;
   }));
+  const more = document.createElement('button');
+  more.className = 'hot-more'; more.type = 'button'; more.textContent = '···';
+  more.title = 'Inventory (E)';
+  more.addEventListener('pointerdown', (e) => { e.preventDefault(); toggleInventory(); });
+  hotbarEl.appendChild(more);
+  const vm = document.getElementById('viewmodel');
+  if (vm) vm.style.backgroundPosition = tileBg(BLOCK_TILE[inventory.hotbar[inventory.selected]] ?? 3);
 }
 const inventoryPanel = document.getElementById('inventory-panel');
 function renderInventory() {
@@ -683,6 +1044,7 @@ function renderInventory() {
     b.addEventListener('click', () => {
       for (const [id, n] of Object.entries(r.needs)) inventory.counts[id] = invCount(+id) - n;
       invAdd(r.out, r.outCount);
+      gainXP(3);
       voxAudio.play?.('craft');
       addChatMessage('Voxemere', `Crafted ${r.outCount}× ${BLOCKS[r.out].name}.`);
     });
@@ -713,7 +1075,8 @@ function lookDir() {
     -Math.cos(player.yaw) * Math.cos(player.pitch)
   );
 }
-function eyePos() { return { x: player.pos.x, y: player.pos.y + EYE_HEIGHT, z: player.pos.z }; }
+function eyePos() { const e = crouching ? EYE_HEIGHT - 0.32 : EYE_HEIGHT;
+  return { x: player.pos.x, y: player.pos.y + e, z: player.pos.z }; }
 function currentTarget() {
   if (!world) return null;
   const d = lookDir();
@@ -724,6 +1087,7 @@ function mineBlock() {
   if (!hit || hit.block === 11) { if (hit) voxAudio.play?.('error'); return; } // bedrock unbreakable
   world.setBlock(hit.x, hit.y, hit.z, 0, { broadcast: true });
   invAdd(DROP_BLOCK[hit.block] ?? hit.block, 1);
+  gainXP(2);
   voxAudio.play?.('break');
 }
 function placeBlock() {
@@ -760,6 +1124,7 @@ function start() {
   if (started) return;
   started = true;
   loadInventory(); renderHotbar();
+  restorePlayerState();
   myUsername = cleanUsername(usernameInput.value) || myUsername || 'Guest';
   myAvatar = readAvatarFromForm();
   rebuildLocalCharacter();
@@ -769,6 +1134,226 @@ function start() {
   joinWorld();
 }
 playBtn.addEventListener('click', start);
+let playAsGuest = false;
+document.getElementById('guest-btn')?.addEventListener('click', () => { playAsGuest = true; start(); });
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      await (document.exitFullscreen?.() || document.webkitExitFullscreen?.());
+      try { screen.orientation?.unlock?.(); } catch (e) {}
+    } else {
+      const el = document.documentElement;
+      await (el.requestFullscreen?.({ navigationUI: 'hide' }) || el.webkitRequestFullscreen?.());
+      if (isTouch) { try { await screen.orientation?.lock?.('landscape'); } catch (e) {} }
+    }
+  } catch (e) { /* unsupported / denied: layout already responsive */ }
+  setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+}
+document.getElementById('fullscreen-btn')?.addEventListener('click', toggleFullscreen);
+document.getElementById('chat-toggle')?.addEventListener('click', () => {
+  document.getElementById('chat-box')?.classList.toggle('chat-hidden');
+});
+document.getElementById('fullscreen-menu-btn')?.addEventListener('click', toggleFullscreen);
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange', 'orientationchange']) {
+  document.addEventListener(ev, () => setTimeout(() => window.dispatchEvent(new Event('resize')), 60));
+}
+document.getElementById('settings-btn')?.addEventListener('click', () => {
+  if (window.VoxUI?.openSettings) window.VoxUI.openSettings();
+  else document.getElementById('auth-status').textContent = 'Settings load with the game UI — try again in a moment.';
+});
+// Avatar preview mirrors the colour inputs (presets fire input events too).
+{
+  const map = [['avatar-top','--pv-top'],['avatar-legs','--pv-legs'],['avatar-accent','--pv-accent'],
+               ['avatar-skin','--pv-skin'],['avatar-hair','--pv-hair']];
+  const preview = document.getElementById('avatar-preview');
+  const sync = () => { for (const [id, prop] of map) {
+    const el = document.getElementById(id);
+    if (el && preview) preview.style.setProperty(prop, el.value);
+  } };
+  for (const [id] of map) document.getElementById(id)?.addEventListener('input', sync);
+  sync();
+}
+// ---- Local texture-pack loader (optional, device-only) --------------------
+// User picks their own pack (.zip in Java/Bedrock layout, loose block
+// images, or a 4x4 atlas image). Tiles are composed into our atlas layout
+// on a canvas, stored in localStorage, and applied at runtime. Nothing is
+// uploaded or committed; the default pack remains our original art.
+{
+  const TILE_ALIASES = [
+    ['grass_block_top','grass_top','grass'], ['grass_block_side','grass_side'],
+    ['dirt'], ['stone'], ['oak_log','log_oak','log'], ['oak_log_top','log_oak_top','log_top'],
+    ['oak_planks','planks_oak','planks'], ['oak_leaves','leaves_oak','leaves'],
+    ['sand'], ['glass'], ['bricks','brick'], ['cobblestone','cobble'],
+    ['bedrock'], ['glowstone','glow'], ['snow'], ['gravel'],
+    ['crafting_table_top','crafting_top'], ['crafting_table_side','crafting_side','crafting_table_front'],
+    ['grass_block_snow','snow_side','snowy_grass_side'], ['stone_bricks','stonebrick'],
+  ];
+  const statusEl = document.getElementById('pack-status');
+  const resetBtn = document.getElementById('pack-reset');
+  const setStatus = (t) => { if (statusEl) statusEl.textContent = t; };
+  function applyPack(dataUrl, name) {
+    window.__voxPackUrl = dataUrl;
+    document.documentElement.style.setProperty('--atlas', `url("${dataUrl}")`);
+    window.VoxWorld?.setAtlasUrl?.(dataUrl);
+    resetBtn?.classList.toggle('hidden', !dataUrl);
+    if (name) setStatus(`Texture pack active (this device only): ${name}`);
+  }
+  const packSelect = document.getElementById('pack-select');
+  const BUILTIN = { cartoon: ATLAS_DATA_URL, education: ATLAS_EDUCATION_DATA_URL };
+  function applyBuiltin(kind) {
+    const url = BUILTIN[kind] || ATLAS_DATA_URL;
+    window.__voxPackUrl = url;
+    document.documentElement.style.setProperty('--atlas', `url("${url}")`);
+    window.VoxWorld?.setAtlasUrl?.(url);
+    resetBtn?.classList.add('hidden');
+    if (packSelect) packSelect.value = kind;
+    setStatus(kind === 'education'
+      ? 'Education-style textures (original art).'
+      : 'Cartoon textures (Dragon Dance-inspired, original art).');
+    try { localStorage.setItem('vox-texture-pack', JSON.stringify({ kind })); } catch (e) {}
+  }
+  packSelect?.addEventListener('change', () => {
+    if (packSelect.value === 'custom') { document.getElementById('pack-input')?.click(); return; }
+    applyBuiltin(packSelect.value);
+  });
+  try {
+    const saved = JSON.parse(localStorage.getItem('vox-texture-pack') || 'null');
+    if (saved?.kind && BUILTIN[saved.kind]) {
+      window.__voxPackUrl = BUILTIN[saved.kind];
+      document.documentElement.style.setProperty('--atlas', `url("${BUILTIN[saved.kind]}")`);
+      if (packSelect) packSelect.value = saved.kind;
+      setStatus(saved.kind === 'education' ? 'Education-style textures (original art).'
+                                           : 'Cartoon textures (Dragon Dance-inspired, original art).');
+    } else if (saved?.dataUrl) {
+      applyPack(saved.dataUrl, saved.name || 'saved pack');
+      if (packSelect) packSelect.value = 'custom';
+    }
+  } catch (e) { /* private mode etc: default pack */ }
+  resetBtn?.addEventListener('click', () => {
+    try { localStorage.removeItem('vox-texture-pack'); } catch (e) {}
+    window.__voxPackUrl = null;
+    document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
+    window.VoxWorld?.setAtlasUrl?.(ATLAS_DATA_URL);
+    resetBtn.classList.add('hidden');
+    const sel = document.getElementById('pack-select'); if (sel) sel.value = 'cartoon';
+    setStatus('Cartoon textures (Dragon Dance-inspired, original art).');
+  });
+  const loadImg = async (blob) => {
+    // data: URL rather than blob: URL — blob image loads hang in some
+    // Android webviews / headless shells.
+    const dataUrl = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result); r.onerror = rej;
+      r.readAsDataURL(blob);
+    });
+    return new Promise((res, rej) => {
+      const img = new Image();
+      const timer = setTimeout(() => rej(new Error('image load timed out')), 10000);
+      img.onload = () => { clearTimeout(timer); res(img); };
+      img.onerror = (e) => { clearTimeout(timer); rej(e); };
+      img.src = dataUrl;
+    });
+  };
+  async function unzipImages(file) {
+    // Minimal zip reader: central directory + stored/deflate-raw entries.
+    const buf = new Uint8Array(await file.arrayBuffer());
+    const dv = new DataView(buf.buffer);
+    let eocd = -1;
+    for (let i = buf.length - 22; i >= Math.max(0, buf.length - 66000); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('not a zip file');
+    const count = dv.getUint16(eocd + 10, true);
+    let off = dv.getUint32(eocd + 16, true);
+    const out = new Map();
+    for (let n = 0; n < count; n++) {
+      if (dv.getUint32(off, true) !== 0x02014b50) break;
+      const method = dv.getUint16(off + 10, true);
+      const compSize = dv.getUint32(off + 20, true);
+      const nameLen = dv.getUint16(off + 28, true);
+      const extraLen = dv.getUint16(off + 30, true);
+      const commentLen = dv.getUint16(off + 32, true);
+      const localOff = dv.getUint32(off + 42, true);
+      const name = new TextDecoder().decode(buf.subarray(off + 46, off + 46 + nameLen));
+      off += 46 + nameLen + extraLen + commentLen;
+      if (!/\.(png|jpe?g|webp)$/i.test(name)) continue;
+      const lNameLen = dv.getUint16(localOff + 26, true);
+      const lExtraLen = dv.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      const comp = buf.subarray(dataStart, dataStart + compSize);
+      let bytes;
+      if (method === 0) bytes = comp;
+      else if (method === 8 && 'DecompressionStream' in window) {
+        const stream = new Blob([comp]).stream()
+          .pipeThrough(new DecompressionStream('deflate-raw'));
+        bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      } else continue;
+      out.set(name.split('/').pop().toLowerCase().replace(/\.[^.]+$/, ''),
+              new Blob([bytes], { type: 'image/png' }));
+    }
+    return out;
+  }
+  async function composePack(images, packName) {
+    // Start from the default atlas so missing tiles keep our art.
+    const canvas = document.createElement('canvas');
+    canvas.width = 256; canvas.height = 320;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    const base = await new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => res(img); img.onerror = rej;
+      img.src = ATLAS_DATA_URL;
+    });
+    ctx.drawImage(base, 0, 0, 256, 320);
+    let applied = 0;
+    for (let tile = 0; tile < 20; tile++) {
+      const key = TILE_ALIASES[tile].find((a) => images.has(a));
+      if (!key) continue;
+      const img = await loadImg(images.get(key));
+      const x = (tile % 4) * 64, y = Math.floor(tile / 4) * 64;
+      ctx.clearRect(x, y, 64, 64);
+      // Animated strips (taller than wide) use the first frame.
+      const srcH = Math.min(img.height, img.width);
+      ctx.drawImage(img, 0, 0, img.width, srcH, x, y, 64, 64);
+      applied++;
+    }
+    if (!applied) throw new Error('no recognised block textures found');
+    const dataUrl = canvas.toDataURL('image/png');
+    try {
+      localStorage.setItem('vox-texture-pack', JSON.stringify({ kind: 'custom', name: packName, dataUrl }));
+    } catch (e) { setStatus('Pack applied for this session (too large to save locally).'); }
+    applyPack(dataUrl, `${packName} (${applied}/20 tiles)`);
+    const sel = document.getElementById('pack-select'); if (sel) sel.value = 'custom';
+  }
+  const input = document.getElementById('pack-input');
+  document.getElementById('pack-btn')?.addEventListener('click', () => input?.click());
+  input?.addEventListener('change', async () => {
+    const files = [...(input.files || [])];
+    input.value = '';
+    if (!files.length) return;
+    setStatus('Loading texture pack…');
+    try {
+      const zip = files.find((f) => /\.zip$/i.test(f.name));
+      if (zip) { await composePack(await unzipImages(zip), zip.name); return; }
+      if (files.length === 1 && /^atlas/i.test(files[0].name)) {
+        const img = await loadImg(files[0]);
+        const canvas = document.createElement('canvas');
+        canvas.width = 256; canvas.height = 320;
+        const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(img, 0, 0, 256, 320);
+        const dataUrl = canvas.toDataURL('image/png');
+        try { localStorage.setItem('vox-texture-pack', JSON.stringify({ kind: 'custom', name: files[0].name, dataUrl })); } catch (e) {}
+        applyPack(dataUrl, files[0].name);
+        return;
+      }
+      const images = new Map(files.map((f) => [
+        f.name.toLowerCase().replace(/\.[^.]+$/, ''), f]));
+      await composePack(images, `${files.length} image(s)`);
+    } catch (e) {
+      setStatus(`Could not load pack: ${e.message || e}. Default textures kept.`);
+    }
+  });
+}
 canvas.addEventListener('click', () => {
   if (started && !isTouch && document.pointerLockElement !== canvas) {
     canvas.requestPointerLock?.()?.catch?.(() => {});
@@ -811,7 +1396,7 @@ const joystickEl = document.getElementById('joystick');
 const stickEl = document.getElementById('stick');
 
 function setStick(dx, dy) {
-  const max = 42;
+  const max = Math.max(18, joystickEl.clientWidth * 0.29);
   const len = Math.hypot(dx, dy);
   const scale = len > max ? max / len : 1;
   stickEl.style.transform = `translate(calc(-50% + ${dx * scale}px), calc(-50% + ${dy * scale}px))`;
@@ -863,6 +1448,11 @@ document.getElementById('camera-btn').addEventListener('pointerdown', (e) => {
   e.preventDefault(); start(); toggleCamera();
 });
 const sprintBtn = document.getElementById('sprint-btn');
+document.getElementById('crouch-btn')?.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  crouchToggle = !crouchToggle;
+  e.currentTarget.classList.toggle('active', crouchToggle);
+});
 sprintBtn.addEventListener('pointerdown', (e) => {
   e.preventDefault(); start();
   sprintToggle = !sprintToggle;
@@ -929,9 +1519,10 @@ function shortestAngle(a) {
 
 function step(dt) {
   const input = readInput();
-  const sprinting = keys.has('ShiftLeft') || keys.has('ShiftRight') || sprintToggle ||
-    (joy.active && joy.mag > 0.92);
-  const speed = (sprinting ? SPRINT_SPEED : WALK_SPEED) *
+  crouching = keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle;
+  const sprinting = !crouching && (keys.has('ControlLeft') || keys.has('ControlRight') ||
+    sprintToggle || (joy.active && joy.mag > 0.92));
+  const speed = (crouching ? WALK_SPEED * 0.32 : sprinting ? SPRINT_SPEED : WALK_SPEED) *
     (joy.active ? Math.max(0.25, joy.mag) : 1);
 
   // Wish direction relative to camera yaw.
@@ -968,8 +1559,17 @@ function step(dt) {
   player.lastFallSpeed = fallSpeed; // exposed for fall damage (Gold's slice)
   const delta = player.vel.clone().multiplyScalar(dt);
   if (world?.resolveMovement) {
+    const prevPos = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
     const res = world.resolveMovement(
-      { x: player.pos.x, y: player.pos.y, z: player.pos.z }, delta, 0.32, 1.8);
+      prevPos, delta, 0.32, crouching ? 1.5 : 1.8);
+    // Sneak edge-stop: while crouched+grounded, refuse moves off a ledge.
+    if (crouching && wasGrounded && !res.onGround && world.groundHeight) {
+      const aheadGround = world.groundHeight(res.pos.x, res.pos.z);
+      if (aheadGround < prevPos.y - 0.6) {
+        res.pos.x = prevPos.x; res.pos.z = prevPos.z;
+        res.onGround = true; player.vel.x = 0; player.vel.z = 0;
+      }
+    }
     player.pos.set(res.pos.x, res.pos.y, res.pos.z);
     player.grounded = Boolean(res.onGround);
     if (res.hitX) player.vel.x = 0;
@@ -1026,9 +1626,10 @@ function step(dt) {
   player.squash += (0 - player.squash) * (1 - Math.exp(-10 * dt));
   const bob = player.grounded && hSpeed > 0.25
     ? Math.abs(Math.sin(player.walkCycle)) * 0.055 * Math.min(1, stride) : 0;
-  localCharacter.body.position.y = bob;
+  localCharacter.body.position.y = bob + (hSpeed <= 0.25 && player.grounded ? Math.sin(performance.now() * 0.0016) * 0.012 : 0);
   localCharacter.body.scale.set(1 + player.squash * 0.35, 1 - player.squash * 0.45, 1 + player.squash * 0.35);
-  localCharacter.body.rotation.x = THREE.MathUtils.clamp(hSpeed * 0.012, 0, 0.10) * (player.grounded ? 1 : 0.4);
+  localCharacter.body.rotation.x = THREE.MathUtils.clamp(hSpeed * 0.012, 0, 0.10) * (player.grounded ? 1 : 0.4) + (crouching ? 0.38 : 0);
+  localCharacter.body.position.y += crouching ? -0.24 : 0;
   localCharacter.head.rotation.x = -player.pitch * 0.45;
 
   playerModel.position.copy(player.pos);
@@ -1056,7 +1657,7 @@ function step(dt) {
   sun.target.position.copy(player.pos);
 
   // Camera.
-  const eye = camTarget.set(player.pos.x, player.pos.y + EYE_HEIGHT, player.pos.z);
+  const eye = camTarget.set(player.pos.x, player.pos.y + (crouching ? EYE_HEIGHT - 0.32 : EYE_HEIGHT), player.pos.z);
   if (firstPerson) {
     camera.position.copy(eye);
     camera.rotation.order = 'YXZ';
@@ -1108,7 +1709,7 @@ let joinedWorld = false;
 // to broadcast + localStorage. See js/world.js.
 world = createWorld({
   scene, camera, renderer,
-  atlasUrl: ATLAS_DATA_URL,
+  atlasUrl: window.__voxPackUrl || ATLAS_DATA_URL,
   lights: { sun, hemi },
   getPlayerPos: () => ({ x: player.pos.x, y: player.pos.y, z: player.pos.z }),
   getPlayerVel: () => ({ x: player.vel.x, y: player.vel.y, z: player.vel.z }),
@@ -1279,9 +1880,9 @@ const voxUIHooks = {
     ...[...remotePlayers.values()].map((r) => ({ username: r.username, health: null, ping: null }))
   ]
 };
-import('./js/game.js').then((m) => m.initVoxGame?.(voxGameHooks))
+import('./js/game.js?v=0.0.0.2').then((m) => m.initVoxGame?.(voxGameHooks))
   .catch(() => { /* gameplay slice absent — shell-only mode */ });
-import('./js/ui.js').then((m) => m.initVoxUI?.(voxUIHooks))
+import('./js/ui.js?v=0.0.0.2').then((m) => m.initVoxUI?.(voxUIHooks))
   .catch(() => { /* UI slice absent — shell-only mode */ });
 
 const authStatus = document.getElementById('auth-status');
@@ -1290,6 +1891,8 @@ const emailInput = document.getElementById('email-input');
 const passwordInput = document.getElementById('password-input');
 const logoutBtn = document.getElementById('logout-btn');
 const onlinePanel = document.getElementById('online-panel');
+onlinePanel.title = 'Tap to collapse/expand';
+onlinePanel.addEventListener('click', () => onlinePanel.classList.toggle('collapsed'));
 const onlineCount = document.getElementById('online-count');
 const onlineList = document.getElementById('online-list');
 const chatLog = document.getElementById('chat-log');
@@ -1431,8 +2034,8 @@ function makeNameplate(name) {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  sprite.scale.set(2.2, 0.55, 1);
-  sprite.position.y = 2.55;
+  sprite.scale.set(1.65, 0.41, 1);
+  sprite.position.y = 2.28;
   return sprite;
 }
 
@@ -1442,8 +2045,9 @@ function addChatMessage(username, text) {
   strong.textContent = `${username}: `;
   div.append(strong, document.createTextNode(text));
   chatLog.appendChild(div);
-  while (chatLog.children.length > 6) chatLog.firstChild.remove();
-  setTimeout(() => div.remove(), 12000);
+  while (chatLog.children.length > 4) chatLog.firstChild.remove();
+  setTimeout(() => div.classList.add('fading'), 9000);
+  setTimeout(() => div.remove(), 10500);
 }
 
 function updateOnlinePanel() {
@@ -1489,7 +2093,7 @@ function removeRemotePlayer(id) {
 }
 
 async function joinWorld() {
-  if (!supabaseClient || !currentUser || joinedWorld) return;
+  if (playAsGuest || !supabaseClient || !currentUser || joinedWorld) return;
   await saveProfile();
   worldChannel = supabaseClient.channel('voxemere-world', {
     config: { presence: { key: currentUser.id }, broadcast: { self: false } }
@@ -1503,6 +2107,7 @@ async function joinWorld() {
       remote.targetYaw = payload.facing || 0;
       remote.speed = payload.speed || 0;
       remote.grounded = payload.grounded !== false;
+      remote.crouching = Boolean(payload.crouching);
       remote.lastSeen = performance.now();
     })
     .on('broadcast', { event: 'chat' }, ({ payload }) => {
@@ -1614,6 +2219,8 @@ function updateMultiplayer(dt) {
     remote.character.legR.rotation.x = remote.grounded ? -swing : -0.30;
     remote.character.armL.rotation.x = remote.grounded ? -swing * 0.85 : -2.35;
     remote.character.armR.rotation.x = remote.grounded ? swing * 0.85 : -2.05;
+    remote.character.body.rotation.x = remote.crouching ? 0.38 : 0;
+    remote.character.body.position.y = remote.crouching ? -0.24 : 0;
   }
 
   if (!joinedWorld || !worldChannel) return;
@@ -1641,7 +2248,8 @@ function updateMultiplayer(dt) {
         pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z },
         facing: player.facing,
         speed,
-        grounded: player.grounded
+        grounded: player.grounded,
+        crouching
       }
     });
   }
@@ -1697,6 +2305,11 @@ function frame(now) {
       m.material.emissiveIntensity = 0.05 + day * 0.3;
     }));
   }
+  if (!started) { // slow panorama orbit behind the main menu
+    const a = now * 0.000045;
+    camera.position.set(player.pos.x + Math.sin(a) * 14, player.pos.y + 6.5, player.pos.z + Math.cos(a) * 14);
+    camera.lookAt(player.pos.x, player.pos.y + 1.2, player.pos.z);
+  }
   renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);
@@ -1707,6 +2320,127 @@ window.addEventListener('resize', () => {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
+
+
+// ---- XP + locator bar (0.0.0.2) ----
+let xpTotal = 0;
+function xpLevelInfo(total) {
+  let level = 0, rest = total, need = 20;
+  while (rest >= need) { rest -= need; level++; need = 20 + level * 10; }
+  return { level, into: rest, need };
+}
+function renderXP() {
+  const { level, into, need } = xpLevelInfo(xpTotal);
+  const lvl = document.getElementById('xp-level');
+  const fill = document.getElementById('xp-fill');
+  if (lvl) lvl.textContent = String(level);
+  if (fill) fill.style.width = `${Math.round((into / need) * 100)}%`;
+}
+function gainXP(n) {
+  const before = xpLevelInfo(xpTotal).level;
+  xpTotal += Math.max(0, n | 0);
+  renderXP();
+  if (xpLevelInfo(xpTotal).level > before) {
+    addChatMessage('Voxemere', `Level up! You are now level ${xpLevelInfo(xpTotal).level}.`);
+    voxAudio.play?.('craft');
+  }
+  savePlayerState();
+}
+window.VoxXP = { gain: gainXP, total: () => xpTotal,
+  level: () => xpLevelInfo(xpTotal).level };
+const LOC_COLOURS = ['#ffd23f','#4cc9f0','#f72585','#80ed99','#ff9f1c','#c77dff','#90e0ef','#ff6b6b'];
+function renderLocator() {
+  const bar = document.getElementById('locator-bar');
+  if (!bar) return;
+  bar.querySelectorAll('.loc-dot').forEach((d) => d.remove());
+  let i = 0;
+  for (const remote of remotePlayers.values()) {
+    const dx = remote.targetPos.x - player.pos.x;
+    const dz = remote.targetPos.z - player.pos.z;
+    const dist = Math.hypot(dx, dz);
+    // Bearing relative to camera yaw: centre = straight ahead.
+    const bearing = Math.atan2(dx, dz) - (player.yaw + Math.PI);
+    let rel = bearing;
+    while (rel > Math.PI) rel -= Math.PI * 2;
+    while (rel < -Math.PI) rel += Math.PI * 2;
+    const dot = document.createElement('span');
+    dot.className = 'loc-dot';
+    dot.title = `${remote.username} · ${Math.round(dist)}m`;
+    dot.style.background = remote.avatar?.top || LOC_COLOURS[i % LOC_COLOURS.length];
+    dot.style.left = `${50 + (rel / Math.PI) * 48}%`;
+    dot.style.opacity = String(Math.max(0.35, 1 - dist / 120));
+    bar.appendChild(dot);
+    i++;
+  }
+}
+setInterval(renderLocator, 200);
+renderXP();
+
+// ---- update check + player persistence (0.0.0.2) ----
+const RUNNING_VERSION = '0.0.0.2';
+async function checkForUpdate() {
+  try {
+    const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const { version } = await r.json();
+    if (version && version !== RUNNING_VERSION) {
+      document.getElementById('update-banner')?.classList.remove('hidden');
+    }
+  } catch { /* offline / file:// — ignore */ }
+}
+document.getElementById('update-banner')?.addEventListener('click', () => {
+  const u = new URL(location.href);
+  u.searchParams.set('v', Date.now().toString(36));
+  location.replace(u.toString());
+});
+checkForUpdate();
+setInterval(checkForUpdate, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkForUpdate();
+});
+window.addEventListener('focus', checkForUpdate);
+
+function playerStateKey() {
+  return `voxemere-player-${(myUsername || 'guest').toLowerCase()}`;
+}
+function savePlayerState() {
+  if (!started) return;
+  const state = {
+    pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z },
+    yaw: player.yaw, pitch: player.pitch,
+    inventory,
+    health: window.VoxGame?.health?.() ?? null,
+    xp: xpTotal,
+    spawn: world?.spawnPoint?.() || null,
+    savedAt: Date.now()
+  };
+  try { localStorage.setItem(playerStateKey(), JSON.stringify(state)); } catch {}
+  // Supabase player_state if the table exists (schema.sql proposal);
+  // silently keep local-only until Gold runs it in the dashboard.
+  if (supabaseClient && currentUser && !playAsGuest) {
+    supabaseClient.from('player_state').upsert({
+      id: currentUser.id, pos: state.pos, inventory: state.inventory,
+      health: state.health ?? 20, spawn: state.spawn, xp: state.xp ?? 0,
+      updated_at: new Date().toISOString()
+    }).then(() => {}, () => {});
+  }
+}
+function restorePlayerState() {
+  try {
+    const s = JSON.parse(localStorage.getItem(playerStateKey()) || 'null');
+    if (Number.isFinite(s?.xp)) { xpTotal = s.xp; renderXP(); }
+    if (s?.pos && Number.isFinite(s.pos.x)) {
+      player.pos.set(s.pos.x, Math.max(s.pos.y, 1), s.pos.z);
+      if (Number.isFinite(s.yaw)) player.yaw = s.yaw;
+      if (Number.isFinite(s.pitch)) player.pitch = s.pitch;
+    }
+  } catch {}
+}
+setInterval(savePlayerState, 5000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') savePlayerState();
+});
+window.addEventListener('beforeunload', savePlayerState);
 </script>
 </body>
 </html>
