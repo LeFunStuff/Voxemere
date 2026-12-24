@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.18**
+**Version 0.0.0.19**
 
 ## Play
 
@@ -11,6 +11,12 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.19
+
+- Featured Azure skin: detailed magic/ocean design — wave hair with cyan
+  streak, glowing rune circle, deep-ocean cloak with wave foam, coral crown
+  with glowing gem.
 
 ## What's new in 0.0.0.18
 

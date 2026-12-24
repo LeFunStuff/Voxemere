@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.18</title>
+<title>Voxemere 0.0.0.19</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1145,7 +1145,7 @@
   #settings-back{ order:-1; }
   #viewmodel{ width:58px; height:58px; }
 
-  /* ---- 0.0.0.18 home + catalogue ---- */
+  /* ---- 0.0.0.19 home + catalogue ---- */
   #start-card h3,.cat-head h3{text-shadow:none !important;letter-spacing:0}
   body.catalogue-open .menu-grid,body.catalogue-open .menu-footer,
   body.catalogue-open #auth-status{visibility:hidden}
@@ -1180,7 +1180,7 @@
     #auth-status{left:36%;max-width:52vw}
   }
 
-  /* ---- 0.0.0.18 close buttons everywhere ---- */
+  /* ---- 0.0.0.19 close buttons everywhere ---- */
   .vox-close{position:absolute;top:6px;right:6px;z-index:130;width:38px;height:38px;min-width:38px;
     display:flex;align-items:center;justify-content:center;padding:0;border:2px solid #000;
     background:linear-gradient(180deg,#c0392b,#922b21);color:#fff;font-size:20px;font-weight:900;
@@ -1220,7 +1220,7 @@
   body.menu-open #help-btn{display:none}
   #game-ui-root .vox-close{z-index:999}
 
-  /* ---- 0.0.0.18b grey Ore UI, green highlights only ---- */
+  /* ---- 0.0.0.19b grey Ore UI, green highlights only ---- */
   .vox-close{background:#4a4a4a !important}
   .vox-close:hover,.vox-close:focus-visible{background:#5a5a5a !important;outline-color:#7ee787}
   #play-btn,#cat-done-btn{background:#3c8527 !important;color:#fff !important}
@@ -1248,7 +1248,7 @@
     #account-reopen{left:50%;right:auto;transform:translateX(-50%);bottom:52px}
   }
 
-  /* ---- 0.0.0.18c Ore bevel buttons, square, no gradients ---- */
+  /* ---- 0.0.0.19c Ore bevel buttons, square, no gradients ---- */
   button,select,.ghost-btn,.menu-btn,.secondary-btn,.cat-tab,.inv-tab,.cat-card{
     border-radius:0 !important;background-image:none !important;
     font-family:"Trebuchet MS",Verdana,system-ui,sans-serif !important;
@@ -1264,7 +1264,7 @@
     #auth-status{bottom:calc(44dvh + 66px) !important;left:50% !important;max-width:92vw !important;
       text-align:center;background:rgba(0,0,0,.45);padding:4px 8px}
   }
-  /* 0.0.0.18 post feel: soft vignette + underwater tint */
+  /* 0.0.0.19 post feel: soft vignette + underwater tint */
   #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
     background:radial-gradient(ellipse at center,transparent 62%,rgba(8,14,24,.26) 100%);}
   #underwater{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;
@@ -1287,7 +1287,7 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.18</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.19</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory</div>
@@ -1356,7 +1356,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.18</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.19</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1446,7 +1446,7 @@
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.18 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.19 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1471,7 +1471,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.18';
+const VOXEMERE_VERSION = '0.0.0.19';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1650,7 +1650,7 @@ window.VoxPlayerDims = { half:PLAYER_HALF, width:0.6, height:PLAYER_HEIGHT,
 // 25 original skins, name matches design. No cartoon/normal split.
 const SKIN_DEFS=[
  ['Crimson','crimson','#f2b98a','#2b2118','#d92b2b','#2b3a67','#ffb627','#111827'],
- ['Azure','azure','#f2b98a','#111827','#2563eb','#1e293b','#facc15','#111827'],
+ ['Azure','azure','#f2c49b','#0b2a4a','#073b6e','#0a2540','#22d3ee','#082f49'],
  ['Gold','gold','#e8b07d','#4a2c14','#f59e0b','#78350f','#fff7cc','#451a03'],
  ['Jade','jade','#f2c49b','#1f2937','#10b981','#064e3b','#a7f3d0','#052e22'],
  ['Explorer','explorer','#c68642','#3a2415','#a16207','#57534e','#dc2626','#292524'],
@@ -1677,7 +1677,7 @@ const SKIN_DEFS=[
 ];
 const AVATAR_PRESETS=SKIN_DEFS.map((d,i)=>({name:d[0],kind:d[1],seed:i+1,style:i,
   skin:d[2],hair:d[3],top:d[4],legs:d[5],accent:d[6],shoes:d[7],
-  accessory:{crimson:'headband',azure:'crown',gold:'headband',explorer:'explorerhat',
+  accessory:{crimson:'headband',azure:'oceancrown',gold:'headband',explorer:'explorerhat',
    builder:'hardhat',farmer:'strawhat',knight:'plume',pirate:'piratehat',wizard:'wizardhat',
    chef:'chefhat',firefighter:'firehelmet',police:'policecap',viking:'horns',
    robot:'antenna',astronaut:'backpack',ranger:'hood'}[d[1]]||'none'}));
@@ -1746,17 +1746,28 @@ function skinMaterials(a){
     if(k==='chef'){P(g,0,0,8,2,'#ffffff');P(g,2,6,4,1,'#2b2118');} // moustache
     if(k==='artist'){P(g,6,5,1,1,'#db2777');P(g,1,6,1,1,'#0ea5e9');}
     if(k==='athlete'){P(g,0,1,8,1,'#ffffff');}
+    if(k==='azure'){ // ocean-mage: wave hair, cyan streak, glowing eyes, rune
+      P(g,0,0,8,2,'#0b2a4a');P(g,0,2,1,3,'#0b2a4a');P(g,7,2,1,3,'#0b2a4a');
+      P(g,1,2,1,1,'#0e4d7a');P(g,3,2,1,1,'#0b2a4a');P(g,6,2,1,1,'#0e4d7a');
+      P(g,5,0,1,3,'#22d3ee');P(g,6,0,1,1,'#67e8f9');P(g,5,3,1,1,'#0891b2');
+      P(g,0,1,8,1,'#b45309');P(g,3,1,2,1,'#22d3ee');P(g,0,1,1,1,'#f59e0b');P(g,7,1,1,1,'#f59e0b');
+      P(g,1,3,1,1,'#ecfeff');P(g,2,3,1,1,'#06b6d4');P(g,5,3,1,1,'#06b6d4');P(g,6,3,1,1,'#ecfeff');
+      P(g,1,2,2,1,'#082f49');P(g,5,2,2,1,'#082f49');
+      P(g,0,5,1,1,'#22d3ee');P(g,0,6,1,1,'#0891b2');P(g,7,5,1,1,'#f59e0b'); // rune + coral earring
+      P(g,3,6,2,1,'#9a3412'); }
   });
   const headSide=faceTex(32,32,g=>{base(g,8,8,a.skin);
     if(['knight','astronaut','robot','skeleton','verdant','voidling','ninja'].includes(k))base(g,8,8,a.top);
     else {P(g,0,0,8,3,a.hair);P(g,0,3,3,3,a.hair);}
-    if(k==='pirate')P(g,0,0,8,2,'#111827');});
+    if(k==='pirate')P(g,0,0,8,2,'#111827');
+    if(k==='azure'){P(g,0,0,8,3,'#0b2a4a');P(g,0,3,4,4,'#0b2a4a');P(g,4,3,1,2,'#0e4d7a');
+      P(g,2,0,1,4,'#22d3ee');P(g,0,1,8,1,'#b45309');P(g,6,5,1,1,'#f59e0b');} });
   const headTop=faceTex(32,32,g=>base(g,8,8,
     ['knight','astronaut','robot','skeleton','verdant','voidling','ninja','chef'].includes(k)?a.top:a.hair));
   const torsoFront=faceTex(32,48,g=>{
     base(g,8,12,a.top);
     P(g,0,0,1,12,shade(a.top,0.75));P(g,7,0,1,12,shade(a.top,0.75));
-    if(['crimson','azure','gold','jade'].includes(k)){ // hoodie
+    if(['crimson','gold','jade'].includes(k)){ // hoodie
       P(g,3,0,2,3,shade(a.top,0.8));P(g,2,3,1,3,'#f8fafc');P(g,5,3,1,3,'#f8fafc');
       P(g,2,8,4,3,shade(a.top,0.82));P(g,3,5,2,2,a.accent);}
     if(k==='explorer'){P(g,1,2,6,8,'#854d0e');P(g,3,2,2,8,'#fef3c7');
@@ -1797,6 +1808,18 @@ function skinMaterials(a){
       P(g,3,0,2,12,'#9ca3af');}
     if(k==='verdant'){base(g,8,12,'#22c55e');P(g,2,3,1,2,'#14532d');P(g,5,7,1,2,'#14532d');}
     if(k==='voidling'){base(g,8,12,'#111827');P(g,3,4,2,2,'#7e22ce');P(g,1,8,1,1,'#a855f7');}
+    if(k==='azure'){ // deep-ocean cloak robe, glowing rune circle, waves
+      for(let y=0;y<12;y++)for(let x=0;x<8;x++)
+        P(g,x,y,1,1,['#0a2e57','#073b6e','#075985','#0e7490'][Math.min(3,(y/3)|0)]);
+      P(g,0,0,8,1,'#082f49');P(g,3,0,2,2,'#164e63'); // collar
+      P(g,2,1,1,1,'#f59e0b');P(g,5,1,1,1,'#f59e0b'); // coral clasps
+      P(g,3,3,2,1,'#22d3ee');P(g,2,4,1,2,'#22d3ee');P(g,5,4,1,2,'#22d3ee');
+      P(g,3,6,2,1,'#22d3ee');P(g,3,4,2,2,'#ecfeff');P(g,3,5,2,1,'#67e8f9'); // rune ring+core
+      P(g,1,5,1,1,'#67e8f9');P(g,6,5,1,1,'#67e8f9');
+      P(g,0,8,8,1,'#082f49');P(g,3,8,2,1,'#22d3ee');P(g,0,8,1,1,'#b45309');P(g,7,8,1,1,'#b45309'); // belt+gem
+      for(const [x,y] of [[0,10],[2,9],[4,10],[6,9],[1,11],[3,11],[5,11],[7,10]])
+        P(g,x,y,1,1,'#a5f3fc'); // wave foam
+      P(g,0,11,8,1,'#155e75'); }
   });
   const torsoSide=faceTex(16,48,g=>{base(g,4,12,shade(a.top,0.88).startsWith('#')?a.top:a.top);
     P(g,0,10,4,1,a.accent);});
@@ -1804,6 +1827,12 @@ function skinMaterials(a){
     if(k==='explorer'||k==='ranger'){P(g,2,2,4,7,'#713f12');P(g,3,3,2,2,'#a16207');}
     if(k==='astronaut'){P(g,1,1,6,9,'#cbd5e1');P(g,2,3,4,2,'#94a3b8');}
     if(k==='knight'){P(g,3,2,2,6,'#dc2626');}
+    if(k==='azure'){for(let y=0;y<12;y++)for(let x=0;x<8;x++)
+        P(g,x,y,1,1,['#082f49','#0a2e57','#073b6e','#0e7490'][Math.min(3,(y/3)|0)]);
+      P(g,3,2,2,1,'#22d3ee');P(g,2,3,1,3,'#22d3ee');P(g,5,3,1,3,'#22d3ee');
+      P(g,3,6,2,1,'#22d3ee');P(g,3,4,2,2,'#67e8f9'); // back rune
+      for(const [x,y] of [[0,9],[2,8],[4,9],[6,8],[1,10],[3,10],[5,10],[7,9],[0,11],[4,11]])
+        P(g,x,y,1,1,'#a5f3fc'); }
     P(g,0,10,8,1,a.accent);});
   const armTex=faceTex(16,48,g=>{
     const sleeve=['scientist','doctor','chef','astronaut','skeleton'].includes(k)?'#f8fafc':a.top;
@@ -1811,6 +1840,10 @@ function skinMaterials(a){
     for(let y=9;y<12;y++)for(let x=0;x<4;x++)P(g,x,y,1,1,
       ['robot','skeleton','verdant','voidling'].includes(k)?a.skin:shade(a.skin,0.95+rng()*0.1));
     if(k==='knight'){base(g,4,12,'#cbd5e1');P(g,0,9,4,3,'#64748b');}
+    if(k==='azure'){for(let y=0;y<9;y++)for(let x=0;x<4;x++)
+        P(g,x,y,1,1,['#073b6e','#075985','#0e7490'][Math.min(2,(y/3)|0)]);
+      P(g,0,7,4,1,'#22d3ee');P(g,1,4,1,1,'#67e8f9');P(g,2,5,1,1,'#67e8f9');
+      P(g,0,11,4,1,'#67e8f9'); } // rune band + glowing fingertips
   });
   const legFront=faceTex(16,48,g=>{
     base(g,4,12,a.legs);P(g,0,0,4,1,shade(a.legs,0.7));
@@ -1818,6 +1851,9 @@ function skinMaterials(a){
     if(k==='knight'){base(g,4,12,'#94a3b8');P(g,0,10,4,2,'#475569');}
     if(k==='skeleton'){base(g,4,12,'#d1d5db');P(g,1,2,2,8,'#f8fafc');}
     if(k==='astronaut'){base(g,4,12,'#e2e8f0');P(g,0,10,4,2,'#94a3b8');}
+    if(k==='azure'){base(g,4,12,'#0a2540');P(g,0,8,4,1,'#0e7490');
+      P(g,1,9,1,1,'#a5f3fc');P(g,3,9,1,1,'#22d3ee');
+      P(g,0,10,4,2,'#082f49');P(g,0,10,4,1,'#b45309');P(g,0,11,4,1,'#155e75');}
   });
   const mat=t=>new THREE.MeshStandardMaterial({map:t,roughness:0.8,metalness:0.02});
   const plain=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.8,metalness:0.02});
@@ -1885,6 +1921,17 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
   else if(acc==='antenna'){ head.add(box(0.7*U,5*U,0.7*U,0x64748b,0,10.5*U,0));
     head.add(box(2*U,2*U,2*U,0x22d3ee,0,13.6*U,0)); }
   else if(acc==='backpack'){ body.add(box(7*U,10*U,3*U,0xcbd5e1,0,18*U,-3.6*U)); }
+  else if(acc==='oceancrown'){ // coral crown + flowing magic cloak
+    head.add(box(8.4*U,1.6*U,8.4*U,0xb45309,0,8.4*U,0,0.35));
+    for(const [x,z,h,c] of [[-3,-3,4,0xf59e0b],[3,-3,3,0xfb7185],[-3,3,3,0xfb7185],
+        [3,3,4,0xf59e0b],[0,3.6,5,0x22d3ee],[0,-3.6,3,0xf59e0b]])
+      head.add(box(1.5*U,h*U,1.5*U,c,x*U,(9+h/2)*U,z*U,0.4));
+    const gem=new THREE.Mesh(new THREE.BoxGeometry(2*U,2*U,1*U),
+      new THREE.MeshStandardMaterial({color:0x22d3ee,emissive:0x0891b2,emissiveIntensity:1.4,roughness:0.2}));
+    gem.position.set(0,8.4*U,4.4*U); head.add(gem);
+    const cloak=box(9*U,20*U,1.2*U,0x073b6e,0,14*U,-3.2*U,0.9); cloak.rotation.x=0.10; body.add(cloak);
+    const trim=box(9*U,2*U,1.3*U,0x22d3ee,0,4.6*U,-4.2*U,0.6); trim.rotation.x=0.10; body.add(trim);
+    for(const sd of [-1,1]){ const sh=box(5*U,2.4*U,5*U,0x0e7490,6*U*sd,24.6*U,0,0.6); body.add(sh); } }
   else if(acc==='hood'){ head.add(box(9*U,2.5*U,9*U,a.top,0,8.4*U,-0.4*U));
     head.add(box(9*U,7*U,1.2*U,a.top,0,4.5*U,-4.6*U)); }
   body.add(head);
@@ -4031,7 +4078,7 @@ try { const u = new URL(location.href);
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
-const RUNNING_VERSION = '0.0.0.18';
+const RUNNING_VERSION = '0.0.0.19';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -4348,7 +4395,7 @@ window.addEventListener('pagehide', savePlayerState);
 
 </script>
 <script>
-// ---- 0.0.0.18 close buttons + Esc stack (shell) ----
+// ---- 0.0.0.19 close buttons + Esc stack (shell) ----
 {
   const $=id=>document.getElementById(id);
   const closeCatalogue=()=>{ $('avatar-catalogue')?.classList.remove('open');
