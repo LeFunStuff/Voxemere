@@ -265,7 +265,7 @@ function resolveTarget(selector) {
   const me = players.find((p) => p.self) ||
     { id: state.hooks.myId?.(), username: 'you', self: true };
   if (!selector || selector === '@s') return me;
-  if (selector === '@a') return { id: 'all', username: 'everyone', self: false };
+  if (selector === '@a' || selector === '@e') return { id: 'all', username: 'everyone', self: false };
   if (selector === '@p') {
     const others = players.filter((p) => !p.self && p.pos && me.pos);
     if (!others.length) return me;
@@ -303,9 +303,16 @@ export function runCommand(raw) {
         return true;
       }
       const me = state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
+      const yaw = window.VoxHandles?.player?.yaw || 0;
+      const local = args.some((v) => v?.startsWith('^'));
+      const nums = args.slice(0, 3).map((v) => Number(String(v).slice(1)) || 0);
       const parse = (v, base) => v?.startsWith('~')
         ? base + (Number(v.slice(1)) || 0) : Number(v);
-      const x = parse(args[0], me.x), y = parse(args[1], me.y), z = parse(args[2], me.z);
+      const x = local ? me.x + nums[0] * Math.cos(yaw) - nums[2] * Math.sin(yaw)
+        : parse(args[0], me.x);
+      const y = local ? me.y + nums[1] : parse(args[1], me.y);
+      const z = local ? me.z - nums[0] * Math.sin(yaw) - nums[2] * Math.cos(yaw)
+        : parse(args[2], me.z);
       if ([x, y, z].some(Number.isNaN)) { say('Usage: /tp x y z'); return true; }
       state.hooks.teleport?.(x, y, z);
       say(`Teleported to ${Math.round(x)}, ${Math.round(y)}, ${Math.round(z)}`);
@@ -391,10 +398,16 @@ export function runCommand(raw) {
       return true;
     }
     case 'give': {
-      const block = (args[0] || '').toLowerCase();
-      const count = Math.max(1, Math.min(64, parseInt(args[1], 10) || 1));
-      if (!block) { say('Usage: /give <block> [count]'); return true; }
-      if (state.hooks.give?.(block, count)) say(`Gave ${count} × ${block}`);
+      let target = null;
+      let rest = args;
+      if (args[0]?.startsWith('@')) { target = resolveTarget(args[0]); rest = args.slice(1); }
+      const block = (rest[0] || '').toLowerCase();
+      const count = Math.max(1, Math.min(64, parseInt(rest[1], 10) || 1));
+      if (!block) { say('Usage: /give [@target] <block> [count]'); return true; }
+      if (target && !target.self) {
+        state.hooks.sendCommandEffect?.(target.id, 'give', { block, count });
+        say(`Gave ${count} × ${block} to ${target.username}`);
+      } else if (state.hooks.give?.(block, count)) say(`Gave ${count} × ${block}`);
       else say(`Unknown block: ${block}`);
       return true;
     }
