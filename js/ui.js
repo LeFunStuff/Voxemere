@@ -31,20 +31,10 @@ function injectStyles() {
     #hint { font-size: 12.5px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 64px) !important; }
     /* Phone fixes from Azure's screenshot: chat/Send/Sprint overlap and
        oversized touch buttons. */
-    @media (max-width: 700px) {
-      .round-btn { width: 58px; height: 58px; font-size: 11px; }
-      #jump-btn { width: 70px; height: 70px; font-size: 13px; }
-      #camera-btn { right: calc(max(22px, env(safe-area-inset-right)) + 82px); }
-      #sprint-btn { bottom: calc(max(34px, env(safe-area-inset-bottom)) + 86px); }
-      #joystick { width: 112px; height: 112px; }
-      body.touch #chat-box { bottom: 150px; }
-      #online-panel { min-width: 0; font-size: 12px; padding: 8px 10px; }
-      #title h1 { font-size: 24px; }
-    }
     .vox-panel {
       position: fixed; z-index: 35; left: 50%; top: 50%;
       transform: translate(-50%, -50%);
-      width: min(420px, calc(100vw - 28px));
+      width: min(420px, calc(100vw - 28px)); font-size: clamp(13px, 2.6vmin, 16px);
       max-height: calc(100dvh - 28px); overflow-y: auto;
       padding: 20px; border-radius: 22px; color: #17202a;
       background: linear-gradient(160deg, rgba(255,255,255,.97), rgba(255,244,214,.95));
@@ -205,22 +195,22 @@ export function initVoxUI(hooks = {}) {
     const bar = document.createElement('div');
     bar.id = 'vox-ui-buttons';
     bar.style.cssText =
-      'position:fixed;z-index:18;right:max(14px,env(safe-area-inset-right));' +
-      'top:calc(max(14px,env(safe-area-inset-top)) + 118px);display:flex;gap:8px;';
+      'position:fixed;z-index:18;left:50%;transform:translateX(-50%);' +
+      'top:max(8px,env(safe-area-inset-top));display:flex;gap:6px;';
     const mk = (label, fn) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = label;
       b.style.cssText =
-        'border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:8px 13px;' +
-        'font:900 12px system-ui,sans-serif;color:#fff;cursor:pointer;' +
+        'border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:6px 10px;' +
+        'font:900 11px system-ui,sans-serif;color:#fff;cursor:pointer;' +
         'background:rgba(18,38,58,.48);backdrop-filter:blur(8px);';
       b.addEventListener('click', fn);
       return b;
     };
     bar.append(
-      mk('⏸ Pause', () => openSettings(hooks)),
-      mk('👥 Players', () => openPlayerList(hooks))
+      mk('⏸', () => openSettings(hooks)),
+      mk('👥', () => openPlayerList(hooks))
     );
     document.body.appendChild(bar);
   }
