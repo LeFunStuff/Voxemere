@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.13</title>
+<title>Voxemere 0.0.0.14</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1144,6 +1144,41 @@
     padding:8px !important; font-size:13.5px !important; }
   #settings-back{ order:-1; }
   #viewmodel{ width:58px; height:58px; }
+
+  /* ---- 0.0.0.14 home + catalogue ---- */
+  #start-card h3,.cat-head h3{text-shadow:none !important;letter-spacing:0}
+  body.catalogue-open .menu-grid,body.catalogue-open .menu-footer,
+  body.catalogue-open #auth-status{visibility:hidden}
+  .cat-head h3{font-size:20px;color:#222}
+  .menu-main{top:5%;width:min(360px,86vw)}
+  .menu-main h2{font-size:clamp(44px,10vmin,68px);text-shadow:4px 4px 0 #1c2b1a,-1px -1px 0 #1c2b1a}
+  .menu-main h2 span{color:#7ee787}
+  #play-btn{background:linear-gradient(180deg,#57b83e,#357a1f) !important;color:#fff !important;
+    border-color:#a8e063 #1c4d12 #1c4d12 #a8e063 !important;font-weight:800;text-shadow:1px 1px 0 rgba(0,0,0,.5)}
+  .menu-account{right:12px;bottom:30px;width:min(248px,42vw);max-height:88dvh}
+  .menu-account input{box-sizing:border-box;width:100%}
+  #pack-status,#start-controls{display:none}
+  body.settings-open #pack-status{display:block}
+  @media (orientation:portrait) and (max-width:700px){
+    .menu-main{top:3%;width:min(330px,92vw)}
+    .menu-account{left:50%;right:auto;transform:translateX(-50%);bottom:24px;
+      width:min(330px,94vw);max-height:36dvh}
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    .menu-main{left:36%;top:2%;width:min(330px,52vw)}
+    .menu-main h2{font-size:40px}
+    .menu-account{width:min(238px,40vw);max-height:90dvh;bottom:22px}
+  }
+
+  #auth-status{bottom:calc(var(--sab) + 26px);font-size:11.5px;max-width:60vw}
+  @media (orientation:portrait) and (max-width:700px){
+    .menu-account{bottom:122px;max-height:32dvh}
+    #auth-status{bottom:calc(var(--sab) + 30px);max-width:94vw}
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    .menu-account .menu-note{display:none}
+    #auth-status{left:36%;max-width:52vw}
+  }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1160,7 +1195,7 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.13</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.14</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint">Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory</div>
@@ -1228,7 +1263,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.13</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.14</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1300,8 +1335,7 @@
     <div class="cat-panel">
       <div class="cat-head"><h3>Choose your skin</h3></div>
       <div class="cat-tabs">
-        <button class="cat-tab active" data-cat="normal" type="button">Normal (50)</button>
-        <button class="cat-tab" data-cat="cartoon" type="button">Cartoon (50)</button>
+        <button class="cat-tab active" data-cat="all" type="button">Skins (25)</button>
         <button class="cat-tab" data-cat="custom" type="button">Custom</button>
       </div>
       <div class="cat-body">
@@ -1319,7 +1353,7 @@
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.13 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.14 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <script src="config.js"></script>
@@ -1334,7 +1368,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.13';
+const VOXEMERE_VERSION = '0.0.0.14';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1471,38 +1505,41 @@ window.VoxPlayerDims = { half:PLAYER_HALF, width:0.6, height:PLAYER_HEIGHT,
   eye:EYE_HEIGHT_MC, crouchHeight:CROUCH_HEIGHT, crouchEye:CROUCH_EYE,
   blockReach:BLOCK_REACH, entityReach:ENTITY_REACH };
 
-// 100 original avatars: 50 Normal + 50 different Cartoon. Education persona
-// catalogue inspired (varied default characters), no copied assets/names.
-const NORMAL_NAMES = ['Crimson','Azure','Gold','Jade','Explorer','Builder','Scientist','Farmer','Knight','Pirate','Astronaut','Robot','Wizard','Athlete','Artist','Ranger','Miner','Sailor','Doctor','Teacher','Chef','Pilot','Archer','Blacksmith','Alchemist','Bard','Cleric','Druid','Engineer','Fisher','Gardener','Hunter','Inventor','Librarian','Merchant','Navigator','Outlaw','Paladin','Quartermaster','Rogue','Scholar','Tailor','Umbra','Viking','Warden','Xenobotanist','Yeoman','Zephyr','Captain','Nomad'];
-const CARTOON_NAMES = ['Bubbles','Noodle','Pudding','Waffles','Pickle','Mochi','Sprout','Biscuit','Cupcake','Doodle','Fizz','Gumball','Hiccup','Jelly','Kiwi','Lollipop','Muffin','Nibbles','Oodles','Pancake','Quokka','Rainbow','Snickers','Tofu','Udon','Velvet','Wiggle','Yoyo','Zigzag','Banana','Cactus','Donut','Ember','Fluffy','Gizmo','Honey','Icicle','Jumbo','Ketchup','Lemon','Marshmallow','Nacho','Olive','Peanut','Quiche','Rascal','Sundae','Taffy','Umami','Wombat'];
-const SKIN_TONES = ['#f6cfa5','#f2b98a','#e8b07d','#c68642','#8d5524','#6b3f22','#ffe0bd','#d99e6a'];
-const HAIR_COLS = ['#2b2118','#111827','#4a2c14','#7c2d12','#b45309','#e5e7eb','#6b7280','#7c3aed','#db2777','#0ea5e9','#16a34a','#dc2626'];
-function avatarPreset(name, pack, i) {
-  const cartoon = pack === 'cartoon';
-  const hue = (i * (cartoon ? 47 : 61) + (cartoon ? 25 : 0)) % 360;
-  const hue2 = (hue + 140 + (i % 5) * 18) % 360;
-  const sat = cartoon ? 88 : 62, lit = cartoon ? 56 : 46;
-  const hsl = (h,ss,l)=>{ // to hex via canvas-free conversion
-    ss/=100; l/=100; const k=n=>(n+h/30)%12, a=ss*Math.min(l,1-l);
-    const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
-    return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join(''); };
-  const fixed = { Crimson:['#d92b2b','#2b3a67','#ffb627','#f2b98a','#2b2118','headband'],
-    Azure:['#2563eb','#1e293b','#facc15','#f2b98a','#111827','crown'],
-    Gold:['#f59e0b','#78350f','#fff7cc','#e8b07d','#4a2c14','headband'],
-    Jade:['#10b981','#064e3b','#a7f3d0','#f2c49b','#1f2937','none'] }[name];
-  const acc = ['none','headband','hat','crown','none','cap','hood','none'][i % 8];
-  return fixed && !cartoon
-    ? { name, pack, seed:i+1, style:i%8, top:fixed[0], legs:fixed[1], accent:fixed[2], skin:fixed[3], hair:fixed[4], accessory:fixed[5] }
-    : { name, pack, seed:(cartoon?1000:0)+i+1, style:i%8,
-        top:hsl(hue,sat,lit), legs:hsl(hue2,Math.max(30,sat-25),cartoon?42:32),
-        accent:hsl((hue+55)%360,95,cartoon?65:58),
-        skin:SKIN_TONES[i % SKIN_TONES.length],
-        hair:HAIR_COLS[(i*3 + (cartoon?5:0)) % HAIR_COLS.length], accessory:acc };
-}
-const AVATAR_PRESETS = [
-  ...NORMAL_NAMES.map((n,i)=>avatarPreset(n,'normal',i)),
-  ...CARTOON_NAMES.map((n,i)=>avatarPreset(n,'cartoon',i))];
-window.VoxAvatarPresets = AVATAR_PRESETS;
+// 25 original skins, name matches design. No cartoon/normal split.
+const SKIN_DEFS=[
+ ['Crimson','crimson','#f2b98a','#2b2118','#d92b2b','#2b3a67','#ffb627','#111827'],
+ ['Azure','azure','#f2b98a','#111827','#2563eb','#1e293b','#facc15','#111827'],
+ ['Gold','gold','#e8b07d','#4a2c14','#f59e0b','#78350f','#fff7cc','#451a03'],
+ ['Jade','jade','#f2c49b','#1f2937','#10b981','#064e3b','#a7f3d0','#052e22'],
+ ['Explorer','explorer','#c68642','#3a2415','#a16207','#57534e','#dc2626','#292524'],
+ ['Builder','builder','#f2b98a','#2b2118','#f97316','#2563eb','#facc15','#78350f'],
+ ['Scientist','scientist','#ffe0bd','#6b7280','#f8fafc','#334155','#0ea5e9','#111827'],
+ ['Farmer','farmer','#e8b07d','#7c2d12','#dc2626','#2563eb','#facc15','#78350f'],
+ ['Knight','knight','#f2b98a','#2b2118','#cbd5e1','#64748b','#dc2626','#334155'],
+ ['Pirate','pirate','#c68642','#111827','#7f1d1d','#1f2937','#facc15','#111827'],
+ ['Astronaut','astronaut','#f2b98a','#2b2118','#f8fafc','#e2e8f0','#dc2626','#cbd5e1'],
+ ['Robot','robot','#cbd5e1','#64748b','#94a3b8','#475569','#22d3ee','#1e293b'],
+ ['Wizard','wizard','#ffe0bd','#e5e7eb','#6d28d9','#4c1d95','#facc15','#2e1065'],
+ ['Athlete','athlete','#8d5524','#111827','#16a34a','#111827','#ffffff','#ffffff'],
+ ['Artist','artist','#f6cfa5','#7c3aed','#f8fafc','#db2777','#0ea5e9','#111827'],
+ ['Ranger','ranger','#e8b07d','#4a2c14','#365314','#3f3f46','#a3e635','#292524'],
+ ['Ninja','ninja','#f2b98a','#111827','#111827','#111827','#dc2626','#000000'],
+ ['Viking','viking','#ffe0bd','#b45309','#78716c','#57534e','#92400e','#451a03'],
+ ['Chef','chef','#f2b98a','#2b2118','#ffffff','#1f2937','#dc2626','#111827'],
+ ['Doctor','doctor','#c68642','#111827','#f8fafc','#0f766e','#dc2626','#111827'],
+ ['Firefighter','firefighter','#e8b07d','#2b2118','#dc2626','#1f2937','#facc15','#111827'],
+ ['Police','police','#8d5524','#111827','#1e3a8a','#111827','#facc15','#000000'],
+ ['Skeleton','skeleton','#e5e7eb','#d1d5db','#e5e7eb','#d1d5db','#111827','#9ca3af'],
+ ['Verdant','verdant','#4ade80','#22c55e','#22c55e','#16a34a','#14532d','#14532d'],
+ ['Voidling','voidling','#1f2937','#111827','#111827','#030712','#a855f7','#000000'],
+];
+const AVATAR_PRESETS=SKIN_DEFS.map((d,i)=>({name:d[0],kind:d[1],seed:i+1,style:i,
+  skin:d[2],hair:d[3],top:d[4],legs:d[5],accent:d[6],shoes:d[7],
+  accessory:{crimson:'headband',azure:'crown',gold:'headband',explorer:'explorerhat',
+   builder:'hardhat',farmer:'strawhat',knight:'plume',pirate:'piratehat',wizard:'wizardhat',
+   chef:'chefhat',firefighter:'firehelmet',police:'policecap',viking:'horns',
+   robot:'antenna',astronaut:'backpack',ranger:'hood'}[d[1]]||'none'}));
+window.VoxAvatarPresets=AVATAR_PRESETS;
 
 // Procedural pixel-art skin textures (face/hair/outfit detail, seeded).
 function skinRng(seed){ let t = seed>>>0 || 1; return ()=>{ t += 0x6D2B79F5;
@@ -1522,107 +1559,130 @@ function noiseFill(g,w,h,base,rng,amt=0.10){
     g.fillStyle=shade(base.startsWith('#')?base:'#888888', 1-amt/2+rng()*amt);
     g.fillRect(x,y,2,2); } }
 function skinMaterials(a){
-  const cartoon = a.pack==='cartoon', rng = skinRng(a.seed*7919+13), st=a.style||0;
-  const outline = cartoon ? '#1f2430' : null;
-  const headFront = faceTex(32,32,(g)=>{
-    noiseFill(g,32,32,a.skin,rng,0.06);
-    // hair styles
-    g.fillStyle=a.hair;
-    if(st!==4){ g.fillRect(0,0,32,7); }                    // top fringe
-    if(st===1) g.fillRect(0,0,32,11);                       // long fringe
-    if(st===2){ g.fillRect(12,0,8,10); }                    // mohawk strip
-    if(st===3){ g.fillRect(0,0,5,20); g.fillRect(27,0,5,20); } // long sides
-    if(st===5){ g.fillRect(0,5,32,3); }                     // band
-    if(st===6){ g.fillRect(8,0,16,5); }                     // bun base
-    // eyes
-    const ey=15, ew=cartoon?6:4, eh=cartoon?7:5;
-    for(const ex of [7,32-7-ew]){
-      g.fillStyle='#ffffff'; g.fillRect(ex,ey,ew,eh);
-      g.fillStyle=cartoon?'#2563eb':'#2b4a7a'; g.fillRect(ex+1,ey+1,ew-2,eh-2);
-      g.fillStyle='#10131a'; g.fillRect(ex+2,ey+2,Math.max(2,ew-4),Math.max(2,eh-4));
-      if(cartoon){ g.fillStyle='#fff'; g.fillRect(ex+1,ey+1,2,2);
-        g.strokeStyle=outline; g.lineWidth=2; g.strokeRect(ex,ey,ew,eh); }
-      g.fillStyle=a.hair; g.fillRect(ex-1,ey-3,ew+2,2);   // brow
-    }
-    g.fillStyle=shade(a.skin,0.82); g.fillRect(15,21,3,3); // nose
-    g.fillStyle=st===7?'#5b2d16':'#8a4b2a';
-    if(cartoon){ g.fillRect(12,26,9,2); g.fillRect(13,28,7,2); }
-    else g.fillRect(13,26,7,2);                             // mouth
-    if(st===7){ g.fillStyle=a.hair; g.fillRect(6,24,20,8); // beard
-      g.fillStyle='#8a4b2a'; g.fillRect(13,26,7,2); }
-    if(cartoon){ g.fillStyle='rgba(244,114,182,.75)';
-      g.fillRect(3,22,5,3); g.fillRect(24,22,5,3); }       // blush
-    // jagged fringe over forehead/eyes, layered hair shading (detailed skin style)
-    g.fillStyle=a.hair;
-    for(let x=0;x<32;x+=4){ const len=8+((a.seed+x)%3)*2; g.fillRect(x,0,4,len); }
-    g.fillStyle=shade(a.hair,1.35); g.fillRect(2,1,10,3); g.fillRect(18,2,8,2);
-    g.fillStyle=shade(a.hair,0.65); g.fillRect(0,8,32,2);
-    if(st===3){ g.fillStyle=a.hair; g.fillRect(0,0,4,26); g.fillRect(28,0,4,26); }
-    if(st===0 && a.seed%3===0){ g.strokeStyle='#1f2430'; g.lineWidth=2;
-      g.strokeRect(5,13,9,9); g.strokeRect(19,13,9,9); g.beginPath();
-      g.moveTo(14,16); g.lineTo(19,16); g.stroke(); }       // glasses
+  const rng=skinRng((a.seed||1)*7919+13), k=a.kind||'crimson';
+  const P=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x*4,y*4,w*4,h*4);};
+  const base=(g,w,h,c)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++)
+    P(g,x,y,1,1,shade(c.startsWith('#')?c:'#888888',0.94+rng()*0.12));};
+  const eyes=(g,c='#2b4a7a')=>{for(const ex of [1,5]){P(g,ex,3,1,1,'#ffffff');
+    P(g,ex+(ex<4?1:-1),3,1,1,c);} };
+  const headFront=faceTex(32,32,g=>{
+    base(g,8,8,a.skin);
+    // hair / headgear base
+    if(!['knight','astronaut','robot','skeleton','verdant','voidling','ninja','chef'].includes(k)){
+      P(g,0,0,8,2,a.hair); P(g,0,2,1,2,a.hair); P(g,7,2,1,2,a.hair);
+      P(g,2,2,1,1,a.hair); P(g,5,2,1,1,a.hair); }
+    eyes(g, k==='voidling'?'#c084fc':k==='verdant'?'#111827':'#2b4a7a');
+    P(g,3,5,2,1,shade(a.skin,0.85)); P(g,3,6,2,1,'#8a4b2a'); // nose+mouth
+    if(k==='crimson'){P(g,0,1,8,1,'#ffb627');P(g,0,2,8,1,'#d92b2b');}
+    if(k==='gold'){P(g,0,1,8,1,'#facc15');}
+    if(k==='scientist'||k==='doctor'){g.strokeStyle='#1f2937';g.lineWidth=2;
+      g.strokeRect(4,10,10,10);g.strokeRect(18,10,10,10);
+      g.beginPath();g.moveTo(14,13);g.lineTo(18,13);g.stroke();}
+    if(k==='knight'){base(g,8,8,'#cbd5e1');P(g,0,0,8,2,'#94a3b8');
+      P(g,1,3,6,1,'#111827');P(g,3,4,2,3,'#64748b');P(g,2,7,4,1,'#475569');
+      for(let x=2;x<6;x++)P(g,x,5,1,2,'#334155');}
+    if(k==='pirate'){P(g,0,0,8,2,'#111827');P(g,3,0,2,1,'#f8fafc'); // skull hint
+      P(g,5,2,2,2,'#111827');P(g,0,2,8,1,'#111827'); // eyepatch+strap
+      P(g,1,3,1,1,'#ffffff');P(g,2,3,1,1,'#2b4a7a');
+      P(g,2,6,4,2,'#2b2118');P(g,3,6,2,1,'#f8fafc');} // beard+teeth
+    if(k==='astronaut'){base(g,8,8,'#f8fafc');P(g,1,2,6,4,'#164e63');
+      P(g,2,3,2,1,'#67e8f9');P(g,5,4,1,1,'#a5f3fc');P(g,0,6,8,2,'#e2e8f0');}
+    if(k==='robot'){base(g,8,8,'#94a3b8');P(g,1,2,6,3,'#111827');
+      P(g,2,3,1,1,'#22d3ee');P(g,5,3,1,1,'#22d3ee');
+      for(let x=2;x<6;x++)P(g,x,6,1,1,'#475569');P(g,0,3,1,2,'#64748b');P(g,7,3,1,2,'#64748b');}
+    if(k==='wizard'){P(g,0,5,8,3,'#e5e7eb');P(g,3,6,2,1,'#8a4b2a');P(g,1,2,6,1,'#e5e7eb');}
+    if(k==='viking'){P(g,0,5,8,3,'#b45309');P(g,3,6,2,1,'#8a4b2a');}
+    if(k==='ninja'){base(g,8,8,'#111827');P(g,1,3,6,1,a.skin);
+      P(g,2,3,1,1,'#111827');P(g,5,3,1,1,'#111827');P(g,0,2,8,1,'#dc2626');}
+    if(k==='skeleton'){base(g,8,8,'#e5e7eb');P(g,1,3,2,2,'#111827');P(g,5,3,2,2,'#111827');
+      P(g,3,5,2,1,'#111827');for(let x=2;x<6;x++)P(g,x,6,1,2,x%2?'#9ca3af':'#f8fafc');}
+    if(k==='verdant'){base(g,8,8,'#4ade80');
+      P(g,1,2,2,2,'#111827');P(g,5,2,2,2,'#111827'); // eyes
+      P(g,3,4,2,2,'#111827');P(g,2,6,1,2,'#111827');P(g,5,6,1,2,'#111827');P(g,3,6,2,1,'#111827');}
+    if(k==='voidling'){base(g,8,8,'#1f2937');
+      P(g,1,3,2,1,'#c084fc');P(g,5,3,2,1,'#c084fc');P(g,3,6,2,1,'#7e22ce');}
+    if(k==='chef'){P(g,0,0,8,2,'#ffffff');P(g,2,6,4,1,'#2b2118');} // moustache
+    if(k==='artist'){P(g,6,5,1,1,'#db2777');P(g,1,6,1,1,'#0ea5e9');}
+    if(k==='athlete'){P(g,0,1,8,1,'#ffffff');}
   });
-  const headSide = faceTex(32,32,(g)=>{ noiseFill(g,32,32,a.skin,rng,0.06);
-    g.fillStyle=a.hair; g.fillRect(0,0,32,st===3?26:12);
-    if(st===4) g.fillRect(0,0,32,4); });
-  const headTop = faceTex(32,32,(g)=>{ noiseFill(g,32,32,st===4?a.skin:a.hair,rng,0.12);
-    if(st===2){ g.fillStyle=a.accent; g.fillRect(12,0,8,32); } });
-  const torsoFront = faceTex(32,42,(g)=>{ noiseFill(g,32,42,a.top,rng,0.09);
-    g.fillStyle=a.accent;
-    if(st===0){ g.fillRect(14,0,4,42); g.fillRect(0,36,32,6); }        // zip+belt
-    if(st===1){ g.fillRect(0,10,32,6); g.fillRect(0,24,32,6); }        // stripes
-    if(st===2){ g.beginPath(); g.arc(16,18,8,0,7); g.fill();           // emblem
-      g.fillStyle=a.top; g.beginPath(); g.arc(16,18,4,0,7); g.fill(); }
-    if(st===3){ g.fillStyle=a.legs; g.fillRect(6,16,20,26);            // overalls
-      g.fillRect(6,0,5,16); g.fillRect(21,0,5,16);
-      g.fillStyle=a.accent; g.fillRect(8,20,4,4); g.fillRect(20,20,4,4); }
-    if(st===4){ g.fillRect(0,0,32,8); g.fillRect(9,28,14,10); }        // hoodie
-    if(st===5){ g.fillStyle='#f8fafc'; g.fillRect(11,0,10,42);         // suit+tie
-      g.fillStyle=a.accent; g.fillRect(14,4,4,22); }
-    if(st===6){ g.fillStyle='#f8fafc'; g.fillRect(7,8,18,34);          // apron
-      g.fillStyle=a.accent; g.fillRect(7,8,18,4); }
-    if(st===7){ g.fillRect(0,0,6,42); g.fillRect(26,0,6,42);
-      g.fillRect(0,34,32,8); }                                          // robe trim
-    // layered clothing detail: open jacket / hoodie strings / shading / pockets
-    g.fillStyle=shade(a.top,0.72); g.fillRect(0,0,4,42); g.fillRect(28,0,4,42);
-    g.fillStyle=shade(a.top,1.22); g.fillRect(4,0,3,42);
-    if(st%3===0){ g.fillStyle='#f1f5f9'; g.fillRect(12,6,8,30);
-      g.fillStyle=shade(a.top,0.8); g.fillRect(10,0,3,42); g.fillRect(19,0,3,42); }
-    if(st%3===1){ g.strokeStyle='#f8fafc'; g.lineWidth=2;
-      g.beginPath(); g.moveTo(13,8); g.lineTo(12,20); g.moveTo(19,8); g.lineTo(20,20); g.stroke();
-      g.fillStyle=shade(a.top,0.78); g.fillRect(8,30,16,9); }
-    if(st%3===2){ g.fillStyle=a.accent; g.fillRect(6,14,20,4); g.fillRect(6,22,20,3); }
-    g.fillStyle='rgba(0,0,0,.18)'; g.fillRect(0,39,32,3);
-    if(cartoon){ g.strokeStyle=outline; g.lineWidth=3; g.strokeRect(1,1,30,40); }
+  const headSide=faceTex(32,32,g=>{base(g,8,8,a.skin);
+    if(['knight','astronaut','robot','skeleton','verdant','voidling','ninja'].includes(k))base(g,8,8,a.top);
+    else {P(g,0,0,8,3,a.hair);P(g,0,3,3,3,a.hair);}
+    if(k==='pirate')P(g,0,0,8,2,'#111827');});
+  const headTop=faceTex(32,32,g=>base(g,8,8,
+    ['knight','astronaut','robot','skeleton','verdant','voidling','ninja','chef'].includes(k)?a.top:a.hair));
+  const torsoFront=faceTex(32,48,g=>{
+    base(g,8,12,a.top);
+    P(g,0,0,1,12,shade(a.top,0.75));P(g,7,0,1,12,shade(a.top,0.75));
+    if(['crimson','azure','gold','jade'].includes(k)){ // hoodie
+      P(g,3,0,2,3,shade(a.top,0.8));P(g,2,3,1,3,'#f8fafc');P(g,5,3,1,3,'#f8fafc');
+      P(g,2,8,4,3,shade(a.top,0.82));P(g,3,5,2,2,a.accent);}
+    if(k==='explorer'){P(g,1,2,6,8,'#854d0e');P(g,3,2,2,8,'#fef3c7');
+      P(g,1,5,2,2,'#713f12');P(g,5,5,2,2,'#713f12');P(g,0,10,8,1,'#451a03');P(g,3,10,2,1,'#facc15');}
+    if(k==='builder'||k==='farmer'){P(g,2,3,4,9,a.legs);P(g,2,0,1,3,a.legs);P(g,5,0,1,3,a.legs);
+      P(g,3,5,2,2,shade(a.legs,0.8));P(g,2,3,1,1,'#facc15');P(g,5,3,1,1,'#facc15');
+      if(k==='builder'){P(g,0,4,8,1,'#facc15');P(g,0,7,8,1,'#e5e7eb');}}
+    if(k==='scientist'||k==='doctor'){P(g,3,0,2,12,'#e0f2fe');P(g,3,1,2,4,k==='doctor'?'#0f766e':'#334155');
+      P(g,1,7,2,2,'#cbd5e1');P(g,5,7,2,2,'#cbd5e1');
+      if(k==='doctor'){P(g,5,3,1,3,'#dc2626');P(g,4,4,3,1,'#dc2626');}
+      else {P(g,5,3,1,2,'#0ea5e9');P(g,6,4,1,1,'#db2777');}}
+    if(k==='knight'){base(g,8,12,'#cbd5e1');P(g,3,2,2,6,'#dc2626');P(g,2,3,4,2,'#dc2626');
+      P(g,0,10,8,2,'#64748b');P(g,3,10,2,1,'#facc15');P(g,1,1,1,9,'#f1f5f9');P(g,6,1,1,9,'#94a3b8');}
+    if(k==='pirate'){P(g,3,0,2,9,'#f8fafc');P(g,1,1,1,10,'#facc15');P(g,6,1,1,10,'#facc15');
+      P(g,0,9,8,2,'#451a03');P(g,3,9,2,2,'#facc15');}
+    if(k==='astronaut'){base(g,8,12,'#f8fafc');P(g,2,3,4,3,'#cbd5e1');
+      P(g,3,4,1,1,'#dc2626');P(g,4,4,1,1,'#2563eb');P(g,3,5,2,1,'#111827');
+      P(g,1,1,2,1,'#dc2626');P(g,0,10,8,1,'#94a3b8');}
+    if(k==='robot'){base(g,8,12,'#94a3b8');P(g,2,3,4,4,'#111827');P(g,3,4,2,2,'#22d3ee');
+      P(g,1,9,6,1,'#475569');for(let x=1;x<7;x+=2)P(g,x,10,1,1,'#64748b');}
+    if(k==='wizard'){P(g,3,0,2,12,'#facc15');P(g,1,4,1,1,'#facc15');P(g,6,7,1,1,'#facc15');
+      P(g,2,9,1,1,'#e9d5ff');P(g,0,10,8,1,'#451a03');P(g,3,10,2,1,'#facc15');}
+    if(k==='athlete'){P(g,0,3,8,2,'#ffffff');P(g,3,5,2,3,'#ffffff');P(g,0,10,8,2,'#111827');}
+    if(k==='artist'){P(g,2,2,4,9,'#e7e5e4');P(g,3,4,1,1,'#db2777');P(g,4,6,1,1,'#0ea5e9');
+      P(g,3,8,1,1,'#facc15');P(g,5,3,1,4,'#92400e');}
+    if(k==='ranger'){P(g,0,4,8,1,'#451a03');P(g,1,1,2,3,'#365314');P(g,5,6,2,2,'#451a03');
+      P(g,3,0,2,4,'#fef3c7');}
+    if(k==='ninja'){base(g,8,12,'#111827');P(g,0,4,8,1,'#dc2626');P(g,3,4,2,1,'#7f1d1d');
+      P(g,1,1,6,1,'#1f2937');}
+    if(k==='viking'){P(g,2,2,4,6,'#92400e');P(g,3,3,2,4,'#b45309');P(g,0,10,8,2,'#451a03');
+      P(g,3,10,2,1,'#cbd5e1');}
+    if(k==='chef'){base(g,8,12,'#ffffff');P(g,4,0,1,10,'#cbd5e1');
+      for(let y=2;y<9;y+=2)P(g,3,y,1,1,'#111827');P(g,2,0,4,2,'#dc2626');}
+    if(k==='firefighter'){P(g,0,4,8,1,'#facc15');P(g,0,8,8,1,'#e5e7eb');P(g,3,0,2,12,'#991b1b');}
+    if(k==='police'){P(g,3,0,2,8,'#111827');P(g,5,3,2,2,'#facc15');P(g,1,3,2,2,'#1e40af');
+      P(g,0,10,8,2,'#000000');}
+    if(k==='skeleton'){base(g,8,12,'#d1d5db');for(let y=2;y<10;y+=2)P(g,1,y,6,1,'#f8fafc');
+      P(g,3,0,2,12,'#9ca3af');}
+    if(k==='verdant'){base(g,8,12,'#22c55e');P(g,2,3,1,2,'#14532d');P(g,5,7,1,2,'#14532d');}
+    if(k==='voidling'){base(g,8,12,'#111827');P(g,3,4,2,2,'#7e22ce');P(g,1,8,1,1,'#a855f7');}
   });
-  const torsoSide = faceTex(16,42,(g)=>{ noiseFill(g,16,42,shade(a.top,0.85).startsWith('#')?a.top:a.top,rng,0.09);
-    g.fillStyle=a.accent; g.fillRect(0,36,16,6); });
-  const torsoBack = faceTex(32,42,(g)=>{ noiseFill(g,32,42,a.top,rng,0.09);
-    g.fillStyle=a.accent; g.fillRect(0,8,32,5); g.fillRect(0,36,32,6); });
-  const armTex = faceTex(16,42,(g)=>{ noiseFill(g,16,42,a.top,rng,0.09);
-    g.fillStyle=a.accent; g.fillRect(0,18,16,4);
-    g.fillStyle=shade(a.top,0.7); g.fillRect(0,0,3,26); g.fillRect(0,22,16,4);
-    noiseFill(g,16,16,a.skin,rng,0.05); g.save(); g.translate(0,26);
-    g.fillStyle=a.skin; g.fillRect(0,0,16,16); g.restore(); });
-  const legFront = faceTex(16,42,(g)=>{ noiseFill(g,16,42,a.legs,rng,0.09);
-    g.fillStyle=shade(a.legs,0.7); g.fillRect(0,0,16,5);
-    g.fillStyle=a.accent; g.fillRect(0,30,16,3);
-    g.fillStyle=shade(a.legs,0.68); g.fillRect(0,0,3,36); g.fillRect(12,8,2,22);
-    g.fillStyle=shade(a.legs,1.25); g.fillRect(4,4,3,28);
-    g.fillStyle='#111827'; g.fillRect(0,34,16,5);
-    g.fillStyle='#f8fafc'; g.fillRect(0,39,16,3); });                   // chunky shoe+sole
-  const legSide = faceTex(16,42,(g)=>{ noiseFill(g,16,42,a.legs,rng,0.09);
-    g.fillStyle=shade(a.legs,0.7); g.fillRect(0,0,3,36);
-    g.fillStyle='#111827'; g.fillRect(0,34,16,5);
-    g.fillStyle='#f8fafc'; g.fillRect(0,39,16,3); });
-  const mat = t => new THREE.MeshStandardMaterial({ map:t, roughness:0.8, metalness:0.02 });
-  const plain = c => new THREE.MeshStandardMaterial({ color:c, roughness:0.8, metalness:0.02 });
-  return {
-    head:[mat(headSide),mat(headSide),mat(headTop),plain(a.skin),mat(headFront),mat(headSide)],
+  const torsoSide=faceTex(16,48,g=>{base(g,4,12,shade(a.top,0.88).startsWith('#')?a.top:a.top);
+    P(g,0,10,4,1,a.accent);});
+  const torsoBack=faceTex(32,48,g=>{base(g,8,12,a.top);
+    if(k==='explorer'||k==='ranger'){P(g,2,2,4,7,'#713f12');P(g,3,3,2,2,'#a16207');}
+    if(k==='astronaut'){P(g,1,1,6,9,'#cbd5e1');P(g,2,3,4,2,'#94a3b8');}
+    if(k==='knight'){P(g,3,2,2,6,'#dc2626');}
+    P(g,0,10,8,1,a.accent);});
+  const armTex=faceTex(16,48,g=>{
+    const sleeve=['scientist','doctor','chef','astronaut','skeleton'].includes(k)?'#f8fafc':a.top;
+    base(g,4,12,sleeve);P(g,0,8,4,1,a.accent);
+    for(let y=9;y<12;y++)for(let x=0;x<4;x++)P(g,x,y,1,1,
+      ['robot','skeleton','verdant','voidling'].includes(k)?a.skin:shade(a.skin,0.95+rng()*0.1));
+    if(k==='knight'){base(g,4,12,'#cbd5e1');P(g,0,9,4,3,'#64748b');}
+  });
+  const legFront=faceTex(16,48,g=>{
+    base(g,4,12,a.legs);P(g,0,0,4,1,shade(a.legs,0.7));
+    P(g,0,10,4,2,a.shoes);P(g,0,11,4,1,k==='athlete'?'#dc2626':'#f8fafc');
+    if(k==='knight'){base(g,4,12,'#94a3b8');P(g,0,10,4,2,'#475569');}
+    if(k==='skeleton'){base(g,4,12,'#d1d5db');P(g,1,2,2,8,'#f8fafc');}
+    if(k==='astronaut'){base(g,4,12,'#e2e8f0');P(g,0,10,4,2,'#94a3b8');}
+  });
+  const mat=t=>new THREE.MeshStandardMaterial({map:t,roughness:0.8,metalness:0.02});
+  const plain=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.8,metalness:0.02});
+  return {head:[mat(headSide),mat(headSide),mat(headTop),plain(a.skin),mat(headFront),mat(headSide)],
     torso:[mat(torsoSide),mat(torsoSide),plain(a.top),plain(a.legs),mat(torsoFront),mat(torsoBack)],
     arm:[mat(armTex),mat(armTex),plain(a.top),plain(a.skin),mat(armTex),mat(armTex)],
-    leg:[mat(legSide),mat(legSide),plain(a.legs),plain('#2b2118'),mat(legFront),mat(legSide)],
-    plain };
+    leg:[mat(legFront),mat(legFront),plain(a.legs),plain(a.shoes),mat(legFront),mat(legFront)],plain};
 }
 function texBox(w,h,d,mats,x=0,y=0,z=0){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);
@@ -1634,39 +1694,57 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
   const group = new THREE.Group();
   const body = new THREE.Group();
   group.add(body);
-  // legs 0.65 + torso 0.65 + head 0.50 = 1.80
+  // Minecraft 64x64 units scaled: 32px=1.8, unit=0.05625.
+  // head 8x8x8=.45, torso 8x12x4=.45x.675x.225, arms/legs 4x12x4=.225x.675x.225
+  const U=1.8/32;
   function makeLeg(side) {
     const hip = new THREE.Group();
-    hip.position.set(0.125 * side, 0.65, 0);
-    hip.add(texBox(0.25, 0.65, 0.25, mats.leg, 0, -0.325, 0));
+    hip.position.set(2*U * side, 12*U, 0);
+    hip.add(texBox(4*U, 12*U, 4*U, mats.leg, 0, -6*U, 0));
     body.add(hip); return hip;
   }
   const legL = makeLeg(-1), legR = makeLeg(1);
-  body.add(texBox(0.50, 0.65, 0.25, mats.torso, 0, 0.975, 0));
+  body.add(texBox(8*U, 12*U, 4*U, mats.torso, 0, 18*U, 0));
   function makeArm(side) {
     const shoulder = new THREE.Group();
-    shoulder.position.set(0.375 * side, 1.30, 0);
-    shoulder.add(texBox(0.25, 0.65, 0.25, mats.arm, 0, -0.325, 0));
+    shoulder.position.set(6*U * side, 24*U, 0);
+    shoulder.add(texBox(4*U, 12*U, 4*U, mats.arm, 0, -6*U, 0));
     body.add(shoulder); return shoulder;
   }
   const armL = makeArm(-1), armR = makeArm(1);
   const head = new THREE.Group();
-  head.position.set(0, 1.30, 0);
-  head.add(texBox(0.50, 0.50, 0.50, mats.head, 0, 0.25, 0));
-  if (a.accessory === 'headband' || a.accessory === 'cap') {
-    head.add(box(0.52, 0.09, 0.52, a.accessory==='cap'?a.top:a.accent, 0, 0.42, 0));
-    if (a.accessory === 'cap') head.add(box(0.40, 0.04, 0.24, a.top, 0, 0.38, 0.36));
-  } else if (a.accessory === 'hood') {
-    head.add(box(0.56, 0.20, 0.56, a.top, 0, 0.46, -0.02));
-    head.add(box(0.56, 0.44, 0.08, a.top, 0, 0.24, -0.27));
-  } else if (a.accessory === 'hat') {
-    head.add(box(0.78, 0.06, 0.78, a.accent, 0, 0.52, 0));
-    head.add(box(0.48, 0.28, 0.48, a.accent, 0, 0.67, 0));
-  } else if (a.accessory === 'crown') {
-    head.add(box(0.54, 0.14, 0.54, 0xffc933, 0, 0.56, 0, 0.35));
-    for (const [x, z] of [[-0.2,-0.2],[0.2,-0.2],[-0.2,0.2],[0.2,0.2],[0,0]])
-      head.add(box(0.11, 0.20, 0.11, 0xffc933, x, 0.72, z, 0.35));
-  }
+  head.position.set(0, 24*U, 0);
+  head.add(texBox(8*U, 8*U, 8*U, mats.head, 0, 4*U, 0));
+  const acc=a.accessory;
+  if(acc==='headband') head.add(box(8.4*U,1.6*U,8.4*U,a.accent,0,6.8*U,0));
+  else if(acc==='crown'){ head.add(box(8.4*U,2*U,8.4*U,0xffc933,0,8.6*U,0,0.35));
+    for(const [x,z] of [[-3,-3],[3,-3],[-3,3],[3,3],[0,0]])
+      head.add(box(1.8*U,3*U,1.8*U,0xffc933,x*U,10.6*U,z*U,0.35)); }
+  else if(acc==='plume'){ head.add(box(2*U,5*U,9*U,0xdc2626,0,10*U,-0.5*U)); }
+  else if(acc==='piratehat'){ head.add(box(11*U,1.2*U,9*U,0x111827,0,8.4*U,0));
+    head.add(box(8*U,3*U,7*U,0x1f2937,0,10*U,0)); }
+  else if(acc==='wizardhat'){ head.add(box(12*U,1*U,12*U,0x4c1d95,0,8.2*U,0));
+    head.add(box(7*U,4*U,7*U,0x6d28d9,0,10.5*U,0));
+    head.add(box(4*U,5*U,4*U,0x6d28d9,0.8*U,14.5*U,0)); }
+  else if(acc==='explorerhat'||acc==='strawhat'){ const c=acc==='strawhat'?0xfacc15:0xa16207;
+    head.add(box(12*U,1*U,12*U,c,0,8.2*U,0)); head.add(box(7*U,3*U,7*U,c,0,9.8*U,0)); }
+  else if(acc==='hardhat'){ head.add(box(9*U,3*U,9*U,0xfacc15,0,8.6*U,0));
+    head.add(box(10.5*U,1*U,10.5*U,0xeab308,0,7.6*U,0)); }
+  else if(acc==='chefhat'){ head.add(box(8.4*U,4*U,8.4*U,0xffffff,0,10*U,0));
+    head.add(box(9.5*U,2.5*U,9.5*U,0xf8fafc,0,12.8*U,0)); }
+  else if(acc==='firehelmet'){ head.add(box(9*U,3.5*U,9*U,0xfacc15,0,8.8*U,0));
+    head.add(box(11*U,1*U,11*U,0xeab308,0,7.4*U,-0.5*U)); }
+  else if(acc==='policecap'){ head.add(box(8.6*U,2.6*U,8.6*U,0x1e3a8a,0,8.8*U,0));
+    head.add(box(7*U,0.8*U,4*U,0x111827,0,7.8*U,5.5*U)); }
+  else if(acc==='horns'){ for(const sd of [-1,1]){
+    head.add(box(5*U,1.8*U,1.8*U,0xf8fafc,6*U*sd,7.5*U,0));
+    head.add(box(1.8*U,4*U,1.8*U,0xf8fafc,8.2*U*sd,9.5*U,0)); }
+    head.add(box(8.6*U,2.4*U,8.6*U,0x78716c,0,8.4*U,0)); }
+  else if(acc==='antenna'){ head.add(box(0.7*U,5*U,0.7*U,0x64748b,0,10.5*U,0));
+    head.add(box(2*U,2*U,2*U,0x22d3ee,0,13.6*U,0)); }
+  else if(acc==='backpack'){ body.add(box(7*U,10*U,3*U,0xcbd5e1,0,18*U,-3.6*U)); }
+  else if(acc==='hood'){ head.add(box(9*U,2.5*U,9*U,a.top,0,8.4*U,-0.4*U));
+    head.add(box(9*U,7*U,1.2*U,a.top,0,4.5*U,-4.6*U)); }
   body.add(head);
   group.userData.avatarKey = JSON.stringify(a);
   return { group, body, legL, legR, armL, armR, head, walkCycle: 0 };
@@ -3197,7 +3275,7 @@ function writeAvatarToForm(avatar) {
   document.getElementById('avatar-accent').value = a.accent;
   document.getElementById('avatar-skin').value = a.skin;
   document.getElementById('avatar-hair').value = a.hair;
-  document.getElementById('avatar-accessory').value = a.accessory;
+  const _acc=document.getElementById('avatar-accessory'); if([..._acc.options].some(o=>o.value===a.accessory))_acc.value=a.accessory;
 }
 for (const id of ['avatar-top','avatar-legs','avatar-accent','avatar-skin','avatar-hair','avatar-accessory']) {
   document.getElementById(id).addEventListener('input', () => {
@@ -3788,7 +3866,7 @@ try { const u = new URL(location.href);
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
-const RUNNING_VERSION = '0.0.0.13';
+const RUNNING_VERSION = '0.0.0.14';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -3962,12 +4040,12 @@ window.addEventListener('pagehide', savePlayerState);
 })();
 
 
-// ---- Avatar catalogue: 50 Normal + 50 Cartoon, real 3D preview/thumbnails ----
+// ---- Avatar catalogue: 25 skins, real 3D preview/thumbnails ----
 (() => {
   const grid = document.getElementById('cat-grid');
   if (!grid) return;
   let chosen = localStorage.getItem('vox-avatar-preset') || 'Crimson';
-  let tab = 'normal';
+  let tab = 'all';
   const customImg = () => localStorage.getItem('vox-custom-avatar');
 
   // Separate small renderer: preview (drag rotate + idle spin) and thumbnails.
@@ -3979,7 +4057,7 @@ window.addEventListener('pagehide', savePlayerState);
   pScene.add(new THREE.HemisphereLight(0xffffff, 0x5da33a, 1.15));
   const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(2,4,3); pScene.add(sun);
   const pCam = new THREE.PerspectiveCamera(32, 128/196, 0.1, 20);
-  pCam.position.set(0, 1.02, 3.15); pCam.lookAt(0, 0.90, 0);
+  pCam.position.set(0, 1.08, 3.85); pCam.lookAt(0, 0.98, 0);
   let previewChar = null, previewYaw = 0.5, dragging = false, lastX = 0, raf = 0, lastT = 0;
   function setPreview(avatar){
     if (previewChar){ pScene.remove(previewChar.group);
@@ -4006,7 +4084,7 @@ window.addEventListener('pagehide', savePlayerState);
 
   const thumbCache = new Map();
   function thumbnail(avatar){
-    const key = avatar.pack+':'+avatar.name;
+    const key = avatar.name;
     if (thumbCache.has(key)) return thumbCache.get(key);
     const keep = previewChar, keepYaw = previewYaw;
     setPreview(avatar);
@@ -4026,7 +4104,7 @@ window.addEventListener('pagehide', savePlayerState);
     rebuildLocalCharacter();
     document.getElementById('pick-name').textContent = p.name;
     document.getElementById('cat-preview-name').textContent =
-      p.name + (p.pack ? ` · ${p.pack}` : '');
+      p.name;
     setPreview(myAvatar);
     const mini = document.getElementById('pick-mini');
     if (mini) mini.innerHTML = `<img alt="" src="${custom || thumbnail(p)}">`;
@@ -4036,7 +4114,7 @@ window.addEventListener('pagehide', savePlayerState);
   }
   function render() {
     const cards = [];
-    if (tab !== 'custom') for (const p of AVATAR_PRESETS.filter(x=>x.pack===tab)) {
+    if (tab !== 'custom') for (const p of AVATAR_PRESETS) {
       const d = document.createElement('button'); d.type='button';
       d.className='cat-card'+(p.name===chosen?' selected':'');
       d.innerHTML=`<span class="mini-avatar"><img alt="" loading="lazy" src="${thumbnail(p)}"></span>${p.name}`;
@@ -4097,8 +4175,7 @@ window.addEventListener('pagehide', savePlayerState);
   else applyPreset(start);
   window.VoxAvatarCatalogue = {
     presets: AVATAR_PRESETS.map(p=>p.name),
-    normal: AVATAR_PRESETS.filter(p=>p.pack==='normal').length,
-    cartoon: AVATAR_PRESETS.filter(p=>p.pack==='cartoon').length,
+    total: AVATAR_PRESETS.length,
     chosen: () => chosen,
     previewYaw: () => previewYaw,
     setPreviewYaw: v => { previewYaw = v; } };
