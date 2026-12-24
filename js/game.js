@@ -24,7 +24,14 @@ const state = {
   lastY: null,
   fallStartY: null,
   wasGrounded: true,
-  hooks: {}
+  hooks: {},
+  creative: false,
+  gamerules: { keepInventory: false, doDaylightCycle: true },
+  difficulty: 'normal',
+  spawnpoint: null,
+  tags: new Set(),
+  team: null,
+  objectives: {}
 };
 
 function el(tag, css, text) {
@@ -102,7 +109,7 @@ export function heal(n = MAX_HEALTH) {
 }
 
 export function damage(n, by = 'the world') {
-  if (state.dead || !(n > 0)) return state.health;
+  if (state.dead || state.creative || !(n > 0)) return state.health;
   state.health = Math.max(0, state.health - n);
   renderHearts();
   state.hooks.onHurt?.(n, by);
@@ -131,7 +138,11 @@ export function respawn() {
   state.fallStartY = null;
   if (deathEl) deathEl.style.display = 'none';
   renderHearts();
-  state.hooks.teleport?.(0, null, 6); // spawn; engine picks a safe Y if null
+  if (state.spawnpoint) {
+    state.hooks.teleport?.(state.spawnpoint.x, state.spawnpoint.y, state.spawnpoint.z);
+  } else {
+    state.hooks.teleport?.(0, null, 6);
+  }
   state.hooks.sendEvent?.('respawn', {});
 }
 
@@ -169,6 +180,12 @@ export function handleRemoteEvent(event, payload = {}) {
     else if (payload.effect === 'tp' && payload.pos) {
       state.hooks.teleport?.(payload.pos.x, payload.pos.y, payload.pos.z);
     }
+  } else if (event === 'tell') {
+    if (payload.target === state.hooks.myId?.()) {
+      killFeed(`💬 ${payload.username || 'A player'} whispers: ${payload.text}`);
+    }
+  } else if (event === 'title') {
+    killFeed(`📣 ${payload.text || ''}`);
   } else if (event === 'emote') {
     killFeed(`${payload.username || 'A player'} ${emoteText(payload.emote)}`);
   }
@@ -266,7 +283,7 @@ function resolveTarget(selector) {
     { id: state.hooks.myId?.(), username: 'you', self: true };
   if (!selector || selector === '@s') return me;
   if (selector === '@a' || selector === '@e') return { id: 'all', username: 'everyone', self: false };
-  if (selector === '@p') {
+  if (selector === '@n' || selector === '@p') {
     const others = players.filter((p) => !p.self && p.pos && me.pos);
     if (!others.length) return me;
     return others.sort((a, b) =>
@@ -276,7 +293,27 @@ function resolveTarget(selector) {
   if (selector === '@r') {
     return players[Math.floor(Math.random() * players.length)] || me;
   }
-  const name = selector.replace(/^@e\[name=|\]$/g, '').toLowerCase();
+  const argMatch = selector.match(/^@([a-z])\[(.+)\]$/);
+  if (argMatch) {
+    const opts = Object.fromEntries(argMatch[2].split(',').map((kv) => {
+      const [k, v] = kv.split('='); return [k.trim(), (v || '').trim()];
+    }));
+    let pool = players.filter((p) => !opts.type || opts.type === 'player');
+    if (opts.name) pool = pool.filter((p) =>
+      p.username?.toLowerCase() === opts.name.toLowerCase());
+    if (opts.distance && me.pos) {
+      const max = Number(opts.distance.replace('..', '')) || Infinity;
+      pool = pool.filter((p) => !p.pos ||
+        Math.hypot(p.pos.x - me.pos.x, p.pos.z - me.pos.z) <= max);
+    }
+    if (opts.sort === 'nearest' && me.pos) {
+      pool.sort((a, b) => Math.hypot((a.pos?.x || 0) - me.pos.x, (a.pos?.z || 0) - me.pos.z) -
+        Math.hypot((b.pos?.x || 0) - me.pos.x, (b.pos?.z || 0) - me.pos.z));
+    }
+    if (opts.limit) pool = pool.slice(0, Number(opts.limit) || 1);
+    return pool[0] || null;
+  }
+  const name = selector.toLowerCase();
   return players.find((p) => p.username?.toLowerCase() === name) || null;
 }
 
@@ -454,6 +491,141 @@ export function runCommand(raw) {
       return true;
     case 'version':
       say('Voxemere 0.0.0.2');
+      return true;
+    case 'say':
+      state.hooks.sendChat?.(args.join(' ')) ||
+        say(args.join(' '));
+      return true;
+    case 'tell':
+    case 'msg':
+    case 'w': {
+      const target = resolveTarget(args[0]);
+      if (!target) { say(`No player matches ${args[0]}`); return true; }
+      state.hooks.sendEvent?.('tell', { target: target.id, text: args.slice(1).join(' ') });
+      say(`You whisper to ${target.username}: ${args.slice(1).join(' ')}`);
+      return true;
+    }
+    case 'title':
+      killFeed(`📣 ${args.slice(1).join(' ') || args[0] || ''}`);
+      state.hooks.sendEvent?.('title', { text: args.slice(1).join(' ') });
+      return true;
+    case 'playsound':
+      window.VoxHandles?.audio?.play?.(args[0] || 'click');
+      say(`Played sound ${args[0] || 'click'}`);
+      return true;
+    case 'damage': {
+      const target = resolveTarget(args[0]);
+      const amount = Number(args[1]) || 2;
+      if (!target) { say(`No player matches ${args[0]}`); return true; }
+      if (target.self) damage(amount, 'the /damage command');
+      else state.hooks.sendCommandEffect?.(target.id, 'damage', { amount });
+      say(`Damaged ${target.username} for ${amount}`);
+      return true;
+    }
+    case 'xp': {
+      const amount = parseInt(args[0], 10) || 0;
+      window.VoxXP?.gain?.(amount);
+      say(`Gave ${amount} XP`);
+      return true;
+    }
+    case 'gamemode': {
+      const mode = (args[0] || '').toLowerCase();
+      if (mode !== 'creative' && mode !== 'survival') {
+        say('Usage: /gamemode creative|survival');
+        return true;
+      }
+      state.creative = mode === 'creative';
+      if (state.creative) heal();
+      say(`Game mode set to ${mode}${state.creative ? ' (no damage)' : ''}`);
+      return true;
+    }
+    case 'gamerule': {
+      const rule = args[0];
+      if (!(rule in state.gamerules)) {
+        say(`Gamerules: ${Object.entries(state.gamerules)
+          .map(([k, v]) => `${k}=${v}`).join(', ')}`);
+        return true;
+      }
+      if (args[1] !== undefined) state.gamerules[rule] = args[1] === 'true';
+      say(`${rule} = ${state.gamerules[rule]}`);
+      return true;
+    }
+    case 'difficulty':
+      if (args[0]) state.difficulty = args[0].toLowerCase();
+      say(`Difficulty: ${state.difficulty}`);
+      return true;
+    case 'spawnpoint':
+    case 'setworldspawn': {
+      const me = state.hooks.self?.()?.pos;
+      state.spawnpoint = me ? { ...me } : null;
+      say('Spawn point set here');
+      return true;
+    }
+    case 'spectate': {
+      const target = resolveTarget(args[0]);
+      if (!target?.pos) { say(`No player matches ${args[0]}`); return true; }
+      state.hooks.teleport?.(target.pos.x, target.pos.y + 2, target.pos.z);
+      say(`Spectating ${target.username} (teleported to them)`);
+      return true;
+    }
+    case 'effect':
+      say(`Effect ${args[1] || args[0] || 'speed'} applied (visual only for now)`);
+      state.hooks.sendEvent?.('effect', { effect: args[1] || args[0] });
+      return true;
+    case 'clone': {
+      const n = args.slice(0, 9).map(Number);
+      if (n.length < 9 || n.some(Number.isNaN) || !window.VoxWorld?.getBlock) {
+        say('Usage: /clone x1 y1 z1 x2 y2 z2 x y z');
+        return true;
+      }
+      const [x1, y1, z1, x2, y2, z2, dx, dy, dz] = n;
+      const volume = (Math.abs(x2 - x1) + 1) * (Math.abs(y2 - y1) + 1) *
+        (Math.abs(z2 - z1) + 1);
+      if (volume > 32768) { say(`Clone too big: ${volume} (max 32768)`); return true; }
+      let copied = 0;
+      for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++)
+        for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++)
+          for (let z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) {
+            const b = window.VoxWorld.getBlock(x, y, z);
+            if (b) {
+              window.VoxWorld.setBlock(dx + (x - Math.min(x1, x2)),
+                dy + (y - Math.min(y1, y2)), dz + (z - Math.min(z1, z2)), b);
+              copied++;
+            }
+          }
+      say(`Cloned ${copied} blocks`);
+      return true;
+    }
+    case 'execute': {
+      const runAt = args.indexOf('run');
+      if (runAt === -1) { say('Usage: /execute as|at <target> run <command>'); return true; }
+      return runCommand('/' + args.slice(runAt + 1).join(' '));
+    }
+    case 'scoreboard': {
+      if (args[0] === 'objectives' && args[1] === 'add') {
+        state.objectives[args[2]] = 0;
+        say(`Objective ${args[2]} created`);
+      } else {
+        say(`Objectives: ${Object.entries(state.objectives)
+          .map(([k, v]) => `${k}=${v}`).join(', ') || 'none'}`);
+      }
+      return true;
+    }
+    case 'tag':
+      if (args[1] === 'add') state.tags.add(args[2]);
+      if (args[1] === 'remove') state.tags.delete(args[2]);
+      say(`Tags: ${[...state.tags].join(', ') || 'none'}`);
+      return true;
+    case 'team':
+      if (args[0] === 'join') state.team = args[1];
+      if (args[0] === 'leave') state.team = null;
+      say(`Team: ${state.team || 'none'}`);
+      return true;
+    case 'worldborder':
+      say(`World border: ${args[1] || args[0] || 'not set'} (recorded, not enforced yet)`);
+      return true;
+    case 'locate':
+      say('Locate needs terrain feature data from the engine — not available yet');
       return true;
     default:
       say(`Unknown command: /${cmd} — try /help`);
