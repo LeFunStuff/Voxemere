@@ -475,6 +475,21 @@ export function createWorld(opts = {}) {
             }
             if (n && ((BLOCKS[n].opaque && !(fancyLeaves && n === 6)) || (n === b && !(fancyLeaves && b === 6)))) continue; // hidden face
             const tile = def.tiles[face.kind];
+            // Baked per-vertex ambient occlusion (Minecraft-style corner
+            // darkening): neighbours in the face plane occlude the vertex.
+            const aoF = [0.52, 0.70, 0.85, 1.0];
+            const tang = [0,1,2].filter(a => face.dir[a] === 0);
+            const nb = [lx + face.dir[0], y + face.dir[1], lz + face.dir[2]];
+            const opaqueAt = (c) => { const n = local(c[0], c[1], c[2]);
+              return !!(n && BLOCKS[n] && BLOCKS[n].opaque); };
+            const ao = face.corners.map(c => {
+              const s1 = c[tang[0]] ? 1 : -1, s2 = c[tang[1]] ? 1 : -1;
+              const a = [...nb]; a[tang[0]] += s1;
+              const b2 = [...nb]; b2[tang[1]] += s2;
+              const cc = [...nb]; cc[tang[0]] += s1; cc[tang[1]] += s2;
+              const o1 = opaqueAt(a), o2 = opaqueAt(b2), oc = opaqueAt(cc);
+              return aoF[(o1 && o2) ? 0 : 3 - (o1 + o2 + oc)];
+            });
             // Depth gradient: underground/cave faces darken with depth;
             // glow blocks stay warm-bright (emissive feel, no extra lights).
             const depthF = b === 12 ? 1 : Math.min(1, 0.42 + (y / 26) * 0.58);
@@ -482,7 +497,9 @@ export function createWorld(opts = {}) {
             if (vCount + 4 > cap) grow();
             const ndx = vCount;
             const tCol = tile % 4, tRow = Math.floor(tile / 4);
+            let ci = 0;
             for (const c of face.corners) {
+              const vShade = shade * (b === 12 ? 1 : ao[ci++]);
               const vi = vCount * 3, ui = vCount * 2;
               positions[vi] = lx + c[0]; positions[vi + 1] = y + c[1]; positions[vi + 2] = lz + c[2];
               normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
@@ -491,13 +508,18 @@ export function createWorld(opts = {}) {
               const inset = 0.5 / 64;
               uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
               uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
-              colours[vi] = shade;
-              colours[vi + 1] = b === 12 ? shade * 0.88 : shade;
-              colours[vi + 2] = b === 12 ? shade * 0.62 : shade;
+              colours[vi] = vShade;
+              colours[vi + 1] = b === 12 ? vShade * 0.88 : vShade;
+              colours[vi + 2] = b === 12 ? vShade * 0.62 : vShade;
               vCount++;
             }
-            indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
-            indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+            if (ao[0] + ao[3] > ao[1] + ao[2]) { // flip diagonal for clean AO interpolation
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2;
+            } else {
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+              indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+            }
           }
         }
       }

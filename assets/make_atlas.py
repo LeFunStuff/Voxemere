@@ -364,9 +364,9 @@ def leaves():
     # punch a few alpha holes through the finished tile (direct draw:
     # alpha-replacing is exactly what we want here)
     d = ImageDraw.Draw(img)
-    for _ in range(12):
-        x, y = rng.uniform(3, 61), rng.uniform(3, 61)
-        r = rng.uniform(1.0, 2.0)
+    for _ in range(38):  # built-in leaf cutout (0.0.0.11)
+        x, y = rng.uniform(2, 62), rng.uniform(2, 62)
+        r = rng.uniform(1.4, 2.8)
         d.ellipse([x - r, y - r * 0.8, x + r, y + r * 0.8], fill=(18, 61, 24, 0))
     bevel(img, light_a=36, dark_a=44)
     return img
@@ -744,7 +744,7 @@ def education_tiles():
     rng = random.Random(208)
     img = _px_tile(rng, ["#3a6b2a", "#2f5c22", "#477d33", "#264d1c"], [4, 3, 2, 2])
     px = img.load()
-    for _ in range(14):
+    for _ in range(38):  # built-in leaf cutout (0.0.0.11)
         px[rng.randrange(16), rng.randrange(16)] = (24, 48, 18, 0)
     tiles.append(img)
     # 8 sand
@@ -852,4 +852,5 @@ def main_education():
 
 
 if __name__ == "__main__":
+    main()
     main_education()
