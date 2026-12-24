@@ -642,9 +642,51 @@ export function initVoxGame(hooks = {}) {
   window.VoxGame = {
     health, damage, heal, onDeath, respawn, attack, emote,
     runCommand, handleRemoteEvent, killFeed, score, EMOTES,
-    onLand, onVoidRespawn, onChat, exportState, importState
+    onLand, onVoidRespawn, onChat, exportState, importState, commands: COMMANDS
   };
   return window.VoxGame;
 }
+
+export const COMMANDS = [
+  ['help', '/help', 'List commands'],
+  ['tp', '/tp x y z | /tp <player>', 'Teleport'],
+  ['teleport', '/teleport x y z', 'Teleport'],
+  ['spawn', '/spawn', 'Teleport to spawn'],
+  ['heal', '/heal [@target]', 'Restore health'],
+  ['kill', '/kill [@target]', 'Kill a player'],
+  ['give', '/give [@target] <block> [count]', 'Give blocks'],
+  ['time', '/time set day|night|noon|midnight|<ticks>', 'Set time of day'],
+  ['timeset', '/timeset day|night|noon|midnight|<ticks>', 'Set time of day'],
+  ['clear', '/clear', 'Clear inventory'],
+  ['list', '/list', 'List online players'],
+  ['seed', '/seed', 'Show world seed'],
+  ['me', '/me <action>', 'Emote in chat'],
+  ['emote', '/emote wave|dance|bow|cheer|sit|spin', 'Play an emote'],
+  ['fill', '/fill x1 y1 z1 x2 y2 z2 <block>', 'Fill a region'],
+  ['setblock', '/setblock x y z <block>', 'Place one block'],
+  ['clone', '/clone x1 y1 z1 x2 y2 z2 x y z', 'Copy a region'],
+  ['say', '/say <message>', 'Say in chat'],
+  ['tell', '/tell <player> <message>', 'Whisper'],
+  ['msg', '/msg <player> <message>', 'Whisper'],
+  ['w', '/w <player> <message>', 'Whisper'],
+  ['title', '/title <player> <text>', 'Show a title'],
+  ['playsound', '/playsound <sound>', 'Play a sound'],
+  ['damage', '/damage <target> <amount>', 'Damage a player'],
+  ['xp', '/xp <amount>', 'Give XP'],
+  ['gamemode', '/gamemode creative|survival', 'Change game mode'],
+  ['gamerule', '/gamerule <rule> [true|false]', 'View/set gamerules'],
+  ['difficulty', '/difficulty <level>', 'Set difficulty'],
+  ['spawnpoint', '/spawnpoint', 'Set your spawn point'],
+  ['setworldspawn', '/setworldspawn', 'Set world spawn'],
+  ['spectate', '/spectate <player>', 'Go to a player'],
+  ['effect', '/effect <target> <effect>', 'Apply an effect'],
+  ['execute', '/execute as|at <target> run <command>', 'Run as/at target'],
+  ['scoreboard', '/scoreboard objectives add <name>', 'Scoreboard objectives'],
+  ['tag', '/tag <target> add|remove <name>', 'Manage tags'],
+  ['team', '/team join|leave <name>', 'Manage team'],
+  ['worldborder', '/worldborder set <size>', 'World border'],
+  ['locate', '/locate <feature>', 'Locate a feature'],
+  ['version', '/version', 'Show Voxemere version']
+].map(([name, usage, description]) => ({ name, usage, description }));
 
 export default initVoxGame;
