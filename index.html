@@ -1193,6 +1193,30 @@ const voxGameHooks = {
   setTime: (when) => world.setTimeOfDay(when === 'night' ? 0.75 : 0.25),
   clearInventory: () => { inventory.counts = {}; saveInventory(); renderHotbar(); renderInventory(); },
   onlineNames: () => [myUsername, ...[...remotePlayers.values()].map((r) => r.username)],
+  // Selector support (@s/@p/@a/@r/@e, ~ relative coords — parsing is game.js):
+  self: () => ({ id: currentUser?.id || myUsername, username: myUsername,
+    pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z } }),
+  players: () => [
+    { id: currentUser?.id || myUsername, username: myUsername, self: true,
+      pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z } },
+    ...[...remotePlayers.values()].map((r) => ({
+      id: r.id, username: r.username, self: false,
+      pos: { x: r.character.group.position.x, y: r.character.group.position.y,
+             z: r.character.group.position.z }
+    }))
+  ],
+  // Generic targeted command effect for other players (heal/kill/give/tp…):
+  // broadcast as event 'command-effect' {target, effect, amount?, block?, count?,
+  // pos?, by, username, id}; receiving shell routes it to
+  // VoxGame.handleRemoteEvent('command-effect', payload), game.js applies
+  // it only when payload.target matches its myId (or 'all').
+  sendCommandEffect: (target, effect, data = {}) => {
+    if (joinedWorld && worldChannel) {
+      worldChannel.send({ type: 'broadcast', event: 'command-effect',
+        payload: { target, effect, ...data,
+          id: currentUser?.id, username: myUsername, by: myUsername } });
+    }
+  },
   seed: () => 1337,
   sendEvent: (event, payload) => {
     if (joinedWorld && worldChannel) {
@@ -1498,6 +1522,7 @@ async function joinWorld() {
     .on('broadcast', { event: 'death' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('death', payload))
     .on('broadcast', { event: 'respawn' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('respawn', payload))
     .on('broadcast', { event: 'emote' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('emote', payload))
+    .on('broadcast', { event: 'command-effect' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('command-effect', payload))
     .on('presence', { event: 'leave' }, ({ leftPresences }) => {
       for (const presence of leftPresences || []) removeRemotePlayer(presence.key);
     });
