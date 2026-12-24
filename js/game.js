@@ -31,7 +31,8 @@ const state = {
   spawnpoint: null,
   tags: new Set(),
   team: null,
-  objectives: {}
+  objectives: {},
+  lastHurtAt: 0
 };
 
 function el(tag, css, text) {
@@ -110,6 +111,13 @@ export function heal(n = MAX_HEALTH) {
 
 export function damage(n, by = 'the world') {
   if (state.dead || state.creative || !(n > 0)) return state.health;
+  // Hurt cooldown / i-frames: at most one hit per 0.5s (fall/void bypass
+  // via direct health checks in onLand/onVoidRespawn paths below).
+  const now = performance.now();
+  if (by !== 'a fall' && by !== 'the void' && now - state.lastHurtAt < 500) {
+    return state.health;
+  }
+  state.lastHurtAt = now;
   state.health = Math.max(0, state.health - n);
   renderHearts();
   state.hooks.onHurt?.(n, by);
@@ -211,8 +219,10 @@ export function emote(name = 'wave') {
 // onChat just surfaces remote emotes typed as /emote in chat).
 export function onLand(fallSpeed) {
   const blocks = (fallSpeed * fallSpeed) / 60; // gravity 30 => v^2 / 2g
-  if (blocks > SAFE_FALL + 0.5) {
-    damage(Math.floor(blocks - SAFE_FALL), 'a fall');
+  // Minecraft rule: no damage at 3 blocks or less, then 1 heart-half
+  // (1 HP) per extra block.
+  if (blocks > 3.5) {
+    damage(Math.max(1, Math.floor(blocks - 3)), 'a fall');
   }
 }
 
