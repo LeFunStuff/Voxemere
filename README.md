@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.8**
+**Version 0.0.0.9**
 
 ## Play
 
@@ -12,7 +12,7 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
 
-## What's new in 0.0.0.8
+## What's new in 0.0.0.9
 
 - New generative music: sparse piano-ish pentatonic pieces with soft
   pads and reverb, long silence gaps between pieces, calmer minor-key

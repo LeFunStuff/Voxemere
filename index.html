@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.8</title>
+<title>Voxemere 0.0.0.9</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -764,6 +764,44 @@
   #viewmodel::after { right:-11px; width:11px; }
   #vm-arm { right:6px; bottom:-46px; width:17px; height:50px; transform:rotate(14deg);
     background:linear-gradient(180deg,var(--vm-skin,#f2b98a) 0 30%,var(--vm-sleeve,#d92b2b) 30% 100%); }
+
+  /* ---- 0.0.0.9 live-watch fixes ---- */
+  /* Proper blocky arm: wide, skin hand on top, sleeve below, side shading,
+     angled up into the held block (was a thin red stick). */
+  #viewmodel { width:46px; height:46px; }
+  #vm-arm { right:2px; bottom:-58px; width:30px; height:66px;
+    transform:rotate(18deg); transform-origin:top center;
+    background:linear-gradient(90deg, rgba(0,0,0,.28) 0 22%, rgba(0,0,0,0) 22% 78%, rgba(255,255,255,.14) 78% 100%),
+      linear-gradient(180deg,var(--vm-skin,#f2b98a) 0 38%,var(--vm-sleeve,#d92b2b) 38% 100%);
+    border:2px solid rgba(0,0,0,.4); box-shadow:inset 0 -10px 0 rgba(0,0,0,.15); }
+  /* Hearts: align to the hotbar's actual left edge at any slot size,
+     sitting above XP/locator stack, left-aligned. */
+  body > div[style*="z-index:15"], body > div[style*="z-index: 15"] {
+    left:calc(50% - var(--slot) * 5 - 18px) !important;
+    bottom:calc(var(--sab) + var(--slot) + 56px) !important;
+    text-align:left !important; }
+  /* Title/version: tiny in-world, fades to near-invisible after start */
+  body:not(.menu-open) #title { opacity:.55; }
+  body:not(.menu-open) #title h1 { font-size:11px; }
+  body:not(.menu-open) #title p { display:none; }
+  /* Chat input stays above the on-screen keyboard (visual viewport) */
+  body.chat-open #chat-box { height:100dvh; }
+  body.chat-open #chat-form { padding-bottom:calc(var(--sab) + 2px); }
+  /* Log out: square Ore button, not a pill */
+  #logout-btn { border-radius:3px !important; }
+  /* Portrait menu: account card scrolls clear of the texture row,
+     colour labels never overlap the selector */
+  @media (orientation:portrait) and (max-width:700px){
+    .menu-account{ max-height:40dvh; overflow-y:auto; bottom:18px; }
+    .menu-main{ top:1.5% !important; }
+    .menu-main h2{ font-size:34px !important; }
+    #play-btn,#guest-btn{ padding:9px !important; margin:5px auto !important; }
+    .menu-main .ghost-btn{ padding:7px 9px !important; }
+    #music-volume{ width:56px !important; }
+    .colour-row{ grid-template-columns:repeat(3,1fr) !important; }
+    .menu-main .btn-row{ flex-wrap:wrap; }
+    #pack-select{ max-width:100%; }
+  }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -774,7 +812,7 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.8</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.9</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint">Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · V camera · Left-click mine · Right-click place · E inventory</div>
@@ -823,7 +861,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.8</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.9</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -844,7 +882,7 @@
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="fps-toggle" type="checkbox"> FPS</label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="fancy-toggle" type="checkbox"> Fancy leaves</label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="music-toggle" type="checkbox" checked> Music</label>
-        <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center">Music vol <input id="music-volume" type="range" min="0" max="100" value="50" style="width:70px"></label>
+        <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center">Music&nbsp;vol <input id="music-volume" type="range" min="0" max="100" value="50" style="width:70px"></label>
       </div>
       <input id="pack-input" type="file" accept=".zip,image/png,image/jpeg,image/webp" multiple hidden>
       <p id="pack-status">Default Voxemere textures. A pack you pick stays on this device only — never uploaded.</p>
@@ -887,7 +925,7 @@
     </section>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.8 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.9 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <script src="config.js"></script>
@@ -902,7 +940,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.8';
+const VOXEMERE_VERSION = '0.0.0.9';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1065,13 +1103,13 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
   const head = new THREE.Group();
   head.position.set(0, 1.50, 0);
   head.add(box(0.46, 0.46, 0.44, a.skin, 0, 0.24, 0));
-  head.add(box(0.50, 0.13, 0.48, a.hair, 0, 0.435, -0.01));
+  head.add(box(0.48, 0.11, 0.46, a.hair, 0, 0.44, -0.01));
   head.add(box(0.50, 0.28, 0.07, a.hair, 0, 0.30, -0.21));
   head.add(box(0.06, 0.28, 0.46, a.hair, -0.22, 0.30, 0));
   head.add(box(0.06, 0.28, 0.46, a.hair, 0.22, 0.30, 0));
   
   if (a.accessory === 'headband') {
-    head.add(box(0.54, 0.11, 0.52, a.accent, 0, 0.40, 0));
+    head.add(box(0.49, 0.09, 0.47, a.accent, 0, 0.39, 0));
   } else if (a.accessory === 'hat') {
     head.add(box(0.72, 0.07, 0.72, a.accent, 0, 0.56, 0));
     head.add(box(0.46, 0.30, 0.46, a.accent, 0, 0.72, 0));
@@ -1927,7 +1965,7 @@ function step(dt) {
   player.vel.z += (wishDir.z * speed * (moving ? 1 : 0) - player.vel.z) * blend;
 
   // Auto-jump (Bedrock): grounded + moving into a 1-block step with headroom.
-  if (autoJump && player.grounded && !crouching && moving && world?.isSolid) {
+  if (autoJump && player.grounded && !crouching && moving && Math.hypot(player.vel.x, player.vel.z) > 1.2 && world?.isSolid) {
     const ax = Math.floor(player.pos.x + wishDir.x * 0.62);
     const az = Math.floor(player.pos.z + wishDir.z * 0.62);
     const fy = Math.floor(player.pos.y + 0.1);
@@ -1952,13 +1990,16 @@ function step(dt) {
   if (!player.grounded) {
     player.peakY = Math.max(player.peakY ?? player.pos.y, player.pos.y);
     player.airTime = (player.airTime || 0) + dt;
+  } else {
+    player.peakY = player.pos.y; player.airTime = 0;
   }
   player.lastFallSpeed = fallSpeed; // exposed for fall damage (Gold's slice)
   const delta = player.vel.clone().multiplyScalar(dt);
   if (world?.resolveMovement) {
     const prevPos = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
     const res = world.resolveMovement(
-      prevPos, delta, 0.32, crouching ? 1.5 : 1.8);
+      prevPos, delta, 0.32, crouching ? 1.5 : 1.8,
+      wasGrounded && player.vel.y <= 0.5);
     // Sneak edge-stop: while crouched+grounded, refuse moves off a ledge.
     if (crouching && wasGrounded && !res.onGround && world.groundHeight) {
       const aheadGround = world.groundHeight(res.pos.x, res.pos.z);
@@ -1974,11 +2015,13 @@ function step(dt) {
     if (res.hitY || player.grounded) {
       if (!wasGrounded) {
         const fallDistance = Math.max(0, (player.peakY ?? player.pos.y) - player.pos.y);
-        if (fallDistance > 1.2 && (player.airTime || 0) > 0.25 && fallSpeed < -6) {
+        if (fallDistance > 0.5 && fallSpeed < -3) {
+          window.VoxGame?.onLand?.(fallSpeed, fallDistance);
+        }
+        if (fallDistance > 1.2 && fallSpeed < -6) {
           player.squash = Math.min(0.55, -fallSpeed * 0.028);
           player.landDip = Math.min(0.22, -fallSpeed * 0.012);
           voxAudio.play?.('land');
-          window.VoxGame?.onLand?.(fallSpeed, fallDistance);
         }
         player.peakY = player.pos.y; player.airTime = 0;
       }
@@ -2223,15 +2266,17 @@ const voxGameHooks = {
   sendCommandEffect: (target, effect, data = {}) => {
     if (joinedWorld && worldChannel) {
       worldChannel.send({ type: 'broadcast', event: 'command-effect',
-        payload: { target, effect, ...data,
-          id: currentUser?.id, username: myUsername, by: myUsername } });
+        payload: { id: currentUser?.id, username: myUsername, by: myUsername,
+          target, effect, ...data } });
     }
   },
   seed: () => 1337,
   sendEvent: (event, payload) => {
     if (joinedWorld && worldChannel) {
+      // Payload fields win for attribution (attacker/killer/by on
+      // damage/death must survive); shell only fills identity defaults.
       worldChannel.send({ type: 'broadcast', event,
-        payload: { ...payload, id: currentUser?.id, username: myUsername, by: myUsername } });
+        payload: { id: currentUser?.id, username: myUsername, by: myUsername, ...payload } });
     }
   },
   myId: () => currentUser?.id || myUsername,
@@ -2258,7 +2303,8 @@ const voxGameHooks = {
     player.lastKbAt = now;
     const cap = (v, m) => Math.max(-m, Math.min(m, v || 0));
     player.vel.x += cap(kb.x, 9); player.vel.z += cap(kb.z, 9);
-    if ((kb.y || 0) > 0) { player.vel.y = Math.max(player.vel.y, Math.min(kb.y, 7)); player.grounded = false; }
+    player.vel.y = Math.max(player.vel.y, Math.min(Math.max(kb.y || 0, 2.5), 7));
+    player.grounded = false;
   },
   onSwing: () => { localCharacter.armR.rotation.x = -2.4; voxAudio.play?.('click'); },
   onHurt: () => { voxAudio.play?.('hurt'); player.squash = 0.4; },
@@ -2440,14 +2486,14 @@ function makeNameplate(name) {
   g.font = '900 54px system-ui, sans-serif';
   const w = Math.min(500, g.measureText(name).width + 44);
   g.fillStyle = 'rgba(18,38,58,0.62)';
-  g.beginPath(); g.roundRect((512 - w) / 2, 24, w, 80, 24); g.fill();
+  g.beginPath(); g.roundRect((512 - w) / 2, 24, w, 80, 6); g.fill();
   g.fillStyle = '#ffffff';
   g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(name, 256, 66, 470);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  sprite.scale.set(1.65, 0.41, 1);
+  sprite.scale.set(1.15, 0.29, 1);
   sprite.position.y = 2.28;
   return sprite;
 }
@@ -2477,14 +2523,15 @@ function ensureRemotePlayer(state) {
   let remote = remotePlayers.get(state.id);
   if (!remote) {
     const character = makeCharacter(state.avatar);
-    character.group.add(makeNameplate(state.username || 'Player'));
+    const plate = makeNameplate(state.username || 'Player');
+    character.group.add(plate);
     character.group.position.set(state.pos.x, state.pos.y, state.pos.z);
     scene.add(character.group);
     remote = {
       id: state.id,
       username: state.username || 'Player',
       avatar: state.avatar,
-      character,
+      character, plate,
       targetPos: new THREE.Vector3(state.pos.x, state.pos.y, state.pos.z),
       targetYaw: state.facing || 0,
       speed: 0,
@@ -2652,6 +2699,12 @@ function updateMultiplayer(dt) {
     remote.character.legR.rotation.x = remote.grounded ? -swing : -0.30;
     remote.character.armL.rotation.x = remote.grounded ? -swing * 0.85 : -2.35;
     remote.character.armR.rotation.x = remote.grounded ? swing * 0.85 : -2.05;
+    if (remote.plate) { // nameplate shrinks when close, caps when far
+      const d = camera.position.distanceTo(remote.character.group.position);
+      const sc = Math.min(1.15, Math.max(0.45, d * 0.16));
+      remote.plate.scale.set(sc, sc * 0.25, 1);
+      remote.plate.material.opacity = d > 40 ? 0 : 1;
+    }
     remote.character.body.rotation.x = remote.crouching ? 0.38 : 0;
     remote.character.body.position.y = remote.crouching ? -0.24 : 0;
   }
@@ -2886,7 +2939,7 @@ try { const u = new URL(location.href);
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
-const RUNNING_VERSION = '0.0.0.8';
+const RUNNING_VERSION = '0.0.0.9';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });

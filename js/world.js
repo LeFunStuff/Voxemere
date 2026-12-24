@@ -804,7 +804,7 @@ export function createWorld(opts = {}) {
   // ---- collision -------------------------------------------------------------
   // pos = feet-centre. Moves axis-by-axis, clamping against solid voxels.
   // Returns { pos, onGround, hitX, hitY, hitZ }.
-  function resolveMovement(pos, delta, radius = 0.3, height = 1.8) {
+  function resolveMovementOnce(pos, delta, radius = 0.3, height = 1.8) {
     const p = { x: pos.x, y: pos.y, z: pos.z };
     const out = { pos: p, onGround: false, hitX: false, hitY: false, hitZ: false };
     const EPS = 0.001;
@@ -862,6 +862,46 @@ export function createWorld(opts = {}) {
     if (worldBorder !== null) {
       p.x = Math.max(-worldBorder, Math.min(worldBorder, p.x));
       p.z = Math.max(-worldBorder, Math.min(worldBorder, p.z));
+    }
+    return out;
+  }
+
+  // Substep so no axis ever moves >0.45 blocks per collision pass:
+  // terminal-velocity falls and knockback can't tunnel thin floors.
+  // groundedHint enables step-down snap (walking downhill stays glued
+  // instead of repeated mini-falls).
+  function resolveMovement(pos, delta, radius = 0.3, height = 1.8, groundedHint = false) {
+    const steps = Math.max(1, Math.ceil(Math.max(
+      Math.abs(delta.x), Math.abs(delta.y), Math.abs(delta.z)) / 0.45));
+    let p = { x: pos.x, y: pos.y, z: pos.z };
+    const out = { pos: p, onGround: false, hitX: false, hitY: false, hitZ: false, hitHead: false };
+    const sub = { x: delta.x / steps, y: delta.y / steps, z: delta.z / steps };
+    for (let i = 0; i < steps; i++) {
+      const r = resolveMovementOnce(p, sub, radius, height);
+      p = r.pos; out.pos = p;
+      out.onGround = r.onGround;
+      out.hitX = out.hitX || r.hitX;
+      out.hitY = out.hitY || r.hitY;
+      out.hitZ = out.hitZ || r.hitZ;
+      if (r.hitY && delta.y > 0) out.hitHead = true;
+      if (out.hitX) sub.x = 0;
+      if (out.hitZ) sub.z = 0;
+      if (out.hitY) sub.y = 0;
+    }
+    if (groundedHint && !out.onGround && delta.y <= 0.01) {
+      // Snap down up to 0.65 blocks to the highest support under us.
+      let best = null;
+      for (const [ox, oz] of [[0,0],[-radius,-radius],[radius,-radius],[-radius,radius],[radius,radius]]) {
+        for (let y = Math.floor(p.y - 0.01); y >= Math.floor(p.y - 0.66); y--) {
+          if (isSolid(Math.floor(p.x + ox), y, Math.floor(p.z + oz))) {
+            if (best === null || y + 1 > best) best = y + 1;
+            break;
+          }
+        }
+      }
+      if (best !== null && best <= p.y + 0.01 && p.y - best <= 0.65) {
+        p.y = best; out.onGround = true;
+      }
     }
     return out;
   }
