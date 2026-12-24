@@ -595,6 +595,7 @@ const JUMP_VELOCITY = 10.2;
 const EYE_HEIGHT = 1.78;
 
 let firstPerson = false;
+let lookSensitivity = 1;
 let sprintToggle = false;
 
 // ---------------------------------------------------------------------------
@@ -782,7 +783,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyV' || e.code === 'KeyC') toggleCamera();
   if (started && e.code === 'KeyE') toggleInventory();
   if (started && /^Digit[1-9]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
-  if (started && e.code === 'KeyF') mineBlock();
+  if (started && e.code === 'KeyF') { if (!window.VoxGame?.attack?.()) mineBlock(); }
   if (started && e.code === 'KeyR') placeBlock();
   if (!started && (e.code === 'Enter' || e.code === 'Space')) start();
 });
@@ -791,8 +792,8 @@ window.addEventListener('blur', () => keys.clear());
 
 document.addEventListener('mousemove', (e) => {
   if (document.pointerLockElement !== canvas) return;
-  player.yaw -= e.movementX * 0.0022;
-  player.pitch -= e.movementY * 0.0022;
+  player.yaw -= e.movementX * 0.0022 * lookSensitivity;
+  player.pitch -= e.movementY * 0.0022 * lookSensitivity;
   player.pitch = THREE.MathUtils.clamp(player.pitch, -1.45, 1.45);
 });
 
@@ -847,8 +848,8 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointermove', (e) => {
   if (!isTouch || e.pointerId !== look.id) return;
-  player.yaw -= (e.clientX - look.x) * 0.0052;
-  player.pitch -= (e.clientY - look.y) * 0.0052;
+  player.yaw -= (e.clientX - look.x) * 0.0052 * lookSensitivity;
+  player.pitch -= (e.clientY - look.y) * 0.0052 * lookSensitivity;
   player.pitch = THREE.MathUtils.clamp(player.pitch, -1.45, 1.45);
   look.x = e.clientX; look.y = e.clientY;
 });
@@ -876,7 +877,7 @@ canvas.addEventListener('mousedown', (e) => {
   if (!started || inventoryOpen) return;
   voxAudio.unlock?.();
   if (!isTouch && document.pointerLockElement !== canvas) return; // click first locks
-  if (e.button === 0) { mouseMine = true; mineBlock(); actionTimer = 0.24; }
+  if (e.button === 0) { mouseMine = true; if (!window.VoxGame?.attack?.()) mineBlock(); actionTimer = 0.24; }
   if (e.button === 2) { mousePlace = true; placeBlock(); actionTimer = 0.24; }
 });
 window.addEventListener('mouseup', (e) => {
@@ -1118,6 +1119,11 @@ world = createWorld({
     if (joinedWorld && worldChannel) {
       worldChannel.send({ type: 'broadcast', event: 'block', payload: edit });
     }
+  },
+  sendFillEdit: (edit) => {
+    if (joinedWorld && worldChannel) {
+      worldChannel.send({ type: 'broadcast', event: 'fill', payload: edit });
+    }
   }
 });
 window.VoxWorld = world;
@@ -1158,11 +1164,101 @@ window.VoxHandles = {
   }
 };
 window.VoxShell = window.VoxHandles;
-// Load Gold's Muse's gameplay/UI modules if present; game must run without.
-for (const mod of ['./js/game.js', './js/ui.js']) {
-  import(mod).then((m) => { m.init?.(window.VoxHandles); m.default?.(window.VoxHandles); })
-    .catch(() => { /* slice not landed yet — shell-only mode */ });
+// Gold's Muse's gameplay/UI modules (js/game.js + js/ui.js). Every hook is
+// provided here; both modules degrade gracefully if absent.
+function blockIdFromName(name) {
+  const n = String(name || '').toLowerCase().replace(/_/g, ' ');
+  if (n === 'air') return 0;
+  const byId = parseInt(n, 10);
+  if (String(byId) === n && BLOCKS[byId]) return byId;
+  for (const [id, def] of Object.entries(BLOCKS)) {
+    if (def.name.toLowerCase() === n) return +id;
+  }
+  return null;
 }
+const voxGameHooks = {
+  chat: (msg) => addChatMessage('Voxemere', msg),
+  teleport: (x, y, z) => {
+    const gy = y === null || y === undefined ? world.groundHeight(x, z) + 1.01 : y;
+    player.pos.set(x + 0.5, gy, z + 0.5);
+    player.vel.set(0, 0, 0);
+    camPos.set(player.pos.x, player.pos.y + 4, player.pos.z + 9);
+  },
+  give: (block, count) => {
+    const id = blockIdFromName(block);
+    if (!id) return false;
+    invAdd(id, count);
+    return true;
+  },
+  setTime: (when) => world.setTimeOfDay(when === 'night' ? 0.75 : 0.25),
+  clearInventory: () => { inventory.counts = {}; saveInventory(); renderHotbar(); renderInventory(); },
+  onlineNames: () => [myUsername, ...[...remotePlayers.values()].map((r) => r.username)],
+  seed: () => 1337,
+  sendEvent: (event, payload) => {
+    if (joinedWorld && worldChannel) {
+      worldChannel.send({ type: 'broadcast', event,
+        payload: { ...payload, id: currentUser?.id, username: myUsername, by: myUsername } });
+    }
+  },
+  myId: () => currentUser?.id || myUsername,
+  raycastPlayer: () => {
+    const eye = eyePos(), dir = lookDir();
+    let best = null;
+    for (const remote of remotePlayers.values()) {
+      const p = remote.character.group.position;
+      const to = { x: p.x - eye.x, y: (p.y + 0.9) - eye.y, z: p.z - eye.z };
+      const dist = Math.hypot(to.x, to.y, to.z);
+      if (dist > 4.5 || dist < 0.001) continue;
+      const dot = (to.x * dir.x + to.y * dir.y + to.z * dir.z) / dist;
+      if (dot > 0.86 && (!best || dist < best.dist)) {
+        best = { id: remote.id, username: remote.username, dist,
+          direction: { x: dir.x * 7, y: 3.5, z: dir.z * 7 } };
+      }
+    }
+    return best;
+  },
+  applyKnockback: (kb) => {
+    if (!kb) return;
+    player.vel.x += kb.x || 0; player.vel.y = Math.max(player.vel.y, kb.y || 0);
+    player.vel.z += kb.z || 0;
+  },
+  onSwing: () => { localCharacter.armR.rotation.x = -2.4; voxAudio.play?.('click'); },
+  onHurt: () => { voxAudio.play?.('hurt'); player.squash = 0.4; },
+  onEmote: (name) => {
+    voxAudio.play?.('chat');
+    if (name === 'spin') player.facing += Math.PI * 2;
+    if (name === 'dance' || name === 'cheer') player.jumpBuffer = 0.14;
+    if (name === 'bow') player.pitch = Math.min(1.2, player.pitch + 0.5);
+  },
+  playerPos: () => ({ x: player.pos.x, y: player.pos.y, z: player.pos.z }),
+  isGrounded: () => player.grounded
+};
+const voxUIHooks = {
+  onSettings: (settings) => {
+    if (settings.sensitivity) lookSensitivity = settings.sensitivity;
+    if (settings.volume !== undefined) voxAudio.setVolume?.(settings.volume);
+    if (settings.muted !== undefined) voxAudio.setMuted?.(settings.muted);
+  },
+  setCamera: (mode) => {
+    const wantFirst = mode === 'first';
+    if (wantFirst !== firstPerson) toggleCamera();
+  },
+  quitToMenu: () => {
+    started = false;
+    document.body.classList.add('menu-open');
+    startCard.classList.remove('hidden');
+    document.exitPointerLock?.();
+    leaveWorld();
+  },
+  players: () => [
+    { username: myUsername, health: window.VoxGame?.health?.(), ping: null },
+    ...[...remotePlayers.values()].map((r) => ({ username: r.username, health: null, ping: null }))
+  ]
+};
+import('./js/game.js').then((m) => m.initVoxGame?.(voxGameHooks))
+  .catch(() => { /* gameplay slice absent — shell-only mode */ });
+import('./js/ui.js').then((m) => m.initVoxUI?.(voxUIHooks))
+  .catch(() => { /* UI slice absent — shell-only mode */ });
 
 const authStatus = document.getElementById('auth-status');
 const usernameInput = document.getElementById('username-input');
@@ -1395,9 +1491,13 @@ async function joinWorld() {
     .on('broadcast', { event: 'block' }, ({ payload }) => {
       if (payload && Number.isFinite(payload.x)) world?.applyRemoteEdit?.(payload);
     })
-    .on('broadcast', { event: 'damage' }, ({ payload }) => window.VoxGame?.onDamage?.(payload))
-    .on('broadcast', { event: 'death' }, ({ payload }) => window.VoxGame?.onDeath?.(payload))
-    .on('broadcast', { event: 'respawn' }, ({ payload }) => window.VoxGame?.onRespawn?.(payload))
+    .on('broadcast', { event: 'fill' }, ({ payload }) => {
+      if (payload) world?.applyRemoteFill?.(payload);
+    })
+    .on('broadcast', { event: 'damage' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('damage', payload))
+    .on('broadcast', { event: 'death' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('death', payload))
+    .on('broadcast', { event: 'respawn' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('respawn', payload))
+    .on('broadcast', { event: 'emote' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('emote', payload))
     .on('presence', { event: 'leave' }, ({ leftPresences }) => {
       for (const presence of leftPresences || []) removeRemotePlayer(presence.key);
     });
@@ -1434,7 +1534,26 @@ chatForm.addEventListener('submit', async (e) => {
   chatInput.value = '';
   // Slash commands belong to Gold's slice; minimal fallback until it lands.
   if (text.startsWith('/')) {
-    if (window.VoxGame?.handleCommand?.(text)) { chatInput.blur(); return; }
+    const fillMatch = text.match(/^\/fill\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(\S+)$/i);
+    if (text.toLowerCase().startsWith('/fill')) {
+      if (!fillMatch) {
+        addChatMessage('Voxemere', 'Usage: /fill x1 y1 z1 x2 y2 z2 <block|air>');
+      } else {
+        const id = blockIdFromName(fillMatch[7]);
+        if (id === null) addChatMessage('Voxemere', `Unknown block: ${fillMatch[7]}`);
+        else {
+          const res = world.fill(+fillMatch[1], +fillMatch[2], +fillMatch[3],
+            +fillMatch[4], +fillMatch[5], +fillMatch[6], id);
+          addChatMessage('Voxemere', res.ok
+            ? `Filled ${res.count} block${res.count === 1 ? '' : 's'} with ${BLOCKS[id].name}.`
+            : `Fill failed: ${res.reason}.`);
+          if (res.ok) voxAudio.play?.('place');
+        }
+      }
+      chatInput.blur();
+      return;
+    }
+    if (window.VoxGame?.runCommand?.(text)) { chatInput.blur(); return; }
     if (text === '/help') addChatMessage('Voxemere', 'Commands coming with the gameplay update. Mine: left-click/F · Place: right-click/R · Inventory: E');
     else if (text === '/spawn') { window.VoxHandles.respawnAtSpawn(); addChatMessage('Voxemere', 'Back at spawn.'); }
     else if (text === '/time') addChatMessage('Voxemere', `Time of day: ${Math.round((world?.timeOfDay?.() ?? 0) * 100)}% through the cycle.`);

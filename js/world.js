@@ -553,13 +553,79 @@ export function createWorld(opts = {}) {
     return applyEdit(x, y, z, b, { broadcast, persist, source: 'local' });
   }
   function applyRemoteEdit(e = {}) {
-    const b = e.b ?? e.block ?? parseInt(e.block_type, 10);
+    const b = e.b ?? e.block ?? (e.block_type === 'air' ? 0 : parseInt(e.block_type, 10));
     const ok = applyEdit(e.x, e.y, e.z, b, { broadcast: false, persist: true, source: 'remote', by: e.by });
     // Remote edits persist to localStorage but must not re-queue a DB write
     // for a row the sender already wrote.
     if (ok) pendingDb.delete(key3(Math.floor(e.x), Math.floor(e.y), Math.floor(e.z)));
     if (ok && opts.onRemoteEdit) { try { opts.onRemoteEdit({ x: e.x, y: e.y, z: e.z, b, by: e.by }); } catch (err) {} }
     return ok;
+  }
+
+
+  // ---- bulk fill (/fill) ---------------------------------------------------
+  // Caps volume at 32,768 (Minecraft's limit), batches chunk mesh rebuilds
+  // (dirty-flag set, rebuilt in update), coalesces persistence through the
+  // same pendingDb upsert queue, and sends ONE broadcast for the whole fill.
+  const FILL_MAX_VOLUME = 32768;
+  function fill(x1, y1, z1, x2, y2, z2, b, { broadcast = true, persist = true, by } = {}) {
+    b = b | 0;
+    if (!BLOCKS[b]) return { ok: false, reason: 'unknown block', count: 0 };
+    const xa = Math.floor(Math.min(x1, x2)), xb = Math.floor(Math.max(x1, x2));
+    const ya = Math.max(0, Math.floor(Math.min(y1, y2)));
+    const yb = Math.min(WORLD_HEIGHT - 1, Math.floor(Math.max(y1, y2)));
+    const za = Math.floor(Math.min(z1, z2)), zb = Math.floor(Math.max(z1, z2));
+    const volume = (xb - xa + 1) * (yb - ya + 1) * (zb - za + 1);
+    if (!(volume > 0)) return { ok: false, reason: 'empty region', count: 0 };
+    if (volume > FILL_MAX_VOLUME) {
+      return { ok: false, reason: `too large (${volume} > ${FILL_MAX_VOLUME})`, count: 0, volume };
+    }
+    let count = 0;
+    const dirty = new Set();
+    for (let x = xa; x <= xb; x++) {
+      for (let z = za; z <= zb; z++) {
+        const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
+        const c = chunks.get(chunkKey(cx, cz));
+        for (let y = ya; y <= yb; y++) {
+          if (getBlock(x, y, z) === b) continue; // only diffs are stored
+          setOverlay(x, y, z, b); // includes air (0) tombstones
+          if (c) {
+            c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b;
+            if (b && y > c.maxY) c.maxY = y;
+          }
+          if (persist) queueDb(x, y, z, b); // coalesced batched upsert
+          count++;
+        }
+        // mark this chunk + border neighbours dirty once
+        for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+          const k = chunkKey(cx + dx, cz + dz);
+          if (!dirty.has(k)) { dirty.add(k); const n = chunks.get(k); if (n) n.dirty = true; }
+        }
+      }
+    }
+    if (persist && count) saveLocalSoon();
+    if (broadcast && count) {
+      const payload = { x1: xa, y1: ya, z1: za, x2: xb, y2: yb, z2: zb, b, by: by ?? username() };
+      try {
+        if (opts.sendFillEdit) opts.sendFillEdit(payload);
+        else if (opts.sendBlockEdit) opts.sendBlockEdit({ fill: payload, ...payload });
+      } catch (e) { /* shell's problem */ }
+    }
+    if (count) fireEdit({ fill: true, x1: xa, y1: ya, z1: za, x2: xb, y2: yb, z2: zb, b, count, by: by ?? username(), source: 'local' });
+    return { ok: true, count, volume };
+  }
+  function applyRemoteFill(e = {}) {
+    const b = e.b ?? e.block ?? (e.block_type === 'air' ? 0 : parseInt(e.block_type, 10));
+    const res = fill(e.x1, e.y1, e.z1, e.x2, e.y2, e.z2, b, { broadcast: false, persist: true, by: e.by });
+    // Sender already wrote DB rows; keep only localStorage copy.
+    if (res.ok) {
+      for (let x = Math.min(e.x1, e.x2); x <= Math.max(e.x1, e.x2); x++)
+        for (let z = Math.min(e.z1, e.z2); z <= Math.max(e.z1, e.z2); z++)
+          for (let y = Math.max(0, Math.min(e.y1, e.y2)); y <= Math.min(WORLD_HEIGHT - 1, Math.max(e.y1, e.y2)); y++)
+            pendingDb.delete(key3(x, y, z));
+      if (opts.onRemoteEdit) { try { opts.onRemoteEdit({ fill: true, ...e, b }); } catch (err) {} }
+    }
+    return res;
   }
 
   // ---- Supabase persistence (region-scoped reads, batched writes) ----------
@@ -598,7 +664,7 @@ export function createWorld(opts = {}) {
         if (error) throw error;
         const rows = data || [];
         for (const row of rows) {
-          const b = parseInt(row.block_type, 10);
+          const b = row.block_type === 'air' ? 0 : parseInt(row.block_type, 10);
           if (!BLOCKS[b] || row.y < 0 || row.y >= WORLD_HEIGHT) continue;
           if (pendingDb.has(key3(row.x, row.y, row.z))) continue; // local edit is newer
           setOverlay(row.x, row.y, row.z, b);
@@ -646,9 +712,12 @@ export function createWorld(opts = {}) {
     const batch = [...pendingDb.values()];
     pendingDb.clear();
     try {
-      const { error } = await supabase.from(DB_TABLE)
-        .upsert(batch.map(buildEditRow), { onConflict: 'x,y,z' });
-      if (error) throw error;
+      // Chunk large batches (e.g. /fill) into 1000-row upserts.
+      for (let i = 0; i < batch.length; i += 1000) {
+        const { error } = await supabase.from(DB_TABLE)
+          .upsert(batch.slice(i, i + 1000).map(buildEditRow), { onConflict: 'x,y,z' });
+        if (error) throw error;
+      }
     } catch (e) {
       if (attempt < 1 && !disposed) {
         // One retry; re-queue only coordinates not edited again meanwhile.
@@ -947,7 +1016,7 @@ export function createWorld(opts = {}) {
 
   const world = {
     BLOCKS,
-    getBlock, setBlock, applyRemoteEdit, isSolid, groundHeight, spawnPoint,
+    getBlock, setBlock, fill, applyRemoteEdit, applyRemoteFill, isSolid, groundHeight, spawnPoint,
     raycastBlock, resolveMovement,
     collide: resolveMovement, // alias
     playerPos, playerVel,
