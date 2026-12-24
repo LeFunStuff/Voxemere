@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.3</title>
+<title>Voxemere 0.0.0.4</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -173,7 +173,7 @@
     border: 0; border-radius: 999px; padding: 0 17px; font: inherit; font-weight: 900;
     color: #fff; background: var(--red); cursor: pointer;
   }
-  /* ---- 0.0.0.3 shell: compact HUD, hotbar, inventory (UI polish: Gold's slice) ---- */
+  /* ---- 0.0.0.4 shell: compact HUD, hotbar, inventory (UI polish: Gold's slice) ---- */
   #version-tag { font-size: 11px; font-weight: 900; letter-spacing: .08em; opacity: .9; }
   #hotbar {
     left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -364,7 +364,7 @@
     #inventory-panel { padding: 12px; }
     #inventory-panel h3 { font-size: 17px; margin-bottom: 6px; }
   }
-  /* ---- 0.0.0.3 Education-style menu + HUD proportions (own CSS/art) ---- */
+  /* ---- 0.0.0.4 Education-style menu + HUD proportions (own CSS/art) ---- */
   #menu-vignette {
     position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none;
     background:
@@ -543,7 +543,7 @@
     box-shadow: 0 6px 18px rgba(0,0,0,.3);
   }
 
-  /* ---- 0.0.0.3: locator bar, XP, crouch ---- */
+  /* ---- 0.0.0.4: locator bar, XP, crouch ---- */
   #crouch-btn { background: rgba(90,90,110,.82); right: calc(var(--sar) + var(--btn) + 10px);
     bottom: calc(var(--sab) + var(--btn) * 2.36 + 20px); }
   @media (orientation: portrait) and (max-width: 700px) {
@@ -573,7 +573,7 @@
   #xp-fill { height: 100%; width: 0%; background: #57d93d;
     transition: width .25s ease; }
 
-  /* ---- 0.0.0.3: Bedrock/Education HUD restyle ---- */
+  /* ---- 0.0.0.4: Bedrock/Education HUD restyle ---- */
   :root { --btn: clamp(46px, 11vmin, 58px); }
   body:not(.menu-open) #title { background:none; border:none; box-shadow:none; padding:2px 4px; opacity:.85; }
   body:not(.menu-open) #title h1 { font-size:13px; letter-spacing:.5px; text-shadow:1px 1px 0 rgba(0,0,0,.55); }
@@ -624,7 +624,7 @@
   #crack-fill { height:100%; width:0%; background:#fff; }
   body.menu-open #crack-bar { display:none !important; }
 
-  /* ---- 0.0.0.3 round 2 ---- */
+  /* ---- 0.0.0.4 round 2 ---- */
   .hot-slot { background-color:rgba(0,0,0,.45) !important; }
   #locator-bar { width:min(190px,34vw); height:8px; bottom:calc(var(--sab) + var(--slot) + 40px); }
   #xp-wrap { width:min(260px,46vw); }
@@ -643,7 +643,7 @@
     background-image:var(--atlas); background-size:400% 500%; background-position:var(--vm-pos,0 0);
     image-rendering:pixelated; transform:skewY(-38deg); transform-origin:top left; filter:brightness(.72); }
 
-  /* ---- 0.0.0.3 Ore UI theme (Education/Bedrock, own CSS) ---- */
+  /* ---- 0.0.0.4 Ore UI theme (Education/Bedrock, own CSS) ---- */
   body { font-family:"Segoe UI",system-ui,sans-serif; }
   .hot-slot,.inv-slot { background-image:var(--atlas) !important; background-size:400% 500% !important;
     image-rendering:pixelated; }
@@ -671,7 +671,7 @@
   #chat-log div,#online-panel { border-radius:2px !important; }
   .hot-more { background:#6f6f6f; border:2px solid; border-color:#a8a8a8 #2b2b2b #2b2b2b #a8a8a8; }
 
-  /* ---- 0.0.0.3 Education menu + Bedrock chat overlay ---- */
+  /* ---- 0.0.0.4 Education menu + Bedrock chat overlay ---- */
   body.menu-open #title { display:none; }
   #start-card { background:transparent !important; border:none; box-shadow:none;
     width:100vw; height:100dvh; max-width:none; max-height:none; padding:0; overflow:hidden; }
@@ -742,7 +742,7 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.3</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.4</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint">Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · V camera · Left-click mine · Right-click place · E inventory</div>
@@ -790,7 +790,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.3</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.4</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -807,6 +807,7 @@
         </select>
         <button id="pack-btn" class="ghost-btn" type="button">Load pack…</button>
         <button id="pack-reset" class="ghost-btn hidden" type="button">Reset pack</button>
+        <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="autojump-toggle" type="checkbox"> Auto-jump</label>
       </div>
       <input id="pack-input" type="file" accept=".zip,image/png,image/jpeg,image/webp" multiple hidden>
       <p id="pack-status">Default Voxemere textures. A pack you pick stays on this device only — never uploaded.</p>
@@ -849,7 +850,7 @@
     </section>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.3 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.4 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <script src="config.js"></script>
@@ -857,12 +858,14 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createWorld, BLOCKS } from './js/world.js?v=0.0.0.3';
-import { createAudio } from './js/audio.js?v=0.0.0.3';
-import { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } from './assets/atlas-data.js?v=0.0.0.3';
+const FRESH = Date.now().toString(36);
+const { createWorld, BLOCKS } = await import(`./js/world.js?t=${FRESH}`);
+const { createAudio } = await import(`./js/audio.js?t=${FRESH}`);
+const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
+  await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.3';
+const VOXEMERE_VERSION = '0.0.0.4';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1220,6 +1223,66 @@ function toggleInventory(force) {
 document.getElementById('inventory-close').addEventListener('click', () => toggleInventory(false));
 loadInventory(); renderHotbar();
 
+
+// ---- Block breaking: crack stages + hardness + particles ----
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9};
+const crackTextures = [];
+for (let stage = 0; stage < 10; stage++) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const g = cv.getContext('2d'); g.strokeStyle = 'rgba(20,14,8,.85)'; g.lineWidth = 2;
+  let seed = 1234 + stage * 777;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 3 + stage * 2; i++) {
+    let x = 32, y = 32; g.beginPath(); g.moveTo(x, y);
+    const ang = rnd() * Math.PI * 2, len = 8 + stage * 3 + rnd() * 10;
+    for (let j = 0; j < 4; j++) { x += Math.cos(ang + (rnd()-.5)) * len/4; y += Math.sin(ang + (rnd()-.5)) * len/4; g.lineTo(x, y); }
+    g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.NearestFilter;
+  crackTextures.push(tex);
+}
+const crackMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(1.004, 1.004, 1.004),
+  new THREE.MeshBasicMaterial({ map: crackTextures[0], transparent: true, depthWrite: false }));
+crackMesh.visible = false; scene.add(crackMesh);
+const breaking = { active:false, key:null, progress:0, stage:-1 };
+function stopBreaking() { breaking.active=false; breaking.key=null; breaking.progress=0; breaking.stage=-1; crackMesh.visible=false; }
+function startBreaking() { breaking.active = true; }
+const particleBursts = [];
+function spawnParticles(x, y, z) {
+  const n = 26, pos = new Float32Array(n*3), vel = [];
+  for (let i=0;i<n;i++){ pos.set([x+.5,y+.5,z+.5],i*3);
+    vel.push([(Math.random()-.5)*3.4, Math.random()*3.6, (Math.random()-.5)*3.4]); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({color:0x9a7b55,size:.09,transparent:true}));
+  scene.add(pts); particleBursts.push({pts,vel,life:.55});
+}
+function updateBreaking(dt) {
+  for (let i=particleBursts.length-1;i>=0;i--){ const b=particleBursts[i]; b.life-=dt;
+    const a=b.pts.geometry.attributes.position;
+    for(let j=0;j<b.vel.length;j++){ b.vel[j][1]-=9*dt;
+      a.array[j*3]+=b.vel[j][0]*dt; a.array[j*3+1]+=b.vel[j][1]*dt; a.array[j*3+2]+=b.vel[j][2]*dt; }
+    a.needsUpdate=true; b.pts.material.opacity=Math.max(0,b.life/.55);
+    if(b.life<=0){ scene.remove(b.pts); particleBursts.splice(i,1);} }
+  if (!breaking.active || !started || inventoryOpen) { if (!breaking.active) crackMesh.visible=false; return; }
+  const hit = currentTarget();
+  if (!hit || hit.block === 11) { stopBreaking(); breaking.active = true; return; }
+  const key = `${hit.x},${hit.y},${hit.z}`;
+  if (key !== breaking.key) { breaking.key = key; breaking.progress = 0; breaking.stage = -1; }
+  breaking.progress += dt / (HARDNESS[hit.block] ?? .8);
+  const stage = Math.min(9, Math.floor(breaking.progress * 10));
+  crackMesh.position.set(hit.x+.5, hit.y+.5, hit.z+.5);
+  crackMesh.material.map = crackTextures[stage];
+  crackMesh.visible = true;
+  if (stage !== breaking.stage) { breaking.stage = stage; voxAudio.play?.('click'); }
+  if (breaking.progress >= 1) {
+    spawnParticles(hit.x, hit.y, hit.z);
+    mineBlock();
+    breaking.key = null; breaking.progress = 0; breaking.stage = -1; crackMesh.visible = false;
+  }
+}
+
 // Target highlight
 const highlight = new THREE.LineSegments(
   new THREE.EdgesGeometry(new THREE.BoxGeometry(1.002, 1.002, 1.002)),
@@ -1273,6 +1336,14 @@ let started = false;
 const startCard = document.getElementById('start-card');
 const playBtn = document.getElementById('play-btn');
 const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+let autoJump = (() => { try { const v = localStorage.getItem('vox-autojump');
+  return v === null ? isTouch : v === '1'; } catch { return isTouch; } })();
+{
+  const t = document.getElementById('autojump-toggle');
+  if (t) { t.checked = autoJump;
+    t.addEventListener('change', () => { autoJump = t.checked;
+      try { localStorage.setItem('vox-autojump', autoJump ? '1' : '0'); } catch {} }); }
+}
 if (isTouch) {
   document.body.classList.add('touch');
   document.getElementById('start-controls').innerHTML =
@@ -1374,14 +1445,14 @@ document.getElementById('settings-btn')?.addEventListener('click', () => {
     setStatus(kind === 'education'
       ? 'Education-style textures (original art).'
       : 'Cartoon textures (Dragon Dance-inspired, original art).');
-    try { localStorage.setItem('vox-texture-pack', JSON.stringify({ kind })); } catch (e) {}
+    try { localStorage.setItem('vox-texture-pack-v4', JSON.stringify({ kind })); } catch (e) {}
   }
   packSelect?.addEventListener('change', () => {
     if (packSelect.value === 'custom') { document.getElementById('pack-input')?.click(); return; }
     applyBuiltin(packSelect.value);
   });
   try {
-    const saved = JSON.parse(localStorage.getItem('vox-texture-pack') || 'null');
+    const saved = JSON.parse(localStorage.getItem('vox-texture-pack-v4') || 'null');
     if (saved?.kind && BUILTIN[saved.kind]) {
       window.__voxPackUrl = BUILTIN[saved.kind];
       document.documentElement.style.setProperty('--atlas', `url("${BUILTIN[saved.kind]}")`);
@@ -1394,7 +1465,7 @@ document.getElementById('settings-btn')?.addEventListener('click', () => {
     }
   } catch (e) { /* private mode etc: default pack */ }
   resetBtn?.addEventListener('click', () => {
-    try { localStorage.removeItem('vox-texture-pack'); } catch (e) {}
+    try { localStorage.removeItem('vox-texture-pack-v4'); } catch (e) {}
     window.__voxPackUrl = null;
     document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
     window.VoxWorld?.setAtlasUrl?.(ATLAS_DATA_URL);
@@ -1451,6 +1522,14 @@ document.getElementById('settings-btn')?.addEventListener('click', () => {
         const stream = new Blob([comp]).stream()
           .pipeThrough(new DecompressionStream('deflate-raw'));
         bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      } else if (method === 8) {
+        // Older Android webviews: inflate via pako CDN fallback.
+        if (!window.pako) await new Promise((res, rej) => {
+          const sc = document.createElement('script');
+          sc.src = 'https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js';
+          sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+        });
+        bytes = window.pako.inflateRaw(comp);
       } else continue;
       out.set(name.split('/').pop().toLowerCase().replace(/\.[^.]+$/, ''),
               new Blob([bytes], { type: 'image/png' }));
@@ -1492,10 +1571,13 @@ document.getElementById('settings-btn')?.addEventListener('click', () => {
     });
     ctx.drawImage(base, 0, 0, 256, 320);
     let applied = 0;
+    const loaded = await Promise.all(TILE_ALIASES.map(async (aliases) => {
+      const key = aliases.find((a) => images.has(a));
+      return key ? loadImg(images.get(key)).catch(() => null) : null;
+    }));
     for (let tile = 0; tile < 20; tile++) {
-      const key = TILE_ALIASES[tile].find((a) => images.has(a));
-      if (!key) continue;
-      const img = await loadImg(images.get(key));
+      const img = loaded[tile];
+      if (!img) continue;
       const x = (tile % 4) * 64, y = Math.floor(tile / 4) * 64;
       ctx.clearRect(x, y, 64, 64);
       // Animated strips (taller than wide) use the first frame.
@@ -1507,7 +1589,7 @@ document.getElementById('settings-btn')?.addEventListener('click', () => {
     if (!applied) throw new Error('no recognised block textures found');
     const dataUrl = canvas.toDataURL('image/png');
     try {
-      localStorage.setItem('vox-texture-pack', JSON.stringify({ kind: 'custom', name: packName, dataUrl }));
+      localStorage.setItem('vox-texture-pack-v4', JSON.stringify({ kind: 'custom', name: packName, dataUrl }));
     } catch (e) { setStatus('Pack applied for this session (too large to save locally).'); }
     applyPack(dataUrl, `${packName} (${applied}/20 tiles)`);
     const sel = document.getElementById('pack-select'); if (sel) sel.value = 'custom';
@@ -1529,7 +1611,7 @@ document.getElementById('settings-btn')?.addEventListener('click', () => {
         const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
         ctx.drawImage(img, 0, 0, 256, 320);
         const dataUrl = canvas.toDataURL('image/png');
-        try { localStorage.setItem('vox-texture-pack', JSON.stringify({ kind: 'custom', name: files[0].name, dataUrl })); } catch (e) {}
+        try { localStorage.setItem('vox-texture-pack-v4', JSON.stringify({ kind: 'custom', name: files[0].name, dataUrl })); } catch (e) {}
         applyPack(dataUrl, files[0].name);
         return;
       }
@@ -1617,6 +1699,7 @@ let look = { id: null, x: 0, y: 0, sx: 0, sy: 0, t0: 0, moved: false,
 const crackBar = document.getElementById('crack-bar');
 const crackFill = document.getElementById('crack-fill');
 function stopHoldMine() {
+  stopBreaking();
   clearTimeout(look.holdTimer); clearInterval(look.mineTimer);
   look.holdTimer = look.mineTimer = null; look.holding = false;
   if (crackBar) crackBar.style.display = 'none';
@@ -1630,23 +1713,8 @@ canvas.addEventListener('pointerdown', (e) => {
            moved: false, holding: false, mined: false };
   look.holdTimer = setTimeout(() => {
     if (look.moved || !started || inventoryOpen) return;
-    look.holding = true;
-    const tStart = performance.now();
-    if (crackBar) crackBar.style.display = 'block';
-    look.mineTimer = setInterval(() => {
-      const p = Math.min(1, (performance.now() - tStart) / 420);
-      if (crackFill) crackFill.style.width = (p * 100) + '%';
-      if (p >= 1) {
-        if (!window.VoxGame?.attack?.()) mineBlock();
-        look.mined = true;
-        clearInterval(look.mineTimer);
-        // keep mining while held, Bedrock-style
-        look.mineTimer = setInterval(() => {
-          if (!window.VoxGame?.attack?.()) mineBlock();
-        }, 380);
-        if (crackBar) crackBar.style.display = 'none';
-      }
-    }, 30);
+    look.holding = true; look.mined = true;
+    if (!window.VoxGame?.attack?.()) startBreaking();
   }, 320);
 });
 canvas.addEventListener('pointermove', (e) => {
@@ -1697,11 +1765,11 @@ canvas.addEventListener('mousedown', (e) => {
   if (!started || inventoryOpen) return;
   voxAudio.unlock?.();
   if (!isTouch && document.pointerLockElement !== canvas) return; // click first locks
-  if (e.button === 0) { mouseMine = true; if (!window.VoxGame?.attack?.()) mineBlock(); actionTimer = 0.24; }
+  if (e.button === 0) { mouseMine = true; if (!window.VoxGame?.attack?.()) startBreaking(); }
   if (e.button === 2) { mousePlace = true; placeBlock(); actionTimer = 0.24; }
 });
 window.addEventListener('mouseup', (e) => {
-  if (e.button === 0) mouseMine = false;
+  if (e.button === 0) { mouseMine = false; stopBreaking(); }
   if (e.button === 2) mousePlace = false;
 });
 window.addEventListener('wheel', (e) => {
@@ -1761,6 +1829,14 @@ function step(dt) {
   player.vel.x += (wishDir.x * speed * (moving ? 1 : 0) - player.vel.x) * blend;
   player.vel.z += (wishDir.z * speed * (moving ? 1 : 0) - player.vel.z) * blend;
 
+  // Auto-jump (Bedrock): grounded + moving into a 1-block step with headroom.
+  if (autoJump && player.grounded && !crouching && moving && world?.isSolid) {
+    const ax = Math.floor(player.pos.x + wishDir.x * 0.62);
+    const az = Math.floor(player.pos.z + wishDir.z * 0.62);
+    const fy = Math.floor(player.pos.y + 0.1);
+    if (world.isSolid(ax, fy, az) && !world.isSolid(ax, fy + 1, az) &&
+        !world.isSolid(ax, fy + 2, az)) player.jumpBuffer = Math.max(player.jumpBuffer, 0.1);
+  }
   // Gravity + jumping (coyote time + input buffering = forgiving jumps).
   player.coyote = player.grounded ? 0.12 : Math.max(0, player.coyote - dt);
   player.jumpBuffer = Math.max(0, player.jumpBuffer - dt);
@@ -1776,6 +1852,10 @@ function step(dt) {
 
   const wasGrounded = player.grounded;
   const fallSpeed = player.vel.y;
+  if (!player.grounded) {
+    player.peakY = Math.max(player.peakY ?? player.pos.y, player.pos.y);
+    player.airTime = (player.airTime || 0) + dt;
+  }
   player.lastFallSpeed = fallSpeed; // exposed for fall damage (Gold's slice)
   const delta = player.vel.clone().multiplyScalar(dt);
   if (world?.resolveMovement) {
@@ -1795,10 +1875,14 @@ function step(dt) {
     if (res.hitX) player.vel.x = 0;
     if (res.hitZ) player.vel.z = 0;
     if (res.hitY || player.grounded) {
-      if (!wasGrounded && fallSpeed < -6) {
-        player.squash = Math.min(0.55, -fallSpeed * 0.028);
-        voxAudio.play?.('land');
-        window.VoxGame?.onLand?.(fallSpeed);
+      if (!wasGrounded) {
+        const fallDistance = Math.max(0, (player.peakY ?? player.pos.y) - player.pos.y);
+        if (fallDistance > 1.2 && (player.airTime || 0) > 0.25 && fallSpeed < -6) {
+          player.squash = Math.min(0.55, -fallSpeed * 0.028);
+          voxAudio.play?.('land');
+          window.VoxGame?.onLand?.(fallSpeed, fallDistance);
+        }
+        player.peakY = player.pos.y; player.airTime = 0;
       }
       if (player.vel.y < 0) player.vel.y = 0;
     }
@@ -2064,8 +2148,12 @@ const voxGameHooks = {
   },
   applyKnockback: (kb) => {
     if (!kb) return;
-    player.vel.x += kb.x || 0; player.vel.y = Math.max(player.vel.y, kb.y || 0);
-    player.vel.z += kb.z || 0;
+    const now = performance.now();
+    if (now - (player.lastKbAt || 0) < 250) return; // no stacking impulses
+    player.lastKbAt = now;
+    const cap = (v, m) => Math.max(-m, Math.min(m, v || 0));
+    player.vel.x += cap(kb.x, 9); player.vel.z += cap(kb.z, 9);
+    if ((kb.y || 0) > 0) { player.vel.y = Math.max(player.vel.y, Math.min(kb.y, 7)); player.grounded = false; }
   },
   onSwing: () => { localCharacter.armR.rotation.x = -2.4; voxAudio.play?.('click'); },
   onHurt: () => { voxAudio.play?.('hurt'); player.squash = 0.4; },
@@ -2100,9 +2188,9 @@ const voxUIHooks = {
     ...[...remotePlayers.values()].map((r) => ({ username: r.username, health: null, ping: null }))
   ]
 };
-import('./js/game.js?v=0.0.0.3').then((m) => m.initVoxGame?.(voxGameHooks))
+import(`./js/game.js?t=${FRESH}`).then((m) => m.initVoxGame?.(voxGameHooks))
   .catch(() => { /* gameplay slice absent — shell-only mode */ });
-import('./js/ui.js?v=0.0.0.3').then((m) => m.initVoxUI?.(voxUIHooks))
+import(`./js/ui.js?t=${FRESH}`).then((m) => m.initVoxUI?.(voxUIHooks))
   .catch(() => { /* UI slice absent — shell-only mode */ });
 
 const authStatus = document.getElementById('auth-status');
@@ -2494,14 +2582,15 @@ function frame(now) {
     accumulator -= STEP;
   }
   updateMultiplayer(dt);
+  updateBreaking(dt);
   world?.update?.(dt);
   // Night readability floor (never pitch black on a phone)
   if (hemi.intensity < 0.38) hemi.intensity = 0.38;
   if (sun.intensity < 0.22) sun.intensity = 0.22;
   // Hold-to-mine/place repeat
-  if (started && (mouseMine || mousePlace)) {
+  if (started && mousePlace) {
     actionTimer -= dt;
-    if (actionTimer <= 0) { actionTimer = 0.24; mouseMine ? mineBlock() : placeBlock(); }
+    if (actionTimer <= 0) { actionTimer = 0.24; placeBlock(); }
   }
   // Block highlight
   const hit = started && !inventoryOpen ? currentTarget() : null;
@@ -2602,7 +2691,7 @@ window.addEventListener('resize', () => {
   });
 }
 
-// ---- XP + locator bar (0.0.0.3) ----
+// ---- XP + locator bar (0.0.0.4) ----
 let xpTotal = 0;
 function xpLevelInfo(total) {
   let level = 0, rest = total, need = 20;
@@ -2667,8 +2756,8 @@ try { const u = new URL(location.href);
   if (u.searchParams.has('v')) { u.searchParams.delete('v');
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
-// ---- update check + player persistence (0.0.0.3) ----
-const RUNNING_VERSION = '0.0.0.3';
+// ---- update check + player persistence (0.0.0.4) ----
+const RUNNING_VERSION = '0.0.0.4';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -2710,13 +2799,33 @@ function savePlayerState() {
   // silently keep local-only until Gold runs it in the dashboard.
   if (supabaseClient && currentUser && !playAsGuest) {
     supabaseClient.from('player_state').upsert({
-      id: currentUser.id, pos: state.pos, inventory: state.inventory,
+      id: currentUser.id, position: { ...state.pos, yaw: state.yaw, pitch: state.pitch }, inventory: state.inventory,
       health: state.health ?? 20, spawn: state.spawn, xp: state.xp ?? 0,
       updated_at: new Date().toISOString()
     }).then(() => {}, () => {});
   }
 }
 function restorePlayerState() {
+  // Supabase player_state (id, position, inventory, health, xp, spawn)
+  if (supabaseClient && currentUser && !playAsGuest) {
+    supabaseClient.from('player_state').select('*').eq('id', currentUser.id)
+      .maybeSingle().then(({ data }) => {
+        if (!data) return;
+        if (Number.isFinite(data.xp)) { xpTotal = data.xp; renderXP(); }
+        const pos = data.position;
+        if (pos && Number.isFinite(pos.x)) {
+          player.pos.set(pos.x, Math.max(pos.y ?? 20, 1), pos.z);
+          if (Number.isFinite(pos.yaw)) player.yaw = pos.yaw;
+          if (Number.isFinite(pos.pitch)) player.pitch = pos.pitch;
+        }
+        if (data.inventory?.counts) {
+          inventory.counts = data.inventory.counts;
+          if (Array.isArray(data.inventory.hotbar)) inventory.hotbar = data.inventory.hotbar;
+          renderHotbar();
+        }
+        if (Number.isFinite(data.health)) window.VoxGame?.setHealth?.(data.health);
+      }, () => {});
+  }
   try {
     const s = JSON.parse(localStorage.getItem(playerStateKey()) || 'null');
     if (Number.isFinite(s?.xp)) { xpTotal = s.xp; renderXP(); }

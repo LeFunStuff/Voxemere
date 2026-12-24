@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.3**
+**Version 0.0.0.4**
 
 ## Play
 
@@ -12,7 +12,7 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
 
-## What's in 0.0.0.3
+## What's in 0.0.0.4
 
 - Chunked procedural voxel terrain with hills, trees, sand, snow and an
   underground — generated deterministically on your device, so the world

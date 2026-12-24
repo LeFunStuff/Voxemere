@@ -826,6 +826,10 @@ export function createWorld(opts = {}) {
         out.onGround = true;
       }
     }
+    if (worldBorder !== null) {
+      p.x = Math.max(-worldBorder, Math.min(worldBorder, p.x));
+      p.z = Math.max(-worldBorder, Math.min(worldBorder, p.z));
+    }
     return out;
   }
 
@@ -871,9 +875,21 @@ export function createWorld(opts = {}) {
   const SKY = {
     day: [0.53, 0.78, 0.98], sunset: [0.98, 0.55, 0.30], night: [0.08, 0.11, 0.24],
   };
+  let daylightCycle = true, frozenTime = null, worldBorder = null;
   function timeOfDay() {
+    if (!daylightCycle && frozenTime !== null) return frozenTime;
     const now = Date.now() / 1000 + (timeOffset || 0);
     return ((now % DAY_LENGTH_S) + DAY_LENGTH_S) % DAY_LENGTH_S / DAY_LENGTH_S;
+  }
+  function setDaylightCycle(on) {
+    if (!on && daylightCycle) frozenTime = timeOfDay();
+    daylightCycle = !!on;
+    if (on && frozenTime !== null) { setTimeOfDay(frozenTime); frozenTime = null; }
+    return daylightCycle;
+  }
+  function setWorldBorder(size) {
+    worldBorder = Number.isFinite(size) && size > 0 ? size / 2 : null;
+    return worldBorder;
   }
   function setTimeOfDay(t) {
     if (t === null || t === undefined) { timeOffset = null; return timeOfDay(); }
@@ -1028,7 +1044,7 @@ export function createWorld(opts = {}) {
     collide: resolveMovement, // alias
     playerPos, playerVel,
     onBlockEdit(cb) { listeners.add(cb); return () => listeners.delete(cb); },
-    update, timeOfDay, setTimeOfDay, setAtlasUrl,
+    update, timeOfDay, setTimeOfDay, setAtlasUrl, setDaylightCycle, setWorldBorder,
     loadedRadius, isReadyAtSpawn,
     flushEdits: () => flushDb(),
     stats: () => ({
