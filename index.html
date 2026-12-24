@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.5</title>
+<title>Voxemere 0.0.0.6</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -173,7 +173,7 @@
     border: 0; border-radius: 999px; padding: 0 17px; font: inherit; font-weight: 900;
     color: #fff; background: var(--red); cursor: pointer;
   }
-  /* ---- 0.0.0.5 shell: compact HUD, hotbar, inventory (UI polish: Gold's slice) ---- */
+  /* ---- 0.0.0.6 shell: compact HUD, hotbar, inventory (UI polish: Gold's slice) ---- */
   #version-tag { font-size: 11px; font-weight: 900; letter-spacing: .08em; opacity: .9; }
   #hotbar {
     left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -364,7 +364,7 @@
     #inventory-panel { padding: 12px; }
     #inventory-panel h3 { font-size: 17px; margin-bottom: 6px; }
   }
-  /* ---- 0.0.0.5 Education-style menu + HUD proportions (own CSS/art) ---- */
+  /* ---- 0.0.0.6 Education-style menu + HUD proportions (own CSS/art) ---- */
   #menu-vignette {
     position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none;
     background:
@@ -543,7 +543,7 @@
     box-shadow: 0 6px 18px rgba(0,0,0,.3);
   }
 
-  /* ---- 0.0.0.5: locator bar, XP, crouch ---- */
+  /* ---- 0.0.0.6: locator bar, XP, crouch ---- */
   #crouch-btn { background: rgba(90,90,110,.82); right: calc(var(--sar) + var(--btn) + 10px);
     bottom: calc(var(--sab) + var(--btn) * 2.36 + 20px); }
   @media (orientation: portrait) and (max-width: 700px) {
@@ -573,7 +573,7 @@
   #xp-fill { height: 100%; width: 0%; background: #57d93d;
     transition: width .25s ease; }
 
-  /* ---- 0.0.0.5: Bedrock/Education HUD restyle ---- */
+  /* ---- 0.0.0.6: Bedrock/Education HUD restyle ---- */
   :root { --btn: clamp(46px, 11vmin, 58px); }
   body:not(.menu-open) #title { background:none; border:none; box-shadow:none; padding:2px 4px; opacity:.85; }
   body:not(.menu-open) #title h1 { font-size:13px; letter-spacing:.5px; text-shadow:1px 1px 0 rgba(0,0,0,.55); }
@@ -624,7 +624,7 @@
   #crack-fill { height:100%; width:0%; background:#fff; }
   body.menu-open #crack-bar { display:none !important; }
 
-  /* ---- 0.0.0.5 round 2 ---- */
+  /* ---- 0.0.0.6 round 2 ---- */
   .hot-slot { background-color:rgba(0,0,0,.45) !important; }
   #locator-bar { width:min(190px,34vw); height:8px; bottom:calc(var(--sab) + var(--slot) + 40px); }
   #xp-wrap { width:min(260px,46vw); }
@@ -643,7 +643,7 @@
     background-image:var(--atlas); background-size:400% 500%; background-position:var(--vm-pos,0 0);
     image-rendering:pixelated; transform:skewY(-38deg); transform-origin:top left; filter:brightness(.72); }
 
-  /* ---- 0.0.0.5 Ore UI theme (Education/Bedrock, own CSS) ---- */
+  /* ---- 0.0.0.6 Ore UI theme (Education/Bedrock, own CSS) ---- */
   body { font-family:"Segoe UI",system-ui,sans-serif; }
   .hot-slot,.inv-slot { background-image:var(--atlas) !important; background-size:400% 500% !important;
     image-rendering:pixelated; }
@@ -671,7 +671,7 @@
   #chat-log div,#online-panel { border-radius:2px !important; }
   .hot-more { background:#6f6f6f; border:2px solid; border-color:#a8a8a8 #2b2b2b #2b2b2b #a8a8a8; }
 
-  /* ---- 0.0.0.5 Education menu + Bedrock chat overlay ---- */
+  /* ---- 0.0.0.6 Education menu + Bedrock chat overlay ---- */
   body.menu-open #title { display:none; }
   #start-card { background:transparent !important; border:none; box-shadow:none;
     width:100vw; height:100dvh; max-width:none; max-height:none; padding:0; overflow:hidden; }
@@ -732,6 +732,18 @@
   #chat-suggest div b { color:#7ee787; }
   #chat-suggest div span { color:#bbb; margin-left:8px; font-size:12px; }
   #chat-suggest div.sel { background:rgba(60,133,39,.55); }
+
+  /* first-person arm + held block */
+  #vm-arm { position:absolute; right:-8px; bottom:-28px; width:26px; height:64px;
+    background:linear-gradient(180deg,#f2b98a 0 34%,#d92b2b 34% 100%);
+    transform:rotate(24deg); transform-origin:top center;
+    border:2px solid rgba(0,0,0,.35); box-shadow:inset -6px 0 0 rgba(0,0,0,.18); }
+  body.first-person #viewmodel { animation:vm-bob 1.6s ease-in-out infinite; }
+  @keyframes vm-bob { 0%,100%{margin-bottom:0} 50%{margin-bottom:5px} }
+  #viewmodel.swing { animation:vm-swing .32s ease-out !important; }
+  @keyframes vm-swing { 0%{transform:perspective(220px) rotateY(-24deg) rotateX(10deg)}
+    40%{transform:perspective(220px) rotateY(-38deg) rotateX(46deg) translate(-16px,14px)}
+    100%{transform:perspective(220px) rotateY(-24deg) rotateX(10deg)} }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -742,7 +754,7 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.5</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.6</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint">Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · V camera · Left-click mine · Right-click place · E inventory</div>
@@ -752,7 +764,7 @@
 <button id="fullscreen-btn" type="button" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
 <button id="chat-toggle" type="button" title="Chat" aria-label="Toggle chat">💬</button>
 <div id="crack-bar"><div id="crack-fill"></div></div>
-<div id="viewmodel" aria-hidden="true"></div>
+<div id="viewmodel" aria-hidden="true"><div id="vm-arm"></div></div>
 <div id="locator-bar" aria-hidden="true"><span class="loc-centre"></span></div>
 <div id="xp-wrap"><div id="xp-level">0</div><div id="xp-bar"><div id="xp-fill"></div></div></div>
 <button id="update-banner" type="button" class="hidden">Update available — tap to reload</button>
@@ -790,7 +802,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.5</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.6</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -850,7 +862,7 @@
     </section>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.5 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.6 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <script src="config.js"></script>
@@ -865,7 +877,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.5';
+const VOXEMERE_VERSION = '0.0.0.6';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1305,7 +1317,10 @@ function currentTarget() {
   const d = lookDir();
   return world.raycastBlock(eyePos(), { x: d.x, y: d.y, z: d.z }, 7);
 }
-function mineBlock() {
+function swingViewmodel() { const vm = document.getElementById('viewmodel');
+  if (!vm) return; vm.classList.remove('swing'); void vm.offsetWidth; vm.classList.add('swing');
+  setTimeout(() => vm.classList.remove('swing'), 340); }
+function mineBlock() { swingViewmodel();
   const hit = currentTarget();
   if (!hit || hit.block === 11) { if (hit) voxAudio.play?.('error'); return; } // bedrock unbreakable
   world.setBlock(hit.x, hit.y, hit.z, 0, { broadcast: true });
@@ -1313,7 +1328,7 @@ function mineBlock() {
   gainXP(2);
   voxAudio.play?.('break');
 }
-function placeBlock() {
+function placeBlock() { swingViewmodel();
   const hit = currentTarget();
   if (!hit) return;
   const id = inventory.hotbar[inventory.selected];
@@ -1736,7 +1751,7 @@ for (const ev of ['pointerup', 'pointercancel']) {
     const wasTap = ev === 'pointerup' && !look.moved && !look.holding && dt < 320;
     stopHoldMine();
     look.id = null;
-    if (wasTap && started && !inventoryOpen) placeBlock();
+    if (wasTap && started && !inventoryOpen) { if (!window.VoxGame?.attack?.()) placeBlock(); else swingViewmodel(); }
   });
 }
 
@@ -2711,7 +2726,7 @@ window.addEventListener('resize', () => {
   });
 }
 
-// ---- XP + locator bar (0.0.0.5) ----
+// ---- XP + locator bar (0.0.0.6) ----
 let xpTotal = 0;
 function xpLevelInfo(total) {
   let level = 0, rest = total, need = 20;
@@ -2776,8 +2791,8 @@ try { const u = new URL(location.href);
   if (u.searchParams.has('v')) { u.searchParams.delete('v');
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
-// ---- update check + player persistence (0.0.0.5) ----
-const RUNNING_VERSION = '0.0.0.5';
+// ---- update check + player persistence (0.0.0.6) ----
+const RUNNING_VERSION = '0.0.0.6';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
