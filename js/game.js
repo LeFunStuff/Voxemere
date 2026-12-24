@@ -291,7 +291,7 @@ export function runCommand(raw) {
     case 'help':
       say('Commands: /tp x y z · /spawn · /heal · /kill · /give <block> [n] · ' +
           '/timeset day|night|noon|midnight · /clear · /list · /seed · /me <action> · ' +
-          '/emote <name> · /version');
+          '/fill · /setblock · /emote <name> · /version');
       return true;
     case 'tp':
     case 'teleport': {
@@ -309,6 +309,61 @@ export function runCommand(raw) {
       if ([x, y, z].some(Number.isNaN)) { say('Usage: /tp x y z'); return true; }
       state.hooks.teleport?.(x, y, z);
       say(`Teleported to ${Math.round(x)}, ${Math.round(y)}, ${Math.round(z)}`);
+      return true;
+    }
+    case 'fill': {
+      const me = state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
+      const parse = (v, base) => v?.startsWith('~')
+        ? Math.floor(base) + (Number(v.slice(1)) || 0) : Number(v);
+      const [x1, y1, z1, x2, y2, z2] = [
+        parse(args[0], me.x), parse(args[1], me.y), parse(args[2], me.z),
+        parse(args[3], me.x), parse(args[4], me.y), parse(args[5], me.z)];
+      const block = (args[6] || '').toLowerCase();
+      if ([x1, y1, z1, x2, y2, z2].some(Number.isNaN) || !block) {
+        say('Usage: /fill x1 y1 z1 x2 y2 z2 <block>');
+        return true;
+      }
+      const volume = (Math.abs(x2 - x1) + 1) * (Math.abs(y2 - y1) + 1) *
+        (Math.abs(z2 - z1) + 1);
+      if (volume > 32768) {
+        say(`Fill too big: ${volume} blocks (max 32768)`);
+        return true;
+      }
+      if (window.VoxWorld?.fill) {
+        const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, block);
+        say(done === false ? `Unknown block: ${block}`
+          : `Filled ${volume} blocks with ${block}`);
+      } else if (window.VoxWorld?.setBlock) {
+        if (volume > 4096) {
+          say('Bulk fill hook not ready yet — keep fills under 4096 blocks');
+          return true;
+        }
+        let placed = 0;
+        for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++)
+          for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++)
+            for (let z = Math.min(z1, z2); z <= Math.max(z1, z2); z++)
+              if (window.VoxWorld.setBlock(x, y, z, block) !== false) placed++;
+        say(placed ? `Filled ${placed} blocks with ${block}`
+          : `Unknown block: ${block}`);
+      } else {
+        say('World not ready yet');
+      }
+      return true;
+    }
+    case 'setblock': {
+      const me = state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
+      const parse = (v, base) => v?.startsWith('~')
+        ? Math.floor(base) + (Number(v.slice(1)) || 0) : Number(v);
+      const x = parse(args[0], me.x), y = parse(args[1], me.y), z = parse(args[2], me.z);
+      const block = (args[3] || '').toLowerCase();
+      if ([x, y, z].some(Number.isNaN) || !block) {
+        say('Usage: /setblock x y z <block>');
+        return true;
+      }
+      const done = window.VoxWorld?.setBlock?.(x, y, z, block);
+      say(done === false || done === undefined
+        ? `Could not set ${block} there`
+        : `Set ${block} at ${x}, ${y}, ${z}`);
       return true;
     }
     case 'spawn':
