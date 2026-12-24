@@ -3,6 +3,8 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
+**Version 0.0.0.0**
+
 ## Play
 
 Play it in a browser via GitHub Pages, or open `index.html` locally.
@@ -10,40 +12,43 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
 
+## What's in 0.0.0.0
+
+- Chunked procedural voxel terrain with hills, trees, sand, snow and an
+  underground — generated deterministically on your device, so the world
+  is effectively endless
+- Break and place blocks, synced live in multiplayer and saved between
+  sessions (only your edits are stored, never the generated terrain)
+- Hotbar, inventory and crafting (try turning a log into planks)
+- Day / night cycle that everyone sees at the same time
+- Synthesised sound effects and gentle generative music (no audio files)
+- First-person and third-person cameras (press **V** / **C**, or the
+  CAMERA button on touch devices)
+- Email accounts, saved avatar customisation, nameplates, online list
+  and chat
+
+## Controls
+
+- **Desktop:** WASD / arrows to move, mouse to look, Space to jump,
+  Shift to sprint, left-click to mine, right-click to place,
+  1–9 / scroll for hotbar, **E** for inventory
+- **Mobile / tablet:** virtual joystick, drag to look, JUMP / SPRINT /
+  CAMERA / MINE / PLACE buttons, tap hotbar slots
+
 ## Multiplayer, accounts and avatars
 
-Voxemere uses [Supabase](https://supabase.com) for:
-
-- **Accounts** — email + password sign-up and log-in, with email confirmation.
-  Passwords are handled only by Supabase Auth; Voxemere never stores them.
-- **Avatars** — each account has a saved profile with a username and avatar
-  (top / trousers / accent / skin / hair colours, plus headband, hat or crown).
-- **Multiplayer** — Supabase Realtime presence and broadcast, so logged-in
-  players see each other move in the same world, with nameplates, an online
-  list and simple chat.
-
-## Current prototype
-
-- Basic player physics: gravity, jumping (with coyote time and jump
-  buffering), smooth acceleration and friction
-- Smooth first-person and third-person cameras (press **V** / **C**, or the
-  CAMERA button on touch devices)
-- Always-blue sky with sun glow and drifting stylised clouds
-- Infinite grey baseplate that follows the player
-- Vibrant, saturated, clean graphics with soft shadows
-- Animated blocky player character (walk cycle, air pose, squash-and-stretch)
-- Email accounts, saved avatar customisation and multiplayer
-- Desktop controls: WASD / arrows, mouse look (pointer lock), Space to jump,
-  Shift to sprint
-- Tablet / mobile controls: virtual joystick, drag to look, JUMP / SPRINT /
-  CAMERA buttons
+Voxemere uses [Supabase](https://supabase.com) for accounts (email +
+password; passwords are handled only by Supabase Auth and never stored
+by Voxemere), saved avatar profiles, realtime multiplayer, and storing
+block edits.
 
 ## Roadmap
 
-- [ ] Voxel terrain (grass, dirt, stone, wood, leaves, sand)
-- [ ] Break and place blocks (synced in multiplayer)
-- [ ] Hotbar / simple inventory
-- [ ] Trees, hills and water
-- [ ] Day / night cycle
-- [ ] Health and fall damage
+- [x] Voxel terrain (grass, dirt, stone, wood, leaves, sand…)
+- [x] Break and place blocks (synced + saved)
+- [x] Hotbar / inventory / crafting
+- [x] Trees and hills
+- [x] Day / night cycle
+- [ ] Health, combat and fall damage
+- [ ] Water, mobs, weather
 - [ ] Friends list and private worlds

@@ -1,0 +1,968 @@
+// ============================================================================
+// Voxemere 0.0.0.0 — js/world.js  (Muse's slice: voxel engine / world)
+//
+// Chunked, deterministic, seeded voxel terrain for Three.js 0.160.
+// The shell (index.html) imports this module; gameplay/UI/combat live elsewhere.
+//
+// USAGE
+//   import { createWorld, BLOCKS } from './js/world.js';
+//   const world = createWorld({
+//     scene,                 // THREE.Scene (required for rendering)
+//     renderer,              // optional, used only for texture anisotropy
+//     camera,                // optional, fallback for player position
+//     getPlayerPos: () => ({x, y, z}),   // player FEET position (preferred)
+//     getPlayerVel: () => ({x, y, z}),   // optional; exposed via playerVel()
+//     sendBlockEdit: ({x, y, z, b, by}) => { /* shell broadcasts (Realtime) */ },
+//     username: () => 'Azure',           // string or () => string
+//     userId: () => uuidOrNull,          // optional; only sent to DB if a
+//                                        // valid uuid (updated_by is uuid)
+//     supabase,              // Supabase client or null (persistence degrades
+//                            // gracefully to localStorage-only without it)
+//     lights: { sun, hemi }, // optional DirectionalLight + HemisphereLight
+//     atlasUrl,              // optional; default ../assets/atlas.png relative
+//                            // to this module
+//     renderDistance: 4,     // optional, chunk radius (default 4)
+//     onRemoteEdit: (e) => {},           // optional extra remote-edit hook
+//   });
+//   // every frame:  world.update(dt);
+//   // also available as window.VoxWorld once created.
+//
+// COORDINATES
+//   Block (x,y,z) occupies [x,x+1] x [y,y+1] x [z,z+1]. y=0 is bedrock,
+//   world height is 48 (y 0..47). Player positions are FEET-centre.
+//
+// PERSISTENCE / CAPACITY DESIGN
+//   Terrain (incl. underground) is 100% procedural + deterministic from SEED
+//   on the client. Supabase stores ONLY player edit diffs, never generated
+//   blocks. Edits live in an overlay Map keyed "x,y,z" on top of generation.
+//   - localStorage 'voxemere-edits-v1' is loaded synchronously at startup
+//     and rewritten (debounced) on every edit, so edits survive offline /
+//     guest play (world_blocks writes require an authenticated user).
+//   - DB reads are REGION-SCOPED, never a whole-table fetch: the world is
+//     divided into 128x128-block regions (8x8 chunks); regions overlapping
+//     the render-distance square around the player are queried with an
+//     x/z bounding box (paged at 1000 rows), cached, and newly entered
+//     regions are fetched as the player moves. Rows for unloaded chunks
+//     simply sit in the overlay until that chunk is built. DB rows win over
+//     localStorage, except coordinates with a not-yet-flushed local edit
+//     (those are newer than anything the DB can return).
+//   - DB writes are a batched/debounced upsert queue: broadcast happens
+//     immediately via sendBlockEdit (shell's job), the DB write flushes
+//     every ~1.5s or at 50 queued edits, coalescing repeat edits to the
+//     same block (last wins). One retry on failure, then the edit remains
+//     in localStorage only. Air is stored as a tombstone row block_type '0'
+//     (so a mined-out generated block stays mined for everyone).
+//   - Schema (public.world_blocks): x/y/z int, block_type TEXT (we store
+//     String(blockId), '0'..'15'), updated_by uuid, updated_at, PK (x,y,z).
+//   - MIGRATION PATH (multi-world, stretch): there is deliberately no
+//     world/dimension column yet. WORLD_ID below + buildEditQuery() /
+//     buildEditRow() are the single place to add `.eq('world', WORLD_ID)`
+//     and `world: WORLD_ID` when that column exists.
+//
+// DAY/NIGHT
+//   Deterministic from epoch so all clients agree without syncing:
+//   full cycle 600s, timeOfDay() = ((Date.now()/1000) % 600) / 600.
+//   0.00 dawn, 0.25 noon, 0.50 dusk, 0.75 midnight.
+//   setTimeOfDay(t) shifts a local offset (debug); setTimeOfDay(null)
+//   returns to pure epoch time.
+//
+// BLOCK -> TILE CHOICES (atlas 4x4, row 0 at top; see TILE indices in BLOCKS)
+//   snow:          top 14, side 14, bottom 2 (dirt) — no dedicated snow-side
+//                  tile exists in the atlas spec, so the side reuses the
+//                  snow tile rather than grass_side.
+//   crafting table: top 6 (planks), side 4 (log_side), bottom 6 (planks) —
+//                  no dedicated tile exists; log side reads as a workbench
+//                  frame. Swap here when the atlas gains a real tile.
+//
+// NOTES / LIMITATIONS
+//   - Face-culled meshing (not greedy), one BufferGeometry per chunk,
+//     per-face vertex-colour shading. No per-vertex AO (kept cheap for
+//     phones; face shading carries the depth cue).
+//   - Leaves are opaque (fast-graphics style) so canopies cull well.
+//     Glass is the only non-opaque solid; glass-glass faces are culled.
+//   - Glow blocks use a bright tile + >1 vertex colour; no dynamic point
+//     lights (too expensive on phones), so they don't light neighbours.
+//   - setBlock does not protect bedrock — gameplay rules are the shell's.
+// ============================================================================
+
+import * as THREE from 'three';
+
+// ---- constants -------------------------------------------------------------
+export const SEED = 1337;
+export const WORLD_ID = 'main'; // future world/dimension column value (unused in queries yet)
+export const WORLD_HEIGHT = 48;
+export const CHUNK_SIZE = 16;
+const REGION_CHUNKS = 8; // 128x128 blocks per DB fetch region
+const DEFAULT_RENDER_DISTANCE = 4;
+const DAY_LENGTH_S = 600;
+const LS_KEY = 'voxemere-edits-v1';
+const DB_TABLE = 'world_blocks';
+const DB_PAGE = 1000;
+const FLUSH_MS = 1500;
+const FLUSH_MAX = 50;
+
+// ---- block registry --------------------------------------------------------
+// tiles: atlas tile indices (4x4 grid, row 0 at top)
+export const BLOCKS = {
+  0:  { name: 'air',            tiles: { top: 0,  side: 0,  bottom: 0  }, solid: false, opaque: false },
+  1:  { name: 'grass',          tiles: { top: 0,  side: 1,  bottom: 2  }, solid: true,  opaque: true  },
+  2:  { name: 'dirt',           tiles: { top: 2,  side: 2,  bottom: 2  }, solid: true,  opaque: true  },
+  3:  { name: 'stone',          tiles: { top: 3,  side: 3,  bottom: 3  }, solid: true,  opaque: true  },
+  4:  { name: 'log',            tiles: { top: 5,  side: 4,  bottom: 5  }, solid: true,  opaque: true  },
+  5:  { name: 'planks',         tiles: { top: 6,  side: 6,  bottom: 6  }, solid: true,  opaque: true  },
+  6:  { name: 'leaves',         tiles: { top: 7,  side: 7,  bottom: 7  }, solid: true,  opaque: true  },
+  7:  { name: 'sand',           tiles: { top: 8,  side: 8,  bottom: 8  }, solid: true,  opaque: true  },
+  8:  { name: 'glass',          tiles: { top: 9,  side: 9,  bottom: 9  }, solid: true,  opaque: false },
+  9:  { name: 'brick',          tiles: { top: 10, side: 10, bottom: 10 }, solid: true,  opaque: true  },
+  10: { name: 'cobblestone',    tiles: { top: 11, side: 11, bottom: 11 }, solid: true,  opaque: true  },
+  11: { name: 'bedrock',        tiles: { top: 12, side: 12, bottom: 12 }, solid: true,  opaque: true  },
+  12: { name: 'glow',           tiles: { top: 13, side: 13, bottom: 13 }, solid: true,  opaque: true  },
+  13: { name: 'snow',           tiles: { top: 14, side: 14, bottom: 2  }, solid: true,  opaque: true  },
+  14: { name: 'gravel',         tiles: { top: 15, side: 15, bottom: 15 }, solid: true,  opaque: true  },
+  15: { name: 'crafting table', tiles: { top: 6,  side: 4,  bottom: 6  }, solid: true,  opaque: true  },
+};
+
+// ---- deterministic noise ---------------------------------------------------
+function hash2(x, z, salt = 0) {
+  let h = (SEED ^ Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(salt | 0, 974711)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function hash3(x, y, z, salt = 0) {
+  let h = (SEED ^ Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 2246822519) ^ Math.imul(z | 0, 668265263) ^ Math.imul(salt | 0, 974711)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+const smooth = (t) => t * t * (3 - 2 * t);
+function valueNoise(x, z, salt = 0) {
+  const xi = Math.floor(x), zi = Math.floor(z);
+  const xf = x - xi, zf = z - zi;
+  const u = smooth(xf), v = smooth(zf);
+  const a = hash2(xi, zi, salt), b = hash2(xi + 1, zi, salt);
+  const c = hash2(xi, zi + 1, salt), d = hash2(xi + 1, zi + 1, salt);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; // 0..1
+}
+function fbm(x, z, octaves, salt = 0) {
+  let sum = 0, amp = 0.5, norm = 0, fx = x, fz = z;
+  for (let i = 0; i < octaves; i++) {
+    sum += amp * valueNoise(fx, fz, salt + i * 101);
+    norm += amp; amp *= 0.5; fx *= 2.03; fz *= 2.03;
+  }
+  return sum / norm; // 0..1
+}
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// Terrain surface height (y of the top ground block) for a column.
+const heightCache = new Map();
+export function terrainHeight(x, z) {
+  const key = x + ',' + z;
+  let h = heightCache.get(key);
+  if (h !== undefined) return h;
+  // fbm clusters around 0.5; remap to widen the spread so low sand areas
+  // and high snow peaks actually occur (median height stays ~20).
+  const remap = (v) => clamp((v - 0.5) * 1.6 + 0.5, 0, 1);
+  const continent = remap(fbm(x * 0.008 + 100, z * 0.008 - 100, 4, 11));
+  const hills = remap(fbm(x * 0.03 - 50, z * 0.03 + 50, 3, 23));
+  let raw = 7 + continent * 19 + hills * 7; // ~7..33, median ~20
+  // Flatten near spawn so players don't start on a cliff.
+  const dist = Math.hypot(x, z);
+  const t = smooth(clamp((dist - 6) / 18, 0, 1));
+  raw = lerp(16, raw, t);
+  h = clamp(Math.floor(raw), 6, WORLD_HEIGHT - 12);
+  if (heightCache.size > 40000) heightCache.clear();
+  heightCache.set(key, h);
+  return h;
+}
+
+function surfaceBlock(x, z, h) {
+  if (h >= 27) return 13; // snow on high ground
+  if (h <= 13) return 7;  // sand in low areas
+  if (fbm(x * 0.06 + 500, z * 0.06 - 500, 2, 37) > 0.74) return 14; // gravel patches
+  return 1; // grass
+}
+
+// Trees: one candidate column per 6x6 cell (deterministic, decent spacing).
+function isTreeAt(x, z) {
+  if (Math.hypot(x, z) < 9) return false; // keep spawn clear
+  const cellX = Math.floor(x / 6), cellZ = Math.floor(z / 6);
+  const candX = cellX * 6 + Math.floor(hash2(cellX, cellZ, 701) * 6);
+  const candZ = cellZ * 6 + Math.floor(hash2(cellX, cellZ, 702) * 6);
+  if (x !== candX || z !== candZ) return false;
+  if (hash2(cellX, cellZ, 703) > 0.38) return false;
+  const h = terrainHeight(x, z);
+  return surfaceBlock(x, z, h) === 1; // grass only
+}
+const trunkHeight = (x, z) => 4 + Math.floor(hash2(x, z, 704) * 2); // 4..5
+
+// Is (dx,dz) a leaf at height y for the tree whose trunk column is (tx,tz)?
+function leafAt(tx, tz, x, y, z) {
+  const top = terrainHeight(tx, tz) + trunkHeight(tx, tz);
+  const dy = y - top, dx = x - tx, dz = z - tz;
+  const adx = Math.abs(dx), adz = Math.abs(dz);
+  if (dy === -2 || dy === -1) {
+    if (adx > 2 || adz > 2) return false;
+    if (adx === 2 && adz === 2 && hash3(x, y, z, 705) < 0.6) return false; // ragged corners
+    return true;
+  }
+  if (dy === 0) {
+    if (adx > 1 || adz > 1) return false;
+    if (adx === 1 && adz === 1 && hash3(x, y, z, 706) < 0.5) return false;
+    return true;
+  }
+  if (dy === 1) return adx + adz <= 1;
+  return false;
+}
+
+// Pure procedural block (no edits overlay). Deterministic from SEED.
+function genBlock(x, y, z) {
+  if (y < 0) return 11;
+  if (y >= WORLD_HEIGHT) return 0;
+  if (y === 0) return 11; // bedrock floor
+  const h = terrainHeight(x, z);
+  if (y < h) {
+    if (y >= h - 3) return surfaceBlock(x, z, h) === 7 ? 7 : 2; // dirt (sand under beaches)
+    if (hash3(x, y, z, 41) < 0.025) return 14; // gravel pockets underground
+    if (hash3(x, y, z, 42) < 0.012) return 10; // occasional cobblestone
+    return 3; // stone
+  }
+  if (y === h) return surfaceBlock(x, z, h);
+  // Above ground: this column's trunk, then neighbours' leaves.
+  if (isTreeAt(x, z) && y <= h + trunkHeight(x, z)) return 4;
+  for (let dx = -2; dx <= 2; dx++) {
+    for (let dz = -2; dz <= 2; dz++) {
+      if ((dx || dz) && isTreeAt(x + dx, z + dz) && leafAt(x + dx, z + dz, x, y, z)) return 6;
+    }
+  }
+  return 0;
+}
+
+// ---- face table ------------------------------------------------------------
+// Corner order + index pattern follow the standard voxel-geometry table;
+// shade is the baked per-face brightness (top brightest).
+const FACES = [
+  { dir: [-1, 0, 0], shade: 0.80, kind: 'side',   corners: [[0, 1, 0], [0, 0, 0], [0, 1, 1], [0, 0, 1]] },
+  { dir: [ 1, 0, 0], shade: 0.80, kind: 'side',   corners: [[1, 1, 1], [1, 0, 1], [1, 1, 0], [1, 0, 0]] },
+  { dir: [0, -1, 0], shade: 0.55, kind: 'bottom', corners: [[1, 0, 1], [0, 0, 1], [1, 0, 0], [0, 0, 0]] },
+  { dir: [0,  1, 0], shade: 1.00, kind: 'top',    corners: [[0, 1, 1], [1, 1, 1], [0, 1, 0], [1, 1, 0]] },
+  { dir: [0, 0, -1], shade: 0.68, kind: 'side',   corners: [[1, 0, 0], [0, 0, 0], [1, 1, 0], [0, 1, 0]] },
+  { dir: [0, 0,  1], shade: 0.68, kind: 'side',   corners: [[0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]] },
+];
+function tileUV(tile, u, v) {
+  const col = tile % 4, row = Math.floor(tile / 4);
+  const inset = 0.5 / 64; // half-texel inset against atlas bleeding
+  const uu = inset + u * (1 - 2 * inset);
+  const vv = inset + v * (1 - 2 * inset);
+  return [(col + uu) / 4, 1 - (row + 1 - vv) / 4];
+}
+const key3 = (x, y, z) => x + ',' + y + ',' + z;
+const chunkKey = (cx, cz) => cx + ',' + cz;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// ============================================================================
+export function createWorld(opts = {}) {
+  const scene = opts.scene || null;
+  const renderDistance = Math.max(1, opts.renderDistance ?? DEFAULT_RENDER_DISTANCE);
+  const supabase = opts.supabase || null;
+  const lights = opts.lights || { sun: opts.sun, hemi: opts.hemi };
+  let disposed = false;
+  let timeOffset = null; // setTimeOfDay override (seconds), null = epoch
+
+  // ---- edits overlay -------------------------------------------------------
+  const edits = new Map();        // "x,y,z" -> blockId
+  const editsByChunk = new Map(); // "cx,cz" -> Map("x,y,z" -> blockId)
+  const listeners = new Set();
+  const pendingDb = new Map();    // "x,y,z" -> {x,y,z,b} awaiting upsert
+  let flushTimer = null, lsTimer = null;
+
+  function setOverlay(x, y, z, b) {
+    const k = key3(x, y, z);
+    edits.set(k, b);
+    const ck = chunkKey(Math.floor(x / CHUNK_SIZE), Math.floor(z / CHUNK_SIZE));
+    let m = editsByChunk.get(ck);
+    if (!m) { m = new Map(); editsByChunk.set(ck, m); }
+    m.set(k, b);
+  }
+  function saveLocalSoon() {
+    if (lsTimer) return;
+    lsTimer = setTimeout(() => {
+      lsTimer = null;
+      try {
+        const obj = {};
+        for (const [k, b] of edits) obj[k] = b;
+        localStorage.setItem(LS_KEY, JSON.stringify(obj));
+      } catch (e) { /* quota / unavailable: edits still live in memory + DB queue */ }
+    }, 500);
+  }
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return;
+      const obj = JSON.parse(raw);
+      for (const k in obj) {
+        const [x, y, z] = k.split(',').map(Number);
+        const b = obj[k] | 0;
+        if (Number.isFinite(x) && y >= 0 && y < WORLD_HEIGHT && BLOCKS[b]) setOverlay(x, y, z, b);
+      }
+    } catch (e) { console.info('[VoxWorld] local edits unavailable:', e && e.message); }
+  }
+  loadLocal();
+
+  // ---- chunks --------------------------------------------------------------
+  const chunks = new Map(); // "cx,cz" -> {cx, cz, data:Uint8Array, mesh, dirty}
+  const buildQueue = [];    // chunk keys, nearest first
+  const queued = new Set();
+  let lastPlayerChunk = null;
+
+  function buildChunkData(cx, cz) {
+    const data = new Uint8Array(CHUNK_SIZE * CHUNK_SIZE * WORLD_HEIGHT);
+    let maxY = 0;
+    const idx = (lx, y, lz) => (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
+    const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE;
+    for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+      for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+        const x = x0 + lx, z = z0 + lz;
+        const h = terrainHeight(x, z);
+        const surf = surfaceBlock(x, z, h);
+        data[idx(lx, 0, lz)] = 11;
+        for (let y = 1; y < h; y++) {
+          data[idx(lx, y, lz)] = y >= h - 3
+            ? (surf === 7 ? 7 : 2)
+            : (hash3(x, y, z, 41) < 0.025 ? 14 : (hash3(x, y, z, 42) < 0.012 ? 10 : 3));
+        }
+        data[idx(lx, h, lz)] = surf;
+        if (h > maxY) maxY = h;
+      }
+    }
+    // Trees whose canopy/trunk may reach into this chunk.
+    for (let tx = x0 - 2; tx < x0 + CHUNK_SIZE + 2; tx++) {
+      for (let tz = z0 - 2; tz < z0 + CHUNK_SIZE + 2; tz++) {
+        if (!isTreeAt(tx, tz)) continue;
+        const th = terrainHeight(tx, tz), top = th + trunkHeight(tx, tz);
+        for (let y = top - 2; y <= top + 1; y++) {
+          for (let x = tx - 2; x <= tx + 2; x++) {
+            for (let z = tz - 2; z <= tz + 2; z++) {
+              const lx = x - x0, lz = z - z0;
+              if (lx < 0 || lx >= CHUNK_SIZE || lz < 0 || lz >= CHUNK_SIZE) continue;
+              if (y < WORLD_HEIGHT && data[idx(lx, y, lz)] === 0 && leafAt(tx, tz, x, y, z)) {
+                data[idx(lx, y, lz)] = 6;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+        }
+        const lx = tx - x0, lz = tz - z0;
+        if (lx >= 0 && lx < CHUNK_SIZE && lz >= 0 && lz < CHUNK_SIZE) {
+          for (let y = th + 1; y <= top && y < WORLD_HEIGHT; y++) data[idx(lx, y, lz)] = 4;
+        }
+      }
+    }
+    // Player edits overlay wins over generation.
+    const m = editsByChunk.get(chunkKey(cx, cz));
+    if (m) {
+      for (const [k, b] of m) {
+        const [x, y, z] = k.split(',').map(Number);
+        data[idx(x - x0, y, z - z0)] = b;
+        if (b && y > maxY) maxY = y;
+      }
+    }
+    return { data, maxY };
+  }
+
+  // Block lookup that also works for unloaded chunks (procedural + overlay).
+  function getBlock(x, y, z) {
+    x = Math.floor(x); y = Math.floor(y); z = Math.floor(z);
+    if (y < 0) return 11;
+    if (y >= WORLD_HEIGHT) return 0;
+    const e = edits.get(key3(x, y, z));
+    if (e !== undefined) return e;
+    const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
+    const c = chunks.get(chunkKey(cx, cz));
+    if (c) return c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)];
+    return genBlock(x, y, z);
+  }
+  const isSolid = (x, y, z) => !!(BLOCKS[getBlock(x, y, z)] || BLOCKS[0]).solid;
+
+  // ---- material / atlas ----------------------------------------------------
+  let material = null, atlasTexture = null;
+  if (scene) {
+    // Procedural checker fallback so the world renders even if atlas.png 404s.
+    const fb = new Uint8Array(16 * 16 * 4);
+    for (let i = 0; i < 16 * 16; i++) {
+      const on = ((i % 16) >> 3) ^ ((i >> 4) >> 3);
+      fb.set(on ? [200, 60, 200, 255] : [60, 60, 60, 255], i * 4);
+    }
+    atlasTexture = new THREE.DataTexture(fb, 16, 16);
+    atlasTexture.needsUpdate = true;
+    material = new THREE.MeshLambertMaterial({ map: atlasTexture, vertexColors: true });
+    const url = opts.atlasUrl || new URL('../assets/atlas.png', import.meta.url).href;
+    try {
+      new THREE.TextureLoader().load(url, (tex) => {
+        tex.magFilter = THREE.NearestFilter;
+        tex.minFilter = THREE.NearestMipmapLinearFilter;
+        if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+        try {
+          const max = opts.renderer?.capabilities?.getMaxAnisotropy?.() || 1;
+          tex.anisotropy = Math.min(4, max);
+        } catch (e) { /* anisotropy is a nicety */ }
+        if (disposed) { tex.dispose(); return; }
+        material.map = tex;
+        material.needsUpdate = true;
+        atlasTexture.dispose();
+        atlasTexture = tex;
+      }, undefined, () => console.info('[VoxWorld] atlas failed to load, using fallback texture:', url));
+    } catch (e) { console.info('[VoxWorld] atlas loader unavailable:', e && e.message); }
+  }
+
+  function meshChunk(chunk) {
+    if (!scene) { chunk.dirty = false; return; }
+    const { cx, cz, data } = chunk;
+    const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE;
+    const positions = [], normals = [], uvs = [], colours = [], indices = [];
+    const local = (lx, y, lz) => {
+      if (y < 0) return 11;
+      if (y >= WORLD_HEIGHT) return 0;
+      if (lx >= 0 && lx < CHUNK_SIZE && lz >= 0 && lz < CHUNK_SIZE) {
+        return data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
+      }
+      return getBlock(x0 + lx, y, z0 + lz); // border: neighbour chunk / procedural
+    };
+    const STRIDE_Y = CHUNK_SIZE * CHUNK_SIZE;
+    const yTop = Math.min(chunk.maxY ?? WORLD_HEIGHT - 1, WORLD_HEIGHT - 1);
+    for (let y = 0; y <= yTop; y++) {
+      for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+        for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+          const idx = (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
+          const b = data[idx];
+          if (!b) continue;
+          const def = BLOCKS[b];
+          const interior = lx > 0 && lx < CHUNK_SIZE - 1 && lz > 0 && lz < CHUNK_SIZE - 1;
+          for (let fi = 0; fi < 6; fi++) {
+            const face = FACES[fi];
+            let n;
+            if (interior && y > 0 && y < WORLD_HEIGHT - 1) {
+              n = data[idx + (fi === 0 ? -1 : fi === 1 ? 1 : fi === 2 ? -STRIDE_Y : fi === 3 ? STRIDE_Y : fi === 4 ? -CHUNK_SIZE : CHUNK_SIZE)];
+            } else {
+              n = local(lx + face.dir[0], y + face.dir[1], lz + face.dir[2]);
+            }
+            if (n && (BLOCKS[n].opaque || n === b)) continue; // hidden face
+            const tile = def.tiles[face.kind];
+            const shade = b === 12 ? 1.35 : face.shade; // glow reads as emissive
+            const ndx = positions.length / 3;
+            for (const c of face.corners) {
+              positions.push(lx + c[0], y + c[1], lz + c[2]);
+              normals.push(face.dir[0], face.dir[1], face.dir[2]);
+              // Upright textures on sides; planar on top/bottom.
+              const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+              const v = face.dir[1] !== 0 ? c[2] : c[1];
+              const [uu, vv] = tileUV(tile, u, v);
+              uvs.push(uu, vv);
+              colours.push(shade, shade, shade);
+            }
+            indices.push(ndx, ndx + 1, ndx + 2, ndx + 2, ndx + 1, ndx + 3);
+          }
+        }
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
+    geo.setIndex(indices);
+    geo.computeBoundingSphere();
+    if (chunk.mesh) {
+      chunk.mesh.geometry.dispose();
+      chunk.mesh.geometry = geo;
+    } else {
+      chunk.mesh = new THREE.Mesh(geo, material);
+      chunk.mesh.position.set(x0, 0, z0);
+      chunk.mesh.matrixAutoUpdate = false;
+      chunk.mesh.updateMatrix();
+      scene.add(chunk.mesh);
+    }
+    chunk.dirty = false;
+  }
+
+  function markDirtyAround(x, z) {
+    const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
+    const lx = x - cx * CHUNK_SIZE, lz = z - cz * CHUNK_SIZE;
+    const targets = [[cx, cz]];
+    if (lx === 0) targets.push([cx - 1, cz]);
+    if (lx === CHUNK_SIZE - 1) targets.push([cx + 1, cz]);
+    if (lz === 0) targets.push([cx, cz - 1]);
+    if (lz === CHUNK_SIZE - 1) targets.push([cx, cz + 1]);
+    for (const [tx, tz] of targets) {
+      const c = chunks.get(chunkKey(tx, tz));
+      if (c) c.dirty = true;
+    }
+  }
+
+  // ---- player helpers ------------------------------------------------------
+  function playerPos() {
+    try {
+      const p = opts.getPlayerPos && opts.getPlayerPos();
+      if (p && Number.isFinite(p.x)) return { x: p.x, y: p.y, z: p.z };
+    } catch (e) { /* fall through */ }
+    if (opts.camera && opts.camera.position) {
+      const p = opts.camera.position;
+      return { x: p.x, y: p.y - 1.62, z: p.z }; // eye -> feet approximation
+    }
+    return spawnPoint();
+  }
+  function playerVel() {
+    try {
+      const v = opts.getPlayerVel && opts.getPlayerVel();
+      if (v && Number.isFinite(v.x)) return { x: v.x, y: v.y, z: v.z };
+    } catch (e) { /* fall through */ }
+    return { x: 0, y: 0, z: 0 };
+  }
+  function username() {
+    try { return typeof opts.username === 'function' ? opts.username() : (opts.username || null); }
+    catch (e) { return null; }
+  }
+  function spawnPoint() {
+    return { x: 0.5, y: terrainHeight(0, 0) + 1.01, z: 0.5 };
+  }
+  function groundHeight(x, z) {
+    x = Math.floor(x); z = Math.floor(z);
+    for (let y = WORLD_HEIGHT - 1; y >= 0; y--) if (isSolid(x, y, z)) return y;
+    return 0;
+  }
+
+  // ---- edits ---------------------------------------------------------------
+  function fireEdit(e) {
+    for (const cb of [...listeners]) { try { cb(e); } catch (err) { /* listener's problem */ } }
+  }
+  function applyEdit(x, y, z, b, { broadcast, persist, source, by }) {
+    x = Math.floor(x); y = Math.floor(y); z = Math.floor(z); b = b | 0;
+    if (y < 0 || y >= WORLD_HEIGHT || !BLOCKS[b]) return false;
+    setOverlay(x, y, z, b);
+    const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
+    const c = chunks.get(chunkKey(cx, cz));
+    if (c) { c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b; if (b && y > c.maxY) c.maxY = y; }
+    markDirtyAround(x, z);
+    if (persist) { saveLocalSoon(); queueDb(x, y, z, b); }
+    if (broadcast && opts.sendBlockEdit) {
+      try { opts.sendBlockEdit({ x, y, z, b, by: by ?? username() }); } catch (e) { /* shell's problem */ }
+    }
+    fireEdit({ x, y, z, b, by: by ?? username(), source });
+    return true;
+  }
+  function setBlock(x, y, z, b, { broadcast = true, persist = true } = {}) {
+    return applyEdit(x, y, z, b, { broadcast, persist, source: 'local' });
+  }
+  function applyRemoteEdit(e = {}) {
+    const b = e.b ?? e.block ?? parseInt(e.block_type, 10);
+    const ok = applyEdit(e.x, e.y, e.z, b, { broadcast: false, persist: true, source: 'remote', by: e.by });
+    // Remote edits persist to localStorage but must not re-queue a DB write
+    // for a row the sender already wrote.
+    if (ok) pendingDb.delete(key3(Math.floor(e.x), Math.floor(e.y), Math.floor(e.z)));
+    if (ok && opts.onRemoteEdit) { try { opts.onRemoteEdit({ x: e.x, y: e.y, z: e.z, b, by: e.by }); } catch (err) {} }
+    return ok;
+  }
+
+  // ---- Supabase persistence (region-scoped reads, batched writes) ----------
+  // Single place for the future multi-world filter:
+  //   .eq('world', WORLD_ID)  in buildEditQuery,  world: WORLD_ID in rows.
+  function buildEditQuery(rx, rz) {
+    const size = REGION_CHUNKS * CHUNK_SIZE;
+    const x0 = rx * size, z0 = rz * size;
+    return supabase.from(DB_TABLE)
+      .select('x,y,z,block_type')
+      .gte('x', x0).lt('x', x0 + size)
+      .gte('z', z0).lt('z', z0 + size)
+      .gte('y', 0).lt('y', WORLD_HEIGHT);
+  }
+  function buildEditRow({ x, y, z, b }) {
+    const row = { x, y, z, block_type: String(b), updated_at: new Date().toISOString() };
+    try {
+      const uid = opts.userId && opts.userId();
+      if (typeof uid === 'string' && UUID_RE.test(uid)) row.updated_by = uid;
+    } catch (e) { /* omit updated_by */ }
+    return row;
+  }
+  const fetchedRegions = new Set();
+  const fetchingRegions = new Set();
+  const regionRetryAt = new Map();
+
+  async function fetchRegion(rx, rz) {
+    const rk = rx + ',' + rz;
+    if (!supabase || fetchedRegions.has(rk) || fetchingRegions.has(rk)) return;
+    if ((regionRetryAt.get(rk) || 0) > Date.now()) return;
+    fetchingRegions.add(rk);
+    try {
+      let from = 0, total = 0;
+      for (;;) {
+        const { data, error } = await buildEditQuery(rx, rz).range(from, from + DB_PAGE - 1);
+        if (error) throw error;
+        const rows = data || [];
+        for (const row of rows) {
+          const b = parseInt(row.block_type, 10);
+          if (!BLOCKS[b] || row.y < 0 || row.y >= WORLD_HEIGHT) continue;
+          if (pendingDb.has(key3(row.x, row.y, row.z))) continue; // local edit is newer
+          setOverlay(row.x, row.y, row.z, b);
+          const cx = Math.floor(row.x / CHUNK_SIZE), cz = Math.floor(row.z / CHUNK_SIZE);
+          const c = chunks.get(chunkKey(cx, cz));
+          if (c) {
+            c.data[(row.y * CHUNK_SIZE + (row.z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (row.x - cx * CHUNK_SIZE)] = b;
+            if (b && row.y > c.maxY) c.maxY = row.y;
+            markDirtyAround(row.x, row.z);
+          }
+        }
+        total += rows.length;
+        if (rows.length < DB_PAGE) break;
+        from += DB_PAGE;
+      }
+      fetchedRegions.add(rk);
+      if (total) saveLocalSoon();
+    } catch (e) {
+      // Table may not exist yet / offline / RLS: degrade, retry in 30s.
+      console.info('[VoxWorld] edit fetch deferred for region', rk, '-', e && e.message);
+      regionRetryAt.set(rk, Date.now() + 30000);
+    } finally {
+      fetchingRegions.delete(rk);
+    }
+  }
+  function ensureRegionsAround(pcx, pcz) {
+    if (!supabase) return;
+    const rMinX = Math.floor((pcx - renderDistance) / REGION_CHUNKS);
+    const rMaxX = Math.floor((pcx + renderDistance) / REGION_CHUNKS);
+    const rMinZ = Math.floor((pcz - renderDistance) / REGION_CHUNKS);
+    const rMaxZ = Math.floor((pcz + renderDistance) / REGION_CHUNKS);
+    for (let rx = rMinX; rx <= rMaxX; rx++)
+      for (let rz = rMinZ; rz <= rMaxZ; rz++) fetchRegion(rx, rz);
+  }
+
+  function queueDb(x, y, z, b) {
+    if (!supabase) return;
+    pendingDb.set(key3(x, y, z), { x, y, z, b }); // coalesce: last wins
+    if (pendingDb.size >= FLUSH_MAX) flushDb();
+    else if (!flushTimer) flushTimer = setTimeout(flushDb, FLUSH_MS);
+  }
+  async function flushDb(attempt = 0) {
+    if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
+    if (!supabase || pendingDb.size === 0 || disposed) return;
+    const batch = [...pendingDb.values()];
+    pendingDb.clear();
+    try {
+      const { error } = await supabase.from(DB_TABLE)
+        .upsert(batch.map(buildEditRow), { onConflict: 'x,y,z' });
+      if (error) throw error;
+    } catch (e) {
+      if (attempt < 1 && !disposed) {
+        // One retry; re-queue only coordinates not edited again meanwhile.
+        for (const it of batch) if (!pendingDb.has(key3(it.x, it.y, it.z))) pendingDb.set(key3(it.x, it.y, it.z), it);
+        flushTimer = setTimeout(() => flushDb(attempt + 1), 2000);
+      } else {
+        console.info('[VoxWorld] edit upsert failed, kept in localStorage only -', e && e.message);
+        saveLocalSoon();
+      }
+    }
+  }
+
+  // ---- raycast (voxel DDA) ---------------------------------------------------
+  function raycastBlock(origin, dir, maxDist = 6) {
+    const o = Array.isArray(origin) ? { x: origin[0], y: origin[1], z: origin[2] } : origin;
+    const d0 = Array.isArray(dir) ? { x: dir[0], y: dir[1], z: dir[2] } : dir;
+    const len = Math.hypot(d0.x, d0.y, d0.z);
+    if (!len) return null;
+    const d = { x: d0.x / len, y: d0.y / len, z: d0.z / len };
+    let x = Math.floor(o.x), y = Math.floor(o.y), z = Math.floor(o.z);
+    const startBlock = getBlock(x, y, z);
+    if (startBlock && BLOCKS[startBlock].solid) {
+      return { x, y, z, block: startBlock, nx: 0, ny: 0, nz: 0, dist: 0 };
+    }
+    const stepX = d.x > 0 ? 1 : -1, stepY = d.y > 0 ? 1 : -1, stepZ = d.z > 0 ? 1 : -1;
+    const tDeltaX = d.x !== 0 ? Math.abs(1 / d.x) : Infinity;
+    const tDeltaY = d.y !== 0 ? Math.abs(1 / d.y) : Infinity;
+    const tDeltaZ = d.z !== 0 ? Math.abs(1 / d.z) : Infinity;
+    let tMaxX = d.x !== 0 ? ((d.x > 0 ? x + 1 - o.x : o.x - x) * tDeltaX) : Infinity;
+    let tMaxY = d.y !== 0 ? ((d.y > 0 ? y + 1 - o.y : o.y - y) * tDeltaY) : Infinity;
+    let tMaxZ = d.z !== 0 ? ((d.z > 0 ? z + 1 - o.z : o.z - z) * tDeltaZ) : Infinity;
+    let nx = 0, ny = 0, nz = 0, t = 0;
+    while (t <= maxDist) {
+      if (tMaxX < tMaxY && tMaxX < tMaxZ) { x += stepX; t = tMaxX; tMaxX += tDeltaX; nx = -stepX; ny = 0; nz = 0; }
+      else if (tMaxY < tMaxZ)             { y += stepY; t = tMaxY; tMaxY += tDeltaY; nx = 0; ny = -stepY; nz = 0; }
+      else                                { z += stepZ; t = tMaxZ; tMaxZ += tDeltaZ; nx = 0; ny = 0; nz = -stepZ; }
+      if (t > maxDist) break;
+      const b = getBlock(x, y, z);
+      if (b && BLOCKS[b].solid) return { x, y, z, block: b, nx, ny, nz, dist: t };
+    }
+    return null;
+  }
+
+  // ---- collision -------------------------------------------------------------
+  // pos = feet-centre. Moves axis-by-axis, clamping against solid voxels.
+  // Returns { pos, onGround, hitX, hitY, hitZ }.
+  function resolveMovement(pos, delta, radius = 0.3, height = 1.8) {
+    const p = { x: pos.x, y: pos.y, z: pos.z };
+    const out = { pos: p, onGround: false, hitX: false, hitY: false, hitZ: false };
+    const EPS = 0.001;
+    const overlaps = () => {
+      const x0 = Math.floor(p.x - radius), x1 = Math.floor(p.x + radius - EPS);
+      const y0 = Math.floor(p.y), y1 = Math.floor(p.y + height - EPS);
+      const z0 = Math.floor(p.z - radius), z1 = Math.floor(p.z + radius - EPS);
+      const hits = [];
+      for (let bx = x0; bx <= x1; bx++)
+        for (let by = y0; by <= y1; by++)
+          for (let bz = z0; bz <= z1; bz++)
+            if (isSolid(bx, by, bz)) hits.push([bx, by, bz]);
+      return hits;
+    };
+    // Y first (gravity/ground), then X, then Z.
+    if (delta.y !== 0) {
+      p.y += delta.y;
+      const hits = overlaps();
+      if (hits.length) {
+        if (delta.y < 0) { p.y = Math.max(...hits.map(h => h[1])) + 1; out.onGround = true; }
+        else p.y = Math.min(...hits.map(h => h[1])) - height - EPS;
+        out.hitY = true;
+      }
+    }
+    if (delta.x !== 0) {
+      p.x += delta.x;
+      const hits = overlaps();
+      if (hits.length) {
+        p.x = delta.x > 0
+          ? Math.min(...hits.map(h => h[0])) - radius - EPS
+          : Math.max(...hits.map(h => h[0])) + 1 + radius + EPS;
+        out.hitX = true;
+      }
+    }
+    if (delta.z !== 0) {
+      p.z += delta.z;
+      const hits = overlaps();
+      if (hits.length) {
+        p.z = delta.z > 0
+          ? Math.min(...hits.map(h => h[2])) - radius - EPS
+          : Math.max(...hits.map(h => h[2])) + 1 + radius + EPS;
+        out.hitZ = true;
+      }
+    }
+    // Standing still on ground still counts as onGround.
+    if (!out.onGround && delta.y <= 0) {
+      const below = p.y - 0.01;
+      if (isSolid(Math.floor(p.x - radius), Math.floor(below), Math.floor(p.z - radius)) ||
+          isSolid(Math.floor(p.x + radius - EPS), Math.floor(below), Math.floor(p.z - radius)) ||
+          isSolid(Math.floor(p.x - radius), Math.floor(below), Math.floor(p.z + radius - EPS)) ||
+          isSolid(Math.floor(p.x + radius - EPS), Math.floor(below), Math.floor(p.z + radius - EPS))) {
+        out.onGround = true;
+      }
+    }
+    return out;
+  }
+
+  // ---- day/night -------------------------------------------------------------
+  let stars = null, sunSprite = null, moonSprite = null;
+  if (scene) {
+    try {
+      const N = 700, pos = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) {
+        const a = hash2(i, 1, 900) * Math.PI * 2;
+        const e = Math.asin(hash2(i, 2, 900)); // upper hemisphere
+        const r = 170;
+        pos.set([Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r], i * 3);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      stars = new THREE.Points(g, new THREE.PointsMaterial({
+        color: 0xffffff, size: 1.6, sizeAttenuation: false,
+        transparent: true, opacity: 0, depthWrite: false, fog: false,
+      }));
+      stars.frustumCulled = false;
+      scene.add(stars);
+      if (typeof document !== 'undefined') {
+        const disc = (inner, outer) => {
+          const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+          const ctx = cv.getContext('2d');
+          const grad = ctx.createRadialGradient(32, 32, 4, 32, 32, 32);
+          grad.addColorStop(0, inner); grad.addColorStop(0.55, inner); grad.addColorStop(1, outer);
+          ctx.fillStyle = grad; ctx.fillRect(0, 0, 64, 64);
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, fog: false,
+          }));
+          sp.scale.set(36, 36, 1);
+          scene.add(sp);
+          return sp;
+        };
+        sunSprite = disc('rgba(255,240,190,1)', 'rgba(255,180,60,0)');
+        moonSprite = disc('rgba(230,238,255,1)', 'rgba(160,180,255,0)');
+        moonSprite.scale.set(22, 22, 1);
+      }
+    } catch (e) { console.info('[VoxWorld] sky extras unavailable:', e && e.message); }
+  }
+  const SKY = {
+    day: [0.53, 0.78, 0.98], sunset: [0.98, 0.55, 0.30], night: [0.03, 0.05, 0.13],
+  };
+  function timeOfDay() {
+    const now = Date.now() / 1000 + (timeOffset || 0);
+    return ((now % DAY_LENGTH_S) + DAY_LENGTH_S) % DAY_LENGTH_S / DAY_LENGTH_S;
+  }
+  function setTimeOfDay(t) {
+    if (t === null || t === undefined) { timeOffset = null; return timeOfDay(); }
+    const target = ((t % 1) + 1) % 1;
+    timeOffset = target * DAY_LENGTH_S - (Date.now() / 1000 % DAY_LENGTH_S);
+    return timeOfDay();
+  }
+  function updateSky() {
+    const t = timeOfDay();
+    const ang = t * Math.PI * 2;              // 0 dawn, PI/2 noon, PI dusk
+    const elev = Math.sin(ang);               // sun elevation -1..1
+    const dayF = clamp((elev + 0.12) / 0.45, 0, 1);
+    const duskF = clamp(1 - Math.abs(elev) / 0.28, 0, 1) * (elev > -0.25 ? 1 : 0);
+    let [r, g, b] = SKY.night.map((n, i) => lerp(n, SKY.day[i], dayF));
+    [r, g, b] = [r, g, b].map((c, i) => lerp(c, SKY.sunset[i], duskF * 0.65));
+    if (scene) {
+      if (!scene.background || typeof scene.background.setRGB !== 'function') {
+        scene.background = new THREE.Color(r, g, b);
+      } else scene.background.setRGB(r, g, b);
+      if (scene.fog && scene.fog.color) scene.fog.color.setRGB(r, g, b);
+    }
+    const p = playerPos();
+    const sunDir = { x: Math.cos(ang), y: elev, z: 0.35 };
+    const dl = Math.hypot(sunDir.x, sunDir.y, sunDir.z);
+    sunDir.x /= dl; sunDir.y /= dl; sunDir.z /= dl;
+    if (lights.sun) {
+      lights.sun.intensity = 0.08 + dayF * 1.15;
+      if (lights.sun.color) lights.sun.color.setRGB(1, lerp(0.55, 0.97, dayF), lerp(0.35, 0.9, dayF));
+      lights.sun.position.set(p.x + sunDir.x * 90, p.y + Math.max(sunDir.y, 0.06) * 90, p.z + sunDir.z * 90);
+      if (lights.sun.target) {
+        lights.sun.target.position.set(p.x, p.y, p.z);
+        if (scene && lights.sun.target.parent !== scene) { try { scene.add(lights.sun.target); } catch (e) {} }
+        if (lights.sun.target.updateMatrixWorld) lights.sun.target.updateMatrixWorld();
+      }
+    }
+    if (lights.hemi) lights.hemi.intensity = 0.22 + dayF * 0.75;
+    if (stars) {
+      stars.position.set(p.x, p.y, p.z);
+      stars.material.opacity = clamp((-elev - 0.05) / 0.4, 0, 1) * 0.9;
+      stars.visible = stars.material.opacity > 0.01;
+    }
+    if (sunSprite) {
+      sunSprite.position.set(p.x + sunDir.x * 165, p.y + sunDir.y * 165, p.z + sunDir.z * 165);
+      sunSprite.visible = elev > -0.12;
+    }
+    if (moonSprite) {
+      moonSprite.position.set(p.x - sunDir.x * 165, p.y - sunDir.y * 165, p.z - sunDir.z * 165);
+      moonSprite.visible = elev < 0.12;
+    }
+    return t;
+  }
+
+  // ---- streaming -------------------------------------------------------------
+  function refreshChunkQueue(pcx, pcz) {
+    buildQueue.length = 0; queued.clear();
+    const wanted = [];
+    for (let dx = -renderDistance; dx <= renderDistance; dx++) {
+      for (let dz = -renderDistance; dz <= renderDistance; dz++) {
+        if (dx * dx + dz * dz > (renderDistance + 0.5) ** 2) continue; // circular
+        const cx = pcx + dx, cz = pcz + dz;
+        if (!chunks.has(chunkKey(cx, cz))) wanted.push([dx * dx + dz * dz, cx, cz]);
+      }
+    }
+    wanted.sort((a, b) => a[0] - b[0]);
+    for (const [, cx, cz] of wanted) { buildQueue.push([cx, cz]); queued.add(chunkKey(cx, cz)); }
+    // Unload far chunks (edits overlay + procedural gen make this lossless).
+    for (const [k, c] of [...chunks]) {
+      if (Math.max(Math.abs(c.cx - pcx), Math.abs(c.cz - pcz)) > renderDistance + 1) {
+        if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); }
+        chunks.delete(k);
+      }
+    }
+  }
+
+  function update(dt = 0) {
+    if (disposed) return;
+    const p = playerPos();
+    const pcx = Math.floor(p.x / CHUNK_SIZE), pcz = Math.floor(p.z / CHUNK_SIZE);
+    const pk = pcx + ',' + pcz;
+    if (pk !== lastPlayerChunk) {
+      lastPlayerChunk = pk;
+      refreshChunkQueue(pcx, pcz);
+      ensureRegionsAround(pcx, pcz);
+    }
+    const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const budgetMs = 7; // keep frames smooth on phones
+    // Edited chunks first (player is looking at them), then new terrain.
+    let rebuilt = 0;
+    for (const c of chunks.values()) {
+      if (!c.dirty) continue;
+      meshChunk(c);
+      if (++rebuilt >= 4) break;
+      const nowR = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      if (nowR - t0 > budgetMs) break; // remaining dirty chunks next frame
+    }
+    let built = 0;
+    while (buildQueue.length && built < 2) {
+      const [cx, cz] = buildQueue.shift();
+      queued.delete(chunkKey(cx, cz));
+      if (chunks.has(chunkKey(cx, cz))) continue;
+      const builtData = buildChunkData(cx, cz);
+      const chunk = { cx, cz, data: builtData.data, maxY: builtData.maxY, mesh: null, dirty: true };
+      chunks.set(chunkKey(cx, cz), chunk);
+      meshChunk(chunk);
+      built++;
+      const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      if (now - t0 > budgetMs) break;
+    }
+    updateSky();
+  }
+
+  function loadedRadius() {
+    const p = playerPos();
+    const pcx = Math.floor(p.x / CHUNK_SIZE), pcz = Math.floor(p.z / CHUNK_SIZE);
+    for (let r = 0; r <= renderDistance; r++) {
+      for (let dx = -r; dx <= r; dx++)
+        for (let dz = -r; dz <= r; dz++)
+          if (dx * dx + dz * dz <= (r + 0.5) ** 2 && !chunks.has(chunkKey(pcx + dx, pcz + dz))) return r - 1;
+    }
+    return renderDistance;
+  }
+  const isReadyAtSpawn = () => {
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dz = -1; dz <= 1; dz++)
+        if (!chunks.has(chunkKey(dx, dz))) return false;
+    return true;
+  };
+
+  function dispose() {
+    disposed = true;
+    if (flushTimer) clearTimeout(flushTimer);
+    if (lsTimer) clearTimeout(lsTimer);
+    for (const c of chunks.values()) {
+      if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); }
+    }
+    chunks.clear(); buildQueue.length = 0; listeners.clear();
+    for (const o of [stars, sunSprite, moonSprite]) {
+      if (o) {
+        scene && scene.remove(o);
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+      }
+    }
+    if (material) material.dispose();
+    if (atlasTexture) atlasTexture.dispose();
+  }
+
+  const world = {
+    BLOCKS,
+    getBlock, setBlock, applyRemoteEdit, isSolid, groundHeight, spawnPoint,
+    raycastBlock, resolveMovement,
+    collide: resolveMovement, // alias
+    playerPos, playerVel,
+    onBlockEdit(cb) { listeners.add(cb); return () => listeners.delete(cb); },
+    update, timeOfDay, setTimeOfDay,
+    loadedRadius, isReadyAtSpawn,
+    flushEdits: () => flushDb(),
+    stats: () => ({
+      chunksLoaded: chunks.size, chunksQueued: buildQueue.length,
+      edits: edits.size, pendingDb: pendingDb.size,
+      regionsFetched: fetchedRegions.size, renderDistance,
+    }),
+    dispose,
+  };
+  if (typeof window !== 'undefined') window.VoxWorld = world;
+  update(0); // start streaming + sky immediately; shell calls update(dt) per frame
+  return world;
+}
