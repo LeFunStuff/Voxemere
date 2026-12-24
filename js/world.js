@@ -172,6 +172,7 @@ export function terrainHeight(x, z) {
 }
 
 function surfaceBlock(x, z, h) {
+  if (Math.hypot(x, z) < 14) return 1; // grass spawn clearing
   if (h >= 27) return 13; // snow on high ground
   if (h <= 13) return 7;  // sand in low areas
   if (fbm(x * 0.06 + 500, z * 0.06 - 500, 2, 37) > 0.74) return 14; // gravel patches

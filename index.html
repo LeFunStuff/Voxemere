@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.2</title>
+<title>Voxemere 0.0.0.3</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -173,7 +173,7 @@
     border: 0; border-radius: 999px; padding: 0 17px; font: inherit; font-weight: 900;
     color: #fff; background: var(--red); cursor: pointer;
   }
-  /* ---- 0.0.0.2 shell: compact HUD, hotbar, inventory (UI polish: Gold's slice) ---- */
+  /* ---- 0.0.0.3 shell: compact HUD, hotbar, inventory (UI polish: Gold's slice) ---- */
   #version-tag { font-size: 11px; font-weight: 900; letter-spacing: .08em; opacity: .9; }
   #hotbar {
     left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -364,7 +364,7 @@
     #inventory-panel { padding: 12px; }
     #inventory-panel h3 { font-size: 17px; margin-bottom: 6px; }
   }
-  /* ---- 0.0.0.2 Education-style menu + HUD proportions (own CSS/art) ---- */
+  /* ---- 0.0.0.3 Education-style menu + HUD proportions (own CSS/art) ---- */
   #menu-vignette {
     position: fixed; inset: 0; z-index: 5; pointer-events: none; display: none;
     background:
@@ -543,7 +543,7 @@
     box-shadow: 0 6px 18px rgba(0,0,0,.3);
   }
 
-  /* ---- 0.0.0.2: locator bar, XP, crouch ---- */
+  /* ---- 0.0.0.3: locator bar, XP, crouch ---- */
   #crouch-btn { background: rgba(90,90,110,.82); right: calc(var(--sar) + var(--btn) + 10px);
     bottom: calc(var(--sab) + var(--btn) * 2.36 + 20px); }
   @media (orientation: portrait) and (max-width: 700px) {
@@ -572,6 +572,166 @@
     background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.25); }
   #xp-fill { height: 100%; width: 0%; background: #57d93d;
     transition: width .25s ease; }
+
+  /* ---- 0.0.0.3: Bedrock/Education HUD restyle ---- */
+  :root { --btn: clamp(46px, 11vmin, 58px); }
+  body:not(.menu-open) #title { background:none; border:none; box-shadow:none; padding:2px 4px; opacity:.85; }
+  body:not(.menu-open) #title h1 { font-size:13px; letter-spacing:.5px; text-shadow:1px 1px 0 rgba(0,0,0,.55); }
+  body:not(.menu-open) #title p { font-size:10px; text-shadow:1px 1px 0 rgba(0,0,0,.55); }
+  .round-btn, #chat-toggle, #fullscreen-btn, #vox-ui-buttons button {
+    border-radius:3px !important; color:#fff !important; font-weight:700;
+    background:rgba(70,70,70,.55) !important;
+    border:2px solid !important; border-color:rgba(255,255,255,.65) rgba(0,0,0,.55) rgba(0,0,0,.55) rgba(255,255,255,.65) !important;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.25) !important; backdrop-filter:none !important;
+    text-shadow:1px 1px 0 rgba(0,0,0,.6);
+  }
+  .round-btn { width:var(--btn); height:var(--btn); font-size:19px; opacity:.92; }
+  .round-btn.active { background:rgba(120,120,120,.75) !important; outline:2px solid #fff; }
+  #jump-btn { right:var(--sar); bottom:calc(var(--sab) + var(--slot) + 18px); }
+  #crouch-btn { right:calc(var(--sar) + var(--btn) + 8px); bottom:calc(var(--sab) + var(--slot) + 18px); }
+  #sprint-btn { right:var(--sar); bottom:calc(var(--sab) + var(--slot) + var(--btn) + 26px); }
+  #camera-btn { right:calc(var(--sar) + var(--btn) + 8px); bottom:calc(var(--sab) + var(--slot) + var(--btn) + 26px); }
+  #mine-btn, #place-btn { display:none !important; }
+  #joystick { border-radius:6px; background:rgba(70,70,70,.35); border:2px solid rgba(255,255,255,.35);
+    width:calc(var(--btn)*2.1); height:calc(var(--btn)*2.1); }
+  #stick { border-radius:4px; background:rgba(160,160,160,.55); border:2px solid rgba(255,255,255,.5); }
+  #chat-toggle, #fullscreen-btn { width:36px; height:36px; font-size:16px; }
+  #vox-ui-buttons { gap:6px !important; }
+  #vox-ui-buttons button { width:36px !important; height:36px !important; padding:0 !important;
+    font-size:0 !important; overflow:hidden; }
+  #vox-ui-buttons button::after { font-size:16px; }
+  #vox-ui-buttons button:first-child::after { content:"❚❚"; }
+  #vox-ui-buttons button:last-child::after { content:"👥"; }
+  #online-panel { background:rgba(0,0,0,.45) !important; border:1px solid rgba(255,255,255,.3);
+    border-radius:3px; font-size:11px; padding:5px 8px; cursor:pointer; }
+  /* chat: input hidden until chat button; messages plain, fade out */
+  #chat-form { display:none !important; }
+  body.chat-open #chat-form { display:flex !important; }
+  #chat-log div { background:rgba(0,0,0,.45) !important; border-radius:2px; padding:3px 7px;
+    text-shadow:1px 1px 0 rgba(0,0,0,.6); }
+  #chat-input { border-radius:3px; background:rgba(0,0,0,.6); color:#fff; border:2px solid rgba(255,255,255,.5); }
+  #chat-send { border-radius:3px; background:rgba(70,70,70,.8) !important; color:#fff; padding:0 12px;
+    border:2px solid; border-color:rgba(255,255,255,.65) rgba(0,0,0,.55) rgba(0,0,0,.55) rgba(255,255,255,.65); }
+  .hot-slot { border-radius:2px !important; background-color:rgba(0,0,0,.45) !important;
+    border:2px solid rgba(255,255,255,.45) !important; }
+  .hot-slot.selected { border-color:#fff !important; box-shadow:0 0 0 2px rgba(0,0,0,.6) !important; }
+  #hotbar { background:rgba(0,0,0,.35); border-radius:3px; padding:3px; }
+  .hot-more { border-radius:2px; background:rgba(70,70,70,.6); }
+  #locator-bar, #xp-bar { border-radius:2px; }
+  #crack-bar { position:fixed; z-index:15; left:50%; top:54%; transform:translateX(-50%);
+    width:64px; height:6px; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.6);
+    display:none; pointer-events:none; }
+  #crack-fill { height:100%; width:0%; background:#fff; }
+  body.menu-open #crack-bar { display:none !important; }
+
+  /* ---- 0.0.0.3 round 2 ---- */
+  .hot-slot { background-color:rgba(0,0,0,.45) !important; }
+  #locator-bar { width:min(190px,34vw); height:8px; bottom:calc(var(--sab) + var(--slot) + 40px); }
+  #xp-wrap { width:min(260px,46vw); }
+  #crosshair { width:21px; height:21px; left:50%; top:50%; transform:translate(-50%,-50%); }
+  #crosshair::before { left:10px; top:0; width:1px; height:21px; }
+  #crosshair::after { left:0; top:10px; width:21px; height:1px; }
+  #viewmodel { width:54px; height:54px; right:calc(var(--sar) + var(--btn)*2 + 22px);
+    bottom:calc(var(--sab) + var(--slot) + 26px); border:none;
+    background-position:var(--vm-pos,0 0);
+    transform:perspective(220px) rotateY(-24deg) rotateX(10deg);
+    filter:drop-shadow(-5px 7px 6px rgba(0,0,0,.4)); }
+  #viewmodel::before { content:""; position:absolute; left:0; top:-13px; width:100%; height:13px;
+    background-image:var(--atlas); background-size:400% 500%; background-position:var(--vm-pos,0 0);
+    image-rendering:pixelated; transform:skewX(-38deg); transform-origin:bottom left; filter:brightness(1.18); }
+  #viewmodel::after { content:""; position:absolute; right:-13px; top:0; width:13px; height:100%;
+    background-image:var(--atlas); background-size:400% 500%; background-position:var(--vm-pos,0 0);
+    image-rendering:pixelated; transform:skewY(-38deg); transform-origin:top left; filter:brightness(.72); }
+
+  /* ---- 0.0.0.3 Ore UI theme (Education/Bedrock, own CSS) ---- */
+  body { font-family:"Segoe UI",system-ui,sans-serif; }
+  .hot-slot,.inv-slot { background-image:var(--atlas) !important; background-size:400% 500% !important;
+    image-rendering:pixelated; }
+  .hot-slot { box-shadow:inset 2px 2px 0 rgba(0,0,0,.55),inset -2px -2px 0 rgba(255,255,255,.35) !important; }
+  #start-card { background:rgba(38,38,38,.88) !important; color:#fff; border-radius:4px;
+    border:2px solid; border-color:#8b8b8b #1c1c1c #1c1c1c #8b8b8b; backdrop-filter:none; }
+  #start-card h2,#start-card h3 { text-shadow:2px 2px 0 rgba(0,0,0,.6); letter-spacing:.5px; }
+  #start-card input,#start-card select { border-radius:2px !important; background:#1e1e1e; color:#fff;
+    border:2px solid #5a5a5a !important; }
+  #play-btn { background:#3c8527 !important; border-radius:3px !important; color:#fff;
+    border:2px solid !important; border-color:#6fc24f #1e4d12 #1e4d12 #6fc24f !important;
+    box-shadow:inset 0 -4px 0 rgba(0,0,0,.3); text-shadow:1px 1px 0 rgba(0,0,0,.55); }
+  .menu-btn,.secondary-btn,#guest-btn { background:#6f6f6f !important; color:#fff !important;
+    border-radius:3px !important; border:2px solid !important;
+    border-color:#a8a8a8 #2b2b2b #2b2b2b #a8a8a8 !important;
+    box-shadow:inset 0 -4px 0 rgba(0,0,0,.28); text-shadow:1px 1px 0 rgba(0,0,0,.55); }
+  #inventory-panel { background:#c6c6c6 !important; color:#222; border-radius:4px;
+    border:2px solid; border-color:#fff #555 #555 #fff; }
+  .inv-slot { border-radius:2px !important; border:2px solid #8b8b8b !important;
+    box-shadow:inset 2px 2px 0 #373737,inset -2px -2px 0 #fff !important; background-color:#8b8b8b; }
+  #game-ui-root button { border-radius:3px !important; background:#6f6f6f !important; color:#fff !important;
+    border:2px solid !important; border-color:#a8a8a8 #2b2b2b #2b2b2b #a8a8a8 !important;
+    text-shadow:1px 1px 0 rgba(0,0,0,.55); }
+  #game-ui-root > div { border-radius:4px !important; }
+  #chat-log div,#online-panel { border-radius:2px !important; }
+  .hot-more { background:#6f6f6f; border:2px solid; border-color:#a8a8a8 #2b2b2b #2b2b2b #a8a8a8; }
+
+  /* ---- 0.0.0.3 Education menu + Bedrock chat overlay ---- */
+  body.menu-open #title { display:none; }
+  #start-card { background:transparent !important; border:none; box-shadow:none;
+    width:100vw; height:100dvh; max-width:none; max-height:none; padding:0; overflow:hidden; }
+  .menu-grid { display:block; height:100%; position:relative; }
+  .menu-main { position:absolute; left:50%; top:6%; transform:translateX(-50%);
+    width:min(340px,72vw); text-align:center; }
+  .menu-main h2 { font-size:clamp(38px,9vmin,58px); margin:0; color:#fff; letter-spacing:1px;
+    text-shadow:3px 3px 0 #222, -1px -1px 0 #222; }
+  .menu-main h2 span { color:#4db2ff; }
+  .menu-sub { color:#fff; text-shadow:1px 1px 0 #000; margin:2px 0 10px; font-size:12px; }
+  .menu-sub::after { content:"Tap, hold, mine!"; display:block; color:#ffff54; font-weight:700;
+    transform:rotate(-4deg); margin-top:4px; font-size:14px; text-shadow:2px 2px 0 #3f3f00; }
+  #play-btn,#guest-btn,#settings-btn { display:block; width:100%; margin:8px auto; padding:12px;
+    background:#e8e8e8 !important; color:#222 !important; font-size:17px; font-weight:600;
+    border:2px solid !important; border-color:#fff #555 #555 #fff !important; border-radius:2px !important;
+    box-shadow:inset 0 -4px 0 rgba(0,0,0,.18); text-shadow:none; }
+  .menu-row { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:8px; }
+  .menu-row .ghost-btn,.menu-row select { background:#e8e8e8 !important; color:#222 !important;
+    border:2px solid !important; border-color:#fff #555 #555 #fff !important; border-radius:2px !important;
+    padding:7px 9px; font-size:12px; font-weight:700; }
+  #settings-btn { width:100%; }
+  .menu-account { position:absolute; right:10px; bottom:34px; width:min(252px,44vw);
+    background:rgba(20,20,20,.72); border:2px solid; border-color:#8b8b8b #1c1c1c #1c1c1c #8b8b8b;
+    padding:9px 11px; color:#fff; max-height:62dvh; overflow:auto; }
+  .menu-account h3 { margin:0 0 6px; font-size:13px; }
+  #avatar-preview { position:fixed; right:96px; bottom:calc(40px + 52dvh);
+    transform:scale(1.35); transform-origin:bottom right; z-index:5; }
+  @media (max-height:500px){ #avatar-preview{ display:none; } }
+  .menu-footer { position:absolute; right:10px; bottom:6px; color:#fff; font-size:11px;
+    text-shadow:1px 1px 0 #000; margin:0; }
+  #pack-status,#start-controls { color:#fff; text-shadow:1px 1px 0 #000; font-size:11px; }
+  @media (orientation:portrait) and (max-width:700px){
+    .menu-main{top:4%;width:min(320px,88vw)}
+    .menu-account{left:50%;right:auto;transform:translateX(-50%);bottom:26px;width:min(320px,92vw);max-height:38dvh}
+    #avatar-preview{display:none}
+  }
+  @media (max-height:500px){ .menu-main{top:2%} .menu-main h2{font-size:36px}
+    #play-btn,#guest-btn,#settings-btn{padding:8px;margin:5px auto;font-size:15px}
+    .menu-sub::after{font-size:12px} }
+  /* hearts above hotbar, left (Gold's hearts div) */
+  body > div[style*="z-index:15"], body > div[style*="z-index: 15"] {
+    left:calc(50% - 196px) !important; right:auto !important;
+    top:auto !important; bottom:calc(var(--sab) + var(--slot) + 54px) !important;
+    transform:none !important; font-size:12px !important; }
+  /* Bedrock chat overlay */
+  body.chat-open #chat-box { position:fixed; inset:0; width:auto; top:0; left:0; bottom:0;
+    background:rgba(0,0,0,.38); z-index:45; display:flex; flex-direction:column;
+    justify-content:flex-end; padding:12px; pointer-events:auto; }
+  body.chat-open #chat-log { flex:1; overflow-y:auto; display:flex; flex-direction:column;
+    justify-content:flex-end; gap:3px; margin-bottom:8px; }
+  body.chat-open #chat-log div { opacity:1 !important; }
+  body.chat-open #chat-form { display:flex !important; gap:6px; }
+  body.chat-open #chat-input { flex:1; padding:11px; font-size:15px; }
+  #chat-suggest { background:rgba(0,0,0,.82); border:1px solid #555; margin-bottom:6px;
+    max-height:38dvh; overflow-y:auto; pointer-events:auto; }
+  #chat-suggest div { padding:7px 10px; color:#fff; cursor:pointer; font-size:13px;
+    border-bottom:1px solid rgba(255,255,255,.12); }
+  #chat-suggest div b { color:#7ee787; }
+  #chat-suggest div span { color:#bbb; margin-left:8px; font-size:12px; }
+  #chat-suggest div.sel { background:rgba(60,133,39,.55); }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -582,7 +742,7 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.2</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.3</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint">Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · V camera · Left-click mine · Right-click place · E inventory</div>
@@ -591,18 +751,17 @@
 <div id="game-ui-root"></div>
 <button id="fullscreen-btn" type="button" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
 <button id="chat-toggle" type="button" title="Chat" aria-label="Toggle chat">💬</button>
+<div id="crack-bar"><div id="crack-fill"></div></div>
 <div id="viewmodel" aria-hidden="true"></div>
 <div id="locator-bar" aria-hidden="true"><span class="loc-centre"></span></div>
 <div id="xp-wrap"><div id="xp-level">0</div><div id="xp-bar"><div id="xp-fill"></div></div></div>
 <button id="update-banner" type="button" class="hidden">Update available — tap to reload</button>
 
 <div class="touch-ui" id="joystick"><div id="stick"></div></div>
-<button class="touch-ui round-btn" id="jump-btn" type="button">JUMP</button>
-<button class="touch-ui round-btn" id="camera-btn" type="button">CAMERA</button>
-<button class="touch-ui round-btn" id="sprint-btn" type="button">SPRINT</button>
-<button class="touch-ui round-btn" id="crouch-btn" type="button">CROUCH</button>
-<button class="touch-ui round-btn" id="mine-btn" type="button">MINE</button>
-<button class="touch-ui round-btn" id="place-btn" type="button">PLACE</button>
+<button class="touch-ui round-btn" id="jump-btn" type="button" aria-label="Jump">▲</button>
+<button class="touch-ui round-btn" id="camera-btn" type="button" aria-label="Camera">◉</button>
+<button class="touch-ui round-btn" id="sprint-btn" type="button" aria-label="Sprint">»</button>
+<button class="touch-ui round-btn" id="crouch-btn" type="button" aria-label="Crouch">▼</button>
 
 <div id="inventory-panel" class="hidden">
   <h3>Inventory</h3>
@@ -619,9 +778,10 @@
 
 <div class="hud" id="chat-box">
   <div id="chat-log"></div>
+  <div id="chat-suggest" class="hidden"></div>
   <form id="chat-form">
     <input id="chat-input" maxlength="180" autocomplete="off" placeholder="Chat… (Enter)">
-    <button id="chat-send" type="submit">Send</button>
+    <button id="chat-send" type="submit" aria-label="Send">➤</button>
   </form>
 </div>
 
@@ -630,7 +790,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.2</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.3</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -689,7 +849,7 @@
     </section>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.2 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.3 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <script src="config.js"></script>
@@ -697,12 +857,12 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { createWorld, BLOCKS } from './js/world.js?v=0.0.0.2';
-import { createAudio } from './js/audio.js?v=0.0.0.2';
-import { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } from './assets/atlas-data.js?v=0.0.0.2';
+import { createWorld, BLOCKS } from './js/world.js?v=0.0.0.3';
+import { createAudio } from './js/audio.js?v=0.0.0.3';
+import { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } from './assets/atlas-data.js?v=0.0.0.3';
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.2';
+const VOXEMERE_VERSION = '0.0.0.3';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -841,16 +1001,16 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
   }
   const legL = makeLeg(-1), legR = makeLeg(1);
 
-  body.add(box(0.58, 0.74, 0.32, a.top, 0, 1.13, 0));
+  body.add(box(0.50, 0.72, 0.28, a.top, 0, 1.13, 0));
   body.add(box(0.60, 0.13, 0.34, a.accent, 0, 0.83, 0));
   body.add(box(0.60, 0.09, 0.34, a.accent, 0, 1.46, 0));
   body.add(box(0.15, 0.58, 0.03, a.accent, 0, 1.15, 0.175));
 
   function makeArm(side) {
     const shoulder = new THREE.Group();
-    shoulder.position.set(0.375 * side, 1.45, 0);
-    shoulder.add(box(0.20, 0.32, 0.23, a.top, 0, -0.16, 0));
-    shoulder.add(box(0.19, 0.36, 0.21, a.skin, 0, -0.50, 0));
+    shoulder.position.set(0.35 * side, 1.45, 0);
+    shoulder.add(box(0.17, 0.32, 0.21, a.top, 0, -0.16, 0));
+    shoulder.add(box(0.16, 0.36, 0.19, a.skin, 0, -0.50, 0));
     shoulder.rotation.z = 0.06 * side;
     body.add(shoulder);
     return shoulder;
@@ -859,11 +1019,11 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
 
   const head = new THREE.Group();
   head.position.set(0, 1.50, 0);
-  head.add(box(0.50, 0.50, 0.48, a.skin, 0, 0.25, 0));
-  head.add(box(0.54, 0.17, 0.52, a.hair, 0, 0.455, -0.01));
-  head.add(box(0.54, 0.30, 0.08, a.hair, 0, 0.32, -0.23));
-  head.add(box(0.08, 0.30, 0.50, a.hair, -0.24, 0.32, 0));
-  head.add(box(0.08, 0.30, 0.50, a.hair, 0.24, 0.32, 0));
+  head.add(box(0.46, 0.46, 0.44, a.skin, 0, 0.24, 0));
+  head.add(box(0.50, 0.13, 0.48, a.hair, 0, 0.435, -0.01));
+  head.add(box(0.50, 0.28, 0.07, a.hair, 0, 0.30, -0.21));
+  head.add(box(0.06, 0.28, 0.46, a.hair, -0.22, 0.30, 0));
+  head.add(box(0.06, 0.28, 0.46, a.hair, 0.22, 0.30, 0));
   
   if (a.accessory === 'headband') {
     head.add(box(0.54, 0.11, 0.52, a.accent, 0, 0.40, 0));
@@ -876,12 +1036,12 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
       head.add(box(0.11, 0.22, 0.11, 0xffc933, x, 0.79, z, 0.35));
     }
   }
-  head.add(box(0.08, 0.11, 0.02, 0xffffff, -0.12, 0.26, 0.245));
-  head.add(box(0.045, 0.09, 0.02, 0x2b4a7a, -0.12, 0.255, 0.255));
-  head.add(box(0.08, 0.11, 0.02, 0xffffff,  0.12, 0.26, 0.245));
-  head.add(box(0.045, 0.09, 0.02, 0x2b4a7a,  0.12, 0.255, 0.255));
+  head.add(box(0.08, 0.11, 0.02, 0xffffff, -0.12, 0.26, 0.225));
+  head.add(box(0.045, 0.09, 0.02, 0x2b4a7a, -0.12, 0.255, 0.235));
+  head.add(box(0.08, 0.11, 0.02, 0xffffff,  0.12, 0.26, 0.225));
+  head.add(box(0.045, 0.09, 0.02, 0x2b4a7a,  0.12, 0.255, 0.235));
   head.add(box(0.07, 0.07, 0.03, a.skin, 0, 0.17, 0.25));
-  head.add(box(0.16, 0.035, 0.02, 0x8a4b2a, 0, 0.10, 0.26));
+  head.add(box(0.16, 0.035, 0.02, 0x8a4b2a, 0, 0.10, 0.24));
   body.add(head);
 
   return { group, body, legL, legR, armL, armR, head, walkCycle: 0 };
@@ -1017,7 +1177,7 @@ function renderHotbar() {
   more.addEventListener('pointerdown', (e) => { e.preventDefault(); toggleInventory(); });
   hotbarEl.appendChild(more);
   const vm = document.getElementById('viewmodel');
-  if (vm) vm.style.backgroundPosition = tileBg(BLOCK_TILE[inventory.hotbar[inventory.selected]] ?? 3);
+  if (vm) { const bp = tileBg(BLOCK_TILE[inventory.hotbar[inventory.selected]] ?? 3); vm.style.backgroundPosition = bp; vm.style.setProperty('--vm-pos', bp); }
 }
 const inventoryPanel = document.getElementById('inventory-panel');
 function renderInventory() {
@@ -1116,7 +1276,7 @@ const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart'
 if (isTouch) {
   document.body.classList.add('touch');
   document.getElementById('start-controls').innerHTML =
-    'Left stick to move, drag to look around.<br>Buttons to jump, sprint and switch camera.';
+    'Left stick to move, drag to look around.<br>Tap a block to place, hold to mine.';
 }
 
 function start() {
@@ -1151,9 +1311,13 @@ async function toggleFullscreen() {
 }
 document.getElementById('fullscreen-btn')?.addEventListener('click', toggleFullscreen);
 document.getElementById('chat-toggle')?.addEventListener('click', () => {
-  document.getElementById('chat-box')?.classList.toggle('chat-hidden');
+  const open = document.body.classList.toggle('chat-open');
+  document.getElementById('chat-box')?.classList.remove('chat-hidden');
+  if (open) document.getElementById('chat-input')?.focus();
 });
 document.getElementById('fullscreen-menu-btn')?.addEventListener('click', toggleFullscreen);
+document.getElementById('online-panel')?.addEventListener('click', (e) =>
+  e.currentTarget.classList.toggle('collapsed'));
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange', 'orientationchange']) {
   document.addEventListener(ev, () => setTimeout(() => window.dispatchEvent(new Event('resize')), 60));
 }
@@ -1186,7 +1350,7 @@ document.getElementById('settings-btn')?.addEventListener('click', () => {
     ['sand'], ['glass'], ['bricks','brick'], ['cobblestone','cobble'],
     ['bedrock'], ['glowstone','glow'], ['snow'], ['gravel'],
     ['crafting_table_top','crafting_top'], ['crafting_table_side','crafting_side','crafting_table_front'],
-    ['grass_block_snow','snow_side','snowy_grass_side'], ['stone_bricks','stonebrick'],
+    ['grass_block_snow','grass_side_snowed','snow_side','snowy_grass_side'], ['stone_bricks','stonebrick'],
   ];
   const statusEl = document.getElementById('pack-status');
   const resetBtn = document.getElementById('pack-reset');
@@ -1293,6 +1457,28 @@ document.getElementById('settings-btn')?.addEventListener('click', () => {
     }
     return out;
   }
+
+  // Vanilla/Education grass + leaves ship greyscale and are biome-tinted
+  // in-game; without this they render grey/black. Tint only near-grey
+  // pixels so already-coloured packs (e.g. Dragon Dance) pass through.
+  const TILE_TINTS = { 0:[0.57,0.74,0.35], 1:[0.57,0.74,0.35],
+                       7:[0.38,0.62,0.20], 18:[0.57,0.74,0.35] };
+  function tintGreyscaleTile(ctx, x, y, tile) {
+    const tint = TILE_TINTS[tile];
+    if (!tint) return;
+    const d = ctx.getImageData(x, y, 64, 64), px = d.data;
+    for (let i = 0; i < px.length; i += 4) {
+      if (px[i+3] < 10) { px[i+3] = 255; px[i]=px[i+1]=px[i+2]=40; }
+      const r=px[i], g=px[i+1], b=px[i+2];
+      if (Math.max(r,g,b) - Math.min(r,g,b) < 28) {
+        const lum = (r+g+b)/3;
+        px[i]=Math.min(255,lum*tint[0]*1.38);
+        px[i+1]=Math.min(255,lum*tint[1]*1.38);
+        px[i+2]=Math.min(255,lum*tint[2]*1.38);
+      }
+    }
+    ctx.putImageData(d, x, y);
+  }
   async function composePack(images, packName) {
     // Start from the default atlas so missing tiles keep our art.
     const canvas = document.createElement('canvas');
@@ -1315,6 +1501,7 @@ document.getElementById('settings-btn')?.addEventListener('click', () => {
       // Animated strips (taller than wide) use the first frame.
       const srcH = Math.min(img.height, img.width);
       ctx.drawImage(img, 0, 0, img.width, srcH, x, y, 64, 64);
+      tintGreyscaleTile(ctx, x, y, tile);
       applied++;
     }
     if (!applied) throw new Error('no recognised block textures found');
@@ -1424,22 +1611,65 @@ for (const ev of ['pointerup', 'pointercancel']) {
   joystickEl.addEventListener(ev, (e) => { if (e.pointerId === joy.id) resetStick(); });
 }
 
-// Drag anywhere on the right / empty part of the screen to look.
-let look = { id: null, x: 0, y: 0 };
+// Bedrock-style touch: drag = look, tap = place, tap-and-hold = mine.
+let look = { id: null, x: 0, y: 0, sx: 0, sy: 0, t0: 0, moved: false,
+             holding: false, mined: false, holdTimer: null, mineTimer: null };
+const crackBar = document.getElementById('crack-bar');
+const crackFill = document.getElementById('crack-fill');
+function stopHoldMine() {
+  clearTimeout(look.holdTimer); clearInterval(look.mineTimer);
+  look.holdTimer = look.mineTimer = null; look.holding = false;
+  if (crackBar) crackBar.style.display = 'none';
+  if (crackFill) crackFill.style.width = '0%';
+}
 canvas.addEventListener('pointerdown', (e) => {
-  if (!isTouch) return;
-  start();
-  look = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  if (!isTouch || look.id !== null) return;
+  start(); voxAudio.unlock?.();
+  look = { ...look, id: e.pointerId, x: e.clientX, y: e.clientY,
+           sx: e.clientX, sy: e.clientY, t0: performance.now(),
+           moved: false, holding: false, mined: false };
+  look.holdTimer = setTimeout(() => {
+    if (look.moved || !started || inventoryOpen) return;
+    look.holding = true;
+    const tStart = performance.now();
+    if (crackBar) crackBar.style.display = 'block';
+    look.mineTimer = setInterval(() => {
+      const p = Math.min(1, (performance.now() - tStart) / 420);
+      if (crackFill) crackFill.style.width = (p * 100) + '%';
+      if (p >= 1) {
+        if (!window.VoxGame?.attack?.()) mineBlock();
+        look.mined = true;
+        clearInterval(look.mineTimer);
+        // keep mining while held, Bedrock-style
+        look.mineTimer = setInterval(() => {
+          if (!window.VoxGame?.attack?.()) mineBlock();
+        }, 380);
+        if (crackBar) crackBar.style.display = 'none';
+      }
+    }, 30);
+  }, 320);
 });
 canvas.addEventListener('pointermove', (e) => {
   if (!isTouch || e.pointerId !== look.id) return;
-  player.yaw -= (e.clientX - look.x) * 0.0052 * lookSensitivity;
-  player.pitch -= (e.clientY - look.y) * 0.0052 * lookSensitivity;
-  player.pitch = THREE.MathUtils.clamp(player.pitch, -1.45, 1.45);
+  if (Math.hypot(e.clientX - look.sx, e.clientY - look.sy) > 14) {
+    if (!look.moved) { look.moved = true; stopHoldMine(); }
+  }
+  if (look.moved) {
+    player.yaw -= (e.clientX - look.x) * 0.0052 * lookSensitivity;
+    player.pitch -= (e.clientY - look.y) * 0.0052 * lookSensitivity;
+    player.pitch = THREE.MathUtils.clamp(player.pitch, -1.45, 1.45);
+  }
   look.x = e.clientX; look.y = e.clientY;
 });
 for (const ev of ['pointerup', 'pointercancel']) {
-  canvas.addEventListener(ev, (e) => { if (e.pointerId === look.id) look.id = null; });
+  canvas.addEventListener(ev, (e) => {
+    if (e.pointerId !== look.id) return;
+    const dt = performance.now() - look.t0;
+    const wasTap = ev === 'pointerup' && !look.moved && !look.holding && dt < 320;
+    stopHoldMine();
+    look.id = null;
+    if (wasTap && started && !inventoryOpen) placeBlock();
+  });
 }
 
 const jumpBtn = document.getElementById('jump-btn');
@@ -1478,17 +1708,7 @@ window.addEventListener('wheel', (e) => {
   if (!started || inventoryOpen) return;
   selectSlot(inventory.selected + (e.deltaY > 0 ? 1 : -1));
 }, { passive: true });
-for (const [id, fn] of [['mine-btn', mineBlock], ['place-btn', placeBlock]]) {
-  const btn = document.getElementById(id);
-  let repeat = null;
-  btn.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); start(); voxAudio.unlock?.(); fn();
-    repeat = setInterval(fn, 260);
-  });
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) {
-    btn.addEventListener(ev, () => { clearInterval(repeat); repeat = null; });
-  }
-}
+// Touch mine/place is tap/hold on the world (above); no MINE/PLACE buttons.
 
 // ---------------------------------------------------------------------------
 // Movement + animation
@@ -1880,9 +2100,9 @@ const voxUIHooks = {
     ...[...remotePlayers.values()].map((r) => ({ username: r.username, health: null, ping: null }))
   ]
 };
-import('./js/game.js?v=0.0.0.2').then((m) => m.initVoxGame?.(voxGameHooks))
+import('./js/game.js?v=0.0.0.3').then((m) => m.initVoxGame?.(voxGameHooks))
   .catch(() => { /* gameplay slice absent — shell-only mode */ });
-import('./js/ui.js?v=0.0.0.2').then((m) => m.initVoxUI?.(voxUIHooks))
+import('./js/ui.js?v=0.0.0.3').then((m) => m.initVoxUI?.(voxUIHooks))
   .catch(() => { /* UI slice absent — shell-only mode */ });
 
 const authStatus = document.getElementById('auth-status');
@@ -2322,7 +2542,67 @@ window.addEventListener('resize', () => {
 });
 
 
-// ---- XP + locator bar (0.0.0.2) ----
+
+// ---- Bedrock chat autocomplete (shell UI; command metadata hook for Gold) ----
+{
+  const COMMANDS = [
+    ['help','List commands'],['tp','<target> [x y z]'],['spawn','Return to spawn'],
+    ['heal','[target]'],['kill','[target]'],['give','<target> <block> [count]'],
+    ['time','set <day|night|noon|midnight|number>'],['timeset','<day|night|noon|midnight|number>'],
+    ['clear','[target]'],['list','Online players'],['seed','Show world seed'],
+    ['me','<action>'],['emote','<name>'],['version','Game version'],
+    ['fill','x1 y1 z1 x2 y2 z2 <block|air>'],['setblock','x y z <block>'],
+    ['gamemode','<mode> [target]'],['say','<message>'],['tell','<target> <message>'],
+    ['title','<target> <text>'],['damage','<target> <amount>'],['xp','add <target> <amount>'],
+    ['effect','<target> <effect>'],['execute','as <target> run <command>'],
+    ['setworldspawn','[x y z]'],['spawnpoint','[target] [x y z]'],
+  ];
+  const input = document.getElementById('chat-input');
+  const box = document.getElementById('chat-suggest');
+  let sel = 0, current = [];
+  function renderSuggest() {
+    const v = input.value;
+    const meta = window.VoxGame?.commands || COMMANDS;
+    if (!v.startsWith('/') || v.includes(' ')) {
+      // argument hint for exact command
+      const m = v.match(/^\/(\S+)\s/);
+      const found = m && meta.find(([n]) => n === m[1]);
+      if (found) {
+        box.innerHTML = `<div class="sel"><b>/${found[0]}</b><span>${(found[1]||'').replace(/</g,'&lt;')}</span></div>`;
+        box.classList.remove('hidden'); current = [];
+        return;
+      }
+      box.classList.add('hidden'); current = []; return;
+    }
+    const q = v.slice(1).toLowerCase();
+    current = meta.filter(([n]) => n.startsWith(q)).slice(0, 9);
+    sel = Math.min(sel, Math.max(0, current.length - 1));
+    box.innerHTML = current.map(([n, u], i) =>
+      `<div data-i="${i}" class="${i === sel ? 'sel' : ''}"><b>/${n}</b><span>${(u || '').replace(/</g,'&lt;')}</span></div>`).join('');
+    box.classList.toggle('hidden', !current.length);
+    box.querySelectorAll('div').forEach((d) => d.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); pick(+d.dataset.i);
+    }));
+  }
+  function pick(i) {
+    if (!current[i]) return;
+    input.value = '/' + current[i][0] + ' ';
+    input.focus(); renderSuggest();
+  }
+  input?.addEventListener('input', () => { sel = 0; renderSuggest(); });
+  input?.addEventListener('keydown', (e) => {
+    if (!current.length) return;
+    if (e.key === 'Tab') { e.preventDefault(); pick(sel); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % current.length; renderSuggest(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + current.length) % current.length; renderSuggest(); }
+  });
+  document.getElementById('chat-form')?.addEventListener('submit', () => {
+    box.classList.add('hidden');
+    setTimeout(() => document.body.classList.remove('chat-open'), 60);
+  });
+}
+
+// ---- XP + locator bar (0.0.0.3) ----
 let xpTotal = 0;
 function xpLevelInfo(total) {
   let level = 0, rest = total, need = 20;
@@ -2349,6 +2629,14 @@ function gainXP(n) {
 window.VoxXP = { gain: gainXP, total: () => xpTotal,
   level: () => xpLevelInfo(xpTotal).level };
 const LOC_COLOURS = ['#ffd23f','#4cc9f0','#f72585','#80ed99','#ff9f1c','#c77dff','#90e0ef','#ff6b6b'];
+// Camera forward is (-sin yaw, -cos yaw). rel 0 = ahead, + = to the right.
+function locatorRel(yaw, dx, dz) {
+  let rel = (yaw + Math.PI) - Math.atan2(dx, dz);
+  while (rel > Math.PI) rel -= Math.PI * 2;
+  while (rel < -Math.PI) rel += Math.PI * 2;
+  return rel;
+}
+window.VoxLocator = { rel: locatorRel };
 function renderLocator() {
   const bar = document.getElementById('locator-bar');
   if (!bar) return;
@@ -2358,17 +2646,15 @@ function renderLocator() {
     const dx = remote.targetPos.x - player.pos.x;
     const dz = remote.targetPos.z - player.pos.z;
     const dist = Math.hypot(dx, dz);
-    // Bearing relative to camera yaw: centre = straight ahead.
-    const bearing = Math.atan2(dx, dz) - (player.yaw + Math.PI);
-    let rel = bearing;
-    while (rel > Math.PI) rel -= Math.PI * 2;
-    while (rel < -Math.PI) rel += Math.PI * 2;
+    const rel = locatorRel(player.yaw, dx, dz);
     const dot = document.createElement('span');
     dot.className = 'loc-dot';
     dot.title = `${remote.username} · ${Math.round(dist)}m`;
     dot.style.background = remote.avatar?.top || LOC_COLOURS[i % LOC_COLOURS.length];
-    dot.style.left = `${50 + (rel / Math.PI) * 48}%`;
-    dot.style.opacity = String(Math.max(0.35, 1 - dist / 120));
+    const clamped = Math.max(-1, Math.min(1, rel / (Math.PI * 0.75)));
+    dot.style.left = `${50 + clamped * 47}%`;
+    const behind = Math.abs(rel) > Math.PI * 0.62;
+    dot.style.opacity = String(behind ? 0.18 : Math.max(0.4, 1 - dist / 120));
     bar.appendChild(dot);
     i++;
   }
@@ -2376,8 +2662,13 @@ function renderLocator() {
 setInterval(renderLocator, 200);
 renderXP();
 
-// ---- update check + player persistence (0.0.0.2) ----
-const RUNNING_VERSION = '0.0.0.2';
+// Clean URL: strip ?v= cache-bust param after load (plain URL always works)
+try { const u = new URL(location.href);
+  if (u.searchParams.has('v')) { u.searchParams.delete('v');
+    history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
+} catch {}
+// ---- update check + player persistence (0.0.0.3) ----
+const RUNNING_VERSION = '0.0.0.3';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
