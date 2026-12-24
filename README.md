@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.12**
+**Version 0.0.0.13**
 
 ## Play
 
@@ -11,6 +11,16 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.13
+
+- Skin catalogue: 50 Normal + 50 different Cartoon skins (100 total),
+  original detailed pixel-art skins (hair, faces, layered hoodies/jackets,
+  shaded pants, shoes), real 3D preview you can drag to rotate with idle
+  spin, and 3D-rendered thumbnails. Custom skin upload still supported.
+- Minecraft player shape/size: 1.8 tall, 0.6 wide hitbox, 0.5 head,
+  eye height 1.62 (crouch 1.5 / eye 1.27), block reach 4.5, entity
+  reach 3 with exact ray-vs-hitbox punching.
 
 ## What's new in 0.0.0.12
 
