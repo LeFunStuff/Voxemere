@@ -1345,7 +1345,7 @@ body.hud-idle .round-btn,body.hud-idle #online-panel{opacity:.35!important}
 /* 0.0.0.27 HUD fixes */
 body:not(.menu-open) #account-reopen{display:none!important} /* no Account button in game */
 #online-panel{right:max(8px,var(--sar))!important;left:auto!important;max-width:min(230px,58vw)!important;box-sizing:border-box}
-#update-banner{max-width:min(92vw,420px);box-sizing:border-box;white-space:normal;text-align:center}
+#update-banner{max-width:min(92vw,420px);box-sizing:border-box;white-space:normal;text-align:center;z-index:80!important;pointer-events:auto!important;cursor:pointer}
 #xp-wrap{width:min(340px,52vw)!important}
 #xp-bar{height:7px!important}
 .hot-slot .count{font-size:13px!important;font-weight:900;text-shadow:1px 1px 0 #000}
@@ -1570,7 +1570,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.29';
+const VOXEMERE_VERSION = '0.0.0.30';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -4817,10 +4817,20 @@ async function checkForUpdate() {
     } else document.getElementById('update-banner')?.classList.add('hidden');
   } catch { /* offline / file:// — ignore */ }
 }
-document.getElementById('update-banner')?.addEventListener('click', () => {
+async function forceUpdateReload() {
+  try { localStorage.removeItem('vox-update-dismissed'); } catch {}
+  try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } } catch {}
+  try { const regs = await navigator.serviceWorker?.getRegistrations?.();
+    if (regs) await Promise.all(regs.map((r) => r.unregister())); } catch {}
   const u = new URL(location.href);
   u.searchParams.set('v', Date.now().toString(36));
   location.replace(u.toString());
+  setTimeout(() => location.reload(), 800); // fallback if replace is swallowed
+}
+window.VoxForceUpdate = forceUpdateReload;
+document.getElementById('update-banner')?.addEventListener('click', (e) => {
+  if (e.target.closest?.('#update-close')) return;
+  e.preventDefault(); forceUpdateReload();
 });
 checkForUpdate();
 setInterval(checkForUpdate, 5 * 60 * 1000);
