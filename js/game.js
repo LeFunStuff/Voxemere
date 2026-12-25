@@ -623,7 +623,7 @@ export function runCommand(raw) {
       if (args[0] && resolveTarget(args[0])) { target = resolveTarget(args[0]); itemName = args[1] || null; }
       else if (args[0]) itemName = args[0];
       const item = itemName ? blockId(itemName) : null;
-      if (itemName && item === null) { say(`Unknown item: ${itemName}`); return true; }
+      if (itemName && (item === null || item === 0)) { say(`Unknown item: ${itemName}`); return true; }
       if (target.id === 'all') {
         state.hooks.sendCommandEffect?.('all', 'clear', { block: item });
         state.hooks.clearInventory?.(item);
@@ -711,7 +711,8 @@ export function runCommand(raw) {
       const levels = (rest[1] || '').toLowerCase().startsWith('level');
       if (!Number.isFinite(amount)) { say('Usage: /xp add [target] <amount> [levels]'); return true; }
       const applySelf = () => {
-        if (levels) window.VoxXP?.addLevels?.(amount);
+        if (levels && mode === 'set') window.VoxXP?.setLevels?.(amount);
+        else if (levels) window.VoxXP?.addLevels?.(amount);
         else if (mode === 'set') window.VoxXP?.setTotal?.(amount);
         else window.VoxXP?.gain?.(amount);
       };
@@ -799,7 +800,8 @@ export function runCommand(raw) {
       state.hooks.sendEvent?.('effect', { effect: args[1] || args[0] });
       return true;
     case 'clone': {
-      const n = args.slice(0, 9).map(Number);
+      const sp = state.hooks.self?.()?.pos || {x:0,y:0,z:0};
+      const n = args.slice(0, 9).map((v,i)=> v.startsWith('~') ? Math.floor([sp.x,sp.y,sp.z][i%3]) + (parseFloat(v.slice(1))||0) : Number(v));
       if (n.length < 9 || n.some(Number.isNaN) || !window.VoxWorld?.getBlock) {
         say('Usage: /clone x1 y1 z1 x2 y2 z2 x y z');
         return true;
@@ -808,17 +810,13 @@ export function runCommand(raw) {
       const volume = (Math.abs(x2 - x1) + 1) * (Math.abs(y2 - y1) + 1) *
         (Math.abs(z2 - z1) + 1);
       if (volume > 32768) { say(`Clone too big: ${volume} (max 32768)`); return true; }
-      let copied = 0;
+      const snap=[];
       for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++)
         for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++)
-          for (let z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) {
-            const b = window.VoxWorld.getBlock(x, y, z);
-            if (b) {
-              window.VoxWorld.setBlock(dx + (x - Math.min(x1, x2)),
-                dy + (y - Math.min(y1, y2)), dz + (z - Math.min(z1, z2)), b);
-              copied++;
-            }
-          }
+          for (let z = Math.min(z1, z2); z <= Math.max(z1, z2); z++)
+            snap.push([x-Math.min(x1,x2),y-Math.min(y1,y2),z-Math.min(z1,z2),window.VoxWorld.getBlock(x,y,z)||0]);
+      let copied = 0;
+      for (const [ox,oy,oz,b] of snap) { window.VoxWorld.setBlock(dx+ox,dy+oy,dz+oz,b); copied++; }
       say(`Cloned ${copied} blocks`);
       return true;
     }
