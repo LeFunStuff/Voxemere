@@ -41,7 +41,8 @@
 //   isUnlocked()        Whether the AudioContext exists and is running.
 //
 // Sounds: break, place, step, jump, land, hurt, death, respawn, chat,
-//         click, craft, error, pickup, levelup, bowDraw, bowShoot, arrowHit.
+//         click, craft, error, pickup, levelup, bowDraw, bowShoot, arrowHit,
+//         baa, shear.
 // Aliases: blockBreak -> break, blockPlace -> place, pop -> respawn.
 //
 // Guarantees: never throws. On browsers without AudioContext every
@@ -74,6 +75,8 @@ const THROTTLE_MS = {
   bowshoot: 120,
   arrowhit: 90,
   splash: 120,
+  baa: 250,
+  shear: 150,
 };
 
 const clamp01 = (v) => {
@@ -266,6 +269,15 @@ export function createAudio() {
   // --- sound effects ---------------------------------------------------
 
   const SOUNDS = {
+    baa() { // sheep: wobbly sawtooth bleat, original synth
+      const p = rand(0.9, 1.15);
+      tone({ freq: 620 * p, freqEnd: 480 * p, type: 'sawtooth', dur: 0.32, gain: 0.16 });
+      tone({ freq: 930 * p, freqEnd: 720 * p, type: 'triangle', dur: 0.3, gain: 0.1 });
+    },
+    shear() { // shears snip
+      noise({ dur: 0.07, gain: 0.5, filterType: 'highpass', freq: 2400 });
+      tone({ freq: 1800, freqEnd: 900, type: 'square', dur: 0.06, gain: 0.12 });
+    },
     break() {
       const p = rand(0.85, 1.2); // pitch varies per break
       noise({ dur: 0.18, gain: 0.85, filterType: 'bandpass', freq: 950 * p, freqEnd: 280 * p, q: 0.9 });
