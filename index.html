@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.46</title>
+<title>Voxemere 0.0.0.47</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1435,6 +1435,10 @@ body.menu-open #vox-hunger,body.inventory-open #vox-hunger{display:none!importan
 #craft-list{padding-bottom:10px;scrollbar-width:thin}
 @media (max-width:700px){#vox-hearts,#vox-hunger{font-size:12px!important;letter-spacing:0!important}}
 #inventory-panel.searching .inv-hint{display:block!important;font-size:11px;color:#333;margin:6px 0 0;font-weight:700}
+/* ---- 0.0.0.47 tools: durability bar (Minecraft green->red) ---- */
+.dur-bar{position:absolute;left:3px;right:3px;bottom:3px;height:4px;background:rgba(0,0,0,.65);pointer-events:none}
+.dur-bar i{display:block;height:100%}
+.hot-slot,.inv-slot{position:relative}
 
 /* ---- 0.0.0.46 chat/HUD overlap fixes ---- */
 /* Root cause: the 0.0.0.19 close-button block set #chat-box{position:relative},
@@ -1465,7 +1469,7 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.46</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.47</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · V camera · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1534,7 +1538,7 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.46</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.47</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1629,7 +1633,7 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.46 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.47 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1641,9 +1645,10 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
 <li>Inventory: E · Camera: V · Chat: 💬 or Enter · Help: H</li>
 <li>Creative: double-tap Jump or F to fly, hold Jump up / Crouch down</li>
 <li>Food: hold an apple and right-click / tap to eat — hunger drains as you sprint, full hunger heals you</li>
+<li>Tools: craft sticks, then wooden/stone pickaxe, axe, shovel and sword — right tool mines much faster, swords hit harder, tools wear out</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.46';
+<script>window.__VOX_VERSION='0.0.0.47';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1666,7 +1671,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.46';
+const VOXEMERE_VERSION = '0.0.0.47';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2396,12 +2401,30 @@ function vmBuildArm(){
 function vmSetHeld(id){
   if(id === vmHeldId && vmBlock) return;
   vmHeldId = id; vmEquipT = 0;
-  if(vmBlock){ vmGroup.remove(vmBlock); vmBlock.geometry.dispose(); (Array.isArray(vmBlock.material)?vmBlock.material:[vmBlock.material]).forEach(m=>{m.map?.dispose();m.dispose();}); }
+  if(vmBlock){ vmGroup.remove(vmBlock); vmBlock.traverse(o=>{o.geometry?.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m?.map?.dispose();m?.dispose();});}); }
   const tile = (typeof BLOCK_TILE!=='undefined' ? BLOCK_TILE[id] : 3) ?? 3;
   const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
   tex.repeat.set(1/4,1/5); tex.offset.set((tile%4)/4, 1-(Math.floor(tile/4)+1)/5);
   tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
-  if ([18,19,22,23].includes(id)) {
+  if (id >= 25) {
+    // Stick/tool in hand: brown handle + head/blade (wood pale, stone grey)
+    const stone = [27,29,31,33].includes(id);
+    const headC = id === 25 ? 0x8a5a33 : stone ? 0x8d9299 : 0xb08954;
+    const grp = new THREE.Group();
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,0.42,6),
+      new THREE.MeshLambertMaterial({ color: 0x8a5a33, depthTest: false }));
+    grp.add(handle);
+    if (id !== 25) {
+      const isSword = id >= 32;
+      const head = new THREE.Mesh(
+        new THREE.BoxGeometry(isSword ? 0.05 : 0.30, isSword ? 0.34 : 0.07, 0.045),
+        new THREE.MeshLambertMaterial({ color: headC, depthTest: false }));
+      head.position.y = isSword ? 0.36 : 0.20;
+      grp.add(head);
+    }
+    grp.rotation.z = -0.5;
+    vmBlock = grp;
+  } else if ([18,19,22,23].includes(id)) {
     // Items, not blocks: grey bucket with coloured contents / brown boat,
     // smaller and flatter so the hand doesn't hold a weird blue cube.
     const side = new THREE.MeshLambertMaterial({ color: id === 23 ? 0x9a6b3f : 0xb8bec6, depthTest: false });
@@ -2414,6 +2437,7 @@ function vmSetHeld(id){
       new THREE.MeshLambertMaterial({map:tex,depthTest:false}));
   }
   vmBlock.position.set(-0.10,0.10,-0.10); vmBlock.rotation.set(0.12,-0.5,0.05); // seated in hand
+  if (id >= 25) { vmBlock.position.set(0.04,-0.04,-0.08); vmBlock.rotation.set(0.1,-0.3,-0.35); } // tool grip in fist
   vmBlock.renderOrder = 999;
   vmGroup.add(vmBlock);
 }
@@ -2428,11 +2452,13 @@ function setHeldItem(ch, id) {
   tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
   ch.held.material.map?.dispose();
   ch.held.material = new THREE.MeshLambertMaterial(
-    [18,19,22,23].includes(id)
+    id >= 25
+      ? { color: [27,29,31,33].includes(id) ? 0x8d9299 : 0xa9743f }
+      : [18,19,22,23].includes(id)
       ? { color: id === 23 ? 0x9a6b3f : id === 19 ? 0x7fb2e0 : id === 22 ? 0xe08a4c : 0xb8bec6 }
       : { map: tex });
   const s = [18,19,22,23].includes(id) ? 0.75 : 1;
-  ch.held.scale.set(s, s, s);
+  ch.held.scale.set(s, id >= 25 ? 2.2 : s, s); // tools read long in hand
 }
 window.VoxHeldItem = { set: setHeldItem };
 vmArmPivot.position.set(0.15,-0.08,0.04);
@@ -2582,22 +2608,69 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7 };
-const DROP_BLOCK = { 1:2, 13:2 }; // grass/snow drop dirt
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11 };
+const DROP_BLOCK = { 1:2, 13:2, 3:10 }; // grass/snow drop dirt, stone drops cobblestone (Minecraft)
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
   { out: 15, outCount: 1, needs: { 5: 4 }, label: 'Crafting Table ← 4 Planks' },
-  { out: 9, outCount: 4, needs: { 3: 4 }, label: '4× Brick ← 4 Stone' },
+  { out: 9, outCount: 4, needs: { 10: 4 }, label: '4× Brick ← 4 Cobblestone' },
   { out: 8, outCount: 4, needs: { 7: 4 }, label: '4× Glass ← 4 Sand' },
   { out: 12, outCount: 2, needs: { 3: 2, 14: 2 }, label: '2× Glow Block ← 2 Stone + 2 Gravel' },
   { out: 4, outCount: 1, needs: { 5: 4 }, label: 'Log ← 4 Planks (undo)' },
   { out: 18, outCount: 1, needs: { 10: 3 }, label: 'Bucket ← 3 Cobblestone' },
   { out: 22, outCount: 1, needs: { 18: 1, 12: 1 }, label: 'Lava Bucket ← Bucket + Glow' },
-  { out: 23, outCount: 1, needs: { 5: 5 }, label: 'Boat ← 5 Planks' }
+  { out: 23, outCount: 1, needs: { 5: 5 }, label: 'Boat ← 5 Planks' },
+  { out: 25, outCount: 4, needs: { 5: 2 }, label: '4× Stick ← 2 Planks' },
+  { out: 26, outCount: 1, needs: { 5: 3, 25: 2 }, label: 'Wooden Pickaxe ← 3 Planks + 2 Sticks' },
+  { out: 27, outCount: 1, needs: { 10: 3, 25: 2 }, label: 'Stone Pickaxe ← 3 Cobblestone + 2 Sticks' },
+  { out: 28, outCount: 1, needs: { 5: 3, 25: 2 }, label: 'Wooden Axe ← 3 Planks + 2 Sticks' },
+  { out: 29, outCount: 1, needs: { 10: 3, 25: 2 }, label: 'Stone Axe ← 3 Cobblestone + 2 Sticks' },
+  { out: 30, outCount: 1, needs: { 5: 1, 25: 2 }, label: 'Wooden Shovel ← 1 Plank + 2 Sticks' },
+  { out: 31, outCount: 1, needs: { 10: 1, 25: 2 }, label: 'Stone Shovel ← 1 Cobblestone + 2 Sticks' },
+  { out: 32, outCount: 1, needs: { 5: 2, 25: 1 }, label: 'Wooden Sword ← 2 Planks + 1 Stick' },
+  { out: 33, outCount: 1, needs: { 10: 2, 25: 1 }, label: 'Stone Sword ← 2 Cobblestone + 1 Stick' }
 ];
+// ---- Tools (Minecraft): type/tier, durability, effective blocks ----
+const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wood'],
+  29:['axe','stone'], 30:['shovel','wood'], 31:['shovel','stone'],
+  32:['sword','wood'], 33:['sword','stone'] };
+const TOOL_MAX_DUR = { wood: 59, stone: 131 }; // Minecraft durability
+const TOOL_BLOCKS = { pickaxe: [3,9,10,12], axe: [4,5,15],
+  shovel: [1,2,7,13,14], sword: [6] };
+function toolSpeed(id, block) {
+  const t = TOOL_INFO[id]; if (!t) return 1;
+  if (!TOOL_BLOCKS[t[0]].includes(block)) return 1;
+  return t[1] === 'stone' ? 3.5 : 2; // Minecraft-ish speed multipliers
+}
+function wearHeldTool(n = 1) {
+  if (creativeMode) return;
+  const slot = inventory.slots[27 + inventory.selected];
+  if (!slot || !TOOL_INFO[slot.id]) return;
+  const max = TOOL_MAX_DUR[TOOL_INFO[slot.id][1]];
+  slot.dur = (slot.dur ?? max) - n;
+  if (slot.dur <= 0) {
+    inventory.slots[27 + inventory.selected] = null;
+    addChatMessage('Voxemere', `Your ${BLOCKS[slot.id].name} broke!`);
+    voxAudio.play?.('break');
+  }
+  syncInv(); saveInventory(); renderHotbar(); renderInventory();
+}
+const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎', 25:'🪵',
+  26:'⛏️', 27:'⛏️', 28:'🪓', 29:'🪓', 30:'🥄', 31:'🥄', 32:'🗡️', 33:'🗡️' };
+function itemBadge(id) {
+  return ITEM_BADGE[id] ? `<span class="bucket-badge">${ITEM_BADGE[id]}</span>` : '';
+}
+function durBar(s) {
+  if (!s || !TOOL_INFO[s.id]) return '';
+  const max = TOOL_MAX_DUR[TOOL_INFO[s.id][1]];
+  const frac = Math.max(0, Math.min(1, (s.dur ?? max) / max));
+  if (frac >= 1) return '';
+  const col = frac > 0.5 ? '#3f3' : frac > 0.25 ? '#fc3' : '#f33';
+  return `<span class="dur-bar"><i style="width:${Math.round(frac*100)}%;background:${col}"></i></span>`;
+}
 const inventory = { counts: {}, hotbar: [0,0,0,0,0,0,0,0,0], selected: 0,
   slots: Array.from({ length: 36 }, () => null) }; // 0-26 main, 27-35 hotbar; null = truly empty
-const stackMax = (id) => [18,19,22,23].includes(id) ? 1 : 64;
+const stackMax = (id) => [18,19,22,23,26,27,28,29,30,31,32,33].includes(id) ? 1 : 64; // tools don't stack
 function syncInv() {
   inventory.counts = {};
   inventory.slots.forEach((s, i) => {
@@ -2613,7 +2686,7 @@ function loadInventory() {
       localStorage.getItem(`voxemere-inventory-${(myUsername || 'guest').toLowerCase()}`) || 'null');
     if (saved && Array.isArray(saved.slots)) {
       inventory.slots = saved.slots.slice(0, 36).map((s) =>
-        s && s.id > 0 && s.count > 0 ? { id: s.id, count: Math.min(stackMax(s.id), s.count) } : null);
+        s && s.id > 0 && s.count > 0 ? { id: s.id, count: Math.min(stackMax(s.id), s.count), ...(Number.isFinite(s.dur) ? { dur: s.dur } : {}) } : null);
       while (inventory.slots.length < 36) inventory.slots.push(null);
       inventory.selected = saved.selected || 0; syncInv(); return;
     }
@@ -2719,7 +2792,7 @@ function renderHotbar() {
     d.style.backgroundPosition = s ? tileBg(BLOCK_TILE[id] ?? 3) : '0 0';
     if (!s) d.style.backgroundImage = 'none';
     d.title = s ? (BLOCKS[id]?.name || '') : '';
-    d.innerHTML = s ? `${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':id===22?'<span class="bucket-badge">🔥🪣</span>':id===23?'<span class="bucket-badge">⛵</span>':id===24?'<span class="bucket-badge">🍎</span>':''}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
+    d.innerHTML = s ? `${itemBadge(id)}${durBar(s)}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
     d.addEventListener('pointerdown', (e) => { e.preventDefault(); selectSlot(i); });
     return d;
   }));
@@ -2737,7 +2810,7 @@ function slotEl(s, idx) {
   d.className = 'inv-slot' + (s ? '' : ' empty');
   d.dataset.slot = idx; d.dataset.blockId = s ? s.id : 0;
   d.title = s ? BLOCKS[s.id]?.name || '' : '';
-  d.innerHTML = s ? `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>${s.id===18?'<span class="bucket-badge">🪣</span>':s.id===19?'<span class="bucket-badge">💧🪣</span>':s.id===22?'<span class="bucket-badge">🔥🪣</span>':s.id===23?'<span class="bucket-badge">⛵</span>':s.id===24?'<span class="bucket-badge">🍎</span>':''}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
+  d.innerHTML = s ? `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>${itemBadge(s.id)}${durBar(s)}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
   if (invPicked === idx) d.classList.add('picked');
   d.addEventListener('click', (ev) => {
     if (ev.shiftKey && s) { // Minecraft shift-click: hotbar <-> inventory
@@ -2770,7 +2843,7 @@ function renderInventory() {
       const id = +idStr;
       const d = document.createElement('div');
       d.className = 'inv-slot'; d.dataset.blockId = id; d.title = BLOCKS[id].name + ' (∞)';
-      d.innerHTML = `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':id===22?'<span class="bucket-badge">🔥🪣</span>':id===23?'<span class="bucket-badge">⛵</span>':id===24?'<span class="bucket-badge">🍎</span>':''}<span class="count">∞</span>`;
+      d.innerHTML = `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>${itemBadge(id)}<span class="count">∞</span>`;
       d.addEventListener('click', () => {
         inventory.slots[27 + inventory.selected] = { id, count: stackMax(id) };
         syncInv(); saveInventory(); renderHotbar(); renderInventory();
@@ -2965,7 +3038,7 @@ function updateBreaking(dt) {
   if (!hit || (hit.block === 11 && !creativeMode)) { stopBreaking(); breaking.active = true; return; }
   const key = `${hit.x},${hit.y},${hit.z}`;
   if (key !== breaking.key) { breaking.key = key; breaking.progress = 0; breaking.stage = -1; }
-  breaking.progress += creativeMode ? 10 : dt / (HARDNESS[hit.block] ?? .8); // creative: instant
+  breaking.progress += creativeMode ? 10 : dt * toolSpeed(inventory.hotbar[inventory.selected], hit.block) / (HARDNESS[hit.block] ?? .8); // creative: instant, right tool faster
   const stage = Math.min(9, Math.floor(breaking.progress * 10));
   crackMesh.position.set(hit.x+.5, hit.y+.5, hit.z+.5);
   crackMesh.material.map = crackTextures[stage];
@@ -3104,9 +3177,11 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   const hit = currentTarget();
   if (!hit || (hit.block === 11 && !creativeMode)) { if (hit) voxAudio.play?.('error'); return; }
   world.setBlock(hit.x, hit.y, hit.z, 0, { broadcast: true }); blockPop(hit.x,hit.y,hit.z,false);
-  if (!creativeMode && hit.block === 6) { // leaves: sometimes an apple (Minecraft)
-    if (Math.random() < 0.02)
-      spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 24, 1);
+  if (!creativeMode) wearHeldTool(inventory.hotbar[inventory.selected] >= 32 && hit.block !== 6 ? 2 : 1);
+  if (!creativeMode && hit.block === 6) { // leaves: sometimes an apple/stick (Minecraft)
+    const r = Math.random();
+    if (r < 0.02) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 24, 1);
+    else if (r < 0.04) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 25, 1);
   } else if (!creativeMode && hit.block !== 8) // glass shatters, drops nothing
     spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, DROP_BLOCK[hit.block] ?? hit.block, 1);
   voxAudio.play?.('break');
@@ -3302,6 +3377,7 @@ function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return;
   if (!player.ridingBoat) { const nb = nearestBoat(); if (nb && inventory.hotbar[inventory.selected] !== 23) { mountBoat(nb); return; } }
   const id = inventory.hotbar[inventory.selected];
   if (!id) return; // empty hand
+  if (id >= 25) return; // stick/tools: swing only, never placed as blocks
   if (id === 24) { // apple: right-click / tap to eat (Minecraft food)
     if (window.VoxGame?.eat?.(4, 2.4)) {
       if (!creativeMode) invAdd(24, -1);
@@ -4568,6 +4644,8 @@ const voxGameHooks = {
     player.grounded = false;
   },
   onSwing: () => { swingViewmodel(); voxAudio.play?.('click'); },
+  heldItem: () => inventory.hotbar[inventory.selected] || 0,
+  wearHeldTool: (n) => wearHeldTool(n),
   onHurt: () => { window.__voxLastFlashAt = performance.now(); voxAudio.play?.('hurt'); triggerHurt(localCharacter); player.squash = 0.4;
       const v = document.getElementById('damage-vignette');
       if (v) { v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); }
@@ -5506,7 +5584,7 @@ function applySavedState(s) {
   if (s.inventory) {
     if (Array.isArray(s.inventory.slots)) {
       inventory.slots = s.inventory.slots.slice(0,36).map((sl)=>
-        sl && sl.id>0 && sl.count>0 ? {id:sl.id,count:Math.min(stackMax(sl.id),sl.count)} : null);
+        sl && sl.id>0 && sl.count>0 ? {id:sl.id,count:Math.min(stackMax(sl.id),sl.count),...(Number.isFinite(sl.dur)?{dur:sl.dur}:{})} : null);
       while (inventory.slots.length<36) inventory.slots.push(null);
     } else if (s.inventory.counts) {
       inventory.slots = Array.from({length:36},()=>null);
