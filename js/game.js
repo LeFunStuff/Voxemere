@@ -42,7 +42,7 @@ const state = {
   // change) lets a join handshake pick the newest copy; 0 = never set
   // here, so any peer's settings win over local defaults.
   worldUpdatedAt: (() => { try { return Number(localStorage.getItem('vox-world-updated')) || 0; } catch { return 0; } })(),
-  spawnpoint: (() => { try { return JSON.parse(localStorage.getItem('vox-spawnpoint') || 'null'); } catch { return null; } })(),
+  spawnpoint: null, // bound per-identity by bindIdentity() (0.0.0.104)
   worldspawn: (() => { try { return JSON.parse(localStorage.getItem('vox-worldspawn') || 'null'); } catch { return null; } })(),
   worldborder: (() => { try { return Number(localStorage.getItem('vox-worldborder')) || null; } catch { return null; } })(),
   tags: new Set(),
@@ -62,7 +62,7 @@ const inBounds = (p) => p && [p.x, p.y, p.z].every(Number.isFinite) &&
 const blockInBounds = (x, y, z) => Math.abs(x) <= BOUND_XZ &&
   Math.abs(z) <= BOUND_XZ && y >= 0 && y < 48; // WORLD_HEIGHT
 // Self-heal saves written before bounds existed (e.g. spawn at 999999).
-for (const key of ['spawnpoint', 'worldspawn']) {
+for (const key of ['worldspawn']) {
   if (state[key] && !inBounds(state[key])) {
     state[key] = null;
     try { localStorage.removeItem('vox-' + key); } catch {}
@@ -311,8 +311,32 @@ export function setSpawnpoint(pos) {
   // (0.0.0.64); /spawnpoint spawns carry no bed and stay unvalidated.
   if (pos.bed && [pos.bed.x, pos.bed.y, pos.bed.z].every(Number.isFinite))
     state.spawnpoint.bed = { x: Math.floor(pos.bed.x), y: Math.floor(pos.bed.y), z: Math.floor(pos.bed.z) };
-  try { localStorage.setItem('vox-spawnpoint', JSON.stringify(state.spawnpoint)); } catch {}
+  try { localStorage.setItem(spawnpointKey, JSON.stringify(state.spawnpoint)); } catch {}
   return true;
+}
+// Bed spawn is per-identity (0.0.0.104, audit P1): it used to live in
+// a device-global store, so switching account on a shared device
+// adopted and overwrote the other identity's bed spawn. The shell
+// binds the identity once auth/username resolve; a legacy unkeyed
+// spawn is claimed by the first identity to bind.
+let spawnpointKey = 'vox-spawnpoint';
+export function bindIdentity(key) {
+  spawnpointKey = `vox-spawnpoint-${key}`;
+  try {
+    if (localStorage.getItem(spawnpointKey) == null) {
+      const legacy = localStorage.getItem('vox-spawnpoint');
+      if (legacy != null) {
+        localStorage.setItem(spawnpointKey, legacy);
+        localStorage.removeItem('vox-spawnpoint');
+      }
+    }
+    state.spawnpoint = JSON.parse(localStorage.getItem(spawnpointKey) || 'null');
+  } catch { state.spawnpoint = null; }
+  if (state.spawnpoint && !inBounds(state.spawnpoint)) {
+    state.spawnpoint = null;
+    try { localStorage.removeItem(spawnpointKey); } catch {}
+  }
+  return state.spawnpoint;
 }
 export function spawnpoint() { return state.spawnpoint ? { ...state.spawnpoint } : null; }
 
@@ -336,7 +360,7 @@ export function respawn() {
       [0, 17, 21].includes(window.VoxWorld.getBlock(x, y + 1, z));
     if (window.VoxWorld.getBlock(bed.x, bed.y, bed.z) !== 99) {
       state.spawnpoint = null;
-      try { localStorage.removeItem('vox-spawnpoint'); } catch {}
+      try { localStorage.removeItem(spawnpointKey); } catch {}
       state.hooks.chat?.('Your bed was missing or obstructed — respawning at world spawn.');
     } else if (!clear(sp.x, sp.y, sp.z)) {
       const alt = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]
@@ -345,7 +369,7 @@ export function respawn() {
       if (alt) { sp.x = alt.x; sp.y = alt.y; sp.z = alt.z; }
       else {
         state.spawnpoint = null;
-        try { localStorage.removeItem('vox-spawnpoint'); } catch {}
+        try { localStorage.removeItem(spawnpointKey); } catch {}
         state.hooks.chat?.('Your bed was missing or obstructed — respawning at world spawn.');
       }
     }
@@ -1408,7 +1432,7 @@ export function runCommand(raw) {
         say(`World spawn set to ${pos.x}, ${pos.y}, ${pos.z}`);
       } else {
         state.spawnpoint = pos;
-        try { localStorage.setItem('vox-spawnpoint', JSON.stringify(pos)); } catch {}
+        try { localStorage.setItem(spawnpointKey, JSON.stringify(pos)); } catch {}
         say(`Spawn point set to ${pos.x}, ${pos.y}, ${pos.z}`);
       }
       return true;
@@ -1544,8 +1568,31 @@ export function runCommand(raw) {
       return true;
     }
     case 'execute': {
+      // Honest /execute (0.0.0.104, audit): the target used to be
+      // silently discarded and the command ran as YOU, so
+      // '/execute as Gold run give @s diamond' gave you the diamond.
+      // Only self execution is supported; anything else refuses
+      // instead of doing the wrong thing confidently.
       const runAt = args.indexOf('run');
-      if (runAt === -1) { say('Usage: /execute as|at <target> run <command>'); return true; }
+      if (runAt === -1 || runAt === args.length - 1) {
+        say('Usage: /execute as|at <target> run <command>'); return true;
+      }
+      const mods = args.slice(0, runAt);
+      if (mods.length % 2 !== 0) {
+        say('Usage: /execute as|at <target> run <command>'); return true;
+      }
+      for (let i = 0; i < mods.length; i += 2) {
+        if (mods[i] !== 'as' && mods[i] !== 'at') {
+          say(`Unsupported /execute modifier '${mods[i]}' — only as|at <target>`);
+          return true;
+        }
+        const target = resolveTarget(mods[i + 1]);
+        if (!target) { say(`No player matches '${mods[i + 1]}'`); return true; }
+        if (!target.self) {
+          say(`/execute ${mods[i]} another player isn't supported yet — command not run`);
+          return true;
+        }
+      }
       return runCommand('/' + args.slice(runAt + 1).join(' '));
     }
     case 'scoreboard': {
@@ -1659,7 +1706,7 @@ export function initVoxGame(hooks = {}) {
     armourPoints, absorption, renderHud: renderHearts,
     applyEffect, clearEffects, effects: () => window.VoxEffects.list(), setWeather, weather: () => state.weather, weatherEndsAt: () => state.weatherEndsAt, showTitle,
     runCommand, handleRemoteEvent, killFeed, score, EMOTES, gamemode, isCreative, setGamemode, onGamemodeChange, resolveTarget,
-    onLand, onVoidRespawn, onChat, exportState, importState, setSpawnpoint, spawnpoint, commands: COMMANDS,
+    onLand, onVoidRespawn, onChat, exportState, importState, setSpawnpoint, spawnpoint, bindIdentity, commands: COMMANDS,
     difficulty: () => state.difficulty, gamerule: (k) => state.gamerules[k],
     worldSettings, applyWorldSettings
   };
