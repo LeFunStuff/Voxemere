@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.87</title>
+<title>Voxemere 0.0.0.88</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1507,7 +1507,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.87</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.88</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1578,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.87</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.88</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1673,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.87 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.88 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1698,6 +1698,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>🧟 Zombies come out at night (not on peaceful): they chase and hit you — armour and a raised shield help, and they burn in daylight unless sheltered or raining. Killing one drops rotten flesh (edible, but it usually makes you hungry) and sometimes a carrot, potato or iron ingot. /summon zombie works too</li>
 <li>🕷️ Spiders come out at night too: fast, wide and low, they leap at you and climb straight up walls — a tower won't keep them out. In daylight they're neutral unless you hit them, and they don't burn. Killing one drops string and sometimes a spider eye (edible, +2 hunger, but it poisons you — poison never quite kills; milk clears it). /summon spider works too</li>
 <li>💥 Creepers come out at night too: green, silent and armless, they walk up to you, hiss, flash white and explode after about a second and a half — the blast hurts, knocks you back and tears a crater in the ground (bedrock survives; /gamerule mobGriefing false stops the block damage). Run away when you hear the fuse, get a solid wall between you and it (walls and water absorb blasts), or kill it first: it drops gunpowder. They don't burn in daylight. /summon creeper works too</li>
+<li>🧑‍🌾 Villagers wander by day: use one (right-click / tap) to trade — sell wheat, coal or iron for emeralds, buy bread, arrows, a book or (pricey) a diamond pickaxe. Each trade has limited stock that restocks after a few minutes, and trading earns XP. Emerald ore also hides deep underground (iron pickaxe or better). /summon villager works too</li>
 <li>👁️ Endermen come out at night: tall, black, purple-eyed and neutral — until you look straight at their face, or hit one. Then it screams, teleports around you and hits hard. Water and rain hurt it (it blinks away). Killing one can drop an ender pearl: throw it to teleport where it lands (5 HP on arrival). /summon enderman works too</li>
 <li>🧨 TNT: craft it from 5 gunpowder (creepers) + 4 sand, place it, then light it with flint &amp; steel (1 iron ingot + 1 flint) — it flashes and hisses for 4 seconds, then blows a bigger crater than a creeper. TNT caught in a blast lights itself, so chains go off one after another. Mining unlit TNT just picks it back up. Mind the spawn tower…</li>
 <li>💀 Skeletons come out at night too: they keep their distance, strafe and shoot arrows at you — block with a shield or close in fast (they burn in daylight like zombies). Killing one drops bones and arrows, rarely its bow. Craft a bone into 3 bone meal and use it on crops to grow them a stage instantly. Melee swings have a cooldown now: spam-clicking hits weakly, timed swings hit full</li>
@@ -1710,7 +1711,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>⚙️ Grindstone: 2 sticks + 1 stone slab + 2 planks. Hold enchanted gear and use it to strip the enchantments (and name) back off for some XP — handy before re-enchanting at the table. Combining a duplicate on the grindstone repairs it (durabilities add + 5% bonus) but strips enchantments from both, also refunding XP. No XP cost, unlike the anvil</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.87';
+<script>window.__VOX_VERSION='0.0.0.88';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1733,7 +1734,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.87';
+const VOXEMERE_VERSION = '0.0.0.88';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2734,11 +2735,11 @@ function vmSetHeld(id){
       }
     }
     vmBlock = grp;
-  } else if ([18,19,22,23,60,62,63,117,118,119,124,125,126,127,128,129,130,131,132,142,143,144,145,146,148,150,152,153,154,160].includes(id)) {
+  } else if ([18,19,22,23,60,62,63,117,118,119,124,125,126,127,128,129,130,131,132,142,143,144,145,146,148,150,152,153,154,160,179].includes(id)) {
     // Items, not blocks: grey bucket with coloured contents / brown boat /
     // leather hide / mutton, smaller so the hand holds no weird cube.
-    const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : id === 117 ? 0xa9743f : id === 118 ? 0xd97b7b : id === 119 ? 0x9a5a3a : id === 124 ? 0xf0a0a8 : id === 125 ? 0xc97a5a : id === 126 ? 0xb84a4a : id === 127 ? 0x7a4a30 : id === 129 || id === 130 ? 0xf4efe2 : id === 131 ? 0xe8a0a8 : id === 132 ? 0xc98d54 : id === 142 ? 0x8a5a4a : id === 143 || id === 144 ? 0xe8e2d4 : id === 145 ? 0x7a2a2a : id === 148 ? 0x4a4a52 : id === 150 ? 0x2456c8 : id === 152 ? 0x7ac74f : id === 153 ? 0xf4efe2 : id === 154 ? 0x8a4a3a : id === 160 ? 0x1e6b5a : 0xb8bec6, depthTest: false });
-    const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : id === 60 ? 0xffffff : id === 62 ? 0xe8e2d4 : id === 63 ? 0x33333a : id === 117 ? 0x8a5a33 : id === 118 ? 0xf2d8ae : id === 119 ? 0x6e4a28 : id === 124 ? 0xf6c8c8 : id === 125 ? 0x9a5a3a : id === 126 ? 0xd97b7b : id === 127 ? 0x5a3620 : id === 128 ? 0xffffff : id === 129 ? 0xffffff : id === 130 ? 0xe8dcc0 : id === 131 ? 0xf2c8c8 : id === 132 ? 0xa9743f : id === 142 ? 0xa9745a : id === 143 || id === 144 ? 0xf4efe2 : id === 145 ? 0xb84a3a : id === 148 ? 0xf97316 : id === 150 ? 0x4a7fe0 : id === 152 ? 0xa8e07a : id === 153 ? 0xffffff : id === 154 ? 0xd9c8a8 : id === 160 ? 0x3fd9b0 : 0x6b7280;
+    const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : id === 117 ? 0xa9743f : id === 118 ? 0xd97b7b : id === 119 ? 0x9a5a3a : id === 124 ? 0xf0a0a8 : id === 125 ? 0xc97a5a : id === 126 ? 0xb84a4a : id === 127 ? 0x7a4a30 : id === 129 || id === 130 ? 0xf4efe2 : id === 131 ? 0xe8a0a8 : id === 132 ? 0xc98d54 : id === 142 ? 0x8a5a4a : id === 143 || id === 144 ? 0xe8e2d4 : id === 145 ? 0x7a2a2a : id === 148 ? 0x4a4a52 : id === 150 ? 0x2456c8 : id === 152 ? 0x7ac74f : id === 153 ? 0xf4efe2 : id === 154 ? 0x8a4a3a : id === 160 ? 0x1e6b5a : id === 179 ? 0x17b978 : 0xb8bec6, depthTest: false });
+    const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : id === 60 ? 0xffffff : id === 62 ? 0xe8e2d4 : id === 63 ? 0x33333a : id === 117 ? 0x8a5a33 : id === 118 ? 0xf2d8ae : id === 119 ? 0x6e4a28 : id === 124 ? 0xf6c8c8 : id === 125 ? 0x9a5a3a : id === 126 ? 0xd97b7b : id === 127 ? 0x5a3620 : id === 128 ? 0xffffff : id === 129 ? 0xffffff : id === 130 ? 0xe8dcc0 : id === 131 ? 0xf2c8c8 : id === 132 ? 0xa9743f : id === 142 ? 0xa9745a : id === 143 || id === 144 ? 0xf4efe2 : id === 145 ? 0xb84a3a : id === 148 ? 0xf97316 : id === 150 ? 0x4a7fe0 : id === 152 ? 0xa8e07a : id === 153 ? 0xffffff : id === 154 ? 0xd9c8a8 : id === 160 ? 0x3fd9b0 : id === 179 ? 0x2ee6a8 : 0x6b7280;
     const top = new THREE.MeshLambertMaterial({ color: topC, depthTest: false });
     vmBlock = new THREE.Mesh(new THREE.CylinderGeometry(id===62||id===129?0.025:id===23?0.16:id===130?0.075:0.11, id===62||id===129?0.025:id===23?0.13:id===130?0.095:0.085, id===62?0.52:id===129?0.34:id === 23 ? 0.10 : id===130?0.17:0.20, id===23?4:12),
       [side, top, side]);
@@ -3008,10 +3009,10 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13, 161:19, 162:19, 163:19, 164:19, 165:19, 166:19, 167:19, 168:19, 169:3, 170:3, 171:3, 172:11, 173:11, 174:11, 175:11, 176:11, 177:11, 178:11 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13, 161:19, 162:19, 163:19, 164:19, 165:19, 166:19, 167:19, 168:19, 169:3, 170:3, 171:3, 172:11, 173:11, 174:11, 175:11, 176:11, 177:11, 178:11, 179:11, 180:3 };
 const isCropId = (id) => (id >= 95 && id <= 97) || (id >= 136 && id <= 141); // wheat/carrot/potato stages (world-only)
 const cropItemId = (id) => id <= 97 ? 87 : id <= 138 ? 133 : 134; // pick-block / immature drop
-const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113, 149:150, 163:162, 164:162, 165:162, 167:166, 168:166, 170:169, 171:169, 173:172, 174:172, 175:172, 177:176, 178:176 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
+const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113, 149:150, 163:162, 164:162, 165:162, 167:166, 168:166, 170:169, 171:169, 173:172, 174:172, 175:172, 177:176, 178:176, 180:179 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
 // Stairs/slabs (oak + stone set): base id is the item; +1..+3 are
 // rotated stairs, +1/+2 top/double slabs (world-only states).
 const STAIR_BASES = [109, 162, 172], SLAB_BASES = [113, 166, 169, 176];
@@ -3137,7 +3138,7 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'], 116:['shears','shears'], 148:['flint_and_steel','flint'],
   90:['hoe','wood'], 91:['hoe','stone'], 92:['hoe','iron'], 93:['hoe','diamond'], 94:['hoe','gold'] };
 const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64, shears: 238, flint: 64 }; // Minecraft durability
-const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,155,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178], axe: [4,5,15,77,78,79,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,156],
+const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,180,155,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178], axe: [4,5,15,77,78,79,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,156],
   shovel: [1,2,7,13,14,86], sword: [6,98], bow: [], shield: [], fishing_rod: [],
   hoe: [6,95,96,97,136,137,138,139,140,141], shears: [6,98], flint_and_steel: [] }; // shears cut leaves/wool fast (Minecraft) // hoes clear leaves/crops fast (Minecraft)
 function toolSpeed(id, block) {
@@ -3566,7 +3567,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
-  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣' };
+  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣', 179:'💚', 180:'💚' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { leather: '#c98d54', iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3622,6 +3623,8 @@ function itemTitle(id) {
   if (id === 158) return 'iron block · 9 iron ingots · 3 + 4 ingots crafts an anvil';
   if (id === 159) return 'grindstone · hold enchanted gear, use it: strip enchantments for XP, or combine a duplicate to repair';
   if (id === 160) return 'ender pearl · dropped by endermen · throw to teleport where it lands (5 HP)';
+  if (id === 179) return 'emerald · villager currency · use a villager to trade';
+  if (id === 180) return 'emerald ore · deep and rare · iron pickaxe or better';
   if (id === 98) return 'white wool · shear a sheep, or craft from 4 string · bed = 3 wool + 3 planks';
   if (id === 89) return 'bread · food +5 hunger';
   if (id === 87) return 'wheat seeds · plant on farmland';
@@ -4246,7 +4249,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,155:2.2,156:1.5,157:5,158:5,159:2,161:1.5,162:2,163:2,164:2,165:2,166:2,167:2,168:2,169:2,170:2,171:2,172:2,173:2,174:2,175:2,176:2,177:2,178:2}; // obsidian is slow even with diamond (Minecraft 50 hardness)
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,155:2.2,156:1.5,157:5,158:5,159:2,161:1.5,162:2,163:2,164:2,165:2,166:2,167:2,168:2,169:2,170:2,171:2,172:2,173:2,174:2,175:2,176:2,177:2,178:2,180:2.2}; // obsidian is slow even with diamond (Minecraft 50 hardness)
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -4365,7 +4368,7 @@ const FISH_TINT = { 81: 0x8a5a33, 82: 0x9db8c4, 83: 0xd9a066, 84: 0xe07856, 85: 
   86: 0x4a3220, 87: 0x6abe30, 88: 0xe8c84a, 89: 0xd9a066,
   117: 0xa9743f, 118: 0xd97b7b, 119: 0x9a5a3a,
   124: 0xf0a0a8, 125: 0xc97a5a, 126: 0xb84a4a, 127: 0x7a4a30, 128: 0xf4f4f4,
-  129: 0xf4efe2, 130: 0xe8dcc0, 131: 0xe8a0a8, 132: 0xc98d54, 160: 0x1e8a6b,
+  129: 0xf4efe2, 130: 0xe8dcc0, 131: 0xe8a0a8, 132: 0xc98d54, 160: 0x1e8a6b, 179: 0x17b978,
   133: 0xf07d1a, 134: 0xc8a165, 135: 0xa9743f, 142: 0x8a5a4a, 143: 0xe8e2d4, 144: 0xf4efe2, 145: 0x8a2a2a, 146: 0x6b7280, 147: 0xc22e22, 148: 0x8a8f98, 150: 0x2456c8, 152: 0x7ac74f, 153: 0xf4efe2, 154: 0x8a4a3a }; // farm + animal-drop tints too
 const drops = [];
 const DROPS_KEY = 'voxemere-drops-v1';
@@ -4572,12 +4575,12 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   } else if (!creativeMode && isCropId(hit.block)) {
     dropCrop(hit.x, hit.y, hit.z, hit.block); // harvest (Minecraft drops)
   } else if (!creativeMode && hit.block !== 8) { // glass shatters, drops nothing
-    const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52, 149, 151, 155, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178].includes(hit.block);
+    const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52, 149, 151, 180, 155, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178].includes(hit.block);
     const heldTool = heldToolBeforeWear; // a pick breaking on this hit still drops
     // Minecraft tier gates: iron ore needs stone+, gold/diamond ore iron+
     // (a golden pickaxe is fast but cannot harvest any of the three)
     const tierOk = (![39, 149].includes(hit.block) || ['stone','iron','diamond'].includes(heldTool?.[1]))
-      && (![46, 52].includes(hit.block) || ['iron','diamond'].includes(heldTool?.[1]))
+      && (![46, 52, 180].includes(hit.block) || ['iron','diamond'].includes(heldTool?.[1]))
       && (hit.block !== 151 || heldTool?.[1] === 'diamond'); // obsidian: diamond only (Minecraft)
     if ((!needsPick || heldTool?.[0] === 'pickaxe') && tierOk) {
       // Fortune (Minecraft): lapis drops 4-8, boosted by Fortune;
@@ -4585,7 +4588,7 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
       const fortune = fortuneBeforeWear;
       const dropCount = isDoubleSlab(hit.block) ? 2
         : hit.block === 149 ? 4 + Math.floor(Math.random() * 5) + (fortune ? Math.floor(Math.random() * (fortune + 1)) : 0)
-        : [34, 46].includes(hit.block) && fortune && Math.random() < 0.33 * fortune ? 2 : 1;
+        : [34, 46, 180].includes(hit.block) && fortune && Math.random() < 0.33 * fortune ? 2 : 1;
       spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, hit.block === 14 ? gravelDropId(Math.random()) : (DROP_BLOCK[hit.block] ?? hit.block), dropCount); // gravel: 10% flint; double slab drops 2 (Minecraft)
       if (hit.block === 1 && Math.random() < 0.125) // grass: 1-in-8 wheat seeds (Minecraft tall-grass rate)
         spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 87, 1);
@@ -4594,6 +4597,7 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
         else if (veg < 0.06) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 134, 1); }
       if (hit.block === 34) gainXP(2); else if (hit.block === 46) gainXP(7);
       else if (hit.block === 149) gainXP(2 + Math.floor(Math.random() * 4)); // lapis XP 2-5 (Minecraft)
+      else if (hit.block === 180) gainXP(3 + Math.floor(Math.random() * 5)); // emerald XP 3-7 (Minecraft)
     }
     else voxAudio.play?.('error'); // broke it, but no drop without a pickaxe
   }
@@ -4805,6 +4809,16 @@ function placeBlock(repeat = false) {
     if (!hid || BLOCKS[hid]?.item) return;
     const hit = currentTarget();
     if (hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100 || hit.block === 155 || hit.block === 157 || hit.block === 159 || (hit.block >= 101 && hit.block <= 108))) return; // no gate/bed/chest/door/trapdoor/table/anvil flapping
+  }
+  if (!repeat) { // Villager use wins over held items (Minecraft use-on-entity).
+    const vh = raycastSheep(4.5);
+    if (vh && vh.sheep.type === 'villager') {
+      swingViewmodel(true);
+      if (vh.sheep.baby) { voxAudio.play?.('error');
+        addChatMessage('Voxemere', '🧑‍🌾 Baby villagers can\'t trade yet.'); }
+      else openTrade(vh.sheep);
+      return;
+    }
   }
   { // Bed/gate use wins over held items (Minecraft use-on-block).
     const hit = currentTarget();
@@ -5198,7 +5212,7 @@ function useBed(hit) {
     return true;
   }
   const monsterNear = (window.VoxMobs?.list?.() || []).some((m) =>
-    ['zombie', 'skeleton', 'spider', 'creeper', 'enderman'].includes(m.type) && (m.type !== 'enderman' || m.state === 'chase') && Math.hypot(m.x - player.pos.x, m.z - player.pos.z) < 8);
+    ['zombie', 'skeleton', 'spider', 'creeper', 'enderman'].includes(m.type) && (!['enderman', 'spider'].includes(m.type) || m.state === 'chase') && Math.hypot(m.x - player.pos.x, m.z - player.pos.z) < 8);
   if (monsterNear) { // Minecraft: "You may not rest now; there are monsters nearby"
     voxAudio.play?.('error');
     addChatMessage('Voxemere', '👹 You may not rest now — there are monsters nearby!');
@@ -5759,12 +5773,133 @@ document.addEventListener('keydown', (e) => {
 window.VoxGrindstone.open = openGrindstone;
 window.VoxGrindstone.close = closeGrindstone;
 window.VoxGrindstone.isOpen = () => Boolean(grindState.open);
+
+// ---- Villager trading (0.0.0.88, Minecraft) --------------------------------
+// Use a villager: sell farm goods / coal / iron for emeralds, buy
+// bread, arrows, a book or a diamond pickaxe. Each trade has limited
+// stock (Minecraft maxUses) and restocks ~3 minutes after first use;
+// trading earns XP. Stock lives on the villager's owner client and
+// syncs in the flock payload, so both players share one stock.
+const VILLAGER_TRADES = [
+  { give: 88, giveN: 20, get: 179, getN: 1, max: 16, xp: 5 },   // 20 wheat -> emerald (farmer)
+  { give: 133, giveN: 22, get: 179, getN: 1, max: 16, xp: 5 },  // 22 carrots -> emerald
+  { give: 35, giveN: 15, get: 179, getN: 1, max: 16, xp: 5 },   // 15 coal -> emerald (toolsmith)
+  { give: 41, giveN: 4, get: 179, getN: 1, max: 12, xp: 5 },    // 4 iron ingots -> emerald
+  { give: 179, giveN: 1, get: 89, getN: 6, max: 16, xp: 3 },    // emerald -> 6 bread (farmer)
+  { give: 179, giveN: 1, get: 62, getN: 16, max: 12, xp: 3 },   // emerald -> 16 arrows (fletcher)
+  { give: 179, giveN: 7, get: 154, getN: 1, max: 12, xp: 5 },   // 7 emeralds -> book (librarian)
+  { give: 179, giveN: 12, get: 48, getN: 1, max: 3, xp: 10 },   // 12 emeralds -> diamond pickaxe
+];
+const tradeState = { open: null, panel: null };
+function tradeLeft(sh, i) {
+  if (sh.restockAt && performance.now() > sh.restockAt && sh.owner === myNetId()) {
+    sh.tradeUses = []; sh.restockAt = 0; sheepBroadcast('state', sh);
+  }
+  return Math.max(0, VILLAGER_TRADES[i].max - (sh.tradeUses?.[i] || 0));
+}
+function doTrade(i) {
+  const sh = tradeState.open;
+  const t = VILLAGER_TRADES[i];
+  if (!sh || !t || sh.type !== 'villager' || sh.baby) return { ok: false, why: 'No villager to trade with.' };
+  if (!sheepFlock.has(sh.id) || window.VoxGame?.isDead?.() ||
+      Math.hypot(sh.pos.x - player.pos.x, sh.pos.z - player.pos.z) > 6)
+    return { ok: false, why: 'The villager wandered off.' };
+  if (tradeLeft(sh, i) <= 0) return { ok: false, why: 'That trade is out of stock — it restocks in a few minutes.' };
+  if (!creativeMode && invCount(t.give) < t.giveN)
+    return { ok: false, why: `Need ${t.giveN}× ${BLOCKS[t.give].name} (you have ${invCount(t.give)}).` };
+  if (!creativeMode) invAdd(t.give, -t.giveN);
+  const added = invAdd(t.get, t.getN);
+  if (added < t.getN) // inventory full: overflow drops at your feet
+    spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, t.get, t.getN - added);
+  sh.tradeUses[i] = (sh.tradeUses[i] || 0) + 1; // optimistic; owner state wins
+  sh.keep = true;
+  if (!sh.restockAt) sh.restockAt = performance.now() + 180000;
+  if (sh.owner === myNetId()) sheepBroadcast('state', sh);
+  else window.VoxHandles?.broadcast?.('mob',
+    { kind: 'trade', id: sh.id, owner: sh.owner, trade: i, byId: myNetId() });
+  if (!creativeMode) window.VoxXP?.gain?.(t.xp); // trading XP (Minecraft)
+  voxAudio.play?.('villager');
+  showBlockName(t.get);
+  addChatMessage('Voxemere',
+    `🧑‍🌾 Traded ${t.giveN}× ${BLOCKS[t.give].name} → ${t.getN}× ${BLOCKS[t.get].name}`);
+  saveInventory();
+  return { ok: true };
+}
+function renderTrade() {
+  if (!tradeState.open || !tradeState.panel) return;
+  const sh = tradeState.open;
+  const optsEl = tradeState.panel.querySelector('#trade-opts');
+  const haveEl = tradeState.panel.querySelector('#trade-have');
+  optsEl.innerHTML = VILLAGER_TRADES.map((t, i) => {
+    const left = tradeLeft(sh, i);
+    const afford = left > 0 && (creativeMode || invCount(t.give) >= t.giveN);
+    return `<button class="trade-opt" data-trade="${i}" ${afford ? '' : 'disabled'}
+      style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px;
+      background:${afford ? '#2e5d3a' : '#555'};color:#eafff2;border:2px solid #57b978;
+      cursor:${afford ? 'pointer' : 'not-allowed'};font:700 15px system-ui">
+      ${t.giveN}× ${BLOCKS[t.give].name} → ${t.getN}× ${BLOCKS[t.get].name}
+      <span style="float:right">${left > 0 ? `${left} left` : 'out of stock'} · have ${invCount(t.give)}</span></button>`;
+  }).join('');
+  const restockIn = sh.restockAt ? Math.max(0, Math.ceil((sh.restockAt - performance.now()) / 1000)) : 0;
+  haveEl.textContent = `You have ${invCount(179)} emerald${invCount(179) === 1 ? '' : 's'}` +
+    (restockIn ? ` · stock restocks in ~${restockIn}s` : ' · stock full');
+}
+function openTrade(sh) {
+  if (!sh || sh.type !== 'villager' || sh.baby) return false;
+  if (!tradeState.panel) {
+    const d = document.createElement('div');
+    d.id = 'trade-panel';
+    d.innerHTML = `<style>
+      #trade-panel{position:fixed;inset:0;z-index:86;display:none;place-items:center;background:rgba(8,20,12,.55)}
+      #trade-panel .trade-card{background:#c6c6c6;border:3px solid #555;box-shadow:inset 0 0 0 2px #fff;
+        padding:14px;width:min(94vw,460px);max-height:92dvh;box-sizing:border-box;overflow:auto;color:#222;font:600 14px system-ui}
+      #trade-panel h3{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+      </style>
+      <div class="trade-card"><h3>🧑‍🌾 Villager Trading
+      <button id="trade-close" aria-label="Close trading">✕</button></h3>
+      <div id="trade-opts"></div>
+      <p id="trade-have"></p>
+      <p style="opacity:.75">Emeralds are villager currency. Trades have limited stock and restock after a few minutes; trading earns XP.</p></div>`;
+    document.body.appendChild(d);
+    tradeState.panel = d;
+    d.addEventListener('click', (e) => {
+      if (e.target.id === 'trade-close' || e.target === d) { closeTrade(); return; }
+      const b = e.target.closest?.('.trade-opt');
+      if (!b || !tradeState.open) return;
+      const r = doTrade(+b.dataset.trade);
+      if (!r.ok) { voxAudio.play?.('error'); addChatMessage('Voxemere', r.why); }
+      if (tradeState.open && !sheepFlock.has(tradeState.open.id)) closeTrade();
+      else renderTrade();
+    });
+  }
+  tradeState.open = sh;
+  sh.state = 'idle'; sh.stateUntil = performance.now() + 4000; // stands and faces you
+  sh.yaw = Math.atan2(player.pos.x - sh.pos.x, player.pos.z - sh.pos.z);
+  tradeState.panel.style.display = 'grid';
+  document.exitPointerLock?.();
+  renderTrade();
+  voxAudio.play?.('villager');
+  return true;
+}
+function closeTrade() {
+  tradeState.open = null;
+  if (tradeState.panel) tradeState.panel.style.display = 'none';
+}
+document.addEventListener('keydown', (e) => {
+  if (tradeState.open && (e.code === 'Escape' || e.code === 'KeyE')) {
+    e.preventDefault(); e.stopPropagation(); closeTrade();
+  }
+}, true);
+window.VoxTrade = { open: openTrade, close: closeTrade,
+  isOpen: () => Boolean(tradeState.open), trades: VILLAGER_TRADES,
+  doTrade, left: (sh, i) => tradeLeft(sh, i) };
+
 // Any station panel open (0.0.0.86): game keys/wheel/movement must not
 // leak behind chest/enchanting/anvil/grindstone panels — digits used
 // to swap the held item under the panel, Q dropped it, WASD walked
 // you away mid-transfer. Esc/E close is handled in capture phase.
 const anyPanelOpen = () => Boolean(chestState.open || enchantState.open ||
-  anvilState.open || grindState.open);
+  anvilState.open || grindState.open || tradeState.open);
 window.VoxPanels = { anyOpen: anyPanelOpen };
 
 window.VoxSleep = { useBed, wake: wakeUp, isSleeping: () => sleepState.sleeping,
@@ -6240,7 +6375,10 @@ const MOB_TYPES = { // Minecraft HP + voice + hitbox half-extents + breeding foo
   creeper: { hp: 20, voice: 'creeper', icon: '💥', hw: 0.3, hh: 1.7, hd: 0.3, breedFoods: [], hostile: true },
   // Enderman (0.0.0.86, Minecraft): 40 HP, 2.9 tall, neutral until
   // looked at or hurt; teleports, water/rain hurt it, drops pearls.
-  enderman: { hp: 40, voice: 'enderman', icon: '👁️', hw: 0.3, hh: 2.9, hd: 0.3, breedFoods: [], hostile: true, neutral: true } };
+  enderman: { hp: 40, voice: 'enderman', icon: '👁️', hw: 0.3, hh: 2.9, hd: 0.3, breedFoods: [], hostile: true, neutral: true },
+  // Villager (0.0.0.88, Minecraft): neutral trader, 20 HP, wanders by
+  // day, flees when hurt, drops nothing. Use one to trade emeralds.
+  villager: { hp: 20, voice: 'villager', icon: '🧑‍🌾', hw: 0.3, hh: 1.95, hd: 0.3, breedFoods: [] } };
 const mobBox = (sh) => { const t = MOB_TYPES[sh.type], k = sh.baby ? 0.5 : 1;
   return [[sh.pos.x - t.hw * k, sh.pos.y, sh.pos.z - t.hd * k],
           [sh.pos.x + t.hw * k, sh.pos.y + t.hh * k, sh.pos.z + t.hd * k]]; };
@@ -6485,6 +6623,50 @@ function makeMobMesh(type) {
     }
     return { group: g, body, head, cap: null, legs, arms, woolMat: black, bodyY: 1.95 };
   }
+  if (type === 'villager') { // original box villager: brown robe, big nose, crossed arms
+    const g = new THREE.Group();
+    const robe = new THREE.MeshLambertMaterial({ color: 0x5d4028 });
+    const robeDark = new THREE.MeshLambertMaterial({ color: 0x54381f });
+    const skin = new THREE.MeshLambertMaterial({ color: 0xd9a066 });
+    const dark = new THREE.MeshLambertMaterial({ color: 0x2b2320 });
+    const green = new THREE.MeshLambertMaterial({ color: 0x2e7d4f });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.95, 0.3), robe);
+    body.position.y = 0.98; body.castShadow = true; g.add(body);
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.34, 0.34), robeDark);
+    skirt.position.y = 0.62; g.add(skirt);
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.09, 0.32), dark);
+    belt.position.y = 0.84; g.add(belt);
+    const head = new THREE.Group(); head.position.set(0, 1.72, 0);
+    const skull = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.5, 0.46), skin);
+    skull.castShadow = true; head.add(skull);
+    const nose = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.3, 0.14), skin);
+    nose.position.set(0, -0.1, 0.29); head.add(nose);
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.07, 0.02), dark);
+    brow.position.set(0, 0.13, 0.24); head.add(brow); // unibrow
+    for (const sx of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.02), green);
+      eye.position.set(sx * 0.13, 0.03, 0.24); head.add(eye);
+    }
+    g.add(head);
+    const arms = [];
+    for (const sx of [-1, 1]) { // arms folded across the chest (Minecraft):
+      // upper arm reaches forward, forearm crosses the chest.
+      const upper = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.5), robe);
+      upper.position.set(sx * 0.32, 1.32, 0.18); upper.castShadow = true; g.add(upper);
+      const fore = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.13, 0.13), robe);
+      fore.position.set(sx * 0.08, 1.24 - (sx > 0 ? 0.07 : 0), 0.42);
+      fore.rotation.y = sx * 0.18; fore.castShadow = true; g.add(fore);
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.12, 0.13), skin);
+      hand.position.set(-sx * 0.16, 1.24 - (sx > 0 ? 0.07 : 0), 0.44); g.add(hand);
+    }
+    const legs = [];
+    for (const lx of [-0.13, 0.13]) {
+      const leg = new THREE.Group(); leg.position.set(lx, 0.52, 0);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.52, 0.19), robeDark);
+      m.position.y = -0.26; m.castShadow = true; leg.add(m); g.add(leg); legs.push(leg);
+    }
+    return { group: g, body, head, cap: null, legs, arms, woolMat: robe, bodyY: 0.98 };
+  }
   if (type === 'zombie') { // original box zombie: green skin, teal shirt, arms out
     const g = new THREE.Group();
     const skin = new THREE.MeshLambertMaterial({ color: 0x5a8a4a });
@@ -6562,6 +6744,8 @@ function spawnSheep(x, y, z, opts = {}) {
     keep: Boolean(opts.keep || opts.baby) && !MOB_TYPES[type].hostile, // fed/bred animals stay (Minecraft passive mobs don't despawn)
     growAt: opts.baby && !MOB_TYPES[type].hostile ? performance.now() + (opts.growIn ?? 300000) : 0,
     loveUntil: 0, breedReadyAt: 0, heartsAt: 0, aggroUntil: 0, grounded: false, fuse: 0,
+    tradeUses: Array.isArray(opts.tradeUses) ? opts.tradeUses.slice(0, 16).map((n) => Math.max(0, Math.min(99, Math.floor(n) || 0))) : [],
+    restockAt: Number.isFinite(opts.restockIn) && opts.restockIn > 0 ? performance.now() + opts.restockIn : 0,
     stateUntil: performance.now() + 1500 + Math.random() * 3000,
     graze: 0, phase: Math.random() * 6, hurtAt: 0, lastSeen: performance.now(),
     eggAt: performance.now() + 60000 + Math.random() * 60000,
@@ -6649,6 +6833,8 @@ function sheepBroadcast(kind, sh, extra = {}) {
     pos: { x: sh.pos.x, y: sh.pos.y, z: sh.pos.z }, yaw: sh.yaw,
     hp: sh.hp, sheared: sh.sheared, baby: sh.baby,
     love: sh.loveUntil > performance.now(), fuse: Boolean(sh.fuse),
+    tradeUses: sh.tradeUses || [],
+    restockIn: Math.max(0, (sh.restockAt || 0) - performance.now()),
     breedIn: Math.max(0, sh.breedReadyAt - performance.now()), ...extra });
 }
 function summonMob(type = 'sheep') {
@@ -6657,7 +6843,7 @@ function summonMob(type = 'sheep') {
   const x = player.pos.x + dir.x * 2.5, z = player.pos.z + dir.z * 2.5;
   const gy = world?.groundHeight?.(Math.floor(x), Math.floor(z));
   const y = (gy === undefined || gy === null) ? player.pos.y : gy + 1.01;
-  const sh = spawnSheep(x, y, z, { type });
+  const sh = spawnSheep(x, y, z, { type, keep: type === 'villager' }); // summoned villagers stay put
   if (!sh) return 0;
   sheepBroadcast('spawn', sh);
   voxAudio.play?.(MOB_TYPES[type].voice);
@@ -6782,7 +6968,8 @@ function killSheep(sh, byArrow = false, actorId = myNetId()) {
     sheepBroadcast('death', sh); removeSheep(sh); return;
   }
   let meat = 'mutton';
-  if (sh.type === 'enderman') {
+  if (sh.type === 'villager') { meat = 'nothing — villagers drop no loot'; } // Minecraft
+  else if (sh.type === 'enderman') {
     if (Math.random() < 0.55) drops.push([160, 1]); // 0-1 ender pearl (Minecraft ~50%+looting)
     meat = 'ender pearl';
   } else
@@ -6819,7 +7006,7 @@ function killSheep(sh, byArrow = false, actorId = myNetId()) {
   spawnParticles(Math.floor(x), Math.floor(y + 0.5), Math.floor(z), 98);
   const name = sh.type[0].toUpperCase() + sh.type.slice(1);
   deliverSheepLoot(sh, drops.filter(([, n]) => n > 0),
-    MOB_TYPES[sh.type].hostile ? 5 : 1 + Math.floor(Math.random() * 3), // hostile XP 5 (Minecraft)
+    sh.type === 'villager' ? 0 : MOB_TYPES[sh.type].hostile ? 5 : 1 + Math.floor(Math.random() * 3), // hostile XP 5, villager 0 (Minecraft)
     `${MOB_TYPES[sh.type].icon} ${name} slain${byArrow ? ' by your arrow' : ''} (+${meat})`, actorId);
   sheepBroadcast('death', sh);
   removeSheep(sh);
@@ -6870,7 +7057,7 @@ function blastResistance(b) {
   if ([3, 9, 10].includes(b) || (b >= 161 && b <= 178)) return 6; // stone/brick/cobble + stone set
   if (b === 151 || b === 155 || b === 157) return 1200; // obsidian/table/anvil (Minecraft)
   if (b === 158 || b === 159) return 6;             // iron block / grindstone (Minecraft)
-  if ([34, 39, 46, 52, 149].includes(b)) return 3; // ores
+  if ([34, 39, 46, 52, 149, 180].includes(b)) return 3; // ores
   if (b === 36) return 3.5;                        // furnace
   if ([4, 5, 15, 77, 78, 79, 100, 101, 102, 103, 104, 105, 106, 107, 108,
        109, 110, 111, 112, 113, 114, 115].includes(b)) return 3; // wood family
@@ -6981,7 +7168,7 @@ function doExplosion(cx, cy, cz, power = 3, attacker = 'a creeper', opts = {}) {
         amount: Math.min(20, h.dmg), knockback: h.kb, weapon: 0, attacker }));
     }
   for (const m of [...sheepFlock.values()]) { // other mobs caught in the blast
-    const mh = (m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper') ? 1.9
+    const mh = (m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper' || m.type === 'villager') ? 1.9
       : m.type === 'spider' ? 0.9 : 1.0;
     const h = hit(m.pos.x, m.pos.y, m.pos.z, m.baby ? mh / 2 : mh);
     if (h) pending.push(() => damageSheep(m, h.dmg, h.kb, false, null));
@@ -7202,10 +7389,11 @@ function updateSheep(dt) {
         const gy = world?.groundHeight?.(x, z);
         if (gy === undefined || gy === null) continue;
         if (world.getBlock(x, Math.floor(gy), z) !== 1) continue; // grass only
-        if (world.getBlock(x, Math.floor(gy) + 1, z) !== 0) continue;
+        if (world.getBlock(x, Math.floor(gy) + 1, z) !== 0 ||
+            world.getBlock(x, Math.floor(gy) + 2, z) !== 0) continue; // headroom (villagers are 1.95 tall)
         const roll = Math.random();
         const sh = spawnSheep(x + 0.5, gy + 1.01, z + 0.5,
-          { type: roll < 0.4 ? 'sheep' : roll < 0.6 ? 'pig' : roll < 0.8 ? 'cow' : 'chicken' });
+          { type: roll < 0.35 ? 'sheep' : roll < 0.55 ? 'pig' : roll < 0.75 ? 'cow' : roll < 0.9 ? 'chicken' : 'villager' });
         if (sh) sheepBroadcast('spawn', sh);
         break;
       }
@@ -7286,6 +7474,9 @@ function updateSheep(dt) {
       spawnDrop(sh.pos.x, sh.pos.y + 0.3, sh.pos.z, 130, 1);
       sheepBroadcast('egg', sh);
       if (distP < 16) voxAudio.play?.('cluck');
+    }
+    if (sh.type === 'villager' && sh.restockAt && now > sh.restockAt) {
+      sh.tradeUses = []; sh.restockAt = 0; sheepBroadcast('state', sh); // trades restocked (Minecraft)
     }
     if (sh.sheared && sh.regrowAt && now > sh.regrowAt) {
       sh.sheared = false; applyShearedVisual(sh); sheepBroadcast('state', sh);
@@ -7431,7 +7622,7 @@ function updateSheep(dt) {
     }
     if (now > sh.stateUntil && sh.state !== 'love' && sh.state !== 'follow' && sh.state !== 'chase') {
       const roll = Math.random();
-      sh.state = roll < 0.45 ? 'walk' : roll < 0.75 && !MOB_TYPES[sh.type].hostile ? 'graze' : 'idle';
+      sh.state = roll < 0.45 ? 'walk' : roll < 0.75 && !MOB_TYPES[sh.type].hostile && sh.type !== 'villager' ? 'graze' : 'idle';
       if (sh.state === 'walk') sh.yaw = Math.random() * Math.PI * 2;
       sh.stateUntil = now + 2000 + Math.random() * 4000;
       if (Math.random() < 0.12 && distP < 16) voxAudio.play?.(MOB_TYPES[sh.type].voice);
@@ -7484,6 +7675,7 @@ function updateSheep(dt) {
       pos: { x: sh.pos.x, y: sh.pos.y, z: sh.pos.z }, yaw: sh.yaw,
       hp: sh.hp, sheared: sh.sheared, baby: sh.baby,
       love: sh.loveUntil > now, moving: speed > 0, fuse: Boolean(sh.fuse),
+      tradeUses: sh.tradeUses || [], restockIn: Math.max(0, (sh.restockAt || 0) - now),
       breedIn: Math.max(0, sh.breedReadyAt - now) });
   }
   // One batched flock message per sync tick, not one per sheep
@@ -7498,7 +7690,7 @@ function animateSheep(sh, dt, now, speed) {
     sh.mesh.legs.forEach((leg, i) => {
       leg.rotation.x = (i % 2 ? -swing : swing) * 0.7; });
     sh.mesh.head.rotation.x = Math.sin(now * 0.002 + sh.phase) * 0.06;
-  } else if (sh.type === 'zombie' || sh.type === 'skeleton' || sh.type === 'enderman') {
+  } else if (sh.type === 'zombie' || sh.type === 'skeleton' || sh.type === 'enderman' || sh.type === 'villager') {
     sh.mesh.legs[0].rotation.x = swing; sh.mesh.legs[1].rotation.x = -swing;
     const sw = sh.swingAt && now - sh.swingAt < 350
       ? Math.sin((now - sh.swingAt) / 350 * Math.PI) * 0.7 : 0;
@@ -7511,6 +7703,8 @@ function animateSheep(sh, dt, now, speed) {
       const aggro = sh.state === 'chase';
       sh.mesh.arms[0].rotation.x = aggro ? -0.7 - sw + Math.sin(now * 0.05) * 0.12 : swing * 0.7;
       sh.mesh.arms[1].rotation.x = aggro ? -0.7 - sw - Math.sin(now * 0.05) * 0.12 : -swing * 0.7;
+    } else if (sh.type === 'villager') {
+      // arms are static folded meshes (Minecraft); nothing to swing
     } else if (sh.mesh.arms) for (const arm of sh.mesh.arms)
       arm.rotation.x = -1.45 - sw + (speed > 0 ? Math.sin(sh.phase) * 0.08 : 0);
   } else if (sh.mesh.legs.length === 2) { // chicken
@@ -7581,6 +7775,13 @@ window.VoxMobs = {
           Boolean(p.byArrow), p.byId || null);
         if (p.kind === 'shear' && !mine.sheared) applyShear(mine, p.byId || null);
         if (p.kind === 'feed' && MOB_TYPES[mine.type].breedFoods.length) applyFeed(mine, p.byId || null);
+        if (p.kind === 'trade' && mine.type === 'villager' &&
+            Number.isInteger(p.trade) && p.trade >= 0 && p.trade < 16) {
+          mine.tradeUses[p.trade] = (mine.tradeUses[p.trade] || 0) + 1;
+          mine.keep = true; // a traded-with villager stays (Minecraft-ish)
+          if (!mine.restockAt) mine.restockAt = performance.now() + 180000;
+          sheepBroadcast('state', mine);
+        }
         if (p.kind === 'bred') { mine.loveUntil = 0;
           mine.breedReadyAt = performance.now() + 300000;
           mine.state = 'idle'; mine.stateUntil = performance.now() + 3000;
@@ -7630,12 +7831,12 @@ window.VoxMobs = {
       return; }
     if (p.kind === 'death') { const sh = sheepFlock.get(p.id);
       if (sh && sh.owner === p.owner) removeSheep(sh); return; }
-    if (p.kind === 'damage' || p.kind === 'shear' || p.kind === 'feed' || p.kind === 'bred') return; // for the owner
+    if (p.kind === 'damage' || p.kind === 'shear' || p.kind === 'feed' || p.kind === 'bred' || p.kind === 'trade') return; // for the owner
     if (!p.pos || ![p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite)) return; // malformed
     let sh = sheepFlock.get(p.id);
     if (sh && sh.owner !== p.owner) return; // state only from its owner
     if (!sh) sh = spawnSheep(p.pos?.x || 0, p.pos?.y || 0, p.pos?.z || 0,
-      { id: p.id, type: p.type, owner: p.owner, yaw: p.yaw, hp: p.hp, sheared: p.sheared, baby: p.baby });
+      { id: p.id, type: p.type, owner: p.owner, yaw: p.yaw, hp: p.hp, sheared: p.sheared, baby: p.baby, tradeUses: p.tradeUses, restockIn: p.restockIn });
     if (!sh) return;
     sh.lastSeen = performance.now(); sh.moving = Boolean(p.moving);
     if (p.pos) sh.targetPos.set(p.pos.x, p.pos.y, p.pos.z);
@@ -7651,6 +7852,10 @@ window.VoxMobs = {
           voxAudio.play?.('creeperfuse'); }
     }
     if (Number.isFinite(p.breedIn)) sh.breedReadyRemoteAt = performance.now() + Math.min(300000, Math.max(0, p.breedIn));
+    if (Array.isArray(p.tradeUses)) sh.tradeUses = p.tradeUses.slice(0, 16)
+      .map((n) => Math.max(0, Math.min(99, Math.floor(n) || 0)));
+    if (Number.isFinite(p.restockIn)) sh.restockAt = p.restockIn > 0
+      ? performance.now() + Math.min(600000, p.restockIn) : 0;
     if (p.love && now0(sh)) spawnHearts(sh.pos.x, sh.pos.y + 1, sh.pos.z);
   },
 };
@@ -7717,29 +7922,65 @@ function throwPearl() {
   voxAudio.play?.('teleport');
   return true;
 }
+function pearlLanding(safe) {
+  // Feet position near the impact that actually fits the player
+  // (0.6 x 1.8): snap to the floor when close, else search small
+  // offsets upward/outward. Null = nowhere safe, don't teleport.
+  const fits = (x, y, z) => {
+    for (const ox of [-0.25, 0, 0.25]) for (const oz of [-0.25, 0, 0.25])
+      for (const oy of [0.1, 0.9, 1.7])
+        if (world?.pointInShape ? world.pointInShape(x + ox, y + oy, z + oz)
+            : world?.isSolid?.(x + ox, y + oy, z + oz)) return false;
+    return true;
+  };
+  const gy = world?.groundHeight?.(Math.floor(safe.x), Math.floor(safe.z));
+  const floorY = (gy === undefined || gy === null) ? null : gy + 1.01;
+  const baseY = (floorY !== null && floorY <= safe.y + 0.6 && floorY > safe.y - 3)
+    ? floorY : safe.y;
+  for (const dy of [0, 0.5, 1, 1.5, 2])
+    for (const [ox, oz] of [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7],
+        [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]]) {
+      const x = safe.x + ox, y = baseY + dy, z = safe.z + oz;
+      if (fits(x, y, z)) return { x, y, z };
+    }
+  return null;
+}
 function updatePearls(dt) {
   for (let i = thrownPearls.length - 1; i >= 0; i--) {
     const e = thrownPearls[i]; e.age += dt;
     e.vel.y -= 20 * dt;
     const prev = e.pos.clone();
     e.pos.addScaledVector(e.vel, dt);
-    const hitMob = sheepSegHit(prev, e.pos);
-    const hitBlock = world?.pointInShape ? world.pointInShape(e.pos.x, e.pos.y, e.pos.z)
-      : world?.isSolid?.(e.pos.x, e.pos.y, e.pos.z);
     if (e.age > 10 || e.pos.y < -16) {
       scene.remove(e.mesh); e.mesh.geometry.dispose(); e.mesh.material.dispose();
       thrownPearls.splice(i, 1); continue;
     }
-    if (hitBlock || hitMob) {
-      // Land beside the impact point, feet on the floor below it.
-      const gy = world?.groundHeight?.(Math.floor(prev.x), Math.floor(prev.z));
-      const landY = (gy === undefined || gy === null) ? prev.y : Math.max(prev.y - 1, gy + 1.01);
-      spawnParticles(Math.floor(player.pos.x), Math.floor(player.pos.y + 1), Math.floor(player.pos.z), 12);
-      player.pos.set(prev.x, landY, prev.z);
-      player.vel.set(0, 0, 0); player.fallDist = 0; player.peakY = player.pos.y;
-      spawnParticles(Math.floor(prev.x), Math.floor(landY + 1), Math.floor(prev.z), 12);
-      voxAudio.play?.('teleport');
-      if (!creativeMode) window.VoxGame?.damage?.(5, 'an ender pearl'); // Minecraft: 5 HP
+    // Substep the flight segment (audit): at 22 blocks/s a frame step
+    // could tunnel through a door/trapdoor slab, and landing at the
+    // pre-step point could embed the player in a wall.
+    const segLen = prev.distanceTo(e.pos);
+    const steps = Math.max(1, Math.ceil(segLen / 0.08));
+    let safe = prev.clone(), hit = false;
+    for (let k = 1; k <= steps; k++) {
+      const p = prev.clone().lerp(e.pos, k / steps);
+      const inBlock = world?.pointInShape ? world.pointInShape(p.x, p.y, p.z)
+        : world?.isSolid?.(p.x, p.y, p.z);
+      if (inBlock || sheepSegHit(safe, p)) { hit = true; break; }
+      safe = p;
+    }
+    if (hit) {
+      const land = pearlLanding(safe);
+      if (land) {
+        spawnParticles(Math.floor(player.pos.x), Math.floor(player.pos.y + 1), Math.floor(player.pos.z), 12);
+        player.pos.set(land.x, land.y, land.z);
+        player.vel.set(0, 0, 0); player.fallDist = 0; player.peakY = player.pos.y;
+        spawnParticles(Math.floor(land.x), Math.floor(land.y + 1), Math.floor(land.z), 12);
+        voxAudio.play?.('teleport');
+        if (!creativeMode) window.VoxGame?.damage?.(5, 'an ender pearl'); // Minecraft: 5 HP
+      } else {
+        voxAudio.play?.('error');
+        addChatMessage('Voxemere', '🟣 The pearl fizzled — nowhere safe to land there.');
+      }
       scene.remove(e.mesh); e.mesh.geometry.dispose(); e.mesh.material.dispose();
       thrownPearls.splice(i, 1); continue;
     }
@@ -8458,7 +8699,8 @@ for (const ev of ['pointerup', 'pointercancel']) {
     if (wasShield) { stopShieldBlock('touch'); return; }
     if (wasTap && started && !inventoryOpen) {
       const hid = inventory.hotbar[inventory.selected];
-      const useItem = FOOD_VALUES[hid] || [18, 59, 61, 80, 81, 87, 88, 116, 130, 148, 160].includes(hid) || (hid >= 90 && hid <= 94) || armourInfo(hid);
+      const useItem = FOOD_VALUES[hid] || [18, 59, 61, 80, 81, 87, 88, 116, 130, 148, 160].includes(hid) || (hid >= 90 && hid <= 94) || armourInfo(hid)
+        || raycastSheep(4.5)?.sheep?.type === 'villager'; // tap a villager: trade, don't punch
       if (useItem) placeBlock();
       else if (!window.VoxGame?.attack?.()) placeBlock(); else swingViewmodel();
     }
@@ -8531,7 +8773,7 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 let mouseMine = false, mousePlace = false, actionTimer = 0;
 document.addEventListener('mousedown', (e) => {
   if (!started || inventoryOpen || isTouch) return;
-  if (e.target.closest?.('button,input,select,textarea,a,#inventory-panel,#chat-box,#online-panel,.cat-panel,#help-panel,#chest-panel,#enchant-panel,#anvil-panel,#grind-panel')) return;
+  if (e.target.closest?.('button,input,select,textarea,a,#inventory-panel,#chat-box,#online-panel,.cat-panel,#help-panel,#chest-panel,#enchant-panel,#anvil-panel,#grind-panel,#trade-panel')) return;
   voxAudio.unlock?.();
   if (document.pointerLockElement !== canvas) {
     canvas.requestPointerLock?.()?.catch?.(() => {});
@@ -9321,7 +9563,7 @@ const voxGameHooks = {
     localCharacter.anim.emoteSeq=(localCharacter.anim.emoteSeq||0)+1; },
   onDeath: (by, keepInventory) => { killCharacter(localCharacter); dismountBoat(false);
     toggleInventory(false); player.burning = 0; player.air = 15;
-    closeChest(); closeEnchant(); closeAnvil(); closeGrindstone();
+    closeChest(); closeEnchant(); closeAnvil(); closeGrindstone(); closeTrade();
     document.body.classList.remove('chat-open');
     document.getElementById('chat-suggest')?.classList.add('hidden');
     if (!keepInventory && !creativeMode) { // Minecraft default: death drops everything
@@ -9351,7 +9593,7 @@ const voxUIHooks = {
   setCamera: (mode) => setCameraMode(mode === 'first' ? 0 : mode === 'front' ? 2 : 1),
   quitToMenu: () => {
     savePlayerState(); saveDropsNow(); // flush before started=false blocks saves
-    closeChest(); closeEnchant(); closeAnvil(); closeGrindstone();
+    closeChest(); closeEnchant(); closeAnvil(); closeGrindstone(); closeTrade();
     started = false;
     document.body.classList.add('menu-open');
     startCard.classList.remove('hidden');
@@ -9843,7 +10085,7 @@ chatForm.addEventListener('submit', async (e) => {
       } else {
         const id = blockIdFromName(fillMatch[7]);
         if (id === null) addChatMessage('Voxemere', `Unknown block: ${fillMatch[7]}`);
-        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
+        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
         else {
           const res = world.fill(c1[0], c1[1], c1[2], c2[0], c2[1], c2[2], id);
           addChatMessage('Voxemere', res.ok
@@ -10089,7 +10331,7 @@ window.visualViewport?.addEventListener('resize', onResize);
       .filter(([id, b]) => b.name !== 'air' && (forGive
         ? ![16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115,136,137,138,139,140,141,163,164,165,167,168,170,171,173,174,175,177,178].includes(+id)
         // setblock/fill: only placeable world ids + air (0.0.0.64)
-        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,136,137,138,139,140,141,147,149,151,152,155,156,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178].includes(+id))))
+        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,136,137,138,139,140,141,147,149,151,152,155,156,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,180].includes(+id))))
       .map(([, b]) => b.name.replace(/ /g, '_'))), ...(forGive ? [] : ['air'])];
     let list = [];
     if (cmd === 'gamemode' && argIndex === 0) list = ['survival','creative','adventure','spectator'];
@@ -10099,7 +10341,7 @@ window.visualViewport?.addEventListener('resize', onResize);
     else if (cmd === 'locate' && argIndex===0) list = ['spawn','water','lava','tree','glow','sand','snow'];
     else if ((cmd === 'time' || cmd === 'timeset')) list = argIndex===0 ? ['set','add','query','day','night','noon','midnight'] : ['day','night','noon','midnight','sunrise','sunset','0','1000','6000','12000','13000','18000'];
     else if (cmd === 'difficulty' && argIndex===0) list = ['peaceful','easy','normal','hard'];
-    else if (cmd === 'summon' && argIndex===0) list = ['sheep','pig','cow','chicken','zombie','skeleton','spider','creeper','enderman'];
+    else if (cmd === 'summon' && argIndex===0) list = ['sheep','pig','cow','chicken','villager','zombie','skeleton','spider','creeper','enderman'];
     else if (cmd === 'enchant') list = argIndex===0 ? [...SELECTORS, ...players()] : argIndex===1 ? ['sharpness','efficiency','fortune','power','protection','unbreaking'] : ['1','2','3','4','5'];
     else if (cmd === 'help' && argIndex===0) list = meta().map((c) => c.name);
     else if (['xp','experience'].includes(cmd)) list = argIndex===0 ? ['add','set','query',...SELECTORS] : argIndex===1 ? [...SELECTORS,'10','100'] : ['levels','points'];
