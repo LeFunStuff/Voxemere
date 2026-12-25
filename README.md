@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.59**
+**Version 0.0.0.60**
 
 ## Play
 
@@ -11,6 +11,31 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.60
+
+- Farming (Minecraft): mine grass blocks for wheat seeds (1-in-8,
+  the tall-grass rate), craft a hoe (wooden/stone/iron/golden/diamond,
+  2 material + 2 sticks, normal tool durability) and use it on grass
+  or dirt to till farmland. Plant seeds on farmland; the crop grows
+  young → growing → mature (green to golden), faster with water
+  within 4 blocks of the farmland and in rain. Harvesting mature
+  wheat drops 1 wheat + seeds; immature crops give the seed back.
+  3 wheat crafts bread (+5 hunger). Landing hard on farmland
+  tramples it back to dirt and pops the crop off. /give farmland,
+  wheat_seeds, wheat, bread and the hoes all work; /setblock and
+  /fill accept farmland and wheat crops but reject the items; all
+  are in the creative catalogue (crops themselves are world-only,
+  like the open fence gate).
+- Audit fixes: a malformed remote block edit can no longer delete a
+  block; legacy saves can't inject fluids/crops into the inventory
+  (or lose an item to the water-bucket grant); crafting re-checks
+  ingredients on click; breaking progress resets if the block or
+  held tool changes; dropped tools no longer merge into one stack
+  and drop meshes are disposed on pickup; pick-block on wheat gives
+  seeds and on farmland gives dirt; /setblock and /fill accept
+  water/lava sources like Minecraft (flowing fluid still refused);
+  /give autocomplete no longer suggests fluids or crops.
 
 ## What's new in 0.0.0.59
 
