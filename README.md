@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.73**
+**Version 0.0.0.74**
 
 ## Play
 
@@ -11,6 +11,40 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.74
+
+- Skeletons (Minecraft): the ranged hostile. They spawn on the
+  surface at night alongside zombies (never on peaceful — peaceful
+  clears them too), keep 6-14 blocks away, strafe sideways, and
+  shoot arrows every ~2.4s on normal (3.2s easy, 1.8s hard) for
+  3/4/6 damage when they can see you within 18 blocks — a raised
+  shield, armour, resistance, absorption and spawn protection all
+  work, and walls break their line of sight. They burn in daylight
+  unless sheltered or raining, rattle, and can't be fed/bred/
+  sheared/milked. Killing one drops 0-2 bones and 0-2 arrows
+  (+5 XP), rarely its bow. /summon skeleton works (refused on
+  peaceful), and sleeping is refused with any hostile within
+  8 blocks. Bones craft into 3 bone meal; use bone meal on a
+  growing crop to advance it one stage instantly (mature crops
+  refuse without consuming it). Skeleton arrows can also hit
+  other mobs. Multiplayer: the spawning client simulates its
+  skeletons and their arrows; other clients see the flight, and
+  a hit on a remote player sends the usual damage broadcast
+  attributed to "a skeleton". Simplifications: no wither
+  skeletons/strays, no helmet spawns, difficulty is the owner's
+  setting.
+- Melee attack cooldown (Minecraft Java): swinging again before
+  your weapon recovers scales damage down (20%-100% by charge),
+  so click-spam no longer melts mobs/players. Swords recover in
+  0.625s, axes ~1-1.25s, pickaxes 0.833s, shovels 1s, fist 0.25s;
+  timed swings still hit for full damage.
+- Audit fixes folded in: zombies can't hit through walls
+  (line-of-sight check), spectators can't melee, kill credit/XP
+  can't duplicate from click-spam on a stale health snapshot,
+  mob state/death packets are only accepted from the mob's
+  owner, and the inventory panel no longer rebuilds its DOM on
+  every item change while closed (phone jank).
 
 ## What's new in 0.0.0.73
 
