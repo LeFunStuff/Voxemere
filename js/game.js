@@ -290,6 +290,15 @@ function die(by) {
   }
 }
 
+// Bed (0.0.0.61): using a bed sets the respawn point, like Minecraft.
+export function setSpawnpoint(pos) {
+  if (!inBounds(pos)) return false;
+  state.spawnpoint = { x: Math.floor(pos.x), y: Math.floor(pos.y), z: Math.floor(pos.z) };
+  try { localStorage.setItem('vox-spawnpoint', JSON.stringify(state.spawnpoint)); } catch {}
+  return true;
+}
+export function spawnpoint() { return state.spawnpoint ? { ...state.spawnpoint } : null; }
+
 export function respawn() {
   if (!state.dead) return false; // no free full-heal + teleport while alive
   state.dead = false;
@@ -641,6 +650,7 @@ const BLOCK_IDS = {
   'wooden hoe': 90, 'stone hoe': 91, 'iron hoe': 92,
   'diamond hoe': 93, 'golden hoe': 94, 'gold hoe': 94,
   'wheat crop': 95, 'young wheat': 95, 'growing wheat': 96, 'mature wheat': 97,
+  wool: 98, 'white wool': 98, bed: 99, 'red bed': 99,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -649,7 +659,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 97 ? id : null;
+  return String(id) === n && id >= 0 && id <= 99 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -1385,7 +1395,7 @@ export function initVoxGame(hooks = {}) {
     armourPoints, absorption, renderHud: renderHearts,
     applyEffect, clearEffects, effects: () => window.VoxEffects.list(), setWeather, weather: () => state.weather, showTitle,
     runCommand, handleRemoteEvent, killFeed, score, EMOTES, gamemode, isCreative, setGamemode, onGamemodeChange, resolveTarget,
-    onLand, onVoidRespawn, onChat, exportState, importState, commands: COMMANDS
+    onLand, onVoidRespawn, onChat, exportState, importState, setSpawnpoint, spawnpoint, commands: COMMANDS
   };
   return window.VoxGame;
 }
