@@ -484,6 +484,12 @@ export const BLOCKS = {
   201: { name: 'compass', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
   202: { name: 'clock', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
   203: { name: 'block of redstone', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
+  // Recovery compass (0.0.0.112, Minecraft): needle points at your
+  // last death location (spins if you have never died). Crafted from
+  // a compass + 8 lapis lazuli — lapis stands in for Minecraft's echo
+  // shards (no ancient cities/deep dark yet), same substitute
+  // precedent as the ender pearl in the ender chest. Original art.
+  204: { name: 'recovery compass', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
@@ -2029,7 +2035,10 @@ export function createWorld(opts = {}) {
         const pend = pendingDb.get(k);
         if (pend && (pend.rev === undefined || !revBeats(pend.rev, pend.actor || '', [rev, actor])))
           pendingDb.delete(k);
-        queueForDb = persist && inDb === false;
+        // Only an account receiver queues it (0.0.0.112 audit): a
+        // guest receiver's failed upsert landed the cell in dirtyDb
+        // and resync could never overwrite it that session.
+        queueForDb = persist && inDb === false && dbPersisted();
       } else if (source === 'remote') {
         // Legacy sender (no rev): apply, stamp a fresh rev so later
         // ordered edits order against it, never cancel a pending
@@ -2039,12 +2048,19 @@ export function createWorld(opts = {}) {
         if (pend && pend.b === b) pendingDb.delete(k);
         queueForDb = false;
       } else {
+        // A local no-op claims nothing (0.0.0.112 audit): stamping
+        // the rev without broadcasting silently dropped a partner's
+        // concurrent real edit. Same value WITH an overlay entry is
+        // a true no-op; without one it falls through and writes
+        // overlay + DB + broadcast, so a stale DB row can't flip
+        // the cell back on reload.
+        if (prev === b && edits.has(k)) return true;
         rev = nextRev(x, y, z); actor = actorId();
       }
       stampRev(x, y, z, rev, actor);
-      // Same value: rev already raised above (an older conflicting
-      // edit must still lose), but no mesh/save/queue/broadcast/fire.
-      if (prev === b) return true;
+      // Remote same-value: the ordered stamp stays (the sender did
+      // broadcast it), but no mesh/save/queue/fire.
+      if (prev === b && source !== 'local') return true;
     }
     setOverlay(x, y, z, b);
     if ((source !== 'water' && source !== 'fluid') || b === 151 || b === 10 || b === 16) stampEdit(x, y, z); // obsidian/cobble/source formation is a real persisted edit
@@ -2108,6 +2124,27 @@ export function createWorld(opts = {}) {
     if (volume > FILL_MAX_VOLUME) {
       return { ok: false, reason: `too large (${volume} > ${FILL_MAX_VOLUME})`, count: 0, volume };
     }
+    // Two passes (0.0.0.112 audit): pass 1 collects prev values so
+    // the op rev can be symmetric — the old code stamped each cell
+    // max(opRev, stored+1) locally but broadcast only the max, so
+    // the receiver stamped the whole volume with a rev the sender
+    // didn't hold and the sender's next edit there lost. Now one
+    // opRev (past every stored rev in the volume) stamps every
+    // cell identically on both sides. A fill that changes nothing
+    // claims nothing: no stamps, no broadcast.
+    const entries = [];
+    let diffs = 0, maxStored = 0;
+    for (let x = xa; x <= xb; x++)
+      for (let z = za; z <= zb; z++)
+        for (let y = ya; y <= yb; y++) {
+          const prev = getBlock(x, y, z);
+          entries.push([x, y, z, prev]);
+          if (prev !== b) diffs++;
+          const st = editRev.get(key3(x, y, z))?.[0] || 0;
+          if (st > maxStored) maxStored = st;
+        }
+    if (source === 'local' && diffs === 0)
+      return { ok: true, count: 0, volume };
     let count = 0;
     const cells = []; // changed cells [x,y,z,prev] for edit listeners
     const dirty = new Set();
@@ -2116,56 +2153,53 @@ export function createWorld(opts = {}) {
     // of the fill still applies and count stays honest.
     const remoteOrdered = source === 'remote' && Number.isFinite(inRev);
     const opRev = remoteOrdered ? clampRev(inRev)
-      : source === 'remote' ? null : Date.now();
-    const opActor = remoteOrdered ? String(inActor || by || '')
-      : source === 'remote' ? String(inActor || by || '') : actorId();
-    let opRevOut = opRev || 0; // broadcast the max rev actually stamped
-    for (let x = xa; x <= xb; x++) {
-      for (let z = za; z <= zb; z++) {
-        const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
-        const c = chunks.get(chunkKey(cx, cz));
-        for (let y = ya; y <= yb; y++) {
-          const prev = getBlock(x, y, z);
-          const k = key3(x, y, z);
-          if (remoteOrdered && !revBeats(opRev, opActor, editRev.get(k)))
-            continue; // this cell has a newer edit: fill loses here
-          if (opRev !== null) { const r = Math.max(opRev,
-            (editRev.get(k)?.[0] || 0) + (remoteOrdered ? 0 : 1));
-            stampRev(x, y, z, r, opActor); if (r > opRevOut) opRevOut = r; }
-          else stampRev(x, y, z, nextRev(x, y, z), opActor); // legacy remote
-          if (source === 'remote') { // winner cancels a losing pending write
-            const pend = pendingDb.get(k);
-            if (pend && (remoteOrdered
-              ? (pend.rev === undefined || !revBeats(pend.rev, pend.actor || '', [opRev, opActor]))
-              : pend.b === b)) pendingDb.delete(k);
-          }
-          if (prev === b) continue; // only diffs are stored
-          cells.push([x, y, z, prev]);
-          setOverlay(x, y, z, b); // includes air (0) tombstones
-          stampEdit(x, y, z);
-          if (b === 16) waterSources.add(key3(x, y, z));
-          else waterSources.delete(key3(x, y, z));
-          if (b === 20) lavaSources.add(key3(x, y, z));
-          else lavaSources.delete(key3(x, y, z));
-          if (c) {
-            c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b;
-            if (b && y > c.maxY) c.maxY = y;
-          }
-          if (persist && db) queueDb(x, y, z, b, editRev.get(key3(x, y, z))?.[0], opActor); // coalesced batched upsert
-          count++;
-        }
-        // mark this chunk + border neighbours dirty once
-        for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
-          const k = chunkKey(cx + dx, cz + dz);
-          if (!dirty.has(k)) { dirty.add(k); const n = chunks.get(k); if (n) n.dirty = true; }
-        }
+      : source === 'remote' ? null
+      : Math.max(Date.now(), maxStored + 1);
+    const opActor = source === 'remote' ? String(inActor || by || '') : actorId();
+    // Guest receivers don't queue DB writes for a guest sender
+    // (0.0.0.112 audit, same gate as applyEdit).
+    const queueDbCells = persist && db &&
+      (source !== 'remote' || dbPersisted());
+    for (const [x, y, z, prev] of entries) {
+      const k = key3(x, y, z);
+      if (remoteOrdered && !revBeats(opRev, opActor, editRev.get(k)))
+        continue; // this cell has a newer edit: fill loses here
+      if (opRev !== null) stampRev(x, y, z, opRev, opActor);
+      else stampRev(x, y, z, nextRev(x, y, z), opActor); // legacy remote
+      if (source === 'remote') { // winner cancels a losing pending write
+        const pend = pendingDb.get(k);
+        if (pend && (remoteOrdered
+          ? (pend.rev === undefined || !revBeats(pend.rev, pend.actor || '', [opRev, opActor]))
+          : pend.b === b)) pendingDb.delete(k);
       }
+      if (prev === b) continue; // only diffs are stored
+      cells.push([x, y, z, prev]);
+      setOverlay(x, y, z, b); // includes air (0) tombstones
+      stampEdit(x, y, z);
+      if (b === 16) waterSources.add(k);
+      else waterSources.delete(k);
+      if (b === 20) lavaSources.add(k);
+      else lavaSources.delete(k);
+      const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
+      const c = chunks.get(chunkKey(cx, cz));
+      if (c) {
+        c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b;
+        if (b && y > c.maxY) c.maxY = y;
+      }
+      // mark this chunk + border neighbours dirty once
+      if (!dirty.has(chunkKey(cx, cz)))
+        for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+          const dk = chunkKey(cx + dx, cz + dz);
+          if (!dirty.has(dk)) { dirty.add(dk); const n = chunks.get(dk); if (n) n.dirty = true; }
+        }
+      if (queueDbCells) queueDb(x, y, z, b, opRev, opActor); // coalesced batched upsert
+      count++;
     }
     if (count) fluidDirty(); // a /fill dam reroutes both fluids (0.0.0.107)
     if (persist && count) saveLocalSoon();
     if (broadcast && count) {
       const payload = { x1: xa, y1: ya, z1: za, x2: xb, y2: yb, z2: zb, b, by: by ?? username(),
-        rev: opRevOut, actor: opActor, db: Boolean(persist && db && supabase && dbPersisted()) };
+        rev: opRev, actor: opActor, db: Boolean(persist && db && supabase && dbPersisted()) };
       try {
         if (opts.sendFillEdit) opts.sendFillEdit(payload);
         else if (opts.sendBlockEdit) opts.sendBlockEdit({ fill: payload, ...payload });
@@ -2185,17 +2219,21 @@ export function createWorld(opts = {}) {
     let count = 0, skipped = 0;
     const changed = [], prevCells = [], dirty = new Set();
     const remoteOrdered = source === 'remote' && Number.isFinite(inRev);
-    const opRev = remoteOrdered ? clampRev(inRev)
-      : source === 'remote' ? null : Date.now();
     const opActor = source === 'remote' ? String(inActor || by || '') : actorId();
-    let opRevOut = opRev || 0;
     // Dedupe by cell (last wins): duplicates double-counted and gave
     // wrong prev values to chest/support reconciliation (audit 0.0.0.66).
     const uniq = new Map();
     for (const c of cells) if (Array.isArray(c) && c.length >= 4)
       uniq.set(`${Math.floor(c[0])},${Math.floor(c[1])},${Math.floor(c[2])}`, c);
+    // Pass 1 (0.0.0.112 audit): validate + collect the cells that
+    // actually change, so one symmetric opRev (past every stored
+    // rev among them) stamps exactly the broadcast cells on both
+    // sides. Same-value cells with an overlay entry claim nothing
+    // and aren't broadcast; same-value without one is included so
+    // the overlay/DB write stops a stale row flipping it on reload.
+    const todo = [];
+    let maxStored = 0;
     for (const cell of uniq.values()) {
-      if (!Array.isArray(cell) || cell.length < 4) { skipped++; continue; }
       const x = Math.floor(cell[0]), y = Math.floor(cell[1]),
             z = Math.floor(cell[2]), b = cell[3];
       if (![x, y, z].every(Number.isFinite) || Math.abs(x) > 100000 ||
@@ -2204,12 +2242,22 @@ export function createWorld(opts = {}) {
       }
       const prev = getBlock(x, y, z);
       const k = key3(x, y, z);
-      if (remoteOrdered && !revBeats(opRev, opActor, editRev.get(k))) {
+      if (remoteOrdered && !revBeats(clampRev(inRev), opActor, editRev.get(k))) {
         skipped++; continue; // newer edit already here: bulk op loses
       }
-      if (opRev !== null) { const r = Math.max(opRev,
-        (editRev.get(k)?.[0] || 0) + (remoteOrdered ? 0 : 1));
-        stampRev(x, y, z, r, opActor); if (r > opRevOut) opRevOut = r; }
+      if (prev === b && edits.has(k)) continue; // no-op claims nothing
+      todo.push([x, y, z, b, prev]);
+      const st = editRev.get(k)?.[0] || 0;
+      if (st > maxStored) maxStored = st;
+    }
+    const opRev = remoteOrdered ? clampRev(inRev)
+      : source === 'remote' ? null
+      : Math.max(Date.now(), maxStored + 1);
+    const queueDbCells = persist && db &&
+      (source !== 'remote' || dbPersisted());
+    for (const [x, y, z, b, prev] of todo) {
+      const k = key3(x, y, z);
+      if (opRev !== null) stampRev(x, y, z, opRev, opActor);
       else stampRev(x, y, z, nextRev(x, y, z), opActor); // legacy remote
       if (source === 'remote') {
         const pend = pendingDb.get(k);
@@ -2217,33 +2265,33 @@ export function createWorld(opts = {}) {
           ? (pend.rev === undefined || !revBeats(pend.rev, pend.actor || '', [opRev, opActor]))
           : pend.b === b)) pendingDb.delete(k);
       }
-      if (prev === b) continue;
       prevCells.push([x, y, z, prev]);
       changed.push([x, y, z, b]);
       setOverlay(x, y, z, b);
       stampEdit(x, y, z);
-      if (b === 16) waterSources.add(key3(x, y, z));
-      else waterSources.delete(key3(x, y, z));
-      if (b === 20) lavaSources.add(key3(x, y, z));
-      else lavaSources.delete(key3(x, y, z));
+      if (b === 16) waterSources.add(k);
+      else waterSources.delete(k);
+      if (b === 20) lavaSources.add(k);
+      else lavaSources.delete(k);
       const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
       const c = chunks.get(chunkKey(cx, cz));
       if (c) {
         c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b;
         if (b && y > c.maxY) c.maxY = y;
       }
-      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
-        const k = chunkKey(cx + dx, cz + dz);
-        if (!dirty.has(k)) { dirty.add(k); const n = chunks.get(k); if (n) n.dirty = true; }
-      }
-      if (persist && db) queueDb(x, y, z, b, editRev.get(key3(x, y, z))?.[0], opActor);
+      if (!dirty.has(chunkKey(cx, cz)))
+        for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+          const dk = chunkKey(cx + dx, cz + dz);
+          if (!dirty.has(dk)) { dirty.add(dk); const n = chunks.get(dk); if (n) n.dirty = true; }
+        }
+      if (queueDbCells) queueDb(x, y, z, b, opRev, opActor);
       count++;
     }
     if (count) fluidDirty(); // clone can dam/reroute either fluid
     if (persist && count) saveLocalSoon();
     if (broadcast && count) {
       const payload = { cells: changed, by: by ?? username(),
-        rev: opRevOut, actor: opActor, db: Boolean(persist && db && supabase && dbPersisted()) };
+        rev: opRev, actor: opActor, db: Boolean(persist && db && supabase && dbPersisted()) };
       try {
         if (opts.sendBlocksEdit) opts.sendBlocksEdit(payload);
         else if (opts.sendBlockEdit) for (const [x, y, z, b] of changed)
