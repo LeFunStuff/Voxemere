@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.75**
+**Version 0.0.0.76**
 
 ## Play
 
@@ -11,6 +11,32 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.76
+
+- Creepers (Minecraft): the fourth hostile. They spawn on the
+  surface at night alongside zombies, skeletons and spiders
+  (never on peaceful — peaceful clears them too), 20 HP, silent
+  and armless, and they don't burn in daylight. A creeper walks
+  straight up to you; within 3 blocks it stops, hisses, flashes
+  white and swells for 1.5s, then explodes — crater in the
+  terrain (bedrock and fluids survive, stone-like blocks resist
+  the rim, ~30% of destroyed blocks drop), falloff damage out
+  to ~7 blocks, and a big knockback. Armour, a raised shield
+  (facing it), resistance, absorption and spawn protection all
+  work; other mobs caught in the blast take damage too.
+  Outrunning it past ~7 blocks defuses it. Killing one before
+  it blows drops 0-2 gunpowder (+5 XP); one that explodes drops
+  nothing. /gamerule mobGriefing false stops the block damage
+  while keeping the hurt. /summon creeper works (refused on
+  peaceful), sleeping is refused with one nearby, and the fuse
+  flash/hiss and the blast itself sync to the other player (the
+  spawning client simulates its creepers, like the other mobs).
+  Simplifications: no charged creepers, no music-disc drops,
+  explosion shape is a sphere with a tougher rim rather than
+  Minecraft's ray model, and difficulty/mobGriefing are the
+  creeper owner's per-client settings (like the other hostiles)
+  until they get synced.
 
 ## What's new in 0.0.0.75
 
