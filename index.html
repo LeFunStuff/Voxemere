@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.24</title>
+<title>Voxemere 0.0.0.25</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1271,7 +1271,7 @@
     background:radial-gradient(ellipse at center,rgba(20,90,180,.28),rgba(6,40,110,.55));
     transition:opacity .25s;}
 
-  /* ---- 0.0.0.24 animations + menu transitions ---- */
+  /* ---- 0.0.0.25 animations + menu transitions ---- */
   #viewmodel{ transform:perspective(240px) rotateY(-26deg) rotateX(8deg) translate(var(--vm-sway,0px),var(--vm-bob,0px)); will-change:transform; }
   body.first-person #viewmodel{ animation:none; }
   #viewmodel.swing{ animation:vm-swing2 .30s cubic-bezier(.2,.7,.3,1) !important; }
@@ -1297,7 +1297,7 @@
   #online-list li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
 
-  /* ---- 0.0.0.24 hand/viewmodel + Education inventory ---- */
+  /* ---- 0.0.0.25 hand/viewmodel + Education inventory ---- */
   #viewmodel{display:none !important} /* real 3D viewmodel replaces CSS fake */
   #inventory-panel{background:#c6c6c6 !important;border:3px solid;border-color:#fff #555 #555 #fff;
     box-shadow:0 12px 40px rgba(0,0,0,.55);padding:12px}
@@ -1324,6 +1324,23 @@
   @media (orientation:portrait) and (max-width:700px){
     #inventory-grid{grid-template-columns:repeat(9,1fr)}
     #inv-avatar{flex-basis:54px;width:54px} #inv-avatar img{width:42px;height:64px} }
+
+/* ---- 0.0.0.25 in-game UI: Education grey Ore ---- */
+#hotbar,#online-panel,#chat-panel,#inventory-panel,.help-card,body.settings-open .menu-row{
+ background:#c6c6c6!important;border:3px solid!important;border-color:#fff #555 #555 #fff!important;
+ border-radius:0!important;box-shadow:0 0 0 2px #000,6px 6px 0 rgba(0,0,0,.35)!important;color:#222!important}
+.hot-slot,.inv-slot{background:#8b8b8b!important;border:2px solid!important;border-color:#373737 #fff #fff #373737!important;border-radius:0!important}
+.hot-slot.selected{border-color:#3f3!important;box-shadow:0 0 0 2px #fff,0 0 8px #3f3!important}
+#locator-bar{width:min(340px,52vw)!important;z-index:30!important;bottom:calc(var(--sab) + var(--slot) + 16px)!important;height:9px!important;background:#222!important;border:2px solid #000!important;box-shadow:inset 0 0 0 1px #777!important}
+.loc-dot{width:9px!important;height:9px!important;border:1px solid #000!important;border-radius:0!important}
+.loc-centre{background:#fff!important;width:2px!important}
+.round-btn,#chat-toggle,#fullscreen-btn,#ingame-settings-btn{background:#7d7d7d!important;border:3px solid!important;
+ border-color:#fff #444 #444 #fff!important;border-radius:0!important;color:#fff!important;text-shadow:2px 2px 0 #333!important;opacity:.92!important}
+.round-btn:active,.round-btn.active{background:#3a9d23!important;border-color:#b6ffb0 #14500c #14500c #b6ffb0!important}
+#online-panel{font-weight:700}#online-panel li{list-style:none}
+#hint,#block-name{background:rgba(0,0,0,.55)!important;border:2px solid rgba(255,255,255,.35)!important;border-radius:0!important}
+#xp-bar{background:#222!important;border:2px solid #000!important}#xp-fill{background:#7ee83a!important}
+body.hud-idle .round-btn,body.hud-idle #online-panel{opacity:.35!important}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1341,10 +1358,10 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.24</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.25</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
-<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory</div>
+<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory · Chat /tp &lt;player&gt; to teleport</div>
 <div class="hud" id="block-name"></div>
 <div class="hud" id="hotbar" aria-label="Hotbar"></div>
 <div id="game-ui-root"></div>
@@ -1410,7 +1427,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.24</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.25</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1429,6 +1446,7 @@
         <button id="pack-reset" class="ghost-btn hidden" type="button">Reset pack</button>
         <button id="settings-back" class="ghost-btn" type="button">← Back</button>
         <button id="respawn-btn" class="ghost-btn" type="button">Respawn</button>
+        <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center">Locator colour <input id="locator-colour" type="color" value="#4cc9f0" style="width:42px;height:28px;padding:0;border:2px solid #222;background:#888"></label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="creative-toggle" type="checkbox"> Creative mode</label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="autojump-toggle" type="checkbox"> Auto-jump</label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="fps-toggle" type="checkbox"> FPS</label>
@@ -1500,7 +1518,7 @@
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.24 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.25 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1525,7 +1543,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.24';
+const VOXEMERE_VERSION = '0.0.0.25';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2006,7 +2024,7 @@ function flashHurt(character) {
 }
 window.VoxFlashHurt = flashHurt;
 
-// ---- 0.0.0.24 unified character animation (local + remote + catalogue) ----
+// ---- 0.0.0.25 unified character animation (local + remote + catalogue) ----
 const _clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const _lerpK=(dt,rate)=>1-Math.exp(-rate*dt);
 function triggerSwing(ch){ if(ch){ ch.anim.swingT=0; ch.anim.swingSeq=(ch.anim.swingSeq||0)+1; } }
@@ -2166,7 +2184,7 @@ function rebuildLocalCharacter() {
 
 
 
-// ---- 0.0.0.24 real 3D hand/viewmodel (Minecraft arm 4x12x4 + held block) ----
+// ---- 0.0.0.25 real 3D hand/viewmodel (Minecraft arm 4x12x4 + held block) ----
 scene.add(camera);
 const vmGroup = new THREE.Group();
 const vmArmPivot = new THREE.Group();
@@ -3932,11 +3950,11 @@ function addChatMessage(username, text) {
 function updateOnlinePanel() {
   const names = [myUsername, ...[...remotePlayers.values()].map((r) => r.username)];
   onlineCount.textContent = joinedWorld ? `Online (${names.length})` : 'Offline';
-  const rows=[{username:myUsername,health:window.VoxGame?.health?.(),ping:window.__voxPing},
-    ...[...remotePlayers.values()].map(r=>({username:r.username,health:r.health,ping:r.ping}))];
+  const rows=[{username:myUsername,health:window.VoxGame?.health?.(),ping:window.__voxPing,locatorColour:window.VoxLocatorColour?.get()},
+    ...[...remotePlayers.values()].map(r=>({username:r.username,health:r.health,ping:r.ping,locatorColour:r.locatorColour}))];
   onlineList.replaceChildren(...rows.map((r) => {
     const li = document.createElement('li');
-    li.textContent = r.username + (r.health!=null?` ❤️${Math.ceil(r.health/2)}`:'') + (r.ping!=null?` · ${r.ping}ms`:'');
+    li.innerHTML=`<span style="display:inline-block;width:9px;height:9px;margin-right:6px;border:1px solid #000;background:${typeof locatorColourFor==='function'?locatorColourFor(r.username,r.locatorColour):'#fff'}"></span>`; li.append(document.createTextNode(r.username + (r.health!=null?` ❤️${Math.ceil(r.health/2)}`:'') + (r.ping!=null?` · ${r.ping}ms`:'') ));
     return li;
   }));
 }
@@ -3952,7 +3970,7 @@ function ensureRemotePlayer(state) {
     remote = {
       id: state.id,
       username: state.username || 'Player',
-      avatar: state.avatar,
+      avatar: state.avatar, locatorColour: state.locatorColour,
       character, plate,
       targetPos: new THREE.Vector3(state.pos.x, state.pos.y, state.pos.z),
       targetYaw: state.facing || 0,
@@ -4006,7 +4024,7 @@ async function joinWorld() {
       remote.grounded = payload.grounded !== false;
       remote.crouching = Boolean(payload.crouching);
       remote.flying = Boolean(payload.flying); remote.velY = payload.velY||0;
-      remote.health = payload.health ?? remote.health; remote.ping = payload.ping ?? remote.ping;
+      remote.locatorColour=payload.locatorColour||remote.locatorColour; remote.health = payload.health ?? remote.health; remote.ping = payload.ping ?? remote.ping;
       if(payload.swingSeq!==undefined&&payload.swingSeq!==remote.swingSeq){remote.swingSeq=payload.swingSeq;triggerSwing(remote.character);}
       if(payload.hurtSeq!==undefined&&payload.hurtSeq!==remote.hurtSeq){remote.hurtSeq=payload.hurtSeq;triggerHurt(remote.character);}
       if(payload.emoteSeq!==undefined&&payload.emoteSeq!==remote.emoteSeq){remote.emoteSeq=payload.emoteSeq;if(payload.emote)triggerEmote(remote.character,payload.emote);}
@@ -4066,7 +4084,7 @@ async function joinWorld() {
         joinedWorld = true;
         document.body.classList.add('multiplayer');
         onlinePanel.classList.remove('hidden');
-        await worldChannel.track({ username: myUsername, avatar: myAvatar });
+        await worldChannel.track({ username: myUsername, avatar: myAvatar, locatorColour: window.VoxLocatorColour?.get() });
         updateOnlinePanel();
         window.__voxJoinedAt=performance.now(); addChatMessage('Voxemere', 'You joined the world.');
         window.__voxPingTimer = setInterval(()=>{ if(joinedWorld&&worldChannel)
@@ -4206,7 +4224,7 @@ function updateMultiplayer(dt) {
       payload: {
         id: currentUser.id,
         username: myUsername,
-        avatar: myAvatar,
+        avatar: myAvatar, locatorColour: window.VoxLocatorColour?.get(),
         pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z },
         facing: player.facing,
         speed,
@@ -4410,6 +4428,15 @@ function gainXP(n) {
 window.VoxFallDamage = (dist) => Math.max(0, Math.ceil(dist - 3)); // HP, MC rule
 window.VoxXP = { gain: gainXP, total: () => xpTotal,
   level: () => xpLevelInfo(xpTotal).level };
+let myLocatorColour = (()=>{try{return localStorage.getItem('vox-locator-colour')||''}catch{return ''}})();
+function locatorColourFor(name, chosen){ if(/^#[0-9a-f]{6}$/i.test(chosen||'')) return chosen;
+  let h=0; for(const c of String(name||'Player')) h=(h*31+c.charCodeAt(0))>>>0;
+  return LOC_COLOURS[h%LOC_COLOURS.length]; }
+window.VoxLocatorColour={get:()=>locatorColourFor(myUsername,myLocatorColour),
+  set:(c)=>{myLocatorColour=c;try{localStorage.setItem('vox-locator-colour',c)}catch{}
+    const i=document.getElementById('locator-colour'); if(i)i.value=c;
+    if(joinedWorld&&worldChannel){worldChannel.track({username:myUsername,avatar:myAvatar,locatorColour:c}).catch(()=>{});
+      if(typeof updateMultiplayer==='function')updateMultiplayer.forceSend=true;} updateOnlinePanel?.();}};
 const LOC_COLOURS = ['#ffd23f','#4cc9f0','#f72585','#80ed99','#ff9f1c','#c77dff','#90e0ef','#ff6b6b'];
 // Camera forward is (-sin yaw, -cos yaw). rel 0 = ahead, + = to the right.
 function locatorRel(yaw, dx, dz) {
@@ -4432,7 +4459,7 @@ function renderLocator() {
     let dot = pool[i];
     if (!dot) { dot = document.createElement('span'); dot.className = 'loc-dot'; pool[i] = dot; }
     dot.title = `${remote.username} · ${Math.round(dist)}m`;
-    dot.style.background = remote.avatar?.top || LOC_COLOURS[i % LOC_COLOURS.length];
+    dot.style.background = locatorColourFor(remote.username, remote.locatorColour); dot.style.boxShadow=`0 0 0 1px #000,0 0 6px ${dot.style.background}`;
     const clamped = Math.max(-1, Math.min(1, rel / (Math.PI * 0.75)));
     dot.style.left = `${50 + clamped * 47}%`;
     const behind = Math.abs(rel) > Math.PI * 0.62;
@@ -4446,6 +4473,9 @@ function renderLocator() {
 setInterval(() => { renderLocator();
   document.body.classList.toggle('has-remote', remotePlayers.size > 0); }, 200);
 renderXP();
+(()=>{const i=document.getElementById('locator-colour'); if(!i)return;
+  i.value=locatorColourFor(myUsername,myLocatorColour);
+  i.addEventListener('input',()=>window.VoxLocatorColour.set(i.value));})();
 
 // Clean URL: strip ?v= cache-bust param after load (plain URL always works)
 try { const u = new URL(location.href);
@@ -4453,7 +4483,7 @@ try { const u = new URL(location.href);
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
-const RUNNING_VERSION = '0.0.0.24';
+const RUNNING_VERSION = '0.0.0.25';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -4708,7 +4738,7 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
     if (mini) mini.innerHTML = `<img alt="" src="${custom || thumbnail(p)}">`;
     if (typeof saveProfile==='function') saveProfile().catch(()=>{});
     if (joinedWorld && worldChannel){
-      worldChannel.track({ username: myUsername, avatar: myAvatar }).catch(()=>{});
+      worldChannel.track({ username: myUsername, avatar: myAvatar, locatorColour: window.VoxLocatorColour?.get() }).catch(()=>{});
       if(typeof updateMultiplayer==='function') updateMultiplayer.forceSend=true;
     }
     render();
