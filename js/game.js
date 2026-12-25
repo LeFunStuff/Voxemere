@@ -1572,11 +1572,14 @@ export function runCommand(raw) {
     case 'summon': {
       const what = (args[0] || '').toLowerCase().replace(/^minecraft:/, '');
       const icons = { sheep: '🐑', pig: '🐷', cow: '🐄', chicken: '🐔', zombie: '🧟', skeleton: '💀', spider: '🕷️', creeper: '💥', enderman: '👁️', villager: '🧑‍🌾' };
-      if (!icons[what]) { say('Usage: /summon sheep|pig|cow|chicken|villager|zombie|skeleton|spider|creeper|enderman'); return true; }
+      if (!icons[what]) { say('Usage: /summon sheep|pig|cow|chicken|villager [farmer|fletcher|librarian|toolsmith|butcher|cleric]|zombie|skeleton|spider|creeper|enderman'); return true; }
+      const profession = what === 'villager' ? (args[1] || '').toLowerCase() : '';
+      if (profession && !['farmer','fletcher','librarian','toolsmith','butcher','cleric'].includes(profession)) {
+        say('Usage: /summon villager [farmer|fletcher|librarian|toolsmith|butcher|cleric]'); return true; }
       if (['zombie', 'skeleton', 'spider', 'creeper', 'enderman'].includes(what) && state.difficulty === 'peaceful') {
         say(`${icons[what]} ${what[0].toUpperCase() + what.slice(1)}s cannot exist on peaceful difficulty.`); return true; }
-      const n = state.hooks.summonMob?.(what) ?? state.hooks.summonSheep?.();
-      say(n ? `Summoned a ${what} ${icons[what]}` : `Could not summon a ${what} here.`);
+      const n = state.hooks.summonMob?.(what, profession || undefined) ?? state.hooks.summonSheep?.();
+      say(n ? `Summoned a ${profession ? profession + ' ' : ''}${what} ${icons[what]}` : `Could not summon a ${what} here.`);
       return true;
     }
     case 'locate': {
@@ -1692,7 +1695,7 @@ export const COMMANDS = [
   ['team', '/team join|leave <name>', 'Manage team'],
   ['worldborder', '/worldborder set <size>', 'World border'],
   ['locate', '/locate spawn|water|lava|tree|glow', 'Locate the nearest feature'],
-  ['summon', '/summon sheep|pig|cow|chicken|villager|zombie|skeleton|spider|creeper|enderman', 'Summon a mob'],
+  ['summon', '/summon sheep|pig|cow|chicken|villager [profession]|zombie|skeleton|spider|creeper|enderman', 'Summon a mob'],
   ['version', '/version', 'Show Voxemere version']
 ].map(([name, usage, description]) => ({ name, usage, description }));
 
