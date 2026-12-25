@@ -346,12 +346,23 @@ export const BLOCKS = {
   // Bookshelf (0.0.0.83, Minecraft): 6 planks + 3 books. Ring a table
   // with up to 15 (2 blocks away, air gap) to boost offers to level V.
   156: { name: 'bookshelf',        tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: true },
+  // Anvil + iron block (0.0.0.84, Minecraft): 9 iron ingots craft an
+  // iron block (and back); 3 iron blocks + 4 ingots craft an anvil.
+  // The anvil is a shaped block (base/waist/top plate) so collision,
+  // raycast and meshing all use the same sub-boxes; shapeTile/Tint
+  // keep the generic shape mesher from painting it as planks.
+  157: { name: 'anvil', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: false,
+         collisionHeight: 1, shapeTile: 11, shapeTint: [0.62, 0.66, 0.72],
+         shape: [[0.125,0,0.25,0.875,0.25,0.75],
+                 [0.3125,0.25,0.375,0.6875,0.625,0.625],
+                 [0,0.625,0.25,1,1,0.75]] },
+  158: { name: 'iron block', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -565,6 +576,7 @@ export function createWorld(opts = {}) {
     if (lsTimer) return;
     lsTimer = setTimeout(() => {
       lsTimer = null;
+      if (window.__voxImporting) return; // imported edits win over pending timers
       try {
         const obj = {};
         for (const [k, b] of edits) if (b !== 17 && b !== 21) obj[k] = b; // flowing fluid is derived, never saved
@@ -993,8 +1005,10 @@ export function createWorld(opts = {}) {
             tntBox(0.34, 0.99, 0.34, 0.66, 1.03, 0.66, 11, 0.55, 0.55, 0.62);      // fuse cap
             continue;
           }
-          if (BLOCKS[b].shape) { // stairs/slab: render the collision sub-boxes
-            const tCol = 6 % 4, tRow = Math.floor(6 / 4); // planks tile
+          if (BLOCKS[b].shape) { // shaped block: render the collision sub-boxes
+            const shapeTile = BLOCKS[b].shapeTile ?? 6; // stairs/slabs: planks
+            const shapeTint = BLOCKS[b].shapeTint || [1.10, 0.92, 0.66];
+            const tCol = shapeTile % 4, tRow = Math.floor(shapeTile / 4);
             for (const [sx0, sy0, sz0, sx1, sy1, sz1] of BLOCKS[b].shape) {
               for (const face of FACES) {
                 if (vCount + 4 > cap) grow();
@@ -1009,10 +1023,10 @@ export function createWorld(opts = {}) {
                   const v = face.dir[1] !== 0 ? c[2] : c[1];
                   uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
                   uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
-                  const tint = sy0 >= 0.5 ? 1.06 : 0.98; // upper step reads lighter
-                  colours[vi] = face.shade * 1.10 * tint;
-                  colours[vi + 1] = face.shade * 0.92 * tint;
-                  colours[vi + 2] = face.shade * 0.66 * tint;
+                  const tint = sy0 >= 0.5 ? 1.06 : 0.98; // upper part reads lighter
+                  colours[vi] = face.shade * shapeTint[0] * tint;
+                  colours[vi + 1] = face.shade * shapeTint[1] * tint;
+                  colours[vi + 2] = face.shade * shapeTint[2] * tint;
                   vCount++;
                 }
                 indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
@@ -1306,6 +1320,8 @@ export function createWorld(opts = {}) {
               const v = 0.85 + hash3(wx, y, wz, 829) * 0.35; tr *= v * 0.42; tg *= v * 0.62; tb *= v * 1.85;
             } else if (b === 151) { // obsidian: near-black purple glass
               const v = 0.30 + hash3(wx, y, wz, 831) * 0.14; tr *= v * 0.85; tg *= v * 0.62; tb *= v * 1.35;
+            } else if (b === 158) { // iron block: pale steel
+              tr *= 1.45; tg *= 1.48; tb *= 1.55;
             } else if (b === 36) { // furnace: sooty warm brick
               tr *= 0.72; tg *= 0.58; tb *= 0.50;
             } else if (b === 147) { // TNT: red sides, pale top (original tint)
@@ -1596,7 +1612,7 @@ export function createWorld(opts = {}) {
     if (y < 0 || y >= WORLD_HEIGHT || !(isWorldId(b) || ((b === 17 || b === 21) && source === 'water'))) return false;
     const prev = getBlock(x, y, z); // listeners reconcile chest/support state
     setOverlay(x, y, z, b);
-    if (source !== 'water' && source !== 'fluid') stampEdit(x, y, z);
+    if ((source !== 'water' && source !== 'fluid') || b === 151 || b === 10) stampEdit(x, y, z); // obsidian/cobble formation is a real persisted edit
     if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
     else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
     if (b !== 17) waterFlowing.delete(key3(x, y, z));
