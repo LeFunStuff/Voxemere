@@ -676,6 +676,13 @@ export function createAudio() {
       }
     },
 
+    has(name) {
+      const key = String(name == null ? '' : name).toLowerCase();
+      return Boolean(SOUNDS[SOUND_ALIASES[key] || key]);
+    },
+
+    sounds() { return Object.keys(SOUNDS); },
+
     play(name) {
       try {
         const key = String(name == null ? '' : name).toLowerCase();
