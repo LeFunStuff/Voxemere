@@ -90,3 +90,18 @@ create policy "Logged-in players can remove blocks"
   on public.world_blocks for delete
   to authenticated
   using (true);
+
+-- 0.0.0.42: live client stores block_type text (ids 0-23 incl fluids/items),
+-- not legacy b. Migrate existing installs:
+alter table public.world_blocks add column if not exists block_type text;
+update public.world_blocks set block_type = b::text where block_type is null and b is not null;
+-- player_state (own-row)
+create table if not exists public.player_state (
+  id uuid primary key references auth.users (id) on delete cascade,
+  position jsonb, inventory jsonb, health integer, xp integer, spawn jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.player_state enable row level security;
+drop policy if exists "Own player state" on public.player_state;
+create policy "Own player state" on public.player_state for all to authenticated
+  using (auth.uid() = id) with check (auth.uid() = id);
