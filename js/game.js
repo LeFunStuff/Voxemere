@@ -239,7 +239,7 @@ export function damage(n, by = 'the world', opts = {}) {
   // 80% at 20). Applies to melee, arrows, fire, lava and falls; NOT to
   // drowning, starvation, the void or /kill (force), as in Minecraft.
   const armourBypass = opts.force || opts.bypassArmour ||
-    ['drowning', 'starved', 'the void', 'the /kill command'].includes(by);
+    ['drowning', 'starved', 'the void', 'the /kill command', 'a fall'].includes(by);
   const pts = armourBypass ? 0 : armourPoints();
   if (pts > 0) {
     n = n * (1 - Math.min(20, pts) / 25);
@@ -316,6 +316,7 @@ export function respawn() {
 // Melee attack: engine hook raycasts players; fall back to a no-op swing.
 export function attack() {
   if (state.dead) return false;
+  if (state.hooks.isBlocking?.()) return false; // shield up: no swinging
   const hit = state.hooks.raycastPlayer?.();
   state.hooks.onSwing?.(Boolean(hit));
   if (!hit) return false;
@@ -332,11 +333,15 @@ export function attack() {
 function sendDamage(hit, dmg, direction, attackerSuffix = '') {
   const payload = {
     target: hit.id, amount: dmg, knockback: direction || null,
+    weapon: state.hooks.heldItem?.() || 0, // axe disables shields (Minecraft)
     attacker: (state.hooks.self?.()?.username || 'a player') + attackerSuffix
   };
   state.hooks.sendEvent?.('damage', payload);
-  const effDmg = dmg * (1 - Math.min(20, hit.armourPoints || 0) / 25);
-  if (hit.health !== undefined && hit.health - effDmg <= 0) {
+  // A raised shield negates the hit: no kill credit for a blocked blow.
+  const blocked = Boolean(hit.blocking && hit.heldId === 80);
+  const effDmg = blocked ? 0
+    : dmg * (1 - Math.min(20, hit.armourPoints || 0) / 25);
+  if (Number.isFinite(hit.health) && hit.health - effDmg <= 0) {
     state.score.kills += 1;
     window.VoxXP?.gain?.(7);
     killFeed(`⚔️ You slew ${hit.username || 'a player'} (+7 XP)`);
@@ -451,6 +456,13 @@ export function setWeather(mode, seconds) {
 // Remote events arriving from the broadcast channel.
 export function handleRemoteEvent(event, payload = {}) {
   if (event === 'damage' && payload.target === state.hooks.myId?.()) {
+    // Shield (Minecraft): shell checks facing + raise state, wears the
+    // shield, and returns the reduced knockback for a blocked hit.
+    const block = state.hooks.shieldBlock?.(payload);
+    if (block?.blocked) {
+      if (block.knockback) state.hooks.applyKnockback?.(block.knockback);
+      return;
+    }
     damage(payload.amount || 2, payload.attacker || payload.by || 'a player');
     if (payload.knockback) state.hooks.applyKnockback?.(payload.knockback);
   } else if (event === 'death') {
@@ -621,6 +633,7 @@ const BLOCK_IDS = {
   'gold helmet': 68, 'gold chestplate': 69, 'gold leggings': 70, 'gold boots': 71,
   'diamond helmet': 72, 'diamond chestplate': 73, 'diamond leggings': 74, 'diamond boots': 75,
   ladder: 76, ladders: 76, fence: 77, 'oak fence': 77, 'fence gate': 78, 'oak fence gate': 78,
+  shield: 80,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -629,7 +642,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 79 ? id : null;
+  return String(id) === n && id >= 0 && id <= 80 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -791,7 +804,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -829,7 +842,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
