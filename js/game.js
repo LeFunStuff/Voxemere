@@ -394,11 +394,36 @@ export function runCommand(raw) {
   const world = window.VoxWorld;
 
   switch (cmd.toLowerCase()) {
-    case 'help':
-      say('Commands (' + COMMANDS.length + '): ' + COMMANDS.map((c) => '/' + c.name).join(' '));
+    case 'help': {
+      say('Commands (' + COMMANDS.length + '):');
+      const names = COMMANDS.map((c) => '/' + c.name);
+      for (let i = 0; i < names.length; i += 8) say(names.slice(i, i + 8).join(' '));
       return true;
+    }
     case 'tp':
     case 'teleport': {
+      // /tp <target> <x y z> and /tp <target> <destination> (selectors incl @a)
+      if (args.length >= 2 && resolveTarget(args[0]) &&
+          (args.length === 2 ? Boolean(resolveTarget(args[1]))
+                             : args.slice(1, 4).every((v) => /^[~^]?-?\d*(\.\d+)?$/.test(v)))) {
+        const who = resolveTarget(args[0]);
+        let dest;
+        if (args.length === 2) dest = resolveTarget(args[1]).pos;
+        else {
+          const base = who.pos || state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
+          const parse = (v, b) => v.startsWith('~') || v.startsWith('^')
+            ? b + (Number(v.slice(1)) || 0) : Number(v);
+          dest = { x: parse(args[1], base.x), y: parse(args[2], base.y), z: parse(args[3], base.z) };
+        }
+        if (!dest || [dest.x, dest.y, dest.z].some(Number.isNaN)) { say('Usage: /tp <target> <x y z>'); return true; }
+        if (who.id === 'all') {
+          state.hooks.sendCommandEffect?.('all', 'tp', { pos: dest });
+          state.hooks.teleport?.(dest.x, dest.y, dest.z);
+        } else if (who.self) state.hooks.teleport?.(dest.x, dest.y, dest.z);
+        else state.hooks.sendCommandEffect?.(who.id, 'tp', { pos: dest });
+        say(`Teleported ${who.username} to ${Math.round(dest.x)}, ${Math.round(dest.y)}, ${Math.round(dest.z)}`);
+        return true;
+      }
       if (args.length === 1) {
         const target = resolveTarget(args[0]);
         if (!target?.pos) { say(`No player matches ${args[0]}`); return true; }
