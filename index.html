@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.82</title>
+<title>Voxemere 0.0.0.83</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1507,7 +1507,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.82</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.83</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1578,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.82</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.83</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1673,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.82 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.83 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1704,10 +1704,10 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>Torches: craft 4 from 1 coal/charcoal + 1 stick — they light the dark (place on/against a solid block; mining the support pops them off)</li>
 <li>Ladders: craft 3 from 7 sticks and place them against a wall — hold W / joystick forward (or Jump) to climb, Crouch to hold on, let go to slide down slowly. Mining the wall pops them off</li>
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
-<li>🔮 Enchanting: mine lapis lazuli ore deep underground (stone pickaxe or better, drops 4–8 lapis), make obsidian by pouring water onto a lava source (diamond pickaxe only to harvest it), gather sugar cane from shores (3 cane = 3 paper, 3 paper + leather = a book), then craft an enchanting table from 4 obsidian + 2 diamonds + 1 book. Hold a tool, bow or armour piece and use the table: three offers costing 1/2/3 lapis + 1/2/3 XP levels (Sharpness, Efficiency, Fortune, Power, Protection, Unbreaking). Bookshelves don't boost it yet. /enchant works too</li>
+<li>🔮 Enchanting: mine lapis lazuli ore deep underground (stone pickaxe or better, drops 4–8 lapis), make obsidian by pouring water onto a lava source (diamond pickaxe only to harvest it), gather sugar cane from shores (3 cane = 3 paper, 3 paper + leather = a book), then craft an enchanting table from 4 obsidian + 2 diamonds + 1 book. Hold a tool, bow or armour piece and use the table: three offers costing 1/2/3 lapis + 1/2/3 XP levels (Sharpness, Efficiency, Fortune, Power, Protection, Unbreaking). Ring the table with bookshelves (6 planks + 3 books each, 2 blocks away with an air gap): 5 shelves raise offers by 1 level, 15 shelves reach level V. /enchant works too</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.82';
+<script>window.__VOX_VERSION='0.0.0.83';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1730,7 +1730,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.82';
+const VOXEMERE_VERSION = '0.0.0.83';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -3005,7 +3005,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6 };
 const isCropId = (id) => (id >= 95 && id <= 97) || (id >= 136 && id <= 141); // wheat/carrot/potato stages (world-only)
 const cropItemId = (id) => id <= 97 ? 87 : id <= 138 ? 133 : 134; // pick-block / immature drop
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113, 149:150 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
@@ -3088,7 +3088,8 @@ const RECIPES = [
   { out: 148, outCount: 1, needs: { 41: 1, 63: 1 }, label: 'Flint & Steel ← 1 Iron Ingot + 1 Flint' },
   { out: 153, outCount: 3, needs: { 152: 3 }, label: '3× Paper ← 3 Sugar Cane' },
   { out: 154, outCount: 1, needs: { 153: 3, 117: 1 }, label: 'Book ← 3 Paper + 1 Leather' },
-  { out: 155, outCount: 1, needs: { 151: 4, 47: 2, 154: 1 }, label: 'Enchanting Table ← 4 Obsidian + 2 Diamonds + 1 Book' }
+  { out: 155, outCount: 1, needs: { 151: 4, 47: 2, 154: 1 }, label: 'Enchanting Table ← 4 Obsidian + 2 Diamonds + 1 Book' },
+  { out: 156, outCount: 1, needs: { 5: 6, 154: 3 }, label: 'Bookshelf ← 6 Planks + 3 Books' }
 ];
 // Smelting (Minecraft furnace): 1 coal/charcoal smelts up to 8 items.
 const SMELT = [
@@ -3117,7 +3118,7 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'], 116:['shears','shears'], 148:['flint_and_steel','flint'],
   90:['hoe','wood'], 91:['hoe','stone'], 92:['hoe','iron'], 93:['hoe','diamond'], 94:['hoe','gold'] };
 const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64, shears: 238, flint: 64 }; // Minecraft durability
-const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,155], axe: [4,5,15,77,78,79,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115],
+const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,155], axe: [4,5,15,77,78,79,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,156],
   shovel: [1,2,7,13,14,86], sword: [6,98], bow: [], shield: [], fishing_rod: [],
   hoe: [6,95,96,97,136,137,138,139,140,141], shears: [6,98], flint_and_steel: [] }; // shears cut leaves/wool fast (Minecraft) // hoes clear leaves/crops fast (Minecraft)
 function toolSpeed(id, block) {
@@ -3188,7 +3189,7 @@ function wearArmour(rawDamage) {
 // Slot metadata `ench: {name: level}` rides beside `dur` everywhere a
 // stack travels (cleanSlot/invAdd/drops/chest/death/export/DB). The
 // table offers 3 options for the held item costing 1/2/3 lapis and
-// 1/2/3 XP levels (no bookshelf boost yet — documented); offers are
+// 1/2/3 XP levels; bookshelves boost offer levels (0.0.0.83); offers are
 // seeded and only reroll after a successful enchant, like Minecraft.
 const ENCHANTS = {
   sharpness:  { label: 'Sharpness',  max: 5 },
@@ -3238,21 +3239,54 @@ let enchantSeed = (() => { try {
   if (!s) { s = (Math.random() * 2 ** 31) | 0;
     localStorage.setItem('vox-enchant-seed', String(s)); }
   return s; } catch { return 12345; } })();
-function enchantOptions(slot) {
+// Bookshelves (0.0.0.83, Minecraft): shelves on the 5x5 perimeter
+// ring 2 blocks from the table (same level or one up), with a
+// non-solid gap cell between shelf and table, boost the offers —
+// 5+ shelves +1 level, 15 shelves (the Minecraft cap) +2, reaching
+// level V on the top offer. Cost stays 1/2/3 lapis + levels.
+function countBookshelves(pos) {
+  if (!pos || !world) return 0;
+  let n = 0;
+  for (let dy = 0; dy <= 1; dy++)
+    for (let dx = -2; dx <= 2; dx++)
+      for (let dz = -2; dz <= 2; dz++) {
+        if (Math.max(Math.abs(dx), Math.abs(dz)) !== 2) continue;
+        if (world.getBlock(pos.x + dx, pos.y + dy, pos.z + dz) !== 156) continue;
+        const gap = world.getBlock(pos.x + Math.sign(dx), pos.y + dy,
+          pos.z + Math.sign(dz));
+        if (BLOCKS[gap]?.solid) continue; // blocked shelf gives no power
+        n++;
+      }
+  return Math.min(15, n);
+}
+const shelfBonus = (shelves) => shelves >= 15 ? 2 : shelves >= 5 ? 1 : 0;
+function enchantOptions(slot, pos) {
   if (!slot || !isEnchantable(slot.id)) return [];
+  // Minecraft: the table only enchants unenchanted gear (re-enchanting
+  // would let tier-1 offers climb everything to max cheaply), and
+  // shields/shears/flint & steel are anvil-only.
+  if (slot.ench && Object.keys(slot.ench).length) return [];
+  if (['shield', 'shears', 'flint_and_steel'].includes(TOOL_INFO[slot.id]?.[0])) return [];
   const pool = applicableEnchants(slot.id)
     .filter((n) => enchLevel(slot, n) < ENCHANTS[n].max);
   if (!pool.length) return [];
+  const shelves = countBookshelves(pos ?? enchantState?.open);
+  const bonus = shelfBonus(shelves);
   return [1, 2, 3].map((tier) => {
     let h = (enchantSeed ^ Math.imul(slot.id, 374761393) ^
       Math.imul(tier, 668265263)) | 0;
     h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
     // Rotate through the pool so the three offers differ when the
     // item has more than one applicable enchantment.
-    const name = pool[(Math.abs(h) + tier - 1) % pool.length];
+    // Don't waste a bookshelf boost on an enchantment that caps
+    // below the boosted level (e.g. Unbreaking III as a level-V
+    // offer) when another applicable one can reach it.
+    const reach = pool.filter((n) => ENCHANTS[n].max >= tier + bonus);
+    const choices = reach.length ? reach : pool;
+    const name = choices[(Math.abs(h) + tier - 1) % choices.length];
     const level = Math.min(ENCHANTS[name].max,
-      Math.max(enchLevel(slot, name) + 1, tier));
-    return { name, level, lapis: tier, levels: tier };
+      Math.max(enchLevel(slot, name) + 1, tier + bonus));
+    return { name, level, lapis: tier, levels: tier, shelves };
   });
 }
 // Apply one table option to the held item. Returns a result object;
@@ -3291,7 +3325,8 @@ function setHeldEnchant(name, level) {
   syncInv(); saveInventory(); renderHotbar(); renderInventory();
   return true;
 }
-window.VoxEnchant = { options: () => enchantOptions(heldSlot()),
+window.VoxEnchant = { options: (pos) => enchantOptions(heldSlot(), pos),
+  shelves: countBookshelves,
   enchantHeld, setHeld: setHeldEnchant, held: heldEnch,
   protection: protectionLevels, text: enchText, clean: cleanEnch,
   applicable: applicableEnchants };
@@ -3305,7 +3340,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
-  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮' };
+  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { leather: '#c98d54', iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3350,6 +3385,7 @@ function itemTitle(id) {
   if (id === 153) return 'paper · 3 + leather crafts a book';
   if (id === 154) return 'book · enchanting table = 4 obsidian + 2 diamonds + book';
   if (id === 155) return 'enchanting table · hold gear, use it, spend lapis + XP levels';
+  if (id === 156) return 'bookshelf · ring a table (2 away, air gap): 5 shelves +1 level, 15 shelves level V';
   if (id === 98) return 'white wool · shear a sheep, or craft from 4 string · bed = 3 wool + 3 planks';
   if (id === 89) return 'bread · food +5 hunger';
   if (id === 87) return 'wheat seeds · plant on farmland';
@@ -3788,7 +3824,7 @@ function renderInventory() {
       d.innerHTML = `${armourInfo(id) ? '' : `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>`}${itemBadge(id)}<span class="count">∞</span>`;
       d.addEventListener('click', () => {
         const sel = 27 + inventory.selected, displaced = inventory.slots[sel];
-        if (displaced && displaced.id !== id) { // keep the old stack (Minecraft creative swap)
+        if (displaced && (displaced.id !== id || displaced.ench || displaced.dur !== undefined)) { // keep old stack incl. enchanted same-id
           const empty = inventory.slots.findIndex((sl, i) => !sl && i !== sel);
           if (empty < 0) { addChatMessage('Voxemere', 'Inventory full — free a slot first.'); return; }
           inventory.slots[empty] = displaced;
@@ -3968,7 +4004,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,155:2.2}; // obsidian is slow even with diamond (Minecraft 50 hardness)
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,155:2.2,156:1.5}; // obsidian is slow even with diamond (Minecraft 50 hardness)
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -4222,11 +4258,13 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
       }
       continue;
     }
-    if (tb === 152) { // sugar cane pops without cane/ground under it
+    if (tb === 152) { // sugar cane pops without cane/ground under it (whole stack)
       const under = world.getBlock(tx, ty - 1, tz);
       if (![1, 2, 7, 152].includes(under)) {
-        world.setBlock(tx, ty, tz, 0, { broadcast: true });
-        if (!creativeMode) spawnDrop(tx + .5, ty + .5, tz + .5, 152, 1);
+        for (let cy = ty; world.getBlock(tx, cy, tz) === 152; cy++) {
+          world.setBlock(tx, cy, tz, 0, { broadcast: true });
+          if (!creativeMode) spawnDrop(tx + .5, cy + .5, tz + .5, 152, 1);
+        }
       }
       continue;
     }
@@ -4238,6 +4276,7 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
       if (!creativeMode) spawnDrop(tx + .5, ty + .5, tz + .5, tb, 1); }
   }
   const heldToolBeforeWear = TOOL_INFO[inventory.hotbar[inventory.selected]];
+  const fortuneBeforeWear = heldEnch('fortune'); // pick may break on this hit
   if (!creativeMode && ![61, 80, 81].includes(inventory.hotbar[inventory.selected])) wearHeldTool(heldToolBeforeWear?.[0] === 'sword' && hit.block !== 6 ? 2 : 1); // bow only wears shooting
   if (!creativeMode && hit.block === 6) { // leaves: apple 2% / stick 2% / string 4%
     const dropId = leafDropId(Math.random());
@@ -4255,7 +4294,7 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
     if ((!needsPick || heldTool?.[0] === 'pickaxe') && tierOk) {
       // Fortune (Minecraft): lapis drops 4-8, boosted by Fortune;
       // coal/diamond ore sometimes drop extra.
-      const fortune = heldEnch('fortune');
+      const fortune = fortuneBeforeWear;
       const dropCount = hit.block === 115 ? 2
         : hit.block === 149 ? 4 + Math.floor(Math.random() * 5) + (fortune ? Math.floor(Math.random() * (fortune + 1)) : 0)
         : [34, 46].includes(hit.block) && fortune && Math.random() < 0.33 * fortune ? 2 : 1;
@@ -5091,12 +5130,12 @@ window.VoxChest = { open: openChest, close: closeChest,
 
 // ---- Enchanting table panel (0.0.0.82) -----------------------------------
 // Use the table while holding gear: three seeded offers, 1/2/3 lapis
-// + 1/2/3 XP levels. No bookshelf boost yet (documented in README).
+// + 1/2/3 XP levels. Bookshelves boost offers (0.0.0.83).
 const enchantState = { open: null, panel: null };
 function renderEnchant() {
   if (!enchantState.open || !enchantState.panel) return;
   const slot = heldSlot();
-  const opts = enchantOptions(slot);
+  const opts = enchantOptions(slot, enchantState.open);
   const lapis = invCount(150), lvl = window.VoxXP?.level?.() || 0;
   const roman = ['', 'I', 'II', 'III', 'IV', 'V'];
   enchantState.panel.querySelector('#ench-held').textContent = slot
@@ -5112,9 +5151,13 @@ function renderEnchant() {
           🔮 ${ENCHANTS[o.name].label} ${roman[o.level]}
           <span style="float:right">${o.lapis} 🔷 · ${o.levels} level${o.levels > 1 ? 's' : ''}</span></button>`;
       }).join('')
-    : '<p>Nothing to enchant in your hand (or it is maxed out).</p>';
+    : '<p>Nothing to enchant in your hand (already-enchanted gear and shields/shears/flint &amp; steel need an anvil).</p>';
+  const shelves = countBookshelves(enchantState.open);
   enchantState.panel.querySelector('#ench-have').textContent =
-    `You have ${lapis} lapis lazuli · level ${lvl}`;
+    `You have ${lapis} lapis lazuli · level ${lvl} · 📚 ${shelves}/15 bookshelves` +
+    (shelves >= 15 ? ' (max boost — level V offers!)' :
+     shelves >= 5 ? ' (+1 level; 15 shelves = level V)' :
+     ' (5 shelves = +1 level, 15 = level V)');
 }
 function openEnchant(hit) {
   if (!hit || hit.block !== 155) return false;
@@ -5131,7 +5174,7 @@ function openEnchant(hit) {
       <button id="ench-close" aria-label="Close enchanting table">✕</button></h3>
       <p id="ench-held"></p><div id="ench-opts"></div>
       <p id="ench-have"></p>
-      <p style="opacity:.75">Offers reroll after each enchant. Bookshelves do not boost the table yet.</p></div>`;
+      <p style="opacity:.75">Offers reroll after each enchant. Bookshelves 2 blocks away (air gap) boost offer levels.</p></div>`;
     document.body.appendChild(d);
     enchantState.panel = d;
     d.addEventListener('click', (e) => {
@@ -6198,11 +6241,12 @@ function blastResistance(b) {
   if (b === 11) return 3600000;                    // bedrock
   if ([16, 17, 20, 21].includes(b)) return 100;    // water/lava
   if ([3, 9, 10].includes(b)) return 6;            // stone/brick/cobble
-  if (b === 151) return 1200;                     // obsidian (Minecraft)
+  if (b === 151 || b === 155) return 1200;        // obsidian + enchanting table (Minecraft)
   if ([34, 39, 46, 52, 149].includes(b)) return 3; // ores
   if (b === 36) return 3.5;                        // furnace
   if ([4, 5, 15, 77, 78, 79, 100, 101, 102, 103, 104, 105, 106, 107, 108,
        109, 110, 111, 112, 113, 114, 115].includes(b)) return 3; // wood family
+  if (b === 156) return 1.5;                        // bookshelf (Minecraft)
   if (b === 98) return 0.8;                        // wool
   if ([1, 86].includes(b)) return 0.6;             // grass/farmland
   if ([2, 7, 14].includes(b)) return 0.5;          // dirt/sand/gravel
@@ -8250,6 +8294,10 @@ window.VoxWorld = world;
       }
       return;
     }
+    if (tb === 152) { // sugar cane needs cane/grass/dirt/sand under it
+      if (![1, 2, 7, 152].includes(world.getBlock(tx, ty - 1, tz))) pop(152);
+      return;
+    }
     if (tb !== 38 && tb !== 76) return; // torch / ladder
     const dirs = tb === 76 ? [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]
                            : [[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];
@@ -8422,7 +8470,7 @@ const voxGameHooks = {
       if (maxCount === 0) { cleared += s.count; return s; }
       const take = Math.min(s.count, left);
       cleared += take; left -= take;
-      return take >= s.count ? null : { id: s.id, count: s.count - take };
+      return take >= s.count ? null : { ...s, count: s.count - take }; // keep dur/ench
     });
     inventory.armour = inventory.armour.map((s) => {
       if (!s || (itemId !== null && itemId !== undefined && s.id !== itemId)) return s;
@@ -9065,7 +9113,7 @@ chatForm.addEventListener('submit', async (e) => {
       } else {
         const id = blockIdFromName(fillMatch[7]);
         if (id === null) addChatMessage('Voxemere', `Unknown block: ${fillMatch[7]}`);
-        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
+        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
         else {
           const res = world.fill(c1[0], c1[1], c1[2], c2[0], c2[1], c2[2], id);
           addChatMessage('Voxemere', res.ok
@@ -9311,7 +9359,7 @@ window.visualViewport?.addEventListener('resize', onResize);
       .filter(([id, b]) => b.name !== 'air' && (forGive
         ? ![16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115,136,137,138,139,140,141].includes(+id)
         // setblock/fill: only placeable world ids + air (0.0.0.64)
-        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,136,137,138,139,140,141,147].includes(+id))))
+        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,136,137,138,139,140,141,147,149,151,152,155,156].includes(+id))))
       .map(([, b]) => b.name.replace(/ /g, '_'))), ...(forGive ? [] : ['air'])];
     let list = [];
     if (cmd === 'gamemode' && argIndex === 0) list = ['survival','creative','adventure','spectator'];
@@ -9424,11 +9472,13 @@ window.VoxXP = { gain: gainXP, total: () => xpTotal,
   setLevels: (n) => { const target=Math.max(0,n|0); let total=0,need=20; for(let l=0;l<target;l++){total+=need;need=20+(l+1)*10;} xpTotal=total; renderXP(); savePlayerState(); },
   spendLevels: (n) => { // enchanting: deduct levels, keep progress
     n = Math.max(0, n | 0);
-    const { level, into } = xpLevelInfo(xpTotal);
+    const { level, into, need: curNeed } = xpLevelInfo(xpTotal);
     if (level < n) return false;
     let total = 0, need = 20;
     for (let l = 0; l < level - n; l++) { total += need; need = 20 + (l + 1) * 10; }
-    xpTotal = total + into; renderXP(); savePlayerState(); return true;
+    // Keep the progress *fraction* (raw points would refund levels).
+    xpTotal = total + Math.floor((into / curNeed) * need);
+    renderXP(); savePlayerState(); return true;
   },
   addLevels: (n) => {
     const target = Math.max(0, xpLevelInfo(xpTotal).level + (n | 0));
