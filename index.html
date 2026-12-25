@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.94</title>
+<title>Voxemere 0.0.0.95</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1507,7 +1507,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.94</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.95</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1578,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.94</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.95</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1673,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.94 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.95 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1699,6 +1699,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>🕷️ Spiders come out at night too: fast, wide and low, they leap at you and climb straight up walls — a tower won't keep them out. In daylight they're neutral unless you hit them, and they don't burn. Killing one drops string and sometimes a spider eye (edible, +2 hunger, but it poisons you — poison never quite kills; milk clears it). /summon spider works too</li>
 <li>💥 Creepers come out at night too: green, silent and armless, they walk up to you, hiss, flash white and explode after about a second and a half — the blast hurts, knocks you back and tears a crater in the ground (bedrock survives; /gamerule mobGriefing false stops the block damage). Run away when you hear the fuse, get a solid wall between you and it (walls and water absorb blasts), or kill it first: it drops gunpowder. They don't burn in daylight. /summon creeper works too</li>
 <li>🧑‍🌾 Villagers wander by day, each with a profession — farmer, fletcher, librarian, toolsmith, butcher or cleric (robe colour and hat/apron show it). Use one (right-click / tap) to trade: each profession buys and sells its own goods for emeralds. Trading earns the villager XP too — as it levels up (Novice → Apprentice → Journeyman → Expert → Master) better trades unlock, like a toolsmith's diamond pickaxe or a cleric's ender pearl. Each trade has limited stock that restocks after a few minutes. Emerald ore also hides deep underground (iron pickaxe or better). /summon villager [profession] works too</li>
+<li>🏷️ Name tags: fish up treasure or buy one from a master librarian (20 emeralds), rename it on an <strong>anvil</strong> (1 XP level), then use it on any mob — the mob gets a nameplate and never despawns, even a zombie. Named villagers keep their name across reloads</li>
 <li>👁️ Endermen come out at night: tall, black, purple-eyed and neutral — until you look straight at their face, or hit one. Then it screams, teleports around you and hits hard. Water and rain hurt it (it blinks away). Killing one can drop an ender pearl: throw it to teleport where it lands (5 HP on arrival). /summon enderman works too</li>
 <li>🧨 TNT: craft it from 5 gunpowder (creepers) + 4 sand, place it, then light it with flint &amp; steel (1 iron ingot + 1 flint) — it flashes and hisses for 4 seconds, then blows a bigger crater than a creeper. TNT caught in a blast lights itself, so chains go off one after another. Mining unlit TNT just picks it back up. Mind the spawn tower…</li>
 <li>💀 Skeletons come out at night too: they keep their distance, strafe and shoot arrows at you — block with a shield or close in fast (they burn in daylight like zombies). Killing one drops bones and arrows, rarely its bow. Craft a bone into 3 bone meal and use it on crops to grow them a stage instantly. Melee swings have a cooldown now: spam-clicking hits weakly, timed swings hit full</li>
@@ -1711,7 +1712,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>⚙️ Grindstone: 2 sticks + 1 stone slab + 2 planks. Hold enchanted gear and use it to strip the enchantments (and name) back off for some XP — handy before re-enchanting at the table. Combining a duplicate on the grindstone repairs it (durabilities add + 5% bonus) but strips enchantments from both, also refunding XP. No XP cost, unlike the anvil</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.94';
+<script>window.__VOX_VERSION='0.0.0.95';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1734,7 +1735,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.94';
+const VOXEMERE_VERSION = '0.0.0.95';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2735,11 +2736,11 @@ function vmSetHeld(id){
       }
     }
     vmBlock = grp;
-  } else if ([18,19,22,23,60,62,63,117,118,119,124,125,126,127,128,129,130,131,132,142,143,144,145,146,148,150,152,153,154,160,179,190].includes(id)) {
+  } else if ([18,19,22,23,60,62,63,117,118,119,124,125,126,127,128,129,130,131,132,142,143,144,145,146,148,150,152,153,154,160,179,190,196].includes(id)) {
     // Items, not blocks: grey bucket with coloured contents / brown boat /
     // leather hide / mutton, smaller so the hand holds no weird cube.
-    const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : id === 117 ? 0xa9743f : id === 118 ? 0xd97b7b : id === 119 ? 0x9a5a3a : id === 124 ? 0xf0a0a8 : id === 125 ? 0xc97a5a : id === 126 ? 0xb84a4a : id === 127 ? 0x7a4a30 : id === 129 || id === 130 ? 0xf4efe2 : id === 131 ? 0xe8a0a8 : id === 132 ? 0xc98d54 : id === 142 ? 0x8a5a4a : id === 143 || id === 144 ? 0xe8e2d4 : id === 145 ? 0x7a2a2a : id === 148 ? 0x4a4a52 : id === 150 ? 0x2456c8 : id === 152 ? 0x7ac74f : id === 153 ? 0xf4efe2 : id === 154 ? 0x8a4a3a : id === 160 ? 0x1e6b5a : id === 179 ? 0x17b978 : id === 190 ? 0x5b2a8a : 0xb8bec6, depthTest: false });
-    const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : id === 60 ? 0xffffff : id === 62 ? 0xe8e2d4 : id === 63 ? 0x33333a : id === 117 ? 0x8a5a33 : id === 118 ? 0xf2d8ae : id === 119 ? 0x6e4a28 : id === 124 ? 0xf6c8c8 : id === 125 ? 0x9a5a3a : id === 126 ? 0xd97b7b : id === 127 ? 0x5a3620 : id === 128 ? 0xffffff : id === 129 ? 0xffffff : id === 130 ? 0xe8dcc0 : id === 131 ? 0xf2c8c8 : id === 132 ? 0xa9743f : id === 142 ? 0xa9745a : id === 143 || id === 144 ? 0xf4efe2 : id === 145 ? 0xb84a3a : id === 148 ? 0xf97316 : id === 150 ? 0x4a7fe0 : id === 152 ? 0xa8e07a : id === 153 ? 0xffffff : id === 154 ? 0xd9c8a8 : id === 160 ? 0x3fd9b0 : id === 179 ? 0x2ee6a8 : id === 190 ? 0xb07fe0 : 0x6b7280;
+    const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : id === 117 ? 0xa9743f : id === 118 ? 0xd97b7b : id === 119 ? 0x9a5a3a : id === 124 ? 0xf0a0a8 : id === 125 ? 0xc97a5a : id === 126 ? 0xb84a4a : id === 127 ? 0x7a4a30 : id === 129 || id === 130 ? 0xf4efe2 : id === 131 ? 0xe8a0a8 : id === 132 ? 0xc98d54 : id === 142 ? 0x8a5a4a : id === 143 || id === 144 ? 0xe8e2d4 : id === 145 ? 0x7a2a2a : id === 148 ? 0x4a4a52 : id === 150 ? 0x2456c8 : id === 152 ? 0x7ac74f : id === 153 ? 0xf4efe2 : id === 154 ? 0x8a4a3a : id === 160 ? 0x1e6b5a : id === 179 ? 0x17b978 : id === 190 ? 0x5b2a8a : id === 196 ? 0xd8c9a3 : 0xb8bec6, depthTest: false });
+    const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : id === 60 ? 0xffffff : id === 62 ? 0xe8e2d4 : id === 63 ? 0x33333a : id === 117 ? 0x8a5a33 : id === 118 ? 0xf2d8ae : id === 119 ? 0x6e4a28 : id === 124 ? 0xf6c8c8 : id === 125 ? 0x9a5a3a : id === 126 ? 0xd97b7b : id === 127 ? 0x5a3620 : id === 128 ? 0xffffff : id === 129 ? 0xffffff : id === 130 ? 0xe8dcc0 : id === 131 ? 0xf2c8c8 : id === 132 ? 0xa9743f : id === 142 ? 0xa9745a : id === 143 || id === 144 ? 0xf4efe2 : id === 145 ? 0xb84a3a : id === 148 ? 0xf97316 : id === 150 ? 0x4a7fe0 : id === 152 ? 0xa8e07a : id === 153 ? 0xffffff : id === 154 ? 0xd9c8a8 : id === 160 ? 0x3fd9b0 : id === 179 ? 0x2ee6a8 : id === 190 ? 0xb07fe0 : id === 196 ? 0xf2e6c8 : 0x6b7280;
     const top = new THREE.MeshLambertMaterial({ color: topC, depthTest: false });
     vmBlock = new THREE.Mesh(new THREE.CylinderGeometry(id===62||id===129?0.025:id===23?0.16:id===130?0.075:0.11, id===62||id===129?0.025:id===23?0.13:id===130?0.095:0.085, id===62?0.52:id===129?0.34:id === 23 ? 0.10 : id===130?0.17:0.20, id===23?4:12),
       [side, top, side]);
@@ -3053,7 +3054,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13, 161:19, 162:19, 163:19, 164:19, 165:19, 166:19, 167:19, 168:19, 169:3, 170:3, 171:3, 172:11, 173:11, 174:11, 175:11, 176:11, 177:11, 178:11, 179:11, 180:3, 181:10, 182:10, 183:10, 184:10, 185:10, 186:10, 187:10, 188:19, 189:19, 190:14, 191:11, 192:11, 193:11, 194:11, 195:11 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13, 161:19, 162:19, 163:19, 164:19, 165:19, 166:19, 167:19, 168:19, 169:3, 170:3, 171:3, 172:11, 173:11, 174:11, 175:11, 176:11, 177:11, 178:11, 179:11, 180:3, 181:10, 182:10, 183:10, 184:10, 185:10, 186:10, 187:10, 188:19, 189:19, 190:14, 191:11, 192:11, 193:11, 194:11, 195:11, 196:14 };
 const isCropId = (id) => (id >= 95 && id <= 97) || (id >= 136 && id <= 141); // wheat/carrot/potato stages (world-only)
 const cropItemId = (id) => id <= 97 ? 87 : id <= 138 ? 133 : 134; // pick-block / immature drop
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113, 149:150, 163:162, 164:162, 165:162, 167:166, 168:166, 170:169, 171:169, 173:172, 174:172, 175:172, 177:176, 178:176, 180:179, 182:181, 183:181, 184:181, 186:185, 187:185 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
@@ -3311,7 +3312,7 @@ const enchLevel = (slot, name) => slot?.ench?.[name] || 0;
 // gear-only keeps merge/stack rules honest). Markup characters are
 // stripped so a name can never break slot HTML or a peer's panel.
 function cleanName(id, name) {
-  if ((!itemMaxDur(id) && id !== 190) || typeof name !== 'string') return undefined; // gear + enchanted books
+  if ((!itemMaxDur(id) && id !== 154 && id !== 190 && id !== 196) || typeof name !== 'string') return undefined; // gear + books + name tags
   const clean = name.replace(/[<>&"'`\u0000-\u001f\u007f]/g, '')
     .replace(/\s+/g, ' ').trim().slice(0, 40);
   return clean || undefined;
@@ -3480,7 +3481,8 @@ const dupWhere = (ref) => ref === 'off' ? 'offhand'
   : ref >= 27 ? `hotbar ${ref - 26}` : `inventory slot ${ref + 1}`;
 function anvilDuplicates(slot) {
   const out = [];
-  if (!slot) return out;
+  if (!slot || slot.id === 196) return out; // name tags: rename only
+
   const heldIdx = 27 + inventory.selected;
   const refs = [...inventory.slots.keys()].filter((i) => i !== heldIdx);
   refs.push('off');
@@ -3520,13 +3522,14 @@ const anvilDuplicate = (slot, ref) => {
     ? all.find((d) => String(d.ref) === String(ref)) : all[0]) || null;
 };
 function anvilInfo(slot = heldSlot()) {
-  if (!slot || (!itemMaxDur(slot.id) && slot.id !== 190)) return null;
+  if (!slot || (!itemMaxDur(slot.id) && slot.id !== 190 && slot.id !== 196)) return null;
   const max = itemMaxDur(slot.id) || 1, dur = slot.dur ?? max; // 190: book+book combine / rename
   const material = repairMaterial(slot.id);
   const perUnit = Math.max(1, Math.ceil(max / 4)); // 4 units always fill (floor needed a 5th)
   const unitsNeeded = dur >= max ? 0 : Math.ceil((max - dur) / perUnit);
   return { slot, max, dur, missing: max - dur, material, perUnit,
     unitsNeeded, materialHave: material ? invCount(material) : 0, isBook: slot.id === 190,
+    isTag: slot.id === 196,
     duplicate: anvilDuplicate(slot), duplicates: anvilDuplicates(slot), level: window.VoxXP?.level?.() || 0 };
 }
 function anvilPay(cost) {
@@ -3578,13 +3581,20 @@ function anvilCombine(ref) {
 }
 function anvilRename(name) {
   const slot = heldSlot();
-  if (!slot || (!itemMaxDur(slot.id) && slot.id !== 190))
-    return { ok: false, why: 'Hold gear or an enchanted book, then use the anvil to rename it.' };
+  if (!slot || (!itemMaxDur(slot.id) && slot.id !== 190 && slot.id !== 196))
+    return { ok: false, why: 'Hold gear, an enchanted book or a name tag, then use the anvil to rename it.' };
   const clean = cleanName(slot.id, name);
   if ((slot.name || undefined) === clean)
     return { ok: false, why: clean ? 'It already has that name.' : 'It has no name to clear.' };
   if (!anvilPay(1)) return { ok: false, why: 'Need 1 XP level to rename.' };
-  if (clean) slot.name = clean; else delete slot.name;
+  if (slot.id === 196 && slot.count > 1 && clean) {
+    // Renaming splits one tag off the stack (like enchanting a
+    // book); the named tag lands in a free slot or drops at feet.
+    slot.count -= 1;
+    if (!invAdd(196, 1, { name: clean }))
+      spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, 196, 1,
+        { name: clean, pickupDelay: 0.6 });
+  } else if (clean) slot.name = clean; else delete slot.name;
   anvilDone(clean ? `⚒️ Renamed to “${clean}”.` : '⚒️ Name cleared.');
   return { ok: true, name: clean || null };
 }
@@ -3694,7 +3704,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
-  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 181:'🪜', 185:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣', 179:'💚', 180:'💚', 188:'🌿', 189:'🧱', 190:'🔮📖', 191:'🟨', 192:'💎', 193:'💚', 194:'🔷', 195:'⬛' };
+  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 181:'🪜', 185:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣', 179:'💚', 180:'💚', 188:'🌿', 189:'🧱', 190:'🔮📖', 191:'🟨', 192:'💎', 193:'💚', 194:'🔷', 195:'⬛', 196:'🏷️' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { leather: '#c98d54', iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3756,6 +3766,7 @@ function itemTitle(id) {
   if (id === 179) return 'emerald · villager currency · use a villager to trade';
   if (id === 180) return 'emerald ore · deep and rare · iron pickaxe or better';
   if (id >= 191 && id <= 195) return `${BLOCKS[id].name} · 9 minerals compacted · craft it back into 9`;
+  if (id === 196) return 'name tag · rename on an anvil, then use on a mob to name it (never despawns)';
   if (id === 98) return 'white wool · shear a sheep, or craft from 4 string · bed = 3 wool + 3 planks';
   if (id === 89) return 'bread · food +5 hunger';
   if (id === 87) return 'wheat seeds · plant on farmland';
@@ -3879,7 +3890,7 @@ function invAdd(id, n, opts = {}) {
   n = Math.trunc(n); if (!n) return 0; // no fractional stacks from remote give
   if (n > 0) {
     // A damaged tool keeps its durability: it never merges into a stack.
-    if ((Number.isFinite(opts.dur) || opts.ench || opts.name) && (itemMaxDur(id) || id === 190)) {
+    if ((Number.isFinite(opts.dur) || opts.ench || opts.name) && (itemMaxDur(id) || id === 154 || id === 190 || id === 196)) {
       for (let i = 0; i < 36; i++) {
         const idx = i < 9 ? 27 + i : i - 9;
         if (!inventory.slots[idx]) {
@@ -3893,7 +3904,7 @@ function invAdd(id, n, opts = {}) {
     let left = n;
     for (const s of inventory.slots) { // stack onto existing first
       if (!left) break;
-      if (s && s.id === id && s.count < stackMax(id)) {
+      if (s && s.id === id && !s.name && !s.ench && s.count < stackMax(id)) { // never stack onto named/enchanted
         const take = Math.min(stackMax(id) - s.count, left); s.count += take; left -= take;
       }
     }
@@ -4245,22 +4256,25 @@ function renderInventory() {
     });
     return b;
   }));
-  // Furnace smelting rows (fuel: 1 coal/charcoal per batch of up to 8).
+  // Furnace smelting rows (fuel: 1 coal/charcoal per batch of up to
+  // 8; a coal block smelts up to 64, Minecraft).
   // Minecraft: smelting needs a placed furnace — stand beside one
   // (within reach) or the rows stay disabled with the reason shown.
   const nearFurnace = furnaceNear();
   for (const r of [...SMELT].reverse()) {
-    const fuelId = invCount(35) > 0 ? 35 : (invCount(37) > 0 ? 37 : 0);
+    const fuelId = (invCount(r.in) > 8 && invCount(195) > 0) ? 195
+      : invCount(35) > 0 ? 35 : (invCount(37) > 0 ? 37 : (invCount(195) > 0 ? 195 : 0));
     const b = document.createElement('button');
     b.className = 'craft-btn'; b.type = 'button';
     b.textContent = nearFurnace
-      ? `🔥 Smelt ${r.label} (1 Coal/Charcoal, up to 8)`
+      ? `🔥 Smelt ${r.label} (1 ${fuelId === 195 ? 'Coal Block, up to 64' : 'Coal/Charcoal, up to 8'})`
       : `🔥 Smelt ${r.label} — place a furnace and stand beside it`;
     b.disabled = !(nearFurnace && invCount(r.in) > 0 && fuelId);
     b.addEventListener('click', () => {
       if (!furnaceNear()) { addChatMessage('Voxemere', 'You need to stand beside a placed furnace to smelt.'); renderInventory(); return; }
-      const n = Math.min(8, invCount(r.in));
-      const f = invCount(35) > 0 ? 35 : 37;
+      const f = (invCount(r.in) > 8 && invCount(195) > 0) ? 195
+        : invCount(35) > 0 ? 35 : (invCount(37) > 0 ? 37 : 195);
+      const n = Math.min(f === 195 ? 64 : 8, invCount(r.in));
       if (!n || invCount(f) < 1) return;
       invAdd(r.in, -n); invAdd(f, -1);
       const fitted = invAdd(r.out, n);
@@ -4719,8 +4733,8 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
     const heldTool = heldToolBeforeWear; // a pick breaking on this hit still drops
     // Minecraft tier gates: iron ore needs stone+, gold/diamond ore iron+
     // (a golden pickaxe is fast but cannot harvest any of the three)
-    const tierOk = (![39, 149].includes(hit.block) || ['stone','iron','diamond'].includes(heldTool?.[1]))
-      && (![46, 52, 180].includes(hit.block) || ['iron','diamond'].includes(heldTool?.[1]))
+    const tierOk = (![39, 149, 158, 194].includes(hit.block) || ['stone','iron','diamond'].includes(heldTool?.[1]))
+      && (![46, 52, 180, 191, 192, 193].includes(hit.block) || ['iron','diamond'].includes(heldTool?.[1]))
       && (hit.block !== 151 || heldTool?.[1] === 'diamond'); // obsidian: diamond only (Minecraft)
     if ((!needsPick || heldTool?.[0] === 'pickaxe') && tierOk) {
       // Fortune (Minecraft): lapis drops 4-8, boosted by Fortune;
@@ -4952,12 +4966,12 @@ let offhandUseInProgress = false;
 function offhandUsableId(id) {
   if (!id || id === 80 || id === 61 || id === 81 || armourInfo(id)) return false;
   return Boolean(FOOD_VALUES[id] ||
-    [18, 19, 22, 23, 59, 87, 88, 116, 128, 130, 133, 134, 144, 148, 160].includes(id) ||
+    [18, 19, 22, 23, 59, 87, 88, 116, 128, 130, 133, 134, 144, 148, 160, 196].includes(id) ||
     (id >= 90 && id <= 94) || (BLOCKS[id] && !BLOCKS[id].item));
 }
 function mainHandHasUse(id) {
   return Boolean(id && (FOOD_VALUES[id] ||
-    [18, 19, 22, 23, 59, 61, 80, 81, 87, 88, 116, 128, 130, 133, 134, 144, 148, 160].includes(id) ||
+    [18, 19, 22, 23, 59, 61, 80, 81, 87, 88, 116, 128, 130, 133, 134, 144, 148, 160, 196].includes(id) ||
     (id >= 90 && id <= 94) || armourInfo(id) || (BLOCKS[id] && !BLOCKS[id].item)));
 }
 function useOffhand(repeat = false) {
@@ -4989,6 +5003,9 @@ function placeBlock(repeat = false) {
     }
     const hit = currentTarget();
     if (hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100 || hit.block === 155 || hit.block === 157 || hit.block === 159 || (hit.block >= 101 && hit.block <= 108))) return; // no gate/bed/chest/door/trapdoor/table/anvil flapping
+  }
+  if (!repeat && inventory.hotbar[inventory.selected] === 196) {
+    if (useNameTag()) return; // naming wins over trading (Minecraft)
   }
   if (!repeat) { // Villager use wins over held items (Minecraft use-on-entity).
     const vh = raycastSheep(4.5);
@@ -5616,6 +5633,11 @@ function transferStack(from, fi, to) {
 }
 function openChest(hit) {
   if (!hit || hit.block !== 100) return false;
+  if (BLOCKS[world.getBlock(hit.x, hit.y + 1, hit.z)]?.opaque) {
+    voxAudio.play?.('error');
+    addChatMessage('Voxemere', '🧰 The chest lid is blocked by the block above it.');
+    return false;
+  }
   if (!chestState.panel) {
     const d = document.createElement('div');
     d.id = 'chest-panel';
@@ -5893,12 +5915,12 @@ function renderAnvil() {
   const optsEl = anvilState.panel.querySelector('#anvil-opts');
   const nameEl = anvilState.panel.querySelector('#anvil-name');
   if (!info) {
-    heldEl.textContent = 'Hold damaged or enchanted gear (tool, bow, shield or armour) or an enchanted book, then use the anvil.';
+    heldEl.textContent = 'Hold damaged or enchanted gear (tool, bow, shield or armour), an enchanted book or a name tag, then use the anvil.';
     optsEl.innerHTML = '';
     return;
   }
   const s = info.slot;
-  heldEl.textContent = (info.isBook
+  heldEl.textContent = (info.isBook || info.isTag
     ? `Holding: ${slotName(s)}`
     : `Holding: ${slotName(s)} (${info.dur}/${info.max})`) +
     (enchText(s) ? ` · 🔮 ${enchText(s)}` : '') +
@@ -5921,6 +5943,8 @@ function renderAnvil() {
       `⚒️ Repair fully with ${full}× ${BLOCKS[info.material].name}` +
       `<span style="float:right">${full} levels</span>`,
       creativeMode || info.level >= full);
+  } else if (info.isTag) {
+    html += '<p>Rename this name tag, then use it on a mob to name it. Named mobs never despawn.</p>';
   } else if (info.isBook) {
     html += '<p>Combine another enchanted book to merge its enchantments (equal levels level up), or rename this one.</p>';
   } else if (!info.unitsNeeded) {
@@ -5931,7 +5955,7 @@ function renderAnvil() {
   for (const d of info.duplicates || []) {
     html += btn('combine',
       (d.isBook
-        ? `⚒️ ${info.isBook ? 'Combine' : 'Apply'} 🔮📖 enchanted book (${enchText(d.slot)}${d.lost ? ', incompatible part lost' : ''}, ${d.where})`
+        ? `⚒️ ${info.isBook ? 'Combine' : 'Apply'} 🔮📖 ${d.slot.name ? `“${d.slot.name.replace(/[<>&]/g, '')}” ` : ''}enchanted book (${enchText(d.slot)}${d.lost ? ', incompatible part lost' : ''}, ${d.where})`
         : `⚒️ Combine ${d.slot.name ? `“${d.slot.name.replace(/[<>&]/g, '')}” ` : ''}${BLOCKS[s.id].name} ` +
           `(${d.slot.dur ?? info.max}/${info.max}${enchText(d.slot) ? ` · 🔮 ${enchText(d.slot)}` : ''}, ${d.where})`) +
       (info.isBook ? '' : ` → ${d.resultDur}/${info.max}`) +
@@ -6136,6 +6160,7 @@ const VILLAGER_PROFESSIONS = {
     { lvl: 4, give: 179, giveN: 1, get: 150, getN: 3, max: 12, xp: 8 },   // emerald -> lapis
     { lvl: 3, give: 179, giveN: 8, get: 190, getN: 1, max: 4, xp: 10 },   // emeralds -> enchanted book (random)
     { lvl: 5, give: 179, giveN: 4, get: 154, getN: 1, max: 8, xp: 10 },   // master book deal
+    { lvl: 5, give: 179, giveN: 20, get: 196, getN: 1, max: 8, xp: 10 },  // master name tag (Minecraft)
   ] },
   toolsmith: { label: 'Toolsmith', icon: '⚒️', robe: 0x4a3a30, robeDark: 0x3a2d24, apron: 0x2b2320, trades: [
     { lvl: 1, give: 35, giveN: 15, get: 179, getN: 1, max: 16, xp: 5 },   // coal -> emerald
@@ -6378,9 +6403,17 @@ function farmHydrated(x, y, z) {
 }
 function farmTick(force = false) {
   if (!world || !started) return 0;
+  // One elected ticker per world (audit 0.0.0.95): every client used
+  // to roll growth independently, so two players by one field
+  // doubled its growth. Lowest net id ticks; force (tests) bypasses.
+  if (!force && typeof remotePlayers !== 'undefined' && remotePlayers.size) {
+    const ids = [String(myNetId()), ...[...remotePlayers.keys()].map(String)].sort();
+    if (ids[0] !== String(myNetId())) return 0;
+  }
   let grown = 0;
   const px = Math.floor(player.pos.x), py = Math.floor(player.pos.y), pz = Math.floor(player.pos.z);
   const raining = typeof weatherMode !== 'undefined' && weatherMode !== 'clear';
+  const caneGrow = []; // snapshot: a segment grown this tick must not grow again
   for (let x = px - 24; x <= px + 24; x++)
     for (let z = pz - 24; z <= pz + 24; z++)
       for (let y = Math.max(1, py - 8); y <= Math.min(46, py + 8); y++) {
@@ -6390,7 +6423,7 @@ function farmTick(force = false) {
           while (world.getBlock(x, y - height, z) === 152) height++;
           if (height < 3 && world.getBlock(x, y + 1, z) === 0 &&
               (force || Math.random() < 0.08))
-            if (world.setBlock(x, y + 1, z, 152, { broadcast: true })) grown++;
+            caneGrow.push([x, y + 1, z]);
           continue;
         }
         if (![95, 96, 136, 137, 139, 140].includes(b)) continue; // young/growing stages grow
@@ -6400,6 +6433,9 @@ function farmTick(force = false) {
           if (world.setBlock(x, y, z, b + 1, { broadcast: true })) grown++;
         }
       }
+  for (const [x, y, z] of caneGrow)
+    if (world.getBlock(x, y, z) === 0 &&
+        world.setBlock(x, y, z, 152, { broadcast: true })) grown++;
   return grown;
 }
 setInterval(() => { try { farmTick(false); } catch {} }, 4000);
@@ -7198,6 +7234,7 @@ function spawnSheep(x, y, z, opts = {}) {
     hp: Number.isFinite(opts.hp) ? Math.max(1, Math.min(MOB_TYPES[type].hp, opts.hp)) : MOB_TYPES[type].hp,
     sheared: Boolean(opts.sheared), regrowAt: 0, state: 'idle',
     baby: Boolean(opts.baby) && !MOB_TYPES[type].hostile, // no baby zombies (yet)
+    customName: cleanMobName(opts.customName),
     keep: Boolean(opts.keep || opts.baby) && !MOB_TYPES[type].hostile, // fed/bred animals stay (Minecraft passive mobs don't despawn)
     growAt: opts.baby && !MOB_TYPES[type].hostile ? performance.now() + (opts.growIn ?? 300000) : 0,
     loveUntil: 0, breedReadyAt: 0, heartsAt: 0, aggroUntil: 0, grounded: false, fuse: 0,
@@ -7210,7 +7247,7 @@ function spawnSheep(x, y, z, opts = {}) {
     targetPos: new THREE.Vector3(x, y, z), targetYaw: Number.isFinite(opts.yaw) ? opts.yaw : 0 };
   mesh.group.position.copy(sh.pos); mesh.group.rotation.y = sh.yaw;
   scene.add(mesh.group); sheepFlock.set(id, sh);
-  applyShearedVisual(sh); applyBabyVisual(sh);
+  applyShearedVisual(sh); applyBabyVisual(sh); applyMobNameplate(sh);
   return sh;
 }
 function applyShearedVisual(sh) {
@@ -7220,6 +7257,67 @@ function applyShearedVisual(sh) {
   if (sh.mesh.cap) sh.mesh.cap.visible = !sh.sheared;
 }
 function applyBabyVisual(sh) { sh.mesh.group.scale.setScalar(sh.baby ? 0.5 : 1); }
+
+// Name tags (0.0.0.95, Minecraft): rename a tag on an anvil, use it
+// on a mob — nameplate above its head, and it never despawns (even
+// hostiles). Named villagers persist with their name; other named
+// mobs are session-only like fed/bred animals. Owner simulates, so
+// naming a remote mob routes a 'name' request to its owner.
+function cleanMobName(name) {
+  if (typeof name !== 'string') return null;
+  const clean = name.replace(/[<>&"'`\u0000-\u001f\u007f]/g, '')
+    .replace(/\s+/g, ' ').trim().slice(0, 40);
+  return clean || null;
+}
+function applyMobNameplate(sh) {
+  if (sh.mesh.plate) {
+    sh.mesh.group.remove(sh.mesh.plate);
+    sh.mesh.plate.material.map?.dispose?.(); sh.mesh.plate.material.dispose?.();
+    sh.mesh.plate = null;
+  }
+  if (!sh.customName) return;
+  const plate = makeNameplate(sh.customName);
+  plate.position.y = (MOB_TYPES[sh.type].hh + 0.16) / (sh.baby ? 0.5 : 1);
+  plate.scale.set(0.95, 0.24, 1);
+  sh.mesh.group.add(plate); sh.mesh.plate = plate;
+}
+function applyMobName(sh, name, actorId = myNetId()) {
+  if (!sh || !name || sh.owner !== myNetId()) return false;
+  sh.customName = name; sh.keep = sh.keep || !MOB_TYPES[sh.type].hostile;
+  applyMobNameplate(sh);
+  voxAudio.play?.(MOB_TYPES[sh.type].voice);
+  spawnHearts(sh.pos.x, sh.pos.y + MOB_TYPES[sh.type].hh, sh.pos.z);
+  if (actorId === myNetId())
+    addChatMessage('Voxemere', `🏷️ Named the ${sh.type} “${name}” — it won't despawn now.`);
+  sheepBroadcast('state', sh);
+  if (sh.type === 'villager' && sh.keep) saveVillagers();
+  else saveNamedMobs();
+  return true;
+}
+function useNameTag() {
+  const slot = heldSlot();
+  if (!slot || slot.id !== 196) return false;
+  const hit = raycastSheep(4.5);
+  if (!hit) return false; // aiming at nothing: fall through, tag kept
+  swingViewmodel(true);
+  if (!slot.name) { voxAudio.play?.('error');
+    addChatMessage('Voxemere', '🏷️ Rename the name tag on an anvil first, then use it on a mob.');
+    return true; }
+  const name = slot.name, sh = hit.sheep;
+  if (!creativeMode) { // consume exactly the held named tag
+    const idx = 27 + inventory.selected;
+    inventory.slots[idx] = null;
+    syncInv(); saveInventory(); renderHotbar(); renderInventory();
+  }
+  if (sh.owner !== myNetId()) {
+    window.VoxHandles?.broadcast?.('mob', { kind: 'name', id: sh.id,
+      owner: sh.owner, name, by: myUsername, byId: myNetId() });
+    addChatMessage('Voxemere', `🏷️ Named the ${sh.type} “${name}” — it won't despawn now.`);
+    return true;
+  }
+  applyMobName(sh, name, myNetId());
+  return true;
+}
 function spawnHearts(x, y, z) { // love-mode hearts (Minecraft)
   const n = 10, pos = new Float32Array(n * 3), vel = [];
   for (let i = 0; i < n; i++) { pos.set([x + (Math.random() - .5) * .8, y + Math.random() * .5, z + (Math.random() - .5) * .8], i * 3);
@@ -7283,9 +7381,11 @@ function applyFeed(sh, actorId = myNetId()) {
 }
 function removeSheep(sh) {
   scene.remove(sh.mesh.group);
-  sh.mesh.group.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
+  sh.mesh.group.traverse((o) => { o.geometry?.dispose?.();
+    o.material?.map?.dispose?.(); o.material?.dispose?.(); });
   sheepFlock.delete(sh.id);
   if (sh.type === 'villager' && sh.keep && sh.owner === myNetId()) saveVillagers();
+  if (sh.customName && sh.type !== 'villager' && sh.owner === myNetId()) saveNamedMobs();
 }
 function sheepBroadcast(kind, sh, extra = {}) {
   window.VoxHandles?.broadcast?.('mob', { kind, id: sh.id, type: sh.type, owner: sh.owner,
@@ -7293,7 +7393,7 @@ function sheepBroadcast(kind, sh, extra = {}) {
     hp: sh.hp, sheared: sh.sheared, baby: sh.baby,
     love: sh.loveUntil > performance.now(), fuse: Boolean(sh.fuse),
     tradeUses: sh.tradeUses || [], profession: sh.profession, tradeXp: sh.tradeXp || 0,
-    keep: Boolean(sh.keep),
+    keep: Boolean(sh.keep), customName: sh.customName || null,
     restockIn: Math.max(0, (sh.restockAt || 0) - performance.now()),
     breedIn: Math.max(0, sh.breedReadyAt - performance.now()), ...extra });
 }
@@ -7310,6 +7410,7 @@ function saveVillagers() {
       .filter((sh) => sh.type === 'villager' && sh.keep && sh.owner === myNetId())
       .slice(0, 24)
       .map((sh) => ({ id: sh.id, profession: sh.profession, tradeXp: sh.tradeXp || 0,
+        customName: sh.customName || null,
         tradeUses: sh.tradeUses || [], hp: sh.hp, yaw: sh.yaw,
         restockAtWall: sh.restockAt ? Date.now() + (sh.restockAt - performance.now()) : 0,
         pos: { x: sh.pos.x, y: sh.pos.y, z: sh.pos.z } }));
@@ -7330,8 +7431,46 @@ function restoreVillagers() {
       ? Math.min(600000, v.restockAtWall - Date.now()) : 0;
     const sh = spawnSheep(v.pos.x, v.pos.y, v.pos.z, { id: typeof v.id === 'string' ? v.id : undefined,
       type: 'villager', keep: true, profession: v.profession, tradeXp: v.tradeXp,
+      customName: v.customName,
       tradeUses: restockIn ? v.tradeUses : [], hp: v.hp, yaw: v.yaw,
       restockIn });
+    if (sh) sheepBroadcast('spawn', sh);
+  }
+}
+// Named-mob persistence (0.0.0.95, audit): a name-tagged mob
+// survives reload on its owner's device like a kept villager —
+// type, name, hp, baby/sheared state and position. Device-local:
+// if the owner is offline, their named mobs wait with them.
+const NAMED_MOB_KEY = 'vox-named-mobs';
+function saveNamedMobs() {
+  if (window.__voxImporting) return;
+  try {
+    const mine = [...sheepFlock.values()]
+      .filter((sh) => sh.customName && sh.type !== 'villager' && sh.owner === myNetId())
+      .slice(0, 24)
+      .map((sh) => ({ id: sh.id, type: sh.type, customName: sh.customName,
+        hp: sh.hp, yaw: sh.yaw, baby: Boolean(sh.baby), sheared: Boolean(sh.sheared),
+        growIn: sh.baby ? Math.max(0, sh.growAt - performance.now()) : 0,
+        pos: { x: sh.pos.x, y: sh.pos.y, z: sh.pos.z } }));
+    localStorage.setItem(NAMED_MOB_KEY, JSON.stringify(mine));
+  } catch { /* private mode */ }
+}
+function restoreNamedMobs() {
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(NAMED_MOB_KEY) || '[]'); } catch { list = []; }
+  if (!Array.isArray(list)) return;
+  for (const v of list.slice(0, 24)) {
+    if (!v?.pos || !MOB_TYPES[v.type] || v.type === 'villager' ||
+        ![v.pos.x, v.pos.y, v.pos.z].every(Number.isFinite)) continue;
+    if (Math.abs(v.pos.x) > 100000 || Math.abs(v.pos.z) > 100000 ||
+        v.pos.y < 0 || v.pos.y > 64) continue;
+    const name = cleanMobName(v.customName);
+    if (!name) continue;
+    const sh = spawnSheep(v.pos.x, v.pos.y, v.pos.z,
+      { id: typeof v.id === 'string' ? v.id : undefined, type: v.type,
+        keep: true, customName: name, hp: v.hp, yaw: v.yaw,
+        baby: Boolean(v.baby), sheared: Boolean(v.sheared),
+        growIn: Number.isFinite(v.growIn) ? Math.min(300000, v.growIn) : undefined });
     if (sh) sheepBroadcast('spawn', sh);
   }
 }
@@ -7356,8 +7495,9 @@ function milkCow() { // empty bucket on a cow -> milk bucket (Minecraft)
   if (hit.sheep.baby) { voxAudio.play?.('error');
     addChatMessage('Voxemere', '🐄 Baby cows can\'t be milked yet.'); return true; }
   swingViewmodel(true);
-  if (!creativeMode) { invAdd(18, -1); invAdd(128, 1); }
-  voxAudio.play?.('moo'); showBlockName(128);
+  if (!creativeMode) swapBucket(18, 128); // milk lands in the hand used
+  else showBlockName(128);
+  voxAudio.play?.('moo');
   addChatMessage('Voxemere', '🥛 Milked the cow (+milk bucket — drink it to clear effects)');
   return true;
 }
@@ -7940,7 +8080,7 @@ function updateSheep(dt) {
   if (sync) sheepSyncTimer = 0.5; // owner flock state at 2/sec, one batched message
   const flockSync = [];
   if (sync && now - (updateSheep.villagerSaveAt || 0) > 10000) {
-    updateSheep.villagerSaveAt = now; saveVillagers(); // keep positions fresh
+    updateSheep.villagerSaveAt = now; saveVillagers(); saveNamedMobs(); // keep positions fresh
   }
   for (const sh of [...sheepFlock.values()]) {
     const distP = Math.hypot(sh.pos.x - player.pos.x, sh.pos.z - player.pos.z);
@@ -7952,7 +8092,7 @@ function updateSheep(dt) {
       animateSheep(sh, dt, now, sh.moving ? 1 : 0);
       continue;
     }
-    if (distP > 72 && !sh.baby && !sh.keep) { sheepBroadcast('death', sh); removeSheep(sh); continue; } // despawn far wild adults (babies/fed/bred stay)
+    if (distP > 72 && !sh.baby && !sh.keep && !sh.customName) { sheepBroadcast('death', sh); removeSheep(sh); continue; } // despawn far wild adults (babies/fed/bred/named stay)
     if (MOB_TYPES[sh.type].hostile) {
       const diff = window.VoxGame?.difficulty?.() || 'normal';
       if (diff === 'peaceful') { sheepBroadcast('death', sh); removeSheep(sh); continue; } // Minecraft: peaceful clears hostiles
@@ -8180,7 +8320,7 @@ function updateSheep(dt) {
       hp: sh.hp, sheared: sh.sheared, baby: sh.baby,
       love: sh.loveUntil > now, moving: speed > 0, fuse: Boolean(sh.fuse),
       tradeUses: sh.tradeUses || [], profession: sh.profession, tradeXp: sh.tradeXp || 0,
-      keep: Boolean(sh.keep),
+      keep: Boolean(sh.keep), customName: sh.customName || null,
       restockIn: Math.max(0, (sh.restockAt || 0) - now),
       breedIn: Math.max(0, sh.breedReadyAt - now) });
   }
@@ -8244,11 +8384,18 @@ window.VoxMobs = {
   list: () => [...sheepFlock.values()].map((s) => ({ id: s.id, type: s.type, owner: s.owner,
     x: s.pos.x, y: s.pos.y, z: s.pos.z, hp: s.hp, sheared: s.sheared, state: s.state,
     baby: s.baby, love: s.loveUntil > performance.now(), fuse: Boolean(s.fuse || s.fuseRemote),
-    profession: s.profession, tradeXp: s.tradeXp || 0,
+    profession: s.profession, tradeXp: s.tradeXp || 0, customName: s.customName || null,
     level: s.type === 'villager' ? villagerLevel(s) : undefined })),
   summon: summonMob,
   spawnAt: (x, y, z, type = 'sheep', yaw, profession) => { const sh = spawnSheep(x, y, z, { type, yaw, profession }); if (sh) sheepBroadcast('spawn', sh); return sh?.id || null; },
   milk: milkCow,
+  name: (id, name) => { const sh = sheepFlock.get(id);
+    const clean = cleanMobName(name);
+    if (!sh || !clean) return false;
+    if (sh.owner !== myNetId()) {
+      window.VoxHandles?.broadcast?.('mob', { kind: 'name', id: sh.id, owner: sh.owner, name: clean, by: myUsername, byId: myNetId() });
+      return true; }
+    applyMobName(sh, clean, myNetId()); return true; },
   feed: (id) => { const sh = sheepFlock.get(id);
     if (!sh || !MOB_TYPES[sh.type].breedFoods.length) return false;
     if (sh.owner !== myNetId()) {
@@ -8283,6 +8430,7 @@ window.VoxMobs = {
           Boolean(p.byArrow), p.byId || null);
         if (p.kind === 'shear' && !mine.sheared) applyShear(mine, p.byId || null);
         if (p.kind === 'feed' && MOB_TYPES[mine.type].breedFoods.length) applyFeed(mine, p.byId || null);
+        if (p.kind === 'name') applyMobName(mine, cleanMobName(p.name), p.byId || null);
         if (p.kind === 'trade' && mine.type === 'villager' && !mine.baby &&
             Number.isInteger(p.trade) && villagerTrades(mine)[p.trade] &&
             !(p.seq && seenTradeSeqs.has(p.seq))) { // redelivery must not drain stock twice
@@ -8318,20 +8466,39 @@ window.VoxMobs = {
         const sh = sheepFlock.get(p.id);
         const t = sh ? villagerTrades(sh)[pend.trade] : null;
         if (sh && t) {
+          let reclaimed = pend.creative;
           if (!pend.creative) {
             if (itemMaxDur(t.get) || t.get === 190) {
               // Hand back that exact piece (audit 0.0.0.94): traded
               // gear is plain/full (books carry pend.ench); never eat
-              // an enchanted or named piece instead.
-              const bi = inventory.slots.findIndex((s) => s?.id === t.get &&
-                enchEqual(s.ench, pend.ench) && !s.name && s.dur === undefined);
-              if (bi >= 0) inventory.slots[bi] = null;
-            } else invAdd(t.get, -t.getN); // hand the goods back
-            const back = invAdd(t.give, t.giveN);
-            if (back < t.giveN)
-              spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z,
-                t.give, t.giveN - back);
-            window.VoxXP?.gain?.(-t.xp);
+              // an enchanted or named piece instead. Search offhand
+              // and armour too, and the overflow drop (audit P1).
+              const match = (s) => s?.id === t.get &&
+                enchEqual(s.ench, pend.ench) && !s.name && s.dur === undefined;
+              const bi = inventory.slots.findIndex(match);
+              if (bi >= 0) { inventory.slots[bi] = null; reclaimed = true; }
+              else if (match(inventory.offhand)) { inventory.offhand = null; reclaimed = true; }
+              else {
+                const ai = (inventory.armour || []).findIndex(match);
+                if (ai >= 0) { inventory.armour[ai] = null; reclaimed = true; }
+                else {
+                  const di = drops.findIndex((d) => d.id === t.get && d.count >= 1 &&
+                    enchEqual(d.ench, pend.ench) && !d.name && d.dur === undefined);
+                  if (di >= 0) { drops[di].count -= 1;
+                    if (drops[di].count <= 0) { removeDropMesh(drops[di]); drops.splice(di, 1); }
+                    reclaimed = true; }
+                }
+              }
+            } else reclaimed = -invAdd(t.get, -t.getN) >= t.getN;
+            // Refund payment + XP only once the goods are back —
+            // otherwise a denied trade duped item AND refund (P1).
+            if (reclaimed) {
+              const back = invAdd(t.give, t.giveN);
+              if (back < t.giveN)
+                spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z,
+                  t.give, t.giveN - back);
+              window.VoxXP?.gain?.(-t.xp);
+            }
           }
           sh.tradeFloor = sh.tradeFloor || [];
           sh.tradeFloor[pend.trade] = Math.max(
@@ -8343,8 +8510,9 @@ window.VoxMobs = {
           sh.tradeXpFloor = Math.max(Math.floor(p.tradeXp) || 0,
             (sh.tradeXpFloor || t.xp) - t.xp);
           sh.tradeXp = sh.tradeXpFloor;
-          addChatMessage('Voxemere',
-            '🧑‍🌾 That trade just sold out — your items were handed back.');
+          addChatMessage('Voxemere', reclaimed
+            ? '🧑‍🌾 That trade just sold out — your items were handed back.'
+            : '🧑‍🌾 That trade just sold out, but the goods could not be taken back — no refund.');
           syncInv(); saveInventory(); renderHotbar(); renderInventory();
           if (tradeState.open === sh) renderTrade();
         }
@@ -8393,12 +8561,12 @@ window.VoxMobs = {
       return; }
     if (p.kind === 'death') { const sh = sheepFlock.get(p.id);
       if (sh && sh.owner === p.owner) removeSheep(sh); return; }
-    if (p.kind === 'damage' || p.kind === 'shear' || p.kind === 'feed' || p.kind === 'bred' || p.kind === 'trade') return; // for the owner
+    if (p.kind === 'damage' || p.kind === 'shear' || p.kind === 'feed' || p.kind === 'bred' || p.kind === 'trade' || p.kind === 'name') return; // for the owner
     if (!p.pos || ![p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite)) return; // malformed
     let sh = sheepFlock.get(p.id);
     if (sh && sh.owner !== p.owner) return; // state only from its owner
     if (!sh) sh = spawnSheep(p.pos?.x || 0, p.pos?.y || 0, p.pos?.z || 0,
-      { id: p.id, type: p.type, owner: p.owner, yaw: p.yaw, hp: p.hp, sheared: p.sheared, baby: p.baby, tradeUses: p.tradeUses, restockIn: p.restockIn, profession: p.profession, tradeXp: p.tradeXp, keep: p.keep });
+      { id: p.id, type: p.type, owner: p.owner, yaw: p.yaw, hp: p.hp, sheared: p.sheared, baby: p.baby, tradeUses: p.tradeUses, restockIn: p.restockIn, profession: p.profession, tradeXp: p.tradeXp, keep: p.keep, customName: p.customName });
     if (!sh) return;
     sh.lastSeen = performance.now(); sh.moving = Boolean(p.moving);
     if (p.pos) sh.targetPos.set(p.pos.x, p.pos.y, p.pos.z);
@@ -8438,6 +8606,10 @@ window.VoxMobs = {
       sh.tradeXp = Math.max(v, sh.tradeXpFloor || 0);
     }
     if (p.keep) sh.keep = true;
+    const remoteName = cleanMobName(p.customName);
+    if (remoteName && remoteName !== sh.customName) {
+      sh.customName = remoteName; applyMobNameplate(sh);
+    }
     if (p.love && now0(sh)) spawnHearts(sh.pos.x, sh.pos.y + 1, sh.pos.z);
   },
 };
@@ -8594,8 +8766,9 @@ function fishLoot(r, luck = 0) {
   const fish = 1 - treasure - junk;
   const cod = fish * (52 / 82);
   return r < cod ? 82 : r < fish ? 84 : r < fish + junk / 2 ? 60
-    : r < fish + junk ? 25 : r < 1 - treasure / 2 ? 61 : 190;
-    // cod, salmon, string, stick, then treasure split bow / enchanted book
+    : r < fish + junk ? 25
+    : r < 1 - treasure * 2 / 3 ? 61 : r < 1 - treasure / 3 ? 190 : 196;
+    // cod, salmon, string, stick, then treasure: bow / book / name tag
 }
 const lureWait = (baseS, lure) => Math.max(1, baseS - 3 * lure);
 // Fishing treasure (Minecraft): the bow comes enchanted (Power and/or
@@ -8844,6 +9017,7 @@ async function start() {
   await restorePlayerState();
   restoreDrops(); // recover death/ambient drops from last session
   restoreVillagers(); // traded/summoned villagers (profession + level) persist
+  restoreNamedMobs(); // named mobs (name tag) persist on the owner's device
   myAvatar = readAvatarFromForm();
   rebuildLocalCharacter();
   startCard.classList.add('hidden');
@@ -9317,7 +9491,7 @@ for (const ev of ['pointerup', 'pointercancel']) {
     if (wasShield) { stopShieldBlock('touch'); return; }
     if (wasTap && started && !inventoryOpen) {
       const hid = inventory.hotbar[inventory.selected];
-      const useItem = FOOD_VALUES[hid] || [18, 59, 61, 80, 81, 87, 88, 116, 130, 148, 160].includes(hid) || (hid >= 90 && hid <= 94) || armourInfo(hid)
+      const useItem = FOOD_VALUES[hid] || [18, 59, 61, 80, 81, 87, 88, 116, 130, 148, 160, 196].includes(hid) || (hid >= 90 && hid <= 94) || armourInfo(hid)
         || (!mainHandHasUse(hid) && offhandUsableId(inventory.offhand?.id)) // tap uses offhand torch/food, don't punch
         || raycastSheep(4.5)?.sheep?.type === 'villager'; // tap a villager: trade, don't punch
       if (useItem) placeBlock();
@@ -11158,7 +11332,7 @@ const SAVE_KEYS = new Set([
   'vox-custom-avatar', 'vox-custom-avatar-colours',
   'vox-locator-colour', 'vox-ui-settings', 'vox-difficulty',
   'vox-gamerules', 'vox-world-updated', 'vox-spawnpoint',
-  'vox-worldspawn', 'vox-worldborder', 'vox-villagers',
+  'vox-worldspawn', 'vox-worldborder', 'vox-villagers', 'vox-named-mobs',
   'voxemere-chests-v1', 'voxemere-chest-revs-v1',
   'voxemere-chest-slot-revs-v1', 'voxemere-drops-v1',
   'voxemere-edits-v1',
@@ -11166,7 +11340,7 @@ const SAVE_KEYS = new Set([
 const SAVE_JSON_KEYS = new Set([
   'vox-texture-pack-v4', 'vox-texture-pack-v5', 'vox-avatar',
   'vox-custom-avatar-colours', 'vox-ui-settings', 'vox-gamerules',
-  'vox-spawnpoint', 'vox-worldspawn', 'vox-villagers',
+  'vox-spawnpoint', 'vox-worldspawn', 'vox-villagers', 'vox-named-mobs',
   'voxemere-chests-v1', 'voxemere-chest-revs-v1',
   'voxemere-chest-slot-revs-v1', 'voxemere-drops-v1',
   'voxemere-edits-v1',
@@ -11174,7 +11348,7 @@ const SAVE_JSON_KEYS = new Set([
 const saveKeyAllowed = (k) => SAVE_KEYS.has(k) ||
   /^voxemere-(inventory|player)-[A-Za-z0-9._@-]{1,128}$/.test(k);
 window.VoxSave = {
-  exportData() { try { savePlayerState(); saveInventory(); saveDropsNow(); } catch {} // flush live state first
+  exportData() { try { savePlayerState(); saveInventory(); saveDropsNow(); saveVillagers(); saveNamedMobs(); } catch {} // flush live state first
     const data = {};
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
       if (saveKeyAllowed(k)) data[k] = localStorage.getItem(k); }
@@ -11202,7 +11376,7 @@ window.VoxSave = {
       if (SAVE_JSON_KEYS.has(k) || k.startsWith('voxemere-inventory-') ||
           k.startsWith('voxemere-player-')) {
         const v = parse(k);
-        if (k === 'vox-villagers' ? !Array.isArray(v)
+        if ((k === 'vox-villagers' || k === 'vox-named-mobs') ? !Array.isArray(v)
             : (!v || typeof v !== 'object' || Array.isArray(v)) &&
               !(v === null && ['vox-spawnpoint', 'vox-worldspawn'].includes(k)))
           throw new Error(`save entry ${k} is corrupt — nothing imported`);
@@ -11249,6 +11423,14 @@ window.VoxSave = {
         return v;
       });
       map.set('vox-villagers', JSON.stringify(list));
+    }
+    if (map.has('vox-named-mobs')) {
+      const list = parse('vox-named-mobs').slice(0, 24).map((v, i) => {
+        if (!v || typeof v !== 'object') return v;
+        v.id = `named-import-${now.toString(36)}-${i}`; // remint like villagers
+        return v;
+      });
+      map.set('vox-named-mobs', JSON.stringify(list));
     }
     // Remap player/inventory onto this device's identity. The
     // newest player entry wins; its savedAt becomes now so an older
