@@ -827,6 +827,11 @@ export function applyWorldSettings(p, opts = {}) {
       p.teamColours, state.teams, prevColours);
     state.displayObjectives = cleanDisplays(p.displayObjectives,
       p.displayObjective, state.objectives, prevDisplays);
+    // Prune scores whose objective was removed (0.0.0.110 audit):
+    // otherwise re-adding the name resurrects the partner's old score
+    // while the remover's is gone.
+    for (const name of Object.keys(state.scores))
+      if (!(name in state.objectives)) delete state.scores[name];
     state.metaUpdatedAt = Math.max(metaAt, state.metaUpdatedAt);
     try { localStorage.setItem('vox-meta-updated', String(state.metaUpdatedAt)); } catch {}
     persistObjectives();
@@ -964,7 +969,9 @@ export function handleRemoteEvent(event, payload = {}) {
     else if (payload.effect === 'playsound' && payload.name)
       window.VoxHandles?.audio?.play?.(String(payload.name).toLowerCase());
     else if (payload.effect === 'score' && /^[\w-]{1,32}$/.test(payload.objective || '') &&
-        state.objectives[payload.objective] !== 'health') {
+        state.objectives[payload.objective] === 'dummy') {
+      // Defined dummy objectives only (0.0.0.110 audit): ghost scores
+      // for undefined/auto criteria used to persist via persistMeta.
       const v = clampScore(payload.value);
       if (payload.op === 'set') state.scores[payload.objective] = v;
       else if (payload.op === 'add') state.scores[payload.objective] = clampScore((state.scores[payload.objective] || 0) + v);
@@ -1170,6 +1177,9 @@ const BLOCK_IDS = {
   'block of diamond': 192, 'emerald block': 193, 'block of emerald': 193,
   'lapis block': 194, 'block of lapis lazuli': 194, 'coal block': 195,
   'block of coal': 195, 'name tag': 196, barrel: 197, 'ender chest': 198,
+  'redstone ore': 199, 'redstone dust': 200, redstone: 200,
+  compass: 201, clock: 202, 'redstone block': 203,
+  'block of redstone': 203,
   'leather helmet': 120, 'leather chestplate': 121, 'leather leggings': 122,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
@@ -1179,7 +1189,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (Object.hasOwn(BLOCK_IDS, n)) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 198 ? id : null;
+  return String(id) === n && id >= 0 && id <= 203 ? id : null;
 }
 
 // Selector engine (0.0.0.108, Minecraft): @s/@p/@n/@r/@a/@e with
@@ -1557,7 +1567,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160, 179, 190, 196].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160, 179, 190, 196, 200, 201, 202].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false || done?.ok === false ? `Could not fill with ${block}`
@@ -1595,7 +1605,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160, 179, 190, 196].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160, 179, 190, 196, 200, 201, 202].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
