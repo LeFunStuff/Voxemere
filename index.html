@@ -1329,7 +1329,7 @@
 #hotbar,#online-panel,#chat-panel,#inventory-panel,.help-card,body.settings-open .menu-row{
  background:#c6c6c6!important;border:3px solid!important;border-color:#fff #555 #555 #fff!important;
  border-radius:0!important;box-shadow:0 0 0 2px #000,6px 6px 0 rgba(0,0,0,.35)!important;color:#222!important}
-.hot-slot,.inv-slot{background:#8b8b8b!important;border:2px solid!important;border-color:#373737 #fff #fff #373737!important;border-radius:0!important}
+.hot-slot,.inv-slot{background-color:#8b8b8b!important;background-image:var(--atlas)!important;background-size:400% 500%!important;background-repeat:no-repeat!important;border:2px solid!important;border-color:#373737 #fff #fff #373737!important;border-radius:0!important}
 .hot-slot.selected{border-color:#3f3!important;box-shadow:0 0 0 2px #fff,0 0 8px #3f3!important}
 #locator-bar{width:min(340px,52vw)!important;z-index:30!important;bottom:calc(var(--sab) + var(--slot) + 16px)!important;height:9px!important;background:#222!important;border:2px solid #000!important;box-shadow:inset 0 0 0 1px #777!important}
 .loc-dot{width:9px!important;height:9px!important;border:1px solid #000!important;border-radius:0!important}
@@ -1342,6 +1342,18 @@
 #xp-bar{background:#222!important;border:2px solid #000!important}#xp-fill{background:#7ee83a!important}
 body.hud-idle .round-btn,body.hud-idle #online-panel{opacity:.35!important}
 .bucket-badge{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;pointer-events:none;text-shadow:0 1px 2px #000}
+/* 0.0.0.27 HUD fixes */
+body:not(.menu-open) #account-reopen{display:none!important} /* no Account button in game */
+#online-panel{right:max(8px,var(--sar))!important;left:auto!important;max-width:min(230px,58vw)!important;box-sizing:border-box}
+#update-banner{max-width:min(92vw,420px);box-sizing:border-box;white-space:normal;text-align:center}
+#xp-wrap{width:min(340px,52vw)!important}
+#xp-bar{height:7px!important}
+.hot-slot .count{font-size:13px!important;font-weight:900;text-shadow:1px 1px 0 #000}
+#vox-hearts{position:fixed!important;z-index:34!important;left:calc(50% - var(--slot)*4.5 - 16px)!important;
+ bottom:calc(var(--sab) + var(--slot) + 14px)!important;top:auto!important;transform:none!important;
+ font-size:15px!important;letter-spacing:1px!important;white-space:nowrap;pointer-events:none;
+ text-shadow:1px 1px 0 rgba(0,0,0,.8)}
+body.menu-open #vox-hearts{display:none!important}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1544,7 +1556,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.26';
+const VOXEMERE_VERSION = '0.0.0.27';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2222,7 +2234,7 @@ function vmSetHeld(id){
 vmArmPivot.position.set(0.15,-0.08,0.04);
 vmArmPivot.rotation.set(0.38,0,0.55);
 vmGroup.add(vmArmPivot);
-vmGroup.position.set(0.45,-0.30,-0.72);
+vmGroup.position.set(0.42,-0.34,-0.95); vmGroup.scale.setScalar(0.72);
 vmGroup.rotation.set(0.08,-0.12,0);
 vmGroup.visible = false;
 camera.add(vmGroup);
@@ -2251,8 +2263,8 @@ function updateViewmodel(dt){
     swingX = -0.16*arc; swingY = -0.10*arc + 0.05*Math.sin(k*Math.PI*2); swingRot = -1.15*arc; }
   const equip = vmEquipT < 0.28 ? Math.sin(vmEquipT/0.28*Math.PI)*0.16 : 0;
   const land = (player.landDip||0)*0.55;
-  vmGroup.position.set(0.45 + bobX + vmSwayX + swingX,
-    -0.30 - bobY + vmSwayY + swingY - equip - land - (crouching?0.05:0), -0.72);
+  vmGroup.position.set(0.42 + bobX + vmSwayX + swingX,
+    -0.34 - bobY + vmSwayY + swingY - equip - land - (crouching?0.05:0), -0.95);
   vmGroup.rotation.set(0.08 + swingRot*0.55, -0.12 + swingRot*0.35, swingRot*0.22);
   vmArmPivot.rotation.x = 0.38 + swingRot*0.75 + Math.sin(A.phase)*0.05*stride;
   if(vmBlock) vmBlock.rotation.y = -0.5 + Math.sin(performance.now()*0.0012)*0.03;
@@ -3585,7 +3597,7 @@ function updateVisual(dt) {
     if (world?.raycastBlock) {
       const hit = world.raycastBlock({ x: eye.x, y: eye.y, z: eye.z },
         { x: dir.x, y: dir.y, z: dir.z }, dist);
-      if (hit) allowed = Math.max(0.45, hit.dist - 0.28);
+      if (hit) allowed = Math.max(1.15, hit.dist - 0.28);
     }
     // Snap in fast when blocked, ease back out slowly (no wall pop).
     camDistSmooth = allowed < camDistSmooth ? allowed
@@ -3598,7 +3610,7 @@ function updateVisual(dt) {
     camPos.y += (cy - camPos.y) * k;
     camPos.z += (cz - camPos.z) * k;
     // Final guard: never leave the camera inside a solid block.
-    if (world?.isSolid?.(camPos.x, camPos.y, camPos.z)) camPos.copy(eye).addScaledVector(dir, Math.min(0.45, camDistSmooth));
+    if (world?.isSolid?.(camPos.x, camPos.y, camPos.z)) camPos.copy(eye).addScaledVector(dir, Math.max(1.15, Math.min(camDistSmooth, 2)));
     camera.position.copy(camPos);
     camera.lookAt(eye.x, eye.y + 0.15, eye.z);
   }
@@ -3878,10 +3890,7 @@ const voxUIHooks = {
     if (settings.volume !== undefined) voxAudio.setVolume?.(settings.volume);
     if (settings.muted !== undefined) voxAudio.setMuted?.(settings.muted);
   },
-  setCamera: (mode) => {
-    const wantFirst = mode === 'first';
-    if (wantFirst !== firstPerson) toggleCamera();
-  },
+  setCamera: (mode) => setCameraMode(mode === 'first' ? 0 : mode === 'front' ? 2 : 1),
   quitToMenu: () => {
     started = false;
     document.body.classList.add('menu-open');
@@ -3890,7 +3899,7 @@ const voxUIHooks = {
     leaveWorld();
   },
   players: () => [
-    { username: myUsername, health: window.VoxGame?.health?.() ?? null, ping: window.__voxPing ?? null },
+    { username: myUsername, health: window.VoxGame?.health?.() ?? null, ping: window.__voxPing ?? null, gamemode: creativeMode ? 'creative' : 'survival' },
     ...[...remotePlayers.values()].map((r) => ({ username: r.username, health: r.health ?? null, ping: r.ping ?? null }))
   ]
 };
@@ -4469,42 +4478,60 @@ window.visualViewport?.addEventListener('resize', onResize);
 
 
 
-// ---- Bedrock chat autocomplete (shell UI; command metadata hook for Gold) ----
+// ---- Bedrock chat autocomplete (reads Jade's 39-command metadata) ----
 {
-  const COMMANDS = [
-    ['help','List commands'],['tp','<target> [x y z]'],['spawn','Return to spawn'],
-    ['heal','[target]'],['kill','[target]'],['give','<target> <block> [count]'],
-    ['time','set <day|night|noon|midnight|number>'],['timeset','<day|night|noon|midnight|number>'],
-    ['clear','[target]'],['list','Online players'],['seed','Show world seed'],
-    ['me','<action>'],['emote','<name>'],['version','Game version'],
-    ['fill','x1 y1 z1 x2 y2 z2 <block|air>'],['setblock','x y z <block>'],
-    ['gamemode','<mode> [target]'],['say','<message>'],['tell','<target> <message>'],
-    ['title','<target> <text>'],['damage','<target> <amount>'],['xp','add <target> <amount>'],
-    ['effect','<target> <effect>'],['execute','as <target> run <command>'],
-    ['setworldspawn','[x y z]'],['spawnpoint','[target] [x y z]'],
-  ];
+  const FALLBACK = [['help','List commands'],['tp','<target> [x y z]'],['gamemode','<mode> [target]']];
   const input = document.getElementById('chat-input');
   const box = document.getElementById('chat-suggest');
-  let sel = 0, current = [];
+  let sel = 0, current = [], mode = 'cmd';
+  const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  function meta() {
+    const raw = window.VoxGame?.commands;
+    if (Array.isArray(raw) && raw.length) return raw.map((c) => Array.isArray(c)
+      ? { name: c[0], usage: c[1] || '', description: c[2] || '' }
+      : { name: c.name, usage: c.usage || '', description: c.description || '' }).filter((c) => c.name);
+    return FALLBACK.map(([name, usage]) => ({ name, usage, description: '' }));
+  }
+  const SELECTORS = ['@s','@p','@a','@r','@n','@e'];
+  function argSuggestions(cmd, argIndex, partial) {
+    const players = () => { try { return voxGameHooks.onlineNames?.() || []; } catch { return []; } };
+    const blocks = () => Object.values(BLOCKS).filter((b) => b.name !== 'air').map((b) => b.name.replace(/ /g, '_'));
+    let list = [];
+    if (cmd === 'gamemode' && argIndex === 0) list = ['creative','survival'];
+    else if (cmd === 'emote' && argIndex === 0) list = ['wave','dance','bow','cheer','sit','spin','clap'];
+    else if ((cmd === 'time' || cmd === 'timeset')) list = ['set','day','night','noon','midnight'];
+    else if (cmd === 'difficulty') list = ['peaceful','easy','normal','hard'];
+    else if (cmd === 'gamerule') list = ['keepInventory','doDaylightCycle','true','false'];
+    else if (['give','fill','setblock'].includes(cmd)) list = [...blocks(), ...SELECTORS, ...players()];
+    else if (['tp','teleport','heal','kill','tell','msg','w','title','damage','spectate','effect','clear','spawnpoint','execute','tag'].includes(cmd))
+      list = [...SELECTORS, ...players()];
+    const q = partial.toLowerCase();
+    return list.filter((s) => s.toLowerCase().startsWith(q)).slice(0, 9)
+      .map((s) => ({ name: s, usage: '', description: s.startsWith('@') ? 'selector' : '' }));
+  }
   function renderSuggest() {
     const v = input.value;
-    const meta = window.VoxGame?.commands || COMMANDS;
-    if (!v.startsWith('/') || v.includes(' ')) {
-      // argument hint for exact command
-      const m = v.match(/^\/(\S+)\s/);
-      const found = m && meta.find(([n]) => n === m[1]);
-      if (found) {
-        box.innerHTML = `<div class="sel"><b>/${found[0]}</b><span>${(found[1]||'').replace(/</g,'&lt;')}</span></div>`;
-        box.classList.remove('hidden'); current = [];
-        return;
+    if (!v.startsWith('/')) { box.classList.add('hidden'); current = []; return; }
+    const parts = v.slice(1).split(/\s+/);
+    if (parts.length <= 1 && !v.endsWith(' ')) {
+      mode = 'cmd';
+      const q = (parts[0] || '').toLowerCase();
+      current = meta().filter((c) => c.name.toLowerCase().startsWith(q)).slice(0, 9);
+    } else {
+      mode = 'arg';
+      const cmd = parts[0].toLowerCase();
+      const found = meta().find((c) => c.name === cmd);
+      const argIndex = parts.length - 2;
+      const partial = v.endsWith(' ') ? '' : parts[parts.length - 1];
+      current = argSuggestions(cmd, argIndex, partial);
+      if (!current.length && found) {
+        box.innerHTML = `<div class="sel"><b>${esc(found.usage || '/' + found.name)}</b><span>${esc(found.description)}</span></div>`;
+        box.classList.remove('hidden'); return;
       }
-      box.classList.add('hidden'); current = []; return;
     }
-    const q = v.slice(1).toLowerCase();
-    current = meta.filter(([n]) => n.startsWith(q)).slice(0, 9);
     sel = Math.min(sel, Math.max(0, current.length - 1));
-    box.innerHTML = current.map(([n, u], i) =>
-      `<div data-i="${i}" class="${i === sel ? 'sel' : ''}"><b>/${n}</b><span>${(u || '').replace(/</g,'&lt;')}</span></div>`).join('');
+    box.innerHTML = current.map((c, i) =>
+      `<div data-i="${i}" class="${i === sel ? 'sel' : ''}"><b>${mode === 'cmd' ? '/' : ''}${esc(c.name)}</b><span>${esc(c.usage || c.description)}</span></div>`).join('');
     box.classList.toggle('hidden', !current.length);
     box.querySelectorAll('div').forEach((d) => d.addEventListener('pointerdown', (e) => {
       e.preventDefault(); pick(+d.dataset.i);
@@ -4512,10 +4539,15 @@ window.visualViewport?.addEventListener('resize', onResize);
   }
   function pick(i) {
     if (!current[i]) return;
-    input.value = '/' + current[i][0] + ' ';
-    input.focus(); renderSuggest();
+    if (mode === 'cmd') input.value = '/' + current[i].name + ' ';
+    else {
+      const v = input.value;
+      input.value = (v.endsWith(' ') ? v : v.replace(/\S*$/, '')) + current[i].name + ' ';
+    }
+    input.focus(); sel = 0; renderSuggest();
   }
   input?.addEventListener('input', () => { sel = 0; renderSuggest(); });
+  input?.addEventListener('focus', renderSuggest);
   input?.addEventListener('keydown', (e) => {
     if (!current.length) return;
     if (e.key === 'Tab') { e.preventDefault(); pick(sel); }
@@ -4523,9 +4555,10 @@ window.visualViewport?.addEventListener('resize', onResize);
     if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + current.length) % current.length; renderSuggest(); }
   });
   document.getElementById('chat-form')?.addEventListener('submit', () => {
-    box.classList.add('hidden');
+    box.classList.add('hidden'); current = [];
     setTimeout(() => document.body.classList.remove('chat-open'), 60);
   });
+  window.VoxAutocomplete = { commands: () => meta(), count: () => meta().length, render: renderSuggest };
 }
 
 // ---- XP + locator bar (0.0.0.7) ----
