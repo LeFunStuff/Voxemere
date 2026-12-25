@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.30**
+**Version 0.0.0.31**
 
 ## Play
 
@@ -11,6 +11,22 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.31
+
+- Camera front/back fixed: model faces look direction, third-back shows
+  the back, third-front shows the face.
+- Chat toasts sit above the hotbar/hearts on the left, never over them.
+- Hearts visible again (stray CSS hid them); low-health pulse.
+- Red damage flash reliable on every health drop (fall/lava/PvP/fire).
+- Knockback tuned Minecraft-style: fixed impulse, no sprint stacking.
+- Remote death sync authoritative (deathSeq): no corpse reappearing
+  alive at the death spot; respawn snaps to the respawn point.
+- Boats: craft from 5 planks, place on water, tap to ride, W thrust,
+  A/D steer, S brake, Jump to get off. Sitting animation while riding.
+- Drowning: 15s air with bubble HUD, then damage. Burning: lava sets
+  you on fire with a fire overlay, water extinguishes instantly.
+- Buckets verified: water/lava place and empty-bucket pickup swap.
 
 ## What's new in 0.0.0.30
 
