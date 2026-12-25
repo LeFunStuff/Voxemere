@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.82**
+**Version 0.0.0.83**
 
 ## Play
 
@@ -11,6 +11,31 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.83
+
+- **Bookshelves boost enchanting (Minecraft).** Craft a bookshelf
+  from 6 planks + 3 books and ring your enchanting table with them
+  — 2 blocks away with an air gap, same level or one block up, up
+  to the Minecraft cap of 15. Five shelves raise every offer by 1
+  level; a full 15-shelf ring raises them by 2, so the top offer
+  reaches **level V** (Sharpness V, Efficiency V, Power V;
+  Fortune/Protection/Unbreaking cap at their Minecraft maxima).
+  A shelf blocked by a solid block in the gap gives no power, as
+  in Minecraft. The table panel shows your shelf count and boost.
+  Cost is unchanged (1/2/3 lapis + 1/2/3 XP levels). Also fixed:
+  `/setblock`/`/fill` autocomplete was missing the 0.0.0.82 blocks
+  (lapis ore, obsidian, sugar cane, enchanting table). Audit fixes:
+  the table no longer re-enchants already-enchanted gear (Minecraft
+  — tier-1 offers could climb everything to max) and shields/
+  shears/flint & steel are anvil-only; `/clear` no longer strips
+  enchantments/durability from stacks past its cap; sugar cane pops
+  without support on every edit path (no floating cane farms);
+  spending XP levels keeps your progress fraction instead of
+  refunding levels; the enchanting table is blast-proof like
+  obsidian; the creative catalogue can't overwrite enchanted gear;
+  Fortune still counts if the pick breaks on the ore; Protection
+  now reduces fall damage.
 
 ## What's new in 0.0.0.82
 
@@ -31,8 +56,7 @@ avatar/profile across devices. Settings has Export/Import save (JSON).
   through saves, export/import, chests, death drops and the offhand,
   shows them in item tooltips, and never merges into a plain stack.
   `/enchant <target> <enchantment> [level]` works too. Honest
-  simplifications: bookshelves do not boost the table yet (offers
-  cap at level III), no enchanted books/anvil, and Protection uses
+  simplifications: no enchanted books/anvil, and Protection uses
   the simplified 4%-per-level formula.
 
 ## What's new in 0.0.0.81
