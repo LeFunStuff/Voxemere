@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.107</title>
+<title>Voxemere 0.0.0.108</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1507,7 +1507,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.107</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.108</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1578,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.107</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.108</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1673,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.107 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.108 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1716,7 +1716,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.107';
+<script>window.__VOX_VERSION='0.0.0.108';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1739,7 +1739,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.107';
+const VOXEMERE_VERSION = '0.0.0.108';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -11242,18 +11242,33 @@ const voxGameHooks = {
     return cleared;
   },
   onlineNames: () => [myUsername, ...[...remotePlayers.values()].map((r) => r.username)],
+  sendChat: (text) => {
+    if (!joinedWorld || !worldChannel) return false;
+    worldChannel.send({ type: 'broadcast', event: 'chat',
+      payload: { id: myNetId(), username: myUsername, text } });
+    addChatMessage(myUsername, text);
+    return true;
+  },
   // Selector support (@s/@p/@a/@r/@e, ~ relative coords — parsing is game.js):
   self: () => ({ id: myNetId(), username: myUsername,
     pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z } }),
   players: () => [
     { id: myNetId(), username: myUsername, self: true,
-      pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z } },
+      pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z },
+      ...(window.VoxGame?.meta?.() || {}) },
     ...[...remotePlayers.values()].map((r) => ({
       id: r.id, username: r.username, self: false,
       pos: { x: r.character.group.position.x, y: r.character.group.position.y,
-             z: r.character.group.position.z }
+             z: r.character.group.position.z },
+      tags: r.tags || [], team: r.team || null, scores: r.scores || {},
+      level: r.level || 0, gamemode: r.gamemode || 'survival'
     }))
   ],
+  // Tag/team/score changes ask for an immediate state broadcast so the
+  // partner's selectors and sidebar see them without waiting a heartbeat.
+  forceStateSend: () => {
+    if (typeof updateMultiplayer === 'function') updateMultiplayer.forceSend = true;
+  },
   // Generic targeted command effect for other players (heal/kill/give/tp…):
   // broadcast as event 'command-effect' {target, effect, amount?, block?, count?,
   // pos?, by, username, id}; receiving shell routes it to
@@ -11666,6 +11681,17 @@ async function joinWorld() {
       }
       remote.username = payload.username || remote.username;
       if (payload.gamemode) remote.gamemode = payload.gamemode;
+      // Selector meta (0.0.0.108): tags/team/scores/level for
+      // @a[tag=…], @a[team=…], @a[scores={…}], @a[level=…].
+      remote.tags = Array.isArray(payload.tags)
+        ? payload.tags.filter((t) => /^[\w-]{1,32}$/.test(t)).slice(0, 64) : (remote.tags || []);
+      remote.team = /^[\w-]{1,32}$/.test(payload.team || '') ? payload.team : null;
+      remote.level = Number.isFinite(payload.level) ? Math.max(0, Math.trunc(payload.level)) : (remote.level || 0);
+      if (payload.scores && typeof payload.scores === 'object') {
+        remote.scores = {};
+        for (const [k, v] of Object.entries(payload.scores).slice(0, 64))
+          if (/^[\w-]{1,32}$/.test(k) && Number.isFinite(v)) remote.scores[k] = Math.trunc(v);
+      }
       remote.targetPos.set(payload.pos.x, payload.pos.y, payload.pos.z);
       remote.targetYaw = payload.facing || 0;
       remote.speed = payload.speed || 0;
@@ -12006,7 +12032,8 @@ function updateMultiplayer(dt) {
         health: window.VoxGame?.health?.() ?? null,
     hunger: window.VoxGame?.hunger?.() ?? null,
     saturation: window.VoxGame?.exportState?.().saturation ?? null, ping: window.__voxPing ?? null,
-        creative: creativeMode, gamemode: window.VoxGame?.gamemode?.() || (creativeMode ? 'creative' : 'survival')
+        creative: creativeMode, gamemode: window.VoxGame?.gamemode?.() || (creativeMode ? 'creative' : 'survival'),
+        ...(window.VoxGame?.meta?.() || {})
       }
     });
   }
@@ -12167,7 +12194,18 @@ window.visualViewport?.addEventListener('resize', onResize);
     else if (cmd === 'fill') list = argIndex>=6 ? blocks() : ['~'];
     else if (cmd === 'setblock') list = argIndex>=3 ? blocks() : ['~'];
     else if (['tp','teleport'].includes(cmd)) list = argIndex===0 ? [...SELECTORS, ...players()] : argIndex===1 ? [...SELECTORS, ...players(), '~ ~ ~'] : ['~'];
-    else if (['heal','feed','kill','tell','msg','w','title','damage','spectate','clear','execute','tag'].includes(cmd))
+    else if (cmd === 'scoreboard')
+      list = argIndex===0 ? ['objectives','players']
+        : argIndex===1 ? ['add','remove','list','setdisplay','set','get','reset']
+        : argIndex===2 ? [...SELECTORS, ...players(), 'sidebar'] : [];
+    else if (cmd === 'tag')
+      list = argIndex===0 ? [...SELECTORS, ...players()]
+        : argIndex===1 ? ['add','remove','list'] : [];
+    else if (cmd === 'team')
+      list = argIndex===0 ? ['add','remove','join','leave','list'] : [];
+    else if (cmd === 'playsound' && argIndex===0)
+      list = ['click','levelup','hurt','death','respawn','chat','craft','error','pickup','baa','shear','break','place','jump','land'];
+    else if (['heal','feed','kill','tell','msg','w','title','damage','spectate','clear','execute'].includes(cmd))
       list = argIndex===0 ? [...SELECTORS, ...players()] : [];
     const q = partial.toLowerCase();
     return list.filter((s) => s.toLowerCase().startsWith(q)).slice(0, 9)
@@ -12688,7 +12726,10 @@ function applySavedState(s) {
          saturation: s.saturation ?? s.inventory?.saturation,
          score: s.score ?? s.inventory?.score,
          absorption: s.absorption ?? s.inventory?.absorption,
-         absorptionFor: s.absorptionFor ?? s.inventory?.absorptionFor })
+         absorptionFor: s.absorptionFor ?? s.inventory?.absorptionFor,
+         tags: s.tags ?? s.inventory?.tags,
+         team: s.team ?? s.inventory?.team,
+         scores: s.scores ?? s.inventory?.scores })
                                  : window.VoxGame?.setHealth?.(s.health));
 }
 function savePlayerState() {
@@ -12707,6 +12748,9 @@ function savePlayerState() {
     score: window.VoxGame?.exportState?.().score ?? null,
     absorption: window.VoxGame?.exportState?.().absorption ?? null,
     absorptionFor: window.VoxGame?.exportState?.().absorptionFor ?? null,
+    tags: window.VoxGame?.exportState?.().tags ?? null,
+    team: window.VoxGame?.exportState?.().team ?? null,
+    scores: window.VoxGame?.exportState?.().scores ?? null,
     xp: xpTotal,
     ender: enderSlots,
     spawn: world?.spawnPoint?.() || null,
@@ -12722,7 +12766,8 @@ function savePlayerState() {
       inventory: { ...state.inventory, hunger: state.hunger,
         saturation: state.saturation, absorption: state.absorption,
         absorptionFor: state.absorptionFor, ender: state.ender,
-        score: state.score },
+        score: state.score, tags: state.tags, team: state.team,
+        scores: state.scores },
       health: state.health ?? 20, spawn: state.spawn, xp: state.xp ?? 0,
       updated_at: new Date().toISOString()
     }).then(() => {}, () => {});
