@@ -238,12 +238,22 @@ export const BLOCKS = {
   102: { name: 'open oak door',      tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false },
   103: { name: 'oak door',           tiles: { top: 6,  side: 6,  bottom: 6  }, solid: true,  opaque: false },
   104: { name: 'open oak door',      tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false },
+  // Oak trapdoor (0.0.0.64, Minecraft): 6 planks craft 2 trapdoors.
+  // 105 is the item + closed trapdoor (3/16 slab at the cell bottom,
+  // hinge on the +/-z edge), 107 the closed trapdoor hinged on the
+  // +/-x edge (chosen by placement facing, like doors); 106/108 are
+  // their open states, swung up flat against the hinge edge.
+  // Open/rotated ids are world-only; every trapdoor id drops as 105.
+  105: { name: 'oak trapdoor',       tiles: { top: 6,  side: 6, bottom: 6  }, solid: true,  opaque: false, collisionHeight: 0.1875 },
+  106: { name: 'open oak trapdoor',  tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false },
+  107: { name: 'oak trapdoor',       tiles: { top: 6,  side: 6, bottom: 6  }, solid: true,  opaque: false, collisionHeight: 0.1875 },
+  108: { name: 'open oak trapdoor',  tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -734,6 +744,48 @@ export function createWorld(opts = {}) {
             chestBox(0.0625, 0, 0.0625, 0.9375, 0.5625, 0.9375, 6, 1.35, 1.02, 0.62);   // body
             chestBox(0.0625, 0.5625, 0.0625, 0.9375, 0.875, 0.9375, 6, 0.72, 0.50, 0.30); // lid
             chestBox(0.42, 0.38, 0.0, 0.58, 0.70, 0.0625, 11, 1.45, 1.45, 1.5);           // latch
+            continue;
+          }
+          if (b >= 105 && b <= 108) { // oak trapdoor: 3/16 slab, frame + handle
+            const tCol = 6 % 4, tRow = Math.floor(6 / 4); // planks tile
+            const box = (x0, y0, z0, x1, y1, z1, tr, tg, tb) => {
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            const open = b === 106 || b === 108;
+            const hingeZ = b === 105 || b === 106; // hinge edge runs along x
+            if (!open) { // closed: slab across the cell bottom + frame rails
+              box(0.02, 0, 0.02, 0.98, 0.1875, 0.98, 1.10, 0.92, 0.66);
+              box(0.14, 0.1875, 0.14, 0.86, 0.22, 0.30, 0.78, 0.62, 0.42);
+              box(0.14, 0.1875, 0.70, 0.86, 0.22, 0.86, 0.78, 0.62, 0.42);
+              box(0.42, 0.1875, 0.42, 0.58, 0.26, 0.58, 1.5, 1.5, 1.55); // iron ring
+            } else if (hingeZ) { // open: swung up against the -z edge
+              box(0.02, 0, 0.02, 0.98, 0.98, 0.2075, 1.10, 0.92, 0.66);
+              box(0.14, 0.14, 0.2075, 0.86, 0.30, 0.24, 0.78, 0.62, 0.42);
+              box(0.14, 0.70, 0.2075, 0.86, 0.86, 0.24, 0.78, 0.62, 0.42);
+            } else { // open: swung up against the -x edge
+              box(0.02, 0, 0.02, 0.2075, 0.98, 0.98, 1.10, 0.92, 0.66);
+              box(0.2075, 0.14, 0.14, 0.24, 0.30, 0.86, 0.78, 0.62, 0.42);
+              box(0.2075, 0.70, 0.14, 0.24, 0.86, 0.86, 0.78, 0.62, 0.42);
+            }
             continue;
           }
           if (b >= 101 && b <= 104) { // oak door: thin slab, panels + handle
@@ -1260,6 +1312,7 @@ export function createWorld(opts = {}) {
     if (Math.abs(x) > 100000 || Math.abs(z) > 100000) return false; // world border
     // flowing fluid only from the local fluid sim; items never enter the world
     if (y < 0 || y >= WORLD_HEIGHT || !(isWorldId(b) || ((b === 17 || b === 21) && source === 'water'))) return false;
+    const prev = getBlock(x, y, z); // listeners reconcile chest/support state
     setOverlay(x, y, z, b);
     if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
     else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
@@ -1275,7 +1328,7 @@ export function createWorld(opts = {}) {
     if (broadcast && opts.sendBlockEdit) {
       try { opts.sendBlockEdit({ x, y, z, b, by: by ?? username() }); } catch (e) { /* shell's problem */ }
     }
-    fireEdit({ x, y, z, b, by: by ?? username(), source });
+    fireEdit({ x, y, z, b, prev, by: by ?? username(), source });
     return true;
   }
   function setBlock(x, y, z, b, { broadcast = true, persist = true } = {}) {
@@ -1297,7 +1350,7 @@ export function createWorld(opts = {}) {
   // (dirty-flag set, rebuilt in update), coalesces persistence through the
   // same pendingDb upsert queue, and sends ONE broadcast for the whole fill.
   const FILL_MAX_VOLUME = 32768;
-  function fill(x1, y1, z1, x2, y2, z2, b, { broadcast = true, persist = true, by } = {}) {
+  function fill(x1, y1, z1, x2, y2, z2, b, { broadcast = true, persist = true, by, source = 'local' } = {}) {
     if (!Number.isInteger(b)) return { ok: false, reason: 'not a placeable block', count: 0 };
     if (!isWorldId(b)) return { ok: false, reason: 'not a placeable block', count: 0 };
     if (![x1, y1, z1, x2, y2, z2].every(Number.isFinite) ||
@@ -1313,13 +1366,16 @@ export function createWorld(opts = {}) {
       return { ok: false, reason: `too large (${volume} > ${FILL_MAX_VOLUME})`, count: 0, volume };
     }
     let count = 0;
+    const cells = []; // changed cells [x,y,z,prev] for edit listeners
     const dirty = new Set();
     for (let x = xa; x <= xb; x++) {
       for (let z = za; z <= zb; z++) {
         const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
         const c = chunks.get(chunkKey(cx, cz));
         for (let y = ya; y <= yb; y++) {
-          if (getBlock(x, y, z) === b) continue; // only diffs are stored
+          const prev = getBlock(x, y, z);
+          if (prev === b) continue; // only diffs are stored
+          cells.push([x, y, z, prev]);
           setOverlay(x, y, z, b); // includes air (0) tombstones
           if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
           else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
@@ -1351,12 +1407,12 @@ export function createWorld(opts = {}) {
         else if (opts.sendBlockEdit) opts.sendBlockEdit({ fill: payload, ...payload });
       } catch (e) { /* shell's problem */ }
     }
-    if (count) fireEdit({ fill: true, x1: xa, y1: ya, z1: za, x2: xb, y2: yb, z2: zb, b, count, by: by ?? username(), source: 'local' });
+    if (count) fireEdit({ fill: true, x1: xa, y1: ya, z1: za, x2: xb, y2: yb, z2: zb, b, count, cells, by: by ?? username(), source });
     return { ok: true, count, volume };
   }
   function applyRemoteFill(e = {}) {
     const b = e.b ?? e.block ?? (e.block_type === 'air' ? 0 : parseInt(e.block_type, 10));
-    const res = fill(e.x1, e.y1, e.z1, e.x2, e.y2, e.z2, b, { broadcast: false, persist: true, by: e.by });
+    const res = fill(e.x1, e.y1, e.z1, e.x2, e.y2, e.z2, b, { broadcast: false, persist: true, by: e.by, source: 'remote' });
     // Sender already wrote DB rows; keep only localStorage copy.
     if (res.ok) {
       for (let x = Math.min(e.x1, e.x2); x <= Math.max(e.x1, e.x2); x++)
@@ -1574,7 +1630,7 @@ export function createWorld(opts = {}) {
       else                                { z += stepZ; t = tMaxZ; tMaxZ += tDeltaZ; nx = 0; ny = 0; nz = -stepZ; }
       if (t > maxDist) break;
       const b = getBlock(x, y, z);
-      if (b && (BLOCKS[b].solid || b === 38 || b === 76 || b === 79 || b === 102 || b === 104 || (b >= 95 && b <= 97))) return { x, y, z, block: b, nx, ny, nz, dist: t }; // torch/ladder/open gate/crop targetable (Minecraft)
+      if (b && (BLOCKS[b].solid || b === 38 || b === 76 || b === 79 || b === 102 || b === 104 || b === 106 || b === 108 || (b >= 95 && b <= 97))) return { x, y, z, block: b, nx, ny, nz, dist: t }; // torch/ladder/open gate/crop targetable (Minecraft)
     }
     return null;
   }
