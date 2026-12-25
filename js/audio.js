@@ -79,6 +79,7 @@ const THROTTLE_MS = {
   oink: 250,
   moo: 400,
   cluck: 220,
+  groan: 500,
   shear: 150,
 };
 
@@ -291,6 +292,11 @@ export function createAudio() {
       const p = rand(0.9, 1.2);
       tone({ freq: 900 * p, freqEnd: 620 * p, type: 'square', dur: 0.07, gain: 0.07 });
       tone({ freq: 1150 * p, freqEnd: 760 * p, type: 'square', dur: 0.09, gain: 0.06, start: 0.09 });
+    },
+    groan() { // zombie: low wavering groan, original synth
+      const p = rand(0.85, 1.1);
+      tone({ freq: 140 * p, freqEnd: 95 * p, type: 'sawtooth', dur: 0.7, gain: 0.14 });
+      tone({ freq: 210 * p, freqEnd: 150 * p, type: 'triangle', dur: 0.65, gain: 0.09, start: 0.05 });
     },
     shear() { // shears snip
       noise({ dur: 0.07, gain: 0.5, filterType: 'highpass', freq: 2400 });
