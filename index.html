@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.104</title>
+<title>Voxemere 0.0.0.105</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1507,7 +1507,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.104</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.105</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1578,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.104</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.105</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1673,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.104 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.105 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1716,7 +1716,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.104';
+<script>window.__VOX_VERSION='0.0.0.105';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1739,7 +1739,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.104';
+const VOXEMERE_VERSION = '0.0.0.105';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -3840,7 +3840,7 @@ function syncInv() {
   inventory.armour = cleanArmour(inventory.armour);
   inventory.offhand = cleanOffhand(inventory.offhand);
 }
-function invKey() { return `voxemere-inventory-${(typeof currentUser !== 'undefined' && currentUser && (typeof playAsGuest === 'undefined' || !playAsGuest)) ? 'id-' + currentUser.id : (myUsername || 'guest').toLowerCase()}`; }
+function invKey() { return `voxemere-inventory-${typeof identityKey === 'function' ? identityKey() : (myUsername || 'guest').toLowerCase()}`; }
 function loadInventory() {
   try {
     const saved = JSON.parse(localStorage.getItem(invKey()) ||
@@ -9916,7 +9916,25 @@ async function start() {
   myUsername = cleanUsername(usernameInput.value) || myUsername || 'Guest';
   if (playAsGuest && myUsername === 'Guest') myUsername = 'Guest-' + guestId.slice(-4);
   try { await Promise.race([window.__voxAuthReady, new Promise(r => setTimeout(r, 2500))]); } catch {}
-  if (currentUser && !playAsGuest) myUsername = cleanUsername(usernameInput.value) || myUsername;
+  if (isAccountUser() && !playAsGuest) myUsername = cleanUsername(usernameInput.value) || myUsername;
+  if (playAsGuest || !isAccountUser()) {
+    // Guest stores move from the typed name to the persistent guest
+    // id (0.0.0.105). Claim-once like the 0.0.0.104 legacy stores:
+    // stores under other old guest names can't be told apart from
+    // another person's on a shared device, so only the current
+    // name's stores migrate.
+    const name = (myUsername || 'guest').toLowerCase(), gid = identityKey();
+    if (name !== gid) for (const [keyed, legacy] of [
+      [`voxemere-inventory-${gid}`, `voxemere-inventory-${name}`],
+      [`voxemere-player-${gid}`, `voxemere-player-${name}`],
+      [`vox-boats-${gid}`, `vox-boats-${name}`],
+      [`vox-villagers-${gid}`, `vox-villagers-${name}`],
+      [`vox-named-mobs-${gid}`, `vox-named-mobs-${name}`],
+      [`vox-spawnpoint-${gid}`, `vox-spawnpoint-${name}`],
+      [`voxemere-drops-${gid}-v1`, `voxemere-drops-${name}-v1`],
+    ]) claimLegacyStore(keyed, legacy);
+    try { if (myUsername) localStorage.setItem('vox-last-username', myUsername); } catch {}
+  }
   window.VoxGame?.bindIdentity?.(identityKey()); // bed spawn is per-identity (0.0.0.104)
   loadInventory(); renderHotbar();
   await restorePlayerState();
@@ -9938,6 +9956,7 @@ let playAsGuest = false;
 let guestId = (() => { try { let g = localStorage.getItem('vox-guest-id');
   if (!g) { g = 'guest-' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
     localStorage.setItem('vox-guest-id', g); } return g; } catch { return 'guest-' + Math.random().toString(36).slice(2); } })();
+const guestStoreId = guestId; // snapshot: anon sign-in rewrites guestId (0.0.0.105)
 const myNetId = () => (!playAsGuest && currentUser?.id) || guestId;
 document.getElementById('guest-btn')?.addEventListener('click', () => { playAsGuest = true; start(); });
 async function toggleFullscreen() {
@@ -11427,7 +11446,7 @@ function cleanUsername(value) {
 }
 
 async function saveProfile() {
-  if (!supabaseClient || !currentUser) return;
+  if (!supabaseClient || !isAccountUser()) return;
   myUsername = cleanUsername(usernameInput.value) || myUsername || 'Player';
   // keep catalogue-chosen myAvatar exactly (name/kind/accessory included)
   const { error } = await supabaseClient.from('profiles').upsert({
@@ -11440,7 +11459,7 @@ async function saveProfile() {
 }
 
 async function loadProfile() {
-  if (!supabaseClient || !currentUser) return;
+  if (!supabaseClient || !isAccountUser()) return;
   const { data, error } = await supabaseClient
     .from('profiles').select('username, avatar').eq('id', currentUser.id).maybeSingle();
   if (!error && data) {
@@ -11469,8 +11488,10 @@ async function refreshAuthUI() {
     await new Promise(r=>setTimeout(r,700));
     ({ data } = await supabaseClient.auth.getSession()); } }catch{} }
   currentUser = data.session?.user || currentUser || null;
-  logoutBtn.classList.toggle('hidden', !currentUser);
-  if (currentUser) {
+  // A restored anonymous session (guest multiplayer) is not an
+  // account (0.0.0.105): no profile, no "Logged in as X (undefined)".
+  logoutBtn.classList.toggle('hidden', !isAccountUser());
+  if (isAccountUser()) {
     await loadProfile();
     setAuthStatus(`Logged in as ${myUsername} (${currentUser.email}). Your avatar will be saved.`);
     playBtn.textContent = 'Play multiplayer'; document.getElementById('guest-btn')?.classList.remove('hidden');
@@ -11604,6 +11625,7 @@ function removeRemotePlayer(id, quiet) {
 
 async function joinWorld() {
   if (!supabaseClient || joinedWorld) return;
+  if (playAsGuest && currentUser?.is_anonymous) guestId = currentUser.id;
   if (playAsGuest && !currentUser) {
     // Guests join multiplayer too: anonymous auth if the project allows it
     // (also grants DB edit writes), else plain anon-key Realtime broadcast.
@@ -11621,7 +11643,7 @@ async function joinWorld() {
         }
       } } catch (e) {}
   }
-  if (!playAsGuest && !currentUser) return;
+  if (!playAsGuest && !isAccountUser()) return;
   if (!playAsGuest) await saveProfile();
   worldChannel = supabaseClient.channel('voxemere-world', {
     config: { presence: { key: myNetId() }, broadcast: { self: false } }
@@ -12351,10 +12373,15 @@ window.VoxSave = {
   exportData() { try { savePlayerState(); saveInventory(); saveDropsNow(); saveVillagers(); saveNamedMobs(); saveBoats(); } catch {} // flush live state first
     const data = {};
     const own = new Set(identityStoreKeys());
+    const suffix = identityKey();
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
-      // Identity-keyed stores: export only this identity's.
+      // Identity-keyed stores: export only this identity's, with the
+      // identity suffix scrubbed to a constant (0.0.0.105 — the auth
+      // uuid / persistent guest id is impersonation material and
+      // must not travel in a shared save; import remaps by suffix).
       if (saveKeyAllowed(k) && (!isIdentityStoreKey(k) || own.has(k)))
-        data[k] = localStorage.getItem(k); }
+        data[suffix && k.includes(suffix) ? k.split(suffix).join('exported') : k] =
+          localStorage.getItem(k); }
     return { game: 'voxemere', version: VOXEMERE_VERSION, exportedAt: new Date().toISOString(), data }; },
   importData(obj) {
     if (!obj || obj.game !== 'voxemere' || !obj.data || typeof obj.data !== 'object' ||
@@ -12585,10 +12612,17 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('focus', checkForUpdate);
 
-// Per-account identity: auth UUID when logged in, else username. Old
-// username-only keys are migrated on first load.
+// Per-account identity: auth UUID when logged in, else the persistent
+// guest id (0.0.0.105 — keying guests by their typed name meant
+// renaming, or just not typing the name next session, silently
+// orphaned every store; an anonymous Supabase session restored on
+// reload also counted as an "account" and did the same). Old
+// username-keyed guest stores migrate in start().
+function isAccountUser() { return !!(currentUser && !currentUser.is_anonymous); }
 function identityKey() {
-  return (currentUser && !playAsGuest) ? `id-${currentUser.id}` : (myUsername || 'guest').toLowerCase();
+  if (isAccountUser() && !playAsGuest) return `id-${currentUser.id}`;
+  try { if (guestStoreId) return guestStoreId; } catch {} // TDZ before init
+  return (myUsername || 'guest').toLowerCase();
 }
 function playerStateKey() { return `voxemere-player-${identityKey()}`; }
 let stateRestored = false; // saves blocked until restore settles (no overwrite race)
@@ -12673,7 +12707,7 @@ function savePlayerState() {
     savedAt: Date.now()
   };
   try { localStorage.setItem(playerStateKey(), JSON.stringify(state)); } catch {}
-  if (supabaseClient && currentUser && !playAsGuest && dbRestoreSettled) {
+  if (supabaseClient && isAccountUser() && !playAsGuest && dbRestoreSettled) {
     supabaseClient.from('player_state').upsert({
       id: currentUser.id, position: { ...state.pos, yaw: state.yaw, pitch: state.pitch },
       // hunger/saturation/absorption ride inside the inventory jsonb
@@ -12702,7 +12736,7 @@ async function restorePlayerState() {
   if (local) applySavedState(local);
   // 2) Supabase, awaited; newer of local/DB wins. Saves stay blocked
   //    until this settles so defaults can't clobber the stored row.
-  if (supabaseClient && currentUser && !playAsGuest) {
+  if (supabaseClient && isAccountUser() && !playAsGuest) {
     dbRestoreSettled = false;
     try {
       const fetchRow = supabaseClient.from('player_state').select('*')
