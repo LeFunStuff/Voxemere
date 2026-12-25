@@ -90,6 +90,7 @@ const THROTTLE_MS = {
   shear: 150,
   enderman: 600,
   enderscream: 900,
+  villager: 350,
   teleport: 350,
 };
 
@@ -347,6 +348,13 @@ export function createAudio() {
       tone({ freq: 600, freqEnd: 1900, type: 'sawtooth', dur: 0.8, gain: 0.12 });
       tone({ freq: 900, freqEnd: 2400, type: 'square', dur: 0.7, gain: 0.05, start: 0.05 });
       noise({ dur: 0.8, gain: 0.10, filterType: 'highpass', freq: 2800 });
+    },
+    villager() { // villager: nasal two-note "hmm", original synth
+      const p = rand(0.9, 1.1);
+      tone({ freq: 240 * p, freqEnd: 300 * p, type: 'square', dur: 0.14, gain: 0.05 });
+      tone({ freq: 480 * p, freqEnd: 600 * p, type: 'sawtooth', dur: 0.13, gain: 0.025 });
+      tone({ freq: 300 * p, freqEnd: 230 * p, type: 'square', dur: 0.2, gain: 0.05, start: 0.16 });
+      tone({ freq: 600 * p, freqEnd: 460 * p, type: 'sawtooth', dur: 0.18, gain: 0.025, start: 0.16 });
     },
     teleport() { // pearl/enderman blink: soft whoosh + blip
       noise({ dur: 0.3, gain: 0.22, filterType: 'bandpass', freq: 1600, freqEnd: 500, q: 2 });
