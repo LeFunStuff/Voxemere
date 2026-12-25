@@ -143,6 +143,7 @@ function die(by) {
   const sub = deathEl.querySelector('#vox-death-sub');
   if (sub) sub.textContent = `Slain by ${by} · Score ${state.score.kills} kills / ${state.score.deaths} deaths`;
   deathEl.style.display = 'grid';
+  try { document.exitPointerLock?.(); } catch {}
   killFeed(`☠️ You were slain by ${by}`);
   state.hooks.sendEvent?.('death', { by, killer: by, dead: true, deathSeq: state.deathSeq });
   for (const cb of state.deathCallbacks) {
@@ -160,7 +161,7 @@ export function respawn() {
   if (state.spawnpoint) {
     state.hooks.teleport?.(state.spawnpoint.x, state.spawnpoint.y, state.spawnpoint.z);
   } else {
-    state.hooks.teleport?.(0, null, 6);
+    state.hooks.teleport?.(0, null, 0);
   }
   try { state.hooks.onRespawn?.(); } catch {}
   const pos = state.hooks.playerPos?.() || null;
@@ -233,13 +234,13 @@ export function emote(name = 'wave') {
 // Shell hooks: landing (fallSpeed is negative), void safety-net respawn,
 // and incoming chat (for emote triggers like "gg" -> cheer is too magic;
 // onChat just surfaces remote emotes typed as /emote in chat).
-export function onLand(fallSpeed) {
-  const blocks = (fallSpeed * fallSpeed) / 60; // gravity 30 => v^2 / 2g
-  // Minecraft rule: no damage at 3 blocks or less, then 1 heart-half
-  // (1 HP) per extra block.
-  if (blocks > 3.5) {
-    damage(Math.max(1, Math.floor(blocks - 3)), 'a fall');
-  }
+export function onLand(fallSpeed, fallDistance, damageHP) {
+  // Shell fall distance is the single source of truth (Minecraft:
+  // safe 3 blocks, then 1 HP per extra block, ceil).
+  const hp = Number.isFinite(damageHP) ? damageHP
+    : Number.isFinite(fallDistance) ? Math.max(0, Math.ceil(fallDistance - 3))
+    : Math.max(0, Math.floor((fallSpeed * fallSpeed) / 56 - 3));
+  if (hp > 0) damage(hp, 'a fall');
 }
 
 export function onVoidRespawn() {
@@ -469,7 +470,7 @@ export function runCommand(raw) {
       return true;
     }
     case 'spawn':
-      state.hooks.teleport?.(0, null, 6);
+      state.hooks.teleport?.(0, null, 0);
       say('Teleported to spawn');
       return true;
     case 'heal': {
