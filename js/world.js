@@ -270,6 +270,14 @@ export const BLOCKS = {
          shape: [[0,0.5,0,1,1,1]] },
   115: { name: 'double oak slab', tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: true, collisionHeight: 1,
          shape: [[0,0,0,1,1,1]] },
+  // Sheep drops + shears (0.0.0.66, Minecraft): first passive mob.
+  // Shears (2 iron ingots, 238 durability) harvest 1-3 wool from a
+  // sheep without killing it; sheep also drop mutton (cook it beside
+  // a furnace) and sometimes leather. Items only, never world cells.
+  116: { name: 'shears',        tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'shears', tier: 'shears' },
+  117: { name: 'leather',       tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true },
+  118: { name: 'mutton',        tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, food: 2 },
+  119: { name: 'cooked mutton', tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, food: 6 },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
@@ -1428,7 +1436,7 @@ export function createWorld(opts = {}) {
   // (dirty-flag set, rebuilt in update), coalesces persistence through the
   // same pendingDb upsert queue, and sends ONE broadcast for the whole fill.
   const FILL_MAX_VOLUME = 32768;
-  function fill(x1, y1, z1, x2, y2, z2, b, { broadcast = true, persist = true, by, source = 'local' } = {}) {
+  function fill(x1, y1, z1, x2, y2, z2, b, { broadcast = true, persist = true, db = true, by, source = 'local' } = {}) {
     if (!Number.isInteger(b)) return { ok: false, reason: 'not a placeable block', count: 0 };
     if (!isWorldId(b)) return { ok: false, reason: 'not a placeable block', count: 0 };
     if (![x1, y1, z1, x2, y2, z2].every(Number.isFinite) ||
@@ -1459,15 +1467,11 @@ export function createWorld(opts = {}) {
           else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
           if (b === 20) { lavaSources.add(key3(x, y, z)); waterDirty = true; }
           else if (lavaSources.delete(key3(x, y, z))) waterDirty = true;
-          if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
-          else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
-          if (b === 20) { lavaSources.add(key3(x, y, z)); waterDirty = true; }
-          else if (lavaSources.delete(key3(x, y, z))) waterDirty = true;
           if (c) {
             c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b;
             if (b && y > c.maxY) c.maxY = y;
           }
-          if (persist) queueDb(x, y, z, b); // coalesced batched upsert
+          if (persist && db) queueDb(x, y, z, b); // coalesced batched upsert
           count++;
         }
         // mark this chunk + border neighbours dirty once
@@ -1493,12 +1497,17 @@ export function createWorld(opts = {}) {
   // placed (so support reconciliation sees the finished structure,
   // not a half-built one), coalesced DB queue. Cells [x,y,z,b];
   // out-of-bounds / non-world ids are skipped and counted.
-  function setBlocks(cells, { broadcast = true, persist = true, by, source = 'local' } = {}) {
+  function setBlocks(cells, { broadcast = true, persist = true, db = true, by, source = 'local' } = {}) {
     if (!Array.isArray(cells) || cells.length > FILL_MAX_VOLUME)
       return { ok: false, reason: 'too large', count: 0, skipped: 0 };
     let count = 0, skipped = 0;
     const changed = [], prevCells = [], dirty = new Set();
-    for (const cell of cells) {
+    // Dedupe by cell (last wins): duplicates double-counted and gave
+    // wrong prev values to chest/support reconciliation (audit 0.0.0.66).
+    const uniq = new Map();
+    for (const c of cells) if (Array.isArray(c) && c.length >= 4)
+      uniq.set(`${Math.floor(c[0])},${Math.floor(c[1])},${Math.floor(c[2])}`, c);
+    for (const cell of uniq.values()) {
       if (!Array.isArray(cell) || cell.length < 4) { skipped++; continue; }
       const x = Math.floor(cell[0]), y = Math.floor(cell[1]),
             z = Math.floor(cell[2]), b = cell[3];
@@ -1525,7 +1534,7 @@ export function createWorld(opts = {}) {
         const k = chunkKey(cx + dx, cz + dz);
         if (!dirty.has(k)) { dirty.add(k); const n = chunks.get(k); if (n) n.dirty = true; }
       }
-      if (persist) queueDb(x, y, z, b);
+      if (persist && db) queueDb(x, y, z, b);
       count++;
     }
     if (persist && count) saveLocalSoon();
@@ -1541,14 +1550,14 @@ export function createWorld(opts = {}) {
     return { ok: true, count, skipped };
   }
   function applyRemoteBlocks(e = {}) {
-    const res = setBlocks(e.cells, { broadcast: false, persist: true, by: e.by, source: 'remote' });
+    const res = setBlocks(e.cells, { broadcast: false, persist: true, db: false, by: e.by, source: 'remote' }); // sender wrote DB
     if (res.ok && Array.isArray(e.cells))
       for (const [x, y, z] of e.cells) pendingDb.delete(key3(x, y, z));
     return res;
   }
   function applyRemoteFill(e = {}) {
     const b = e.b ?? e.block ?? (e.block_type === 'air' ? 0 : parseInt(e.block_type, 10));
-    const res = fill(e.x1, e.y1, e.z1, e.x2, e.y2, e.z2, b, { broadcast: false, persist: true, by: e.by, source: 'remote' });
+    const res = fill(e.x1, e.y1, e.z1, e.x2, e.y2, e.z2, b, { broadcast: false, persist: true, db: false, by: e.by, source: 'remote' });
     // Sender already wrote DB rows; keep only localStorage copy.
     if (res.ok) {
       for (let x = Math.min(e.x1, e.x2); x <= Math.max(e.x1, e.x2); x++)
@@ -1900,20 +1909,8 @@ export function createWorld(opts = {}) {
         out.onGround = false; // snap below re-grounds us on the step
       }
     }
-    // Step-up assist (0.0.0.65, Minecraft stairs/slabs): blocked
-    // horizontally while grounded -> retry the move lifted 0.51, then
-    // snap down onto the step. Only kept if it travels further.
-    if (groundedHint && (out.hitX || out.hitZ) && delta.y <= 0.01 &&
-        (delta.x !== 0 || delta.z !== 0)) {
-      const lifted = { x: pos.x, y: pos.y + 0.51, z: pos.z };
-      const r = resolveMovementOnce(lifted, { x: delta.x, y: 0, z: delta.z }, radius, height);
-      const prog = (q) => (q.x - pos.x) * delta.x + (q.z - pos.z) * delta.z;
-      if (prog(r.pos) > prog(out.pos) + 0.0001) {
-        out.pos = r.pos; out.hitX = r.hitX; out.hitZ = r.hitZ;
-        out.onGround = false; // snap below re-grounds us on the step
-      }
-    }
     if (groundedHint && !out.onGround && delta.y <= 0.01) {
+      p = out.pos; // snap the stepped-up position, not the pre-step one
       // Snap down up to 0.65 blocks to the highest support under us.
       let best = null;
       for (const [ox, oz] of [[0,0],[-radius,-radius],[radius,-radius],[-radius,radius],[radius,radius]]) {
