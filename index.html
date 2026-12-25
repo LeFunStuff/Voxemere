@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.78</title>
+<title>Voxemere 0.0.0.79</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1497,7 +1497,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.78</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.79</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1567,7 +1567,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.78</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.79</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1662,7 +1662,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.78 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.79 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1695,7 +1695,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.78';
+<script>window.__VOX_VERSION='0.0.0.79';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1718,7 +1718,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.78';
+const VOXEMERE_VERSION = '0.0.0.79';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -4596,7 +4596,14 @@ setInterval(() => { // waking conditions + all-sleeping recheck, gently
 // drops when the chest is mined. Click/tap a stack to move it between
 // chest and inventory (merges where it can).
 const CHEST_KEY = 'voxemere-chests-v1';
+const CHEST_REV_KEY = 'voxemere-chest-revs-v1';
 let chests = {};
+// Per-chest revision (0.0.0.79): bumped on every local change and
+// carried in broadcasts/snapshots, so a late joiner can tell a filled
+// chest from a stale empty copy instead of wiping it.
+let chestRevs = {};
+try { chestRevs = JSON.parse(localStorage.getItem(CHEST_REV_KEY) || '{}') || {}; }
+catch { chestRevs = {}; }
 try {
   const raw = JSON.parse(localStorage.getItem(CHEST_KEY) || '{}');
   for (const [k, v] of Object.entries(raw || {})) {
@@ -4608,7 +4615,14 @@ try {
 } catch { chests = {}; }
 const chestKey = (x, y, z) => `${x},${y},${z}`;
 function saveChests() {
-  try { localStorage.setItem(CHEST_KEY, JSON.stringify(chests)); } catch { /* private mode */ }
+  try { localStorage.setItem(CHEST_KEY, JSON.stringify(chests));
+        localStorage.setItem(CHEST_REV_KEY, JSON.stringify(chestRevs)); }
+  catch { /* private mode */ }
+}
+function bumpChestRev(x, y, z) {
+  const k = chestKey(x, y, z);
+  chestRevs[k] = (Number(chestRevs[k]) || 0) + 1;
+  return chestRevs[k];
 }
 function getChest(x, y, z) {
   const k = chestKey(x, y, z);
@@ -4616,8 +4630,9 @@ function getChest(x, y, z) {
   return chests[k];
 }
 function broadcastChest(x, y, z) {
+  const rev = bumpChestRev(x, y, z); saveChests();
   window.VoxHandles?.broadcast?.('chest',
-    { x, y, z, slots: chests[chestKey(x, y, z)] || [] });
+    { x, y, z, rev, slots: chests[chestKey(x, y, z)] || [] });
 }
 const chestState = { open: null, panel: null };
 function chestSlotHtml(s, kind, i) {
@@ -4722,20 +4737,44 @@ document.addEventListener('keydown', (e) => {
 window.VoxChest = { open: openChest, close: closeChest,
   isOpen: () => Boolean(chestState.open),
   contents: (x, y, z) => chests[chestKey(x, y, z)] || null,
+  rev: (x, y, z) => Number(chestRevs[chestKey(x, y, z)]) || 0,
+  // Join snapshot (0.0.0.79): every known chest with its revision.
+  snapshot: () => Object.entries(chests).map(([k, slots]) => {
+    const [x, y, z] = k.split(',').map(Number);
+    return { x, y, z, rev: Number(chestRevs[k]) || 0, slots };
+  }).concat(Object.entries(chestRevs)
+    .filter(([k]) => !chests[k])
+    .map(([k, rev]) => { const [x, y, z] = k.split(',').map(Number);
+      return { x, y, z, rev: Number(rev) || 0, slots: [] }; })),
+  applySnapshot: (list) => {
+    if (!Array.isArray(list)) return 0;
+    let applied = 0;
+    for (const entry of list.slice(0, 512))
+      if (window.VoxChest.onRemote(entry)) applied++;
+    return applied;
+  },
   onRemote: (payload) => {
     const { x, y, z, slots } = payload || {};
-    if (![x, y, z].every(Number.isInteger) || !Array.isArray(slots)) return;
+    if (![x, y, z].every(Number.isInteger) || !Array.isArray(slots)) return false;
+    // Revision guard: a stale copy (e.g. a late joiner's empty chest,
+    // or an old snapshot) must not overwrite newer contents.
+    const rev = Number(payload.rev) || 0;
+    const localRev = Number(chestRevs[chestKey(x, y, z)]) || 0;
+    if (rev && rev <= localRev) return false;
+    if (!rev && localRev) return false; // legacy sender, we know newer
     // A stale/late broadcast must not resurrect contents where the
     // chest itself is gone (0.0.0.64). Empty payloads still clear.
     if (slots.some(Boolean) && typeof world !== 'undefined' && world?.getBlock &&
-        world.getBlock(x, y, z) !== 100) return;
+        world.getBlock(x, y, z) !== 100) return false;
     const clean = slots.slice(0, 27).map(cleanSlot);
     while (clean.length < 27) clean.push(null);
     if (clean.some(Boolean)) chests[chestKey(x, y, z)] = clean;
     else delete chests[chestKey(x, y, z)];
+    if (rev) chestRevs[chestKey(x, y, z)] = rev;
     saveChests();
     if (chestState.open && chestState.open.x === x &&
         chestState.open.y === y && chestState.open.z === z) renderChest();
+    return true;
   } };
 
 window.VoxSleep = { useBed, wake: wakeUp, isSleeping: () => sleepState.sleeping,
@@ -8405,6 +8444,20 @@ async function joinWorld() {
     .on('broadcast', { event: 'sleep' }, ({ payload }) => window.VoxSleep?.onRemoteSleep?.(payload))
     .on('broadcast', { event: 'sleep-skip' }, () => window.VoxSleep?.onRemoteSkip?.())
     .on('broadcast', { event: 'chest' }, ({ payload }) => window.VoxChest?.onRemote?.(payload))
+    // Join handshake (0.0.0.79): a joiner asks for the shared world
+    // settings + chest snapshot; peers answer, newest revision wins.
+    .on('broadcast', { event: 'world-sync-request' }, ({ payload }) => {
+      if (!payload?.from || payload.from === myNetId()) return;
+      worldChannel.send({ type: 'broadcast', event: 'world-sync',
+        payload: { to: payload.from,
+          settings: window.VoxGame?.worldSettings?.() || null,
+          chests: window.VoxChest?.snapshot?.() || [] } });
+    })
+    .on('broadcast', { event: 'world-sync' }, ({ payload }) => {
+      if (!payload || payload.to !== myNetId()) return;
+      if (payload.settings) window.VoxGame?.applyWorldSettings?.(payload.settings);
+      if (payload.chests) window.VoxChest?.applySnapshot?.(payload.chests);
+    })
     .on('broadcast', { event: 'mob' }, ({ payload }) => window.VoxMobs?.onRemote?.(payload))
     .on('broadcast', { event: 'tell' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('tell', payload))
     .on('broadcast', { event: 'command-effect' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('command-effect', payload))
@@ -8430,6 +8483,12 @@ async function joinWorld() {
         await worldChannel.track({ username: myUsername, avatar: myAvatar, locatorColour: window.VoxLocatorColour?.get() });
         updateOnlinePanel();
         window.__voxJoinedAt=performance.now(); addChatMessage('Voxemere', 'You joined the world.');
+        // Ask peers for shared settings/chests (0.0.0.79); retry once
+        // in case the first request raced another join.
+        const askSync = () => { if (joinedWorld && worldChannel)
+          worldChannel.send({ type: 'broadcast', event: 'world-sync-request',
+            payload: { from: myNetId() } }); };
+        askSync(); setTimeout(askSync, 2500);
         window.__voxPingTimer = setInterval(()=>{ if(joinedWorld&&worldChannel)
           worldChannel.send({type:'broadcast',event:'vox-ping',payload:{from:myNetId(),t:performance.now()}}); },5000);
         resolve();
