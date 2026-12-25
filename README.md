@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.88**
+**Version 0.0.0.89**
 
 ## Play
 
@@ -11,6 +11,33 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.89
+
+- **Villager professions + levels (Minecraft).** Every villager
+  now has a profession — farmer, fletcher, librarian, toolsmith,
+  butcher or cleric — shown by robe colour and hat/apron, each
+  with its own trade list (a butcher buys meat, a fletcher buys
+  sticks/flint/string/feathers and sells arrows and bows, a
+  cleric buys rotten flesh and gold...). Trading earns the
+  villager XP: it levels Novice → Apprentice → Journeyman →
+  Expert → Master (thresholds compressed from Minecraft's
+  10/70/150/250 to 10/30/60/100 so a two-player world reaches
+  Master), unlocking better trades — the toolsmith's diamond
+  pickaxe and the cleric's ender pearl are Master trades, shown
+  locked in the panel until then. Profession, villager XP and
+  stock sync from the villager's owner like before, and
+  `/summon villager [farmer|fletcher|librarian|toolsmith|butcher|cleric]`
+  picks a profession. A villager you've traded with (or
+  summoned) now persists on its owner's device across reloads —
+  profession, level, stock and restock timer included. Audit
+  fixes: owner validates trade level/stock before accepting a
+  remote trade, trade range is true 3D distance, remote offhand
+  clears when swapped away, restock display no longer lies for
+  the non-owner. Simplifications: no job-site blocks,
+  gossip, price demand or villages yet; profession is assigned
+  at spawn. Both players should update together — a 0.0.0.88
+  client sees one mixed trade list and won't know professions.
 
 ## What's new in 0.0.0.88
 
