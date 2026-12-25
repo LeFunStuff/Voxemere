@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.90**
+**Version 0.0.0.91**
 
 ## Play
 
@@ -11,6 +11,28 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.91
+
+- **Offhand torch / block / food (Minecraft).** The offhand is no
+  longer shield-only: with a sword, tool or empty hand in your main
+  hand, right-click (or R / tap on touch) places the **offhand
+  torch or block** — holding keeps placing — or eats the **offhand
+  food**. Buckets, seeds, eggs, ender pearls, hoe, shears and flint
+  & steel work from the offhand too. Your main hand still wins when
+  it has a use of its own (a block/food/bow in the main hand is
+  used first), and the offhand shield still blocks as before.
+  Offhand items now show in your left hand in first and third
+  person. Bow, fishing rod and armour stay main-hand items.
+- **Mossy + cracked stone bricks (Minecraft, ids 188–189).**
+  **Mossy stone bricks** craft from 1 stone bricks + 1 leaves
+  (leaves stand in for Minecraft's vine, which Voxemere doesn't
+  have yet); **cracked stone bricks** smelt from stone bricks
+  beside a furnace. Pickaxe-mined (needed for drops), blast
+  resistance 6. `/give mossy_stone_bricks / cracked_stone_bricks`,
+  `/setblock` and `/fill` work; both are in the creative
+  catalogue. Both players should update together — a 0.0.0.90
+  client won't know ids 188–189.
 
 ## What's new in 0.0.0.90
 
