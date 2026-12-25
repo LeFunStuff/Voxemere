@@ -254,7 +254,8 @@ export function damage(n, by = 'the world', opts = {}) {
   }
   // Protection enchantment (Minecraft EPF, simplified): each level
   // across worn pieces cuts what is left by 4%, capped at 80%.
-  const prot = armourBypass ? 0 : (state.hooks.protectionLevels?.() || 0);
+  const prot = (opts.force || ['drowning', 'starved', 'the void', 'the /kill command'].includes(by))
+    ? 0 : (state.hooks.protectionLevels?.() || 0); // Protection also cuts falls (Minecraft)
   if (prot > 0) n = n * (1 - Math.min(0.8, 0.04 * prot));
   const resist = activeEffect('resistance');
   if (resist && !opts.force && by !== 'the void')
@@ -819,7 +820,7 @@ const BLOCK_IDS = {
   tnt: 147, 'flint and steel': 148,
   'lapis lazuli ore': 149, 'lapis ore': 149, 'lapis lazuli': 150, lapis: 150,
   obsidian: 151, 'sugar cane': 152, paper: 153, book: 154,
-  'enchanting table': 155, 'enchantment table': 155,
+  'enchanting table': 155, 'enchantment table': 155, bookshelf: 156,
   'leather helmet': 120, 'leather chestplate': 121, 'leather leggings': 122,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
@@ -829,7 +830,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 155 ? id : null;
+  return String(id) === n && id >= 0 && id <= 156 ? id : null;
 }
 
 function resolveTarget(selector) {
