@@ -520,7 +520,7 @@ const BLOCK_IDS = {
   stick: 25, 'wooden pickaxe': 26, 'stone pickaxe': 27, 'wooden axe': 28,
   'stone axe': 29, 'wooden shovel': 30, 'stone shovel': 31,
   'wooden sword': 32, 'stone sword': 33,
-  'coal ore': 34, coal: 35, furnace: 36, charcoal: 37,
+  'coal ore': 34, coal: 35, furnace: 36, charcoal: 37, torch: 38,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -529,7 +529,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 37 ? id : null;
+  return String(id) === n && id >= 0 && id <= 38 ? id : null;
 }
 
 function resolveTarget(selector) {
