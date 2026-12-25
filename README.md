@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.52**
+**Version 0.0.0.53**
 
 ## Play
 
@@ -11,6 +11,19 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.53
+
+- Gold (Minecraft): gold ore generates deep (y≤8); mine it with an
+  iron-or-better pickaxe for raw gold, smelt raw gold (or gold ore)
+  into gold ingots, then craft golden pickaxe/axe/shovel/sword —
+  the fastest mining tools in the game, but only 32 durability and
+  wood-tier damage, and a golden pickaxe cannot harvest iron, gold
+  or diamond ore. /give gold_ore, raw_gold, gold_ingot, golden_*
+  tools and golden_apple all work; /setblock and /fill gold_ore too.
+- Golden apple: 8 gold ingots + 1 apple. Always edible, even on a
+  full hunger bar; restores 4 hunger with high saturation and
+  grants 5s of Regeneration II. (Absorption hearts not yet modelled.)
 
 ## What's new in 0.0.0.52
 
