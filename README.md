@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.48**
+**Version 0.0.0.49**
 
 ## Play
 
@@ -11,6 +11,27 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.49
+
+- Coal ore generates underground (Minecraft): mine it with a pickaxe
+  to get coal (fist-mining drops nothing, like stone). Coal and
+  charcoal are furnace fuel.
+- Furnace: craft from 8 cobblestone, placeable, and smelting lives
+  at the top of the Crafting tab — 1 coal/charcoal smelts up to 8
+  items (cobblestone→stone, sand→glass, log→charcoal, coal
+  ore→coal), with XP. /give coal, furnace, charcoal and coal_ore
+  all work; coal/charcoal can't be setblock-placed (they're items).
+- Audit fixes: switching creative→adventure/spectator no longer
+  leaves creative privileges stuck on (and spectator flight actually
+  engages); /fill can't place items/fluids or run while dead, and
+  /gamemode while dead no longer flips creative on behind the death
+  screen; reloading after death respawns you at spawn instead of
+  reviving at 1 HP on your corpse; the log↔planks crafting loop no
+  longer farms infinite XP; an empty bucket only scoops real ocean,
+  not any cave below sea level; death closes the inventory and
+  clears effects/burning/air; the locator bar sits above the
+  hearts/hunger row instead of underneath it.
 
 ## What's new in 0.0.0.48
 
