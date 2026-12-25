@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.100**
+**Version 0.0.0.101**
 
 ## Play
 
@@ -11,6 +11,28 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.101
+
+- **Dry caves + honest buckets (Minecraft).** The sea is a visual
+  plane at y=12.82 over lowlands, but the water now only exists in
+  the column above the seabed: a cave dug under the ocean floor no
+  longer makes you swim, drown, see underwater fog, float dropped
+  items, float boats, or scoop a bucket full of water out of dry
+  air. An empty bucket scoops the sea only when you aim at its
+  surface within reach or are swimming in it. Pouring a bucket
+  respects your aim too: pouring into a source of the same fluid
+  just empties the bucket (no second source dumped at your feet),
+  aiming at a solid face fails and keeps the bucket, and standing
+  on the ground aiming at the sky does nothing — only the falling
+  MLG fallback still pours at your feet. Buckets can pour onto
+  torches, crops and sugar cane, washing them away as the stream
+  would. A lava bucket emptied into the sea makes obsidian, a boat
+  placed in a seabed cave sits on the cave floor, and creative-mode
+  scooping/milking fills the bucket like Minecraft. Simplification: a submerged roof dams the fake sea below
+  it (placed water still behaves normally). Both players should
+  update together — a 0.0.0.100 client still swims and scoops in
+  seabed caves.
 
 ## What's new in 0.0.0.100
 
