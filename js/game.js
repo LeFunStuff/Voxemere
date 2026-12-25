@@ -349,11 +349,11 @@ function die(by, opts = {}) {
   const deathMsg = { 'a fall': 'fell from a high place', 'the void': 'fell out of the world',
     'lava': 'tried to swim in lava', 'fire': 'burned to death', 'drowning': 'drowned', 'suffocation': 'suffocated in a wall',
     'starved': 'starved to death', 'poison': 'died of poison', 'the /kill command': 'was killed by /kill', 'the /damage command': 'was killed by /damage' }[by]
-    || `was slain by ${by}`;
-  if (sub) sub.textContent = `You ${deathMsg} · Score ${state.score.kills} kills / ${state.score.deaths} deaths`;
+    || `was slain by ${String(by).replace(/^a ([aeiou])/i, 'an $1')}`;
+  if (sub) sub.textContent = `You ${deathMsg.replace(/^was /, 'were ')} · Score ${state.score.kills} kills / ${state.score.deaths} deaths`;
   deathEl.style.display = 'grid';
   try { document.exitPointerLock?.(); } catch {}
-  killFeed(`☠️ You ${deathMsg}`);
+  killFeed(`☠️ You ${deathMsg.replace(/^was /, 'were ')}`);
   // Attribution: command kills never credit a player; a direct player
   // hit credits its attacker; environmental deaths (knocked into
   // lava/the void/a fall) credit a player hit landed in the last 5s.
