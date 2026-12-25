@@ -116,6 +116,10 @@ export const BLOCKS = {
   13: { name: 'snow',           tiles: { top: 14, side: 18, bottom: 2  }, solid: true,  opaque: true  },
   14: { name: 'gravel',         tiles: { top: 15, side: 15, bottom: 15 }, solid: true,  opaque: true  },
   15: { name: 'crafting table', tiles: { top: 16, side: 17, bottom: 6  }, solid: true,  opaque: true  },
+  16: { name: 'water',          tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, liquid: true, source: true },
+  17: { name: 'flowing water',  tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, liquid: true },
+  18: { name: 'bucket',         tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  19: { name: 'water bucket',   tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, item: true },
 };
 
 // ---- deterministic noise ---------------------------------------------------
@@ -267,8 +271,6 @@ const FACES = [
   { dir: [0, 0, -1], shade: 0.70, kind: 'side',   corners: [[1, 0, 0], [0, 0, 0], [1, 1, 0], [0, 1, 0]] },
   { dir: [0, 0,  1], shade: 0.70, kind: 'side',   corners: [[0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]] },
 ];
-for (const f of FACES) f.tang = [0, 1, 2].filter(a => f.dir[a] === 0);
-const AO_F = [0.52, 0.70, 0.85, 1.0];
 function tileUV(tile, u, v) {
   const col = tile % 4, row = Math.floor(tile / 4);
   const inset = 0.5 / 64; // half-texel inset against atlas bleeding
@@ -404,6 +406,16 @@ export function createWorld(opts = {}) {
     return genBlock(x, y, z);
   }
   const isSolid = (x, y, z) => !!(BLOCKS[getBlock(x, y, z)] || BLOCKS[0]).solid;
+  const isWater = (x, y, z) => { const b = getBlock(x, y, z); return b === 16 || b === 17; };
+  // Water simulation state: sources are persisted/broadcast block 16;
+  // flowing block 17 is recomputed locally on every client from sources
+  // (never persisted/broadcast, so flow costs no DB/Realtime traffic).
+  const waterSources = new Set(), waterFlowing = new Set();
+  let waterTimer = 0, waterDirty = true;
+  for (const [k, b] of edits) if (b === 16) waterSources.add(k);
+  const waterMaterial = scene ? new THREE.MeshLambertMaterial({
+    color: 0x1f6fd6, transparent: true, opacity: 0.68, depthWrite: false,
+    emissive: 0x0a2c5e, emissiveIntensity: 0.55, side: THREE.DoubleSide }) : null;
 
   // ---- material / atlas ----------------------------------------------------
   let material = null, atlasTexture = null;
@@ -482,14 +494,12 @@ export function createWorld(opts = {}) {
     // Faces far below their column top (caves, under canopy/platforms)
     // darken; exposed terrace risers and beaches stay full-bright. This
     // replaces the old absolute-y depth gradient that darkened lowlands.
-    const glowPts = meshChunk.glow || (meshChunk.glow = []);
-    glowPts.length = 0; // flat xyz triples, scratch reused across rebuilds
+    const glowPts = [];
     for (let y = 0; y <= Math.min(chunk.maxY ?? 0, WORLD_HEIGHT - 1); y++)
       for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++)
-        if (data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] === 12 && glowPts.length < 192)
-          glowPts.push(lx + 0.5, y + 0.5, lz + 0.5);
-    const colTop = meshChunk.colTop || (meshChunk.colTop = new Int16Array((CHUNK_SIZE + 2) * (CHUNK_SIZE + 2)));
-    const ao = meshChunk.ao || (meshChunk.ao = [0, 0, 0, 0]);
+        if (data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] === 12 && glowPts.length < 96)
+          glowPts.push([lx + 0.5, y + 0.5, lz + 0.5]);
+    const colTop = new Int16Array((CHUNK_SIZE + 2) * (CHUNK_SIZE + 2));
     for (let lz = -1; lz <= CHUNK_SIZE; lz++) for (let lx = -1; lx <= CHUNK_SIZE; lx++) {
       let top = -1;
       for (let y = WORLD_HEIGHT - 1; y >= 0; y--) {
@@ -504,7 +514,7 @@ export function createWorld(opts = {}) {
         for (let lx = 0; lx < CHUNK_SIZE; lx++) {
           const idx = (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
           const b = data[idx];
-          if (!b) continue;
+          if (!b || b >= 16) continue; // water gets its own translucent mesh; items never placed
           const def = BLOCKS[b];
           const interior = lx > 0 && lx < CHUNK_SIZE - 1 && lz > 0 && lz < CHUNK_SIZE - 1;
           for (let fi = 0; fi < 6; fi++) {
@@ -519,23 +529,24 @@ export function createWorld(opts = {}) {
             let tile = def.tiles[face.kind];
             // Baked per-vertex ambient occlusion (Minecraft-style corner
             // darkening): neighbours in the face plane occlude the vertex.
-            const t0 = face.tang[0], t1 = face.tang[1];
-            const nx = lx + face.dir[0], ny = y + face.dir[1], nz = lz + face.dir[2];
-            for (let ci2 = 0; ci2 < 4; ci2++) {
-              const c = face.corners[ci2];
-              const s1 = c[t0] ? 1 : -1, s2 = c[t1] ? 1 : -1;
-              const a = [nx, ny, nz]; a[t0] += s1;
-              const b2 = [nx, ny, nz]; b2[t1] += s2;
-              const cc = [nx, ny, nz]; cc[t0] += s1; cc[t1] += s2;
-              const na = local(a[0], a[1], a[2]), nb2 = local(b2[0], b2[1], b2[2]), nc = local(cc[0], cc[1], cc[2]);
-              const o1 = !!(na && BLOCKS[na].opaque), o2 = !!(nb2 && BLOCKS[nb2].opaque), oc = !!(nc && BLOCKS[nc].opaque);
-              ao[ci2] = AO_F[(o1 && o2) ? 0 : 3 - (o1 + o2 + oc)];
-            }
+            const aoF = [0.52, 0.70, 0.85, 1.0];
+            const tang = [0,1,2].filter(a => face.dir[a] === 0);
+            const nb = [lx + face.dir[0], y + face.dir[1], lz + face.dir[2]];
+            const opaqueAt = (c) => { const n = local(c[0], c[1], c[2]);
+              return !!(n && BLOCKS[n] && BLOCKS[n].opaque); };
+            const ao = face.corners.map(c => {
+              const s1 = c[tang[0]] ? 1 : -1, s2 = c[tang[1]] ? 1 : -1;
+              const a = [...nb]; a[tang[0]] += s1;
+              const b2 = [...nb]; b2[tang[1]] += s2;
+              const cc = [...nb]; cc[tang[0]] += s1; cc[tang[1]] += s2;
+              const o1 = opaqueAt(a), o2 = opaqueAt(b2), oc = opaqueAt(cc);
+              return aoF[(o1 && o2) ? 0 : 3 - (o1 + o2 + oc)];
+            });
             // Depth gradient: underground/cave faces darken with depth;
             // glow blocks stay warm-bright (emissive feel, no extra lights).
             const topHere = colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)];
             const depthBelow = Math.max(0, topHere - y);
-            const skyF = b === 12 ? 1 : Math.max(0.40, 1 - depthBelow * 0.10);
+            const skyF = b === 12 ? 1 : Math.max(0.34, 1 - depthBelow * 0.11);
             const shade = (b === 12 ? 1.4 : face.shade) * skyF;
             // Per-block tint: subtle deterministic jitter kills the flat
             // tiled look; grass/leaves get biome patch hue (yellow-green
@@ -572,12 +583,12 @@ export function createWorld(opts = {}) {
             }
             if (glowPts.length && b !== 12) {
               let glow = 0;
-              for (let gi = 0; gi < glowPts.length; gi += 3) {
-                const dx = glowPts[gi] - (lx + 0.5), dy = glowPts[gi + 1] - (y + 0.5), dz = glowPts[gi + 2] - (lz + 0.5);
+              for (const gp of glowPts) {
+                const dx = gp[0] - (lx + 0.5), dy = gp[1] - (y + 0.5), dz = gp[2] - (lz + 0.5);
                 const d2 = dx * dx + dy * dy + dz * dz;
-                if (d2 < 64) glow = Math.max(glow, 1 - Math.sqrt(d2) / 8);
+                if (d2 < 49) glow = Math.max(glow, 1 - Math.sqrt(d2) / 7);
               }
-              if (glow > 0) { const g = glow * glow * 1.0;
+              if (glow > 0) { const g = glow * glow * 0.85;
                 tr += g; tg += g * 0.72; tb += g * 0.38; }
             }
             if (vCount + 4 > cap) grow();
@@ -693,8 +704,8 @@ export function createWorld(opts = {}) {
           quad(lx + ox, top + 1, lz + oz, 1, 0, 0.07, 0.34, 0, 0.35, 0.85, 0.30, 1.1);
           const cols = [[1.5,0.35,0.35],[1.5,1.25,0.30],[1.45,1.45,1.45],[1.25,0.55,1.35]];
           const c = cols[Math.floor(hash3(wx, top, wz, 829) * 4) % 4];
-          quad(lx + ox, top + 1.30, lz + oz, 1, 0, 0.15, 0.19, 7, c[0], c[1], c[2], 1.15);
-          quad(lx + ox, top + 1.30, lz + oz, 0, 1, 0.15, 0.19, 7, c[0], c[1], c[2], 1.15);
+          quad(lx + ox, top + 1.30, lz + oz, 1, 0, 0.16, 0.20, 13, c[0], c[1], c[2], 1.15);
+          quad(lx + ox, top + 1.30, lz + oz, 0, 1, 0.16, 0.20, 13, c[0], c[1], c[2], 1.15);
         }
       }
     }
@@ -720,6 +731,51 @@ export function createWorld(opts = {}) {
       scene.add(chunk.mesh);
     }
     chunk.dirty = false;
+    meshWater(chunk);
+  }
+
+
+  function meshWater(chunk) {
+    if (!scene || !waterMaterial) return;
+    const { cx, cz, data } = chunk;
+    const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE;
+    const pos = [], nor = [], idx = [];
+    const at = (lx, y, lz) => (lx >= 0 && lx < CHUNK_SIZE && lz >= 0 && lz < CHUNK_SIZE && y >= 0 && y < WORLD_HEIGHT)
+      ? data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] : getBlock(x0 + lx, y, z0 + lz);
+    for (let y = 0; y < WORLD_HEIGHT; y++) for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+      const b = data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
+      if (b !== 16 && b !== 17) continue;
+      const topY = at(lx, y + 1, lz) === 16 || at(lx, y + 1, lz) === 17 ? 1 : 0.875; // surface sits below rim
+      for (const face of FACES) {
+        const n = at(lx + face.dir[0], y + face.dir[1], lz + face.dir[2]);
+        if (n === 16 || n === 17 || (n && BLOCKS[n] && BLOCKS[n].opaque)) continue;
+        const ndx = pos.length / 3;
+        for (const c of face.corners) {
+          pos.push(lx + c[0], y + (c[1] ? topY : 0), lz + c[2]);
+          nor.push(face.dir[0], face.dir[1], face.dir[2]);
+        }
+        idx.push(ndx, ndx + 1, ndx + 2, ndx + 2, ndx + 1, ndx + 3);
+      }
+    }
+    if (!idx.length) {
+      if (chunk.waterMesh) { scene.remove(chunk.waterMesh); chunk.waterMesh.geometry.dispose(); chunk.waterMesh = null; }
+      return;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    geo.setIndex(idx);
+    geo.boundingSphere = new THREE.Sphere(
+      new THREE.Vector3(CHUNK_SIZE / 2, WORLD_HEIGHT / 2, CHUNK_SIZE / 2),
+      Math.hypot(CHUNK_SIZE, WORLD_HEIGHT, CHUNK_SIZE) / 2);
+    if (chunk.waterMesh) { chunk.waterMesh.geometry.dispose(); chunk.waterMesh.geometry = geo; }
+    else {
+      chunk.waterMesh = new THREE.Mesh(geo, waterMaterial);
+      chunk.waterMesh.position.set(x0, 0, z0);
+      chunk.waterMesh.matrixAutoUpdate = false; chunk.waterMesh.updateMatrix();
+      chunk.waterMesh.renderOrder = 3; chunk.waterMesh.frustumCulled = false;
+      scene.add(chunk.waterMesh);
+    }
   }
 
   function markDirtyAround(x, z) {
@@ -776,6 +832,9 @@ export function createWorld(opts = {}) {
     x = Math.floor(x); y = Math.floor(y); z = Math.floor(z); b = b | 0;
     if (y < 0 || y >= WORLD_HEIGHT || !BLOCKS[b]) return false;
     setOverlay(x, y, z, b);
+    if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
+    else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
+    if (b !== 17) waterFlowing.delete(key3(x, y, z));
     const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
     const c = chunks.get(chunkKey(cx, cz));
     if (c) { c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b; if (b && y > c.maxY) c.maxY = y; }
@@ -968,6 +1027,60 @@ export function createWorld(opts = {}) {
     }
   }
 
+
+  // ---- water flow ----------------------------------------------------------
+  // Simple Minecraft-like flow: source level 8, falls straight down as a
+  // falling column, spreads sideways losing 1 level per block (max 7) when
+  // supported. Recomputed from sources; flowing cells are local-only.
+  function simulateWater() {
+    waterDirty = false;
+    const p = playerPos();
+    const desired = new Map(); // key -> level
+    const queue = [];
+    for (const k of waterSources) {
+      const [x, y, z] = k.split(',').map(Number);
+      if (Math.abs(x - p.x) > 48 || Math.abs(z - p.z) > 48) continue;
+      if (getBlock(x, y, z) !== 16) continue;
+      desired.set(k, 8); queue.push([x, y, z, 8]);
+    }
+    const passable = (x, y, z) => { const b = getBlock(x, y, z); return b === 0 || b === 17; };
+    let guard = 0;
+    while (queue.length && guard++ < 6000) {
+      const [x, y, z, level] = queue.shift();
+      if (desired.get(key3(x, y, z)) !== level) continue;
+      if (y > 0 && passable(x, y - 1, z)) {
+        const k = key3(x, y - 1, z);
+        if ((desired.get(k) || 0) < 8) { desired.set(k, 8); queue.push([x, y - 1, z, 8]); } // falling column
+        continue; // falling water does not spread sideways
+      }
+      if (level <= 1) continue;
+      for (const [dx, dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nx = x + dx, nz = z + dz, k = key3(nx, y, nz);
+        if (!passable(nx, y, nz)) continue;
+        if ((desired.get(k) || 0) < level - 1) { desired.set(k, level - 1); queue.push([nx, y, nz, level - 1]); }
+      }
+    }
+    // Apply diffs (local only: no broadcast, no persistence).
+    for (const k of [...waterFlowing]) {
+      if (!desired.has(k)) {
+        const [x, y, z] = k.split(',').map(Number);
+        waterFlowing.delete(k);
+        if (getBlock(x, y, z) === 17) applyEdit(x, y, z, 0, { broadcast: false, persist: false, source: 'water' });
+      }
+    }
+    for (const k of desired.keys()) {
+      const [x, y, z] = k.split(',').map(Number);
+      if (getBlock(x, y, z) === 0) {
+        waterFlowing.add(k);
+        applyEdit(x, y, z, 17, { broadcast: false, persist: false, source: 'water' });
+      }
+    }
+  }
+  function updateWater(dt = 0) {
+    waterTimer -= dt;
+    if (waterDirty || waterTimer <= 0) { waterTimer = 0.35; simulateWater(); }
+  }
+
   // ---- raycast (voxel DDA) ---------------------------------------------------
   function raycastBlock(origin, dir, maxDist = 6) {
     const o = Array.isArray(origin) ? { x: origin[0], y: origin[1], z: origin[2] } : origin;
@@ -1151,7 +1264,7 @@ export function createWorld(opts = {}) {
     } catch (e) { console.info('[VoxWorld] sky extras unavailable:', e && e.message); }
   }
   const SKY = {
-    day: [0.53, 0.78, 0.98], sunset: [0.98, 0.55, 0.30], night: [0.10, 0.15, 0.30],
+    day: [0.53, 0.78, 0.98], sunset: [0.98, 0.55, 0.30], night: [0.08, 0.11, 0.24],
   };
   let daylightCycle = true, frozenTime = null, worldBorder = null;
   function timeOfDay() {
@@ -1197,22 +1310,18 @@ export function createWorld(opts = {}) {
     const sunDir = { x: Math.cos(ang), y: elev, z: 0.35 };
     const dl = Math.hypot(sunDir.x, sunDir.y, sunDir.z);
     sunDir.x /= dl; sunDir.y /= dl; sunDir.z /= dl;
-    // Snap shadow camera anchor to a 0.5 grid: stops shadow-edge shimmer
-    // while walking (texel swimming) at zero cost.
-    const sx = Math.round(p.x * 2) / 2, sy = Math.round(p.y * 2) / 2, sz = Math.round(p.z * 2) / 2;
     if (lights.sun) {
-      lights.sun.intensity = 0.42 + dayF * 1.45; // blue moonlight floor at night
-      if (lights.sun.color) lights.sun.color.setRGB(
-        lerp(0.55, 1, dayF), lerp(0.65, 0.97, dayF), lerp(0.95, 0.9, dayF));
-      lights.sun.position.set(sx + sunDir.x * 90, sy + Math.max(sunDir.y, 0.06) * 90, sz + sunDir.z * 90);
+      lights.sun.intensity = 0.28 + dayF * 1.55;
+      if (lights.sun.color) lights.sun.color.setRGB(1, lerp(0.55, 0.97, dayF), lerp(0.35, 0.9, dayF));
+      lights.sun.position.set(p.x + sunDir.x * 90, p.y + Math.max(sunDir.y, 0.06) * 90, p.z + sunDir.z * 90);
       if (lights.sun.target) {
-        lights.sun.target.position.set(sx, sy, sz);
+        lights.sun.target.position.set(p.x, p.y, p.z);
         if (scene && lights.sun.target.parent !== scene) { try { scene.add(lights.sun.target); } catch (e) {} }
         if (lights.sun.target.updateMatrixWorld) lights.sun.target.updateMatrixWorld();
       }
     }
     if (lights.hemi) {
-      lights.hemi.intensity = 0.46 + dayF * 0.34;
+      lights.hemi.intensity = 0.34 + dayF * 0.42;
       if (lights.hemi.color) lights.hemi.color.setRGB(
         lerp(0.35, 0.75, dayF), lerp(0.42, 0.89, dayF), lerp(0.65, 1.0, dayF));
       if (lights.hemi.groundColor) lights.hemi.groundColor.setRGB(
@@ -1250,7 +1359,7 @@ export function createWorld(opts = {}) {
     // Unload far chunks (edits overlay + procedural gen make this lossless).
     for (const [k, c] of [...chunks]) {
       if (Math.max(Math.abs(c.cx - pcx), Math.abs(c.cz - pcz)) > renderDistance + 1) {
-        if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); }
+        if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); } if (c.waterMesh) { scene && scene.remove(c.waterMesh); c.waterMesh.geometry.dispose(); }
         chunks.delete(k);
       }
     }
@@ -1290,6 +1399,7 @@ export function createWorld(opts = {}) {
       built++;
     }
     updateSky();
+    updateWater(dt);
   }
 
   function loadedRadius() {
@@ -1314,7 +1424,7 @@ export function createWorld(opts = {}) {
     if (flushTimer) clearTimeout(flushTimer);
     if (lsTimer) clearTimeout(lsTimer);
     for (const c of chunks.values()) {
-      if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); }
+      if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); } if (c.waterMesh) { scene && scene.remove(c.waterMesh); c.waterMesh.geometry.dispose(); }
     }
     chunks.clear(); buildQueue.length = 0; listeners.clear();
     for (const o of [stars, sunSprite, moonSprite]) {
@@ -1330,7 +1440,9 @@ export function createWorld(opts = {}) {
 
   const world = {
     BLOCKS,
-    getBlock, setBlock, fill, applyRemoteEdit, applyRemoteFill, isSolid, groundHeight, spawnPoint,
+    getBlock, setBlock, fill, applyRemoteEdit, applyRemoteFill, isSolid, isWater, updateWater,
+    waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size }),
+    groundHeight, spawnPoint,
     raycastBlock, resolveMovement,
     collide: resolveMovement, // alias
     playerPos, playerVel,
