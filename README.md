@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.54**
+**Version 0.0.0.55**
 
 ## Play
 
@@ -11,6 +11,33 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.55
+
+- Armour (Minecraft): iron, golden and diamond helmet / chestplate /
+  leggings / boots. Craft with 5/8/7/4 of the material (iron ingots,
+  gold ingots, diamonds); no leather set yet — nothing in the game
+  drops leather. Armour points are Minecraft's (iron 2/6/5/2 = 15,
+  gold 2/5/3/1 = 11, diamond 3/8/6/3 = 20) and each point cuts
+  damage by 4% (points/25, capped at 80%). That covers PvP melee,
+  arrows, fire, lava and falls; drowning, starvation, the void and
+  /kill bypass armour, as in Minecraft.
+- Wearing it: four armour slots in the inventory (tap/drag a piece
+  in, shift-click to equip/unequip), or right-click / tap while
+  holding a piece to equip-swap it. Worn armour shows as shield
+  icons above your hearts (half icon for an odd point), renders on
+  your character for other players, persists in saves (including
+  export/import and guest local saves), and drops on death unless
+  keepInventory is on. Pieces wear as they absorb hits
+  (Minecraft durability: iron 165/240/225/195, gold 77/112/105/91,
+  diamond 363/528/495/429) and break with a message.
+  /give iron_helmet … golden_chestplate … diamond_boots all work;
+  /setblock and /fill reject armour as items.
+- Golden apple Absorption: eating one now also grants +4 absorption
+  HP (2 gold hearts) for 2 minutes, shown beside your hearts and
+  soaked up before real health. /effect give @s absorption works too.
+- Audit: kill credit now accounts for the target's armour, and /clear
+  also removes worn armour.
 
 ## What's new in 0.0.0.54
 
