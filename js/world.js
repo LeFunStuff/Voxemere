@@ -811,6 +811,44 @@ export function createWorld(opts = {}) {
   // (never persisted/broadcast, so flow costs no DB/Realtime traffic).
   const waterSources = new Set(), waterFlowing = new Set();
   const lavaSources = new Set(), lavaFlowing = new Set();
+  // Fluid levels from the last simulation (0.0.0.102): key -> level
+  // (source = max). Currents are derived from the level gradient, so
+  // flowing water pushes entities downstream like Minecraft.
+  const waterLevels = new Map(), lavaLevels = new Map();
+  function flowAt(x, y, z) {
+    const cx = Math.floor(x), cy = Math.floor(y), cz = Math.floor(z);
+    for (const [levels, srcId, flowId, through, maxLevel, lava] of [
+      [waterLevels, 16, 17, waterThrough, 8, false],
+      [lavaLevels, 20, 21, lavaThrough, 4, true]]) {
+      const k = key3(cx, cy, cz);
+      const my = levels.get(k);
+      if (my === undefined) continue;
+      let vx = 0, vz = 0;
+      for (const [dx, dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nk = key3(cx + dx, cy, cz + dz);
+        let nl = levels.get(nk);
+        if (nl === undefined) {
+          const nb = getBlock(cx + dx, cy, cz + dz);
+          // Open air at the stream's edge pulls; a solid bank doesn't.
+          nl = (nb === 0 || nb === flowId || through.has(nb)) ? 0 : my;
+        }
+        vx += (my - nl) * dx; vz += (my - nl) * dz;
+      }
+      vx /= maxLevel * 0.5; vz /= maxLevel * 0.5;
+      const mag = Math.hypot(vx, vz);
+      if (mag > 1) { vx /= mag; vz /= mag; }
+      // Waterfall: fluid above and nothing solid below drags you down.
+      const above = levels.has(key3(cx, cy + 1, cz));
+      const belowB = getBlock(cx, cy - 1, cz);
+      const down = above && !(BLOCKS[belowB]?.solid) ? 1 : 0;
+      if (!vx && !vz && !down) return null;
+      return { x: vx, z: vz, down, lava, level: my };
+    }
+    return null;
+  }
+  const fluidLevel = (x, y, z) =>
+    waterLevels.get(key3(Math.floor(x), Math.floor(y), Math.floor(z))) ??
+    lavaLevels.get(key3(Math.floor(x), Math.floor(y), Math.floor(z))) ?? 0;
   let waterTimer = 0, waterDirty = true;
   for (const [k, b] of edits) { if (b === 16) waterSources.add(k); if (b === 20) lavaSources.add(k); }
   const lavaMaterial = scene ? new THREE.MeshLambertMaterial({
@@ -2166,7 +2204,7 @@ export function createWorld(opts = {}) {
   // trapdoors and every solid block still dam it.
   const FLOW_THROUGH = new Set([76, 77, 79, 102, 104, 106, 108]);
   const WASH_AWAY = new Set([38, 95, 96, 97, 136, 137, 138, 139, 140, 141, 152]);
-  function simulateFluid(sources, flowing, through, srcId, flowId, maxLevel) {
+  function simulateFluid(sources, flowing, through, levels, srcId, flowId, maxLevel) {
     const p = playerPos();
     const desired = new Map(); // key -> level
     const queue = [];
@@ -2245,11 +2283,13 @@ export function createWorld(opts = {}) {
         const [x, , z] = k.split(',').map(Number);
         markDirtyAround(x, z);
       }
+    levels.clear();
+    for (const [k, level] of desired) levels.set(k, level);
   }
   function simulateWater() {
     waterDirty = false;
-    simulateFluid(waterSources, waterFlowing, waterThrough, 16, 17, 8); // spreads 7
-    simulateFluid(lavaSources, lavaFlowing, lavaThrough, 20, 21, 4);   // lava spreads 3, slower feel
+    simulateFluid(waterSources, waterFlowing, waterThrough, waterLevels, 16, 17, 8); // spreads 7
+    simulateFluid(lavaSources, lavaFlowing, lavaThrough, lavaLevels, 20, 21, 4);   // lava spreads 3, slower feel
     // Minecraft: water meeting a lava SOURCE makes obsidian; water
     // meeting flowing lava makes cobblestone. Deterministic from shared
     // sources, so every client derives the same cell; persist+broadcast
@@ -2825,7 +2865,7 @@ export function createWorld(opts = {}) {
 
   const world = {
     BLOCKS,
-    getBlock, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater,
+    getBlock, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater, flowAt, fluidLevel,
     waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size }),
     groundHeight, floorHeight, spawnPoint, oceanAt, oceanTop, OCEAN_SURFACE,
     raycastBlock, pointInShape, pickBoxes, resolveMovement,
