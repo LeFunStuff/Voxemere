@@ -496,12 +496,19 @@ export const BLOCKS = {
   // top-down while held. Original art.
   205: { name: 'empty map', tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
   206: { name: 'map', tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
+  // Cartography table (0.0.0.114, Minecraft): 4 planks + 2 paper.
+  // Use it while holding a filled map to zoom the map out with paper
+  // (128 -> 256 -> 512 -> 1024 -> 2048, scale in the map metadata)
+  // or clone it with an empty map so both players can carry the same
+  // map. No map locking (that needs glass panes — not in yet).
+  // Original box art: plank body, parchment top with a drawn river.
+  207: { name: 'cartography table', tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: false },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203, 207].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -687,6 +694,11 @@ export function createWorld(opts = {}) {
   // ---- edits overlay -------------------------------------------------------
   const edits = new Map();        // "x,y,z" -> blockId
   const editsByChunk = new Map(); // "cx,cz" -> Map("x,y,z" -> blockId)
+  const editsByColumn = new Map(); // "x,z" -> Map(y -> blockId): map sampling
+  // (0.0.0.114 audit) topBlockAt used to scan every edit in the chunk
+  // with string splits per sampled column — a built-up chunk made
+  // holding a map hitch every resample. setOverlay is the single
+  // choke point for all edit entry paths, so the index lives there.
   const listeners = new Set();
   const pendingDb = new Map();    // "x,y,z" -> {x,y,z,b} awaiting upsert
   // Resync guards (0.0.0.80): editAt stamps every local/remote edit so
@@ -748,6 +760,10 @@ export function createWorld(opts = {}) {
     let m = editsByChunk.get(ck);
     if (!m) { m = new Map(); editsByChunk.set(ck, m); }
     m.set(k, b);
+    const colKey = x + ',' + z;
+    let col = editsByColumn.get(colKey);
+    if (!col) { col = new Map(); editsByColumn.set(colKey, col); }
+    col.set(y, b);
   }
   function saveLocalSoon() {
     if (lsTimer) return;
@@ -881,15 +897,25 @@ export function createWorld(opts = {}) {
     }
     const h = terrainHeight(x, z);
     let gen = { id: surfaceBlock(x, z, h), y: h };
-    if (isTreeAt(x, z)) gen = { id: 4, y: h + trunkHeight(x, z) };
+    if (isTreeAt(x, z)) {
+      // Own canopy top (0.0.0.114 audit): distant trees sampled brown
+      // log while loaded ones sampled green leaf — check the leaf
+      // cap above the trunk (pine spike reaches dy=2).
+      const top = h + trunkHeight(x, z);
+      gen = { id: 4, y: top };
+      for (const dy of [2, 1]) if (leafAt(x, z, x, top + dy, z)) {
+        gen = { id: 6, y: top + dy }; break;
+      }
+    }
     else if (h >= 11 && h <= 13 && [1, 7].includes(gen.id) &&
              hash3(x, h + 1, z, 48) < 0.03) gen = { id: 152, y: h + 1 };
     let best = gen, removedTop = false;
-    const m = editsByChunk.get(chunkKey(cx, cz));
-    if (m) for (const [k, b] of m) {
-      const [ex, ey, ez] = k.split(',').map(Number);
-      if (ex !== x || ez !== z) continue;
-      if (b && ey > best.y) best = { id: b, y: ey };
+    const col = editsByColumn.get(x + ',' + z);
+    if (col) for (const [ey, b] of col) {
+      // >= (0.0.0.114 audit): replacing the surface block at its own
+      // height (grass -> planks floor) used to be invisible on a
+      // distant map until the chunk loaded.
+      if (b && ey >= best.y) best = { id: b, y: ey };
       if (!b && ey === gen.y) removedTop = true;
     }
     if (removedTop && best === gen) { // rare: exact scan fallback
@@ -1324,6 +1350,38 @@ export function createWorld(opts = {}) {
             enderBox(0.0625, 0, 0.0625, 0.9375, 0.5625, 0.9375, 12, 0.34, 0.22, 0.52); // obsidian body
             enderBox(0.0625, 0.5625, 0.0625, 0.9375, 0.875, 0.9375, 12, 0.78, 0.42, 1.18); // purple lid
             enderBox(0.40, 0.36, 0.0, 0.60, 0.72, 0.0625, 13, 0.85, 0.45, 1.60);           // glowing eye
+            continue;
+          }
+          if (b === 207) { // cartography table: plank body, parchment map top (original)
+            const cartoBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
+              const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            cartoBox(0.03, 0, 0.03, 0.97, 0.80, 0.97, 6, 0.95, 0.72, 0.46);       // body
+            cartoBox(0.0, 0.80, 0.0, 1, 0.97, 1, 6, 1.18, 0.90, 0.58);            // tabletop rim
+            cartoBox(0.12, 0.97, 0.12, 0.88, 1.0, 0.88, 14, 1.28, 1.16, 0.92);    // parchment map
+            cartoBox(0.20, 1.0, 0.55, 0.80, 1.02, 0.66, 14, 0.35, 0.62, 1.35);    // drawn river
+            cartoBox(0.24, 1.0, 0.22, 0.48, 1.02, 0.44, 14, 0.55, 1.05, 0.45);    // drawn land
+            cartoBox(0.62, 1.0, 0.24, 0.74, 1.03, 0.36, 11, 1.50, 0.45, 0.40);    // red pin
             continue;
           }
           if (b === 147) { // TNT: bright red body, white band, dark fuse cap (original)
