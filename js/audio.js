@@ -73,6 +73,7 @@ const THROTTLE_MS = {
   bowdraw: 300,
   bowshoot: 120,
   arrowhit: 90,
+  splash: 120,
 };
 
 const clamp01 = (v) => {
@@ -344,6 +345,11 @@ export function createAudio() {
       // Solid thunk.
       tone({ freq: 230, freqEnd: 105, type: 'sine', dur: 0.13, gain: 0.4 });
       noise({ dur: 0.06, gain: 0.22, filterType: 'lowpass', freq: 900 });
+    },
+    splash() {
+      // Water plip + spray (fishing bobber / bite).
+      tone({ freq: 620, freqEnd: 240, type: 'sine', dur: 0.12, gain: 0.22 });
+      noise({ dur: 0.18, gain: 0.16, filterType: 'bandpass', freq: 1800, freqEnd: 700, q: 0.8 });
     },
   };
 
