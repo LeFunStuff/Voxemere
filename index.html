@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.56</title>
+<title>Voxemere 0.0.0.57</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1497,7 +1497,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.56</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.57</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1567,7 +1567,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.56</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.57</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1662,7 +1662,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.56 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.57 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1682,7 +1682,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.56';
+<script>window.__VOX_VERSION='0.0.0.57';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1705,7 +1705,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.56';
+const VOXEMERE_VERSION = '0.0.0.57';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2796,8 +2796,8 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6 };
-const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53 }; // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6 };
+const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78 }; // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
   { out: 15, outCount: 1, needs: { 5: 4 }, label: 'Crafting Table ← 4 Planks' },
@@ -2849,7 +2849,9 @@ const RECIPES = [
   { out: 73, outCount: 1, needs: { 47: 8 }, label: 'Diamond Chestplate ← 8 Diamonds' },
   { out: 74, outCount: 1, needs: { 47: 7 }, label: 'Diamond Leggings ← 7 Diamonds' },
   { out: 75, outCount: 1, needs: { 47: 4 }, label: 'Diamond Boots ← 4 Diamonds' },
-  { out: 76, outCount: 3, needs: { 25: 7 }, label: '3× Ladder ← 7 Sticks' }
+  { out: 76, outCount: 3, needs: { 25: 7 }, label: '3× Ladder ← 7 Sticks' },
+  { out: 77, outCount: 3, needs: { 5: 4, 25: 2 }, label: '3× Oak Fence ← 4 Planks + 2 Sticks' },
+  { out: 78, outCount: 1, needs: { 5: 2, 25: 4 }, label: 'Oak Fence Gate ← 2 Planks + 4 Sticks' }
 ];
 // Smelting (Minecraft furnace): 1 coal/charcoal smelts up to 8 items.
 const SMELT = [
@@ -2870,7 +2872,7 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   55:['pickaxe','gold'], 56:['axe','gold'], 57:['shovel','gold'], 58:['sword','gold'],
   61:['bow','bow'] };
 const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384 }; // Minecraft durability
-const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52], axe: [4,5,15],
+const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52], axe: [4,5,15,77,78,79],
   shovel: [1,2,7,13,14], sword: [6], bow: [] };
 function toolSpeed(id, block) {
   const t = TOOL_INFO[id]; if (!t) return 1;
@@ -2930,7 +2932,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   39:'🟠', 40:'🟠', 41:'⬜', 42:'⛏️', 43:'🪓', 44:'🥄', 45:'🗡️',
   46:'💎', 47:'💎', 48:'⛏️', 49:'🪓', 50:'🥄', 51:'🗡️',
   52:'🟡', 53:'🟡', 54:'🟨', 55:'⛏️', 56:'🪓', 57:'🥄', 58:'🗡️', 59:'🌟🍎',
-  60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜' };
+  60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -2960,7 +2962,7 @@ const stackMax = (id) => [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,
 // Validate a saved/imported slot: real item id, sane count, tool-only
 // durability clamped to the Minecraft max. Garbage becomes empty.
 function cleanSlot(s) {
-  if (!s || !Number.isInteger(s.id) || !BLOCKS[s.id] || s.id <= 0 || [16,17,20,21].includes(s.id)) return null; // fluids aren't items
+  if (!s || !Number.isInteger(s.id) || !BLOCKS[s.id] || s.id <= 0 || [16,17,20,21,79].includes(s.id)) return null; // fluids/open gate aren't items
   const count = Math.floor(s.count);
   if (!Number.isFinite(count) || count <= 0) return null;
   const out = { id: s.id, count: Math.min(stackMax(s.id), count) };
@@ -3292,7 +3294,7 @@ function renderInventory() {
   document.getElementById('inv-tab-creative')?.classList.toggle('hidden', !creativeMode);
   if (creativeMode && invTab === 'creative') {
     // Creative catalogue: search all items, click = infinite stack to hand
-    const items = Object.keys(BLOCKS).filter((id) => +id > 0 && ![16,17,20,21].includes(+id) &&
+    const items = Object.keys(BLOCKS).filter((id) => +id > 0 && ![16,17,20,21,79].includes(+id) &&
       BLOCKS[id].name.toLowerCase().includes(q)).map((idStr) => {
       const id = +idStr;
       const d = document.createElement('div');
@@ -3477,7 +3479,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2};
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8};
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -3902,6 +3904,20 @@ function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return;
     swingViewmodel(true); equipHeldArmour(); return;
   }
   swingViewmodel(true); syncInv();
+  { // Fence gate (Minecraft): use toggles it open/closed, any held item.
+    const hit = currentTarget();
+    if (hit && (hit.block === 78 || hit.block === 79)) {
+      if (hit.block === 79 && // don't close it into the player
+          Math.abs(hit.x + .5 - player.pos.x) < PLAYER_HALF + .5 &&
+          Math.abs(hit.z + .5 - player.pos.z) < PLAYER_HALF + .5 &&
+          hit.y + 1.5 > player.pos.y && hit.y < player.pos.y + PLAYER_HEIGHT) {
+        voxAudio.play?.('error'); return;
+      }
+      world.setBlock(hit.x, hit.y, hit.z, hit.block === 78 ? 79 : 78, { broadcast: true });
+      voxAudio.play?.('place'); blockPop(hit.x, hit.y, hit.z, true);
+      return;
+    }
+  }
   if (!player.ridingBoat) { const nb = nearestBoat(); if (nb && inventory.hotbar[inventory.selected] !== 23) { mountBoat(nb); return; } }
   const id = inventory.hotbar[inventory.selected];
   if (!id) return; // empty hand
@@ -3965,7 +3981,7 @@ function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return;
   if (!hit) return;
   const x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz;
   // don't place inside the player (torches/ladders non-solid: feet ok)
-  if (id !== 38 && id !== 76 && Math.abs(x+.5-player.pos.x)<PLAYER_HALF+.5 && Math.abs(z+.5-player.pos.z)<PLAYER_HALF+.5 && y+1>player.pos.y && y<player.pos.y+PLAYER_HEIGHT) return;
+  if (id !== 38 && id !== 76 && Math.abs(x+.5-player.pos.x)<PLAYER_HALF+.5 && Math.abs(z+.5-player.pos.z)<PLAYER_HALF+.5 && y+((id===77||id===78)?1.5:1)>player.pos.y && y<player.pos.y+PLAYER_HEIGHT) return;
   if (id === 38) { // Minecraft: torch needs a solid block under or beside it
     const sup = [[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].some(([a,b,c]) => BLOCKS[world.getBlock(x+a,y+b,z+c)]?.solid);
     if (!sup) { voxAudio.play?.('error'); addChatMessage('Voxemere', 'A torch needs a solid block under or beside it.'); return; }
@@ -4916,7 +4932,8 @@ function step(dt) {
     const ax = Math.floor(player.pos.x + wishDir.x * 0.62);
     const az = Math.floor(player.pos.z + wishDir.z * 0.62);
     const fy = Math.floor(player.pos.y + 0.1);
-    if (world.isSolid(ax, fy, az) && !world.isSolid(ax, fy + 1, az) &&
+    if (world.isSolid(ax, fy, az) && ![77, 78].includes(world.getBlock(ax, fy, az)) &&
+        !world.isSolid(ax, fy + 1, az) &&
         !world.isSolid(ax, fy + 2, az)) player.jumpBuffer = Math.max(player.jumpBuffer, 0.1);
   }
   // Gravity + jumping (coyote time + input buffering = forgiving jumps).
@@ -5334,7 +5351,7 @@ const voxGameHooks = {
   },
   give: (block, count) => {
     const id = blockIdFromName(block);
-    if (!id || [16,17,20,21].includes(id)) return false; // fluids aren't items
+    if (!id || [16,17,20,21,79].includes(id)) return false; // fluids/open gate aren't items
     const fitted = invAdd(id, count);
     if (fitted < count) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, id, count - fitted, { pickupDelay: 1.2 });
     return true;
