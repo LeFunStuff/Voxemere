@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.27**
+**Version 0.0.0.28**
 
 ## Play
 
@@ -11,6 +11,14 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.28
+
+- Inventory: 36 real slots, freely movable (tap/drag swap anywhere),
+  empty slots truly empty (no icon/name), proper stacking to 64.
+- Block drops: item entities bob/spin, merge nearby stacks to 64,
+  pickup radius with magnet feel. Creative inventory search + infinite.
+- Lava bucket: glowing lava flow (slower, spreads 3), lava damage.
 
 ## What's new in 0.0.0.27
 
