@@ -18,6 +18,7 @@ export const EMOTES = ['wave', 'dance', 'bow', 'cheer', 'sit', 'spin', 'clap'];
 
 const state = {
   health: MAX_HEALTH,
+  absorption: 0, // golden-apple gold hearts (HP), absorbs before health
   hunger: 20, saturation: 5, exhaustion: 0, lastPos: null, regenTick: 0, starveTick: 0,
   dead: false,
   score: { kills: 0, deaths: 0 },
@@ -70,6 +71,7 @@ function el(tag, css, text) {
 
 // --- HUD: hearts, kill feed, death screen --------------------------------
 let heartsEl = null;
+let armourEl = null;
 let hungerEl = null;
 let feedEl = null;
 let deathEl = null;
@@ -92,6 +94,11 @@ function buildHud() {
     'transform:translateX(-50%);z-index:34;font-size:16px;letter-spacing:1px;white-space:nowrap;' +
     'text-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none;');
   heartsEl.id='vox-hearts'; document.body.appendChild(heartsEl);
+  armourEl = el('div',
+    'position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 82px);' +
+    'transform:translateX(-50%);z-index:34;font-size:14px;letter-spacing:1px;white-space:nowrap;' +
+    'text-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none;');
+  armourEl.id='vox-armour'; document.body.appendChild(armourEl);
   hungerEl = el('div',
     'position:fixed;right:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);' +
     'z-index:34;font-size:16px;letter-spacing:1px;white-space:nowrap;' +
@@ -129,12 +136,31 @@ function buildHud() {
   renderHearts();
 }
 
+export function armourPoints() {
+  const p = state.hooks.armourPoints?.() ?? window.VoxArmour?.points?.() ?? 0;
+  return Math.max(0, Math.min(20, Math.floor(p) || 0));
+}
+export function absorption() { return state.absorption; }
 function renderHearts() {
   if (!heartsEl) return;
-  const full = Math.floor(state.health / 2), half = state.health % 2 === 1;
+  const full = Math.floor(state.health / 2);
+  const half = state.health - full * 2 > 0; // armour makes fractional HP
+  const absFull = Math.floor(state.absorption / 2);
+  const absHalf = state.absorption - absFull * 2 > 0;
   heartsEl.textContent = '❤️'.repeat(Math.max(0, full)) + (half ? '💔' : '') +
-    '🖤'.repeat(Math.max(0, 10 - full - (half ? 1 : 0)));
+    '🖤'.repeat(Math.max(0, 10 - full - (half ? 1 : 0))) +
+    (state.absorption > 0
+      ? ' ' + '💛'.repeat(absFull) + (absHalf ? '💛' : '') : '');
   heartsEl.style.display = state.dead ? 'none' : 'block';
+  if (armourEl) {
+    // Minecraft: armour icons sit above the hearts, half icon = odd point.
+    const pts = armourPoints();
+    const fullI = Math.floor(pts / 2), halfI = pts % 2 === 1;
+    armourEl.innerHTML = '🛡️'.repeat(fullI) +
+      (halfI ? '<span style="display:inline-block;clip-path:inset(0 50% 0 0)">🛡️</span>' : '');
+    armourEl.title = pts ? `Armour ${pts} (${pts * 4}% damage reduction)` : '';
+    armourEl.style.display = (!state.dead && pts > 0) ? 'block' : 'none';
+  }
   renderHunger();
 }
 function renderHunger() {
@@ -208,13 +234,31 @@ export function damage(n, by = 'the world', opts = {}) {
     return state.health;
   }
   state.lastHurtAt = now;
+  const raw = n;
+  // Armour (Minecraft): each point cuts damage by 4% (points/25, cap
+  // 80% at 20). Applies to melee, arrows, fire, lava and falls; NOT to
+  // drowning, starvation, the void or /kill (force), as in Minecraft.
+  const armourBypass = opts.force || opts.bypassArmour ||
+    ['drowning', 'starved', 'the void', 'the /kill command'].includes(by);
+  const pts = armourBypass ? 0 : armourPoints();
+  if (pts > 0) {
+    n = n * (1 - Math.min(20, pts) / 25);
+    state.hooks.wearArmour?.(raw); // pieces wear when they absorb
+  }
   const resist = activeEffect('resistance');
   if (resist && !opts.force && by !== 'the void')
-    n = Math.max(0, Math.round(n * Math.max(0, 1 - 0.2 * (resist.amplifier + 1))));
+    n = Math.max(0, n * Math.max(0, 1 - 0.2 * (resist.amplifier + 1)));
   if (!(n > 0)) return state.health;
+  // Absorption gold hearts soak what is left before real health.
+  let absorbed = 0;
+  if (state.absorption > 0 && !opts.force) {
+    absorbed = Math.min(state.absorption, n);
+    state.absorption = Math.max(0, state.absorption - absorbed);
+    n -= absorbed;
+  }
   state.health = Math.max(0, state.health - n);
   renderHearts();
-  state.hooks.onHurt?.(n, by);
+  state.hooks.onHurt?.(n + absorbed, by);
   if (state.health <= 0) die(by);
   return state.health;
 }
@@ -222,6 +266,7 @@ export function damage(n, by = 'the world', opts = {}) {
 function die(by) {
   if (state.dead) return;
   state.dead = true;
+  state.absorption = 0;
   state.effects = {}; // Minecraft: effects clear on death
   state.deathSeq += 1;
   // Shell hides the local body NOW, before the death broadcast, so the
@@ -250,6 +295,7 @@ export function respawn() {
   state.dead = false;
   state.deathSeq += 1;
   state.health = MAX_HEALTH;
+  state.absorption = 0;
   state.effects = {};
   state.hunger = 20; state.saturation = 5; state.exhaustion = 0;
   state.fallStartY = null;
@@ -289,7 +335,8 @@ function sendDamage(hit, dmg, direction, attackerSuffix = '') {
     attacker: (state.hooks.self?.()?.username || 'a player') + attackerSuffix
   };
   state.hooks.sendEvent?.('damage', payload);
-  if (hit.health !== undefined && hit.health - dmg <= 0) {
+  const effDmg = dmg * (1 - Math.min(20, hit.armourPoints || 0) / 25);
+  if (hit.health !== undefined && hit.health - effDmg <= 0) {
     state.score.kills += 1;
     window.VoxXP?.gain?.(7);
     killFeed(`⚔️ You slew ${hit.username || 'a player'} (+7 XP)`);
@@ -307,7 +354,7 @@ export function rangedHit(hit, amount, direction) {
 }
 
 // --- Status effects (/effect): real, timed, Minecraft-named ---------------
-export const EFFECTS = ['speed', 'slowness', 'jump_boost', 'regeneration', 'resistance', 'night_vision'];
+export const EFFECTS = ['speed', 'slowness', 'jump_boost', 'regeneration', 'resistance', 'night_vision', 'absorption'];
 function activeEffect(name) {
   const e = state.effects[name];
   if (!e) return null;
@@ -319,11 +366,23 @@ export function applyEffect(name, seconds = 30, amplifier = 0) {
   if (!EFFECTS.includes(n)) return false;
   state.effects[n] = { until: performance.now() + Math.max(1, Math.min(3600, seconds || 30)) * 1000,
     amplifier: Math.max(0, Math.min(9, amplifier | 0)), lastTick: performance.now() };
+  if (n === 'absorption') { // Minecraft: Absorption I = +4 HP gold hearts
+    state.absorption = Math.max(state.absorption,
+      4 * (state.effects[n].amplifier + 1));
+    renderHearts();
+  }
   return true;
 }
-export function clearEffects() { const had = Object.keys(state.effects).length; state.effects = {}; return had; }
+export function clearEffects() { const had = Object.keys(state.effects).length;
+  state.effects = {}; state.absorption = 0; renderHearts(); return had; }
 function effectTick() {
   const now = performance.now();
+  if (state.absorption > 0 && !activeEffect('absorption')) {
+    state.absorption = 0; renderHearts(); // gold hearts expire with effect
+  }
+  if (armourPoints() !== effectTick._armourPts) {
+    effectTick._armourPts = armourPoints(); renderHearts();
+  }
   for (const name of Object.keys(state.effects)) {
     const e = activeEffect(name);
     if (!e) continue;
@@ -480,8 +539,11 @@ export function onChat(payload = {}) {
 
 // State export/import for shell persistence (player_state).
 export function exportState() {
+  const abs = activeEffect('absorption');
   return { health: state.health, hunger: state.hunger,
-    saturation: state.saturation, score: { ...state.score } };
+    saturation: state.saturation, score: { ...state.score },
+    absorption: state.absorption,
+    absorptionFor: abs ? Math.max(0, (abs.until - performance.now()) / 1000) : 0 };
 }
 export function importState(saved = {}) {
   if (Number.isFinite(saved.health)) {
@@ -495,6 +557,16 @@ export function importState(saved = {}) {
   if (saved.score) {
     state.score.kills = saved.score.kills | 0;
     state.score.deaths = saved.score.deaths | 0;
+  }
+  if (Number.isFinite(saved.absorption)) {
+    state.absorption = Math.max(0, Math.min(40, saved.absorption));
+    if (state.absorption > 0) {
+      const secs = Number.isFinite(saved.absorptionFor) && saved.absorptionFor > 0
+        ? saved.absorptionFor : 120;
+      state.effects.absorption = { until: performance.now() + secs * 1000,
+        amplifier: Math.max(0, Math.ceil(state.absorption / 4) - 1),
+        lastTick: performance.now() };
+    } else delete state.effects.absorption;
   }
   renderHearts();
 }
@@ -544,6 +616,10 @@ const BLOCK_IDS = {
   'golden sword': 58, 'golden apple': 59,
   'gold pickaxe': 55, 'gold axe': 56, 'gold shovel': 57, 'gold sword': 58,
   string: 60, bow: 61, arrow: 62, arrows: 62, flint: 63,
+  'iron helmet': 64, 'iron chestplate': 65, 'iron leggings': 66, 'iron boots': 67,
+  'golden helmet': 68, 'golden chestplate': 69, 'golden leggings': 70, 'golden boots': 71,
+  'gold helmet': 68, 'gold chestplate': 69, 'gold leggings': 70, 'gold boots': 71,
+  'diamond helmet': 72, 'diamond chestplate': 73, 'diamond leggings': 74, 'diamond boots': 75,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -552,7 +628,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 63 ? id : null;
+  return String(id) === n && id >= 0 && id <= 75 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -714,7 +790,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -752,7 +828,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
@@ -1283,6 +1359,7 @@ export function initVoxGame(hooks = {}) {
   window.VoxGame = {
     health, hunger, feed, eat, canSprint: () => state.creative || state.hunger > 6,
     damage, heal, onDeath, respawn, attack, rangedHit, emote, isDead: () => state.dead, deathSeq: () => state.deathSeq,
+    armourPoints, absorption, renderHud: renderHearts,
     applyEffect, clearEffects, effects: () => window.VoxEffects.list(), setWeather, weather: () => state.weather, showTitle,
     runCommand, handleRemoteEvent, killFeed, score, EMOTES, gamemode, isCreative, setGamemode, onGamemodeChange, resolveTarget,
     onLand, onVoidRespawn, onChat, exportState, importState, commands: COMMANDS
