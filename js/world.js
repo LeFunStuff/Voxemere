@@ -183,12 +183,19 @@ export const BLOCKS = {
   // support is mined. Orientation is derived from the support side at
   // mesh time (no per-cell metadata in the overlay).
   76: { name: 'ladder',             tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false },
+  // Fence + gate (0.0.0.57, Minecraft): 1-block visuals whose collision
+  // is 1.5 blocks tall, so they cannot be jumped over. The open gate is
+  // its own world id (no per-cell metadata in the overlay); it is never
+  // an inventory item and drops as the closed gate.
+  77: { name: 'oak fence',          tiles: { top: 6,  side: 6,  bottom: 6  }, solid: true,  opaque: false, collisionHeight: 1.5 },
+  78: { name: 'oak fence gate',     tiles: { top: 6,  side: 6,  bottom: 6  }, solid: true,  opaque: false, collisionHeight: 1.5 },
+  79: { name: 'open fence gate',    tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -596,6 +603,72 @@ export function createWorld(opts = {}) {
           const idx = (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
           const b = data[idx];
           if (!b || BLOCKS[b].item || BLOCKS[b].liquid) continue; // items/fluids never cube-meshed (0.0.0.50: was b>=16, which made coal ore/furnace invisible)
+          if (b >= 77 && b <= 79) { // fence / gate: post + connecting rails
+            const connects = (dx, dz) => {
+              const n = local(lx + dx, y, lz + dz);
+              return n >= 77 && n <= 79 || !!(n && BLOCKS[n] && BLOCKS[n].solid);
+            };
+            const tCol = 6 % 4, tRow = Math.floor(6 / 4); // planks tile
+            const box = (x0, y0, z0, x1, y1, z1) => {
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * 1.08; colours[vi + 1] = face.shade * 0.94;
+                  colours[vi + 2] = face.shade * 0.74;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            const railY = [[0.34, 0.52], [0.72, 0.90]];
+            if (b === 77) {
+              box(0.375, 0, 0.375, 0.625, 1, 0.625); // post
+              for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                if (!connects(dx, dz)) continue;
+                for (const [ry0, ry1] of railY) {
+                  if (dx) box(Math.min(0.5, 0.5 + dx * 0.5), ry0, 0.4375,
+                              Math.max(0.5, 0.5 + dx * 0.5), ry1, 0.5625);
+                  else box(0.4375, ry0, Math.min(0.5, 0.5 + dz * 0.5),
+                           0.5625, ry1, Math.max(0.5, 0.5 + dz * 0.5));
+                }
+              }
+            } else {
+              // Gate axis from its fence line: E/W neighbours (or none)
+              // span x, N/S neighbours span z.
+              const spanX = connects(1, 0) || connects(-1, 0) || !(connects(0, 1) || connects(0, -1));
+              const open = b === 79;
+              for (const end of [0, 1]) { // end posts
+                const a = end ? 0.8125 : 0.0625, c = end ? 0.9375 : 0.1875;
+                if (spanX) box(a, 0, 0.375, c, 1, 0.625); else box(0.375, 0, a, 0.625, 1, c);
+              }
+              for (const [ry0, ry1] of railY) {
+                if (!open) {
+                  if (spanX) box(0.1875, ry0, 0.4375, 0.8125, ry1, 0.5625);
+                  else box(0.4375, ry0, 0.1875, 0.5625, ry1, 0.8125);
+                } else { // swung open against the -axis end post
+                  if (spanX) box(0.0625, ry0, 0.625, 0.1875, ry1, 1);
+                  else box(0.625, ry0, 0.0625, 1, ry1, 0.1875);
+                }
+              }
+              // centre stile on the closed gate
+              if (!open) {
+                if (spanX) box(0.4375, 0.34, 0.4375, 0.5625, 0.90, 0.5625);
+                else box(0.4375, 0.34, 0.4375, 0.5625, 0.90, 0.5625);
+              }
+            }
+            continue;
+          }
           if (b === 76) { // ladder: rails + rungs against its support wall
             // Support side = first solid horizontal neighbour; a floating
             // ladder (e.g. /setblock) renders against the -z side.
@@ -977,7 +1050,8 @@ export function createWorld(opts = {}) {
   }
   function groundHeight(x, z) {
     x = Math.floor(x); z = Math.floor(z);
-    for (let y = WORLD_HEIGHT - 1; y >= 0; y--) if (isSolid(x, y, z)) return y;
+    for (let y = WORLD_HEIGHT - 1; y >= 0; y--) if (isSolid(x, y, z))
+      return y + ((BLOCKS[getBlock(x, y, z)]?.collisionHeight || 1) - 1); // fence top
     return 0;
   }
   // Highest solid at or below y (the floor you are actually over — under
@@ -985,7 +1059,7 @@ export function createWorld(opts = {}) {
   function floorHeight(x, y, z) {
     x = Math.floor(x); z = Math.floor(z);
     for (let yy = Math.min(WORLD_HEIGHT - 1, Math.floor(y)); yy >= 0; yy--)
-      if (isSolid(x, yy, z)) return yy;
+      if (isSolid(x, yy, z)) return yy + ((BLOCKS[getBlock(x, yy, z)]?.collisionHeight || 1) - 1);
     return -1;
   }
 
@@ -1309,7 +1383,7 @@ export function createWorld(opts = {}) {
       else                                { z += stepZ; t = tMaxZ; tMaxZ += tDeltaZ; nx = 0; ny = 0; nz = -stepZ; }
       if (t > maxDist) break;
       const b = getBlock(x, y, z);
-      if (b && (BLOCKS[b].solid || b === 38 || b === 76)) return { x, y, z, block: b, nx, ny, nz, dist: t }; // torch/ladder targetable (Minecraft)
+      if (b && (BLOCKS[b].solid || b === 38 || b === 76 || b === 79)) return { x, y, z, block: b, nx, ny, nz, dist: t }; // torch/ladder/open gate targetable (Minecraft)
     }
     return null;
   }
@@ -1323,13 +1397,19 @@ export function createWorld(opts = {}) {
     const EPS = 0.001;
     const overlaps = () => {
       const x0 = Math.floor(p.x - radius), x1 = Math.floor(p.x + radius - EPS);
-      const y0 = Math.floor(p.y), y1 = Math.floor(p.y + height - EPS);
+      // y0-1: a fence/gate cell below feet level still collides up to
+      // 1.5 blocks (Minecraft), into the cell above it.
+      const y0 = Math.floor(p.y) - 1, y1 = Math.floor(p.y + height - EPS);
       const z0 = Math.floor(p.z - radius), z1 = Math.floor(p.z + radius - EPS);
       const hits = [];
       for (let bx = x0; bx <= x1; bx++)
         for (let by = y0; by <= y1; by++)
-          for (let bz = z0; bz <= z1; bz++)
-            if (isSolid(bx, by, bz)) hits.push([bx, by, bz]);
+          for (let bz = z0; bz <= z1; bz++) {
+            const def = BLOCKS[getBlock(bx, by, bz)];
+            if (!def || !def.solid) continue;
+            const top = by + (def.collisionHeight || 1);
+            if (by < p.y + height - EPS && top > p.y + EPS) hits.push([bx, by, bz, top]);
+          }
       return hits;
     };
     // Y first (gravity/ground), then X, then Z.
@@ -1340,10 +1420,10 @@ export function createWorld(opts = {}) {
       // (rising) collide vertically. Side blocks of a pillar you're
       // falling alongside must NOT ground you (edge-stick slow-mo bug).
       const hits = overlaps().filter(h => delta.y < 0
-        ? h[1] + 1 <= prevY + 0.02
+        ? h[3] <= prevY + 0.02
         : h[1] >= prevY + height - 0.02);
       if (hits.length) {
-        if (delta.y < 0) { p.y = Math.max(...hits.map(h => h[1])) + 1; out.onGround = true; }
+        if (delta.y < 0) { p.y = Math.max(...hits.map(h => h[3])); out.onGround = true; }
         else p.y = Math.min(...hits.map(h => h[1])) - height - EPS;
         out.hitY = true;
       }
@@ -1369,13 +1449,17 @@ export function createWorld(opts = {}) {
       }
     }
     // Standing still on ground still counts as onGround.
-    if (!out.onGround && delta.y <= 0 && Math.abs(p.y - Math.round(p.y)) < 0.02) {
-      const below = p.y - 0.01;
-      if (isSolid(Math.floor(p.x - radius), Math.floor(below), Math.floor(p.z - radius)) ||
-          isSolid(Math.floor(p.x + radius - EPS), Math.floor(below), Math.floor(p.z - radius)) ||
-          isSolid(Math.floor(p.x - radius), Math.floor(below), Math.floor(p.z + radius - EPS)) ||
-          isSolid(Math.floor(p.x + radius - EPS), Math.floor(below), Math.floor(p.z + radius - EPS))) {
-        out.onGround = true;
+    if (!out.onGround && delta.y <= 0 && Math.abs(p.y * 2 - Math.round(p.y * 2)) < 0.04) {
+      // Support top exactly at feet: normal block (cell below) or a
+      // fence/gate top (cell 1.5 below feet, i.e. p.y is x.5).
+      for (const dy of [0.01, 0.51]) {
+        const below = Math.floor(p.y - dy);
+        const corners = [[p.x - radius, p.z - radius], [p.x + radius - EPS, p.z - radius],
+                         [p.x - radius, p.z + radius - EPS], [p.x + radius - EPS, p.z + radius - EPS]];
+        if (corners.some(([cx, cz]) => {
+          const def = BLOCKS[getBlock(Math.floor(cx), below, Math.floor(cz))];
+          return def && def.solid && Math.abs(below + (def.collisionHeight || 1) - p.y) < 0.02;
+        })) { out.onGround = true; break; }
       }
     }
     if (worldBorder !== null) {
@@ -1411,9 +1495,11 @@ export function createWorld(opts = {}) {
       // Snap down up to 0.65 blocks to the highest support under us.
       let best = null;
       for (const [ox, oz] of [[0,0],[-radius,-radius],[radius,-radius],[-radius,radius],[radius,radius]]) {
-        for (let y = Math.floor(p.y - 0.01); y >= Math.floor(p.y - 0.66); y--) {
-          if (isSolid(Math.floor(p.x + ox), y, Math.floor(p.z + oz))) {
-            if (best === null || y + 1 > best) best = y + 1;
+        for (let y = Math.floor(p.y - 0.01); y >= Math.floor(p.y - 1.51); y--) {
+          const def = BLOCKS[getBlock(Math.floor(p.x + ox), y, Math.floor(p.z + oz))];
+          if (def && def.solid) {
+            const top = y + (def.collisionHeight || 1);
+            if (best === null || top > best) best = top;
             break;
           }
         }
