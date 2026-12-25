@@ -1450,7 +1450,7 @@ export function runCommand(raw) {
       // /enchant <target> <enchantment> [level] — held item (Minecraft)
       const target = args[0] ? resolveTarget(args[0]) : null;
       const name = (args[1] || '').toLowerCase().replace(/^minecraft:/, '');
-      const NAMES = ['sharpness', 'efficiency', 'fortune', 'power', 'protection', 'unbreaking'];
+      const NAMES = ['sharpness', 'efficiency', 'fortune', 'power', 'protection', 'unbreaking', 'lure', 'luck_of_the_sea'];
       if (!target || !NAMES.includes(name)) {
         say(`Usage: /enchant <target> <${NAMES.join('|')}> [level]`);
         return true;
@@ -1458,7 +1458,7 @@ export function runCommand(raw) {
       if (args[2] !== undefined && !/^\d+$/.test(args[2])) {
         say('Enchantment level must be a whole number'); return true;
       }
-      const MAXL = { sharpness: 5, efficiency: 5, fortune: 3, power: 5, protection: 4, unbreaking: 3 };
+      const MAXL = { sharpness: 5, efficiency: 5, fortune: 3, power: 5, protection: 4, unbreaking: 3, lure: 3, luck_of_the_sea: 3 };
       const level = Math.min(MAXL[name], args[2] === undefined ? 1 : parseInt(args[2], 10));
       if (target.id === 'all') {
         state.hooks.sendCommandEffect?.('all', 'enchant', { name, level });
