@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.66**
+**Version 0.0.0.67**
 
 ## Play
 
@@ -11,6 +11,29 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.67
+
+- Leather armour (Minecraft): sheep leather now crafts the weakest
+  armour tier — leather cap, tunic, pants and boots (5/8/7/4
+  leather), 7 armour points for the full set (28% damage
+  reduction), Minecraft durability (55/80/75/65). Equips, wears,
+  breaks, drops on death, shows on other players and in the HUD
+  armour row exactly like iron/golden/diamond. /give leather_cap /
+  leather_tunic / leather_pants / leather_boots (helmet/chestplate/
+  leggings aliases work too); /setblock and /fill refuse them as
+  items; they're in the creative catalogue. Armour colours are now
+  keyed by material instead of id ranges, so future tiers slot in
+  cleanly.
+- Audit fixes: /setblock and /fill now refuse shears, leather and
+  mutton as items too (they slipped through the deny list in
+  0.0.0.66 and only failed later with a confusing message). Sheep
+  loot, XP and the kill/shear message now go to the player who
+  killed or sheared the sheep, not the sheep's owner (drops are
+  client-local, so the owner routes them to the actor). Sheep
+  state sync is one batched flock message twice a second instead
+  of one message per sheep, sheep in lava burn on a tick instead
+  of every frame, and malformed mob packets are ignored.
 
 ## What's new in 0.0.0.66
 
