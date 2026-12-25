@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.87**
+**Version 0.0.0.88**
 
 ## Play
 
@@ -11,6 +11,35 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.88
+
+- **Villagers + emerald trading (Minecraft).** Villagers wander by
+  day (and `/summon villager` works): brown robe, big nose, arms
+  folded, nasal "hmm", flee when hurt, drop nothing. **Use one
+  (right-click / tap — tapping trades, it doesn't punch)** to open
+  trading: sell 20 wheat, 22 carrots, 15 coal or 4 iron ingots for
+  an **emerald**; buy 6 bread or 16 arrows for 1 emerald, a book
+  for 7, or a diamond pickaxe for 12. Each trade has limited stock
+  that restocks ~3 minutes after first use, trading earns XP, and
+  a villager you've traded with (or summoned) stays put. Stock is
+  shared: it lives on the villager owner's client and syncs, so
+  both players draw from the same stock. **Emerald ore** also
+  generates deep and rare (iron pickaxe or better, 3–7 XP, Fortune
+  can double it). `/give emerald / emerald_ore`, `/setblock` and
+  `/fill emerald_ore` work; both are in the creative catalogue.
+  Simplifications: one fixed trade list (no professions/levels/
+  gossip/price demand yet), no villages — villagers spawn like
+  animals. Both players should update together — a 0.0.0.87
+  client renders villagers as sheep and won't know ids 179–180.
+- **Ender pearl fix (audit).** Pearl flight is now substepped, so
+  it can't tunnel through doors/trapdoors/walls at low FPS, and
+  landing validates the player's 0.6×1.8 body actually fits —
+  no more embedding in a wall or popping onto a roof; if nowhere
+  safe fits, the pearl fizzles instead of teleporting you into
+  blocks. Also: calm spiders no longer block sleeping, daytime
+  spawns check headroom, and the trade panel owns keyboard/mouse
+  like the other station panels.
 
 ## What's new in 0.0.0.87
 
