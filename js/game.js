@@ -50,10 +50,11 @@ let deathEl = null;
 function buildHud() {
   if (heartsEl) return;
   heartsEl = el('div',
-    'position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 54px);' +
-    'transform:translateX(-50%);z-index:15;font-size:19px;letter-spacing:2px;' +
+    '/*hearts*/' +
+    'position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);' +
+    'transform:translateX(-50%);z-index:34;font-size:16px;letter-spacing:1px;white-space:nowrap;' +
     'text-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none;');
-  document.body.appendChild(heartsEl);
+  heartsEl.id='vox-hearts'; document.body.appendChild(heartsEl);
 
   feedEl = el('div',
     'position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));' +
@@ -186,6 +187,7 @@ export function handleRemoteEvent(event, payload = {}) {
     if (payload.effect === 'heal') heal(payload.amount || MAX_HEALTH);
     else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command');
     else if (payload.effect === 'give') state.hooks.give?.(payload.block, payload.count || 1);
+    else if (payload.effect === 'gamemode' && payload.mode) setGamemode(payload.mode);
     else if (payload.effect === 'tp' && payload.pos) {
       state.hooks.teleport?.(payload.pos.x, payload.pos.y, payload.pos.z);
     }
@@ -291,13 +293,14 @@ function tickFall() {
 const BLOCK_IDS = {
   air: 0, grass: 1, dirt: 2, stone: 3, log: 4, planks: 5, leaves: 6,
   sand: 7, glass: 8, brick: 9, cobblestone: 10, bedrock: 11,
-  'glow block': 12, glow: 12, snow: 13, gravel: 14, 'crafting table': 15
+  'glow block': 12, glow: 12, snow: 13, gravel: 14, 'crafting table': 15,
+  water: 16, 'flowing water': 17, bucket: 18, 'water bucket': 19
 };
 function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 15 ? id : null;
+  return String(id) === n && id >= 0 && id <= 19 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -324,15 +327,20 @@ function resolveTarget(selector) {
     let pool = players.filter((p) => !opts.type || opts.type === 'player');
     if (opts.name) pool = pool.filter((p) =>
       p.username?.toLowerCase() === opts.name.toLowerCase());
+    const dist = (p) => p.pos && me.pos
+      ? Math.hypot(p.pos.x - me.pos.x, p.pos.y - me.pos.y, p.pos.z - me.pos.z) : Infinity;
     if (opts.distance && me.pos) {
-      const max = Number(opts.distance.replace('..', '')) || Infinity;
-      pool = pool.filter((p) => !p.pos ||
-        Math.hypot(p.pos.x - me.pos.x, p.pos.z - me.pos.z) <= max);
+      const [loS, hiS] = opts.distance.split('..');
+      const lo = opts.distance.includes('..') ? (Number(loS) || 0) : 0;
+      const hi = opts.distance.includes('..') ? (hiS === '' ? Infinity : Number(hiS)) : Number(loS);
+      pool = pool.filter((p) => dist(p) >= lo && dist(p) <= hi);
     }
-    if (opts.sort === 'nearest' && me.pos) {
-      pool.sort((a, b) => Math.hypot((a.pos?.x || 0) - me.pos.x, (a.pos?.z || 0) - me.pos.z) -
-        Math.hypot((b.pos?.x || 0) - me.pos.x, (b.pos?.z || 0) - me.pos.z));
-    }
+    if (opts.sort === 'nearest' || argMatch[1] === 'n' || argMatch[1] === 'p')
+      pool.sort((a, b) => dist(a) - dist(b));
+    else if (opts.sort === 'furthest') pool.sort((a, b) => dist(b) - dist(a));
+    else if (opts.sort === 'random' || argMatch[1] === 'r')
+      pool.sort(() => Math.random() - 0.5);
+    if (argMatch[1] === 's') pool = pool.filter((p) => p.self);
     if (opts.limit) pool = pool.slice(0, Number(opts.limit) || 1);
     return pool[0] || null;
   }
@@ -340,6 +348,17 @@ function resolveTarget(selector) {
   return players.find((p) => p.username?.toLowerCase() === name) || null;
 }
 
+const gamemodeCallbacks = [];
+export function gamemode() { return state.creative ? 'creative' : 'survival'; }
+export function isCreative() { return state.creative; }
+export function onGamemodeChange(cb) { gamemodeCallbacks.push(cb); }
+export function setGamemode(mode) {
+  state.creative = mode === 'creative';
+  if (state.creative) heal();
+  state.hooks.setCreative?.(state.creative);
+  for (const cb of gamemodeCallbacks) { try { cb(gamemode()); } catch {} }
+  return gamemode();
+}
 export function runCommand(raw) {
   const text = String(raw || '').trim();
   if (!text.startsWith('/')) return false;
@@ -349,9 +368,7 @@ export function runCommand(raw) {
 
   switch (cmd.toLowerCase()) {
     case 'help':
-      say('Commands: /tp x y z · /spawn · /heal · /kill · /give <block> [n] · ' +
-          '/timeset day|night|noon|midnight · /clear · /list · /seed · /me <action> · ' +
-          '/fill · /setblock · /emote <name> · /version');
+      say('Commands (' + COMMANDS.length + '): ' + COMMANDS.map((c) => '/' + c.name).join(' '));
       return true;
     case 'tp':
     case 'teleport': {
@@ -464,7 +481,7 @@ export function runCommand(raw) {
     case 'give': {
       let target = null;
       let rest = args;
-      if (args[0]?.startsWith('@')) { target = resolveTarget(args[0]); rest = args.slice(1); }
+      if (args[0] && resolveTarget(args[0]) && blockId(args[1] || '') !== null) { target = resolveTarget(args[0]); rest = args.slice(1); }
       const block = (rest[0] || '').toLowerCase();
       const count = Math.max(1, Math.min(64, parseInt(rest[1], 10) || 1));
       if (!block) { say('Usage: /give [@target] <block> [count]'); return true; }
@@ -550,20 +567,21 @@ export function runCommand(raw) {
       return true;
     }
     case 'xp': {
-      const amount = parseInt(args[0], 10) || 0;
+      const amount = parseInt(args[0] === 'add' ? args[2] ?? args[1] : args[0], 10) || 0;
       window.VoxXP?.gain?.(amount);
       say(`Gave ${amount} XP`);
       return true;
     }
     case 'gamemode': {
-      const mode = (args[0] || '').toLowerCase();
-      if (mode !== 'creative' && mode !== 'survival') {
-        say('Usage: /gamemode creative|survival');
-        return true;
-      }
-      state.creative = mode === 'creative';
-      if (state.creative) heal();
-      say(`Game mode set to ${mode}${state.creative ? ' (no damage)' : ''}`);
+      const raw = (args[0] || '').toLowerCase();
+      const mode = { c: 'creative', creative: 'creative', '1': 'creative',
+                     s: 'survival', survival: 'survival', '0': 'survival' }[raw];
+      if (!mode) { say('Usage: /gamemode creative|survival [target]'); return true; }
+      const target = args[1] ? resolveTarget(args[1]) : resolveTarget('@s');
+      if (!target) { say(`No player matches ${args[1]}`); return true; }
+      if (target.self) setGamemode(mode);
+      else state.hooks.sendCommandEffect?.(target.id, 'gamemode', { mode });
+      say(`Game mode set to ${mode} for ${target.username}`);
       return true;
     }
     case 'gamerule': {
@@ -680,7 +698,7 @@ export function initVoxGame(hooks = {}) {
   // (it double-counted spawn falls). Void is handled by onVoidRespawn.
   window.VoxGame = {
     health, damage, heal, onDeath, respawn, attack, emote,
-    runCommand, handleRemoteEvent, killFeed, score, EMOTES,
+    runCommand, handleRemoteEvent, killFeed, score, EMOTES, gamemode, isCreative, setGamemode, onGamemodeChange, resolveTarget,
     onLand, onVoidRespawn, onChat, exportState, importState, commands: COMMANDS
   };
   return window.VoxGame;
