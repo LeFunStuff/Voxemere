@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.49</title>
+<title>Voxemere 0.0.0.50</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1435,9 +1435,9 @@ body.menu-open #vox-hunger,body.inventory-open #vox-hunger{display:none!importan
 #craft-list{padding-bottom:10px;scrollbar-width:thin}
 @media (max-width:700px){#vox-hearts,#vox-hunger{font-size:12px!important;letter-spacing:0!important}}
 #inventory-panel.searching .inv-hint{display:block!important;font-size:11px;color:#333;margin:6px 0 0;font-weight:700}
-/* ---- 0.0.0.49 tools: durability bar (Minecraft green->red) ---- */
+/* ---- 0.0.0.50 tools: durability bar (Minecraft green->red) ---- */
 .dur-bar{position:absolute;left:3px;right:3px;bottom:3px;height:4px;background:rgba(0,0,0,.65);pointer-events:none}
-/* ---- 0.0.0.49 portrait: touch buttons clear of the hotbar ---- */
+/* ---- 0.0.0.50 portrait: touch buttons clear of the hotbar ---- */
 @media (max-width:560px) and (orientation:portrait){
   #jump-btn{bottom:calc(var(--sab) + var(--slot) + 30px)!important}
   #crouch-btn{bottom:calc(var(--sab) + var(--slot) + 30px)!important}
@@ -1458,6 +1458,10 @@ body.chat-open #chat-box{padding-bottom:calc(var(--sab) + var(--slot) + 40px)}
 body.chat-open #hint{display:none!important}
 /* Hint: capped width and raised clear of hearts/hunger/hotbar */
 body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(880px,94vw)!important} /* body prefix beats ui.js injected #hint rule */
+/* ---- 0.0.0.50 chat/HUD overlap: hint clears the bottom-left chat log on
+   desktop; mobile update banner stays clear of the centred chat toggle ---- */
+@media (min-width:701px){body:not(.touch) #hint{left:392px!important;right:12px!important;transform:none!important;width:auto!important;max-width:none!important}}
+@media (max-width:700px) and (orientation:portrait){#update-banner{top:calc(var(--sat) + 92px)!important;left:10px!important;transform:none!important;max-width:min(78vw,320px)!important}body.touch:not(.chat-open) #chat-box{top:calc(var(--sat) + 152px)!important}}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1475,10 +1479,10 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.49</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.50</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
-<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · V camera · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
+<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
 <div class="hud" id="block-name"></div>
 <div class="hud" id="hotbar" aria-label="Hotbar"></div>
 <div id="game-ui-root"></div>
@@ -1544,7 +1548,7 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.49</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.50</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1639,7 +1643,7 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.49 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.50 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1652,10 +1656,11 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
 <li>Creative: double-tap Jump or F to fly, hold Jump up / Crouch down</li>
 <li>Food: hold an apple and right-click / tap to eat — hunger drains as you sprint, full hunger heals you</li>
 <li>Tools: craft sticks, then wooden/stone pickaxe, axe, shovel and sword — right tool mines much faster, swords hit harder, tools wear out</li>
+<li>Torches: craft 4 from 1 coal/charcoal + 1 stick — they light the dark (place on/against a solid block; mining the support pops them off)</li>
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone) and smelt in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.49';
+<script>window.__VOX_VERSION='0.0.0.50';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1678,7 +1683,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.49';
+const VOXEMERE_VERSION = '0.0.0.50';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2615,7 +2620,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13 };
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35 }; // grass/snow->dirt, stone->cobble, coal ore->coal (Minecraft)
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
@@ -2636,7 +2641,9 @@ const RECIPES = [
   { out: 31, outCount: 1, needs: { 10: 1, 25: 2 }, label: 'Stone Shovel ← 1 Cobblestone + 2 Sticks' },
   { out: 32, outCount: 1, needs: { 5: 2, 25: 1 }, label: 'Wooden Sword ← 2 Planks + 1 Stick' },
   { out: 33, outCount: 1, needs: { 10: 2, 25: 1 }, label: 'Stone Sword ← 2 Cobblestone + 1 Stick' },
-  { out: 36, outCount: 1, needs: { 10: 8 }, label: 'Furnace ← 8 Cobblestone' }
+  { out: 36, outCount: 1, needs: { 10: 8 }, label: 'Furnace ← 8 Cobblestone' },
+  { out: 38, outCount: 4, needs: { 35: 1, 25: 1 }, label: '4× Torch ← 1 Coal + 1 Stick' },
+  { out: 38, outCount: 4, needs: { 37: 1, 25: 1 }, label: '4× Torch ← 1 Charcoal + 1 Stick' }
 ];
 // Smelting (Minecraft furnace): 1 coal/charcoal smelts up to 8 items.
 const SMELT = [
@@ -2672,7 +2679,7 @@ function wearHeldTool(n = 1) {
 }
 const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎', 25:'🪵',
   26:'⛏️', 27:'⛏️', 28:'🪓', 29:'🪓', 30:'🥄', 31:'🥄', 32:'🗡️', 33:'🗡️',
-  34:'⚫', 35:'⚫', 36:'🔥', 37:'⚫' };
+  34:'⚫', 35:'⚫', 36:'🔥', 37:'⚫', 38:'🔥' };
 function itemBadge(id) {
   return ITEM_BADGE[id] ? `<span class="bucket-badge">${ITEM_BADGE[id]}</span>` : '';
 }
@@ -3051,7 +3058,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9};
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05};
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -3248,6 +3255,10 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   const hit = currentTarget();
   if (!hit || (hit.block === 11 && !creativeMode)) { if (hit) voxAudio.play?.('error'); return; }
   world.setBlock(hit.x, hit.y, hit.z, 0, { broadcast: true }); blockPop(hit.x,hit.y,hit.z,false);
+  if (world.getBlock(hit.x, hit.y + 1, hit.z) === 38) { // unsupported torch pops off (Minecraft)
+    world.setBlock(hit.x, hit.y + 1, hit.z, 0, { broadcast: true });
+    if (!creativeMode) spawnDrop(hit.x + .5, hit.y + 1.5, hit.z + .5, 38, 1);
+  }
   if (!creativeMode) wearHeldTool(inventory.hotbar[inventory.selected] >= 32 && hit.block !== 6 ? 2 : 1);
   if (!creativeMode && hit.block === 6) { // leaves: sometimes an apple/stick (Minecraft)
     const r = Math.random();
@@ -3453,7 +3464,7 @@ function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return;
   if (!player.ridingBoat) { const nb = nearestBoat(); if (nb && inventory.hotbar[inventory.selected] !== 23) { mountBoat(nb); return; } }
   const id = inventory.hotbar[inventory.selected];
   if (!id) return; // empty hand
-  if (id >= 25 && id !== 36) return; // stick/tools/coal: swing only; furnace places
+  if (id >= 25 && id !== 36 && id !== 38) return; // stick/tools/coal: swing only; furnace/torch place
   if (id === 24) { // apple: right-click / tap to eat (Minecraft food)
     if (window.VoxGame?.eat?.(4, 2.4)) {
       if (!creativeMode) invAdd(24, -1);
@@ -3503,8 +3514,12 @@ function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return;
   const hit = currentTarget();
   if (!hit) return;
   const x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz;
-  // don't place inside the player
-  if (Math.abs(x+.5-player.pos.x)<PLAYER_HALF+.5 && Math.abs(z+.5-player.pos.z)<PLAYER_HALF+.5 && y+1>player.pos.y && y<player.pos.y+PLAYER_HEIGHT) return;
+  // don't place inside the player (torches are non-solid: feet placement ok)
+  if (id !== 38 && Math.abs(x+.5-player.pos.x)<PLAYER_HALF+.5 && Math.abs(z+.5-player.pos.z)<PLAYER_HALF+.5 && y+1>player.pos.y && y<player.pos.y+PLAYER_HEIGHT) return;
+  if (id === 38) { // Minecraft: torch needs a solid block under or beside it
+    const sup = [[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].some(([a,b,c]) => BLOCKS[world.getBlock(x+a,y+b,z+c)]?.solid);
+    if (!sup) { voxAudio.play?.('error'); addChatMessage('Voxemere', 'A torch needs a solid block under or beside it.'); return; }
+  }
   if (![0, 17, 21].includes(world.getBlock(x, y, z))) return; // can replace flowing fluid
   world.setBlock(x, y, z, id, { broadcast: true }); blockPop(x,y,z,true);
   if (!creativeMode) invAdd(id, -1); // creative: infinite blocks
@@ -5171,7 +5186,7 @@ chatForm.addEventListener('submit', async (e) => {
       } else {
         const id = blockIdFromName(fillMatch[7]);
         if (id === null) addChatMessage('Voxemere', `Unknown block: ${fillMatch[7]}`);
-        else if (id > 15 && id !== 34 && id !== 36) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
+        else if (id > 15 && id !== 34 && id !== 36 && id !== 38) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
         else {
           const res = world.fill(c1[0], c1[1], c1[2], c2[0], c2[1], c2[2], id);
           addChatMessage('Voxemere', res.ok
@@ -5288,11 +5303,11 @@ let accumulator = 0;
 const STEP = 1 / 60; // physics 60Hz; visuals/camera run per display frame
 function frame(now) {
   requestAnimationFrame(frame);
-  let dt = Math.min(0.2, (now - last) / 1000);
+  let dt = Math.min(0.25, (now - last) / 1000); // 0.0.0.50: less low-FPS time dilation
   last = now;
   accumulator += dt;
   let guard = 0;
-  while (accumulator >= STEP && guard++ < 12) {
+  while (accumulator >= STEP && guard++ < 15) {
     step(STEP);
     accumulator -= STEP;
   }
