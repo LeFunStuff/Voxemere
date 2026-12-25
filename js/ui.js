@@ -37,8 +37,8 @@ function injectStyles() {
       width: min(420px, calc(100vw - 28px)); font-size: clamp(13px, 2.6vmin, 16px);
       max-height: calc(100dvh - 28px); overflow-y: auto;
       padding: 20px; border-radius: 22px; color: #17202a;
-      background: linear-gradient(160deg, rgba(255,255,255,.97), rgba(255,244,214,.95));
-      border: 3px solid rgba(255,182,39,.9);
+      background: #c6c6c6; border-radius: 4px !important;
+      border: 3px solid; border-color: #fff #555 #555 #fff;
       box-shadow: 0 24px 60px rgba(10,35,60,.38);
       font-family: ui-rounded, "Segoe UI", system-ui, sans-serif;
     }
@@ -49,9 +49,9 @@ function injectStyles() {
     .vox-btn {
       border: 0; border-radius: 999px; padding: 11px 20px; cursor: pointer;
       font: 900 14px system-ui, sans-serif; color: #fff;
-      background: linear-gradient(180deg, #159a97, #0e7c7b);
+      background: #3f8f2f; border: 2px solid; border-color: #7ee787 #1d4d14 #1d4d14 #7ee787; border-radius: 3px !important;
     }
-    .vox-btn.red { background: linear-gradient(180deg, #f04438, #b91c1c); }
+    .vox-btn.red { background: #8a8a8a; }
     .vox-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 10px; }
     .vox-preset {
       border: 2px solid rgba(23,32,42,.14); border-radius: 14px; padding: 8px 4px;
@@ -116,7 +116,7 @@ function openSettings(hooks) {
   panel = document.createElement('div');
   panel.className = 'vox-panel';
   panel.innerHTML = `
-    <h2>Settings</h2>
+    <button class="vox-btn" id="vox-x" type="button" style="float:right;padding:2px 10px">✕</button><h2>Settings</h2>
     <label>Look sensitivity <span id="vox-sens-val">${settings.sensitivity.toFixed(1)}×</span></label>
     <input id="vox-sens" type="range" min="0.3" max="2.5" step="0.1" value="${settings.sensitivity}">
     <label>Volume <span id="vox-vol-val">${Math.round(settings.volume * 100)}%</span></label>
@@ -124,8 +124,9 @@ function openSettings(hooks) {
     <label><input id="vox-mute" type="checkbox" ${settings.muted ? 'checked' : ''}> Mute sounds &amp; music</label>
     <label>Camera</label>
     <div class="vox-row" style="margin-top:4px">
-      <button class="vox-btn" id="vox-cam-third" type="button">Third person</button>
-      <button class="vox-btn" id="vox-cam-first" type="button">First person</button>
+      <button class="vox-btn" id="vox-cam-first" type="button">First</button>
+      <button class="vox-btn" id="vox-cam-third" type="button">Third back</button>
+      <button class="vox-btn" id="vox-cam-front" type="button">Third front</button>
     </div>
     <div class="vox-row">
       <button class="vox-btn" id="vox-fullscreen" type="button">⛶ Fullscreen</button>
@@ -156,11 +157,15 @@ function openSettings(hooks) {
   panel.querySelector('#vox-cam-first').addEventListener('click', () => {
     settings.camera = 'first'; hooks.setCamera?.('first');
   });
+  panel.querySelector('#vox-cam-front')?.addEventListener('click', () => {
+    settings.camera = 'front'; hooks.setCamera?.('front');
+  });
   panel.querySelector('#vox-fullscreen').addEventListener('click', () => {
     if (window.VoxShell?.toggleFullscreen) window.VoxShell.toggleFullscreen();
     else if (document.fullscreenElement) document.exitFullscreen?.();
     else document.documentElement.requestFullscreen?.().catch(() => {});
   });
+  panel.querySelector('#vox-x')?.addEventListener('click', closePanel);
   panel.querySelector('#vox-resume').addEventListener('click', closePanel);
   panel.querySelector('#vox-quit').addEventListener('click', () => {
     closePanel();
@@ -177,7 +182,7 @@ function openPlayerList(hooks) {
     ? players.map((p) =>
         `<div style="display:flex;justify-content:space-between;padding:8px 4px;` +
         `border-bottom:1px solid rgba(23,32,42,.1);font-weight:750">` +
-        `<span>${p.username}</span><span>❤️ ${p.health ?? '—'} · ${p.ping ?? '—'} ms</span></div>`
+        `<span>${p.username}${p.gamemode ? ' · ' + p.gamemode : ''}</span><span>❤️ ${p.health ?? '—'} · ${p.ping ?? '—'} ms</span></div>`
       ).join('')
     : '<p style="font-weight:700">Nobody else online yet.</p>';
   panel.innerHTML = `<h2>Players online (${players.length})</h2>${rows}
