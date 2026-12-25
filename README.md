@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.42**
+**Version 0.0.0.43**
 
 ## Play
 
@@ -11,6 +11,32 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.43
+
+- Weather is real: /weather clear|rain|thunder [seconds] with rain
+  streaks, greyed sky/fog, lightning flashes in thunder, rain puts out
+  burning players, doWeatherCycle gamerule, auto-clear timer.
+- Status effects are real: /effect give <target> <speed|slowness|
+  jump_boost|regeneration|resistance|night_vision> [seconds]
+  [amplifier] and /effect clear — speed/jump actually move you,
+  regeneration heals, resistance reduces damage, night vision brightens.
+- All four gamemodes: /gamemode adventure (no mine/place) and
+  spectator (fly + noclip + invulnerable, no building) join survival
+  and creative.
+- /locate spawn|water|lava|tree|glow|sand|snow really scans the world;
+  /title shows a big centre-screen title; /emote clap works (animation
+  existed, command list didn't); /me includes your name.
+- Audit fixes: unknown selectors say "No player matches" in /give
+  /clear /xp /title (was "Unknown block: @nobody"); /give rejects
+  zero/negative counts; /xp negative amounts really deduct; negative
+  heal can no longer drain health; /kill and /damage on a dead player
+  say so; /tp while dead asks you to respawn; remote /xp set levels
+  now sets instead of adding; gamerules + difficulty persist;
+  peaceful difficulty regenerates; Minecraft death messages
+  ("fell from a high place", "tried to swim in lava"…); chat
+  autocomplete fixed for /fill (blocks only at the block argument),
+  /give counts, /weather, /effect, /locate and all gamemodes.
 
 ## What's new in 0.0.0.42
 
