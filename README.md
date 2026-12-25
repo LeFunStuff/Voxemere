@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.101**
+**Version 0.0.0.102**
 
 ## Play
 
@@ -11,6 +11,20 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.102
+
+- **Fluid currents (Minecraft).** Flowing water now pushes things
+  downstream: players swimming in a stream are carried along (and a
+  waterfall drags you down — jumping barely holds you), animals are
+  swept along and bob/swim instead of walking the pool floor
+  (zombies and skeletons still sink and walk, as in Minecraft),
+  dropped items float downstream, boats drift with the current
+  ridden or not, and a fishing bobber drifts too. Lava currents
+  push more slowly. Still pools, source blocks and the sea have no
+  current, so they don't push. Both players should update together
+  — a 0.0.0.101 client feels no current, so streams behave
+  differently on each screen until both are on 0.0.0.102.
 
 ## What's new in 0.0.0.101
 
