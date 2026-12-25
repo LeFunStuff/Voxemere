@@ -1240,7 +1240,15 @@ export function createWorld(opts = {}) {
   }
 
   // ---- day/night -------------------------------------------------------------
-  let stars = null, sunSprite = null, moonSprite = null;
+  let stars = null, sunSprite = null, moonSprite = null, skyDome = null;
+  if (scene) { try { // gradient sky dome (horizon->zenith), follows player
+    skyDome = new THREE.Mesh(new THREE.SphereGeometry(220, 24, 12),
+      new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+        uniforms: { top: { value: new THREE.Color(0x3a7bd5) }, bot: { value: new THREE.Color(0xcfe8ff) } },
+        vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+        fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying vec3 vP; void main(){ float h=clamp(normalize(vP).y*1.6+0.12,0.0,1.0); gl_FragColor=vec4(mix(bot,top,pow(h,0.75)),1.0); }' }));
+    skyDome.frustumCulled = false; skyDome.renderOrder = -10; scene.add(skyDome);
+  } catch (e) {} }
   if (scene) {
     try {
       const N = 700, pos = new Float32Array(N * 3);
@@ -1280,7 +1288,7 @@ export function createWorld(opts = {}) {
     } catch (e) { console.info('[VoxWorld] sky extras unavailable:', e && e.message); }
   }
   const SKY = {
-    day: [0.53, 0.78, 0.98], sunset: [0.98, 0.55, 0.30], night: [0.08, 0.11, 0.24],
+    day: [0.53, 0.78, 0.98], sunset: [0.98, 0.55, 0.30], night: [0.13, 0.18, 0.36],
   };
   let daylightCycle = true, frozenTime = null, worldBorder = null;
   function timeOfDay() {
@@ -1327,7 +1335,7 @@ export function createWorld(opts = {}) {
     const dl = Math.hypot(sunDir.x, sunDir.y, sunDir.z);
     sunDir.x /= dl; sunDir.y /= dl; sunDir.z /= dl;
     if (lights.sun) {
-      lights.sun.intensity = 0.28 + dayF * 1.55;
+      lights.sun.intensity = 0.42 + dayF * 1.45; // moonlight floor: night readable
       if (lights.sun.color) lights.sun.color.setRGB(1, lerp(0.55, 0.97, dayF), lerp(0.35, 0.9, dayF));
       // Snap to a 4-block cell + time bucket: shadow map refreshes only
       // when this changes (shell gates shadowMap.needsUpdate on same key).
@@ -1340,12 +1348,17 @@ export function createWorld(opts = {}) {
       }
     }
     if (lights.hemi) {
-      lights.hemi.intensity = 0.34 + dayF * 0.42;
+      lights.hemi.intensity = 0.52 + dayF * 0.34;
       if (lights.hemi.color) lights.hemi.color.setRGB(
         lerp(0.35, 0.75, dayF), lerp(0.42, 0.89, dayF), lerp(0.65, 1.0, dayF));
       if (lights.hemi.groundColor) lights.hemi.groundColor.setRGB(
         lerp(0.10, 0.42, dayF), lerp(0.12, 0.48, dayF), lerp(0.16, 0.30, dayF));
     }
+    if (skyDome) { skyDome.position.set(p.x, p.y, p.z);
+      skyDome.material.uniforms.bot.value.setRGB(r, g, b);
+      skyDome.material.uniforms.top.value.setRGB(r*0.55, g*0.72, Math.min(1, b*1.05)); }
+    if (waterMaterial) waterMaterial.opacity = 0.64 + Math.sin(Date.now()/700)*0.05;
+    if (lavaMaterial) lavaMaterial.emissiveIntensity = 1.5 + Math.sin(Date.now()/300)*0.35;
     if (stars) {
       stars.position.set(p.x, p.y, p.z);
       stars.material.opacity = clamp((-elev - 0.05) / 0.4, 0, 1) * 0.9;
