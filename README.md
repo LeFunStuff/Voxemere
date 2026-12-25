@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.70**
+**Version 0.0.0.71**
 
 ## Play
 
@@ -11,6 +11,24 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.71
+
+- Breeding (Minecraft): feed wheat to sheep/cows or seeds to
+  chickens (use the food on the animal) — adults enter love mode
+  with hearts for 30 seconds and seek a mate of the same type; a
+  pair makes a baby, both parents cool down for 5 minutes, and you
+  gain 1-7 XP. Babies are half size, grow up in about 5 minutes
+  (compressed from Minecraft's 20; feeding a baby speeds it up),
+  drop no loot, and baby chickens don't lay eggs. Thrown eggs now
+  hatch baby chicks. Animals also follow you while you hold their
+  breeding food, stopping a couple of blocks away. Multiplayer:
+  feeding routes to the animal's owner like shearing, babies and
+  love mode sync to everyone, and a pair owned by two different
+  players can still breed. Simplifications: pigs need carrots
+  to breed and carrots aren't in Voxemere yet, so pigs can't breed
+  for now; temptation only follows the simulating player's held
+  food; breeding XP goes to the simulating player.
 
 ## What's new in 0.0.0.70
 
@@ -46,8 +64,7 @@ avatar/profile across devices. Settings has Export/Import save (JSON).
   cooked_chicken; /setblock and /fill refuse them as items; they're
   in the creative catalogue. Multiplayer follows the other animals:
   the spawning client simulates, egg drops sync to everyone, loot
-  routes to the killer. Simplifications: hatched chickens are
-  adults (no chicks/breeding yet), egg timer is compressed.
+  routes to the killer. Simplifications: egg timer is compressed (hatched chicks are babies since 0.0.0.71).
 
 ## What's new in 0.0.0.68
 
