@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.81**
+**Version 0.0.0.82**
 
 ## Play
 
@@ -11,6 +11,29 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.82
+
+- **Enchanting (Minecraft).** Lapis lazuli ore generates deep
+  underground — mine it with a stone pickaxe or better for 4–8 lapis
+  lazuli plus XP. Water poured onto a lava **source** now makes
+  **obsidian** (flowing lava still makes cobblestone); obsidian is
+  blast-proof and only a diamond pickaxe harvests it. Sugar cane
+  grows on shores and up to 3 tall: 3 cane crafts 3 paper, and
+  3 paper + 1 leather crafts a book. The **enchanting table**
+  (4 obsidian + 2 diamonds + 1 book) is used while holding a tool,
+  bow or armour piece: three seeded offers costing 1/2/3 lapis and
+  1/2/3 XP levels, rerolled after each enchant, exactly like
+  Minecraft. Enchantments: **Sharpness** (swords/axes), **Efficiency**
+  and **Fortune** (pickaxe/shovel/hoe — Fortune boosts lapis/coal/
+  diamond drops), **Power** (bow), **Protection** (armour) and
+  **Unbreaking** (everything). Enchanted gear keeps its enchantments
+  through saves, export/import, chests, death drops and the offhand,
+  shows them in item tooltips, and never merges into a plain stack.
+  `/enchant <target> <enchantment> [level]` works too. Honest
+  simplifications: bookshelves do not boost the table yet (offers
+  cap at level III), no enchanted books/anvil, and Protection uses
+  the simplified 4%-per-level formula.
 
 ## What's new in 0.0.0.81
 
