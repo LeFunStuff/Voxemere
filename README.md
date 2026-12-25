@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.49**
+**Version 0.0.0.50**
 
 ## Play
 
@@ -11,6 +11,21 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.50
+
+- Torches (Minecraft): craft 4 from 1 coal or charcoal + 1 stick.
+  Place on or against a solid block; they cast warm light like glow
+  blocks, break instantly, and pop off (dropping themselves) if
+  their support is mined. /give torch and /setblock torch work.
+- Bug fix: coal ore and furnace blocks were invisible in the world
+  (the chunk mesher skipped every block id ≥ 16) — they now render
+  with their stone/brick tints. Same fix enables torch rendering.
+- Audit fixes: the desktop hint bar no longer overlaps the chat
+  log, the mobile update banner stays clear of the chat toggle,
+  low-FPS time dilation is reduced (physics catch-up 0.20s → 0.25s),
+  and the duplicated "V camera" hint was removed from the hint bar
+  (it remains on the start card and camera toast).
 
 ## What's new in 0.0.0.49
 
