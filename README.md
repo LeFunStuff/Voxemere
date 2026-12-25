@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.107**
+**Version 0.0.0.108**
 
 ## Play
 
@@ -11,6 +11,25 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.108
+
+- **Selectors tell the truth (Minecraft).** Unknown or malformed
+  selector arguments used to be silently ignored — `@a[tag=red]`
+  matched everyone and returned just you, so `/kill @a[tag=red]`
+  killed the author. Arguments are now validated (`name`, `type`,
+  `distance`, `limit`, `sort`, `gamemode`, `level`, `tag`, `team`,
+  `scores={…}`, `x/y/z/dx/dy/dz`, with `!` negation), errors say
+  what's wrong, and filtered selectors hit exactly who matched.
+- **Scoreboard, tags and teams are real.** Objectives, per-player
+  scores, a sidebar display, tags and teams persist, sync between
+  players, and can be filtered on (`@a[team=blue]`,
+  `@a[scores={points=5..}]`). Definitions and the sidebar choice are
+  world data; tags/team/scores are yours and survive reloads.
+  Simplifications: dummy objectives only, sidebar slot only, team
+  removal doesn't kick members on other clients until they leave.
+- **`/playsound` is honest.** Unknown sounds say so and list the
+  real ones instead of claiming success.
 
 ## What's new in 0.0.0.107
 
