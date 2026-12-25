@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.65**
+**Version 0.0.0.66**
 
 ## Play
 
@@ -11,6 +11,20 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.66
+
+- Sheep (Minecraft): the first passive mob. Sheep graze and wander
+  on grass in the daytime (and /summon sheep works), flee when hurt,
+  and baa. Craft shears from 2 iron ingots (238 durability) and use
+  them on a sheep to harvest 1-3 wool without killing it — the wool
+  regrows after a while. Killing a sheep drops 1-2 mutton (smelt it
+  beside a furnace for cooked mutton, +6 hunger), sometimes leather,
+  its wool if unshorn, and a little XP. Melee and arrows both hit
+  sheep. In multiplayer the spawning player's client simulates each
+  sheep and syncs it to everyone else; damage/shear requests route
+  to that owner. Simplifications: sheep don't breed, follow wheat,
+  or get dyed yet, and they despawn when far away.
 
 ## What's new in 0.0.0.65
 
