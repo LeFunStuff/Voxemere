@@ -190,6 +190,10 @@ export const BLOCKS = {
   77: { name: 'oak fence',          tiles: { top: 6,  side: 6,  bottom: 6  }, solid: true,  opaque: false, collisionHeight: 1.5 },
   78: { name: 'oak fence gate',     tiles: { top: 6,  side: 6,  bottom: 6  }, solid: true,  opaque: false, collisionHeight: 1.5 },
   79: { name: 'open fence gate',    tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false },
+  // Shield (0.0.0.58, Minecraft): item only — hold use to block frontal
+  // melee/arrow damage. No offhand in Voxemere yet, so it blocks from
+  // the main hand (documented simplification).
+  80: { name: 'shield',             tiles: { top: 6,  side: 6, bottom: 6  }, solid: false, opaque: false, item: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
