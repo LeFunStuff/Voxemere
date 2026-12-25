@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.84**
+**Version 0.0.0.85**
 
 ## Play
 
@@ -11,6 +11,32 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.85
+
+- **Grindstone (Minecraft).** Craft one from 2 sticks + 1 oak slab +
+  2 planks (the oak slab stands in for Minecraft's stone slab, which
+  Voxemere doesn't have yet) — a shaped block with wooden supports
+  and a stone wheel, mined with a pickaxe. Hold enchanted gear and
+  use it to **strip the enchantments (and custom name) back off for
+  an XP refund** (5 XP points per total enchantment level — always
+  less than the table charged, so it can't farm XP), freeing the
+  item to re-enchant. **Combining a duplicate** on the grindstone
+  repairs it (durabilities add with Minecraft's 5% bonus) but strips
+  enchantments from both pieces, refunding their XP. Unlike the
+  anvil there is no XP cost — the anvil is the one that keeps
+  enchantments. Both players should update together — a 0.0.0.84
+  client will not know the grindstone.
+- **Audit fixes.** Reversible crafting (log ↔ planks, iron block ↔
+  ingots) no longer grants XP, and creative mode earns no XP to
+  spend back in survival. Death, chest transfers and quitting to the
+  menu now flush your saved state immediately, closing a
+  quit-and-restart window that could duplicate death drops or chest
+  items. Panels (chest/enchanting/anvil/grindstone) no longer leak
+  clicks into mining/placing behind them and close on death/quit;
+  anvil material repair really fills in 4 units; restored drops are
+  validated (count/durability/lifetime) and picking up the last drop
+  is saved too.
 
 ## What's new in 0.0.0.84
 
