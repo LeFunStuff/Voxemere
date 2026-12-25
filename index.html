@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.44</title>
+<title>Voxemere 0.0.0.45</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1412,7 +1412,7 @@ body.settings-open .menu-account{visibility:hidden}
   z-index:35!important;max-width:min(220px,56vw)!important;box-sizing:border-box}
 #chat-log div{overflow-wrap:anywhere;word-break:break-word}
 .file-input-hidden{position:absolute!important;width:1px;height:1px;opacity:0;pointer-events:none}
-/* ---- 0.0.0.44 audit fixes ---- */
+/* ---- 0.0.0.45 audit fixes ---- */
 /* Update banner: below the top button row, centred at every width
    (was touching/overlapping the chat toggle in landscape), and hidden
    while chat or inventory is open so it never covers them. */
@@ -1425,6 +1425,15 @@ body:not(.chat-open) #chat-suggest{display:none!important}
 #inventory-panel .inv-slot.search-hit{outline:3px solid #2e9e2e;outline-offset:-3px;
   box-shadow:inset 0 0 0 2px #b6ffb0}
 #inventory-panel .inv-slot.search-dim{opacity:.16;filter:grayscale(.85)}
+/* ---- 0.0.0.45 hunger bar (mirrors hearts, right of hotbar) ---- */
+#vox-hunger{position:fixed!important;z-index:34!important;right:calc(50% - var(--slot)*4.5 - 16px)!important;
+ bottom:calc(var(--sab) + var(--slot) + 14px)!important;top:auto!important;transform:none!important;
+ font-size:15px!important;letter-spacing:1px!important;white-space:nowrap;pointer-events:none;
+ text-shadow:1px 1px 0 rgba(0,0,0,.8)}
+body.menu-open #vox-hunger,body.inventory-open #vox-hunger{display:none!important}
+#vox-air{bottom:calc(var(--sab) + var(--slot) + 34px)!important}
+#craft-list{padding-bottom:10px;scrollbar-width:thin}
+@media (max-width:700px){#vox-hearts,#vox-hunger{font-size:12px!important;letter-spacing:0!important}}
 #inventory-panel.searching .inv-hint{display:block!important;font-size:11px;color:#333;margin:6px 0 0;font-weight:700}
 </style>
 <script type="importmap">
@@ -1443,7 +1452,7 @@ body:not(.chat-open) #chat-suggest{display:none!important}
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.44</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.45</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory · hold C zoom · Q drop · double-tap W sprint · water bucket = MLG · Chat /tp &lt;player&gt;</div>
@@ -1512,7 +1521,7 @@ body:not(.chat-open) #chat-suggest{display:none!important}
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.44</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.45</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1607,7 +1616,7 @@ body:not(.chat-open) #chat-suggest{display:none!important}
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.44 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.45 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1618,9 +1627,10 @@ body:not(.chat-open) #chat-suggest{display:none!important}
 <li>Jump: Space (hold to keep jumping) · Sprint: Ctrl or double-tap W · Crouch: Shift · Drop: Q (Ctrl+Q stack)</li>
 <li>Inventory: E · Camera: V · Chat: 💬 or Enter · Help: H</li>
 <li>Creative: double-tap Jump or F to fly, hold Jump up / Crouch down</li>
-<li>Commands: type /help in chat · Close any menu: ✕ or Esc</li></ul></div></div>
+<li>Food: hold an apple and right-click / tap to eat — hunger drains as you sprint, full hunger heals you</li>
+<li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.44';
+<script>window.__VOX_VERSION='0.0.0.45';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1643,7 +1653,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.44';
+const VOXEMERE_VERSION = '0.0.0.45';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2557,7 +2567,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7 };
 const DROP_BLOCK = { 1:2, 13:2 }; // grass/snow drop dirt
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
@@ -2614,6 +2624,7 @@ function loadInventory() {
   // Starter kit in hotbar slots (movable freely from here)
   [[2,64],[5,32],[3,16],[4,8],[8,16],[12,8],[9,8],[10,8],[19,1]]
     .forEach(([id, count], i) => { inventory.slots[27 + i] = { id, count }; });
+  inventory.slots[0] = { id: 24, count: 3 }; // starter apples (food)
   syncInv();
 }
 function saveInventory() {
@@ -2693,7 +2704,7 @@ function renderHotbar() {
     d.style.backgroundPosition = s ? tileBg(BLOCK_TILE[id] ?? 3) : '0 0';
     if (!s) d.style.backgroundImage = 'none';
     d.title = s ? (BLOCKS[id]?.name || '') : '';
-    d.innerHTML = s ? `${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':id===22?'<span class="bucket-badge">🔥🪣</span>':id===23?'<span class="bucket-badge">⛵</span>':''}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
+    d.innerHTML = s ? `${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':id===22?'<span class="bucket-badge">🔥🪣</span>':id===23?'<span class="bucket-badge">⛵</span>':id===24?'<span class="bucket-badge">🍎</span>':''}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
     d.addEventListener('pointerdown', (e) => { e.preventDefault(); selectSlot(i); });
     return d;
   }));
@@ -2711,7 +2722,7 @@ function slotEl(s, idx) {
   d.className = 'inv-slot' + (s ? '' : ' empty');
   d.dataset.slot = idx; d.dataset.blockId = s ? s.id : 0;
   d.title = s ? BLOCKS[s.id]?.name || '' : '';
-  d.innerHTML = s ? `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>${s.id===18?'<span class="bucket-badge">🪣</span>':s.id===19?'<span class="bucket-badge">💧🪣</span>':s.id===22?'<span class="bucket-badge">🔥🪣</span>':s.id===23?'<span class="bucket-badge">⛵</span>':''}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
+  d.innerHTML = s ? `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>${s.id===18?'<span class="bucket-badge">🪣</span>':s.id===19?'<span class="bucket-badge">💧🪣</span>':s.id===22?'<span class="bucket-badge">🔥🪣</span>':s.id===23?'<span class="bucket-badge">⛵</span>':s.id===24?'<span class="bucket-badge">🍎</span>':''}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
   if (invPicked === idx) d.classList.add('picked');
   d.addEventListener('click', (ev) => {
     if (ev.shiftKey && s) { // Minecraft shift-click: hotbar <-> inventory
@@ -2744,7 +2755,7 @@ function renderInventory() {
       const id = +idStr;
       const d = document.createElement('div');
       d.className = 'inv-slot'; d.dataset.blockId = id; d.title = BLOCKS[id].name + ' (∞)';
-      d.innerHTML = `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':id===22?'<span class="bucket-badge">🔥🪣</span>':id===23?'<span class="bucket-badge">⛵</span>':''}<span class="count">∞</span>`;
+      d.innerHTML = `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':id===22?'<span class="bucket-badge">🔥🪣</span>':id===23?'<span class="bucket-badge">⛵</span>':id===24?'<span class="bucket-badge">🍎</span>':''}<span class="count">∞</span>`;
       d.addEventListener('click', () => {
         inventory.slots[27 + inventory.selected] = { id, count: stackMax(id) };
         syncInv(); saveInventory(); renderHotbar(); renderInventory();
@@ -3073,7 +3084,10 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   const hit = currentTarget();
   if (!hit || (hit.block === 11 && !creativeMode)) { if (hit) voxAudio.play?.('error'); return; }
   world.setBlock(hit.x, hit.y, hit.z, 0, { broadcast: true }); blockPop(hit.x,hit.y,hit.z,false);
-  if (!creativeMode && hit.block !== 8) // glass shatters, drops nothing (Minecraft)
+  if (!creativeMode && hit.block === 6) { // leaves: sometimes an apple (Minecraft)
+    if (Math.random() < 0.02)
+      spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 24, 1);
+  } else if (!creativeMode && hit.block !== 8) // glass shatters, drops nothing
     spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, DROP_BLOCK[hit.block] ?? hit.block, 1);
   voxAudio.play?.('break');
 }
@@ -3268,6 +3282,17 @@ function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return;
   if (!player.ridingBoat) { const nb = nearestBoat(); if (nb && inventory.hotbar[inventory.selected] !== 23) { mountBoat(nb); return; } }
   const id = inventory.hotbar[inventory.selected];
   if (!id) return; // empty hand
+  if (id === 24) { // apple: right-click / tap to eat (Minecraft food)
+    if (window.VoxGame?.eat?.(4, 2.4)) {
+      if (!creativeMode) invAdd(24, -1);
+      voxAudio.play?.('craft'); showBlockName(24);
+      addChatMessage('Voxemere', '🍎 Ate an apple (+4 hunger)');
+    } else if (!creativeMode) {
+      voxAudio.play?.('error');
+      addChatMessage('Voxemere', 'You are full — no need to eat yet.');
+    }
+    return;
+  }
   if (!creativeMode && invCount(id) <= 0) { voxAudio.play?.('error'); showBlockName(id); return; }
   if (id === 19 || id === 16 || id === 22 || id === 20) { // bucket: place fluid source (MLG!)
     const hit = currentTarget();
@@ -3989,8 +4014,10 @@ function step(dt) {
     spawnParticles(Math.floor(player.pos.x), Math.floor(player.pos.y), Math.floor(player.pos.z), 12);
   }
   crouching = !flying && (keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle);
-  const sprinting = !crouching && input.y > 0.1 && (keys.has('ControlLeft') || keys.has('ControlRight') ||
-    doubleWSprint || sprintToggle || (joy.active && joy.mag > 0.92)); // no backwards sprint (Minecraft)
+  const sprinting = !crouching && input.y > 0.1 &&
+    (window.VoxGame?.canSprint?.() ?? true) && // Minecraft: no sprint at <=3 drumsticks
+    (keys.has('ControlLeft') || keys.has('ControlRight') ||
+    doubleWSprint || sprintToggle || (joy.active && joy.mag > 0.92)); // no backwards sprint
   const speed = (flying ? (sprinting ? 16 : 10.5)
     : player.inWater || player.inLava ? (sprinting ? 4.6 : 3.4)
     : crouching ? WALK_SPEED * 0.32 : sprinting ? SPRINT_SPEED : WALK_SPEED) *
@@ -4432,10 +4459,19 @@ const voxGameHooks = {
     return true;
   },
   setTime: (when) => world.setTimeOfDay(when === 'night' ? 0.75 : 0.25),
-  clearInventory: (itemId) => {
-    if (itemId !== null && itemId !== undefined) inventory.slots = inventory.slots.map((s) => (s && s.id === itemId ? null : s));
-    else inventory.slots = Array.from({length:36},()=>null);
+  clearInventory: (itemId, maxCount = null) => {
+    // Minecraft /clear: maxCount caps removal; 0 = count matching only.
+    let left = maxCount === null || maxCount === undefined ? Infinity : maxCount;
+    let cleared = 0;
+    inventory.slots = inventory.slots.map((s) => {
+      if (!s || (itemId !== null && itemId !== undefined && s.id !== itemId)) return s;
+      if (maxCount === 0) { cleared += s.count; return s; }
+      const take = Math.min(s.count, left);
+      cleared += take; left -= take;
+      return take >= s.count ? null : { id: s.id, count: s.count - take };
+    });
     saveInventory(); renderHotbar(); renderInventory();
+    return cleared;
   },
   onlineNames: () => [myUsername, ...[...remotePlayers.values()].map((r) => r.username)],
   // Selector support (@s/@p/@a/@r/@e, ~ relative coords — parsing is game.js):
@@ -5055,7 +5091,8 @@ function updateMultiplayer(dt) {
         heldId: inventory.hotbar[inventory.selected] || 0, dead: Boolean(window.VoxGame?.isDead?.() ?? localCharacter.anim.dead), deathSeq: window.VoxGame?.deathSeq?.() ?? 0,
         swingSeq: localCharacter.anim.swingSeq||0, hurtSeq: localCharacter.anim.hurtSeq||0,
         emote: localCharacter.anim.emote, emoteSeq: localCharacter.anim.emoteSeq||0,
-        health: window.VoxGame?.health?.() ?? null, ping: window.__voxPing ?? null,
+        health: window.VoxGame?.health?.() ?? null,
+    hunger: window.VoxGame?.hunger?.() ?? null, ping: window.__voxPing ?? null,
         creative: creativeMode, gamemode: creativeMode ? 'creative' : 'survival'
       }
     });
@@ -5201,12 +5238,12 @@ window.visualViewport?.addEventListener('resize', onResize);
     else if (cmd === 'help' && argIndex===0) list = meta().map((c) => c.name);
     else if (['xp','experience'].includes(cmd)) list = argIndex===0 ? ['add','set','query',...SELECTORS] : argIndex===1 ? [...SELECTORS,'10','100'] : ['levels','points'];
     else if (cmd === 'worldborder') list = argIndex===0 ? ['set','add','get'] : ['100','500','1000'];
-    else if (cmd === 'gamerule') list = argIndex===0 ? ['keepInventory','doDaylightCycle','doWeatherCycle','fallDamage','drowningDamage','fireDamage'] : ['true','false'];
+    else if (cmd === 'gamerule') list = argIndex===0 ? ['keepInventory','doDaylightCycle','doWeatherCycle','fallDamage','drowningDamage','fireDamage','naturalRegeneration'] : ['true','false'];
     else if (cmd === 'give') list = argIndex===0 ? [...SELECTORS, ...players(), ...blocks()] : argIndex===1 ? [...blocks(), '1','16','32','64'] : ['1','16','32','64'];
     else if (cmd === 'fill') list = argIndex>=6 ? blocks() : ['~'];
     else if (cmd === 'setblock') list = argIndex>=3 ? blocks() : ['~'];
     else if (['tp','teleport'].includes(cmd)) list = argIndex===0 ? [...SELECTORS, ...players()] : argIndex===1 ? [...SELECTORS, ...players(), '~ ~ ~'] : ['~'];
-    else if (['heal','kill','tell','msg','w','title','damage','spectate','clear','execute','tag'].includes(cmd))
+    else if (['heal','feed','kill','tell','msg','w','title','damage','spectate','clear','execute','tag'].includes(cmd))
       list = argIndex===0 ? [...SELECTORS, ...players()] : [];
     const q = partial.toLowerCase();
     return list.filter((s) => s.toLowerCase().startsWith(q)).slice(0, 9)
@@ -5466,8 +5503,9 @@ function applySavedState(s) {
     if (Number.isFinite(s.inventory.selected)) inventory.selected = s.inventory.selected;
     syncInv(); saveInventory(); renderHotbar(); renderInventory();
   }
-  if (Number.isFinite(s.health))
-    (window.VoxGame?.importState ? window.VoxGame.importState({ health: s.health })
+  if (Number.isFinite(s.health) || Number.isFinite(s.hunger))
+    (window.VoxGame?.importState ? window.VoxGame.importState(
+       { health: s.health, hunger: s.hunger, saturation: s.saturation })
                                  : window.VoxGame?.setHealth?.(s.health));
 }
 function savePlayerState() {
@@ -5478,6 +5516,7 @@ function savePlayerState() {
     yaw: player.yaw, pitch: player.pitch,
     inventory,
     health: window.VoxGame?.health?.() ?? null,
+    hunger: window.VoxGame?.hunger?.() ?? null,
     xp: xpTotal,
     spawn: world?.spawnPoint?.() || null,
     savedAt: Date.now()
