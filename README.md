@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.25**
+**Version 0.0.0.26**
 
 ## Play
 
@@ -11,6 +11,16 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.26
+
+- Water bucket (starter kit + craftable bucket): place water sources,
+  Minecraft-like flow (falls down, spreads 7), pickup with empty bucket.
+- Swimming: buoyancy, drag, Jump swims up, Crouch dives; landing in
+  water negates fall damage — MLG off the spawn tower works.
+- Camera: V cycles first / third-back / third-front, hold C or pinch
+  zooms, third-person collision boom + near-plane fix (no see-through
+  blocks), pointer-lock spike clamp.
 
 ## What's new in 0.0.0.25
 
