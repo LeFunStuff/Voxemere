@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.118**
+**Version 0.0.0.119**
 
 ## Play
 
@@ -15,6 +15,21 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.119
+
+Azure/Violet fix batch: mob hostility clears on death (enderman
+stare-aggro included, short respawn grace); mobs use swept AABB
+collision — no phasing through walls/doors/fences, and 1-block
+steps are jumped with a real arc instead of snapping up; mobs no
+longer push the camera inside themselves; own player model never
+renders in first person after death/respawn; slimmer lower hand;
+Online panel fully on-screen below the camera button; hearts and
+hunger no longer overlap; creative palette scrolls inside the
+viewport; item/tool/armour icons show their own glyph instead of a
+wrong atlas tile; creative flight double-tap window widened and
+hold-to-rise works on touch + Space; hint dismiss clickable;
+"You were slain by an enderman" grammar.
 
 ## What's new in 0.0.0.118
 
