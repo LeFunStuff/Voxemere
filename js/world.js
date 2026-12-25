@@ -317,7 +317,7 @@ export function createWorld(opts = {}) {
       lsTimer = null;
       try {
         const obj = {};
-        for (const [k, b] of edits) obj[k] = b;
+        for (const [k, b] of edits) if (b !== 17 && b !== 21) obj[k] = b; // flowing fluid is derived, never saved
         localStorage.setItem(LS_KEY, JSON.stringify(obj));
       } catch (e) { /* quota / unavailable: edits still live in memory + DB queue */ }
     }, 500);
@@ -330,7 +330,7 @@ export function createWorld(opts = {}) {
       for (const k in obj) {
         const [x, y, z] = k.split(',').map(Number);
         const b = obj[k] | 0;
-        if (Number.isFinite(x) && y >= 0 && y < WORLD_HEIGHT && BLOCKS[b]) setOverlay(x, y, z, b);
+        if (b !== 17 && b !== 21 && Number.isFinite(x) && y >= 0 && y < WORLD_HEIGHT && BLOCKS[b]) setOverlay(x, y, z, b);
       }
     } catch (e) { console.info('[VoxWorld] local edits unavailable:', e && e.message); }
   }
@@ -898,6 +898,14 @@ export function createWorld(opts = {}) {
         for (let y = ya; y <= yb; y++) {
           if (getBlock(x, y, z) === b) continue; // only diffs are stored
           setOverlay(x, y, z, b); // includes air (0) tombstones
+          if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
+          else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
+          if (b === 20) { lavaSources.add(key3(x, y, z)); waterDirty = true; }
+          else if (lavaSources.delete(key3(x, y, z))) waterDirty = true;
+          if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
+          else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
+          if (b === 20) { lavaSources.add(key3(x, y, z)); waterDirty = true; }
+          else if (lavaSources.delete(key3(x, y, z))) waterDirty = true;
           if (c) {
             c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b;
             if (b && y > c.maxY) c.maxY = y;
@@ -977,6 +985,14 @@ export function createWorld(opts = {}) {
           if (!BLOCKS[b] || row.y < 0 || row.y >= WORLD_HEIGHT) continue;
           if (pendingDb.has(key3(row.x, row.y, row.z))) continue; // local edit is newer
           setOverlay(row.x, row.y, row.z, b);
+          if (b === 16) { waterSources.add(key3(row.x, row.y, row.z)); waterDirty = true; }
+          else if (waterSources.delete(key3(row.x, row.y, row.z))) waterDirty = true;
+          if (b === 20) { lavaSources.add(key3(row.x, row.y, row.z)); waterDirty = true; }
+          else if (lavaSources.delete(key3(row.x, row.y, row.z))) waterDirty = true;
+          if (b === 16) { waterSources.add(key3(row.x, row.y, row.z)); waterDirty = true; }
+          else if (waterSources.delete(key3(row.x, row.y, row.z))) waterDirty = true;
+          if (b === 20) { lavaSources.add(key3(row.x, row.y, row.z)); waterDirty = true; }
+          else if (lavaSources.delete(key3(row.x, row.y, row.z))) waterDirty = true;
           const cx = Math.floor(row.x / CHUNK_SIZE), cz = Math.floor(row.z / CHUNK_SIZE);
           const c = chunks.get(chunkKey(cx, cz));
           if (c) {
