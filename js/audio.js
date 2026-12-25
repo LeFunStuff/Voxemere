@@ -76,6 +76,8 @@ const THROTTLE_MS = {
   arrowhit: 90,
   splash: 120,
   baa: 250,
+  oink: 250,
+  moo: 400,
   shear: 150,
 };
 
@@ -273,6 +275,16 @@ export function createAudio() {
       const p = rand(0.9, 1.15);
       tone({ freq: 620 * p, freqEnd: 480 * p, type: 'sawtooth', dur: 0.32, gain: 0.16 });
       tone({ freq: 930 * p, freqEnd: 720 * p, type: 'triangle', dur: 0.3, gain: 0.1 });
+    },
+    oink() { // pig: short nasal grunt, original synth
+      const p = rand(0.9, 1.15);
+      tone({ freq: 320 * p, freqEnd: 210 * p, type: 'square', dur: 0.14, gain: 0.12 });
+      tone({ freq: 640 * p, freqEnd: 430 * p, type: 'sawtooth', dur: 0.12, gain: 0.05 });
+    },
+    moo() { // cow: low two-part lowing, original synth
+      const p = rand(0.92, 1.08);
+      tone({ freq: 196 * p, freqEnd: 165 * p, type: 'sawtooth', dur: 0.55, gain: 0.13 });
+      tone({ freq: 294 * p, freqEnd: 247 * p, type: 'triangle', dur: 0.5, gain: 0.08 });
     },
     shear() { // shears snip
       noise({ dur: 0.07, gain: 0.5, filterType: 'highpass', freq: 2400 });
