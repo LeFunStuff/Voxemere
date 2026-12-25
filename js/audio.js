@@ -82,6 +82,9 @@ const THROTTLE_MS = {
   groan: 500,
   rattle: 300,
   hiss: 400,
+  creeper: 350,
+  creeperfuse: 1600,
+  explosion: 900,
   shear: 150,
 };
 
@@ -310,6 +313,18 @@ export function createAudio() {
       const p = rand(0.9, 1.15);
       noise({ dur: 0.45, gain: 0.22, filterType: 'highpass', freq: 3200 * p });
       tone({ freq: 1400 * p, freqEnd: 700 * p, type: 'sawtooth', dur: 0.35, gain: 0.03 });
+    },
+    creeper() { // creeper: short dry hiss, original synth
+      noise({ dur: 0.32, gain: 0.16, filterType: 'highpass', freq: 2600 });
+    },
+    creeperfuse() { // fuse: swelling hiss before the boom
+      noise({ dur: 1.45, gain: 0.34, filterType: 'highpass', freq: 3400 });
+      tone({ freq: 2400, freqEnd: 3800, type: 'sawtooth', dur: 1.4, gain: 0.035 });
+    },
+    explosion() { // deep boom: noise burst + sub thump, original synth
+      noise({ dur: 0.85, gain: 0.95, filterType: 'lowpass', freq: 900, freqEnd: 90 });
+      noise({ dur: 0.35, gain: 0.6, filterType: 'bandpass', freq: 300, freqEnd: 120, q: 0.7 });
+      tone({ freq: 110, freqEnd: 34, type: 'sine', dur: 0.8, gain: 0.85 });
     },
     shear() { // shears snip
       noise({ dur: 0.07, gain: 0.5, filterType: 'highpass', freq: 2400 });
