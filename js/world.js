@@ -292,6 +292,13 @@ export const BLOCKS = {
   126: { name: 'beef',            tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, food: 3 },
   127: { name: 'cooked beef',     tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, food: 8 },
   128: { name: 'milk bucket',     tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  // Chicken drops (0.0.0.69, Minecraft): feathers make arrows properly
+  // (flint + stick + feather), eggs stack to 16 and can be thrown
+  // (1-in-8 hatches a chicken), raw chicken cooks beside a furnace.
+  129: { name: 'feather',        tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
+  130: { name: 'egg',            tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
+  131: { name: 'raw chicken',    tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, food: 2 },
+  132: { name: 'cooked chicken', tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, food: 6 },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
