@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.96**
+**Version 0.0.0.97**
 
 ## Play
 
@@ -11,6 +11,23 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.97
+
+- **Shared dropped items (Minecraft).** Drops are no longer
+  device-local: your partner can see your dropped stacks — mined
+  blocks, Q-throws, chest spills and death gear — walk over them
+  and pick them up, and you theirs. The drop's owner simulates it
+  and grants pickup, so a stack can only be taken once; late
+  joiners get a snapshot of drops already on the ground. Drops
+  whose owner is offline wait on their device (like villagers and
+  chests). Both players should update together — a 0.0.0.96
+  client neither sends nor sees shared drops.
+- **Audit fixes.** Chicken eggs no longer spawn on both clients;
+  merging drops keeps the longer life/pickup delay; spectators
+  can't pick up drops; sneak-place repeats while held and
+  empty-hand sneak still opens chests/doors; a barrel or chest on
+  top of a chest blocks its lid.
 
 ## What's new in 0.0.0.96
 
