@@ -315,6 +315,10 @@ export const BLOCKS = {
   // Rotten flesh (0.0.0.73, Minecraft): zombie drop, eats for +4
   // hunger but usually gives the Hunger effect.
   142: { name: 'rotten flesh',   tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false, item: true, food: 4 },
+  // Bone + bone meal (0.0.0.74, Minecraft): skeleton drops bones;
+  // 1 bone crafts 3 bone meal, used on crops to advance a stage.
+  143: { name: 'bone',           tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
+  144: { name: 'bone meal',      tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
