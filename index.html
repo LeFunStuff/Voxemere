@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.96</title>
+<title>Voxemere 0.0.0.97</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1507,7 +1507,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.96</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.97</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1578,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.96</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.97</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1673,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.96 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.97 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1681,7 +1681,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <h3>Help</h3><ul>
 <li>Move: WASD / dynamic joystick · Look: mouse / drag</li>
 <li>Mine: hold left-click or tap-and-hold · Place: right-click or tap</li>
-<li>Jump: Space (hold to keep jumping) · Sprint: Ctrl or double-tap W · Crouch: Shift · Drop: Q (Ctrl+Q stack)</li>
+<li>Jump: Space (hold to keep jumping) · Sprint: Ctrl or double-tap W · Crouch: Shift · Drop: Q (Ctrl+Q stack). Dropped items are shared: the other player can see and pick up your drops (and your death gear), and you theirs</li>
 <li>Inventory: E · Camera: V · Chat: 💬 or Enter · Help: H</li>
 <li>Creative: double-tap Jump to fly, hold Jump up / Crouch down</li>
 <li>Food: hold an apple and right-click / tap to eat — hunger drains as you sprint, full hunger heals you. A golden apple (8 gold ingots + apple) can be eaten even when full and grants regeneration + 2 gold absorption hearts</li>
@@ -1713,7 +1713,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>⚙️ Grindstone: 2 sticks + 1 stone slab + 2 planks. Hold enchanted gear and use it to strip the enchantments (and name) back off for some XP — handy before re-enchanting at the table. Combining a duplicate on the grindstone repairs it (durabilities add + 5% bonus) but strips enchantments from both, also refunding XP. No XP cost, unlike the anvil</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.96';
+<script>window.__VOX_VERSION='0.0.0.97';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1736,7 +1736,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.96';
+const VOXEMERE_VERSION = '0.0.0.97';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -4526,12 +4526,48 @@ const FISH_TINT = { 81: 0x8a5a33, 82: 0x9db8c4, 83: 0xd9a066, 84: 0xe07856, 85: 
   129: 0xf4efe2, 130: 0xe8dcc0, 131: 0xe8a0a8, 132: 0xc98d54, 160: 0x1e8a6b, 179: 0x17b978,
   133: 0xf07d1a, 134: 0xc8a165, 135: 0xa9743f, 142: 0x8a5a4a, 143: 0xe8e2d4, 144: 0xf4efe2, 145: 0x8a2a2a, 146: 0x6b7280, 147: 0xc22e22, 148: 0x8a8f98, 150: 0x2456c8, 152: 0x7ac74f, 153: 0xf4efe2, 154: 0x8a4a3a, 190: 0x7c3fc8 }; // farm + animal-drop tints too
 const drops = [];
+// Shared drops (0.0.0.97): every drop has a uid + owner. The owner
+// simulates it (like mobs) and broadcasts spawn/update/remove; the
+// other player renders it and asks the owner to grant pickup, so a
+// stack can only be taken once. Death gear is finally visible to —
+// and recoverable by — the other player.
+let dropSeq = 0;
+const dropIsMine = (d) => d.owner === myNetId();
+function dropPayload(d) {
+  return { uid: d.uid, owner: d.owner, id: d.id, count: d.count,
+    dur: d.dur ?? null, ench: d.ench || null, name: d.name || null,
+    important: Boolean(d.important),
+    x: d.pos.x, y: d.pos.y, z: d.pos.z,
+    vx: d.vel.x, vy: d.vel.y, vz: d.vel.z,
+    life: Math.max(0, d.life),
+    pickupDelay: Math.max(0, (d.pickupDelay ?? 0.4) - d.age) };
+}
+let dropBatch = [], dropBatchTimer = null;
+const dropTombstones = new Map(); // uid -> expiry (snapshot resurrection guard)
+function broadcastDrop(kind, d, extra = {}) {
+  if (!dropIsMine(d)) return;
+  dropBatch.push({ kind, ...dropPayload(d), ...extra });
+  if (!dropBatchTimer) dropBatchTimer = setTimeout(() => {
+    dropBatchTimer = null;
+    const items = dropBatch; dropBatch = [];
+    if (items.length) window.VoxHandles?.broadcast?.('drop', { kind: 'batch', items });
+  }, 80);
+}
+function removeDrop(d, announce = true) {
+  const i = drops.indexOf(d); if (i < 0) return;
+  drops.splice(i, 1); removeDropMesh(d);
+  dropTombstones.set(d.uid, Date.now() + 60000);
+  if (dropTombstones.size > 512) for (const [k, v] of dropTombstones)
+    if (v < Date.now()) dropTombstones.delete(k);
+  if (announce) broadcastDrop('remove', d);
+  saveDropsSoon();
+}
 const DROPS_KEY = 'voxemere-drops-v1';
 let dropsSaveTimer = null;
 function saveDropsNow() {
   if (window.__voxImporting) return;
   try { localStorage.setItem(DROPS_KEY, JSON.stringify({ savedAt: Date.now(),
-    drops: drops.map((d) => ({ id: d.id, count: d.count, dur: d.dur ?? null,
+    drops: drops.filter(dropIsMine).map((d) => ({ id: d.id, count: d.count, dur: d.dur ?? null,
       ench: d.ench || null, name: d.name || null, important: Boolean(d.important),
       x: d.pos.x, y: d.pos.y, z: d.pos.z, life: Math.max(0, d.life) })) })); } catch {}
 }
@@ -4567,17 +4603,25 @@ function restoreDrops() {
 function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   if (id === 190 && !cleanEnch(190, opts.ench)) id = 154;
   if (id === 154 && cleanEnch(190, opts.ench)) id = 190;
-  // Merge with nearby same-item drop up to 64 (thrown drops stay separate)
+  const owner = opts.owner || myNetId();
+  // Merge with nearby same-item drop up to 64 (thrown drops stay
+  // separate; only same-owner drops merge — the owner is the one
+  // who can grant pickup, so merging across owners would dupe).
   for (const d of opts.thrown ? [] : drops) {
-    if (d.id === id && (d.dur ?? null) === (opts.dur ?? null) && enchEqual(d.ench, opts.ench) && (d.name || null) === (cleanName(id, opts.name) || null) && d.count < stackMax(id) && d.pos.distanceTo(new THREE.Vector3(x, y, z)) < 1.6) {
+    if (d.owner === owner && d.id === id && (d.dur ?? null) === (opts.dur ?? null) && enchEqual(d.ench, opts.ench) && (d.name || null) === (cleanName(id, opts.name) || null) && d.count < stackMax(id) && d.pos.distanceTo(new THREE.Vector3(x, y, z)) < 1.6) {
       const take = Math.min(stackMax(id) - d.count, count); d.count += take; count -= take;
       if (opts.important) d.important = true;
+      d.life = Math.max(d.life, 300);
+      d.pickupDelay = Math.max(d.pickupDelay ?? 0.4, d.age + (opts.pickupDelay ?? 0.4));
+      broadcastDrop('update', d);
       if (!count) { saveDropsSoon(); return d; }
     }
   }
   if (drops.length >= 128) { // death drops evict ambient drops first
-    let idx = drops.findIndex((d) => !d.important); if (idx < 0) idx = 0;
-    const [old] = drops.splice(idx, 1); removeDropMesh(old);
+    let idx = drops.findIndex((d) => !d.important && dropIsMine(d));
+    if (idx < 0) idx = drops.findIndex((d) => !d.important);
+    if (idx < 0) idx = 0;
+    removeDrop(drops[idx]);
   }
   const tile = BLOCK_TILE[id] ?? 3;
   const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
@@ -4593,10 +4637,15 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   mesh.castShadow = true;
   const pos = new THREE.Vector3(x, y, z);
   mesh.position.copy(pos); scene.add(mesh);
-  const d = { id, count, dur: Number.isFinite(opts.dur) ? opts.dur : undefined,
+  const d = { uid: opts.uid || `${owner}:drop${++dropSeq}-${Date.now().toString(36)}`,
+    owner, id, count, dur: Number.isFinite(opts.dur) ? opts.dur : undefined,
     ench: cleanEnch(id, opts.ench), name: cleanName(id, opts.name), pos, vel: opts.vel || new THREE.Vector3((Math.random()-.5)*1.6, 3.2, (Math.random()-.5)*1.6),
-    mesh, age: 0, life: 300, important: Boolean(opts.important), pickupDelay: opts.pickupDelay ?? 0.4 };
-  drops.push(d); saveDropsSoon(); return d;
+    mesh, age: 0, life: Number.isFinite(opts.life) ? Math.max(0, Math.min(300, opts.life)) : 300,
+    important: Boolean(opts.important), pickupDelay: opts.pickupDelay ?? 0.4,
+    settledSynced: false, pickupPendingAt: 0 };
+  drops.push(d); saveDropsSoon();
+  if (!opts.silent) broadcastDrop('spawn', d);
+  return d;
 }
 function removeDropMesh(d) {
   scene.remove(d.mesh); d.mesh.geometry.dispose();
@@ -4609,16 +4658,22 @@ function updateDrops(dt) {
     // merge nearby same item
     for (let j = drops.length - 1; j > i; j--) {
       const o = drops[j];
-      if (o.id === d.id && (o.dur ?? null) === (d.dur ?? null) && enchEqual(o.ench, d.ench) && (o.name || null) === (d.name || null) && d.count < stackMax(d.id) && d.age > (d.pickupDelay ?? 0.4) && o.age > (o.pickupDelay ?? 0.4) && d.pos.distanceTo(o.pos) < 1.2) {
+      if (o.owner === d.owner && o.id === d.id && (o.dur ?? null) === (d.dur ?? null) && enchEqual(o.ench, d.ench) && (o.name || null) === (d.name || null) && d.count < stackMax(d.id) && d.age > (d.pickupDelay ?? 0.4) && o.age > (o.pickupDelay ?? 0.4) && d.pos.distanceTo(o.pos) < 1.2) {
         const take = Math.min(stackMax(d.id) - d.count, o.count); d.count += take; o.count -= take;
-        if (o.count <= 0) { removeDropMesh(o); drops.splice(j, 1); }
+        if (o.important) d.important = true;
+        d.life = Math.max(d.life, o.life);
+        d.pickupDelay = Math.max(d.pickupDelay ?? 0.4,
+          d.age + Math.max(0, (o.pickupDelay ?? 0.4) - o.age));
+        broadcastDrop('update', d);
+        if (o.count <= 0) { removeDrop(o); }
+        else broadcastDrop('update', o);
       }
     }
     // Fluids affect dropped items too (Minecraft): lava burns them up,
     // water buoys them toward the surface with heavy drag.
     if (world?.isLava?.(d.pos.x, d.pos.y, d.pos.z)) {
       spawnParticles(Math.floor(d.pos.x), Math.floor(d.pos.y), Math.floor(d.pos.z), 20);
-      removeDropMesh(d); drops.splice(i, 1); continue;
+      removeDrop(d); continue;
     }
     const oceanDrop = d.pos.y < 12.82 && d.pos.y > 4 &&
       Boolean(world?.groundHeight) && world.groundHeight(d.pos.x, d.pos.z) < 12;
@@ -4635,27 +4690,102 @@ function updateDrops(dt) {
       else if (!world?.isWater?.(d.pos.x, d.pos.y + 0.35, d.pos.z)) d.pos.y = Math.min(d.pos.y, Math.floor(d.pos.y) + 0.72); // bob at surface
     }
     else if (d.pos.y > ground || d.vel.y > 0) { d.vel.y -= 18 * dt; d.vel.x *= 1 - 0.6*dt; d.vel.z *= 1 - 0.6*dt; d.pos.addScaledVector(d.vel, dt); if (d.pos.y < ground) { d.pos.y = ground; d.vel.set(0,0,0); } }
-    else { d.pos.y = ground; d.vel.set(0,0,0); }
+    else { d.pos.y = ground; d.vel.set(0,0,0);
+      if (!d.settledSynced) { d.settledSynced = true; broadcastDrop('update', d); } }
     d.mesh.position.set(d.pos.x, d.pos.y + Math.sin(performance.now()*0.004 + i) * 0.06, d.pos.z);
     d.mesh.rotation.y += dt * 2.2;
     const dist = Math.hypot(d.pos.x-player.pos.x, d.pos.y-(player.pos.y+0.8), d.pos.z-player.pos.z);
-    if (started && !window.VoxGame?.isDead?.() && d.age > (d.pickupDelay ?? 0.4) && dist < 2.2) { // magnet + pickup radius
+    if (started && !window.VoxGame?.isDead?.() && window.VoxGame?.gamemode?.() !== 'spectator' && d.age > (d.pickupDelay ?? 0.4) && dist < 2.2) { // magnet + pickup radius
       const k = 1 - Math.exp(-8 * dt);
       d.pos.x += (player.pos.x-d.pos.x)*k; d.pos.y += (player.pos.y+0.8-d.pos.y)*k; d.pos.z += (player.pos.z-d.pos.z)*k;
       if (dist < 1.15) {
-        const got = invAdd(d.id, d.count, { dur: d.dur, ench: d.ench, name: d.name });
-        if (got > 0) { voxAudio.play?.('click'); showBlockName(d.id); }
-        d.count -= got;
-        if (d.count <= 0) { removeDropMesh(d); drops.splice(i, 1); continue; }
+        if (dropIsMine(d)) {
+          const got = invAdd(d.id, d.count, { dur: d.dur, ench: d.ench, name: d.name });
+          if (got > 0) { voxAudio.play?.('click'); showBlockName(d.id); }
+          d.count -= got;
+          if (d.count <= 0) { removeDrop(d); continue; }
+          if (got > 0) broadcastDrop('update', d);
+        } else if (!d.pickupPendingAt || performance.now() - d.pickupPendingAt > 2000) {
+          // Partner's drop: owner grants pickup (serialises races).
+          d.pickupPendingAt = performance.now();
+          window.VoxHandles?.broadcast?.('drop',
+            { kind: 'pickup', uid: d.uid, owner: d.owner, byId: myNetId() });
+        }
       }
     }
-    if (d.life <= 0) { removeDropMesh(d); drops.splice(i, 1); }
+    if (d.life <= 0) { removeDrop(d); }
   }
   // Persist pickups/removals too — including the LAST drop, or a crash
   // after pickup resurrects it beside the copy in your inventory.
   if (drops.reduce((a, d) => a + d.count, 0) !== dropTotalBefore) saveDropsSoon();
 }
-window.VoxDrops = { dropHeld: () => dropHeld(false), sprinting: () => doubleWSprint, spawn: spawnDrop, list: () => drops.map((d) => ({ id: d.id, count: d.count, dur: d.dur ?? null, ench: d.ench || null, name: d.name || null })) };
+const NO_DROP_IDS = [16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115,136,137,138,139,140,141,163,164,165,167,168,170,171,173,174,175,177,178,182,183,184,186,187];
+function onRemoteDrop(p) {
+  if (!p || typeof p !== 'object') return;
+  if (p.kind === 'batch') { for (const it of (Array.isArray(p.items) ? p.items.slice(0, 160) : [])) onRemoteDrop(it); return; }
+  if (p.kind === 'pickup') {
+    // Owner grants: validate the picker is actually near the drop.
+    if (p.owner !== myNetId() || !p.byId || p.byId === myNetId()) return;
+    const d = drops.find((x) => x.uid === p.uid && dropIsMine(x));
+    if (!d || d.age <= (d.pickupDelay ?? 0.4)) return;
+    const remote = remotePlayers.get(p.byId);
+    if (!remote) return;
+    const rp = remote.character.group.position;
+    if (Math.hypot(rp.x - d.pos.x, rp.y + 0.8 - d.pos.y, rp.z - d.pos.z) > 4.5) return;
+    const grant = dropPayload(d);
+    removeDrop(d);
+    window.VoxHandles?.broadcast?.('drop', { kind: 'grant', to: p.byId, ...grant });
+    return;
+  }
+  if (p.kind === 'grant') {
+    if (p.to !== myNetId() || !BLOCKS[p.id] || NO_DROP_IDS.includes(p.id)) return;
+    const count = Math.max(1, Math.min(stackMax(p.id), Math.floor(p.count) || 1));
+    const maxDur = itemMaxDur(p.id);
+    const dur = maxDur && Number.isFinite(p.dur) ? Math.max(1, Math.min(maxDur, Math.floor(p.dur))) : undefined;
+    const got = invAdd(p.id, count, { dur, ench: p.ench || undefined, name: p.name || undefined });
+    if (got > 0) { voxAudio.play?.('click'); showBlockName(p.id); }
+    if (got < count) // inventory full: remainder drops at my feet, now mine
+      spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, p.id, count - got,
+        { dur, ench: p.ench || undefined, name: p.name || undefined, pickupDelay: 1.2 });
+    return;
+  }
+  if (!p.uid || !p.owner || p.owner === myNetId()) return;
+  const existing = drops.find((x) => x.uid === p.uid);
+  if (p.kind === 'remove') {
+    if (existing && existing.owner === p.owner) removeDrop(existing, false);
+    return;
+  }
+  if (p.kind !== 'spawn' && p.kind !== 'update') return;
+  if ((dropTombstones.get(p.uid) || 0) > Date.now()) return;
+  if (!BLOCKS[p.id] || NO_DROP_IDS.includes(p.id)) return;
+  if (![p.x, p.y, p.z].every(Number.isFinite)) return;
+  if (Math.abs(p.x) > 100000 || Math.abs(p.z) > 100000 || p.y < -8 || p.y > 64) return;
+  const count = Math.max(1, Math.min(stackMax(p.id), Math.floor(p.count) || 1));
+  if (existing) {
+    if (existing.owner !== p.owner) return; // uid collision / stale owner
+    existing.count = count;
+    existing.pos.set(p.x, p.y, p.z);
+    if (Number.isFinite(p.life)) existing.life = Math.max(0, Math.min(300, p.life));
+    if (p.important) existing.important = true;
+    return;
+  }
+  if (p.kind === 'update') return; // missed the spawn; snapshot will heal
+  const maxDur = itemMaxDur(p.id);
+  const dur = maxDur && Number.isFinite(p.dur) ? Math.max(1, Math.min(maxDur, Math.floor(p.dur))) : undefined;
+  const vel = [p.vx, p.vy, p.vz].every(Number.isFinite)
+    ? new THREE.Vector3(Math.max(-20, Math.min(20, p.vx)), Math.max(-20, Math.min(20, p.vy)), Math.max(-20, Math.min(20, p.vz)))
+    : new THREE.Vector3(0, 0, 0);
+  spawnDrop(p.x, p.y, p.z, p.id, count, { uid: String(p.uid).slice(0, 120),
+    owner: p.owner, dur, ench: p.ench || undefined, name: p.name || undefined,
+    important: p.important, life: p.life, silent: true, thrown: true,
+    pickupDelay: Number.isFinite(p.pickupDelay) ? Math.max(0, Math.min(10, p.pickupDelay)) : 0.4, vel });
+}
+window.VoxDrops = { dropHeld: () => dropHeld(false), sprinting: () => doubleWSprint, spawn: spawnDrop,
+  onRemote: onRemoteDrop,
+  snapshot: () => drops.filter(dropIsMine).slice(0, 128).map(dropPayload),
+  applySnapshot: (list) => { for (const it of (Array.isArray(list) ? list.slice(0, 128) : []))
+    onRemoteDrop({ kind: 'spawn', ...it }); },
+  list: () => drops.map((d) => ({ uid: d.uid, owner: d.owner, id: d.id, count: d.count, dur: d.dur ?? null, ench: d.ench || null, name: d.name || null })) };
 function dropHeld(all = false) { // Minecraft Q / Ctrl+Q
   if (!started || inventoryOpen) return false;
   const idx = 27 + inventory.selected, slot = inventory.slots[idx];
@@ -5005,7 +5135,7 @@ function placeBlock(repeat = false) {
       return;
     }
     const hit = currentTarget();
-    if (hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100 || hit.block === 197 || hit.block === 155 || hit.block === 157 || hit.block === 159 || (hit.block >= 101 && hit.block <= 108))) return; // no gate/bed/chest/door/trapdoor/table/anvil flapping
+    if (!crouching && hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100 || hit.block === 197 || hit.block === 155 || hit.block === 157 || hit.block === 159 || (hit.block >= 101 && hit.block <= 108))) return; // no gate/bed/chest/door/trapdoor/table/anvil flapping (sneak-place repeats, Minecraft)
   }
   if (!repeat && inventory.hotbar[inventory.selected] === 196) {
     if (useNameTag()) return; // naming wins over trading (Minecraft)
@@ -5020,7 +5150,7 @@ function placeBlock(repeat = false) {
       return;
     }
   }
-  if (!crouching) { // Bed/gate use wins over held items (Minecraft
+  if (!crouching || !inventory.hotbar[inventory.selected]) { // Bed/gate use wins over held items (Minecraft; empty-hand sneak still activates)
     // use-on-block) — but sneak+use places against the block instead
     // (Minecraft), so storage walls can be built against a chest/barrel face.
     const hit = currentTarget();
@@ -5640,7 +5770,8 @@ function openChest(hit) {
   if (!hit || (hit.block !== 100 && hit.block !== 197)) return false;
   // Barrel (0.0.0.96): no lid, so a solid block on top is fine —
   // only a chest is blocked by one (Minecraft).
-  if (hit.block === 100 && BLOCKS[world.getBlock(hit.x, hit.y + 1, hit.z)]?.opaque) {
+  const aboveId = world.getBlock(hit.x, hit.y + 1, hit.z);
+  if (hit.block === 100 && (BLOCKS[aboveId]?.opaque || aboveId === 100 || aboveId === 197)) {
     voxAudio.play?.('error');
     addChatMessage('Voxemere', '🧰 The chest lid is blocked by the block above it.');
     return false;
@@ -8563,11 +8694,7 @@ window.VoxMobs = {
         }
       }
       return; }
-    if (p.kind === 'egg') { // owner's chicken laid: drop is client-local
-      const layer = sheepFlock.get(p.id);
-      if (layer && layer.owner !== p.owner) return; // spoofed owner
-      if (p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite))
-        spawnDrop(p.pos.x, p.pos.y + 0.3, p.pos.z, 130, 1);
+    if (p.kind === 'egg') { // egg drop itself arrives via drop sync (0.0.0.97)
       return; }
     if (p.kind === 'death') { const sh = sheepFlock.get(p.id);
       if (sh && sh.owner === p.owner) removeSheep(sh); return; }
@@ -10121,6 +10248,7 @@ window.VoxHandles = {
   channel: () => worldChannel,
   joined: () => joinedWorld,
   username: () => myUsername,
+  myId: () => myNetId(),
   user: () => currentUser,
   avatar: () => myAvatar,
   audio: voxAudio,
@@ -10659,7 +10787,10 @@ async function joinWorld() {
     // Guests join multiplayer too: anonymous auth if the project allows it
     // (also grants DB edit writes), else plain anon-key Realtime broadcast.
     try { const { data } = await Promise.race([supabaseClient.auth.signInAnonymously(), new Promise(r=>setTimeout(()=>r({}),4000))]);
-      if (data?.user) { currentUser = data.user; guestId = data.user.id; } } catch (e) {}
+      if (data?.user) { const oldId = guestId; currentUser = data.user; guestId = data.user.id;
+        // Drops restored under the pre-auth guest id stay mine (0.0.0.97).
+        if (oldId !== guestId) for (const d of drops) if (d.owner === oldId) d.owner = guestId;
+      } } catch (e) {}
   }
   if (!playAsGuest && !currentUser) return;
   if (!playAsGuest) await saveProfile();
@@ -10787,14 +10918,17 @@ async function joinWorld() {
       worldChannel.send({ type: 'broadcast', event: 'world-sync',
         payload: { to: payload.from,
           settings: window.VoxGame?.worldSettings?.() || null,
-          chests: window.VoxChest?.snapshot?.() || [] } });
+          chests: window.VoxChest?.snapshot?.() || [],
+          drops: window.VoxDrops?.snapshot?.() || [] } });
     })
     .on('broadcast', { event: 'world-sync' }, ({ payload }) => {
       if (!payload || payload.to !== myNetId()) return;
       if (payload.settings) window.VoxGame?.applyWorldSettings?.(payload.settings);
       if (payload.chests) window.VoxChest?.applySnapshot?.(payload.chests);
+      if (payload.drops) window.VoxDrops?.applySnapshot?.(payload.drops);
     })
     .on('broadcast', { event: 'mob' }, ({ payload }) => window.VoxMobs?.onRemote?.(payload))
+    .on('broadcast', { event: 'drop' }, ({ payload }) => window.VoxDrops?.onRemote?.(payload))
     .on('broadcast', { event: 'tell' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('tell', payload))
     .on('broadcast', { event: 'command-effect' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('command-effect', payload))
     .on('broadcast', { event: 'vox-ping' }, ({ payload }) => {
