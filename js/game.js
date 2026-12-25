@@ -492,7 +492,7 @@ export function handleRemoteEvent(event, payload = {}) {
       else window.VoxXP?.gain?.(payload.amount || 0);
     }
     else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command', { force: true });
-    else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21, 79, 95, 96, 97].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
+    else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21, 79, 95, 96, 97, 102, 103, 104].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
     else if (payload.effect === 'gamemode' && payload.mode) setGamemode(payload.mode);
     else if (payload.effect === 'tp' && payload.pos) {
       state.hooks.teleport?.(payload.pos.x, payload.pos.y, payload.pos.z);
@@ -651,6 +651,7 @@ const BLOCK_IDS = {
   'diamond hoe': 93, 'golden hoe': 94, 'gold hoe': 94,
   'wheat crop': 95, 'young wheat': 95, 'growing wheat': 96, 'mature wheat': 97,
   wool: 98, 'white wool': 98, bed: 99, 'red bed': 99, chest: 100,
+  door: 101, 'oak door': 101, 'open oak door': 102,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -659,7 +660,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 100 ? id : null;
+  return String(id) === n && id >= 0 && id <= 104 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -941,6 +942,7 @@ export function runCommand(raw) {
       if ([16, 17, 20, 21].includes(blockId(block))) { say('Cannot give fluids — use a bucket'); return true; }
       if (blockId(block) === 79) { say('Cannot give an open fence gate — give oak_fence_gate'); return true; }
       if ([95, 96, 97].includes(blockId(block))) { say('Cannot give a wheat crop — give wheat_seeds and plant them on farmland'); return true; }
+      if ([102, 103, 104].includes(blockId(block))) { say('Cannot give an open/rotated door — give oak_door'); return true; }
       if (target && target.id === 'all') {
         state.hooks.sendCommandEffect?.('all', 'give', { block, count });
         state.hooks.give?.(block, count);
