@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.34**
+**Version 0.0.0.35**
 
 ## Play
 
@@ -11,6 +11,16 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.35
+
+- Minecraft controls: Q drops one held item, Ctrl+Q drops the stack
+  (thrown with look velocity, 1.2s pickup delay so it doesn't bounce
+  straight back), double-tap W sprints (Ctrl still works).
+- Shift-click quick-moves stacks between hotbar and inventory,
+  merging into existing stacks first, capped at 64.
+- Item drops: thrown items arc with drag; update loop no longer
+  allocates vectors per drop per frame (phone perf).
 
 ## What's new in 0.0.0.34
 
