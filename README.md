@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.80**
+**Version 0.0.0.81**
 
 ## Play
 
@@ -11,6 +11,23 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.81
+
+- **Offhand slot (Minecraft).** Press **F** to swap your main hand
+  with your offhand, or shift-click / drag an item onto the OFFHAND
+  slot in your inventory. A shield in the offhand blocks frontal
+  melee and arrows while your sword (or pickaxe/axe/shovel, or an
+  empty hand) stays out: hold right-click / R on desktop, or
+  press-and-hold the offhand slot beside the hotbar on touch.
+  Blocks, food, bows and buckets in the main hand still win the
+  right-click, as in Minecraft. The offhand shows in the HUD, in
+  first person (left shield board that squares up when raised), in
+  third person and to the other player; it persists in saves and
+  export/import, drops on death, and /clear clears it. Any item can
+  sit there, but only a shield acts from the offhand for now.
+  Note: F used to toggle creative flight / mine — flight is
+  double-tap Jump now, as in Minecraft.
 
 ## What's new in 0.0.0.80
 
@@ -1088,10 +1105,10 @@ silently diverge:
 
 - **Desktop:** WASD / arrows to move, mouse to look, Space to jump,
   Ctrl / double-tap W to sprint, Shift to crouch, left-click to mine,
-  right-click to place, 1–9 / scroll for hotbar, **E** inventory,
+  right-click to place (or block with an offhand shield), 1–9 / scroll for hotbar, **E** inventory, **F** swap hands (offhand),
   **V** camera, **T** chat, **Q** drop, hold **C** zoom, **F3** debug
 - **Mobile / tablet:** dynamic joystick, drag to look, tap to place,
-  tap-and-hold to mine, on-screen jump/sprint/crouch/camera buttons
+  tap-and-hold to mine, press-and-hold the offhand slot to block with a shield, on-screen jump/sprint/crouch/camera buttons
 
 ## Multiplayer, accounts and avatars
 
