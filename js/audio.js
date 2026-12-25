@@ -78,6 +78,7 @@ const THROTTLE_MS = {
   baa: 250,
   oink: 250,
   moo: 400,
+  cluck: 220,
   shear: 150,
 };
 
@@ -285,6 +286,11 @@ export function createAudio() {
       const p = rand(0.92, 1.08);
       tone({ freq: 196 * p, freqEnd: 165 * p, type: 'sawtooth', dur: 0.55, gain: 0.13 });
       tone({ freq: 294 * p, freqEnd: 247 * p, type: 'triangle', dur: 0.5, gain: 0.08 });
+    },
+    cluck() { // chicken: short two-note cluck, original synth
+      const p = rand(0.9, 1.2);
+      tone({ freq: 900 * p, freqEnd: 620 * p, type: 'square', dur: 0.07, gain: 0.07 });
+      tone({ freq: 1150 * p, freqEnd: 760 * p, type: 'square', dur: 0.09, gain: 0.06, start: 0.09 });
     },
     shear() { // shears snip
       noise({ dur: 0.07, gain: 0.5, filterType: 'highpass', freq: 2400 });
