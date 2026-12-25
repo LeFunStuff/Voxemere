@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.69**
+**Version 0.0.0.70**
 
 ## Play
 
@@ -11,6 +11,25 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.70
+
+- Shape-aware aiming (Minecraft): the crosshair ray now tests the
+  actual shape of slabs, stairs, doors, trapdoors, fences/gates, beds,
+  ladders, torches and crops — aiming through the empty half of a slab
+  or stair, past a door's edge, or over a bed hits what's behind it
+  instead. The block outline and crack overlay hug the real shape.
+  Slab side-placement (bottom vs top) uses the exact hit height, in
+  third person too.
+- Melee/mob wall checks use the physical shape: a torch, ladder or
+  crop in front of a wall no longer lets punches/shearing reach
+  through the wall, and punches pass through empty shape margins.
+- Arrows test their flight segment against block shapes: they fly
+  through empty slab/door margins, stick in the real shape, and can't
+  hit a player or animal behind a wall inside one step. Thrown eggs,
+  the fishing bobber and the third-person camera use shapes too.
+  (Simplification: a ray in the cell above a fence doesn't feel its
+  1.5-block collision height.)
 
 ## What's new in 0.0.0.69
 
