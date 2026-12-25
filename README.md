@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.53**
+**Version 0.0.0.54**
 
 ## Play
 
@@ -11,6 +11,26 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.54
+
+- Bow + arrows + string + flint (Minecraft): leaves drop string (4%,
+  alongside apple/stick 2% each) and gravel drops flint instead of
+  gravel 10% of the time. Craft a bow from 3 sticks + 3 string
+  (384 durability) and 4 arrows from 1 flint + 1 stick + 1 string —
+  string stands in for the feather, since there are no chickens yet.
+- Shooting: hold right-click (or press-and-hold on touch, drag to
+  aim) to draw — power builds over ~1s, movement slows and the view
+  tightens while drawing, release to fire (a bare tap doesn't shoot).
+  Arrows fly with gravity and drag (full draw ~30 blocks/s, up to
+  9 HP by impact speed), stick into blocks for 10s and can be picked
+  back up, slow in water and burn in lava. Creative shoots free.
+  Other players see your arrows fly; hits use the same damage,
+  knockback and kill-attribution path as melee ("slain by X's arrow").
+  /give string, bow, arrow and flint all work; /setblock and /fill
+  reject them as items.
+- Audit: other players' hurt flashes now show even when you are in
+  creative (self-damage was already guarded separately).
 
 ## What's new in 0.0.0.53
 
