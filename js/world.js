@@ -217,12 +217,18 @@ export const BLOCKS = {
   95: { name: 'young wheat',        tiles: { top: 7,  side: 7,  bottom: 7  }, solid: false, opaque: false },
   96: { name: 'growing wheat',      tiles: { top: 7,  side: 7,  bottom: 7  }, solid: false, opaque: false },
   97: { name: 'mature wheat',       tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false },
+  // Wool + bed (0.0.0.61, Minecraft): 4 string crafts white wool (no
+  // sheep yet); 3 wool + 3 planks crafts a red bed. The bed is one
+  // block (no per-cell metadata for a 2-block bed), 0.5625 tall like
+  // Minecraft, use it to set spawn and sleep through the night.
+  98: { name: 'white wool',         tiles: { top: 14, side: 14, bottom: 14 }, solid: true,  opaque: true  },
+  99: { name: 'red bed',            tiles: { top: 6,  side: 6,  bottom: 6  }, solid: true,  opaque: false, collisionHeight: 0.5625 },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -656,6 +662,36 @@ export function createWorld(opts = {}) {
             }
             continue;
           }
+          if (b === 99) { // bed: plank frame, white mattress/pillow, red blanket
+            const bedBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
+              const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            bedBox(0.03, 0, 0.03, 0.97, 0.25, 0.97, 6, 1.08, 0.94, 0.74);        // frame
+            bedBox(0.03, 0.25, 0.03, 0.97, 0.45, 0.97, 14, 1.30, 1.30, 1.28);   // mattress
+            bedBox(0.03, 0.45, 0.38, 0.97, 0.5625, 0.97, 10, 1.85, 0.42, 0.42); // red blanket
+            bedBox(0.12, 0.45, 0.08, 0.88, 0.5625, 0.34, 14, 1.38, 1.38, 1.36); // pillow
+            continue;
+          }
           if (b >= 77 && b <= 79) { // fence / gate: post + connecting rails
             const connects = (dx, dz) => {
               const n = local(lx + dx, y, lz + dz);
@@ -832,6 +868,8 @@ export function createWorld(opts = {}) {
               tr *= 0.82 + patch * 0.42; tg *= 0.94 + patch * 0.10; tb *= 0.78 + patch * 0.30;
               if (b === 6) { const v = 0.88 + hash3(wx, y, wz, 815) * 0.24; tr *= v; tg *= v; tb *= v;
                 if (patch > 0.80) { tr *= 1.9; tg *= 0.95; tb *= 0.45; } } // autumn canopy patches
+            } else if (b === 98) { // white wool: snow tile brightened, fluffy
+              tr *= 1.28; tg *= 1.28; tb *= 1.26;
             } else if (b === 86) { // farmland: dirt darkened to moist tilled soil
               tr *= 0.52; tg *= 0.40; tb *= 0.32;
             } else if (b === 4) { // occasional pale birch-like trunk column
