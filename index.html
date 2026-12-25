@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.55</title>
+<title>Voxemere 0.0.0.56</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1497,7 +1497,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.55</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.56</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1567,7 +1567,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.55</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.56</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1662,7 +1662,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.55 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.56 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1678,10 +1678,11 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Tools: craft sticks, then wooden/stone pickaxe, axe, shovel and sword — right tool mines much faster, swords hit harder, tools wear out</li>
 <li>Bow: mine leaves for string and gravel for flint, craft a bow (3 sticks + 3 string) and arrows (flint + stick + string = 4) — hold right-click / press-and-hold to draw, release to shoot; full draw hits hardest, stuck arrows can be picked back up</li>
 <li>Torches: craft 4 from 1 coal/charcoal + 1 stick — they light the dark (place on/against a solid block; mining the support pops them off)</li>
-<li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone) and smelt in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
+<li>Ladders: craft 3 from 7 sticks and place them against a wall — hold W / joystick forward (or Jump) to climb, Crouch to hold on, let go to slide down slowly. Mining the wall pops them off</li>
+<li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.55';
+<script>window.__VOX_VERSION='0.0.0.56';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1704,7 +1705,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.55';
+const VOXEMERE_VERSION = '0.0.0.56';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2795,7 +2796,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6 };
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53 }; // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
@@ -2847,7 +2848,8 @@ const RECIPES = [
   { out: 72, outCount: 1, needs: { 47: 5 }, label: 'Diamond Helmet ← 5 Diamonds' },
   { out: 73, outCount: 1, needs: { 47: 8 }, label: 'Diamond Chestplate ← 8 Diamonds' },
   { out: 74, outCount: 1, needs: { 47: 7 }, label: 'Diamond Leggings ← 7 Diamonds' },
-  { out: 75, outCount: 1, needs: { 47: 4 }, label: 'Diamond Boots ← 4 Diamonds' }
+  { out: 75, outCount: 1, needs: { 47: 4 }, label: 'Diamond Boots ← 4 Diamonds' },
+  { out: 76, outCount: 3, needs: { 25: 7 }, label: '3× Ladder ← 7 Sticks' }
 ];
 // Smelting (Minecraft furnace): 1 coal/charcoal smelts up to 8 items.
 const SMELT = [
@@ -2928,7 +2930,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   39:'🟠', 40:'🟠', 41:'⬜', 42:'⛏️', 43:'🪓', 44:'🥄', 45:'🗡️',
   46:'💎', 47:'💎', 48:'⛏️', 49:'🪓', 50:'🥄', 51:'🗡️',
   52:'🟡', 53:'🟡', 54:'🟨', 55:'⛏️', 56:'🪓', 57:'🥄', 58:'🗡️', 59:'🌟🍎',
-  60:'🧵', 61:'🏹', 62:'➹', 63:'🪨' };
+  60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3267,6 +3269,19 @@ function renderArmourSlots() {
   wrap.replaceChildren(label,
     ...[0, 1, 2, 3].map(armourSlotEl), total);
 }
+// Is a placed furnace within interact reach? (Minecraft smelting gate)
+function furnaceNear() {
+  if (!world?.getBlock) return false;
+  const px = Math.floor(player.pos.x), py = Math.floor(player.pos.y),
+        pz = Math.floor(player.pos.z);
+  for (let dx = -4; dx <= 4; dx++) for (let dy = -4; dy <= 4; dy++)
+    for (let dz = -4; dz <= 4; dz++) {
+      if (dx * dx + dy * dy + dz * dz > 20) continue; // ~4.5 reach
+      if (world.getBlock(px + dx, py + dy, pz + dz) === 36) return true;
+    }
+  return false;
+}
+window.VoxFurnace = { near: furnaceNear };
 function renderInventory() {
   const grid = document.getElementById('inventory-grid');
   if (!grid) return;
@@ -3322,14 +3337,20 @@ function renderInventory() {
     });
     return b;
   }));
-  // Furnace smelting rows (fuel: 1 coal/charcoal per batch of up to 8)
+  // Furnace smelting rows (fuel: 1 coal/charcoal per batch of up to 8).
+  // Minecraft: smelting needs a placed furnace — stand beside one
+  // (within reach) or the rows stay disabled with the reason shown.
+  const nearFurnace = furnaceNear();
   for (const r of [...SMELT].reverse()) {
     const fuelId = invCount(35) > 0 ? 35 : (invCount(37) > 0 ? 37 : 0);
     const b = document.createElement('button');
     b.className = 'craft-btn'; b.type = 'button';
-    b.textContent = `🔥 Smelt ${r.label} (1 Coal/Charcoal, up to 8)`;
-    b.disabled = !(invCount(r.in) > 0 && fuelId);
+    b.textContent = nearFurnace
+      ? `🔥 Smelt ${r.label} (1 Coal/Charcoal, up to 8)`
+      : `🔥 Smelt ${r.label} — place a furnace and stand beside it`;
+    b.disabled = !(nearFurnace && invCount(r.in) > 0 && fuelId);
     b.addEventListener('click', () => {
+      if (!furnaceNear()) { addChatMessage('Voxemere', 'You need to stand beside a placed furnace to smelt.'); renderInventory(); return; }
       const n = Math.min(8, invCount(r.in));
       const f = invCount(35) > 0 ? 35 : 37;
       if (!n || invCount(f) < 1) return;
@@ -3657,13 +3678,17 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   const hit = currentTarget();
   if (!hit || (hit.block === 11 && !creativeMode)) { if (hit) voxAudio.play?.('error'); return; }
   world.setBlock(hit.x, hit.y, hit.z, 0, { broadcast: true }); blockPop(hit.x,hit.y,hit.z,false);
-  // Torches whose support just went pop off (Minecraft): check above and
-  // all four side neighbours, keep any that still have solid support.
+  // Torches/ladders whose support just went pop off (Minecraft): check
+  // above and all four side neighbours. A torch keeps any solid support
+  // under/beside it; a ladder needs a solid side (wall) neighbour.
   for (const [tx, ty, tz] of [[hit.x,hit.y+1,hit.z],[hit.x+1,hit.y,hit.z],[hit.x-1,hit.y,hit.z],[hit.x,hit.y,hit.z+1],[hit.x,hit.y,hit.z-1]]) {
-    if (world.getBlock(tx, ty, tz) !== 38) continue;
-    const sup = [[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].some(([a,b,c]) => BLOCKS[world.getBlock(tx+a,ty+b,tz+c)]?.solid);
+    const tb = world.getBlock(tx, ty, tz);
+    if (tb !== 38 && tb !== 76) continue;
+    const dirs = tb === 76 ? [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]
+                           : [[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];
+    const sup = dirs.some(([a,b,c]) => BLOCKS[world.getBlock(tx+a,ty+b,tz+c)]?.solid);
     if (!sup) { world.setBlock(tx, ty, tz, 0, { broadcast: true });
-      if (!creativeMode) spawnDrop(tx + .5, ty + .5, tz + .5, 38, 1); }
+      if (!creativeMode) spawnDrop(tx + .5, ty + .5, tz + .5, tb, 1); }
   }
   if (!creativeMode && inventory.hotbar[inventory.selected] !== 61) wearHeldTool(TOOL_INFO[inventory.hotbar[inventory.selected]]?.[0] === 'sword' && hit.block !== 6 ? 2 : 1); // bow only wears shooting
   if (!creativeMode && hit.block === 6) { // leaves: apple 2% / stick 2% / string 4%
@@ -3939,15 +3964,19 @@ function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return;
   const hit = currentTarget();
   if (!hit) return;
   const x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz;
-  // don't place inside the player (torches are non-solid: feet placement ok)
-  if (id !== 38 && Math.abs(x+.5-player.pos.x)<PLAYER_HALF+.5 && Math.abs(z+.5-player.pos.z)<PLAYER_HALF+.5 && y+1>player.pos.y && y<player.pos.y+PLAYER_HEIGHT) return;
+  // don't place inside the player (torches/ladders non-solid: feet ok)
+  if (id !== 38 && id !== 76 && Math.abs(x+.5-player.pos.x)<PLAYER_HALF+.5 && Math.abs(z+.5-player.pos.z)<PLAYER_HALF+.5 && y+1>player.pos.y && y<player.pos.y+PLAYER_HEIGHT) return;
   if (id === 38) { // Minecraft: torch needs a solid block under or beside it
     const sup = [[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].some(([a,b,c]) => BLOCKS[world.getBlock(x+a,y+b,z+c)]?.solid);
     if (!sup) { voxAudio.play?.('error'); addChatMessage('Voxemere', 'A torch needs a solid block under or beside it.'); return; }
   }
+  if (id === 76) { // Minecraft: ladder needs a solid wall beside it
+    const sup = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].some(([a,b,c]) => BLOCKS[world.getBlock(x+a,y+b,z+c)]?.solid);
+    if (!sup) { voxAudio.play?.('error'); addChatMessage('Voxemere', 'A ladder needs a solid wall beside it.'); return; }
+  }
   if (y < 0 || y >= 48) { voxAudio.play?.('error'); return; } // build height: don't eat the item
   if (![0, 17, 21].includes(world.getBlock(x, y, z))) return; // can replace flowing fluid
-  if (id === 38 && [17, 21].includes(world.getBlock(x, y, z))) return; // no lit torches in a stream
+  if ((id === 38 || id === 76) && [17, 21].includes(world.getBlock(x, y, z))) return; // no torches/ladders in a stream
   if (!world.setBlock(x, y, z, id, { broadcast: true })) { voxAudio.play?.('error'); return; }
   blockPop(x,y,z,true);
   if (!creativeMode) invAdd(id, -1); // creative: infinite blocks
@@ -4847,6 +4876,14 @@ function step(dt) {
     spawnParticles(Math.floor(player.pos.x), Math.floor(player.pos.y), Math.floor(player.pos.z), 12);
   }
   crouching = !flying && (keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle);
+  // Ladder (Minecraft): intersecting a ladder cell — sampled at the feet
+  // and just below, so holding forward at the top carries you up over
+  // the ledge instead of stalling half a block short of it.
+  player.onLadder = !flying && !player.ridingBoat && Boolean(world?.getBlock) &&
+    [0.1, -0.4].some((dy) => world.getBlock(
+      Math.floor(player.pos.x), Math.floor(player.pos.y + dy),
+      Math.floor(player.pos.z)) === 76);
+  if (player.onLadder) { player.fallDist = 0; player.peakY = player.pos.y; }
   const sprinting = !crouching && !bowDraw.active && input.y > 0.1 && // no sprint while drawing (Minecraft)
     (window.VoxGame?.canSprint?.() ?? true) && // Minecraft: no sprint at <=3 drumsticks
     (keys.has('ControlLeft') || keys.has('ControlRight') ||
@@ -4901,7 +4938,14 @@ function step(dt) {
       player.jumpBuffer = 0;
       player.squash = -0.35; // stretch on take-off
     }
-    if (player.inWater || player.inLava) {
+    if (player.onLadder && !player.inWater && !player.inLava) {
+      // Minecraft ladder: forward/Jump climbs at 2.4 b/s, Crouch holds
+      // on still, otherwise you slide down at most 3 b/s. No fall damage.
+      const climb = input.y > 0.1 || jumpHeld || keys.has('Space');
+      const targetY = climb ? 2.4 : crouching ? 0 : -3;
+      player.vel.y += (targetY - player.vel.y) * (1 - Math.exp(-14 * dt));
+      player.jumpBuffer = 0;
+    } else if (player.inWater || player.inLava) {
       // Buoyancy + drag: sink slowly, Jump swims up, Crouch dives.
       const down = keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle;
       const targetY = (jumpHeld || keys.has('Space')) ? 3.4 : down ? -2.6 : -0.85;
@@ -4947,7 +4991,7 @@ function step(dt) {
       }
     }
     player.pos.set(res.pos.x, res.pos.y, res.pos.z);
-    if (!wasGrounded && !flying && player.vel.y < 0 && player.pos.y < prevY)
+    if (!wasGrounded && !flying && !player.onLadder && player.vel.y < 0 && player.pos.y < prevY)
       player.fallDist = (player.fallDist || 0) + (prevY - player.pos.y);
     player.grounded = Boolean(res.onGround);
     if (res.hitX) player.vel.x = 0;
@@ -5216,6 +5260,7 @@ window.VoxHandles = {
   },
   isSpawnProtected: spawnProtected, placeBlock, mineBlock,
   air: () => player.air ?? 15, burning: () => player.burning || 0,
+  onLadder: () => Boolean(player.onLadder), furnaceNear,
 };
 window.VoxShell = window.VoxHandles;
 // Gamemode ownership: js/game.js owns state, exposes current + change
