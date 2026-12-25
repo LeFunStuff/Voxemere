@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.74**
+**Version 0.0.0.75**
 
 ## Play
 
@@ -11,6 +11,36 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.75
+
+- Spiders (Minecraft): the third hostile. They spawn on the
+  surface at night alongside zombies and skeletons (never on
+  peaceful — peaceful clears them too), are fast, wide and low
+  (16 HP), leap at you from a few blocks away, and climb straight
+  up walls, so a tower or a 2-block wall won't keep them out.
+  Bites do 2/2/3 damage on easy/normal/hard; armour, a raised
+  shield, resistance, absorption and spawn protection all work.
+  In daylight spiders are neutral unless you hit them (then they
+  stay hostile for a while), and unlike zombies/skeletons they
+  don't burn. Killing one drops 0-2 string (+5 XP) and sometimes
+  a spider eye: edible for +2 hunger, but it poisons you for 4s.
+  Poison is a real status effect now (/effect give @s poison):
+  1 HP every 1.25s bypassing armour, but it never reduces you
+  below 1 HP — milk clears it. /summon spider works (refused on
+  peaceful), and sleeping is refused with a spider nearby too.
+  Multiplayer: the spawning client simulates its spiders, like
+  the other mobs. Simplifications: no cave spiders, no cobweb
+  drops, daylight neutrality is by time of day rather than exact
+  light level.
+- Audit fixes folded in: presence/state now broadcast your real
+  gamemode (spectators were sent as survival, so the other
+  player's zombies chased them), remote damage respects the 5s
+  spawn protection and no longer launches creative/spectator
+  players with knockback, melee cooldown counts whiffed swings
+  too, baby/already-shorn sheep can't be sheared via a remote
+  request, and daylight burning is only sheltered by opaque
+  blocks overhead (leaves/glass no longer count).
 
 ## What's new in 0.0.0.74
 
