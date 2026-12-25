@@ -421,12 +421,33 @@ export const BLOCKS = {
          shapeTile: 11, shapeTint: [1, 1, 1], shape: [[0,0.5,0,1,1,1]] },
   178: { name: 'double cobblestone slab', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true, collisionHeight: 1,
          shapeTile: 11, shapeTint: [1, 1, 1], shape: [[0,0,0,1,1,1]] },
+  // Brick stairs/slab (0.0.0.90, Minecraft): same shape pattern as
+  // oak/stone — base id is the item, rotated/top/double states are
+  // world-only, double slab drops 2. Existing brick tile 10, no new art.
+  181: { name: 'brick stairs', tiles: { top: 10, side: 10, bottom: 10 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 10, shapeTint: [1, 1, 1],
+         shape: [[0,0,0,1,0.5,1],[0,0.5,0.5,1,1,1]] },
+  182: { name: 'brick stairs', tiles: { top: 10, side: 10, bottom: 10 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 10, shapeTint: [1, 1, 1],
+         shape: [[0,0,0,1,0.5,1],[0,0.5,0,1,1,0.5]] },
+  183: { name: 'brick stairs', tiles: { top: 10, side: 10, bottom: 10 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 10, shapeTint: [1, 1, 1],
+         shape: [[0,0,0,1,0.5,1],[0.5,0.5,0,1,1,1]] },
+  184: { name: 'brick stairs', tiles: { top: 10, side: 10, bottom: 10 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 10, shapeTint: [1, 1, 1],
+         shape: [[0,0,0,1,0.5,1],[0,0.5,0,0.5,1,1]] },
+  185: { name: 'brick slab', tiles: { top: 10, side: 10, bottom: 10 }, solid: true, opaque: false, collisionHeight: 0.5,
+         shapeTile: 10, shapeTint: [1, 1, 1], shape: [[0,0,0,1,0.5,1]] },
+  186: { name: 'brick slab', tiles: { top: 10, side: 10, bottom: 10 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 10, shapeTint: [1, 1, 1], shape: [[0,0.5,0,1,1,1]] },
+  187: { name: 'double brick slab', tiles: { top: 10, side: 10, bottom: 10 }, solid: true, opaque: true, collisionHeight: 1,
+         shapeTile: 10, shapeTint: [1, 1, 1], shape: [[0,0,0,1,1,1]] },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
