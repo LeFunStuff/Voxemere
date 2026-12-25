@@ -222,6 +222,7 @@ export function damage(n, by = 'the world', opts = {}) {
 function die(by) {
   if (state.dead) return;
   state.dead = true;
+  state.effects = {}; // Minecraft: effects clear on death
   state.deathSeq += 1;
   // Shell hides the local body NOW, before the death broadcast, so the
   // next state packet already carries dead:true (no corpse revival).
@@ -249,6 +250,7 @@ export function respawn() {
   state.dead = false;
   state.deathSeq += 1;
   state.health = MAX_HEALTH;
+  state.effects = {};
   state.hunger = 20; state.saturation = 5; state.exhaustion = 0;
   state.fallStartY = null;
   if (deathEl) deathEl.style.display = 'none';
@@ -518,6 +520,7 @@ const BLOCK_IDS = {
   stick: 25, 'wooden pickaxe': 26, 'stone pickaxe': 27, 'wooden axe': 28,
   'stone axe': 29, 'wooden shovel': 30, 'stone shovel': 31,
   'wooden sword': 32, 'stone sword': 33,
+  'coal ore': 34, coal: 35, furnace: 36, charcoal: 37,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -526,7 +529,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 33 ? id : null;
+  return String(id) === n && id >= 0 && id <= 37 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -688,7 +691,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -726,7 +729,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
