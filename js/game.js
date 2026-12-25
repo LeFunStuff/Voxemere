@@ -280,16 +280,30 @@ export function attack() {
   const dmg = TOOL_DMG[held] ? TOOL_DMG[held] + Math.floor(Math.random() * 2)
     : 2 + Math.floor(Math.random() * 3); // 1-2 hearts fist
   if (TOOL_DMG[held]) state.hooks.wearHeldTool?.([32, 33, 45, 51, 58].includes(held) ? 1 : 2); // sword 1, other tools 2
-  state.hooks.sendEvent?.('damage', {
-    target: hit.id, amount: dmg, knockback: hit.direction || null,
-    attacker: state.hooks.self?.()?.username || 'a player'
-  });
+  sendDamage(hit, dmg, hit.direction || null);
+  return true;
+}
+function sendDamage(hit, dmg, direction, attackerSuffix = '') {
+  const payload = {
+    target: hit.id, amount: dmg, knockback: direction || null,
+    attacker: (state.hooks.self?.()?.username || 'a player') + attackerSuffix
+  };
+  state.hooks.sendEvent?.('damage', payload);
   if (hit.health !== undefined && hit.health - dmg <= 0) {
     state.score.kills += 1;
     window.VoxXP?.gain?.(7);
     killFeed(`⚔️ You slew ${hit.username || 'a player'} (+7 XP)`);
   }
-  return true;
+  return payload;
+}
+// Ranged hit (bow arrow, shell-simulated): same damage broadcast contract
+// as melee — target/amount/knockback/attacker — so red flash, knockback,
+// kill attribution ("was slain by X's arrow") and kill credit all reuse
+// the melee path. Returns the payload (testability).
+export function rangedHit(hit, amount, direction) {
+  if (state.dead || !hit?.id || !(amount > 0)) return null;
+  addExhaustion(0.1);
+  return sendDamage(hit, Math.round(amount), direction, "'s arrow");
 }
 
 // --- Status effects (/effect): real, timed, Minecraft-named ---------------
@@ -529,6 +543,7 @@ const BLOCK_IDS = {
   'golden pickaxe': 55, 'golden axe': 56, 'golden shovel': 57,
   'golden sword': 58, 'golden apple': 59,
   'gold pickaxe': 55, 'gold axe': 56, 'gold shovel': 57, 'gold sword': 58,
+  string: 60, bow: 61, arrow: 62, arrows: 62, flint: 63,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -537,7 +552,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 59 ? id : null;
+  return String(id) === n && id >= 0 && id <= 63 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -699,7 +714,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -737,7 +752,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
@@ -1267,7 +1282,7 @@ export function initVoxGame(hooks = {}) {
   if (!state.gamerules.doDaylightCycle) window.VoxWorld?.setDaylightCycle?.(false);
   window.VoxGame = {
     health, hunger, feed, eat, canSprint: () => state.creative || state.hunger > 6,
-    damage, heal, onDeath, respawn, attack, emote, isDead: () => state.dead, deathSeq: () => state.deathSeq,
+    damage, heal, onDeath, respawn, attack, rangedHit, emote, isDead: () => state.dead, deathSeq: () => state.deathSeq,
     applyEffect, clearEffects, effects: () => window.VoxEffects.list(), setWeather, weather: () => state.weather, showTitle,
     runCommand, handleRemoteEvent, killFeed, score, EMOTES, gamemode, isCreative, setGamemode, onGamemodeChange, resolveTarget,
     onLand, onVoidRespawn, onChat, exportState, importState, commands: COMMANDS
