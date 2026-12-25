@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.78**
+**Version 0.0.0.79**
 
 ## Play
 
@@ -11,6 +11,22 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.79
+
+- **World settings are shared now.** /difficulty, /gamerule, /time
+  and /weather used to be per-client — one player on peaceful and
+  the other on hard meant hostiles obeyed whoever spawned them, and
+  a late joiner saw a different time of day. Changes now broadcast
+  to everyone, and when you join, your game asks the other player
+  for the current difficulty, gamerules, weather and time of day
+  (newest change wins, so nobody's stale defaults clobber the world).
+- **Chests sync on join.** Chest contents carry a revision number;
+  joining players receive a snapshot of every known chest, and a
+  stale empty copy can no longer wipe a filled chest by putting one
+  item in it. (Contents still live on players' devices rather than
+  in Supabase, so a chest filled while everyone was offline syncs
+  when its owner next joins.)
 
 ## What's new in 0.0.0.78
 
