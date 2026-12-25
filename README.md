@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.104**
+**Version 0.0.0.105**
 
 ## Play
 
@@ -11,6 +11,31 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.105
+
+- **Guest saves survive renaming.** Guest inventory, position,
+  boats, villagers, named mobs, drops and bed spawn used to key by
+  the name you typed — rename yourself, or just tap "Play as guest"
+  without typing it next session, and everything silently started
+  fresh. Guests now key by their persistent guest id, and existing
+  name-keyed stores migrate automatically on first play. (Stores
+  under other old guest names on a shared device can't be told
+  apart from another person's, so only your current name's migrate.
+  Creating an account still starts fresh on the account.)
+- **Anonymous guest sessions no longer pose as accounts.** If the
+  multiplayer service signed you in anonymously for guest play, a
+  reload could restore that session as "Logged in as X (undefined)"
+  and Play would switch you to a fresh identity. Anonymous
+  sessions are treated as guests everywhere now.
+- **Save exports no longer leak your identity.** Exported files
+  used to carry your account/guest id in the store keys; it's
+  scrubbed to a constant now, and import still remaps everything
+  onto this device.
+- **Honest `/scoreboard`, `/tag`, `/team`.** These are local-only
+  for now (not saved, not shared, selectors can't filter by them)
+  and now say so, validate their arguments, and refuse targeting
+  another player instead of silently tagging yourself.
 
 ## What's new in 0.0.0.104
 
