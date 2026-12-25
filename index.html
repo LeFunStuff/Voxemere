@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.76</title>
+<title>Voxemere 0.0.0.77</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1497,7 +1497,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.76</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.77</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1567,7 +1567,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.76</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.77</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1662,7 +1662,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.76 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.77 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1687,6 +1687,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>🧟 Zombies come out at night (not on peaceful): they chase and hit you — armour and a raised shield help, and they burn in daylight unless sheltered or raining. Killing one drops rotten flesh (edible, but it usually makes you hungry) and sometimes a carrot, potato or iron ingot. /summon zombie works too</li>
 <li>🕷️ Spiders come out at night too: fast, wide and low, they leap at you and climb straight up walls — a tower won't keep them out. In daylight they're neutral unless you hit them, and they don't burn. Killing one drops string and sometimes a spider eye (edible, +2 hunger, but it poisons you — poison never quite kills; milk clears it). /summon spider works too</li>
 <li>💥 Creepers come out at night too: green, silent and armless, they walk up to you, hiss, flash white and explode after about a second and a half — the blast hurts, knocks you back and tears a crater in the ground (bedrock survives; /gamerule mobGriefing false stops the block damage). Run away when you hear the fuse, or kill it first: it drops gunpowder. They don't burn in daylight. /summon creeper works too</li>
+<li>🧨 TNT: craft it from 5 gunpowder (creepers) + 4 sand, place it, then light it with flint &amp; steel (1 iron ingot + 1 flint) — it flashes and hisses for 4 seconds, then blows a bigger crater than a creeper. TNT caught in a blast lights itself, so chains go off one after another. Mining unlit TNT just picks it back up. Mind the spawn tower…</li>
 <li>💀 Skeletons come out at night too: they keep their distance, strafe and shoot arrows at you — block with a shield or close in fast (they burn in daylight like zombies). Killing one drops bones and arrows, rarely its bow. Craft a bone into 3 bone meal and use it on crops to grow them a stage instantly. Melee swings have a cooldown now: spam-clicking hits weakly, timed swings hit full</li>
 <li>Bed: shear a sheep (or craft white wool from 4 string), then a red bed from 3 wool + 3 planks — use it to set your respawn point, and sleep in it at night (or in a thunderstorm) to skip to dawn; everyone online has to sleep. Move to get up</li>
 <li>Torches: craft 4 from 1 coal/charcoal + 1 stick — they light the dark (place on/against a solid block; mining the support pops them off)</li>
@@ -1694,7 +1695,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.76';
+<script>window.__VOX_VERSION='0.0.0.77';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1717,7 +1718,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.76';
+const VOXEMERE_VERSION = '0.0.0.77';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2709,11 +2710,11 @@ function vmSetHeld(id){
       }
     }
     vmBlock = grp;
-  } else if ([18,19,22,23,60,62,63,117,118,119,124,125,126,127,128,129,130,131,132,142,143,144,145,146].includes(id)) {
+  } else if ([18,19,22,23,60,62,63,117,118,119,124,125,126,127,128,129,130,131,132,142,143,144,145,146,148].includes(id)) {
     // Items, not blocks: grey bucket with coloured contents / brown boat /
     // leather hide / mutton, smaller so the hand holds no weird cube.
-    const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : id === 117 ? 0xa9743f : id === 118 ? 0xd97b7b : id === 119 ? 0x9a5a3a : id === 124 ? 0xf0a0a8 : id === 125 ? 0xc97a5a : id === 126 ? 0xb84a4a : id === 127 ? 0x7a4a30 : id === 129 || id === 130 ? 0xf4efe2 : id === 131 ? 0xe8a0a8 : id === 132 ? 0xc98d54 : id === 142 ? 0x8a5a4a : id === 143 || id === 144 ? 0xe8e2d4 : id === 145 ? 0x7a2a2a : 0xb8bec6, depthTest: false });
-    const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : id === 60 ? 0xffffff : id === 62 ? 0xe8e2d4 : id === 63 ? 0x33333a : id === 117 ? 0x8a5a33 : id === 118 ? 0xf2d8ae : id === 119 ? 0x6e4a28 : id === 124 ? 0xf6c8c8 : id === 125 ? 0x9a5a3a : id === 126 ? 0xd97b7b : id === 127 ? 0x5a3620 : id === 128 ? 0xffffff : id === 129 ? 0xffffff : id === 130 ? 0xe8dcc0 : id === 131 ? 0xf2c8c8 : id === 132 ? 0xa9743f : id === 142 ? 0xa9745a : id === 143 || id === 144 ? 0xf4efe2 : id === 145 ? 0xb84a3a : 0x6b7280;
+    const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : id === 117 ? 0xa9743f : id === 118 ? 0xd97b7b : id === 119 ? 0x9a5a3a : id === 124 ? 0xf0a0a8 : id === 125 ? 0xc97a5a : id === 126 ? 0xb84a4a : id === 127 ? 0x7a4a30 : id === 129 || id === 130 ? 0xf4efe2 : id === 131 ? 0xe8a0a8 : id === 132 ? 0xc98d54 : id === 142 ? 0x8a5a4a : id === 143 || id === 144 ? 0xe8e2d4 : id === 145 ? 0x7a2a2a : id === 148 ? 0x4a4a52 : 0xb8bec6, depthTest: false });
+    const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : id === 60 ? 0xffffff : id === 62 ? 0xe8e2d4 : id === 63 ? 0x33333a : id === 117 ? 0x8a5a33 : id === 118 ? 0xf2d8ae : id === 119 ? 0x6e4a28 : id === 124 ? 0xf6c8c8 : id === 125 ? 0x9a5a3a : id === 126 ? 0xd97b7b : id === 127 ? 0x5a3620 : id === 128 ? 0xffffff : id === 129 ? 0xffffff : id === 130 ? 0xe8dcc0 : id === 131 ? 0xf2c8c8 : id === 132 ? 0xa9743f : id === 142 ? 0xa9745a : id === 143 || id === 144 ? 0xf4efe2 : id === 145 ? 0xb84a3a : id === 148 ? 0xf97316 : 0x6b7280;
     const top = new THREE.MeshLambertMaterial({ color: topC, depthTest: false });
     vmBlock = new THREE.Mesh(new THREE.CylinderGeometry(id===62||id===129?0.025:id===23?0.16:id===130?0.075:0.11, id===62||id===129?0.025:id===23?0.13:id===130?0.095:0.085, id===62?0.52:id===129?0.34:id === 23 ? 0.10 : id===130?0.17:0.20, id===23?4:12),
       [side, top, side]);
@@ -2932,7 +2933,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11 };
 const isCropId = (id) => (id >= 95 && id <= 97) || (id >= 136 && id <= 141); // wheat/carrot/potato stages (world-only)
 const cropItemId = (id) => id <= 97 ? 87 : id <= 138 ? 133 : 134; // pick-block / immature drop
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
@@ -3010,7 +3011,9 @@ const RECIPES = [
   { out: 109, outCount: 4, needs: { 5: 6 }, label: '4× Oak Stairs ← 6 Planks' },
   { out: 113, outCount: 6, needs: { 5: 3 }, label: '6× Oak Slab ← 3 Planks' },
   { out: 116, outCount: 1, needs: { 41: 2 }, label: 'Shears ← 2 Iron Ingots' },
-  { out: 144, outCount: 3, needs: { 143: 1 }, label: '3× Bone Meal ← 1 Bone' }
+  { out: 144, outCount: 3, needs: { 143: 1 }, label: '3× Bone Meal ← 1 Bone' },
+  { out: 147, outCount: 1, needs: { 146: 5, 7: 4 }, label: 'TNT ← 5 Gunpowder + 4 Sand' },
+  { out: 148, outCount: 1, needs: { 41: 1, 63: 1 }, label: 'Flint & Steel ← 1 Iron Ingot + 1 Flint' }
 ];
 // Smelting (Minecraft furnace): 1 coal/charcoal smelts up to 8 items.
 const SMELT = [
@@ -3036,12 +3039,12 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   42:['pickaxe','iron'], 43:['axe','iron'], 44:['shovel','iron'], 45:['sword','iron'],
   48:['pickaxe','diamond'], 49:['axe','diamond'], 50:['shovel','diamond'], 51:['sword','diamond'],
   55:['pickaxe','gold'], 56:['axe','gold'], 57:['shovel','gold'], 58:['sword','gold'],
-  61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'], 116:['shears','shears'],
+  61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'], 116:['shears','shears'], 148:['flint_and_steel','flint'],
   90:['hoe','wood'], 91:['hoe','stone'], 92:['hoe','iron'], 93:['hoe','diamond'], 94:['hoe','gold'] };
-const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64, shears: 238 }; // Minecraft durability
+const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64, shears: 238, flint: 64 }; // Minecraft durability
 const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52], axe: [4,5,15,77,78,79,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115],
   shovel: [1,2,7,13,14,86], sword: [6,98], bow: [], shield: [], fishing_rod: [],
-  hoe: [6,95,96,97,136,137,138,139,140,141], shears: [6,98] }; // shears cut leaves/wool fast (Minecraft) // hoes clear leaves/crops fast (Minecraft)
+  hoe: [6,95,96,97,136,137,138,139,140,141], shears: [6,98], flint_and_steel: [] }; // shears cut leaves/wool fast (Minecraft) // hoes clear leaves/crops fast (Minecraft)
 function toolSpeed(id, block) {
   const t = TOOL_INFO[id]; if (!t) return 1;
   if (!TOOL_BLOCKS[t[0]].includes(block)) return 1;
@@ -3103,7 +3106,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
-  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥' };
+  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { leather: '#c98d54', iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3138,7 +3141,9 @@ function itemTitle(id) {
   if (id === 143) return 'bone · dropped by skeletons · craft into 3 bone meal';
   if (id === 144) return 'bone meal · use on crops to grow them a stage';
   if (id === 145) return 'spider eye · food +2 hunger · poisons you (milk clears it)';
-  if (id === 146) return 'gunpowder · dropped by creepers';
+  if (id === 146) return 'gunpowder · dropped by creepers · 5 + 4 sand crafts TNT';
+  if (id === 147) return 'tnt · light it with flint & steel · 4s fuse, big boom';
+  if (id === 148) return 'flint and steel · use on TNT to light it · 64 durability';
   if (id === 98) return 'white wool · shear a sheep, or craft from 4 string · bed = 3 wool + 3 planks';
   if (id === 89) return 'bread · food +5 hunger';
   if (id === 87) return 'wheat seeds · plant on farmland';
@@ -3158,7 +3163,7 @@ function durBar(s) {
 const inventory = { counts: {}, hotbar: [0,0,0,0,0,0,0,0,0], selected: 0,
   slots: Array.from({ length: 36 }, () => null), // 0-26 main, 27-35 hotbar; null = truly empty
   armour: [null, null, null, null] }; // helmet, chestplate, leggings, boots
-const stackMax = (id) => id === 130 ? 16 : (armourInfo(id) || [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58,61,80,81,90,91,92,93,94,116,128].includes(id)) ? 1 : 64; // tools/armour/shield/rod don't stack
+const stackMax = (id) => id === 130 ? 16 : (armourInfo(id) || [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58,61,80,81,90,91,92,93,94,116,128,148].includes(id)) ? 1 : 64; // tools/armour/shield/rod don't stack
 // Validate a saved/imported slot: real item id, sane count, tool-only
 // durability clamped to the Minecraft max. Garbage becomes empty.
 function cleanSlot(s) {
@@ -3688,7 +3693,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2};
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01};
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -3808,7 +3813,7 @@ const FISH_TINT = { 81: 0x8a5a33, 82: 0x9db8c4, 83: 0xd9a066, 84: 0xe07856, 85: 
   117: 0xa9743f, 118: 0xd97b7b, 119: 0x9a5a3a,
   124: 0xf0a0a8, 125: 0xc97a5a, 126: 0xb84a4a, 127: 0x7a4a30, 128: 0xf4f4f4,
   129: 0xf4efe2, 130: 0xe8dcc0, 131: 0xe8a0a8, 132: 0xc98d54,
-  133: 0xf07d1a, 134: 0xc8a165, 135: 0xa9743f, 142: 0x8a5a4a, 143: 0xe8e2d4, 144: 0xf4efe2, 145: 0x8a2a2a, 146: 0x6b7280 }; // farm + animal-drop tints too
+  133: 0xf07d1a, 134: 0xc8a165, 135: 0xa9743f, 142: 0x8a5a4a, 143: 0xe8e2d4, 144: 0xf4efe2, 145: 0x8a2a2a, 146: 0x6b7280, 147: 0xc22e22, 148: 0x8a8f98 }; // farm + animal-drop tints too
 const drops = [];
 function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   // Merge with nearby same-item drop up to 64 (thrown drops stay separate)
@@ -4223,6 +4228,7 @@ function placeBlock(repeat = false) {
       return;
     }
   }
+  if (inventory.hotbar[inventory.selected] === 148) { useFlintSteel(); return; } // flint & steel: light TNT
   if (inventory.hotbar[inventory.selected] === 116) { shearSheep(); return; } // shears: use on sheep
   if (inventory.hotbar[inventory.selected] === 61) { startBowDraw('place'); return; } // bow: hold to draw, release fires
   if (inventory.hotbar[inventory.selected] === 80) { startShieldBlock('place'); return; } // shield: hold to block
@@ -5716,12 +5722,12 @@ function explosionVisual(cx, cy, cz) {
     spawnParticles(Math.floor(cx + ox), Math.floor(cy + oy), Math.floor(cz + oz), 20);
   spawnParticles(Math.floor(cx), Math.floor(cy), Math.floor(cz), 14);
 }
-function doExplosion(cx, cy, cz, power = 3, attacker = 'a creeper') {
+function doExplosion(cx, cy, cz, power = 3, attacker = 'a creeper', opts = {}) {
   explosionVisual(cx, cy, cz);
   window.VoxHandles?.broadcast?.('mob', { kind: 'explode', id: 'boom', owner: myNetId(),
     pos: { x: cx, y: cy, z: cz } });
-  if (window.VoxGame?.gamerule?.('mobGriefing') !== false) {
-    const cells = [], drops = []; let doorDropped = false;
+  if (opts.alwaysGrief || window.VoxGame?.gamerule?.('mobGriefing') !== false) {
+    const cells = [], drops = [], chain = []; let doorDropped = false;
     const R = Math.ceil(power + 0.5);
     for (let x = Math.floor(cx) - R; x <= Math.floor(cx) + R; x++)
     for (let y = Math.max(0, Math.floor(cy) - R); y <= Math.floor(cy) + R; y++)
@@ -5731,6 +5737,7 @@ function doExplosion(cx, cy, cz, power = 3, attacker = 'a creeper') {
       if (!b || b === 11 || [16, 17, 20, 21].includes(b)) continue; // air/bedrock/fluids survive
       const tough = [3, 9, 10, 34, 36, 39, 46, 52].includes(b); // stone-like resists the rim
       if (d > power + 0.4 - (tough ? 0.9 : 0)) continue;
+      if (b === 147) { chain.push([x, y, z]); continue; } // TNT in a blast primes itself (Minecraft)
       cells.push([x, y, z, 0]);
       if (isCropId(b)) { if (Math.random() < 0.3) drops.push([x, y, z, -b, 1]); continue; }
       if (Math.random() < 0.3 && b !== 8) { // ~30% drop (Minecraft 1/power)
@@ -5739,6 +5746,7 @@ function doExplosion(cx, cy, cz, power = 3, attacker = 'a creeper') {
       }
     }
     if (cells.length) world.setBlocks(cells, { broadcast: true });
+    for (const [x, y, z] of chain) primeTnt(x, y, z, 400 + Math.random() * 900); // short random fuse (Minecraft)
     for (const [x, y, z, id, n] of drops) {
       if (id < 0) { dropCrop(x, y, z, -id); continue; }
       spawnDrop(x + .5, y + .5, z + .5, id, n,
@@ -5786,6 +5794,91 @@ function explodeCreeper(sh) {
   sheepBroadcast('death', sh); removeSheep(sh); // exploded: no drops/XP (Minecraft)
   doExplosion(x, y + 0.9, z, 3, 'a creeper');
 }
+// Primed TNT (0.0.0.77, Minecraft): lighting a TNT block turns it
+// into a flashing, hopping entity with a 4s fuse, then a power-4
+// blast (bigger than a creeper's 3). The primer's client simulates
+// and detonates it; other clients render the synced fuse entity.
+// TNT caught in any blast primes with a short fuse, so chains
+// ripple. Player-lit TNT craters even with mobGriefing off
+// (Minecraft: that rule only stops mobs).
+const primedTnt = []; let tntSeq = 0;
+function spawnPrimedTnt(id, x, y, z, fuseMs, owner) {
+  if (primedTnt.some((t) => t.id === id) || primedTnt.length >= 64) return null;
+  const grp = new THREE.Group();
+  const bodyMat = new THREE.MeshLambertMaterial({ color: 0xc22e22 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.98, 0.98), bodyMat);
+  body.position.y = 0.49; grp.add(body);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.3, 1.0),
+    new THREE.MeshLambertMaterial({ color: 0xf4efe2 }));
+  band.position.y = 0.49; grp.add(band);
+  const fuseCap = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.3),
+    new THREE.MeshLambertMaterial({ color: 0x3a3a42 }));
+  fuseCap.position.y = 1.0; grp.add(fuseCap);
+  grp.position.set(x, y, z); scene.add(grp);
+  const t = { id, owner, mesh: grp, bodyMat,
+    pos: new THREE.Vector3(x, y, z),
+    vel: new THREE.Vector3((Math.random() - .5) * 0.8, 2.4, (Math.random() - .5) * 0.8),
+    fuseEnd: performance.now() + fuseMs, fuseMs };
+  primedTnt.push(t);
+  if (Math.hypot(x - player.pos.x, z - player.pos.z) < 32) voxAudio.play?.('tntfuse');
+  return t;
+}
+function primeTnt(x, y, z, fuseMs = 4000) {
+  if (world.getBlock(x, y, z) !== 147) return false;
+  world.setBlock(x, y, z, 0, { broadcast: true });
+  const id = `${myNetId()}:tnt${++tntSeq}`;
+  spawnPrimedTnt(id, x + .5, y, z + .5, fuseMs, myNetId());
+  window.VoxHandles?.broadcast?.('mob', { kind: 'tnt', id, owner: myNetId(),
+    pos: { x: x + .5, y, z: z + .5 }, fuseMs });
+  return true;
+}
+function useFlintSteel() {
+  swingViewmodel(true);
+  const hit = currentTarget();
+  if (hit && hit.block === 147) {
+    voxAudio.play?.('ignite');
+    if (primeTnt(hit.x, hit.y, hit.z)) {
+      if (!creativeMode) wearHeldTool(1);
+      addChatMessage('Voxemere', '🧨 TNT lit — run!');
+    }
+    return;
+  }
+  voxAudio.play?.('error');
+  addChatMessage('Voxemere', '🔥 Use flint & steel on a TNT block to light it.');
+}
+function updatePrimedTnt(dt) {
+  const now = performance.now();
+  for (let i = primedTnt.length - 1; i >= 0; i--) {
+    const t = primedTnt[i];
+    t.vel.y -= 22 * dt;
+    t.pos.addScaledVector(t.vel, dt);
+    const floor = (world.floorHeight ? world.floorHeight(t.pos.x, t.pos.y + 0.5, t.pos.z) : -1) + 1;
+    if (t.pos.y <= floor) { t.pos.y = floor; t.vel.set(0, 0, 0); }
+    t.mesh.position.copy(t.pos);
+    const left = t.fuseEnd - now;
+    const flash = Math.floor(now / 250) % 2 === 0; // white flash (Minecraft)
+    t.bodyMat.color.setHex(flash ? 0xf4efe2 : 0xc22e22);
+    const swell = left < 500 ? 1 + (500 - Math.max(0, left)) / 500 * 0.18 : 1;
+    t.mesh.scale.setScalar(swell);
+    if (left <= 0) {
+      const ownerHere = t.owner === myNetId() ||
+        (typeof remotePlayers !== 'undefined' &&
+         [...remotePlayers.values()].some((r) => r.id === t.owner));
+      if (!ownerHere && left > -1500) continue; // grace: primer may just be lagging
+      scene.remove(t.mesh);
+      t.mesh.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
+      primedTnt.splice(i, 1);
+      // Primer detonates; if they disconnected mid-fuse, a remaining
+      // client takes over so the TNT isn't a silent dud.
+      if (t.owner === myNetId() || !ownerHere)
+        doExplosion(t.pos.x, t.pos.y + 0.5, t.pos.z, 4, 'TNT', { alwaysGrief: true });
+    }
+  }
+}
+window.VoxTnt = { prime: primeTnt,
+  list: () => primedTnt.map((t) => ({ id: t.id, owner: t.owner,
+    pos: { x: t.pos.x, y: t.pos.y, z: t.pos.z },
+    fuseLeftMs: Math.max(0, Math.round(t.fuseEnd - performance.now())) })) };
 // Zombie brain helpers (0.0.0.73): nearest survival/adventure player
 // within follow range; creative/spectator/dead players are ignored
 // (Minecraft). The owner simulates, so a zombie chasing a remote
@@ -6242,6 +6335,11 @@ window.VoxMobs = {
       }
       return;
     }
+    if (p.kind === 'tnt') { // remote primed TNT: render the fuse entity; owner detonates
+      if (p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite) && p.owner !== myNetId())
+        spawnPrimedTnt(String(p.id || ''), p.pos.x, p.pos.y, p.pos.z,
+          Math.min(10000, Math.max(100, Number(p.fuseMs) || 4000)), p.owner);
+      return; }
     if (p.kind === 'explode') { // remote creeper blast: visual only here
       if (p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite))
         explosionVisual(p.pos.x, p.pos.y, p.pos.z);
@@ -7030,7 +7128,7 @@ for (const ev of ['pointerup', 'pointercancel']) {
     if (wasShield) { stopShieldBlock('touch'); return; }
     if (wasTap && started && !inventoryOpen) {
       const hid = inventory.hotbar[inventory.selected];
-      const useItem = FOOD_VALUES[hid] || [18, 59, 61, 80, 81, 87, 88, 116].includes(hid) || (hid >= 90 && hid <= 94) || armourInfo(hid);
+      const useItem = FOOD_VALUES[hid] || [18, 59, 61, 80, 81, 87, 88, 116, 148].includes(hid) || (hid >= 90 && hid <= 94) || armourInfo(hid);
       if (useItem) placeBlock();
       else if (!window.VoxGame?.attack?.()) placeBlock(); else swingViewmodel();
     }
@@ -8448,7 +8546,7 @@ function frame(now) {
   if (accumulator >= STEP) accumulator = 0; // shed backlog: no death spiral
   updateVisual(dt);
   updateMultiplayer(dt);
-  updateBreaking(dt); updateDrops(dt); updateBow(dt); updateArrows(dt); updateEggs(dt); updateShield(); updateFishing(dt); updateSheep(dt);
+  updateBreaking(dt); updateDrops(dt); updateBow(dt); updateArrows(dt); updateEggs(dt); updatePrimedTnt(dt); updateShield(); updateFishing(dt); updateSheep(dt);
   debugTimer -= dt; if (debugTimer <= 0) { debugTimer = 0.25; updateDebugOverlay(); }
   updateFpsMeter(now, dt);
   world?.update?.(dt);
@@ -8563,7 +8661,7 @@ window.visualViewport?.addEventListener('resize', onResize);
       .filter(([id, b]) => b.name !== 'air' && (forGive
         ? ![16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115,136,137,138,139,140,141].includes(+id)
         // setblock/fill: only placeable world ids + air (0.0.0.64)
-        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,136,137,138,139,140,141].includes(+id))))
+        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,136,137,138,139,140,141,147].includes(+id))))
       .map(([, b]) => b.name.replace(/ /g, '_'))), ...(forGive ? [] : ['air'])];
     let list = [];
     if (cmd === 'gamemode' && argIndex === 0) list = ['survival','creative','adventure','spectator'];
