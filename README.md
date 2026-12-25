@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.44**
+**Version 0.0.0.45**
 
 ## Play
 
@@ -11,6 +11,26 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.45
+
+- Hunger is real (Minecraft survival core): drumstick bar mirrors the
+  hearts, sprinting/moving/attacking exhausts you, saturation drains
+  before hunger, hunger ≥ 18 slowly heals (naturalRegeneration
+  gamerule), empty hunger starves you (floored by difficulty:
+  easy 5 hearts, normal half a heart, hard can kill), peaceful refills
+  hunger, and you can't sprint at 3 drumsticks or less. Hunger and
+  saturation persist in saves/export and reset on respawn.
+- Food: apples — 3 in the starter kit, leaves sometimes drop one,
+  /give apple and the creative catalogue have them. Hold one and
+  right-click / tap to eat (+4 hunger); eating on a full bar is
+  refused, like Minecraft. /feed [@target] restores hunger.
+- Audit fixes: Esc opens the pause/settings menu in game (Minecraft);
+  /clear [target] [item] [maxCount] really caps removal and reports
+  how many items were cleared (maxCount 0 just counts); /title accepts
+  the Minecraft title|subtitle|actionbar keyword and JSON text
+  components ({"text":"Hi"}); crafting list no longer clips its last
+  recipe half-hidden; air bubbles sit above the hunger bar.
 
 ## What's new in 0.0.0.44
 
