@@ -409,6 +409,7 @@ function effectTick() {
   if (pos) state.lastPos = { x: pos.x, y: pos.y, z: pos.z };
   if (!state.dead && !state.creative && state.difficulty === 'peaceful' &&
       state.hunger < 20 && now - (state.peacefulTick || 0) >= 2000) {
+    state.peacefulTick = now;
     state.hunger = Math.min(20, state.hunger + 1); renderHunger();
   }
   // Natural regeneration: hunger >= 18 heals, costing exhaustion (MC).
@@ -482,7 +483,7 @@ export function handleRemoteEvent(event, payload = {}) {
       else window.VoxXP?.gain?.(payload.amount || 0);
     }
     else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command', { force: true });
-    else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
+    else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21, 79].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
     else if (payload.effect === 'gamemode' && payload.mode) setGamemode(payload.mode);
     else if (payload.effect === 'tp' && payload.pos) {
       state.hooks.teleport?.(payload.pos.x, payload.pos.y, payload.pos.z);
@@ -634,6 +635,8 @@ const BLOCK_IDS = {
   'diamond helmet': 72, 'diamond chestplate': 73, 'diamond leggings': 74, 'diamond boots': 75,
   ladder: 76, ladders: 76, fence: 77, 'oak fence': 77, 'fence gate': 78, 'oak fence gate': 78,
   shield: 80,
+  'fishing rod': 81, rod: 81, cod: 82, 'cooked cod': 83,
+  salmon: 84, 'cooked salmon': 85,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -642,7 +645,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 80 ? id : null;
+  return String(id) === n && id >= 0 && id <= 85 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -804,7 +807,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -842,7 +845,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
@@ -922,6 +925,7 @@ export function runCommand(raw) {
       if (blockId(block) === null) { say(`Unknown block: ${block}`); return true; }
       if (blockId(block) === 0) { say('Cannot give air'); return true; }
       if ([16, 17, 20, 21].includes(blockId(block))) { say('Cannot give fluids — use a bucket'); return true; }
+      if (blockId(block) === 79) { say('Cannot give an open fence gate — give oak_fence_gate'); return true; }
       if (target && target.id === 'all') {
         state.hooks.sendCommandEffect?.('all', 'give', { block, count });
         state.hooks.give?.(block, count);
