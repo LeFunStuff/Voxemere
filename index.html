@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.53</title>
+<title>Voxemere 0.0.0.54</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1479,7 +1479,7 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.53</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.54</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1548,7 +1548,7 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.53</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.54</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1643,7 +1643,7 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.53 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.54 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1656,11 +1656,12 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
 <li>Creative: double-tap Jump or F to fly, hold Jump up / Crouch down</li>
 <li>Food: hold an apple and right-click / tap to eat — hunger drains as you sprint, full hunger heals you. A golden apple (8 gold ingots + apple) can be eaten even when full and grants regeneration</li>
 <li>Tools: craft sticks, then wooden/stone pickaxe, axe, shovel and sword — right tool mines much faster, swords hit harder, tools wear out</li>
+<li>Bow: mine leaves for string and gravel for flint, craft a bow (3 sticks + 3 string) and arrows (flint + stick + string = 4) — hold right-click / press-and-hold to draw, release to shoot; full draw hits hardest, stuck arrows can be picked back up</li>
 <li>Torches: craft 4 from 1 coal/charcoal + 1 stick — they light the dark (place on/against a solid block; mining the support pops them off)</li>
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone) and smelt in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.53';
+<script>window.__VOX_VERSION='0.0.0.54';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1683,7 +1684,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.53';
+const VOXEMERE_VERSION = '0.0.0.54';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2394,7 +2395,7 @@ function rebuildLocalCharacter() {
 scene.add(camera);
 const vmGroup = new THREE.Group();
 const vmArmPivot = new THREE.Group();
-let vmArm = null, vmBlock = null, vmAvatarKey = '', vmHeldId = -1, vmEquipT = 9;
+let vmArm = null, vmBlock = null, vmAvatarKey = '', vmHeldId = -1, vmEquipT = 9, vmBowParts = null;
 let vmAtlasTex = new THREE.TextureLoader().load(window.__voxPackUrl || ATLAS_HYPERREAL_DATA_URL);
 vmAtlasTex.colorSpace = THREE.SRGBColorSpace; vmAtlasTex.magFilter = THREE.NearestFilter;
 function vmBuildArm(){
@@ -2413,12 +2414,45 @@ function vmBuildArm(){
 function vmSetHeld(id){
   if(id === vmHeldId && vmBlock) return;
   vmHeldId = id; vmEquipT = 0;
+  vmBowParts = null;
   if(vmBlock){ vmGroup.remove(vmBlock); vmBlock.traverse(o=>{o.geometry?.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m?.map?.dispose();m?.dispose();});}); }
   const tile = (typeof BLOCK_TILE!=='undefined' ? BLOCK_TILE[id] : 3) ?? 3;
   const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
   tex.repeat.set(1/4,1/5); tex.offset.set((tile%4)/4, 1-(Math.floor(tile/4)+1)/5);
   tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
-  if (id === 25 || (typeof TOOL_INFO !== 'undefined' && TOOL_INFO[id])) {
+  if (id === 61) {
+    // Bow (original geometry): curved wooden limb, pale string that pulls
+    // back with draw power, nocked arrow shown while drawing.
+    const grp = new THREE.Group();
+    const limbPts = [[0,0.40,0.03],[0.015,0.27,-0.085],[0,0.12,-0.135],[0,0,-0.145],
+      [0,-0.12,-0.135],[0.015,-0.27,-0.085],[0,-0.40,0.03]]
+      .map((p) => new THREE.Vector3(...p));
+    const limb = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(limbPts), 24, 0.023, 6),
+      new THREE.MeshLambertMaterial({ color: 0x8a5a33, depthTest: false }));
+    grp.add(limb);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.13,6),
+      new THREE.MeshLambertMaterial({ color: 0x5d3d22, depthTest: false }));
+    grip.position.set(0,0,-0.145); grp.add(grip);
+    const stringGeo = new THREE.BufferGeometry().setFromPoints(
+      [new THREE.Vector3(0,0.40,0.03), new THREE.Vector3(0,0,0.03), new THREE.Vector3(0,-0.40,0.03)]);
+    const bowString = new THREE.Line(stringGeo,
+      new THREE.LineBasicMaterial({ color: 0xf2ead8, depthTest: false }));
+    grp.add(bowString);
+    const nocked = new THREE.Group();
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.011,0.62,5),
+      new THREE.MeshLambertMaterial({ color: 0xa9743f, depthTest: false }));
+    shaft.rotation.x = Math.PI/2; nocked.add(shaft);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.028,0.09,6),
+      new THREE.MeshLambertMaterial({ color: 0xd8dde3, depthTest: false }));
+    tip.rotation.x = -Math.PI/2; tip.position.z = -0.35; nocked.add(tip);
+    const fletch = new THREE.Mesh(new THREE.BoxGeometry(0.008,0.09,0.11),
+      new THREE.MeshLambertMaterial({ color: 0xe8e2d4, depthTest: false }));
+    fletch.position.z = 0.27; nocked.add(fletch);
+    nocked.position.set(0,0,-0.10); nocked.visible = false; grp.add(nocked);
+    vmBowParts = { string: bowString, nocked };
+    vmBlock = grp;
+  } else if (id === 25 || (typeof TOOL_INFO !== 'undefined' && TOOL_INFO[id])) {
     // Stick/tool in hand: brown handle + head/blade (wood pale, stone grey, iron bright)
     const headC = id === 25 ? 0x8a5a33 : TOOL_INFO[id][1] === 'gold' ? 0xf7d154 : TOOL_INFO[id][1] === 'diamond' ? 0x5ff2e0 : TOOL_INFO[id][1] === 'iron' ? 0xd8dde3 : TOOL_INFO[id][1] === 'stone' ? 0x8d9299 : 0xb08954;
     const grp = new THREE.Group();
@@ -2435,13 +2469,13 @@ function vmSetHeld(id){
     }
     grp.rotation.z = -0.5;
     vmBlock = grp;
-  } else if ([18,19,22,23].includes(id)) {
+  } else if ([18,19,22,23,60,62,63].includes(id)) {
     // Items, not blocks: grey bucket with coloured contents / brown boat,
     // smaller and flatter so the hand doesn't hold a weird blue cube.
-    const side = new THREE.MeshLambertMaterial({ color: id === 23 ? 0x9a6b3f : 0xb8bec6, depthTest: false });
-    const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : 0x6b7280;
+    const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : 0xb8bec6, depthTest: false });
+    const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : id === 60 ? 0xffffff : id === 62 ? 0xe8e2d4 : id === 63 ? 0x33333a : 0x6b7280;
     const top = new THREE.MeshLambertMaterial({ color: topC, depthTest: false });
-    vmBlock = new THREE.Mesh(new THREE.CylinderGeometry(id===23?0.16:0.11, id===23?0.13:0.085, id === 23 ? 0.10 : 0.20, id===23?4:12),
+    vmBlock = new THREE.Mesh(new THREE.CylinderGeometry(id===62?0.025:id===23?0.16:0.11, id===62?0.025:id===23?0.13:0.085, id===62?0.52:id === 23 ? 0.10 : 0.20, id===23?4:12),
       [side, top, side]);
   } else {
     vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.24,0.24),
@@ -2449,6 +2483,7 @@ function vmSetHeld(id){
   }
   vmBlock.position.set(-0.10,0.10,-0.10); vmBlock.rotation.set(0.12,-0.5,0.05); // seated in hand
   if (id === 25 || TOOL_INFO[id]) { vmBlock.position.set(0.04,-0.04,-0.08); vmBlock.rotation.set(0.1,-0.3,-0.35); } // tool grip in fist
+  if (id === 61) { vmBlock.position.set(0.02,0.03,-0.06); vmBlock.rotation.set(0,-0.18,0.10); } // bow upright in fist
   vmBlock.renderOrder = 999;
   vmGroup.add(vmBlock);
 }
@@ -2465,7 +2500,7 @@ function setHeldItem(ch, id) {
   const heldTool = id === 25 || (typeof TOOL_INFO !== 'undefined' && TOOL_INFO[id]);
   ch.held.material = new THREE.MeshLambertMaterial(
     heldTool
-      ? { color: TOOL_INFO[id]?.[1] === 'gold' ? 0xf7d154 : TOOL_INFO[id]?.[1] === 'diamond' ? 0x5ff2e0 : TOOL_INFO[id]?.[1] === 'iron' ? 0xd8dde3 : TOOL_INFO[id]?.[1] === 'stone' ? 0x8d9299 : 0xa9743f }
+      ? { color: id === 61 ? 0x8a5a33 : TOOL_INFO[id]?.[1] === 'gold' ? 0xf7d154 : TOOL_INFO[id]?.[1] === 'diamond' ? 0x5ff2e0 : TOOL_INFO[id]?.[1] === 'iron' ? 0xd8dde3 : TOOL_INFO[id]?.[1] === 'stone' ? 0x8d9299 : 0xa9743f }
       : [18,19,22,23].includes(id)
       ? { color: id === 23 ? 0x9a6b3f : id === 19 ? 0x7fb2e0 : id === 22 ? 0xe08a4c : 0xb8bec6 }
       : { map: tex });
@@ -2505,11 +2540,21 @@ function updateViewmodel(dt){
     swingX = -0.16*arc; swingY = -0.10*arc + 0.05*Math.sin(k*Math.PI*2); swingRot = -1.15*arc; }
   const equip = vmEquipT < 0.28 ? Math.sin(vmEquipT/0.28*Math.PI)*0.16 : 0;
   const land = (player.landDip||0)*0.55;
-  vmGroup.position.set(0.42 + bobX + vmSwayX + swingX,
-    -0.34 - bobY + vmSwayY + swingY - equip - land - (crouching?0.05:0), -0.95);
-  vmGroup.rotation.set(0.08 + swingRot*0.55, -0.12 + swingRot*0.35, swingRot*0.22);
-  vmArmPivot.rotation.x = -0.42 + swingRot*0.75 + Math.sin(A.phase)*0.05*stride;
-  if(vmBlock) vmBlock.rotation.y = -0.5 + Math.sin(performance.now()*0.0012)*0.03;
+  const bowK = (typeof bowDraw !== 'undefined' && bowDraw.active) ? Math.min(1, bowDraw.power * 1.6) : 0;
+  vmGroup.position.set(
+    (0.42 + bobX + vmSwayX + swingX) * (1 - bowK) + 0.03 * bowK,
+    (-0.34 - bobY + vmSwayY + swingY - equip - land - (crouching?0.05:0)) * (1 - bowK) - 0.13 * bowK,
+    -0.95 + bowK * 0.10);
+  vmGroup.rotation.set(0.08 + swingRot*0.55, -0.12 + swingRot*0.35 + bowK * 0.10, swingRot*0.22 - bowK * 0.08);
+  vmArmPivot.rotation.x = -0.42 + swingRot*0.75 + Math.sin(A.phase)*0.05*stride - bowK * 0.35;
+  if(vmBlock && vmHeldId !== 61) vmBlock.rotation.y = -0.5 + Math.sin(performance.now()*0.0012)*0.03;
+  if(vmHeldId === 61 && vmBowParts) {
+    const pull = (typeof bowDraw !== 'undefined' && bowDraw.active) ? bowDraw.power : 0;
+    const pos = vmBowParts.string.geometry.attributes.position;
+    pos.setZ(1, 0.03 + pull * 0.24); pos.needsUpdate = true;
+    vmBowParts.nocked.visible = pull > 0;
+    vmBowParts.nocked.position.z = -0.10 + pull * 0.20;
+  }
 }
 window.VoxViewmodel = { group: vmGroup, held: () => vmHeldId, equip: () => { vmEquipT = 0; } };
 
@@ -2620,7 +2665,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11 };
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53 }; // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
@@ -2657,7 +2702,9 @@ const RECIPES = [
   { out: 56, outCount: 1, needs: { 54: 3, 25: 2 }, label: 'Golden Axe ← 3 Gold Ingots + 2 Sticks' },
   { out: 57, outCount: 1, needs: { 54: 1, 25: 2 }, label: 'Golden Shovel ← 1 Gold Ingot + 2 Sticks' },
   { out: 58, outCount: 1, needs: { 54: 2, 25: 1 }, label: 'Golden Sword ← 2 Gold Ingots + 1 Stick' },
-  { out: 59, outCount: 1, needs: { 54: 8, 24: 1 }, label: 'Golden Apple ← 8 Gold Ingots + 1 Apple' }
+  { out: 59, outCount: 1, needs: { 54: 8, 24: 1 }, label: 'Golden Apple ← 8 Gold Ingots + 1 Apple' },
+  { out: 61, outCount: 1, needs: { 25: 3, 60: 3 }, label: 'Bow ← 3 Sticks + 3 String' },
+  { out: 62, outCount: 4, needs: { 63: 1, 25: 1, 60: 1 }, label: '4× Arrow ← 1 Flint + 1 Stick + 1 String' }
 ];
 // Smelting (Minecraft furnace): 1 coal/charcoal smelts up to 8 items.
 const SMELT = [
@@ -2675,10 +2722,11 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   32:['sword','wood'], 33:['sword','stone'],
   42:['pickaxe','iron'], 43:['axe','iron'], 44:['shovel','iron'], 45:['sword','iron'],
   48:['pickaxe','diamond'], 49:['axe','diamond'], 50:['shovel','diamond'], 51:['sword','diamond'],
-  55:['pickaxe','gold'], 56:['axe','gold'], 57:['shovel','gold'], 58:['sword','gold'] };
-const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32 }; // Minecraft durability
+  55:['pickaxe','gold'], 56:['axe','gold'], 57:['shovel','gold'], 58:['sword','gold'],
+  61:['bow','bow'] };
+const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384 }; // Minecraft durability
 const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52], axe: [4,5,15],
-  shovel: [1,2,7,13,14], sword: [6] };
+  shovel: [1,2,7,13,14], sword: [6], bow: [] };
 function toolSpeed(id, block) {
   const t = TOOL_INFO[id]; if (!t) return 1;
   if (!TOOL_BLOCKS[t[0]].includes(block)) return 1;
@@ -2702,7 +2750,8 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   34:'⚫', 35:'⚫', 36:'🔥', 37:'⚫', 38:'🔥',
   39:'🟠', 40:'🟠', 41:'⬜', 42:'⛏️', 43:'🪓', 44:'🥄', 45:'🗡️',
   46:'💎', 47:'💎', 48:'⛏️', 49:'🪓', 50:'🥄', 51:'🗡️',
-  52:'🟡', 53:'🟡', 54:'🟨', 55:'⛏️', 56:'🪓', 57:'🥄', 58:'🗡️', 59:'🌟🍎' };
+  52:'🟡', 53:'🟡', 54:'🟨', 55:'⛏️', 56:'🪓', 57:'🥄', 58:'🗡️', 59:'🌟🍎',
+  60:'🧵', 61:'🏹', 62:'➹', 63:'🪨' };
 function itemBadge(id) {
   return ITEM_BADGE[id] ? `<span class="bucket-badge">${ITEM_BADGE[id]}</span>` : '';
 }
@@ -2716,7 +2765,7 @@ function durBar(s) {
 }
 const inventory = { counts: {}, hotbar: [0,0,0,0,0,0,0,0,0], selected: 0,
   slots: Array.from({ length: 36 }, () => null) }; // 0-26 main, 27-35 hotbar; null = truly empty
-const stackMax = (id) => [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58].includes(id) ? 1 : 64; // tools don't stack
+const stackMax = (id) => [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58,61].includes(id) ? 1 : 64; // tools don't stack
 // Validate a saved/imported slot: real item id, sane count, tool-only
 // durability clamped to the Minecraft max. Garbage becomes empty.
 function cleanSlot(s) {
@@ -3286,11 +3335,10 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
     if (!sup) { world.setBlock(tx, ty, tz, 0, { broadcast: true });
       if (!creativeMode) spawnDrop(tx + .5, ty + .5, tz + .5, 38, 1); }
   }
-  if (!creativeMode) wearHeldTool(TOOL_INFO[inventory.hotbar[inventory.selected]]?.[0] === 'sword' && hit.block !== 6 ? 2 : 1);
-  if (!creativeMode && hit.block === 6) { // leaves: sometimes an apple/stick (Minecraft)
-    const r = Math.random();
-    if (r < 0.02) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 24, 1);
-    else if (r < 0.04) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 25, 1);
+  if (!creativeMode && inventory.hotbar[inventory.selected] !== 61) wearHeldTool(TOOL_INFO[inventory.hotbar[inventory.selected]]?.[0] === 'sword' && hit.block !== 6 ? 2 : 1); // bow only wears shooting
+  if (!creativeMode && hit.block === 6) { // leaves: apple 2% / stick 2% / string 4%
+    const dropId = leafDropId(Math.random());
+    if (dropId) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, dropId, 1);
   } else if (!creativeMode && hit.block !== 8) { // glass shatters, drops nothing
     const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52].includes(hit.block);
     const heldTool = TOOL_INFO[inventory.hotbar[inventory.selected]];
@@ -3299,7 +3347,7 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
     const tierOk = (hit.block !== 39 || ['stone','iron','diamond'].includes(heldTool?.[1]))
       && (![46, 52].includes(hit.block) || ['iron','diamond'].includes(heldTool?.[1]));
     if ((!needsPick || heldTool?.[0] === 'pickaxe') && tierOk) {
-      spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, DROP_BLOCK[hit.block] ?? hit.block, 1);
+      spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, hit.block === 14 ? gravelDropId(Math.random()) : (DROP_BLOCK[hit.block] ?? hit.block), 1); // gravel: 10% flint (Minecraft)
       if (hit.block === 34) gainXP(2); else if (hit.block === 46) gainXP(7); // ore XP (Minecraft)
     }
     else voxAudio.play?.('error'); // broke it, but no drop without a pickaxe
@@ -3493,7 +3541,9 @@ function updateSurvival(dt) {
   } else fireEl?.classList.remove('burning');
 }
 
-function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; swingViewmodel(true); syncInv();
+function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return;
+  if (inventory.hotbar[inventory.selected] === 61) { startBowDraw('place'); return; } // bow: hold to draw, release fires
+  swingViewmodel(true); syncInv();
   if (!player.ridingBoat) { const nb = nearestBoat(); if (nb && inventory.hotbar[inventory.selected] !== 23) { mountBoat(nb); return; } }
   const id = inventory.hotbar[inventory.selected];
   if (!id) return; // empty hand
@@ -3569,6 +3619,219 @@ function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return;
   if (!creativeMode) invAdd(id, -1); // creative: infinite blocks
   voxAudio.play?.('place');
 }
+
+// ---- Bow + arrows (0.0.0.54): draw, projectile, stick/pickup, PvP ----
+// Minecraft-faithful: ~1s draw (power curve (f^2+2f)/3), full draw
+// ~30 blocks/s, gravity + drag, damage scales with impact speed
+// (1..9 HP), movement slows and FOV tightens while drawing, bow
+// durability 384, creative shoots free. Arrow recipe substitutes
+// string for the (nonexistent) feather: flint + stick + string.
+const bowDraw = { active: false, t: 0, power: 0, source: null, fullPlayed: false, startedAt: 0 };
+let bowNoArrowAt = 0;
+const arrows = [];
+let lastArrowDamage = null;
+function leafDropId(r) { return r < 0.02 ? 24 : r < 0.04 ? 25 : r < 0.08 ? 60 : 0; }
+function gravelDropId(r) { return r < 0.10 ? 63 : 14; }
+function bowPowerFor(t) { const f = Math.min(1, t); return Math.min(1, (f * f + 2 * f) / 3); }
+function arrowDamageForSpeed(speed) { return Math.max(1, Math.min(9, Math.round(speed * 0.3))); }
+function startBowDraw(source = 'place') {
+  if (!started || inventoryOpen || window.VoxGame?.isDead?.() ||
+      inventory.hotbar[inventory.selected] !== 61) return false;
+  if (bowDraw.active) return true;
+  if (!creativeMode && invCount(62) <= 0) {
+    if (performance.now() - bowNoArrowAt > 2500) {
+      bowNoArrowAt = performance.now();
+      addChatMessage('Voxemere', '🏹 No arrows — craft 4 from 1 flint + 1 stick + 1 string.');
+    }
+    voxAudio.play?.('error'); return false;
+  }
+  bowDraw.active = true; bowDraw.t = 0; bowDraw.power = 0;
+  bowDraw.source = source; bowDraw.fullPlayed = false;
+  bowDraw.startedAt = performance.now();
+  voxAudio.play?.('bowDraw');
+  return true;
+}
+function cancelBowDraw() {
+  bowDraw.active = false; bowDraw.t = 0; bowDraw.power = 0; bowDraw.source = null;
+}
+function releaseBow(source) {
+  if (!bowDraw.active) return false;
+  if (source && bowDraw.source && source !== bowDraw.source) return false;
+  const power = bowPowerFor((performance.now() - bowDraw.startedAt) / 1000);
+  cancelBowDraw();
+  if (power < 0.1) return false; // tap: no shot (Minecraft minimum draw)
+  return fireArrow(power);
+}
+function fireArrow(power) {
+  power = Math.max(0, Math.min(1, power));
+  if (inventory.hotbar[inventory.selected] !== 61) return false;
+  if (!creativeMode) {
+    if (invCount(62) <= 0) return false;
+    invAdd(62, -1);
+  }
+  const d = lookDir(), e = eyePos();
+  const pos = new THREE.Vector3(e.x + d.x * 0.6, e.y - 0.08 + d.y * 0.6, e.z + d.z * 0.6);
+  const vel = d.clone().multiplyScalar(3 + 27 * power); // full draw 30 blocks/s
+  spawnArrow(pos, vel, power, { pickup: !creativeMode });
+  if (!creativeMode) wearHeldTool(1); // bow durability 384 (creative free)
+  voxAudio.play?.('bowShoot');
+  // Other clients render the flight (visual only; damage stays ours).
+  window.VoxHandles?.broadcast?.('arrow', {
+    pos: { x: pos.x, y: pos.y, z: pos.z },
+    vel: { x: vel.x, y: vel.y, z: vel.z }, power });
+  return true;
+}
+function makeArrowMesh() {
+  const g = new THREE.Group(); // built along +Z, lookAt orients it
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.62, 5),
+    new THREE.MeshLambertMaterial({ color: 0xa9743f }));
+  shaft.rotation.x = Math.PI / 2; g.add(shaft);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 6),
+    new THREE.MeshLambertMaterial({ color: 0xd8dde3 }));
+  tip.rotation.x = Math.PI / 2; tip.position.z = 0.39; g.add(tip);
+  for (const rz of [0, Math.PI / 2]) {
+    const fletch = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.17, 0.2),
+      new THREE.MeshLambertMaterial({ color: 0xe8e2d4 }));
+    fletch.rotation.z = rz; fletch.position.z = -0.26; g.add(fletch);
+  }
+  return g;
+}
+function spawnArrow(pos, vel, power = 1, opts = {}) {
+  if (arrows.length >= 48) removeArrowAt(0);
+  const mesh = makeArrowMesh();
+  mesh.position.copy(pos); scene.add(mesh);
+  const trailPts = Array.from({ length: 14 }, () => pos.clone());
+  const trailGeo = new THREE.BufferGeometry().setFromPoints(trailPts);
+  const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({
+    color: 0xffffff, transparent: true, opacity: 0.4 }));
+  scene.add(trail);
+  const a = { pos: pos.clone(), vel: vel.clone(), power, mesh, trail, trailPts,
+    age: 0, stuck: false, stuckAge: 0,
+    pickup: opts.pickup !== false && !opts.remote, remote: Boolean(opts.remote) };
+  mesh.lookAt(pos.clone().add(vel));
+  arrows.push(a);
+  return a;
+}
+function removeArrowAt(i) {
+  const a = arrows[i]; if (!a) return;
+  scene.remove(a.mesh); scene.remove(a.trail);
+  a.mesh.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
+  a.trail.geometry.dispose(); a.trail.material.dispose();
+  arrows.splice(i, 1);
+}
+function segHitsBox(p0, p1, min, max) {
+  let t0 = 0, t1 = 1;
+  const o = [p0.x, p0.y, p0.z], d = [p1.x - p0.x, p1.y - p0.y, p1.z - p0.z];
+  for (let i = 0; i < 3; i++) {
+    if (Math.abs(d[i]) < 1e-9) { if (o[i] < min[i] || o[i] > max[i]) return false; }
+    else {
+      let ta = (min[i] - o[i]) / d[i], tb = (max[i] - o[i]) / d[i];
+      if (ta > tb) [ta, tb] = [tb, ta];
+      t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
+      if (t0 > t1) return false;
+    }
+  }
+  return true;
+}
+function updateBow(dt) {
+  if (!bowDraw.active) return;
+  if (inventory.hotbar[inventory.selected] !== 61 || inventoryOpen ||
+      window.VoxGame?.isDead?.() || !started) { cancelBowDraw(); return; }
+  bowDraw.t = (performance.now() - bowDraw.startedAt) / 1000; // wall clock
+  bowDraw.power = bowPowerFor(bowDraw.t);
+  if (bowDraw.power >= 1 && !bowDraw.fullPlayed) {
+    bowDraw.fullPlayed = true; voxAudio.play?.('click'); // full-draw cue
+  }
+}
+function updateArrows(dt) {
+  for (let i = arrows.length - 1; i >= 0; i--) {
+    const a = arrows[i]; a.age += dt;
+    if (a.stuck) {
+      a.stuckAge += dt;
+      if (a.pickup && started && !window.VoxGame?.isDead?.() && a.stuckAge > 0.35 &&
+          Math.hypot(a.pos.x - player.pos.x, a.pos.y - (player.pos.y + 0.9),
+                     a.pos.z - player.pos.z) < 1.5) {
+        if (invAdd(62, 1) > 0) {
+          voxAudio.play?.('pickup'); showBlockName(62);
+          removeArrowAt(i); continue;
+        }
+      }
+      if (a.stuckAge > 10) removeArrowAt(i); // stuck arrows despawn (10s)
+      continue;
+    }
+    if (a.age > 30 || a.pos.y < -16) { removeArrowAt(i); continue; }
+    if (world?.isLava?.(a.pos.x, a.pos.y, a.pos.z)) { // lava burns arrows
+      spawnParticles(Math.floor(a.pos.x), Math.floor(a.pos.y), Math.floor(a.pos.z), 20);
+      removeArrowAt(i); continue;
+    }
+    const inWater = Boolean(world?.isWater?.(a.pos.x, a.pos.y, a.pos.z));
+    const speed = a.vel.length();
+    const steps = Math.max(1, Math.min(48, Math.ceil(speed * dt / 0.22)));
+    const sdt = dt / steps;
+    let dead = false;
+    for (let s = 0; s < steps && !dead; s++) {
+      a.vel.y -= 20 * (inWater ? 0.25 : 1) * sdt; // Minecraft-ish gravity
+      a.vel.multiplyScalar(Math.exp(-(inWater ? 4.0 : 0.2) * sdt)); // drag
+      const prev = a.pos.clone();
+      const next = prev.clone().addScaledVector(a.vel, sdt);
+      if (!a.remote && typeof remotePlayers !== 'undefined') {
+        for (const remote of remotePlayers.values()) {
+          if (remote.dead) continue;
+          const p = remote.character.group.position;
+          const h = remote.crouching ? CROUCH_HEIGHT : PLAYER_HEIGHT;
+          if (!segHitsBox(prev, next,
+              [p.x - PLAYER_HALF, p.y, p.z - PLAYER_HALF],
+              [p.x + PLAYER_HALF, p.y + h, p.z + PLAYER_HALF])) continue;
+          const impact = a.vel.length();
+          const dmg = arrowDamageForSpeed(impact);
+          const hl = Math.hypot(a.vel.x, a.vel.z) || 1;
+          const kbScale = 0.5 + 0.5 * a.power;
+          const knockback = { x: a.vel.x / hl * 4.6 * kbScale, y: 3.4,
+                              z: a.vel.z / hl * 4.6 * kbScale };
+          const hit = { id: remote.id, username: remote.username, health: remote.health };
+          lastArrowDamage = window.VoxGame?.rangedHit?.(hit, dmg, knockback) ||
+            { target: hit.id, amount: dmg, knockback, attacker: myUsername + "'s arrow" };
+          if (!window.VoxGame?.rangedHit)
+            window.VoxHandles?.sendEvent?.('damage', lastArrowDamage);
+          triggerHurt(remote.character);
+          voxAudio.play?.('arrowHit');
+          removeArrowAt(i); dead = true; break;
+        }
+        if (dead) break;
+      }
+      if (world?.isSolid?.(next.x, next.y, next.z)) {
+        const dir = a.vel.clone().normalize();
+        a.pos.copy(prev).addScaledVector(dir, 0.12); // tip embedded
+        a.stuck = true; a.stuckAge = 0;
+        if (a.vel.length() > 3) voxAudio.play?.('arrowHit');
+        a.vel.set(0, 0, 0);
+        a.mesh.position.copy(a.pos);
+        dead = true; break;
+      }
+      a.pos.copy(next);
+    }
+    if (dead) continue;
+    a.mesh.position.copy(a.pos);
+    if (a.vel.lengthSq() > 0.01) a.mesh.lookAt(a.pos.clone().add(a.vel));
+    a.trailPts.pop(); a.trailPts.unshift(a.pos.clone());
+    a.trail.geometry.setFromPoints(a.trailPts);
+  }
+}
+window.VoxBow = {
+  state: () => ({ active: bowDraw.active, t: bowDraw.t, power: bowDraw.power,
+                  source: bowDraw.source, arrows: arrows.length }),
+  power: () => bowDraw.power,
+  start: startBowDraw, release: releaseBow, cancel: cancelBowDraw,
+  fire: fireArrow,
+  spawn: (pos, vel, power, opts) => spawnArrow(
+    new THREE.Vector3(pos.x, pos.y, pos.z),
+    new THREE.Vector3(vel.x, vel.y, vel.z), power ?? 1, opts || {}),
+  arrows: () => arrows.map((a) => ({ x: a.pos.x, y: a.pos.y, z: a.pos.z,
+    vx: a.vel.x, vy: a.vel.y, vz: a.vel.z, speed: a.vel.length(),
+    stuck: a.stuck, pickup: a.pickup, remote: a.remote, power: a.power })),
+  lastDamage: () => lastArrowDamage,
+  leafDropId, gravelDropId, bowPowerFor, arrowDamageForSpeed
+};
 
 // ---------------------------------------------------------------------------
 // Input — keyboard / mouse
@@ -3988,9 +4251,9 @@ window.addEventListener('keydown', (e) => {
     lastWTap = now; }
   if (!started && (e.code === 'Enter' || e.code === 'Space')) start();
 });
-window.addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space') jumpHeld = false; if (e.code === 'KeyC') zoomHeld = false; if (e.code === 'KeyW') doubleWSprint = false; });
-window.addEventListener('blur', () => { keys.clear(); jumpHeld = false; zoomHeld = false; });
-document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== canvas) { mouseMine = false; mousePlace = false; dragLook = null; stopBreaking?.(); } });
+window.addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space') jumpHeld = false; if (e.code === 'KeyC') zoomHeld = false; if (e.code === 'KeyW') doubleWSprint = false; if (e.code === 'KeyR') releaseBow('place'); });
+window.addEventListener('blur', () => { keys.clear(); jumpHeld = false; zoomHeld = false; cancelBowDraw(); });
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== canvas) { mouseMine = false; mousePlace = false; dragLook = null; stopBreaking?.(); cancelBowDraw(); } });
 
 let dragLook = null;
 document.addEventListener('mousemove', (e) => {
@@ -4089,7 +4352,9 @@ canvas.addEventListener('pointerdown', (e) => {
   start(); voxAudio.unlock?.();
   look = { ...look, id: e.pointerId, x: e.clientX, y: e.clientY,
            sx: e.clientX, sy: e.clientY, t0: performance.now(),
-           moved: false, holding: false, mined: false };
+           moved: false, holding: false, mined: false, bow: false };
+  if (started && !inventoryOpen && inventory.hotbar[inventory.selected] === 61 &&
+      startBowDraw('touch')) { look.bow = true; look.holding = true; return; }
   look.holdTimer = setTimeout(() => {
     if (look.moved || !started || inventoryOpen) return;
     look.holding = true; look.mined = true;
@@ -4099,7 +4364,7 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   if (!isTouch || e.pointerId !== look.id) return;
   if (Math.hypot(e.clientX - look.sx, e.clientY - look.sy) > 14) {
-    if (!look.moved) { look.moved = true; stopHoldMine(); }
+    if (!look.moved) { look.moved = true; if (!look.bow) stopHoldMine(); } // bow: drag aims
   }
   if (look.moved) {
     player.yaw -= (e.clientX - look.x) * 0.0034 * lookSensitivity;
@@ -4113,8 +4378,10 @@ for (const ev of ['pointerup', 'pointercancel']) {
     if (e.pointerId !== look.id) return;
     const dt = performance.now() - look.t0;
     const wasTap = ev === 'pointerup' && !look.moved && !look.holding && dt < 320;
+    const wasBow = look.bow; look.bow = false;
     stopHoldMine();
     look.id = null;
+    if (wasBow) { if (ev === 'pointerup') releaseBow('touch'); else cancelBowDraw(); return; }
     if (wasTap && started && !inventoryOpen) { if (!window.VoxGame?.attack?.()) placeBlock(); else swingViewmodel(); }
   });
 }
@@ -4131,7 +4398,7 @@ canvas.addEventListener('pointermove', (e) => {
     const d = Math.hypot(a.x - b.x, a.y - b.y);
     if (!pinchStart) pinchStart = d;
     pinchZoom = Math.max(0, Math.min(1, (d - pinchStart) / 180));
-    look.moved = true; stopHoldMine();
+    look.moved = true; stopHoldMine(); cancelBowDraw(); look.bow = false;
   }
 });
 for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, (e) => {
@@ -4182,7 +4449,7 @@ document.addEventListener('mousedown', (e) => {
 window.addEventListener('mouseup', (e) => {
   dragLook = null;
   if (e.button === 0) { mouseMine = false; stopBreaking(); }
-  if (e.button === 2) mousePlace = false;
+  if (e.button === 2) { mousePlace = false; releaseBow('place'); }
 });
 window.addEventListener('wheel', (e) => {
   if (!started || inventoryOpen) return;
@@ -4245,7 +4512,7 @@ function step(dt) {
     spawnParticles(Math.floor(player.pos.x), Math.floor(player.pos.y), Math.floor(player.pos.z), 12);
   }
   crouching = !flying && (keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle);
-  const sprinting = !crouching && input.y > 0.1 &&
+  const sprinting = !crouching && !bowDraw.active && input.y > 0.1 && // no sprint while drawing (Minecraft)
     (window.VoxGame?.canSprint?.() ?? true) && // Minecraft: no sprint at <=3 drumsticks
     (keys.has('ControlLeft') || keys.has('ControlRight') ||
     doubleWSprint || sprintToggle || (joy.active && joy.mag > 0.92)); // no backwards sprint
@@ -4253,7 +4520,8 @@ function step(dt) {
     : player.inWater || player.inLava ? (sprinting ? 4.6 : 3.4)
     : crouching ? WALK_SPEED * 0.32 : sprinting ? SPRINT_SPEED : WALK_SPEED) *
     (joy.active ? Math.max(0.25, joy.mag) : 1) *
-    (window.VoxEffects?.speedMultiplier?.() ?? 1);
+    (window.VoxEffects?.speedMultiplier?.() ?? 1) *
+    (bowDraw.active ? 0.35 : 1); // drawing a bow slows you (Minecraft)
 
   // Wish direction relative to camera yaw.
   const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
@@ -4497,7 +4765,7 @@ function updateVisual(dt) {
   // Subtle FOV kick while sprinting.
   const zoomAmt = Math.max(zoomHeld ? 1 : 0, pinchZoom || 0);
   const baseFov = player.inWater ? 68 : flying ? 78 : sprinting && hSpeed > WALK_SPEED ? 77 : 72;
-  const targetFov = baseFov + (26 - baseFov) * zoomAmt; // hold C / pinch: zoom to 26 FOV
+  const targetFov = baseFov + (26 - baseFov) * zoomAmt - (bowDraw.active ? bowDraw.power * 9 * (1 - zoomAmt) : 0); // hold C / pinch zoom; bow draw tightens FOV
   fovKick += (targetFov - fovKick) * (1 - Math.exp(-(zoomAmt ? 10 : 6) * dt));
   if (Math.abs(camera.fov - fovKick) > 0.01) {
     camera.fov = fovKick;
@@ -4818,6 +5086,7 @@ const voxUIHooks = {
     ...[...remotePlayers.values()].map((r) => ({ username: r.username, health: r.health ?? null, ping: r.ping ?? null }))
   ]
 };
+window.VoxHandles.sendEvent = voxGameHooks.sendEvent;
 import(`./js/game.js?t=${FRESH}`).then((m) => m.initVoxGame?.(voxGameHooks))
   .catch(() => { /* gameplay slice absent — shell-only mode */ });
 import(`./js/ui.js?t=${FRESH}`).then((m) => m.initVoxUI?.(voxUIHooks))
@@ -5123,7 +5392,19 @@ async function joinWorld() {
     .on('broadcast', { event: 'fill' }, ({ payload }) => {
       if (payload) world?.applyRemoteFill?.(payload);
     })
-    .on('broadcast', { event: 'damage' }, ({ payload }) => { if (creativeMode) return;
+    .on('broadcast', { event: 'arrow' }, ({ payload }) => {
+      // Remote arrow flight (visual only — shooter owns damage/pickup).
+      const p = payload?.pos, v = payload?.vel;
+      if ([p?.x, p?.y, p?.z, v?.x, v?.y, v?.z].every(Number.isFinite) &&
+          Math.hypot(v.x, v.y, v.z) < 60)
+        spawnArrow(new THREE.Vector3(p.x, p.y, p.z),
+                   new THREE.Vector3(v.x, v.y, v.z),
+                   Math.max(0, Math.min(1, payload.power || 0)),
+                   { remote: true, pickup: false });
+    })
+    .on('broadcast', { event: 'damage' }, ({ payload }) => {
+      // No creative early-return: game.js already guards self-damage in
+      // creative, and other players' hurt flashes should still show.
       const victim = [...remotePlayers.values()].find(r => r.username === payload?.target || r.id === payload?.target);
       if (victim) triggerHurt(victim.character);
       window.VoxGame?.handleRemoteEvent?.('damage', payload); })
@@ -5358,7 +5639,7 @@ function frame(now) {
   if (accumulator >= STEP) accumulator = 0; // shed backlog: no death spiral
   updateVisual(dt);
   updateMultiplayer(dt);
-  updateBreaking(dt); updateDrops(dt);
+  updateBreaking(dt); updateDrops(dt); updateBow(dt); updateArrows(dt);
   debugTimer -= dt; if (debugTimer <= 0) { debugTimer = 0.25; updateDebugOverlay(); }
   updateFpsMeter(now, dt);
   world?.update?.(dt);
