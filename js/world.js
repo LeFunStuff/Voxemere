@@ -777,9 +777,9 @@ export function createWorld(opts = {}) {
     geo.boundingSphere = new THREE.Sphere(
       new THREE.Vector3(CHUNK_SIZE / 2, WORLD_HEIGHT / 2, CHUNK_SIZE / 2),
       Math.hypot(CHUNK_SIZE, WORLD_HEIGHT, CHUNK_SIZE) / 2);
-    if (chunk[meshKey]) { chunk[meshKey].geometry.dispose(); chunk[meshKey].geometry = geo; }
+    if (chunk[meshKey]) { chunk[meshKey].geometry.dispose(); chunk[meshKey].geometry = geo; chunk[meshKey].material = mat; }
     else {
-      chunk[meshKey] = new THREE.Mesh(geo, waterMaterial);
+      chunk[meshKey] = new THREE.Mesh(geo, mat);
       chunk[meshKey].position.set(x0, 0, z0);
       chunk[meshKey].matrixAutoUpdate = false; chunk[meshKey].updateMatrix();
       chunk[meshKey].renderOrder = 3; chunk[meshKey].frustumCulled = false;
