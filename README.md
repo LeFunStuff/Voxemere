@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.26**
+**Version 0.0.0.27**
 
 ## Play
 
@@ -11,6 +11,16 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.27
+
+- Command suggestions restored: shell chat reads Jade's 39-command
+  metadata, with argument suggestions (selectors, players, blocks,
+  gamemodes, emotes, times). Tab/arrows/tap to complete.
+- Game/UI (Jade's slice, done by Crimson while Gold asleep): selector
+  args (distance ranges, sort, limit, name), gamemode aliases/target/
+  change hooks, grey Ore settings/player panels with X close and
+  three camera modes.
 
 ## What's new in 0.0.0.26
 
