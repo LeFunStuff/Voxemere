@@ -832,6 +832,10 @@ const BLOCK_IDS = {
   anvil: 157, 'iron block': 158, 'block of iron': 158, grindstone: 159,
   'ender pearl': 160, pearl: 160, emerald: 179, 'emerald ore': 180,
   'enchanted book': 190,
+  'gold block': 191, 'block of gold': 191, 'diamond block': 192,
+  'block of diamond': 192, 'emerald block': 193, 'block of emerald': 193,
+  'lapis block': 194, 'block of lapis lazuli': 194, 'coal block': 195,
+  'block of coal': 195,
   'leather helmet': 120, 'leather chestplate': 121, 'leather leggings': 122,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
@@ -841,7 +845,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (Object.hasOwn(BLOCK_IDS, n)) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 190 ? id : null;
+  return String(id) === n && id >= 0 && id <= 195 ? id : null;
 }
 
 function resolveTarget(selector) {
