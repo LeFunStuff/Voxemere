@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.111**
+**Version 0.0.0.112**
 
 ## Play
 
@@ -11,6 +11,37 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.112
+
+- **Recovery compass (Minecraft).** A compass + 8 lapis lazuli
+  crafts a **recovery compass** (lapis stands in for echo shards —
+  no ancient cities yet): hold it in either hand and the teal
+  needle — HUD dial and the item in your hand — points at where
+  you last died, with the distance shown. It spins if you have
+  never died, like Minecraft. Death location is per-identity and
+  device-local (export/import carries it with your other stores);
+  every death records it, including `/kill`, and a death saved
+  before a reload still points at the corpse. `/give recovery_compass`
+  works too. Both players should update together: a 0.0.0.111
+  client doesn't know id 204 and will delete those stacks on save.
+- **Convergence fixes (audit of 0.0.0.111).** Bulk edits now stamp
+  one symmetric revision on both screens (a clamped future rev in
+  a `/fill` volume used to inflate the whole volume on the
+  receiver only, so the sender's next edit there lost); an edit or
+  fill that changes nothing claims nothing instead of silently
+  raising a revision nobody else heard about; death/respawn/emote
+  packets with an id match only that id (no username fallback for
+  a just-disconnected namesake) and stale death packets can no
+  longer stick a respawned body invisible; a guest receiver no
+  longer queues database writes for a guest sender; and the idle
+  save only marks itself clean once the write actually landed, so
+  a failed write retries instead of staying stale until you move.
+  Honest limits, unchanged: ordering is clock-based — a phone
+  clock minutes fast doesn't just win unfairly, your edits to a
+  cell it touched can lose on its screen for minutes — and edits
+  from a pre-0.0.0.111 client carry no revision and apply
+  unconditionally, so update together for edits as well as loot.
 
 ## What's new in 0.0.0.111
 
