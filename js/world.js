@@ -227,12 +227,23 @@ export const BLOCKS = {
   // are shell-side block-entity data keyed by cell (localStorage +
   // broadcast on change); the world cell itself is just this id.
   100: { name: 'chest',             tiles: { top: 6,  side: 6,  bottom: 6  }, solid: true,  opaque: false },
+  // Oak door (0.0.0.63, Minecraft): 6 planks craft 3 doors. A door is
+  // two cells tall (both cells carry the same id; no per-cell metadata).
+  // 101 is the item + closed door facing +/-z (thin in z), 103 is the
+  // closed door facing +/-x (thin in x) chosen by placement facing;
+  // 102/104 are their open states, swung against the hinge edge.
+  // Open/rotated ids are world-only, never inventory items, and every
+  // door id drops as the 101 item.
+  101: { name: 'oak door',           tiles: { top: 6,  side: 6,  bottom: 6  }, solid: true,  opaque: false },
+  102: { name: 'open oak door',      tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false },
+  103: { name: 'oak door',           tiles: { top: 6,  side: 6,  bottom: 6  }, solid: true,  opaque: false },
+  104: { name: 'open oak door',      tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -725,10 +736,59 @@ export function createWorld(opts = {}) {
             chestBox(0.42, 0.38, 0.0, 0.58, 0.70, 0.0625, 11, 1.45, 1.45, 1.5);           // latch
             continue;
           }
+          if (b >= 101 && b <= 104) { // oak door: thin slab, panels + handle
+            const tCol = 6 % 4, tRow = Math.floor(6 / 4); // planks tile
+            const box = (x0, y0, z0, x1, y1, z1, tr, tg, tb) => {
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            const upper = local(lx, y - 1, lz) === b; // top half of the door
+            const thinZ = b === 101 || b === 104; // slab plane runs along x
+            const open = b === 102 || b === 104;
+            // Slab bounds: closed = centred thin slab; open = swung flat
+            // against the hinge-side edge of the cell.
+            let x0, x1, z0, z1;
+            if (!open && thinZ)      { x0 = 0.03; x1 = 0.97; z0 = 0.406; z1 = 0.594; }
+            else if (!open)          { x0 = 0.406; x1 = 0.594; z0 = 0.03; z1 = 0.97; }
+            else if (thinZ)          { x0 = 0.03; x1 = 0.97; z0 = 0.03; z1 = 0.218; }
+            else                     { x0 = 0.03; x1 = 0.218; z0 = 0.03; z1 = 0.97; }
+            box(x0, 0, z0, x1, 1, z1, 1.10, 0.92, 0.66); // door slab
+            // Recessed panels (darker, proud of both faces) + handle.
+            const panel = (u0, u1, y0, y1) => {
+              if (thinZ) box(u0, y0, z0 - 0.012, u1, y1, z1 + 0.012, 0.78, 0.62, 0.42);
+              else box(x0 - 0.012, y0, u0, x1 + 0.012, y1, u1, 0.78, 0.62, 0.42);
+            };
+            if (upper) { panel(0.16, 0.44, 0.30, 0.86); panel(0.56, 0.84, 0.30, 0.86); }
+            else {
+              panel(0.16, 0.84, 0.14, 0.52); panel(0.16, 0.84, 0.62, 0.94);
+              // iron handle near the opening edge of the lower half
+              if (thinZ) box(0.80, 0.78, z0 - 0.05, 0.90, 0.88, z1 + 0.05, 1.5, 1.5, 1.55);
+              else box(x0 - 0.05, 0.78, 0.80, x1 + 0.05, 0.88, 0.90, 1.5, 1.5, 1.55);
+            }
+            continue;
+          }
           if (b >= 77 && b <= 79) { // fence / gate: post + connecting rails
             const connects = (dx, dz) => {
               const n = local(lx + dx, y, lz + dz);
-              return n >= 77 && n <= 79 || !!(n && BLOCKS[n] && BLOCKS[n].solid);
+              return n >= 77 && n <= 79 || (n >= 101 && n <= 104) || !!(n && BLOCKS[n] && BLOCKS[n].solid);
             };
             const tCol = 6 % 4, tRow = Math.floor(6 / 4); // planks tile
             const box = (x0, y0, z0, x1, y1, z1) => {
@@ -1514,7 +1574,7 @@ export function createWorld(opts = {}) {
       else                                { z += stepZ; t = tMaxZ; tMaxZ += tDeltaZ; nx = 0; ny = 0; nz = -stepZ; }
       if (t > maxDist) break;
       const b = getBlock(x, y, z);
-      if (b && (BLOCKS[b].solid || b === 38 || b === 76 || b === 79 || (b >= 95 && b <= 97))) return { x, y, z, block: b, nx, ny, nz, dist: t }; // torch/ladder/open gate/crop targetable (Minecraft)
+      if (b && (BLOCKS[b].solid || b === 38 || b === 76 || b === 79 || b === 102 || b === 104 || (b >= 95 && b <= 97))) return { x, y, z, block: b, nx, ny, nz, dist: t }; // torch/ladder/open gate/crop targetable (Minecraft)
     }
     return null;
   }
