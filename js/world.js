@@ -299,12 +299,25 @@ export const BLOCKS = {
   130: { name: 'egg',            tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
   131: { name: 'raw chicken',    tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, food: 2 },
   132: { name: 'cooked chicken', tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, food: 6 },
+  // Carrots + potatoes (0.0.0.72, Minecraft): plant the item itself on
+  // farmland (no separate seed), three crop stages like wheat, mature
+  // harvest drops 2-5. Carrot +3 hunger and breeds pigs; potato +1,
+  // baked potato (furnace) +5. Crop cells are world-only items-never.
+  133: { name: 'carrot',         tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, item: true, food: 3 },
+  134: { name: 'potato',         tiles: { top: 2,  side: 2,  bottom: 2  }, solid: false, opaque: false, item: true, food: 1 },
+  135: { name: 'baked potato',   tiles: { top: 2,  side: 2,  bottom: 2  }, solid: false, opaque: false, item: true, food: 5 },
+  136: { name: 'young carrots',  tiles: { top: 7,  side: 7,  bottom: 7  }, solid: false, opaque: false },
+  137: { name: 'growing carrots', tiles: { top: 7, side: 7,  bottom: 7  }, solid: false, opaque: false },
+  138: { name: 'mature carrots', tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false },
+  139: { name: 'young potatoes', tiles: { top: 7,  side: 7,  bottom: 7  }, solid: false, opaque: false },
+  140: { name: 'growing potatoes', tiles: { top: 7, side: 7, bottom: 7 }, solid: false, opaque: false },
+  141: { name: 'mature potatoes', tiles: { top: 7, side: 7,  bottom: 7  }, solid: false, opaque: false },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -712,11 +725,17 @@ export function createWorld(opts = {}) {
           const idx = (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
           const b = data[idx];
           if (!b || BLOCKS[b].item || BLOCKS[b].liquid) continue; // items/fluids never cube-meshed (0.0.0.50: was b>=16, which made coal ore/furnace invisible)
-          if (b >= 95 && b <= 97) { // wheat crop: crossed stalks, green -> gold as it ripens
-            const stage = b - 95; // 0 young, 1 growing, 2 mature
-            const hgt = [0.34, 0.62, 0.92][stage], wid = [0.16, 0.22, 0.28][stage];
-            const tint = [[0.70, 1.45, 0.55], [1.35, 1.55, 0.50], [1.25, 1.05, 0.50]][stage];
-            const cropTile = stage === 2 ? 13 : 7; // mature: warm glow tile reads golden; young/growing: leaves
+          if ((b >= 95 && b <= 97) || (b >= 136 && b <= 141)) { // crops: crossed stalks (wheat/carrot/potato)
+            const cropBase = b <= 97 ? 95 : b <= 138 ? 136 : 139;
+            const stage = b - cropBase; // 0 young, 1 growing, 2 mature
+            const hgt = (cropBase === 95 ? [0.34, 0.62, 0.92] : cropBase === 136 ? [0.28, 0.46, 0.64] : [0.30, 0.55, 0.80])[stage];
+            const wid = [0.16, 0.22, 0.28][stage];
+            const tint = (cropBase === 136 // carrots: green tops, orange showing when mature
+              ? [[0.70, 1.45, 0.55], [1.10, 1.45, 0.50], [1.85, 1.05, 0.42]]
+              : cropBase === 139 // potatoes: leafy green, yellowing when mature
+              ? [[0.65, 1.40, 0.55], [0.85, 1.45, 0.52], [1.35, 1.25, 0.55]]
+              : [[0.70, 1.45, 0.55], [1.35, 1.55, 0.50], [1.25, 1.05, 0.50]])[stage];
+            const cropTile = stage === 2 && cropBase !== 139 ? 13 : 7; // mature wheat/carrot: warm tile; else leaves
             for (const [dx, dz] of [[1, 0], [0, 1]]) {
               if (vCount + 4 > cap) grow();
               const ndx = vCount, tCol = cropTile % 4, tRow = Math.floor(cropTile / 4);
@@ -1752,6 +1771,8 @@ export function createWorld(opts = {}) {
     95: [[.34,0,.34,.66,.34,.66]],                       // young wheat
     96: [[.28,0,.28,.72,.62,.72]],                       // growing wheat
     97: [[.22,0,.22,.78,.92,.78]],                       // mature wheat
+    136: [[.34,0,.34,.66,.28,.66]], 137: [[.28,0,.28,.72,.46,.72]], 138: [[.22,0,.22,.78,.64,.78]], // carrots
+    139: [[.34,0,.34,.66,.30,.66]], 140: [[.28,0,.28,.72,.55,.72]], 141: [[.22,0,.22,.78,.80,.78]], // potatoes
     99: [[0,0,0,1,.5625,1]],                             // bed
     101: [[0,0,.406,1,1,.594]], 103: [[.406,0,0,.594,1,1]],   // closed door
     102: [[0,0,0,.1875,1,1]],   104: [[0,0,0,1,1,.1875]],     // open door
@@ -1832,7 +1853,7 @@ export function createWorld(opts = {}) {
     if (!len) return null;
     const d = { x: d0.x / len, y: d0.y / len, z: d0.z / len };
     const targetable = (b) => !!b && (BLOCKS[b].solid || b === 79 || b === 102 || b === 104 ||
-      b === 106 || b === 108 || (!physical && (b === 38 || b === 76 || (b >= 95 && b <= 97))));
+      b === 106 || b === 108 || (!physical && (b === 38 || b === 76 || (b >= 95 && b <= 97) || (b >= 136 && b <= 141))));
     // Slab-test one cell's sub-boxes; returns {t, nx,ny,nz, box} or null.
     const testCell = (cx, cy, cz, b, tMin) => {
       const boxes = pickBoxes(b, cx, cy, cz, physical);
