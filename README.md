@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.50**
+**Version 0.0.0.51**
 
 ## Play
 
@@ -11,6 +11,23 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.51
+
+- Iron (Minecraft): iron ore generates deep underground (below y=12);
+  mine it with a stone-or-better pickaxe to get raw iron (fist and
+  wooden pickaxe drop nothing), smelt raw iron into iron ingots, and
+  craft iron pickaxe/axe/shovel/sword (250 durability, faster mining,
+  harder hits) plus an iron bucket recipe. /give iron_ore, raw_iron,
+  iron_ingot and iron tools all work; /setblock and /fill iron_ore too.
+- Audit fixes: coal ore (and iron ore) can actually be placed by hand;
+  held coal/furnace/torch/ore no longer render as swords in first or
+  third person; placing at the top of the world no longer eats the
+  item/bucket; side-supported torches pop off when their wall is mined
+  (and stay when other support remains); pick-block gives the block
+  itself; item/fluid ids can no longer enter the world as invisible
+  ghost blocks via remote edits, DB rows, imports or /clone, and fluids
+  can't be smuggled into inventories for infinite sources.
 
 ## What's new in 0.0.0.50
 
