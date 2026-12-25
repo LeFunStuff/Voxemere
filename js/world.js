@@ -125,6 +125,15 @@ export const BLOCKS = {
   22: { name: 'lava bucket',    tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, item: true },
   23: { name: 'boat',           tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false, item: true },
   24: { name: 'apple',          tiles: { top: 7,  side: 7,  bottom: 7  }, solid: false, opaque: false, item: true, food: 4 },
+  25: { name: 'stick',          tiles: { top: 4,  side: 4,  bottom: 4  }, solid: false, opaque: false, item: true },
+  26: { name: 'wooden pickaxe', tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false, item: true, tool: 'pickaxe', tier: 'wood' },
+  27: { name: 'stone pickaxe',  tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'pickaxe', tier: 'stone' },
+  28: { name: 'wooden axe',     tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false, item: true, tool: 'axe', tier: 'wood' },
+  29: { name: 'stone axe',      tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'axe', tier: 'stone' },
+  30: { name: 'wooden shovel',  tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false, item: true, tool: 'shovel', tier: 'wood' },
+  31: { name: 'stone shovel',   tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'shovel', tier: 'stone' },
+  32: { name: 'wooden sword',   tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false, item: true, tool: 'sword', tier: 'wood' },
+  33: { name: 'stone sword',    tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'sword', tier: 'stone' },
 };
 
 // ---- deterministic noise ---------------------------------------------------
