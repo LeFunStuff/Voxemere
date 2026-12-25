@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.93</title>
+<title>Voxemere 0.0.0.94</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1507,7 +1507,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.93</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.94</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1578,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.93</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.94</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1673,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.93 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.94 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1707,11 +1707,11 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>Ladders: craft 3 from 7 sticks and place them against a wall — hold W / joystick forward (or Jump) to climb, Crouch to hold on, let go to slide down slowly. Mining the wall pops them off</li>
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>🔮 Enchanting: mine lapis lazuli ore deep underground (stone pickaxe or better, drops 4–8 lapis), make obsidian by pouring water onto a lava source (diamond pickaxe only to harvest it), gather sugar cane from shores (3 cane = 3 paper, 3 paper + leather = a book), then craft an enchanting table from 4 obsidian + 2 diamonds + 1 book. Hold a tool, bow or armour piece and use the table: three offers costing 1/2/3 lapis + 1/2/3 XP levels (Sharpness, Efficiency, Fortune, Power, Protection, Unbreaking — fishing rods take Lure + Luck of the Sea; Fortune on a hoe boosts crop yields). Ring the table with bookshelves (6 planks + 3 books each, 2 blocks away with an air gap): 5 shelves raise offers by 1 level, 15 shelves reach level V. Enchant a plain <strong>book</strong> at the table to make an <strong>enchanted book</strong>, then hold gear and use an <strong>anvil</strong> to apply it — that's how shields, shears and flint &amp; steel get Unbreaking. A grindstone strips a book back to plain for XP. /enchant works too</li>
-<li>⚒️ Anvil: 9 iron ingots = an iron block; 3 iron blocks + 4 ingots = an anvil. Hold damaged/enchanted gear and use it — repair with its material (each unit restores 25%, 1 XP level), combine a duplicate (each candidate is listed with its durability/enchantments — you pick which one is consumed), or rename it. Renamed gear keeps its name through saves, chests and death drops</li>
+<li>⚒️ Anvil: 9 iron ingots = an iron block; 3 iron blocks + 4 ingots = an anvil. Gold, diamond, emerald, lapis and coal also compact 9-to-1 into storage blocks (and back). Hold damaged/enchanted gear and use it — repair with its material (each unit restores 25%, 1 XP level), combine a duplicate (each candidate is listed with its durability/enchantments — you pick which one is consumed; two enchanted books merge too), or rename it (enchanted books can be renamed as well). Renamed gear keeps its name through saves, chests and death drops</li>
 <li>⚙️ Grindstone: 2 sticks + 1 stone slab + 2 planks. Hold enchanted gear and use it to strip the enchantments (and name) back off for some XP — handy before re-enchanting at the table. Combining a duplicate on the grindstone repairs it (durabilities add + 5% bonus) but strips enchantments from both, also refunding XP. No XP cost, unlike the anvil</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.93';
+<script>window.__VOX_VERSION='0.0.0.94';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1734,7 +1734,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.93';
+const VOXEMERE_VERSION = '0.0.0.94';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -3053,7 +3053,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13, 161:19, 162:19, 163:19, 164:19, 165:19, 166:19, 167:19, 168:19, 169:3, 170:3, 171:3, 172:11, 173:11, 174:11, 175:11, 176:11, 177:11, 178:11, 179:11, 180:3, 181:10, 182:10, 183:10, 184:10, 185:10, 186:10, 187:10, 188:19, 189:19, 190:14 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13, 161:19, 162:19, 163:19, 164:19, 165:19, 166:19, 167:19, 168:19, 169:3, 170:3, 171:3, 172:11, 173:11, 174:11, 175:11, 176:11, 177:11, 178:11, 179:11, 180:3, 181:10, 182:10, 183:10, 184:10, 185:10, 186:10, 187:10, 188:19, 189:19, 190:14, 191:11, 192:11, 193:11, 194:11, 195:11 };
 const isCropId = (id) => (id >= 95 && id <= 97) || (id >= 136 && id <= 141); // wheat/carrot/potato stages (world-only)
 const cropItemId = (id) => id <= 97 ? 87 : id <= 138 ? 133 : 134; // pick-block / immature drop
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113, 149:150, 163:162, 164:162, 165:162, 167:166, 168:166, 170:169, 171:169, 173:172, 174:172, 175:172, 177:176, 178:176, 180:179, 182:181, 183:181, 184:181, 186:185, 187:185 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
@@ -3147,6 +3147,18 @@ const RECIPES = [
   { out: 158, outCount: 1, needs: { 41: 9 }, xp: 0, label: 'Iron Block ← 9 Iron Ingots' },
   { out: 41, outCount: 9, needs: { 158: 1 }, xp: 0, label: '9× Iron Ingot ← 1 Iron Block' },
   { out: 157, outCount: 1, needs: { 158: 3, 41: 4 }, label: 'Anvil ← 3 Iron Blocks + 4 Iron Ingots' },
+  // Mineral storage blocks (0.0.0.94, Minecraft): 9 <-> 1, no XP
+  // either way (reversible recipes must not farm XP, audit 0.0.0.85).
+  { out: 191, outCount: 1, needs: { 54: 9 }, xp: 0, label: 'Gold Block ← 9 Gold Ingots' },
+  { out: 54, outCount: 9, needs: { 191: 1 }, xp: 0, label: '9× Gold Ingot ← 1 Gold Block' },
+  { out: 192, outCount: 1, needs: { 47: 9 }, xp: 0, label: 'Diamond Block ← 9 Diamonds' },
+  { out: 47, outCount: 9, needs: { 192: 1 }, xp: 0, label: '9× Diamond ← 1 Diamond Block' },
+  { out: 193, outCount: 1, needs: { 179: 9 }, xp: 0, label: 'Emerald Block ← 9 Emeralds' },
+  { out: 179, outCount: 9, needs: { 193: 1 }, xp: 0, label: '9× Emerald ← 1 Emerald Block' },
+  { out: 194, outCount: 1, needs: { 150: 9 }, xp: 0, label: 'Lapis Block ← 9 Lapis Lazuli' },
+  { out: 150, outCount: 9, needs: { 194: 1 }, xp: 0, label: '9× Lapis Lazuli ← 1 Lapis Block' },
+  { out: 195, outCount: 1, needs: { 35: 9 }, xp: 0, label: 'Coal Block ← 9 Coal' },
+  { out: 35, outCount: 9, needs: { 195: 1 }, xp: 0, label: '9× Coal ← 1 Coal Block' },
   { out: 161, outCount: 4, needs: { 3: 4 }, label: '4× Stone Bricks ← 4 Stone' },
   { out: 162, outCount: 4, needs: { 161: 6 }, label: '4× Stone Brick Stairs ← 6 Stone Bricks' },
   { out: 166, outCount: 6, needs: { 161: 3 }, label: '6× Stone Brick Slab ← 3 Stone Bricks' },
@@ -3186,7 +3198,7 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'], 116:['shears','shears'], 148:['flint_and_steel','flint'],
   90:['hoe','wood'], 91:['hoe','stone'], 92:['hoe','iron'], 93:['hoe','diamond'], 94:['hoe','gold'] };
 const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64, shears: 238, flint: 64 }; // Minecraft durability
-const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,180,155,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,181,182,183,184,185,186,187,188,189], axe: [4,5,15,77,78,79,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,156],
+const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,180,155,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,181,182,183,184,185,186,187,188,189,191,192,193,194,195], axe: [4,5,15,77,78,79,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,156],
   shovel: [1,2,7,13,14,86], sword: [6,98], bow: [], shield: [], fishing_rod: [],
   hoe: [6,95,96,97,136,137,138,139,140,141], shears: [6,98], flint_and_steel: [] }; // shears cut leaves/wool fast (Minecraft) // hoes clear leaves/crops fast (Minecraft)
 function toolSpeed(id, block) {
@@ -3270,7 +3282,7 @@ const ENCHANTS = {
   luck_of_the_sea: { label: 'Luck of the Sea', max: 3 },
 };
 function applicableEnchants(id) {
-  if (id === 154 || id === 190) return Object.keys(ENCHANTS); // books carry any enchantment (0.0.0.93)
+  if (id === 154 || id === 190) return Object.keys(ENCHANTS); // books carry any enchantment (0.0.0.94)
   const t = TOOL_INFO[id]?.[0];
   if (t === 'sword') return ['sharpness', 'unbreaking'];
   if (t === 'axe') return ['sharpness', 'efficiency', 'fortune', 'unbreaking']; // Minecraft axes take all four
@@ -3299,7 +3311,7 @@ const enchLevel = (slot, name) => slot?.ench?.[name] || 0;
 // gear-only keeps merge/stack rules honest). Markup characters are
 // stripped so a name can never break slot HTML or a peer's panel.
 function cleanName(id, name) {
-  if (!itemMaxDur(id) || typeof name !== 'string') return undefined;
+  if ((!itemMaxDur(id) && id !== 190) || typeof name !== 'string') return undefined; // gear + enchanted books
   const clean = name.replace(/[<>&"'`\u0000-\u001f\u007f]/g, '')
     .replace(/\s+/g, ' ').trim().slice(0, 40);
   return clean || undefined;
@@ -3402,7 +3414,7 @@ function enchantHeld(tier, pos) {
   }
   const wasBook = slot.id === 154;
   const ench = { ...(slot.ench || {}), [opt.name]: opt.level };
-  if (slot.id === 154) { // book -> enchanted book (0.0.0.93)
+  if (slot.id === 154) { // book -> enchanted book (0.0.0.94)
     if (slot.count > 1) {
       slot.count -= 1;
       if (!invAdd(190, 1, { ench }))
@@ -3477,7 +3489,7 @@ function anvilDuplicates(slot) {
     const isBook = s?.id === 190 && enchLevels(s) > 0 &&
       Object.keys(s.ench).some((n) => applicableEnchants(slot.id).includes(n));
     if (!s || s.count !== 1 || (s.id !== slot.id && !isBook)) continue;
-    const max = itemMaxDur(slot.id);
+    const max = itemMaxDur(slot.id) || 1; // held enchanted book: no durability
     const resultDur = isBook ? (slot.dur ?? max) // a book adds no durability
       : Math.min(max, (slot.dur ?? max) + (s.dur ?? max) + Math.floor(max * 0.12));
     const ench = { ...(slot.ench || {}) };
@@ -3508,13 +3520,13 @@ const anvilDuplicate = (slot, ref) => {
     ? all.find((d) => String(d.ref) === String(ref)) : all[0]) || null;
 };
 function anvilInfo(slot = heldSlot()) {
-  if (!slot || !itemMaxDur(slot.id)) return null;
-  const max = itemMaxDur(slot.id), dur = slot.dur ?? max;
+  if (!slot || (!itemMaxDur(slot.id) && slot.id !== 190)) return null;
+  const max = itemMaxDur(slot.id) || 1, dur = slot.dur ?? max; // 190: book+book combine / rename
   const material = repairMaterial(slot.id);
   const perUnit = Math.max(1, Math.ceil(max / 4)); // 4 units always fill (floor needed a 5th)
   const unitsNeeded = dur >= max ? 0 : Math.ceil((max - dur) / perUnit);
   return { slot, max, dur, missing: max - dur, material, perUnit,
-    unitsNeeded, materialHave: material ? invCount(material) : 0,
+    unitsNeeded, materialHave: material ? invCount(material) : 0, isBook: slot.id === 190,
     duplicate: anvilDuplicate(slot), duplicates: anvilDuplicates(slot), level: window.VoxXP?.level?.() || 0 };
 }
 function anvilPay(cost) {
@@ -3561,13 +3573,13 @@ function anvilCombine(ref) {
   info.slot.dur = dup.resultDur;
   if (info.slot.dur >= info.max) delete info.slot.dur;
   setRef(dup.ref, null);
-  anvilDone(`⚒️ Combined into ${slotName(info.slot)} (${info.slot.dur ?? info.max}/${info.max}${enchText(info.slot) ? ` · 🔮 ${enchText(info.slot)}` : ''}).`);
+  anvilDone(`⚒️ Combined into ${slotName(info.slot)} (${info.isBook ? '' : `${info.slot.dur ?? info.max}/${info.max}`}${enchText(info.slot) ? `${info.isBook ? '' : ' · '}🔮 ${enchText(info.slot)}` : ''}).`);
   return { ok: true, dur: info.slot.dur ?? info.max, ench: info.slot.ench || null };
 }
 function anvilRename(name) {
   const slot = heldSlot();
-  if (!slot || !itemMaxDur(slot.id))
-    return { ok: false, why: 'Hold gear, then use the anvil to rename it.' };
+  if (!slot || (!itemMaxDur(slot.id) && slot.id !== 190))
+    return { ok: false, why: 'Hold gear or an enchanted book, then use the anvil to rename it.' };
   const clean = cleanName(slot.id, name);
   if ((slot.name || undefined) === clean)
     return { ok: false, why: clean ? 'It already has that name.' : 'It has no name to clear.' };
@@ -3682,7 +3694,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
-  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 181:'🪜', 185:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣', 179:'💚', 180:'💚', 188:'🌿', 189:'🧱', 190:'🔮📖' };
+  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 181:'🪜', 185:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣', 179:'💚', 180:'💚', 188:'🌿', 189:'🧱', 190:'🔮📖', 191:'🟨', 192:'💎', 193:'💚', 194:'🔷', 195:'⬛' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { leather: '#c98d54', iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3743,6 +3755,7 @@ function itemTitle(id) {
   if (id === 160) return 'ender pearl · dropped by endermen · throw to teleport where it lands (5 HP)';
   if (id === 179) return 'emerald · villager currency · use a villager to trade';
   if (id === 180) return 'emerald ore · deep and rare · iron pickaxe or better';
+  if (id >= 191 && id <= 195) return `${BLOCKS[id].name} · 9 minerals compacted · craft it back into 9`;
   if (id === 98) return 'white wool · shear a sheep, or craft from 4 string · bed = 3 wool + 3 planks';
   if (id === 89) return 'bread · food +5 hunger';
   if (id === 87) return 'wheat seeds · plant on farmland';
@@ -4374,7 +4387,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,155:2.2,156:1.5,157:5,158:5,159:2,161:1.5,162:2,163:2,164:2,165:2,166:2,167:2,168:2,169:2,170:2,171:2,172:2,173:2,174:2,175:2,176:2,177:2,178:2,180:2.2,181:2,182:2,183:2,184:2,185:2,186:2,187:2,188:1.5,189:1.5}; // obsidian is slow even with diamond (Minecraft 50 hardness)
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,155:2.2,156:1.5,157:5,158:5,159:2,161:1.5,162:2,163:2,164:2,165:2,166:2,167:2,168:2,169:2,170:2,171:2,172:2,173:2,174:2,175:2,176:2,177:2,178:2,180:2.2,181:2,182:2,183:2,184:2,185:2,186:2,187:2,188:1.5,189:1.5,191:3,192:5,193:5,194:3,195:5}; // obsidian is slow even with diamond (Minecraft 50 hardness)
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -4702,7 +4715,7 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   } else if (!creativeMode && isCropId(hit.block)) {
     dropCrop(hit.x, hit.y, hit.z, hit.block, fortuneBeforeWear); // harvest; Fortune boosts yields (Minecraft)
   } else if (!creativeMode && hit.block !== 8) { // glass shatters, drops nothing
-    const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52, 149, 151, 180, 155, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 181, 182, 183, 184, 185, 186, 187, 188, 189].includes(hit.block);
+    const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52, 149, 151, 180, 155, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195].includes(hit.block);
     const heldTool = heldToolBeforeWear; // a pick breaking on this hit still drops
     // Minecraft tier gates: iron ore needs stone+, gold/diamond ore iron+
     // (a golden pickaxe is fast but cannot harvest any of the three)
@@ -5533,13 +5546,19 @@ function reverseChestTransfer(entry) {
       for (let i = 0; i < inventory.slots.length && left > 0; i++) {
         const s = inventory.slots[i];
         if (!s || s.id !== slot.id) continue;
-        if (JSON.stringify(cleanSlot(s)) !== JSON.stringify({ ...slot, count: s.count }) &&
-            (s.dur ?? null) !== (slot.dur ?? null)) continue;
+        // Exact metadata only (audit 0.0.0.94): a Fortune book
+        // rollback must not eat a Sharpness book, nor named gear.
+        if ((s.dur ?? null) !== (slot.dur ?? null) ||
+            !enchEqual(s.ench, slot.ench) ||
+            (s.name || null) !== (slot.name || null)) continue;
         const take = Math.min(s.count, left);
         s.count -= take; left -= take;
         if (s.count <= 0) inventory.slots[i] = null;
       }
-      if (left > 0) invAdd(slot.id, -left); // already spent/moved: take what exists
+      // Plain stacks only may fall back to a blind take; gear/books
+      // already spent stay spent rather than eating a different piece.
+      if (left > 0 && !slot.ench && !slot.name && slot.dur === undefined)
+        invAdd(slot.id, -left);
     };
     if (before && after && before.id === after.id &&
         (before.dur ?? null) === (after.dur ?? null) &&
@@ -5874,12 +5893,14 @@ function renderAnvil() {
   const optsEl = anvilState.panel.querySelector('#anvil-opts');
   const nameEl = anvilState.panel.querySelector('#anvil-name');
   if (!info) {
-    heldEl.textContent = 'Hold damaged or enchanted gear (tool, bow, shield or armour), then use the anvil.';
+    heldEl.textContent = 'Hold damaged or enchanted gear (tool, bow, shield or armour) or an enchanted book, then use the anvil.';
     optsEl.innerHTML = '';
     return;
   }
   const s = info.slot;
-  heldEl.textContent = `Holding: ${slotName(s)} (${info.dur}/${info.max})` +
+  heldEl.textContent = (info.isBook
+    ? `Holding: ${slotName(s)}`
+    : `Holding: ${slotName(s)} (${info.dur}/${info.max})`) +
     (enchText(s) ? ` · 🔮 ${enchText(s)}` : '') +
     ` · level ${info.level}`;
   if (document.activeElement !== nameEl) nameEl.value = s.name || '';
@@ -5900,6 +5921,8 @@ function renderAnvil() {
       `⚒️ Repair fully with ${full}× ${BLOCKS[info.material].name}` +
       `<span style="float:right">${full} levels</span>`,
       creativeMode || info.level >= full);
+  } else if (info.isBook) {
+    html += '<p>Combine another enchanted book to merge its enchantments (equal levels level up), or rename this one.</p>';
   } else if (!info.unitsNeeded) {
     html += '<p>Already at full durability.</p>';
   } else {
@@ -5908,10 +5931,10 @@ function renderAnvil() {
   for (const d of info.duplicates || []) {
     html += btn('combine',
       (d.isBook
-        ? `⚒️ Apply 🔮📖 enchanted book (${enchText(d.slot)}${d.lost ? ', incompatible part lost' : ''}, ${d.where})`
+        ? `⚒️ ${info.isBook ? 'Combine' : 'Apply'} 🔮📖 enchanted book (${enchText(d.slot)}${d.lost ? ', incompatible part lost' : ''}, ${d.where})`
         : `⚒️ Combine ${d.slot.name ? `“${d.slot.name.replace(/[<>&]/g, '')}” ` : ''}${BLOCKS[s.id].name} ` +
           `(${d.slot.dur ?? info.max}/${info.max}${enchText(d.slot) ? ` · 🔮 ${enchText(d.slot)}` : ''}, ${d.where})`) +
-      ` → ${d.resultDur}/${info.max}` +
+      (info.isBook ? '' : ` → ${d.resultDur}/${info.max}`) +
       (Object.keys(d.ench).length ? ` · 🔮 ${enchText({ ench: d.ench })}` : '') +
       `<span style="float:right">${d.cost} levels</span>`,
       creativeMode || info.level >= d.cost, d.ref);
@@ -6111,6 +6134,7 @@ const VILLAGER_PROFESSIONS = {
     { lvl: 2, give: 154, giveN: 4, get: 179, getN: 1, max: 12, xp: 5 },   // books -> emerald
     { lvl: 3, give: 179, giveN: 6, get: 156, getN: 1, max: 6, xp: 8 },    // emeralds -> bookshelf
     { lvl: 4, give: 179, giveN: 1, get: 150, getN: 3, max: 12, xp: 8 },   // emerald -> lapis
+    { lvl: 3, give: 179, giveN: 8, get: 190, getN: 1, max: 4, xp: 10 },   // emeralds -> enchanted book (random)
     { lvl: 5, give: 179, giveN: 4, get: 154, getN: 1, max: 8, xp: 10 },   // master book deal
   ] },
   toolsmith: { label: 'Toolsmith', icon: '⚒️', robe: 0x4a3a30, robeDark: 0x3a2d24, apron: 0x2b2320, trades: [
@@ -6161,15 +6185,19 @@ const tradeState = { open: null, panel: null };
 // (cleared when owner state catches up) stops the rollback; an
 // owner trade-deny (last-stock race) rolls the goods back.
 const pendingTrades = new Map(); // seq -> {id, trade, creative, at}
+const seenTradeSeqs = new Set(); // owner-side trade dedupe (audit 0.0.0.94)
 let tradeSeq = 0;
 function tradeLeft(sh, i) {
   const t = villagerTrades(sh)[i];
   if (!t) return 0;
   if (sh.restockAt && performance.now() > sh.restockAt) {
-    if (sh.owner === myNetId()) {
-      sh.tradeUses = []; sh.tradeFloor = []; sh.restockAt = 0;
-      sheepBroadcast('state', sh); saveVillagers();
-    } else return t.max; // owner's restock broadcast is in flight; don't lie 'out of stock'
+    // Restock (audit 0.0.0.94): clear uses AND the optimistic floor
+    // on both sides. The non-owner used to just report full stock
+    // while its floor kept growing past max, wedging the trade
+    // out-of-stock forever and allowing endless optimistic trades.
+    const mine = sh.owner === myNetId();
+    sh.tradeUses = []; sh.tradeFloor = []; sh.restockAt = 0;
+    if (mine) { sheepBroadcast('state', sh); saveVillagers(); }
   }
   return Math.max(0, t.max - (sh.tradeUses?.[i] || 0));
 }
@@ -6186,9 +6214,10 @@ function doTrade(i) {
   if (!creativeMode && invCount(t.give) < t.giveN)
     return { ok: false, why: `Need ${t.giveN}× ${BLOCKS[t.give].name} (you have ${invCount(t.give)}).` };
   if (!creativeMode) invAdd(t.give, -t.giveN);
-  const added = invAdd(t.get, t.getN);
+  const getEnch = t.get === 190 ? randomBookEnch() : undefined; // librarian book carries a random enchantment
+  const added = invAdd(t.get, t.getN, { ench: getEnch });
   if (added < t.getN) // inventory full: overflow drops at your feet
-    spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, t.get, t.getN - added);
+    spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, t.get, t.getN - added, { ench: getEnch });
   const lvlBefore = villagerLevel(sh);
   sh.tradeUses[i] = (sh.tradeUses[i] || 0) + 1; // optimistic; owner state wins
   sh.tradeFloor = sh.tradeFloor || [];
@@ -6201,7 +6230,7 @@ function doTrade(i) {
   if (sh.owner === myNetId()) sheepBroadcast('state', sh);
   else {
     const seq = `${myNetId()}:${Date.now()}:${++tradeSeq}`;
-    pendingTrades.set(seq, { id: sh.id, trade: i, creative: creativeMode, at: Date.now() });
+    pendingTrades.set(seq, { id: sh.id, trade: i, creative: creativeMode, at: Date.now(), ench: getEnch });
     for (const [s, p] of pendingTrades)
       if (Date.now() - p.at > 30000) pendingTrades.delete(s);
     window.VoxHandles?.broadcast?.('mob',
@@ -6211,7 +6240,7 @@ function doTrade(i) {
   voxAudio.play?.('villager');
   showBlockName(t.get);
   addChatMessage('Voxemere',
-    `🧑‍🌾 Traded ${t.giveN}× ${BLOCKS[t.give].name} → ${t.getN}× ${BLOCKS[t.get].name}`);
+    `🧑‍🌾 Traded ${t.giveN}× ${BLOCKS[t.give].name} → ${t.getN}× ${BLOCKS[t.get].name}${getEnch ? ` (🔮 ${enchText({ ench: getEnch })})` : ''}`);
   if (lvlAfter > lvlBefore) {
     spawnHearts(sh.pos.x, sh.pos.y + 1.4, sh.pos.z);
     addChatMessage('Voxemere',
@@ -7527,7 +7556,8 @@ function blastResistance(b) {
   if ([16, 17, 20, 21].includes(b)) return 100;    // water/lava
   if ([3, 9, 10].includes(b) || (b >= 161 && b <= 178) || (b >= 181 && b <= 189 && b !== 179 && b !== 180)) return 6; // stone/brick/cobble + stone/brick sets + mossy/cracked (not emerald 179/180)
   if (b === 151 || b === 155 || b === 157) return 1200; // obsidian/table/anvil (Minecraft)
-  if (b === 158 || b === 159) return 6;             // iron block / grindstone (Minecraft)
+  if ([158, 159, 191, 192, 193, 195].includes(b)) return 6; // iron/gold/diamond/emerald/coal blocks, grindstone
+  if (b === 194) return 3;                        // lapis block (Minecraft)
   if ([34, 39, 46, 52, 149, 180].includes(b)) return 3; // ores
   if (b === 36) return 3.5;                        // furnace
   if ([4, 5, 15, 77, 78, 79, 100, 101, 102, 103, 104, 105, 106, 107, 108,
@@ -7950,7 +7980,7 @@ function updateSheep(dt) {
       if (distP < 16) voxAudio.play?.('cluck');
     }
     if (sh.type === 'villager' && sh.restockAt && now > sh.restockAt) {
-      sh.tradeUses = []; sh.restockAt = 0; sheepBroadcast('state', sh); // trades restocked (Minecraft)
+      sh.tradeUses = []; sh.tradeFloor = []; sh.restockAt = 0; sheepBroadcast('state', sh); // trades restocked (Minecraft)
     }
     if (sh.sheared && sh.regrowAt && now > sh.regrowAt) {
       sh.sheared = false; applyShearedVisual(sh); sheepBroadcast('state', sh);
@@ -8253,8 +8283,11 @@ window.VoxMobs = {
           Boolean(p.byArrow), p.byId || null);
         if (p.kind === 'shear' && !mine.sheared) applyShear(mine, p.byId || null);
         if (p.kind === 'feed' && MOB_TYPES[mine.type].breedFoods.length) applyFeed(mine, p.byId || null);
-        if (p.kind === 'trade' && mine.type === 'villager' &&
-            Number.isInteger(p.trade) && villagerTrades(mine)[p.trade]) {
+        if (p.kind === 'trade' && mine.type === 'villager' && !mine.baby &&
+            Number.isInteger(p.trade) && villagerTrades(mine)[p.trade] &&
+            !(p.seq && seenTradeSeqs.has(p.seq))) { // redelivery must not drain stock twice
+          if (p.seq) { seenTradeSeqs.add(p.seq);
+            if (seenTradeSeqs.size > 200) seenTradeSeqs.delete(seenTradeSeqs.values().next().value); }
           const t = villagerTrades(mine)[p.trade];
           if (villagerLevel(mine) >= t.lvl && tradeLeft(mine, p.trade) > 0) {
             mine.tradeUses[p.trade] = (mine.tradeUses[p.trade] || 0) + 1;
@@ -8286,7 +8319,14 @@ window.VoxMobs = {
         const t = sh ? villagerTrades(sh)[pend.trade] : null;
         if (sh && t) {
           if (!pend.creative) {
-            invAdd(t.get, -t.getN); // hand the goods back
+            if (itemMaxDur(t.get) || t.get === 190) {
+              // Hand back that exact piece (audit 0.0.0.94): traded
+              // gear is plain/full (books carry pend.ench); never eat
+              // an enchanted or named piece instead.
+              const bi = inventory.slots.findIndex((s) => s?.id === t.get &&
+                enchEqual(s.ench, pend.ench) && !s.name && s.dur === undefined);
+              if (bi >= 0) inventory.slots[bi] = null;
+            } else invAdd(t.get, -t.getN); // hand the goods back
             const back = invAdd(t.give, t.giveN);
             if (back < t.giveN)
               spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z,
@@ -8376,7 +8416,9 @@ window.VoxMobs = {
     if (Number.isFinite(p.breedIn)) sh.breedReadyRemoteAt = performance.now() + Math.min(300000, Math.max(0, p.breedIn));
     if (Array.isArray(p.tradeUses)) {
       // Local floor (0.0.0.90): owner state generated before my
-      // optimistic trade landed must not roll stock back.
+      // optimistic trade landed must not roll stock back. An empty
+      // uses array is the owner's restock broadcast: floor clears.
+      if (!p.tradeUses.length) sh.tradeFloor = [];
       sh.tradeFloor = sh.tradeFloor || [];
       sh.tradeUses = p.tradeUses.slice(0, 16).map((n, i) => {
         const v = Math.max(0, Math.min(99, Math.floor(n) || 0));
@@ -8556,6 +8598,18 @@ function fishLoot(r, luck = 0) {
     // cod, salmon, string, stick, then treasure split bow / enchanted book
 }
 const lureWait = (baseS, lure) => Math.max(1, baseS - 3 * lure);
+// Fishing treasure (Minecraft): the bow comes enchanted (Power and/or
+// Unbreaking) and worn; the book carries a random enchantment.
+function treasureMeta(loot) {
+  if (loot === 190) return { ench: randomBookEnch() };
+  if (loot !== 61) return {};
+  const ench = {};
+  if (Math.random() < 0.8) ench.power = 1 + Math.floor(Math.random() * 4); // Power I-IV
+  if (Math.random() < 0.6) ench.unbreaking = 1 + Math.floor(Math.random() * 3);
+  if (!Object.keys(ench).length) ench.power = 1;
+  const max = itemMaxDur(61) || 384;
+  return { ench, dur: Math.max(1, Math.floor(max * (0.25 + Math.random() * 0.5))) };
+}
 function makeBobberMesh() {
   const g = new THREE.Group();
   const top = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 7, 0, Math.PI * 2, 0, Math.PI / 2),
@@ -8619,12 +8673,10 @@ function reelFishing() {
   const e = eyePos();
   const vel = new THREE.Vector3(e.x - p.x, 0, e.z - p.z)
     .multiplyScalar(0.95); vel.y = 5.0; // loot arcs to the player
-  let lootEnch;
-  if (loot === 190) { // treasure book carries a random enchantment
-    lootEnch = randomBookEnch();
-  }
+  const lootMeta = treasureMeta(loot);
+  const lootEnch = lootMeta.ench;
   spawnDrop(p.x, p.y + 0.2, p.z, loot, 1,
-    { vel, pickupDelay: 0.25, thrown: true, ench: lootEnch });
+    { vel, pickupDelay: 0.25, thrown: true, ench: lootEnch, dur: lootMeta.dur });
   window.VoxXP?.gain?.(xp);
   if (!creativeMode) wearHeldTool(1); // rod durability 64
   showBlockName(loot);
@@ -8703,7 +8755,7 @@ window.VoxFishing = {
     biteInMs: fishState.active ? Math.max(0, fishState.biteAt - performance.now()) : null,
     lure: fishState.lure, luck: fishState.luck }),
   use: useFishingRod, cast: castFishing, reel: reelFishing,
-  cancel: removeBobber, loot: fishLoot, lureWait,
+  cancel: removeBobber, loot: fishLoot, lureWait, treasureMeta,
   setBiteIn: (sec) => { fishState.biteAt = performance.now() + sec * 1000; },
 };
 
@@ -10664,7 +10716,7 @@ chatForm.addEventListener('submit', async (e) => {
       } else {
         const id = blockIdFromName(fillMatch[7]);
         if (id === null) addChatMessage('Voxemere', `Unknown block: ${fillMatch[7]}`);
-        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
+        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
         else {
           const res = world.fill(c1[0], c1[1], c1[2], c2[0], c2[1], c2[2], id);
           addChatMessage('Voxemere', res.ok
@@ -10911,7 +10963,7 @@ window.visualViewport?.addEventListener('resize', onResize);
       .filter(([id, b]) => b.name !== 'air' && (forGive
         ? ![16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115,136,137,138,139,140,141,163,164,165,167,168,170,171,173,174,175,177,178,182,183,184,186,187].includes(+id)
         // setblock/fill: only placeable world ids + air (0.0.0.64)
-        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,136,137,138,139,140,141,147,149,151,152,155,156,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,180,181,182,183,184,185,186,187,188,189].includes(+id))))
+        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,136,137,138,139,140,141,147,149,151,152,155,156,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,180,181,182,183,184,185,186,187,188,189,191,192,193,194,195].includes(+id))))
       .map(([, b]) => b.name.replace(/ /g, '_'))), ...(forGive ? [] : ['air'])];
     let list = [];
     if (cmd === 'gamemode' && argIndex === 0) list = ['survival','creative','adventure','spectator'];
