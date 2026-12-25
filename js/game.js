@@ -650,7 +650,7 @@ const BLOCK_IDS = {
   'wooden hoe': 90, 'stone hoe': 91, 'iron hoe': 92,
   'diamond hoe': 93, 'golden hoe': 94, 'gold hoe': 94,
   'wheat crop': 95, 'young wheat': 95, 'growing wheat': 96, 'mature wheat': 97,
-  wool: 98, 'white wool': 98, bed: 99, 'red bed': 99,
+  wool: 98, 'white wool': 98, bed: 99, 'red bed': 99, chest: 100,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -659,7 +659,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 99 ? id : null;
+  return String(id) === n && id >= 0 && id <= 100 ? id : null;
 }
 
 function resolveTarget(selector) {
