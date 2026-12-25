@@ -1367,7 +1367,24 @@ body.menu-open .inv-slot.empty,.hot-slot.empty{background-image:none!important;b
 .inv-slot .inv-icon{position:absolute;inset:3px;background-image:var(--atlas);background-size:400% 500%;image-rendering:pixelated}
 .inv-slot{position:relative}
 #inv-hotbar .inv-slot.selected{outline:3px solid #fff;outline-offset:-3px}
-#vox-hearts{display:none!important}
+body.menu-open #vox-hearts{display:none!important}
+/* 0.0.0.31 chat toasts above hotbar/hearts/XP, never over them */
+body:not(.chat-open) #chat-box{left:max(10px,var(--sal))!important;right:auto!important;transform:none!important;bottom:calc(var(--sab) + var(--slot) + 58px)!important;width:min(360px,72vw)!important;z-index:33!important;pointer-events:none!important}
+body:not(.chat-open) #chat-log{max-height:118px;overflow:hidden;justify-content:flex-end;margin-bottom:0!important}
+body:not(.chat-open) #chat-log div{max-width:100%}
+#damage-vignette{z-index:60!important;background:radial-gradient(ellipse at center,rgba(220,0,0,.18) 0%,rgba(220,0,0,.28) 55%,rgba(200,0,0,.72) 100%)!important}
+#damage-vignette.flash{animation:dmg .5s ease-out both!important}
+body.hurt #vox-hearts{animation:heart-shake .35s ease}
+body.low-health #vox-hearts{animation:heart-shake .8s ease infinite}
+#vox-air{position:fixed;z-index:34;right:calc(50% - var(--slot)*4.5 - 16px);
+ bottom:calc(var(--sab) + var(--slot) + 14px);font-size:15px;letter-spacing:1px;
+ white-space:nowrap;pointer-events:none;text-shadow:1px 1px 0 rgba(0,0,0,.8);display:none}
+body.menu-open #vox-air{display:none!important}
+#fire-overlay{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;transition:opacity .25s;
+ background:linear-gradient(0deg,rgba(255,90,0,.85) 0%,rgba(255,140,0,.45) 18%,transparent 42%),
+ radial-gradient(ellipse at 50% 115%,rgba(255,60,0,.8),transparent 60%)}
+#fire-overlay.burning{opacity:1;animation:fireflicker .28s ease-in-out infinite alternate}
+@keyframes fireflicker{from{filter:brightness(.92) saturate(1)}to{filter:brightness(1.18) saturate(1.3)}}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1448,7 +1465,7 @@ body.menu-open .inv-slot.empty,.hot-slot.empty{background-image:none!important;b
   </form>
 </div>
 
-<div id="damage-vignette"></div><div id="inv-tooltip"></div>
+<div id="damage-vignette"></div><div id="fire-overlay"></div><div id="vox-air"></div><div id="inv-tooltip"></div>
 <div id="menu-vignette"></div>
 <div id="start-card">
   <div class="menu-grid">
@@ -1570,7 +1587,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.30';
+const VOXEMERE_VERSION = '0.0.0.31';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2087,6 +2104,7 @@ function reviveCharacter(ch){
   if(!ch) return;
   ch.anim.dead=false; ch.anim.deadT=9; ch.anim.hurtT=9; ch.anim.swingT=9;
   ch.group.visible=true; ch.body.rotation.set(0,0,0); ch.body.position.y=0;
+  if(ch===localCharacter&&typeof updateMultiplayer==='function') updateMultiplayer.forceSend=true;
   if(ch===localCharacter){ const vm=document.getElementById('viewmodel'); if(vm) vm.style.visibility=''; if(typeof blob!=='undefined') blob.visible=true; }
 }
 // Block break/place pop cubes (pooled)
@@ -2143,6 +2161,7 @@ function animateCharacter(ch,st,dt,now){
     armL=-1.5+cyc*1.15; armR=-1.5+cyc*1.15; armLz=.25+Math.max(0,cyc)*.8; armRz=-armLz;
     legL=Math.sin(A.phase+1.2)*.55; legR=-legL; bodyY=Math.sin(t*2)*.03-.25; headX=-.75;
   }
+  if(st.sitting){ bodyY=-.48; legL=-1.35; legR=-1.35; armL=-.45+Math.sin(t*2.4)*.12; armR=-.45-Math.sin(t*2.4)*.12; bodyX+=.08; }
   if(A.crouch>.02){                               // crouch / sneak
     const c=A.crouch;
     bodyY=bodyY*(1-c)-.26*c; bodyX+=.42*c;
@@ -2383,7 +2402,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6 };
 const DROP_BLOCK = { 1:2, 13:2 }; // grass/snow drop dirt
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
@@ -2393,11 +2412,12 @@ const RECIPES = [
   { out: 12, outCount: 2, needs: { 3: 2, 14: 2 }, label: '2× Glow Block ← 2 Stone + 2 Gravel' },
   { out: 4, outCount: 1, needs: { 5: 4 }, label: 'Log ← 4 Planks (undo)' },
   { out: 18, outCount: 1, needs: { 10: 3 }, label: 'Bucket ← 3 Cobblestone' },
-  { out: 22, outCount: 1, needs: { 18: 1, 12: 1 }, label: 'Lava Bucket ← Bucket + Glow' }
+  { out: 22, outCount: 1, needs: { 18: 1, 12: 1 }, label: 'Lava Bucket ← Bucket + Glow' },
+  { out: 23, outCount: 1, needs: { 5: 5 }, label: 'Boat ← 5 Planks' }
 ];
 const inventory = { counts: {}, hotbar: [0,0,0,0,0,0,0,0,0], selected: 0,
   slots: Array.from({ length: 36 }, () => null) }; // 0-26 main, 27-35 hotbar; null = truly empty
-const stackMax = (id) => [18,19,22].includes(id) ? 1 : 64;
+const stackMax = (id) => [18,19,22,23].includes(id) ? 1 : 64;
 function syncInv() {
   inventory.counts = {};
   inventory.slots.forEach((s, i) => {
@@ -2518,7 +2538,7 @@ function renderHotbar() {
     d.style.backgroundPosition = s ? tileBg(BLOCK_TILE[id] ?? 3) : '0 0';
     if (!s) d.style.backgroundImage = 'none';
     d.title = s ? (BLOCKS[id]?.name || '') : '';
-    d.innerHTML = s ? `${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':id===22?'<span class="bucket-badge">🔥🪣</span>':''}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
+    d.innerHTML = s ? `${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':id===22?'<span class="bucket-badge">🔥🪣</span>':id===23?'<span class="bucket-badge">⛵</span>':''}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
     d.addEventListener('pointerdown', (e) => { e.preventDefault(); selectSlot(i); });
     return d;
   }));
@@ -2536,7 +2556,7 @@ function slotEl(s, idx) {
   d.className = 'inv-slot' + (s ? '' : ' empty');
   d.dataset.slot = idx; d.dataset.blockId = s ? s.id : 0;
   d.title = s ? BLOCKS[s.id]?.name || '' : '';
-  d.innerHTML = s ? `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>${s.id===18?'<span class="bucket-badge">🪣</span>':s.id===19?'<span class="bucket-badge">💧🪣</span>':s.id===22?'<span class="bucket-badge">🔥🪣</span>':''}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
+  d.innerHTML = s ? `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>${s.id===18?'<span class="bucket-badge">🪣</span>':s.id===19?'<span class="bucket-badge">💧🪣</span>':s.id===22?'<span class="bucket-badge">🔥🪣</span>':s.id===23?'<span class="bucket-badge">⛵</span>':''}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
   if (invPicked === idx) d.classList.add('picked');
   d.addEventListener('click', () => {
     if (invPicked === null) { if (s) { invPicked = idx; renderInventory(); } return; }
@@ -2866,7 +2886,159 @@ function swapBucket(fromId, toId) {
   else { invAdd(fromId, -1); invAdd(toId, 1); }
   syncInv(); saveInventory(); renderHotbar(); renderInventory(); showBlockName(toId);
 }
-function placeBlock() { swingViewmodel(true);
+
+// ---- Boats: place, ride, steer (W thrust, A/D turn, S brake, Jump off) ----
+const boats = [];
+function makeBoatMesh() {
+  const g = new THREE.Group();
+  const wood = new THREE.MeshLambertMaterial({ color: 0x9a6b3f });
+  const dark = new THREE.MeshLambertMaterial({ color: 0x6e4a28 });
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.32, 2.0), wood);
+  hull.position.y = 0.16; g.add(hull);
+  for (const sx of [-0.62, 0.62]) {
+    const side = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 2.0), dark);
+    side.position.set(sx, 0.38, 0); g.add(side);
+  }
+  for (const sz of [-0.93, 0.93]) {
+    const end = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.42, 0.14), dark);
+    end.position.set(0, 0.38, sz); g.add(end);
+  }
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 0.4), wood);
+  seat.position.set(0, 0.42, -0.25); g.add(seat);
+  const bow = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.3, 0.55), wood);
+  bow.position.set(0, 0.3, 1.2); bow.rotation.x = -0.35; g.add(bow);
+  g.traverse((o) => { o.castShadow = true; });
+  return g;
+}
+function waterSurfaceY(x, z, fallbackY) {
+  for (let y = Math.floor(fallbackY) + 2; y > Math.floor(fallbackY) - 6; y--) {
+    if (world?.isWater?.(x, y, z)) return y + 0.82;
+  }
+  if (world?.groundHeight && world.groundHeight(x, z) < 12) return 12.82; // ocean
+  return null;
+}
+function placeBoat() {
+  const d = lookDir();
+  const x = player.pos.x + d.x * 2.2, z = player.pos.z + d.z * 2.2;
+  const surf = waterSurfaceY(x, z, player.pos.y);
+  const y = surf !== null ? surf - 0.18
+    : (world?.groundHeight ? world.groundHeight(x, z) : player.pos.y);
+  const mesh = makeBoatMesh();
+  mesh.position.set(x, y, z);
+  const heading = Math.atan2(-d.x, -d.z) + Math.PI;
+  mesh.rotation.y = heading;
+  scene.add(mesh);
+  const boat = { mesh, heading, speed: 0, bob: Math.random() * 6.28 };
+  boats.push(boat);
+  voxAudio.play?.('place');
+  addChatMessage?.('Voxemere', 'Boat placed — tap/right-click it to ride. W go, A/D steer, S brake, Jump to get off.');
+  return boat;
+}
+function mountBoat(boat) {
+  player.ridingBoat = boat; player.rideTime = 0;
+  player.vel.set(0, 0, 0); player.fallDist = 0;
+  voxAudio.play?.('place');
+}
+function dismountBoat(pop = true) {
+  if (!player.ridingBoat) return;
+  player.ridingBoat = null;
+  if (pop) { player.vel.y = 5.2; player.grounded = false; }
+}
+function nearestBoat(maxDist = 2.8) {
+  let best = null, bd = maxDist;
+  for (const b of boats) {
+    const dd = Math.hypot(b.mesh.position.x - player.pos.x, b.mesh.position.z - player.pos.z);
+    if (dd < bd) { bd = dd; best = b; }
+  }
+  return best;
+}
+function stepBoat(dt, input) {
+  const boat = player.ridingBoat;
+  if (!boat) return false;
+  player.rideTime = (player.rideTime || 0) + dt;
+  if ((jumpHeld || keys.has('Space')) && player.rideTime > 0.6) { dismountBoat(true); return false; }
+  // Steer: A/D (or joystick sideways) turns, W thrusts, S brakes/reverses.
+  boat.heading -= input.x * 1.7 * dt;
+  const thrust = input.y > 0 ? 6.5 : input.y < 0 ? -2.6 : 0;
+  boat.speed += (thrust - boat.speed) * (1 - Math.exp(-(input.y ? 1.6 : 0.7) * dt));
+  const fx = Math.sin(boat.heading), fz = Math.cos(boat.heading);
+  const nx = boat.mesh.position.x + fx * boat.speed * dt;
+  const nz = boat.mesh.position.z + fz * boat.speed * dt;
+  // Stop at solid banks instead of clipping through.
+  const aheadSolid = world?.isSolid?.(nx + fx * 0.9, boat.mesh.position.y + 0.4, nz + fz * 0.9);
+  if (aheadSolid && Math.abs(boat.speed) > 0.2) boat.speed = 0;
+  else { boat.mesh.position.x = nx; boat.mesh.position.z = nz; }
+  const surf = waterSurfaceY(boat.mesh.position.x, boat.mesh.position.z, boat.mesh.position.y);
+  const targetY = surf !== null ? surf - 0.18
+    : (world?.groundHeight ? world.groundHeight(boat.mesh.position.x, boat.mesh.position.z) : boat.mesh.position.y);
+  boat.bob += dt * 2.2;
+  boat.mesh.position.y += (targetY + Math.sin(boat.bob) * 0.045 - boat.mesh.position.y) * (1 - Math.exp(-6 * dt));
+  boat.mesh.rotation.y = boat.heading;
+  boat.mesh.rotation.z = Math.sin(boat.bob * 0.8) * 0.035 - input.x * 0.06;
+  boat.mesh.rotation.x = Math.sin(boat.bob) * 0.025;
+  player.pos.set(boat.mesh.position.x, boat.mesh.position.y + 0.55, boat.mesh.position.z);
+  player.vel.set(fx * boat.speed, 0, fz * boat.speed);
+  player.grounded = true; player.fallDist = 0; player.inWater = false; player.inLava = false;
+  player.hSpeed = Math.abs(boat.speed); player.sprinting = false;
+  return true;
+}
+function updateBoats(dt) {
+  for (const b of boats) {
+    if (b === player.ridingBoat) continue;
+    b.bob += dt * 2.2;
+    const surf = waterSurfaceY(b.mesh.position.x, b.mesh.position.z, b.mesh.position.y);
+    if (surf !== null) b.mesh.position.y += (surf - 0.18 + Math.sin(b.bob) * 0.045 - b.mesh.position.y) * (1 - Math.exp(-6 * dt));
+    b.mesh.rotation.z = Math.sin(b.bob * 0.8) * 0.035;
+  }
+}
+window.VoxBoats = { list: () => boats.map((b) => ({ x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z, heading: b.heading, speed: b.speed })),
+  place: placeBoat, mount: () => { const b = nearestBoat(99); if (b) mountBoat(b); return Boolean(b); },
+  dismount: () => dismountBoat(false), riding: () => Boolean(player.ridingBoat) };
+
+// ---- Drowning (air bubbles) + burning (fire overlay, water extinguishes) ----
+function headInWater() {
+  const eyeY = player.pos.y + EYE_HEIGHT;
+  if (world?.isWater?.(player.pos.x, eyeY, player.pos.z)) return true;
+  return eyeY < 12.82 && player.pos.y > 4 &&
+    (world?.groundHeight ? world.groundHeight(player.pos.x, player.pos.z) < 12 : false);
+}
+function updateSurvival(dt) {
+  if (player.air === undefined) player.air = 15;
+  const airEl = document.getElementById('vox-air');
+  if (!creativeMode && !flying && started && headInWater() && !player.ridingBoat) {
+    player.air = Math.max(0, player.air - dt); // Minecraft: 15s of air
+    if (player.air <= 0) {
+      player.drownTick = (player.drownTick || 0) - dt;
+      if (player.drownTick <= 0) { player.drownTick = 1; window.VoxGame?.damage?.(2, 'drowning'); }
+    }
+  } else {
+    player.air = Math.min(15, player.air + dt * 6); // refill fast at surface
+    player.drownTick = 0;
+  }
+  if (airEl) {
+    const bubbles = Math.ceil(player.air / 15 * 10);
+    if (player.air < 15 && started) {
+      airEl.style.display = 'block';
+      const txt = '🫧'.repeat(bubbles) + '⚪'.repeat(Math.max(0, 10 - bubbles));
+      if (airEl.textContent !== txt) airEl.textContent = txt;
+    } else airEl.style.display = 'none';
+  }
+  // Burning: lava ignites; fire ticks 1 HP/s; water extinguishes instantly.
+  if (player.inLava && !creativeMode) player.burning = 8;
+  if (player.inWater || headInWater()) player.burning = 0;
+  const fireEl = document.getElementById('fire-overlay');
+  if (player.burning > 0 && !creativeMode) {
+    player.burning -= dt;
+    if (!player.inLava) {
+      player.burnTick = (player.burnTick || 0) - dt;
+      if (player.burnTick <= 0) { player.burnTick = 1; window.VoxGame?.damage?.(1, 'fire'); }
+    }
+    fireEl?.classList.add('burning');
+  } else fireEl?.classList.remove('burning');
+}
+
+function placeBlock() { swingViewmodel(true); syncInv();
+  if (!player.ridingBoat) { const nb = nearestBoat(); if (nb && inventory.hotbar[inventory.selected] !== 23) { mountBoat(nb); return; } }
   const id = inventory.hotbar[inventory.selected];
   if (!id) return; // empty hand
   if (!creativeMode && invCount(id) <= 0) { voxAudio.play?.('error'); showBlockName(id); return; }
@@ -2887,6 +3059,11 @@ function placeBlock() { swingViewmodel(true);
     spawnParticles(cell.x, cell.y, cell.z, 8);
     voxAudio.play?.('place');
     if (id === 19) swapBucket(19, 18); if (id === 22) swapBucket(22, 18);
+    return;
+  }
+  if (id === 23) { // boat: place entity, consume in survival
+    placeBoat();
+    if (!creativeMode) invAdd(23, -1);
     return;
   }
   if (id === 18) { // empty bucket: pick up a water source (or scoop the ocean)
@@ -3522,6 +3699,9 @@ function inWaterNow() {
 }
 function step(dt) {
   const input = readInput();
+  updateSurvival(dt);
+  if (stepBoat(dt, input)) return;
+  updateBoats(dt);
   const wasInWater = Boolean(player.inWater);
   player.inWater = !flying && inWaterNow();
   if (player.inWater && !wasInWater && player.vel.y < -3) { // splashdown: MLG!
@@ -3683,18 +3863,15 @@ function updateVisual(dt) {
   const sprinting = player.sprinting;
   // Face movement direction smoothly (third person); face camera in first.
   const hSpeed = player.hSpeed || 0;
-  if (firstPerson) {
-    player.facing = player.yaw + Math.PI;
-  } else if (hSpeed > 0.35) {
-    const target = Math.atan2(player.vel.x, player.vel.z);
-    player.facing += shortestAngle(target - player.facing) * (1 - Math.exp(-12 * dt));
-  }
+  // Model faces the look direction in every camera mode: third-back then
+  // truly shows the back, third-front truly shows the face (Minecraft).
+  player.facing = player.yaw + Math.PI;
 
   // Unified animation: walk/run/jump/fall/crouch/fly/swim/swing/hurt/emote.
   player.squash += (0 - player.squash) * (1 - Math.exp(-10 * dt));
   const swimming = Boolean(player.inWater);
   animateCharacter(localCharacter,{speed:hSpeed,grounded:player.grounded,velY:player.vel.y,
-    crouching,flying,swimming,sprinting,pitch:player.pitch},dt,performance.now());
+    crouching,flying,swimming,sprinting,sitting:Boolean(player.ridingBoat),pitch:player.pitch},dt,performance.now());
   localCharacter.body.scale.set(1 + player.squash * 0.35, 1 - player.squash * 0.45, 1 + player.squash * 0.35);
   player.walkCycle = localCharacter.anim.phase;
   updateViewmodel(dt);
@@ -3886,7 +4063,8 @@ window.VoxHandles = {
     spawnProtectUntil = performance.now() + 5000;
     player.peakY = player.pos.y;
   },
-  isSpawnProtected: spawnProtected,
+  isSpawnProtected: spawnProtected, placeBlock, mineBlock,
+  air: () => player.air ?? 15, burning: () => player.burning || 0,
 };
 window.VoxShell = window.VoxHandles;
 // Gamemode ownership: js/game.js owns state, exposes current + change
@@ -4013,9 +4191,11 @@ const voxGameHooks = {
           if (ta>tb)[ta,tb]=[tb,ta]; t0=Math.max(t0,ta); t1=Math.min(t1,tb);
           if (t0>t1){ ok=false; break; } }
       }
-      if (ok && (!best || t0 < best.dist))
+      if (ok && (!best || t0 < best.dist)) {
+        const hl = Math.hypot(dir.x, dir.z) || 1;
         best = { id: remote.id, username: remote.username, dist: t0,
-          direction: { x: dir.x * 7, y: 3.5, z: dir.z * 7 } };
+          direction: { x: dir.x / hl * 5.4, y: 4.4, z: dir.z / hl * 5.4 } };
+      }
     }
     return best;
   },
@@ -4024,13 +4204,17 @@ const voxGameHooks = {
     const now = performance.now();
     if (now - (player.lastKbAt || 0) < 250) return; // no stacking impulses
     player.lastKbAt = now;
+    // Minecraft: existing velocity halved-ish, then a fixed impulse.
+    // No stacking with sprint speed, modest pop-up, no freaky launches.
     const cap = (v, m) => Math.max(-m, Math.min(m, v || 0));
-    player.vel.x += cap(kb.x, 9); player.vel.z += cap(kb.z, 9);
-    player.vel.y = Math.max(player.vel.y, Math.min(Math.max(kb.y || 0, 2.5), 7));
+    player.vel.x = cap(player.vel.x * 0.4 + cap(kb.x, 5.4), 6.5);
+    player.vel.z = cap(player.vel.z * 0.4 + cap(kb.z, 5.4), 6.5);
+    if (player.grounded) player.vel.y = Math.max(player.vel.y * 0.4, Math.min(kb.y || 4.4, 4.8));
+    else player.vel.y = Math.min(player.vel.y + 1.0, 4.8);
     player.grounded = false;
   },
   onSwing: () => { swingViewmodel(); voxAudio.play?.('click'); },
-  onHurt: () => { if (creativeMode) return; voxAudio.play?.('hurt'); triggerHurt(localCharacter); player.squash = 0.4;
+  onHurt: () => { window.__voxLastFlashAt = performance.now(); voxAudio.play?.('hurt'); triggerHurt(localCharacter); player.squash = 0.4;
       const v = document.getElementById('damage-vignette');
       if (v) { v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); }
       document.body.classList.add('hurt'); setTimeout(() => document.body.classList.remove('hurt'), 380); },
@@ -4306,7 +4490,7 @@ async function joinWorld() {
         const pos = remote.character.group.position.clone();
         const plate = remote.plate;
         disposeCharacter(remote.character);
-        const wasDead = remote.character.anim.dead;
+        const wasDead = remote.dead || remote.character.anim.dead;
         remote.character = makeCharacter(payload.avatar);
         if(wasDead) killCharacter(remote.character);
         remote.character.group.position.copy(pos);
@@ -4325,8 +4509,21 @@ async function joinWorld() {
       if(payload.swingSeq!==undefined&&payload.swingSeq!==remote.swingSeq){remote.swingSeq=payload.swingSeq;triggerSwing(remote.character);}
       if(payload.hurtSeq!==undefined&&payload.hurtSeq!==remote.hurtSeq){remote.hurtSeq=payload.hurtSeq;triggerHurt(remote.character);}
       if(payload.emoteSeq!==undefined&&payload.emoteSeq!==remote.emoteSeq){remote.emoteSeq=payload.emoteSeq;if(payload.emote)triggerEmote(remote.character,payload.emote);}
-      if(payload.dead&&!remote.character.anim.dead) killCharacter(remote.character);
-      if(!payload.dead&&remote.character.anim.dead) reviveCharacter(remote.character);
+      // Authoritative dead state: deathSeq guards against stale state
+      // packets reviving a corpse at the death spot.
+      const dseq = payload.deathSeq ?? remote.deathSeq ?? 0;
+      if (payload.dead) {
+        if (dseq >= (remote.deathSeq || 0)) { remote.deathSeq = dseq; remote.dead = true; killCharacter(remote.character); }
+      } else if (remote.dead && dseq > (remote.deathSeq || 0)) {
+        // Genuine respawn: snap to the respawn position, then revive —
+        // never reappear alive at the death spot and lerp across.
+        remote.deathSeq = dseq; remote.dead = false;
+        remote.character.group.position.set(payload.pos.x, payload.pos.y, payload.pos.z);
+        remote.targetPos.set(payload.pos.x, payload.pos.y, payload.pos.z);
+        reviveCharacter(remote.character);
+      } else if (!remote.dead && remote.character.anim.dead && dseq >= (remote.deathSeq || 0)) {
+        reviveCharacter(remote.character);
+      }
       remote.lastSeen = performance.now();
     })
     .on('broadcast', { event: 'chat' }, ({ payload }) => {
@@ -4350,14 +4547,19 @@ async function joinWorld() {
     .on('broadcast', { event: 'death' }, ({ payload }) => {
       const who=payload?.who||payload?.username||payload?.target;
       if(who===myUsername) killCharacter(localCharacter);
-      const victim=[...remotePlayers.values()].find(r=>r.username===who||r.id===who);
-      if(victim) killCharacter(victim.character);
+      const victim=[...remotePlayers.values()].find(r=>r.username===who||r.id===who||r.id===payload?.id);
+      if(victim){ victim.dead=true; victim.deathSeq=Math.max(victim.deathSeq||0, payload?.deathSeq||0); killCharacter(victim.character); }
       window.VoxGame?.handleRemoteEvent?.('death', payload); })
     .on('broadcast', { event: 'respawn' }, ({ payload }) => {
       const who=payload?.who||payload?.username||payload?.target;
       if(who===myUsername) reviveCharacter(localCharacter);
-      const victim=[...remotePlayers.values()].find(r=>r.username===who||r.id===who);
-      if(victim) reviveCharacter(victim.character);
+      const victim=[...remotePlayers.values()].find(r=>r.username===who||r.id===who||r.id===payload?.id);
+      if(victim && payload?.pos){ victim.dead=false; victim.deathSeq=Math.max(victim.deathSeq||0,payload.deathSeq||0);
+        victim.character.group.position.set(payload.pos.x,payload.pos.y,payload.pos.z);
+        victim.targetPos.set(payload.pos.x,payload.pos.y,payload.pos.z);
+        reviveCharacter(victim.character); }
+      // No pos in payload: stay hidden until the next state packet
+      // (dead:false, newer deathSeq) snaps us to the respawn point.
       window.VoxGame?.handleRemoteEvent?.('respawn', payload); })
     .on('broadcast', { event: 'emote' }, ({ payload }) => {
       const who=payload?.who||payload?.username;
@@ -4526,7 +4728,7 @@ function updateMultiplayer(dt) {
         facing: player.facing,
         speed,
         grounded: player.grounded,
-        crouching, flying, velY: player.vel.y, dead: localCharacter.anim.dead,
+        crouching, flying, velY: player.vel.y, dead: Boolean(window.VoxGame?.isDead?.() ?? localCharacter.anim.dead), deathSeq: window.VoxGame?.deathSeq?.() ?? 0,
         swingSeq: localCharacter.anim.swingSeq||0, hurtSeq: localCharacter.anim.hurtSeq||0,
         emote: localCharacter.anim.emote, emoteSeq: localCharacter.anim.emoteSeq||0,
         health: window.VoxGame?.health?.() ?? null, ping: window.__voxPing ?? null,
@@ -5004,9 +5206,24 @@ window.addEventListener('pagehide', savePlayerState);
 
 
 // Death body disappears immediately: health poll backs up onDeath hook.
+let __voxPrevHealth=null;
 setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
-  if(typeof h==='number'){ if(h<=0&&started) killCharacter(localCharacter);
-    else if(h>0&&localCharacter.anim.dead&&started) reviveCharacter(localCharacter); }
+  if(typeof h==='number'){
+    if(__voxPrevHealth!==null && h<__voxPrevHealth && started &&
+       performance.now()-(window.__voxLastFlashAt||0)>180){
+      window.__voxLastFlashAt=performance.now();
+      const v=document.getElementById('damage-vignette');
+      if(v){ v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); }
+      document.body.classList.add('hurt'); setTimeout(()=>document.body.classList.remove('hurt'),380);
+      triggerHurt(localCharacter);
+    }
+    __voxPrevHealth=h;
+    if(h<=0&&started) killCharacter(localCharacter);
+    else if(h>0&&localCharacter.anim.dead&&started&&!window.VoxGame?.isDead?.()) reviveCharacter(localCharacter);
+    document.body.classList.toggle('low-health', h>0&&h<=6&&started);
+    const hearts=document.getElementById('vox-hearts');
+    if(hearts&&started&&!document.body.classList.contains('menu-open')&&h>0) hearts.style.display='block';
+  }
 }catch{} },120);
 // ---- Avatar catalogue: 25 skins, real 3D preview/thumbnails ----
 (() => {
