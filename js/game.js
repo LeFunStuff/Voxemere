@@ -814,6 +814,8 @@ const BLOCK_IDS = {
   'cobblestone slab': 176, 'cobble slab': 176,
   'brick stairs': 181, 'bricks stairs': 181,
   'brick slab': 185, 'bricks slab': 185,
+  'mossy stone bricks': 188, 'mossy stone brick': 188,
+  'cracked stone bricks': 189, 'cracked stone brick': 189,
   shears: 116, leather: 117, mutton: 118, 'cooked mutton': 119,
   'leather cap': 120, 'leather tunic': 121, 'leather pants': 122, 'leather boots': 123,
   porkchop: 124, 'cooked porkchop': 125, beef: 126, 'cooked beef': 127,
@@ -838,7 +840,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (Object.hasOwn(BLOCK_IDS, n)) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 187 ? id : null;
+  return String(id) === n && id >= 0 && id <= 189 ? id : null;
 }
 
 function resolveTarget(selector) {
