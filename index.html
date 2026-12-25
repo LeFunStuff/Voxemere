@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.118</title>
+<title>Voxemere 0.0.0.119</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1564,6 +1564,41 @@ body.map-open #vox-dial{right:182px}
     body.account-collapsed #auth-status{bottom:calc(var(--sab) + 104px) !important}
     #account-reopen{bottom:calc(var(--sab) + 52px)}
   }
+
+  /* ---- 0.0.0.119 Azure/Violet phone fixes ---- */
+  /* Online panel: below camera button, fully on-screen (was clipped
+     top-right under camera in every Azure screenshot). */
+  #online-panel{top:calc(var(--sat) + 82px)!important;right:max(8px,var(--sar))!important;
+    left:auto!important;transform:none!important;width:max-content;
+    max-width:min(210px,52vw)!important;box-sizing:border-box;overflow:hidden}
+  #online-panel .vox-close{width:24px;height:24px;min-width:24px;font-size:13px;top:2px;right:2px}
+  #online-count{padding-right:26px;white-space:nowrap}
+  /* Hearts/hunger: each confined to its half of the hotbar, icons
+     sized to fit 10 across — they used to interleave in the centre. */
+  #vox-hearts,#vox-hunger{width:calc(var(--slot)*4.5)!important;
+    font-size:calc(var(--slot)*.34)!important;letter-spacing:-2px!important;
+    overflow:hidden;text-overflow:clip}
+  #vox-hunger{text-align:right}
+  #vox-armour{width:calc(var(--slot)*4.5)!important;
+    font-size:calc(var(--slot)*.32)!important;letter-spacing:-2px!important;overflow:hidden}
+  /* Hint dismiss actually clickable (pointer-events was none) */
+  #hint{pointer-events:auto!important;z-index:45!important}
+  #hint.faded{pointer-events:none!important}
+  #hint-close{pointer-events:auto!important;z-index:46!important}
+  /* Creative palette + inventory grid scroll inside viewport */
+  #inventory-panel{max-height:calc(100dvh - 12px)!important;overflow-y:auto!important;
+    box-sizing:border-box}
+  #inventory-grid{max-height:38dvh;overflow-y:auto;scrollbar-width:thin;
+    padding-right:2px}
+  @media (orientation:landscape) and (max-height:520px){
+    #inventory-grid{max-height:30dvh}
+    #inventory-panel{top:50%!important}
+    .inv-head{gap:8px}
+  }
+  /* Item badges: big centred glyph, no wrong atlas tile behind */
+  .bucket-badge{font-size:calc(var(--slot)*.52)!important;line-height:1}
+  .inv-slot .bucket-badge{font-size:22px!important}
+  .armour-badge{font-size:19px!important}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1630,7 +1665,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.118</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.119</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1703,7 +1738,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.118</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.119</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1798,7 +1833,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.118 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.119 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1843,7 +1878,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.118';
+<script>window.__VOX_VERSION='0.0.0.119';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1867,7 +1902,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.118';
+const VOXEMERE_VERSION = '0.0.0.119';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2515,7 +2550,11 @@ function killCharacter(ch){
 function reviveCharacter(ch){
   if(!ch) return;
   ch.anim.dead=false; ch.anim.deadT=9; ch.anim.hurtT=9; ch.anim.swingT=9;
-  ch.group.visible=true; ch.body.rotation.set(0,0,0); ch.body.position.y=0;
+  // 0.0.0.119: revive must not resurrect the own model in first
+  // person (Azure: clipped into screen after death/respawn).
+  ch.group.visible = ch !== localCharacter ||
+    (typeof firstPerson === 'undefined' || !firstPerson);
+  ch.body.rotation.set(0,0,0); ch.body.position.y=0;
   if(ch===localCharacter&&typeof updateMultiplayer==='function') updateMultiplayer.forceSend=true;
   if(ch===localCharacter){ const vm=document.getElementById('viewmodel'); if(vm) vm.style.visibility=''; if(typeof blob!=='undefined') blob.visible=true; }
 }
@@ -2642,6 +2681,10 @@ function rebuildLocalCharacter() {
   playerModel.visible = wasVisible;
   playerModel.position.copy(player.pos);
   playerModel.rotation.y = player.facing;
+  // 0.0.0.119: own model only in third person, never first/dead —
+  // enforced per frame so death/respawn/camera transitions can't
+  // leave it clipped into the camera.
+  playerModel.visible = !firstPerson && !localCharacter.anim.dead;
   scene.add(playerModel);
 }
 
@@ -2663,7 +2706,7 @@ function vmBuildArm(){
   const mats = skinMaterials(myAvatar).arm;
   for(const m of mats){ m.depthTest=false; }
   // Minecraft arm proportions 4 wide x 12 long x 4 deep, hand at top end
-  vmArm = new THREE.Mesh(new THREE.BoxGeometry(0.155,0.46,0.155), mats);
+  vmArm = new THREE.Mesh(new THREE.BoxGeometry(0.125,0.44,0.125), mats); // slim arm (0.0.0.119)
   vmArm.position.set(0,0,0); vmArm.rotation.set(0,Math.PI,0); vmArm.renderOrder = 998;
   vmArmPivot.add(vmArm);
 }
@@ -2992,10 +3035,10 @@ function setOffhandItem(ch, id) {
     ch.heldOff.scale.set(0.8, id === 38 ? 1.4 : 0.8, 0.8);
   }
 }
-vmArmPivot.position.set(0.15,-0.08,0.04);
-vmArmPivot.rotation.set(-0.42,0,-0.38);
+vmArmPivot.position.set(0.10,-0.14,0.02);
+vmArmPivot.rotation.set(-0.58,0,-0.20); // forearm reaching in from bottom-right
 vmGroup.add(vmArmPivot);
-vmGroup.position.set(0.42,-0.34,-0.95); vmGroup.scale.setScalar(0.72);
+vmGroup.position.set(0.56,-0.50,-0.95); vmGroup.scale.setScalar(0.40); // 0.0.0.119: smaller, lower, clear of hearts/hotbar
 vmGroup.rotation.set(0.08,-0.12,0);
 vmGroup.visible = false;
 camera.add(vmGroup);
@@ -3098,11 +3141,11 @@ function updateViewmodel(dt){
     vmOffGroup.rotation.set(0.08, 0.35 * (1 - ok), 0);
   }
   vmGroup.position.set(
-    (0.42 + bobX + vmSwayX + swingX) * (1 - raiseK) + 0.03 * raiseK,
-    (-0.34 - bobY + vmSwayY + swingY - equip - land - (crouching?0.05:0)) * (1 - raiseK) - 0.13 * raiseK,
+    (0.56 + bobX*0.6 + vmSwayX*0.7 + swingX*0.8) * (1 - raiseK) + 0.03 * raiseK,
+    (-0.50 - bobY*0.6 + vmSwayY*0.7 + swingY*0.8 - equip*0.7 - land - (crouching?0.04:0)) * (1 - raiseK) - 0.13 * raiseK,
     -0.95 + raiseK * 0.10);
   vmGroup.rotation.set(0.08 + swingRot*0.55, -0.12 + swingRot*0.35 + bowK * 0.10 - shieldK * 0.22, swingRot*0.22 - bowK * 0.08);
-  vmArmPivot.rotation.x = -0.42 + swingRot*0.75 + Math.sin(A.phase)*0.05*stride - bowK * 0.35;
+  vmArmPivot.rotation.x = -0.58 + swingRot*0.6 + Math.sin(A.phase)*0.05*stride - bowK * 0.35;
   if(vmBlock && vmHeldId !== 61 && vmHeldId !== 80 && vmHeldId !== 201 && vmHeldId !== 202 && vmHeldId !== 204) vmBlock.rotation.y = -0.5 + Math.sin(performance.now()*0.0012)*0.03;
   if(vmDialNeedle && (vmHeldId === 201 || vmHeldId === 202 || vmHeldId === 204))
     vmDialNeedle.rotation.z = -(window.VoxDial?.angle?.(vmHeldId) ?? 0); // needle turns in the dial plane
@@ -3170,7 +3213,7 @@ let spawnProtectUntil = 0;
 const spawnProtected = () => performance.now() < spawnProtectUntil;      // Space / touch Jump held (fly up)
 let lastJumpTap = 0;       // double-tap jump toggles flight
 let flyEnabledAt = 0;
-const canFlyMode = () => creativeMode || window.VoxGame?.gamemode?.() === 'spectator';
+const canFlyMode = () => creativeMode || ['creative','spectator'].includes(window.VoxGame?.gamemode?.());
 const noBuildMode = () => ['adventure', 'spectator'].includes(window.VoxGame?.gamemode?.());
 function setFlying(on, quiet) {
   flying = Boolean(on && canFlyMode());
@@ -3216,9 +3259,10 @@ function setCreative(on, quiet) {
 }
 function jumpTap() {
   const now = performance.now();
+  if (now - lastJumpTap < 70) return; // key-repeat bounce, not a tap
   // Tapping Space to rise must not toggle flight off: tighter window,
   // and no toggle-off within 1.2s of enabling flight (e.g. via F).
-  if (canFlyMode() && now - lastJumpTap < 300 &&
+  if (canFlyMode() && now - lastJumpTap < 650 &&
       !(flying && now - flyEnabledAt < 1200)) { setFlying(!flying); lastJumpTap = 0; return; }
   lastJumpTap = now;
   player.jumpBuffer = 0.14;
@@ -3954,14 +3998,14 @@ window.VoxEnchant = { options: (pos) => enchantOptions(heldSlot(), pos),
   max: (n) => ENCHANTS[n]?.max || 0 };
 
 const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎', 25:'🪵',
-  26:'⛏️', 27:'⛏️', 28:'🪓', 29:'🪓', 30:'🥄', 31:'🥄', 32:'🗡️', 33:'🗡️',
+  26:'⛏️', 27:'⛏️', 28:'🪓', 29:'🪓', 30:'🪏', 31:'🪏', 32:'🗡️', 33:'🗡️',
   34:'⚫', 35:'⚫', 36:'🔥', 37:'⚫', 38:'🔥',
-  39:'🟠', 40:'🟠', 41:'⬜', 42:'⛏️', 43:'🪓', 44:'🥄', 45:'🗡️',
-  46:'💎', 47:'💎', 48:'⛏️', 49:'🪓', 50:'🥄', 51:'🗡️',
-  52:'🟡', 53:'🟡', 54:'🟨', 55:'⛏️', 56:'🪓', 57:'🥄', 58:'🗡️', 59:'🌟🍎',
+  39:'🟠', 40:'🟠', 41:'⬜', 42:'⛏️', 43:'🪓', 44:'🪏', 45:'🗡️',
+  46:'💎', 47:'💎', 48:'⛏️', 49:'🪓', 50:'🪏', 51:'🗡️',
+  52:'🟡', 53:'🟡', 54:'🟨', 55:'⛏️', 56:'🪓', 57:'🪏', 58:'🗡️', 59:'🌟🍎',
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
-  86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
+  86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'🪏', 91:'🪏', 92:'🪏', 93:'🪏', 94:'🪏',
   98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 181:'🪜', 185:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣', 179:'💚', 180:'💚', 188:'🌿', 189:'🧱', 190:'🔮📖', 191:'🟨', 192:'💎', 193:'💚', 194:'🔷', 195:'⬛', 196:'🏷️', 197:'🛢️', 198:'🟪', 199:'🔴', 200:'🔻', 201:'🧭', 202:'🕐', 203:'🟥', 204:'💀', 205:'📜', 206:'🗺️', 207:'📐' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { leather: '#c98d54', iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
@@ -4366,7 +4410,7 @@ function renderHotbar() {
     const d = document.createElement('div');
     d.className = 'hot-slot' + (i === inventory.selected ? ' selected' : '') + (s ? '' : ' empty');
     d.style.backgroundPosition = s ? tileBg(BLOCK_TILE[id] ?? 3) : '0 0';
-    if (!s || armourInfo(id)) d.style.backgroundImage = 'none';
+    if (!s || armourInfo(id) || ITEM_BADGE[id]) d.style.backgroundImage = 'none'; // badge is the icon (0.0.0.119)
     d.title = s ? slotTitle(s) : '';
     d.innerHTML = s ? `${itemBadge(id)}${durBar(s)}${armourInfo(id) && !creativeMode ? '' : `<span class="count">${creativeMode ? '∞' : s.count}</span>`}` : '';
     d.addEventListener('pointerdown', (e) => { e.preventDefault(); selectSlot(i); });
@@ -4393,7 +4437,7 @@ function slotEl(s, idx) {
   d.className = 'inv-slot' + (s ? '' : ' empty');
   d.dataset.slot = idx; d.dataset.blockId = s ? s.id : 0;
   d.title = s ? slotTitle(s) : '';
-  d.innerHTML = s ? `${armourInfo(s.id) ? '' : `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>`}${itemBadge(s.id)}${durBar(s)}${armourInfo(s.id) && !creativeMode ? '' : `<span class="count">${creativeMode ? '∞' : s.count}</span>`}` : '';
+  d.innerHTML = s ? `${armourInfo(s.id) || ITEM_BADGE[s.id] ? '' : `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>`}${itemBadge(s.id)}${durBar(s)}${armourInfo(s.id) && !creativeMode ? '' : `<span class="count">${creativeMode ? '∞' : s.count}</span>`}` : '';
   if (invPicked === idx) d.classList.add('picked');
   d.addEventListener('click', (ev) => {
     if (ev.shiftKey && s && armourInfo(s.id)) { // shift-click: equip/swap
@@ -4523,7 +4567,7 @@ function renderInventory() {
       const id = +idStr;
       const d = document.createElement('div');
       d.className = 'inv-slot'; d.dataset.blockId = id; d.title = itemTitle(id) + ' (∞)';
-      d.innerHTML = `${armourInfo(id) ? '' : `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>`}${itemBadge(id)}<span class="count">∞</span>`;
+      d.innerHTML = `${armourInfo(id) || ITEM_BADGE[id] ? '' : `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>`}${itemBadge(id)}<span class="count">∞</span>`;
       d.addEventListener('click', () => {
         const sel = 27 + inventory.selected, displaced = inventory.slots[sel];
         if (displaced && (displaced.id !== id || displaced.ench || displaced.name || displaced.map || displaced.dur !== undefined)) { // keep old stack incl. enchanted same-id
@@ -6445,7 +6489,7 @@ function reverseChestTransfer(entry) {
 const slotEq = (a, b) => JSON.stringify(cleanSlot(a)) === JSON.stringify(cleanSlot(b));
 const chestState = { open: null, panel: null };
 function chestSlotHtml(s, kind, i) {
-  const inner = s ? `${armourInfo(s.id) ? '' : `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>`}${itemBadge(s.id)}<span class="slot-count">${s.count > 1 ? s.count : ''}</span>${durBar(s)}` : '';
+  const inner = s ? `${armourInfo(s.id) || ITEM_BADGE[s.id] ? '' : `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>`}${itemBadge(s.id)}<span class="slot-count">${s.count > 1 ? s.count : ''}</span>${durBar(s)}` : '';
   return `<button class="chest-slot" data-kind="${kind}" data-i="${i}" title="${s ? slotTitle(s) : ''}">${inner}</button>`;
 }
 function renderChest() {
@@ -8122,7 +8166,7 @@ function makeMobMesh(type, profession) {
     const black = new THREE.MeshLambertMaterial({ color: 0x2e2438 });
     const dark = new THREE.MeshLambertMaterial({ color: 0x453457 });
     const purple = new THREE.MeshLambertMaterial({ color: 0xd84df0, emissive: 0x8a1fb0 });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.95, 0.26), black);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.95, 0.28), black);
     body.position.y = 1.95; body.castShadow = true; g.add(body);
     const chest = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.28), dark);
     chest.position.y = 2.18; g.add(chest);
@@ -9315,9 +9359,30 @@ window.VoxTnt = { prime: primeTnt,
 // (Minecraft). The owner simulates, so a zombie chasing a remote
 // player sends them the same 'damage' broadcast as PvP melee —
 // shield, armour, knockback and death messages all reuse that path.
+
+// 0.0.0.119 (Azure): death clears mob hostility. Minecraft mobs
+// forget a dead target; enderman stare-aggro, spider hurt-aggro and
+// creeper fuses all reset, plus a short no-retarget grace so a
+// respawn beside the killer isn't instant re-aggro. Owner-simulated
+// mobs only — the other client clears its own on the death packet.
+const mobGraceUntil = new Map();
+function clearMobAggro(playerId) {
+  const now = performance.now();
+  if (playerId) mobGraceUntil.set(playerId, now + 4000);
+  for (const sh of sheepFlock.values()) {
+    if (sh.owner !== myNetId()) continue;
+    sh.aggroUntil = 0;
+    if (sh.state === 'chase' || sh.state === 'flee') {
+      sh.state = 'idle'; sh.stateUntil = now + 1500;
+    }
+    if (sh.fuse) { sh.fuse = 0; sheepBroadcast('state', sh); }
+  }
+}
+window.VoxMobsClearAggro = clearMobAggro;
 function zombieTarget(sh) {
   let best = null;
   const consider = (id, pos, self) => {
+    if (performance.now() < (mobGraceUntil.get(id) || 0)) return; // just died/respawned
     const d = Math.hypot(pos.x - sh.pos.x, pos.z - sh.pos.z);
     if (d < 32 && Math.abs(pos.y - sh.pos.y) < 16 && (!best || d < best.d))
       best = { id, pos, self, d };
@@ -9360,11 +9425,11 @@ function zombieAttack(sh, target) {
     if (spawnProtected()) return; // spawn protection covers zombie hits too
     const block = shieldBlockHit({ amount: dmg, knockback: kb, weapon: 0 });
     if (block?.blocked) { window.VoxHandles?.applyKnockback?.(block.knockback); return; }
-    window.VoxGame?.damage?.(dmg, `a ${sh.type}`, { mobId: sh.id });
+    window.VoxGame?.damage?.(dmg, `${/^[aeiou]/.test(sh.type) ? 'an' : 'a'} ${sh.type}`, { mobId: sh.id });
     window.VoxHandles?.applyKnockback?.(kb);
   } else {
     window.VoxHandles?.sendEvent?.('damage', { target: target.id, amount: dmg,
-      knockback: kb, weapon: 0, attacker: `a ${sh.type}` });
+      knockback: kb, weapon: 0, attacker: `${/^[aeiou]/.test(sh.type) ? 'an' : 'a'} ${sh.type}` });
   }
 }
 function skeletonShoot(sh, target) {
@@ -9702,37 +9767,90 @@ function updateSheep(dt) {
     if (mobFlow?.down) sh.vel.y -= 8 * dt;
     if (mobWet && sh.type !== 'zombie' && sh.type !== 'skeleton' && sh.type !== 'enderman')
       sh.vel.y += (0.9 - sh.vel.y) * Math.min(1, dt * 3); // swim/bob up
-    else sh.vel.y -= 24 * dt;
+    else sh._gravity = true; // applied per substep below
     if (sh.type === 'chicken' && sh.vel.y < -2.2) sh.vel.y = -2.2; // flap-fall, no fall damage (Minecraft)
-    // Step up one block, blocked by walls/fences (no jumping fences).
-    const nx = sh.pos.x + sh.vel.x * dt, nz = sh.pos.z + sh.vel.z * dt;
-    const floorAt = (x, z) => world?.floorHeight?.(Math.floor(x), Math.floor(sh.pos.y) + 1, Math.floor(z));
-    let floor = floorAt(nx, nz);
-    if (floor !== undefined && floor !== null && floor + 1 - sh.pos.y > 1.05 && Math.hypot(sh.vel.x, sh.vel.z) > 0.05) {
-      if (sh.type === 'spider') { // spiders climb straight up walls (Minecraft)
-        const headCell = world.getBlock(Math.floor(sh.pos.x),
-          Math.floor(sh.pos.y + 0.95), Math.floor(sh.pos.z));
-        if (!headCell || !world.isSolid?.(Math.floor(sh.pos.x),
-            Math.floor(sh.pos.y + 0.95), Math.floor(sh.pos.z))) {
-          sh.pos.y += dt * 2.4; sh.vel.y = 0; sh.grounded = false;
+    // 0.0.0.119 mob physics (Azure: mobs teleported up steps and
+    // phased through walls). Same swept, substepped AABB resolver
+    // as the player: shape-aware (doors/fences/gates/stairs/slabs),
+    // no tunnelling at knockback speed, footprint is the mob's real
+    // half-width/height. Slabs/stairs step up <=0.51 via the
+    // resolver; a full 1-block step needs a real jump arc — no snap.
+    {
+      const mt = MOB_TYPES[sh.type];
+      const radius = (mt.hw || 0.3) * (sh.baby ? 0.55 : 1);
+      const height = (mt.hh || 1) * (sh.baby ? 0.55 : 1);
+      // Substep physics (<=1/30s): at low FPS a single 0.25s step
+      // makes a jump gain only ~0.6 blocks and mobs can tunnel.
+      const subN = Math.min(12, Math.max(1, Math.ceil(dt / (1 / 30))));
+      const subDt = dt / subN;
+      for (let subI = 0; subI < subN; subI++) {
+      if (sh._gravity) sh.vel.y -= 24 * subDt;
+      const wasGrounded = sh.grounded;
+      const delta = { x: sh.vel.x * subDt, y: sh.vel.y * subDt, z: sh.vel.z * subDt };
+      const res = world?.resolveMovement
+        ? world.resolveMovement({ x: sh.pos.x, y: sh.pos.y, z: sh.pos.z },
+            delta, radius, height, wasGrounded && sh.vel.y <= 0.5)
+        : null;
+      if (res) {
+        sh.pos.set(res.pos.x, res.pos.y, res.pos.z);
+        sh.grounded = Boolean(res.onGround);
+        if (res.hitY && sh.vel.y < 0) sh.vel.y = 0;
+        if (res.hitHead && sh.vel.y > 0) sh.vel.y = 0;
+        const blocked = res.hitX || res.hitZ;
+        if (blocked) {
+          // Airborne against a step: keep momentum (Minecraft jump
+          // arc carries over the edge); only grounded hits stop us.
+          if (wasGrounded) { if (res.hitX) sh.vel.x = 0; if (res.hitZ) sh.vel.z = 0; }
+          else { sh.vel.x = wantX; sh.vel.z = wantZ; }
+          const wantMove = Math.hypot(wantX, wantZ) > 0.25;
+          if (sh.type === 'spider' && wantMove) {
+            // Spiders climb straight up walls (Minecraft).
+            sh.vel.y = Math.max(sh.vel.y, 2.4); sh.grounded = false;
+          } else if (wantMove && wasGrounded && !mobWet &&
+              now > (sh.jumpAt || 0)) {
+            // Jump only if the obstacle top is <= ~1.05 above feet
+            // with headroom — fences (1.5) and 2-walls stay walls.
+            const fx = sh.pos.x + Math.sin(moveYaw) * (radius + 0.45);
+            const fz = sh.pos.z + Math.cos(moveYaw) * (radius + 0.45);
+            const top = world?.floorHeight
+              ? world.floorHeight(Math.floor(fx), Math.floor(sh.pos.y) + 1, Math.floor(fz)) + 1
+              : null;
+            const headClear = !world?.isSolid?.(Math.floor(fx),
+              Math.floor(sh.pos.y) + 1 + Math.ceil(height), Math.floor(fz));
+            if (top !== null && top - sh.pos.y > 0.55 &&
+                top - sh.pos.y <= 1.08 && headClear) {
+              sh.vel.y = 8.4; sh.grounded = false; sh.jumpAt = now + 450;
+              // keep horizontal momentum into the jump
+              sh.vel.x = wantX; sh.vel.z = wantZ;
+            } else if (sh.state !== 'chase' && sh.state !== 'flee' &&
+                sh.state !== 'follow' && !mate) {
+              sh.yaw += Math.PI * (0.6 + Math.random() * 0.8); // wander turns from walls
+            }
+          }
         }
-        sh.vel.x *= 0.2; sh.vel.z *= 0.2;
+      } else { sh.pos.x += delta.x; sh.pos.y += delta.y; sh.pos.z += delta.z; }
+      } // substeps
+      sh._gravity = false;
+      // Entity separation: mobs don't push the camera inside
+      // themselves (giant black plane in Azure's shots) — a mob
+      // overlapping the local player is eased out to touching
+      // distance, respecting walls via the resolver next tick.
+      if (started && !window.VoxGame?.isDead?.()) {
+        const dx = sh.pos.x - player.pos.x, dz = sh.pos.z - player.pos.z;
+        const dy = Math.abs(sh.pos.y - player.pos.y);
+        const d = Math.hypot(dx, dz), minD = radius + 0.34;
+        if (d > 0.001 && d < minD && dy < height) {
+          const push = (minD - d);
+          const px = sh.pos.x + dx / d * push, pz = sh.pos.z + dz / d * push;
+          if (world?.resolveMovement) {
+            const r2 = world.resolveMovement(
+              { x: sh.pos.x, y: sh.pos.y, z: sh.pos.z },
+              { x: px - sh.pos.x, y: 0, z: pz - sh.pos.z }, radius, height, false);
+            sh.pos.set(r2.pos.x, r2.pos.y, r2.pos.z);
+          } else { sh.pos.x = px; sh.pos.z = pz; }
+        }
       }
-      else if (sh.state === 'chase') { sh.vel.x *= 0.2; sh.vel.z *= 0.2; } // zombie pushes at the wall, no random spin
-      else { sh.yaw += Math.PI * (0.6 + Math.random() * 0.8); // turn away from wall
-        sh.vel.x *= -0.3; sh.vel.z *= -0.3; }
-    } else { sh.pos.x = nx; sh.pos.z = nz; }
-    floor = floorAt(sh.pos.x, sh.pos.z);
-    const prevY = sh.pos.y;
-    sh.pos.y += sh.vel.y * dt;
-    // Land/step only: snap when stepping up <=1 block or crossing the
-    // floor top while falling (fast falls at low FPS tunnel otherwise);
-    // a platform placed overhead is above prevY and never snaps up.
-    if (floor !== undefined && floor !== null && sh.pos.y <= floor + 1.01 &&
-        (floor + 1.01 - sh.pos.y <= 1.05 || prevY >= floor + 0.96) &&
-        !(mobWet && sh.vel.y > 0.05 && sh.type !== 'zombie' && sh.type !== 'skeleton' && sh.type !== 'enderman')) { // swimming mobs rise off the bed
-      sh.pos.y = floor + 1.01; sh.vel.y = 0; sh.grounded = true;
-    } else if (sh.vel.y < -0.5) sh.grounded = false;
+    }
     if (sh.pos.y < -8) { sheepBroadcast('death', sh); removeSheep(sh); continue; }
     if (world?.isLava?.(sh.pos.x, sh.pos.y + 0.3, sh.pos.z) && now - (sh.lavaAt || 0) > 500) {
       sh.lavaAt = now; damageSheep(sh, 4, null, false, null, true); continue; }
@@ -9806,7 +9924,7 @@ function now0(sh) { const t = performance.now();
 window.VoxMobs = {
   pending: () => ({ villagers: pendingVillagers.length, named: pendingNamedMobs.length }),
   list: () => [...sheepFlock.values()].map((s) => ({ id: s.id, type: s.type, owner: s.owner,
-    x: s.pos.x, y: s.pos.y, z: s.pos.z, hp: s.hp, sheared: s.sheared, state: s.state,
+    x: s.pos.x, y: s.pos.y, z: s.pos.z, vx: s.vel.x, vy: s.vel.y, vz: s.vel.z, grounded: s.grounded, hp: s.hp, sheared: s.sheared, state: s.state,
     baby: s.baby, love: s.loveUntil > performance.now(), fuse: Boolean(s.fuse || s.fuseRemote),
     profession: s.profession, tradeXp: s.tradeXp || 0, bookEnch: s.bookEnch || null, customName: s.customName || null,
     level: s.type === 'villager' ? villagerLevel(s) : undefined })),
@@ -10838,7 +10956,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (started && e.code === 'F3') { e.preventDefault(); toggleDebugOverlay(); return; }
-  if (e.code === 'Space') { jumpHeld = true; if (started) jumpTap(); else player.jumpBuffer = 0.14; }
+  if (e.code === 'Space') { if (jumpHeld) return; jumpHeld = true; if (started) jumpTap(); else player.jumpBuffer = 0.14; }
   if (e.code === 'KeyV') toggleCamera();
   if (e.code === 'KeyC') zoomHeld = true; // hold C = zoom
   if (started && e.code === 'KeyE') toggleInventory();
@@ -11405,11 +11523,15 @@ function updateVisual(dt) {
   if (cameraMode === 0) {
     camera.position.copy(eye);
     // If the eye is inside a solid block, pull back along look until free.
-    if (world?.isSolid?.(eye.x, eye.y, eye.z)) {
+    if (world?.pointInShape ? world.pointInShape(eye.x, eye.y, eye.z)
+        : world?.isSolid?.(eye.x, eye.y, eye.z)) {
       const d = lookDir();
-      for (let t = 0.1; t <= 0.7; t += 0.1) {
+      for (let t = 0.1; t <= 1.6; t += 0.08) {
         camera.position.set(eye.x - d.x * t, eye.y - d.y * t, eye.z - d.z * t);
-        if (!world.isSolid(camera.position.x, camera.position.y, camera.position.z)) break;
+        const inside = world?.pointInShape
+          ? world.pointInShape(camera.position.x, camera.position.y, camera.position.z)
+          : world.isSolid(camera.position.x, camera.position.y, camera.position.z);
+        if (!inside) break;
       }
     }
     camera.rotation.order = 'YXZ';
@@ -11986,7 +12108,7 @@ const voxGameHooks = {
       document.body.classList.add('hurt'); setTimeout(() => document.body.classList.remove('hurt'), 380); },
   onEmote: (name) => { voxAudio.play?.('chat'); triggerEmote(localCharacter,name);
     localCharacter.anim.emoteSeq=(localCharacter.anim.emoteSeq||0)+1; },
-  onDeath: (by, keepInventory) => { killCharacter(localCharacter); dismountBoat(false);
+  onDeath: (by, keepInventory) => { killCharacter(localCharacter); dismountBoat(false); clearMobAggro(myNetId());
     toggleInventory(false); player.burning = 0; player.air = 15;
     closeChest(); closeEnchant(); closeAnvil(); closeGrindstone(); closeCartography(); closeTrade();
     document.body.classList.remove('chat-open');
@@ -12004,7 +12126,7 @@ const voxGameHooks = {
       xpTotal = 0; renderXP();
       savePlayerState(); // flush cleared inventory/XP: quit+restart must not resurrect pre-death gear
     } },
-  onRespawn: () => { reviveCharacter(localCharacter); player.burning = 0; player.air = 15;
+  onRespawn: () => { reviveCharacter(localCharacter); clearMobAggro(myNetId()); player.burning = 0; player.air = 15;
     spawnProtectUntil = performance.now() + 5000; },
   playerPos: () => ({ x: player.pos.x, y: player.pos.y, z: player.pos.z }),
   isGrounded: () => player.grounded
@@ -12476,7 +12598,7 @@ async function joinWorld() {
       // after respawn set dead=true with the newer seq retained,
       // and state packets could never revive the body.
       if(victim && !(Number.isFinite(payload?.deathSeq) && payload.deathSeq < (victim.deathSeq||0))){
-        victim.dead=true; victim.deathSeq=Math.max(victim.deathSeq||0, payload?.deathSeq||0); killCharacter(victim.character); }
+        victim.dead=true; victim.deathSeq=Math.max(victim.deathSeq||0, payload?.deathSeq||0); killCharacter(victim.character); clearMobAggro(victim.id); }
       window.VoxGame?.handleRemoteEvent?.('death', payload); })
     .on('broadcast', { event: 'respawn' }, ({ payload }) => {
       const who=payload?.who||payload?.username||payload?.target;
