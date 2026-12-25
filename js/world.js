@@ -134,6 +134,10 @@ export const BLOCKS = {
   31: { name: 'stone shovel',   tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'shovel', tier: 'stone' },
   32: { name: 'wooden sword',   tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false, item: true, tool: 'sword', tier: 'wood' },
   33: { name: 'stone sword',    tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'sword', tier: 'stone' },
+  34: { name: 'coal ore',       tiles: { top: 3,  side: 3,  bottom: 3  }, solid: true,  opaque: true  },
+  35: { name: 'coal',           tiles: { top: 12, side: 12, bottom: 12 }, solid: false, opaque: false, item: true },
+  36: { name: 'furnace',        tiles: { top: 11, side: 10, bottom: 11 }, solid: true,  opaque: true  },
+  37: { name: 'charcoal',       tiles: { top: 12, side: 12, bottom: 12 }, solid: false, opaque: false, item: true },
 };
 
 // ---- deterministic noise ---------------------------------------------------
@@ -261,6 +265,7 @@ function genBlock(x, y, z) {
     if (y >= h - 3) return surfaceBlock(x, z, h) === 7 ? 7 : 2; // dirt (sand under beaches)
     if (hash3(x, y, z, 41) < 0.025) return 14; // gravel pockets underground
     if (hash3(x, y, z, 42) < 0.012) return 10; // occasional cobblestone
+    if (hash3(x, y, z, 43) < 0.010) return 34; // coal ore veins (Minecraft)
     return 3; // stone
   }
   if (y === h) return surfaceBlock(x, z, h);
@@ -366,7 +371,8 @@ export function createWorld(opts = {}) {
         for (let y = 1; y < h; y++) {
           data[idx(lx, y, lz)] = y >= h - 3
             ? (surf === 7 ? 7 : 2)
-            : (hash3(x, y, z, 41) < 0.025 ? 14 : (hash3(x, y, z, 42) < 0.012 ? 10 : 3));
+            : (hash3(x, y, z, 41) < 0.025 ? 14 : (hash3(x, y, z, 42) < 0.012 ? 10
+              : (hash3(x, y, z, 43) < 0.010 ? 34 : 3)));
         }
         data[idx(lx, h, lz)] = surf;
         if (h > maxY) maxY = h;
@@ -580,6 +586,10 @@ export function createWorld(opts = {}) {
                 if (patch > 0.80) { tr *= 1.9; tg *= 0.95; tb *= 0.45; } } // autumn canopy patches
             } else if (b === 4) { // occasional pale birch-like trunk column
               if (hash2(wx, wz, 819) < 0.16) { tr *= 1.55; tg *= 1.48; tb *= 1.32; }
+            } else if (b === 34) { // coal ore: stone darkened toward black flecks
+              const v = 0.38 + hash3(wx, y, wz, 821) * 0.30; tr *= v; tg *= v; tb *= v * 1.05;
+            } else if (b === 36) { // furnace: sooty warm brick
+              tr *= 0.72; tg *= 0.58; tb *= 0.50;
             } else if (b === 3 || b === 10 || b === 11) {
               const v = 0.92 + hash3(wx, y, wz, 817) * 0.14; tr *= v; tg *= v; tb *= v * 1.02;
               if (b === 3 && face.kind === 'side' && y % 5 === 0) { tr *= 0.86; tg *= 0.86; tb *= 0.90; } // cliff strata
