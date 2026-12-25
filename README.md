@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.114**
+**Version 0.0.0.115**
 
 ## Play
 
@@ -11,6 +11,50 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.115
+
+- **Enchantment expansion (Minecraft, no new item ids).** Seventeen
+  new enchantments join the original eight: **Smite** and **Bane of
+  Arthropods** (+2.5 damage per level vs undead/spiders),
+  **Knockback** and bow **Punch** (launch further — mob and player
+  knockback caps raised so it actually shows), **Looting** (common
+  mob drops +0..level, rare chances up; threaded through remote-mob
+  damage packets and arrow snapshots), **Silk Touch** (grass, stone,
+  ore blocks, glass, leaves, snow and gravel drop themselves; no
+  ore XP, no grass seed rolls), bow **Flame** (mobs burn 5s and
+  drop cooked meat, players ignite, TNT lights) and **Infinity**
+  (one arrow carried, never consumed, can't be picked back up),
+  **Feather Falling** (boots; 3 EPF per level vs falls, boots wear
+  on hard landings), **Fire/Blast/Projectile Protection** (2 EPF
+  per level vs their damage kind — damage now carries a kind
+  through local, remote and explosion paths), **Respiration**
+  (+15s air per level), **Aqua Affinity** (with the Minecraft
+  underwater-mining penalty it removes: head submerged mines 5x
+  slower without it), **Depth Strider** (swim speed closes on land
+  speed; lava unaffected), **Thorns** (15%/level to reflect 1-4 on
+  a direct attacker, mob or player, never ping-ponging), and
+  **Mending** — treasure-only, never on the table: XP you earn
+  repairs a random worn/held Mending item at 2 durability per
+  point before any of it levels you. Conflicting enchantments
+  can't share an item (Fortune/Silk Touch, Infinity/Mending, the
+  Protection family, Sharpness/Smite/Bane): the anvil drops the
+  sacrifice's conflicting part, `/enchant` replaces conflicts, and
+  saved/remote metadata is cleaned the same way. Armour
+  enchantments are slot-aware (Feather Falling is boots-only,
+  Respiration/Aqua Affinity helmet-only). Fishing treasure bows
+  can now roll Punch/Flame/Infinity; random enchanted books are
+  weighted (Mending and high levels rarer). **Both players should
+  update together** — a 0.0.0.114 client strips unknown
+  enchantments from chest/drop/book metadata it receives.
+- **Audit fixes (0.0.0.114).** Protection no longer reduces poison
+  or `/damage` (armour doesn't either); enchanting-table offers
+  are three different enchantments again — the bookshelf "reach"
+  filter had collapsed all three offers to one name at 15 shelves;
+  `invAdd` no longer consumes broken gear into an empty slot;
+  oversized enchanted/named drops split instead of losing items
+  on reload, and drop durability is clamped; dead fall-polling
+  code removed.
 
 ## What's new in 0.0.0.114
 
