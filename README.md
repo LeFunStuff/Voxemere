@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.22**
+**Version 0.0.0.23**
 
 ## Play
 
@@ -11,6 +11,15 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.23
+
+- Animations overhaul: unified character animation (local/remote/catalogue)
+  walk/run, jump/fall, crouch, fly, swim, punch/mine swing, hurt flinch,
+  emotes, viewmodel bob/sway, block pops, menu transitions.
+- Death body disappears immediately (poof), local + remote.
+- Skin selection fixed: applies, persists device+profile, presence sync.
+- Auth persistence across updates: stable session storage + restore.
 
 ## What's new in 0.0.0.22
 
