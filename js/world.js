@@ -458,6 +458,10 @@ export const BLOCKS = {
   193: { name: 'emerald block', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
   194: { name: 'lapis block',   tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
   195: { name: 'coal block',    tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
+  // Name tag (0.0.0.95, Minecraft): item; rename it on an anvil,
+  // then use it on a mob to name it (nameplate + never despawns).
+  // From fishing treasure and a master librarian. Original art.
+  196: { name: 'name tag', tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
