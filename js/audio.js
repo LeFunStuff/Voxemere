@@ -84,6 +84,8 @@ const THROTTLE_MS = {
   hiss: 400,
   creeper: 350,
   creeperfuse: 1600,
+  tntfuse: 4000,
+  ignite: 200,
   explosion: 900,
   shear: 150,
 };
@@ -320,6 +322,13 @@ export function createAudio() {
     creeperfuse() { // fuse: swelling hiss before the boom
       noise({ dur: 1.45, gain: 0.34, filterType: 'highpass', freq: 3400 });
       tone({ freq: 2400, freqEnd: 3800, type: 'sawtooth', dur: 1.4, gain: 0.035 });
+    },
+    tntfuse() { // lit TNT: long quiet hiss over the 4s fuse
+      noise({ dur: 3.9, gain: 0.20, filterType: 'highpass', freq: 3600 });
+    },
+    ignite() { // flint & steel strike: metallic click + spark
+      tone({ freq: 2600, freqEnd: 1500, type: 'square', dur: 0.07, gain: 0.16 });
+      noise({ dur: 0.12, gain: 0.30, filterType: 'highpass', freq: 4200 });
     },
     explosion() { // deep boom: noise burst + sub thump, original synth
       noise({ dur: 0.85, gain: 0.95, filterType: 'lowpass', freq: 900, freqEnd: 90 });
