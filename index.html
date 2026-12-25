@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.25</title>
+<title>Voxemere 0.0.0.34</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1341,7 +1341,7 @@
 #hint,#block-name{background:rgba(0,0,0,.55)!important;border:2px solid rgba(255,255,255,.35)!important;border-radius:0!important}
 #xp-bar{background:#222!important;border:2px solid #000!important}#xp-fill{background:#7ee83a!important}
 body.hud-idle .round-btn,body.hud-idle #online-panel{opacity:.35!important}
-.bucket-badge{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;pointer-events:none;text-shadow:0 1px 2px #000}
+.bucket-badge{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;overflow:hidden;pointer-events:none;text-shadow:0 1px 2px #000}
 /* 0.0.0.27 HUD fixes */
 body:not(.menu-open) #account-reopen{display:none!important} /* no Account button in game */
 #online-panel{right:max(8px,var(--sar))!important;left:auto!important;max-width:min(230px,58vw)!important;box-sizing:border-box}
@@ -1402,7 +1402,7 @@ body.menu-open #vox-air{display:none!important}
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.25</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.34</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory · V camera · hold C zoom · water bucket = MLG · Chat /tp &lt;player&gt;</div>
@@ -1471,7 +1471,7 @@ body.menu-open #vox-air{display:none!important}
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.25</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.34</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1566,7 +1566,7 @@ body.menu-open #vox-air{display:none!important}
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.25 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.34 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1579,7 +1579,7 @@ body.menu-open #vox-air{display:none!important}
 <li>Creative: double-tap Jump or F to fly, hold Jump up / Crouch down</li>
 <li>Commands: type /help in chat · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.33';
+<script>window.__VOX_VERSION='0.0.0.34';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1602,7 +1602,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.33';
+const VOXEMERE_VERSION = '0.0.0.34';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2308,7 +2308,7 @@ function updateViewmodel(dt){
   vmGroup.visible = Boolean(show);
   if(!show) return;
   vmBuildArm();
-  if(typeof inventory!=='undefined'){ const hid=inventory.hotbar[inventory.selected]; if(vmBlock) vmBlock.visible=Boolean(hid); if(hid) vmSetHeld(hid); }
+  if(typeof inventory!=='undefined'){ const hid=inventory.hotbar[inventory.selected]; if(vmBlock) vmBlock.visible=Boolean(hid); if(hid) vmSetHeld(hid); else vmHeldId=0; }
   vmEquipT += dt;
   const A = localCharacter.anim, hSpeed = player.hSpeed || 0;
   const stride = player.grounded ? Math.min(1,hSpeed/5.6) : 0;
@@ -3515,13 +3515,13 @@ document.addEventListener('mousemove', (e) => {
   player.pitch = THREE.MathUtils.clamp(player.pitch, -1.54, 1.54);
 });
 
-function setCameraMode(mode) {
+function setCameraMode(mode) { const _prev=cameraMode;
   cameraMode = ((mode % 3) + 3) % 3;
   firstPerson = cameraMode === 0;
   document.body.classList.toggle('first-person', firstPerson);
   playerModel.visible = !firstPerson;
   camDistSmooth = 6.4; // reset boom so mode switch never starts inside a wall
-  if (started) addChatMessage?.('Voxemere', ['First person','Third person (back)','Third person (front)'][cameraMode] + ' — V cycles, hold C / pinch zooms.');
+  if (started && cameraMode!==_prev) addChatMessage?.('Voxemere', ['First person','Third person (back)','Third person (front)'][cameraMode] + ' — V cycles, hold C / pinch zooms.');
 }
 function toggleCamera() { setCameraMode(cameraMode + 1); }
 
@@ -4911,12 +4911,14 @@ window.visualViewport?.addEventListener('resize', onResize);
     let list = [];
     if (cmd === 'gamemode' && argIndex === 0) list = ['creative','survival'];
     else if (cmd === 'emote' && argIndex === 0) list = ['wave','dance','bow','cheer','sit','spin','clap'];
-    else if ((cmd === 'time' || cmd === 'timeset')) list = ['set','day','night','noon','midnight'];
-    else if (cmd === 'difficulty') list = ['peaceful','easy','normal','hard'];
-    else if (cmd === 'gamerule') list = ['keepInventory','doDaylightCycle','true','false'];
-    else if (['give','fill','setblock'].includes(cmd)) list = [...blocks(), ...SELECTORS, ...players()];
-    else if (['tp','teleport','heal','kill','tell','msg','w','title','damage','spectate','effect','clear','spawnpoint','execute','tag'].includes(cmd))
-      list = [...SELECTORS, ...players()];
+    else if ((cmd === 'time' || cmd === 'timeset')) list = argIndex===0 ? ['set','day','night','noon','midnight'] : ['day','night','noon','midnight','0','6000','12000','18000'];
+    else if (cmd === 'difficulty' && argIndex===0) list = ['peaceful','easy','normal','hard'];
+    else if (cmd === 'gamerule') list = argIndex===0 ? ['keepInventory','doDaylightCycle'] : ['true','false'];
+    else if (cmd === 'give') list = argIndex===0 ? [...SELECTORS, ...players(), ...blocks()] : argIndex===1 ? blocks() : ['1','16','32','64'];
+    else if (['fill','setblock'].includes(cmd)) list = argIndex>=3 ? blocks() : ['~','~ ~ ~'];
+    else if (['tp','teleport'].includes(cmd)) list = argIndex===0 ? [...SELECTORS, ...players()] : argIndex===1 ? [...SELECTORS, ...players(), '~ ~ ~'] : ['~'];
+    else if (['heal','kill','tell','msg','w','title','damage','spectate','effect','clear','spawnpoint','execute','tag'].includes(cmd))
+      list = argIndex===0 ? [...SELECTORS, ...players()] : [];
     const q = partial.toLowerCase();
     return list.filter((s) => s.toLowerCase().startsWith(q)).slice(0, 9)
       .map((s) => ({ name: s, usage: '', description: s.startsWith('@') ? 'selector' : '' }));
@@ -5093,7 +5095,10 @@ async function checkForUpdate() {
     const { version } = await r.json();
     window.__voxLatestVersion = version;
     let dismissed=null; try{ dismissed=localStorage.getItem('vox-update-dismissed'); }catch{}
-    if (version && version !== RUNNING_VERSION && dismissed !== version) {
+    const newer = version && version.split('.').map(Number).join('.') !== RUNNING_VERSION &&
+      (() => { const a=version.split('.').map(Number), b=RUNNING_VERSION.split('.').map(Number);
+        for (let i=0;i<Math.max(a.length,b.length);i++){ if((a[i]||0)>(b[i]||0))return true; if((a[i]||0)<(b[i]||0))return false; } return false; })();
+    if (newer && dismissed !== version) {
       const b=document.getElementById('update-banner'); if(b){b.firstChild.textContent=`Update ${version} available — tap to reload`;b.classList.remove('hidden');}
     } else document.getElementById('update-banner')?.classList.add('hidden');
   } catch { /* offline / file:// — ignore */ }
