@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.94**
+**Version 0.0.0.95**
 
 ## Play
 
@@ -11,6 +11,25 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.95
+
+- **Name tags (Minecraft, id 196).** Fishing treasure can now be a
+  name tag (alongside bows and enchanted books), and a master
+  librarian sells one for 20 emeralds. Rename a tag on an anvil
+  (1 XP level; renaming splits one off a stack), then use it on
+  any mob: it gets a nameplate and never despawns — even a
+  zombie. Named mobs persist across reloads on their owner's
+  device (villagers included). Both players should update
+  together — a 0.0.0.94 client won't know id 196.
+- **Audit fixes.** A denied villager trade only refunds once the
+  goods are actually reclaimed (no item + refund dupe); one
+  elected client ticks crop growth (two players by one field no
+  longer double it, and sugar cane can't cascade in one tick);
+  mineral blocks need the right pickaxe tier (gold/diamond/emerald
+  iron+, iron/lapis stone+); a coal block is furnace fuel for up
+  to 64 items; chests won't open with a solid block on the lid;
+  milk buckets land in the hand that milked.
 
 ## What's new in 0.0.0.94
 
