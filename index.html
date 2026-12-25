@@ -1349,11 +1349,25 @@ body:not(.menu-open) #account-reopen{display:none!important} /* no Account butto
 #xp-wrap{width:min(340px,52vw)!important}
 #xp-bar{height:7px!important}
 .hot-slot .count{font-size:13px!important;font-weight:900;text-shadow:1px 1px 0 #000}
+.inv-slot.empty,.hot-slot.empty{background-image:none!important;background-color:#8b8b8b!important}
+.inv-slot.picked{outline:3px solid #7ee787;outline-offset:-3px}
+#inventory-panel{background:#c6c6c6!important}
+.inv-slot{background-color:#8b8b8b!important;border:2px solid!important;border-color:#373737 #fff #fff #373737!important}
+.inv-slot .inv-icon{position:absolute;inset:3px;background-image:var(--atlas);background-size:400% 500%;image-rendering:pixelated}
+.inv-slot{position:relative}
+#inv-hotbar .inv-slot.selected{outline:3px solid #fff;outline-offset:-3px}
 #vox-hearts{position:fixed!important;z-index:34!important;left:calc(50% - var(--slot)*4.5 - 16px)!important;
  bottom:calc(var(--sab) + var(--slot) + 14px)!important;top:auto!important;transform:none!important;
  font-size:15px!important;letter-spacing:1px!important;white-space:nowrap;pointer-events:none;
  text-shadow:1px 1px 0 rgba(0,0,0,.8)}
-body.menu-open #vox-hearts{display:none!important}
+body.menu-open .inv-slot.empty,.hot-slot.empty{background-image:none!important;background-color:#8b8b8b!important}
+.inv-slot.picked{outline:3px solid #7ee787;outline-offset:-3px}
+#inventory-panel{background:#c6c6c6!important}
+.inv-slot{background-color:#8b8b8b!important;border:2px solid!important;border-color:#373737 #fff #fff #373737!important}
+.inv-slot .inv-icon{position:absolute;inset:3px;background-image:var(--atlas);background-size:400% 500%;image-rendering:pixelated}
+.inv-slot{position:relative}
+#inv-hotbar .inv-slot.selected{outline:3px solid #fff;outline-offset:-3px}
+#vox-hearts{display:none!important}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1556,7 +1570,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.27';
+const VOXEMERE_VERSION = '0.0.0.28';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2214,7 +2228,7 @@ function vmBuildArm(){
   for(const m of mats){ m.depthTest=false; }
   // Minecraft arm proportions 4 wide x 12 long x 4 deep, hand at top end
   vmArm = new THREE.Mesh(new THREE.BoxGeometry(0.155,0.46,0.155), mats);
-  vmArm.position.set(0,0,0); vmArm.rotation.z=Math.PI; vmArm.renderOrder = 998;
+  vmArm.position.set(0,0,0); vmArm.rotation.set(0,Math.PI,0); // hand end up, palm facing camera-left vmArm.renderOrder = 998;
   vmArmPivot.add(vmArm);
 }
 function vmSetHeld(id){
@@ -2232,7 +2246,7 @@ function vmSetHeld(id){
   vmGroup.add(vmBlock);
 }
 vmArmPivot.position.set(0.15,-0.08,0.04);
-vmArmPivot.rotation.set(0.38,0,0.55);
+vmArmPivot.rotation.set(-0.42,0,-0.38);
 vmGroup.add(vmArmPivot);
 vmGroup.position.set(0.42,-0.34,-0.95); vmGroup.scale.setScalar(0.72);
 vmGroup.rotation.set(0.08,-0.12,0);
@@ -2246,7 +2260,7 @@ function updateViewmodel(dt){
   vmGroup.visible = Boolean(show);
   if(!show) return;
   vmBuildArm();
-  if(typeof inventory!=='undefined') vmSetHeld(inventory.hotbar[inventory.selected]);
+  if(typeof inventory!=='undefined'){ const hid=inventory.hotbar[inventory.selected]; if(vmBlock) vmBlock.visible=Boolean(hid); if(hid) vmSetHeld(hid); }
   vmEquipT += dt;
   const A = localCharacter.anim, hSpeed = player.hSpeed || 0;
   const stride = player.grounded ? Math.min(1,hSpeed/5.6) : 0;
@@ -2266,7 +2280,7 @@ function updateViewmodel(dt){
   vmGroup.position.set(0.42 + bobX + vmSwayX + swingX,
     -0.34 - bobY + vmSwayY + swingY - equip - land - (crouching?0.05:0), -0.95);
   vmGroup.rotation.set(0.08 + swingRot*0.55, -0.12 + swingRot*0.35, swingRot*0.22);
-  vmArmPivot.rotation.x = 0.38 + swingRot*0.75 + Math.sin(A.phase)*0.05*stride;
+  vmArmPivot.rotation.x = -0.42 + swingRot*0.75 + Math.sin(A.phase)*0.05*stride;
   if(vmBlock) vmBlock.rotation.y = -0.5 + Math.sin(performance.now()*0.0012)*0.03;
 }
 window.VoxViewmodel = { group: vmGroup, held: () => vmHeldId, equip: () => { vmEquipT = 0; } };
@@ -2369,7 +2383,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13 };
 const DROP_BLOCK = { 1:2, 13:2 }; // grass/snow drop dirt
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
@@ -2378,29 +2392,101 @@ const RECIPES = [
   { out: 8, outCount: 4, needs: { 7: 4 }, label: '4× Glass ← 4 Sand' },
   { out: 12, outCount: 2, needs: { 3: 2, 14: 2 }, label: '2× Glow Block ← 2 Stone + 2 Gravel' },
   { out: 4, outCount: 1, needs: { 5: 4 }, label: 'Log ← 4 Planks (undo)' },
-  { out: 18, outCount: 1, needs: { 10: 3 }, label: 'Bucket ← 3 Cobblestone' }
+  { out: 18, outCount: 1, needs: { 10: 3 }, label: 'Bucket ← 3 Cobblestone' },
+  { out: 22, outCount: 1, needs: { 18: 1, 12: 1 }, label: 'Lava Bucket ← Bucket + Glow' }
 ];
-const inventory = { counts: {}, hotbar: [2, 5, 3, 4, 8, 12, 9, 10, 15], selected: 0 };
+const inventory = { counts: {}, hotbar: [0,0,0,0,0,0,0,0,0], selected: 0,
+  slots: Array.from({ length: 36 }, () => null) }; // 0-26 main, 27-35 hotbar; null = truly empty
+const stackMax = (id) => [18,19,22].includes(id) ? 1 : 64;
+function syncInv() {
+  inventory.counts = {};
+  inventory.slots.forEach((s, i) => {
+    if (s && s.count > 0) inventory.counts[s.id] = (inventory.counts[s.id] || 0) + s.count;
+    else inventory.slots[i] = null;
+  });
+  inventory.hotbar = inventory.slots.slice(27, 36).map((s) => s ? s.id : 0);
+}
 function invKey() { return `voxemere-inventory-${(typeof currentUser !== 'undefined' && currentUser && (typeof playAsGuest === 'undefined' || !playAsGuest)) ? 'id-' + currentUser.id : (myUsername || 'guest').toLowerCase()}`; }
 function loadInventory() {
   try {
     const saved = JSON.parse(localStorage.getItem(invKey()) ||
       localStorage.getItem(`voxemere-inventory-${(myUsername || 'guest').toLowerCase()}`) || 'null');
-    if (saved && saved.counts) { inventory.counts = Object.fromEntries(Object.entries(saved.counts).filter(([,n]) => n > 0)); inventory.hotbar = saved.hotbar || inventory.hotbar;
-      if (!inventory.counts[18] && !inventory.counts[19]) { inventory.counts[19] = 1; inventory.hotbar[8] = 19; } // water bucket grant
-      return; }
+    if (saved && Array.isArray(saved.slots)) {
+      inventory.slots = saved.slots.slice(0, 36).map((s) =>
+        s && s.id > 0 && s.count > 0 ? { id: s.id, count: Math.min(stackMax(s.id), s.count) } : null);
+      while (inventory.slots.length < 36) inventory.slots.push(null);
+      inventory.selected = saved.selected || 0; syncInv(); return;
+    }
+    if (saved && saved.counts) { // migrate counts+hotbar -> free slots
+      const hot = saved.hotbar || [];
+      hot.slice(0, 9).forEach((id, i) => {
+        if (id > 0 && saved.counts[id] > 0)
+          inventory.slots[27 + i] = { id, count: Math.min(stackMax(id), saved.counts[id]) };
+      });
+      let slot = 0;
+      for (const [idS, n] of Object.entries(saved.counts)) {
+        const id = +idS; let left = n - (inventory.slots.slice(27).find((s) => s?.id === id)?.count || 0);
+        while (left > 0 && slot < 27) {
+          const take = Math.min(stackMax(id), left);
+          inventory.slots[slot++] = { id, count: take }; left -= take;
+        }
+      }
+      if (!inventory.slots.some((s) => s && (s.id === 18 || s.id === 19)))
+        inventory.slots[35] = { id: 19, count: 1 }; // water bucket grant
+      syncInv(); return;
+    }
   } catch { /* fresh start */ }
-  inventory.counts = { 2: 64, 5: 32, 8: 16, 12: 8, 15: 1, 19: 1 }; inventory.hotbar[8] = 19; // starter kit + water bucket (MLG!)
+  // Starter kit in hotbar slots (movable freely from here)
+  [[2,64],[5,32],[3,16],[4,8],[8,16],[12,8],[9,8],[10,8],[19,1]]
+    .forEach(([id, count], i) => { inventory.slots[27 + i] = { id, count }; });
+  syncInv();
 }
 function saveInventory() {
-  for (const id of Object.keys(inventory.counts))
-    if (!(inventory.counts[id] > 0)) delete inventory.counts[id];
+  syncInv();
   try { localStorage.setItem(invKey(), JSON.stringify(inventory)); } catch { /* private mode */ }
 }
-function invCount(id) { return inventory.counts[id] || 0; }
-function invAdd(id, n) { inventory.counts[id] = Math.max(0, invCount(id) + n);
-  if (inventory.counts[id] <= 0) delete inventory.counts[id]; // no zero-count ghosts
-  saveInventory(); renderHotbar(); renderInventory(); }
+function invCount(id) { syncInv(); return inventory.counts[id] || 0; }
+function invAdd(id, n) {
+  if (!id) return 0;
+  if (n > 0) {
+    let left = n;
+    for (const s of inventory.slots) { // stack onto existing first
+      if (!left) break;
+      if (s && s.id === id && s.count < stackMax(id)) {
+        const take = Math.min(stackMax(id) - s.count, left); s.count += take; left -= take;
+      }
+    }
+    for (let i = 0; i < 36 && left > 0; i++) { // then empty slots (hotbar first)
+      const idx = i < 9 ? 27 + i : i - 9;
+      if (!inventory.slots[idx]) {
+        const take = Math.min(stackMax(id), left);
+        inventory.slots[idx] = { id, count: take }; left -= take;
+      }
+    }
+    syncInv(); saveInventory(); renderHotbar(); renderInventory();
+    return n - left;
+  }
+  let left = -n;
+  const order = [27 + inventory.selected, ...inventory.slots.keys()];
+  for (const idx of order) {
+    if (!left) break;
+    const s = inventory.slots[idx];
+    if (s && s.id === id) { const take = Math.min(s.count, left); s.count -= take; left -= take;
+      if (s.count <= 0) inventory.slots[idx] = null; }
+  }
+  syncInv(); saveInventory(); renderHotbar(); renderInventory();
+  return n + left;
+}
+function swapSlots(a, b) {
+  if (a === b) return;
+  const A = inventory.slots[a], B = inventory.slots[b];
+  if (A && B && A.id === B.id && A.count < stackMax(A.id)) { // merge stacks
+    const take = Math.min(stackMax(A.id) - A.count, B.count);
+    A.count += take; B.count -= take;
+    if (B.count <= 0) inventory.slots[b] = null;
+  } else { inventory.slots[a] = B; inventory.slots[b] = A; }
+  syncInv(); saveInventory(); renderHotbar(); renderInventory();
+}
 function tileBg(tile) {
   const col = tile % 4, row = Math.floor(tile / 4);
   return `${col * 33.333}% ${row * 25}%`;
@@ -2409,6 +2495,7 @@ const hotbarEl = document.getElementById('hotbar');
 const blockNameEl = document.getElementById('block-name');
 let blockNameTimer = 0;
 function showBlockName(id) {
+  if (!id) { blockNameEl.textContent = ''; blockNameEl.style.opacity = 0; return; } // empty: no name
   blockNameEl.textContent = BLOCKS[id]?.name || '';
   blockNameEl.style.opacity = 1;
   clearTimeout(blockNameTimer);
@@ -2416,21 +2503,22 @@ function showBlockName(id) {
 }
 function selectSlot(i) {
   const idx = ((i % 9) + 9) % 9;
-  if (!creativeMode && invCount(inventory.hotbar[idx]) <= 0) {
-    showBlockName(inventory.hotbar[idx]); voxAudio.play?.('error'); return; // can't select empty
-  }
+  // Empty slots are selectable (truly empty hand), just no item name.
   inventory.selected = idx;
   renderHotbar();
   showBlockName(inventory.hotbar[inventory.selected]);
   voxAudio.play?.('click');
 }
 function renderHotbar() {
+  syncInv();
   hotbarEl.replaceChildren(...inventory.hotbar.map((id, i) => {
+    const s = inventory.slots[27 + i];
     const d = document.createElement('div');
-    d.className = 'hot-slot' + (i === inventory.selected ? ' selected' : '');
-    d.style.backgroundPosition = tileBg(BLOCK_TILE[id] ?? 3);
-    d.title = BLOCKS[id]?.name || '';
-    d.innerHTML = `<span class="key">${i + 1}</span>${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':''}<span class="count">${creativeMode ? '' : (invCount(id) || '')}</span>`;
+    d.className = 'hot-slot' + (i === inventory.selected ? ' selected' : '') + (s ? '' : ' empty');
+    d.style.backgroundPosition = s ? tileBg(BLOCK_TILE[id] ?? 3) : '0 0';
+    if (!s) d.style.backgroundImage = 'none';
+    d.title = s ? (BLOCKS[id]?.name || '') : '';
+    d.innerHTML = s ? `${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':id===22?'<span class="bucket-badge">🔥🪣</span>':''}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
     d.addEventListener('pointerdown', (e) => { e.preventDefault(); selectSlot(i); });
     return d;
   }));
@@ -2443,55 +2531,61 @@ function renderHotbar() {
   if (vm) { const bp = tileBg(BLOCK_TILE[inventory.hotbar[inventory.selected]] ?? 3); vm.style.backgroundPosition = bp; vm.style.setProperty('--vm-pos', bp); }
 }
 const inventoryPanel = document.getElementById('inventory-panel');
+function slotEl(s, idx) {
+  const d = document.createElement('div');
+  d.className = 'inv-slot' + (s ? '' : ' empty');
+  d.dataset.slot = idx; d.dataset.blockId = s ? s.id : 0;
+  d.title = s ? BLOCKS[s.id]?.name || '' : '';
+  d.innerHTML = s ? `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>${s.id===18?'<span class="bucket-badge">🪣</span>':s.id===19?'<span class="bucket-badge">💧🪣</span>':s.id===22?'<span class="bucket-badge">🔥🪣</span>':''}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
+  if (invPicked === idx) d.classList.add('picked');
+  d.addEventListener('click', () => {
+    if (invPicked === null) { if (s) { invPicked = idx; renderInventory(); } return; }
+    const from = invPicked; invPicked = null; swapSlots(from, idx); voxAudio.play?.('click');
+  });
+  return d;
+}
 function renderInventory() {
   const grid = document.getElementById('inventory-grid');
   if (!grid) return;
+  syncInv();
   const q = (document.getElementById('inv-search')?.value || '').toLowerCase();
   document.getElementById('inv-tab-creative')?.classList.toggle('hidden', !creativeMode);
-  const showAll = creativeMode && invTab === 'creative';
-  const _items = Object.keys(BLOCKS).filter((id) => +id > 0 &&
-    (showAll || invCount(+id) > 0) && BLOCKS[id].name.toLowerCase().includes(q)).map((idStr) => {
-    const id = +idStr;
-    const d = document.createElement('div');
-    d.className = 'inv-slot'; d.dataset.blockId = id;
-    d.title = `${BLOCKS[id].name} — tap or drag to a hotbar slot`;
-    d.dataset.name = BLOCKS[id].name;
-    d.innerHTML = `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':''}<span class="count">${creativeMode ? '∞' : invCount(id)}</span>`;
-    if (invPicked === id) d.classList.add('picked');
-    d.addEventListener('click', () => {
-      invPicked = id; // tap-to-pick, then tap a hotbar slot below
-      inventory.hotbar[inventory.selected] = id;
-      saveInventory(); renderHotbar(); renderInventory(); showBlockName(id); voxAudio.play?.('click');
+  if (creativeMode && invTab === 'creative') {
+    // Creative catalogue: search all items, click = infinite stack to hand
+    const items = Object.keys(BLOCKS).filter((id) => +id > 0 && ![17,21].includes(+id) &&
+      BLOCKS[id].name.toLowerCase().includes(q)).map((idStr) => {
+      const id = +idStr;
+      const d = document.createElement('div');
+      d.className = 'inv-slot'; d.dataset.blockId = id; d.title = BLOCKS[id].name + ' (∞)';
+      d.innerHTML = `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span><span class="count">∞</span>`;
+      d.addEventListener('click', () => {
+        inventory.slots[27 + inventory.selected] = { id, count: stackMax(id) };
+        syncInv(); saveInventory(); renderHotbar(); renderInventory();
+        showBlockName(id); voxAudio.play?.('click');
+      });
+      return d;
     });
-    return d;
-  });
-  while(_items.length < 27){ const e=document.createElement('div'); e.className='inv-slot empty'; _items.push(e); }
-  grid.replaceChildren(..._items);
+    grid.replaceChildren(...items);
+  } else {
+    grid.replaceChildren(...inventory.slots.slice(0, 27).map((s, i) => slotEl(s, i)));
+  }
   const list = document.getElementById('craft-list');
   list.replaceChildren(...RECIPES.map((r) => {
     const b = document.createElement('button');
     b.className = 'craft-btn'; b.type = 'button'; b.textContent = r.label;
     b.disabled = !Object.entries(r.needs).every(([id, n]) => invCount(+id) >= n);
     b.addEventListener('click', () => {
-      for (const [id, n] of Object.entries(r.needs)) inventory.counts[id] = invCount(+id) - n;
-      invAdd(r.out, r.outCount);
-      gainXP(3);
-      voxAudio.play?.('craft');
+      for (const [id, n] of Object.entries(r.needs)) invAdd(+id, -n);
+      invAdd(r.out, r.outCount); gainXP(3); voxAudio.play?.('craft');
       addChatMessage('Voxemere', `Crafted ${r.outCount}× ${BLOCKS[r.out].name}.`);
     });
     return b;
   }));
   const hb = document.getElementById('inv-hotbar');
-  if (hb) hb.replaceChildren(...inventory.hotbar.map((id, i) => {
-    const d = document.createElement('div');
-    d.className = 'inv-slot' + (i === inventory.selected ? ' selected' : '');
-    d.dataset.hotbarIndex = i; d.dataset.blockId = id;
-    d.title = BLOCKS[id]?.name || '';
-    d.innerHTML = `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':''}<span class="count">${creativeMode ? '∞' : (invCount(id) || '')}</span>`;
-    d.addEventListener('click', () => {
-      if (invPicked !== null) { inventory.hotbar[i] = invPicked; invPicked = null; saveInventory(); }
-      inventory.selected = i; renderHotbar(); renderInventory(); voxAudio.play?.('click');
-    });
+  if (hb) hb.replaceChildren(...inventory.slots.slice(27, 36).map((s, i) => {
+    const d = slotEl(s, 27 + i);
+    if (i === inventory.selected) d.classList.add('selected');
+    d.addEventListener('dblclick', () => { inventory.selected = i; renderHotbar(); renderInventory(); });
     return d;
   }));
   const nm = document.getElementById('inv-avatar-name');
@@ -2502,10 +2596,10 @@ function renderInventory() {
     av.style.setProperty('--pv-top', myAvatar.top); av.style.setProperty('--pv-legs', myAvatar.legs);
     const thumb = document.querySelector('#pick-mini img')?.src;
     let img = av.querySelector('img');
-    if(thumb){ if(!img){ img=document.createElement('img'); img.alt=''; av.prepend(img); }
-      if(img.src!==thumb) img.src=thumb; }
-    const nm2=document.getElementById('inv-avatar-name');
-    if(nm2) nm2.textContent = `${myUsername||'Player'} · ${myAvatar.name||''}`;
+    if (thumb) { if (!img) { img = document.createElement('img'); img.alt = ''; av.prepend(img); }
+      if (img.src !== thumb) img.src = thumb; }
+    const nm2 = document.getElementById('inv-avatar-name');
+    if (nm2) nm2.textContent = `${myUsername || 'Player'} · ${myAvatar.name || ''}`;
   }
 }
 let inventoryOpen = false;
@@ -2539,7 +2633,7 @@ document.getElementById('inventory-close').addEventListener('click', () => toggl
   const panel = document.getElementById('inventory-panel');
   panel?.addEventListener('pointerdown', (e) => {
     const slot = e.target.closest?.('.inv-slot'); if(!slot || slot.classList.contains('empty')) return;
-    dragId = +slot.dataset.blockId; dragFromHotbar = slot.dataset.hotbarIndex!==undefined ? +slot.dataset.hotbarIndex : -1;
+    dragId = +slot.dataset.blockId; dragFromHotbar = slot.dataset.slot!==undefined ? +slot.dataset.slot : -1;
     dragMoved = false; startX=e.clientX; startY=e.clientY;
   });
   panel?.addEventListener('pointermove', (e) => {
@@ -2548,22 +2642,21 @@ document.getElementById('inventory-close').addEventListener('click', () => toggl
     if(!dragMoved || !ghost) return;
     ghost.style.display='block'; ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px';
     ghost.style.backgroundPosition = tileBg(BLOCK_TILE[dragId] ?? 3);
-    document.querySelectorAll('#inv-hotbar .inv-slot').forEach(el=>el.classList.remove('drop-target'));
-    const under = document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#inv-hotbar .inv-slot');
+    document.querySelectorAll('.inv-slot[data-slot]').forEach(el=>el.classList.remove('drop-target'));
+    const under = document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.inv-slot[data-slot]');
     under?.classList.add('drop-target');
   });
   panel?.addEventListener('pointerup', (e) => {
     if(dragId===null) return;
     const wasDrag = dragMoved, id = dragId, from = dragFromHotbar;
     dragId = null; dragMoved = false; if(ghost) ghost.style.display='none';
-    document.querySelectorAll('#inv-hotbar .inv-slot').forEach(el=>el.classList.remove('drop-target'));
+    document.querySelectorAll('.inv-slot[data-slot]').forEach(el=>el.classList.remove('drop-target'));
     if(!wasDrag) return; // tap handled by click
-    const under = document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#inv-hotbar .inv-slot');
-    if(under){ const i = +under.dataset.hotbarIndex;
-      if(from>=0 && from!==i){ const tmp=inventory.hotbar[i]; inventory.hotbar[i]=id; inventory.hotbar[from]=tmp; }
-      else inventory.hotbar[i]=id;
-      inventory.selected=i; invPicked=null; saveInventory(); renderHotbar(); renderInventory();
-      showBlockName(id); voxAudio.play?.('click'); }
+    const under = document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.inv-slot[data-slot]');
+    if(under && from>=0){ const i = +under.dataset.slot;
+      invPicked=null; swapSlots(from, i);
+      if (i >= 27) inventory.selected = i - 27;
+      renderHotbar(); renderInventory(); voxAudio.play?.('click'); }
     e.preventDefault(); e.stopPropagation();
   }, true);
 }
@@ -2684,11 +2777,64 @@ function swingViewmodel(place) { triggerSwing(localCharacter);
   if (!vm) return; vm.classList.remove('swing','swing-place'); void vm.offsetWidth;
   vm.classList.add(place?'swing-place':'swing');
   setTimeout(() => vm.classList.remove('swing','swing-place'), 340); }
+const drops = [];
+function spawnDrop(x, y, z, id, count = 1) {
+  // Merge with nearby same-item drop up to 64
+  for (const d of drops) {
+    if (d.id === id && d.count < 64 && d.pos.distanceTo(new THREE.Vector3(x, y, z)) < 1.6) {
+      const take = Math.min(64 - d.count, count); d.count += take; count -= take;
+      if (!count) return d;
+    }
+  }
+  if (drops.length >= 64) { const old = drops.shift(); scene.remove(old.mesh); }
+  const tile = BLOCK_TILE[id] ?? 3;
+  const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
+  tex.repeat.set(1/4, 1/5); tex.offset.set((tile%4)/4, 1-(Math.floor(tile/4)+1)/5);
+  tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.32,0.32,0.32),
+    new THREE.MeshLambertMaterial({ map: tex, emissive: id===20||id===22 ? 0xff4400 : 0x000000, emissiveIntensity: 0.8 }));
+  mesh.castShadow = true;
+  const pos = new THREE.Vector3(x, y, z);
+  mesh.position.copy(pos); scene.add(mesh);
+  const d = { id, count, pos, vel: new THREE.Vector3((Math.random()-.5)*1.6, 3.2, (Math.random()-.5)*1.6),
+    mesh, age: 0, life: 300 };
+  drops.push(d); return d;
+}
+function updateDrops(dt) {
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i]; d.age += dt; d.life -= dt;
+    // merge nearby same item
+    for (let j = drops.length - 1; j > i; j--) {
+      const o = drops[j];
+      if (o.id === d.id && d.count < 64 && d.pos.distanceTo(o.pos) < 1.2) {
+        const take = Math.min(64 - d.count, o.count); d.count += take; o.count -= take;
+        if (o.count <= 0) { scene.remove(o.mesh); drops.splice(j, 1); }
+      }
+    }
+    const ground = world?.groundHeight ? world.groundHeight(d.pos.x, d.pos.z) + 1.22 : 0.22;
+    if (d.pos.y > ground) { d.vel.y -= 18 * dt; d.pos.addScaledVector(d.vel, dt); }
+    else { d.pos.y = ground; d.vel.set(0,0,0); }
+    d.mesh.position.set(d.pos.x, d.pos.y + Math.sin(performance.now()*0.004 + i) * 0.06, d.pos.z);
+    d.mesh.rotation.y += dt * 2.2;
+    const dist = d.pos.distanceTo(new THREE.Vector3(player.pos.x, player.pos.y + 0.8, player.pos.z));
+    if (started && d.age > 0.4 && dist < 2.2) { // magnet + pickup radius
+      d.pos.lerp(new THREE.Vector3(player.pos.x, player.pos.y + 0.8, player.pos.z), 1 - Math.exp(-8 * dt));
+      if (dist < 1.15) {
+        const got = invAdd(d.id, d.count);
+        if (got > 0) { voxAudio.play?.('click'); showBlockName(d.id); }
+        d.count -= got;
+        if (d.count <= 0) { scene.remove(d.mesh); drops.splice(i, 1); continue; }
+      }
+    }
+    if (d.life <= 0) { scene.remove(d.mesh); drops.splice(i, 1); }
+  }
+}
+window.VoxDrops = { spawn: spawnDrop, list: () => drops.map((d) => ({ id: d.id, count: d.count })) };
 function mineBlock() { swingViewmodel();
   const hit = currentTarget();
-  if (!hit || (hit.block === 11 && !creativeMode)) { if (hit) voxAudio.play?.('error'); return; } // bedrock: survival only
+  if (!hit || (hit.block === 11 && !creativeMode)) { if (hit) voxAudio.play?.('error'); return; }
   world.setBlock(hit.x, hit.y, hit.z, 0, { broadcast: true }); blockPop(hit.x,hit.y,hit.z,false);
-  if (!creativeMode) { invAdd(DROP_BLOCK[hit.block] ?? hit.block, 1); gainXP(2); }
+  if (!creativeMode) { spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, DROP_BLOCK[hit.block] ?? hit.block, 1); gainXP(2); }
   voxAudio.play?.('break');
 }
 function pickBlock() {
@@ -2696,7 +2842,9 @@ function pickBlock() {
   const id = DROP_BLOCK[hit.block] ?? hit.block;
   const at = inventory.hotbar.indexOf(id);
   if (at >= 0) { inventory.selected = at; }
-  else if (creativeMode || invCount(id) > 0) inventory.hotbar[inventory.selected] = id;
+  else if (creativeMode) { inventory.slots[27 + inventory.selected] = { id, count: stackMax(id) }; syncInv(); }
+  else if (invCount(id) > 0) { const from = inventory.slots.findIndex((s) => s?.id === id);
+    if (from >= 0) swapSlots(from, 27 + inventory.selected); }
   else { showBlockName(id); return; }
   saveInventory(); renderHotbar(); showBlockName(id); voxAudio.play?.('click');
 }
@@ -2706,37 +2854,39 @@ function rayWaterSource() {
   for (let t = 0.2; t <= (creativeMode ? 5 : BLOCK_REACH); t += 0.1) {
     const x = Math.floor(e.x + d.x * t), y = Math.floor(e.y + d.y * t), z = Math.floor(e.z + d.z * t);
     const b = world.getBlock(x, y, z);
-    if (b === 16) return { x, y, z };
+    if (b === 16 || b === 20) return { x, y, z, block: b };
     if (b && BLOCKS[b].solid) return null;
   }
   return null;
 }
 function swapBucket(fromId, toId) {
   if (creativeMode) return;
-  invAdd(fromId, -1); invAdd(toId, 1);
-  if (inventory.hotbar[inventory.selected] === fromId) inventory.hotbar[inventory.selected] = toId;
-  saveInventory(); renderHotbar(); showBlockName(toId);
+  const idx = 27 + inventory.selected;
+  if (inventory.slots[idx]?.id === fromId) inventory.slots[idx] = { id: toId, count: 1 };
+  else { invAdd(fromId, -1); invAdd(toId, 1); }
+  syncInv(); saveInventory(); renderHotbar(); renderInventory(); showBlockName(toId);
 }
 function placeBlock() { swingViewmodel(true);
   const id = inventory.hotbar[inventory.selected];
+  if (!id) return; // empty hand
   if (!creativeMode && invCount(id) <= 0) { voxAudio.play?.('error'); showBlockName(id); return; }
-  if (id === 19 || id === 16) { // water bucket: place a water source (MLG!)
+  if (id === 19 || id === 16 || id === 22 || id === 20) { // bucket: place fluid source (MLG!)
     const hit = currentTarget();
     let cell = hit ? { x: hit.x + hit.nx, y: hit.y + hit.ny, z: hit.z + hit.nz } : null;
-    if (!cell || ![0, 17].includes(world.getBlock(cell.x, cell.y, cell.z))) {
+    if (!cell || ![0, 17, 21].includes(world.getBlock(cell.x, cell.y, cell.z))) {
       // Falling fallback: drop it at/under your feet so MLG timing is forgiving.
       const fx = Math.floor(player.pos.x), fz = Math.floor(player.pos.z);
       cell = null;
       for (const fy of [Math.floor(player.pos.y), Math.floor(player.pos.y) - 1]) {
-        if ([0, 17].includes(world.getBlock(fx, fy, fz))) { cell = { x: fx, y: fy, z: fz }; break; }
+        if ([0, 17, 21].includes(world.getBlock(fx, fy, fz))) { cell = { x: fx, y: fy, z: fz }; break; }
       }
       if (!cell) { voxAudio.play?.('error'); return; }
     }
-    world.setBlock(cell.x, cell.y, cell.z, 16, { broadcast: true });
+    world.setBlock(cell.x, cell.y, cell.z, (id === 22 || id === 20) ? 20 : 16, { broadcast: true });
     world.updateWater?.(1); // flow immediately
     spawnParticles(cell.x, cell.y, cell.z, 8);
     voxAudio.play?.('place');
-    if (id === 19) swapBucket(19, 18);
+    if (id === 19) swapBucket(19, 18); if (id === 22) swapBucket(22, 18);
     return;
   }
   if (id === 18) { // empty bucket: pick up a water source (or scoop the ocean)
@@ -2744,7 +2894,7 @@ function placeBlock() { swingViewmodel(true);
     if (src) {
       world.setBlock(src.x, src.y, src.z, 0, { broadcast: true });
       world.updateWater?.(1);
-      voxAudio.play?.('place'); swapBucket(18, 19); return;
+      voxAudio.play?.('place'); swapBucket(18, src.block === 20 ? 22 : 19); return;
     }
     if (player.pos.y < 13.4 && lookDir().y < 0.2) { voxAudio.play?.('place'); swapBucket(18, 19); return; }
     voxAudio.play?.('error'); return;
@@ -2754,7 +2904,7 @@ function placeBlock() { swingViewmodel(true);
   const x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz;
   // don't place inside the player
   if (Math.abs(x+.5-player.pos.x)<PLAYER_HALF+.5 && Math.abs(z+.5-player.pos.z)<PLAYER_HALF+.5 && y+1>player.pos.y && y<player.pos.y+PLAYER_HEIGHT) return;
-  if (![0, 17].includes(world.getBlock(x, y, z))) return; // can replace flowing water
+  if (![0, 17, 21].includes(world.getBlock(x, y, z))) return; // can replace flowing fluid
   world.setBlock(x, y, z, id, { broadcast: true }); blockPop(x,y,z,true);
   if (!creativeMode) invAdd(id, -1); // creative: infinite blocks
   voxAudio.play?.('place');
@@ -3379,11 +3529,18 @@ function step(dt) {
     voxAudio.play?.('place');
   }
   if (player.inWater) { player.fallDist = 0; player.peakY = player.pos.y; } // water negates fall damage
+  player.inLava = !flying && Boolean(world?.isLava?.(player.pos.x, player.pos.y + 0.35, player.pos.z));
+  if (player.inLava) {
+    player.fallDist = 0;
+    player.lavaTick = (player.lavaTick || 0) - dt;
+    if (player.lavaTick <= 0 && !creativeMode) { player.lavaTick = 0.5; window.VoxGame?.damage?.(4, 'lava'); }
+    spawnParticles(Math.floor(player.pos.x), Math.floor(player.pos.y), Math.floor(player.pos.z), 12);
+  }
   crouching = !flying && (keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle);
   const sprinting = !crouching && (keys.has('ControlLeft') || keys.has('ControlRight') ||
     sprintToggle || (joy.active && joy.mag > 0.92));
   const speed = (flying ? (sprinting ? 16 : 10.5)
-    : player.inWater ? (sprinting ? 4.6 : 3.4)
+    : player.inWater || player.inLava ? (sprinting ? 4.6 : 3.4)
     : crouching ? WALK_SPEED * 0.32 : sprinting ? SPRINT_SPEED : WALK_SPEED) *
     (joy.active ? Math.max(0.25, joy.mag) : 1);
 
@@ -3430,7 +3587,7 @@ function step(dt) {
       player.jumpBuffer = 0;
       player.squash = -0.35; // stretch on take-off
     }
-    if (player.inWater) {
+    if (player.inWater || player.inLava) {
       // Buoyancy + drag: sink slowly, Jump swims up, Crouch dives.
       const down = keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle;
       const targetY = (jumpHeld || keys.has('Space')) ? 3.4 : down ? -2.6 : -0.85;
@@ -3803,7 +3960,7 @@ const voxGameHooks = {
     return true;
   },
   setTime: (when) => world.setTimeOfDay(when === 'night' ? 0.75 : 0.25),
-  clearInventory: () => { inventory.counts = {}; saveInventory(); renderHotbar(); renderInventory(); },
+  clearInventory: () => { inventory.slots = Array.from({length:36},()=>null); saveInventory(); renderHotbar(); renderInventory(); },
   onlineNames: () => [myUsername, ...[...remotePlayers.values()].map((r) => r.username)],
   // Selector support (@s/@p/@a/@r/@e, ~ relative coords — parsing is game.js):
   self: () => ({ id: currentUser?.id || myUsername, username: myUsername,
@@ -4399,7 +4556,7 @@ function frame(now) {
   }
   updateVisual(dt);
   updateMultiplayer(dt);
-  updateBreaking(dt);
+  updateBreaking(dt); updateDrops(dt);
   updateFpsMeter(now, dt);
   world?.update?.(dt);
   // Night readability floor (never pitch black on a phone)
