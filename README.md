@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.85**
+**Version 0.0.0.86**
 
 ## Play
 
@@ -11,6 +11,33 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.86
+
+- **Enderman + ender pearl (Minecraft).** Tall black neutral mob
+  (40 HP) in the night spawn mix and via `/summon enderman`. It
+  ignores you until you look straight at its face (or hit it) —
+  then it screams, teleports around you and hits for 4/7/10 by
+  difficulty. Being hurt makes it blink away; water and rain hurt
+  it and make it teleport. Killing one can drop an **ender pearl**
+  (stacks to 16): throw it to teleport where it lands, taking
+  5 HP on arrival. Simplifications: no block-carrying, no pumpkin
+  disguise, stare-aggro is owner-simulated (the other player's
+  stare doesn't aggro your enderman yet). Both players should
+  update together — a 0.0.0.85 client renders endermen as sheep
+  and deletes pearl stacks.
+- **Chest sync + panel input (audit).** Chest transfers now
+  broadcast per-slot deltas (before/after per changed slot) instead
+  of the whole 27-slot array, so both players using the same chest
+  at once no longer erase each other's unrelated moves. Station
+  panels (chest/enchanting/anvil/grindstone) now own the keyboard:
+  digits/Q/F/R/wheel/WASD no longer leak behind them and change or
+  drop the held item mid-transfer. Touch tap now uses eggs and
+  ender pearls instead of punching. `/clear gold` clears gold items
+  (it used to target a player named Gold and wipe his inventory),
+  a slow account restore can no longer overwrite the saved row
+  with starter state, and an offhand shield now raises behind any
+  inert main-hand item (diamond, ingot, paper…).
 
 ## What's new in 0.0.0.85
 
