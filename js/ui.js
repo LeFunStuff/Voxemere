@@ -231,6 +231,11 @@ export function initVoxUI(hooks = {}) {
   let tabListOpen = false;
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape' && panel) closePanel();
+    else if (e.code === 'Escape' && !document.body.classList.contains('menu-open') &&
+        !document.body.classList.contains('chat-open') &&
+        !document.body.classList.contains('inventory-open') &&
+        !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || ''))
+      openSettings(hooks); // Minecraft: Esc = pause menu
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') ||
       document.activeElement?.isContentEditable;
     if (e.code === 'Tab' && !typing && !e.repeat) {
