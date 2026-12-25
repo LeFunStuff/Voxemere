@@ -59,7 +59,11 @@ create table if not exists public.world_blocks (
   x integer not null,
   y integer not null,
   z integer not null,
-  b integer not null check (b between 0 and 15),
+  -- Legacy column, unused by the current client (block_type below is
+  -- the contract). Nullable with no range check: the old
+  -- "not null check (b between 0 and 15)" rejected every modern edit
+  -- insert on a fresh setup (0.0.0.110 audit).
+  b integer,
   updated_by uuid references auth.users (id) on delete set null,
   updated_at timestamptz not null default now(),
   primary key (x, y, z)
@@ -91,9 +95,21 @@ create policy "Logged-in players can remove blocks"
   to authenticated
   using (true);
 
--- 0.0.0.42: live client stores block_type text (ids 0-23 incl fluids/items),
--- not legacy b. Migrate existing installs:
+-- 0.0.0.42: live client stores block_type text (numeric block id as
+-- text, e.g. '1'; air tombstone '0'), not legacy b. Migrate existing
+-- installs:
 alter table public.world_blocks add column if not exists block_type text;
+alter table public.world_blocks alter column b drop not null;
+do $$
+declare c record;
+begin
+  for c in select conname from pg_constraint
+    where conrelid = 'public.world_blocks'::regclass and contype = 'c'
+      and pg_get_constraintdef(oid) ilike '%b between%'
+  loop
+    execute format('alter table public.world_blocks drop constraint %I', c.conname);
+  end loop;
+end $$;
 update public.world_blocks set block_type = b::text where block_type is null and b is not null;
 -- player_state (own-row)
 create table if not exists public.player_state (
