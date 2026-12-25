@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.117**
+**Version 0.0.0.118**
 
 ## Play
 
@@ -15,6 +15,18 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.118
+
+- **Loading screen fixed (Azure's phone screenshot).** The brown
+  polka-dot backdrop is now pixel-square dirt tiles with a vignette
+  and a proper loading card. The stray ✕ beside the tip is gone —
+  loading isn't dismissible. The progress bar starts moving as soon
+  as the page paints (it used to sit near-empty until every script
+  had loaded, then jump on fake timers): it advances through real
+  stages — page, game code/textures, terrain, menu — shows a
+  percentage, and if loading stalls it says so with elapsed time
+  instead of freezing.
 
 ## What's new in 0.0.0.117
 
