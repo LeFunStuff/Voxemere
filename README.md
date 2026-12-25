@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.68**
+**Version 0.0.0.69**
 
 ## Play
 
@@ -11,6 +11,24 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.69
+
+- Chickens (Minecraft): the fourth passive animal — chickens spawn
+  on grass in the daytime with sheep/pigs/cows, peck at the ground,
+  cluck, flee when hurt, and flap-fall slowly instead of plummeting.
+  /summon chicken works; melee and arrows hit them (4 HP). Killing
+  one drops 0-2 feathers and raw chicken (cook it beside a furnace,
+  +6 hunger). Chickens lay eggs every minute or two; eggs stack to
+  16, and using one throws it — on impact it splats, with a 1-in-8
+  chance to hatch a chicken. Arrows now craft the Minecraft way:
+  flint + stick + feather = 4 (the string substitute from before
+  feathers existed is gone). /give feather / egg / raw_chicken /
+  cooked_chicken; /setblock and /fill refuse them as items; they're
+  in the creative catalogue. Multiplayer follows the other animals:
+  the spawning client simulates, egg drops sync to everyone, loot
+  routes to the killer. Simplifications: hatched chickens are
+  adults (no chicks/breeding yet), egg timer is compressed.
 
 ## What's new in 0.0.0.68
 
