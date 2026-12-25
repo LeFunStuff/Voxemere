@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.34</title>
+<title>Voxemere 0.0.0.35</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1402,10 +1402,10 @@ body.menu-open #vox-air{display:none!important}
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.34</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.35</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
-<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory · V camera · hold C zoom · water bucket = MLG · Chat /tp &lt;player&gt;</div>
+<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory · V camera · hold C zoom · Q drop · double-tap W sprint · water bucket = MLG · Chat /tp &lt;player&gt;</div>
 <div class="hud" id="block-name"></div>
 <div class="hud" id="hotbar" aria-label="Hotbar"></div>
 <div id="game-ui-root"></div>
@@ -1471,7 +1471,7 @@ body.menu-open #vox-air{display:none!important}
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.34</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.35</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1566,7 +1566,7 @@ body.menu-open #vox-air{display:none!important}
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.34 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.35 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1579,7 +1579,7 @@ body.menu-open #vox-air{display:none!important}
 <li>Creative: double-tap Jump or F to fly, hold Jump up / Crouch down</li>
 <li>Commands: type /help in chat · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.34';
+<script>window.__VOX_VERSION='0.0.0.35';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1602,7 +1602,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.34';
+const VOXEMERE_VERSION = '0.0.0.35';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2369,7 +2369,7 @@ let firstPerson = false;
 let cameraMode = 1; // 0 first, 1 third-back, 2 third-front (V / camera button cycles)
 let zoomHeld = false, pinchZoom = 0, camDistSmooth = 6.4;
 let lookSensitivity = 1;
-let sprintToggle = false;
+let sprintToggle = false; let doubleWSprint = false, lastWTap = 0;
 let crouchToggle = false;
 let crouching = false;
 // ---- Creative mode + flight (0.0.0.12) ----
@@ -2587,7 +2587,18 @@ function slotEl(s, idx) {
   d.title = s ? BLOCKS[s.id]?.name || '' : '';
   d.innerHTML = s ? `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>${s.id===18?'<span class="bucket-badge">🪣</span>':s.id===19?'<span class="bucket-badge">💧🪣</span>':s.id===22?'<span class="bucket-badge">🔥🪣</span>':s.id===23?'<span class="bucket-badge">⛵</span>':''}<span class="count">${creativeMode ? '∞' : s.count}</span>` : '';
   if (invPicked === idx) d.classList.add('picked');
-  d.addEventListener('click', () => {
+  d.addEventListener('click', (ev) => {
+    if (ev.shiftKey && s) { // Minecraft shift-click: hotbar <-> inventory
+      invPicked = null;
+      const range = idx >= 27 ? [0,27] : [27,36];
+      let left = s.count;
+      for (let i = range[0]; i < range[1] && left > 0; i++) { const t = inventory.slots[i];
+        if (t?.id === s.id && t.count < stackMax(s.id)) { const take = Math.min(stackMax(s.id)-t.count, left); t.count += take; left -= take; } }
+      for (let i = range[0]; i < range[1] && left > 0; i++) if (!inventory.slots[i]) {
+        const take = Math.min(stackMax(s.id), left); inventory.slots[i] = { id: s.id, count: take }; left -= take; }
+      inventory.slots[idx] = left > 0 ? { id: s.id, count: left } : null;
+      syncInv(); saveInventory(); renderHotbar(); renderInventory(); voxAudio.play?.('click'); return;
+    }
     if (invPicked === null) { if (s) { invPicked = idx; renderInventory(); } return; }
     const from = invPicked; invPicked = null; swapSlots(from, idx); voxAudio.play?.('click');
   });
@@ -2827,9 +2838,9 @@ function swingViewmodel(place) { triggerSwing(localCharacter);
   vm.classList.add(place?'swing-place':'swing');
   setTimeout(() => vm.classList.remove('swing','swing-place'), 340); }
 const drops = [];
-function spawnDrop(x, y, z, id, count = 1) {
-  // Merge with nearby same-item drop up to 64
-  for (const d of drops) {
+function spawnDrop(x, y, z, id, count = 1, opts = {}) {
+  // Merge with nearby same-item drop up to 64 (thrown drops stay separate)
+  for (const d of opts.thrown ? [] : drops) {
     if (d.id === id && d.count < 64 && d.pos.distanceTo(new THREE.Vector3(x, y, z)) < 1.6) {
       const take = Math.min(64 - d.count, count); d.count += take; count -= take;
       if (!count) return d;
@@ -2845,8 +2856,8 @@ function spawnDrop(x, y, z, id, count = 1) {
   mesh.castShadow = true;
   const pos = new THREE.Vector3(x, y, z);
   mesh.position.copy(pos); scene.add(mesh);
-  const d = { id, count, pos, vel: new THREE.Vector3((Math.random()-.5)*1.6, 3.2, (Math.random()-.5)*1.6),
-    mesh, age: 0, life: 300 };
+  const d = { id, count, pos, vel: opts.vel || new THREE.Vector3((Math.random()-.5)*1.6, 3.2, (Math.random()-.5)*1.6),
+    mesh, age: 0, life: 300, pickupDelay: opts.pickupDelay ?? 0.4 };
   drops.push(d); return d;
 }
 function updateDrops(dt) {
@@ -2855,19 +2866,20 @@ function updateDrops(dt) {
     // merge nearby same item
     for (let j = drops.length - 1; j > i; j--) {
       const o = drops[j];
-      if (o.id === d.id && d.count < 64 && d.pos.distanceTo(o.pos) < 1.2) {
+      if (o.id === d.id && d.count < 64 && d.age > (d.pickupDelay ?? 0.4) && o.age > (o.pickupDelay ?? 0.4) && d.pos.distanceTo(o.pos) < 1.2) {
         const take = Math.min(64 - d.count, o.count); d.count += take; o.count -= take;
         if (o.count <= 0) { scene.remove(o.mesh); drops.splice(j, 1); }
       }
     }
     const ground = world?.groundHeight ? world.groundHeight(d.pos.x, d.pos.z) + 1.22 : 0.22;
-    if (d.pos.y > ground) { d.vel.y -= 18 * dt; d.pos.addScaledVector(d.vel, dt); }
+    if (d.pos.y > ground || d.vel.y > 0) { d.vel.y -= 18 * dt; d.vel.x *= 1 - 0.6*dt; d.vel.z *= 1 - 0.6*dt; d.pos.addScaledVector(d.vel, dt); if (d.pos.y < ground) { d.pos.y = ground; d.vel.set(0,0,0); } }
     else { d.pos.y = ground; d.vel.set(0,0,0); }
     d.mesh.position.set(d.pos.x, d.pos.y + Math.sin(performance.now()*0.004 + i) * 0.06, d.pos.z);
     d.mesh.rotation.y += dt * 2.2;
-    const dist = d.pos.distanceTo(new THREE.Vector3(player.pos.x, player.pos.y + 0.8, player.pos.z));
-    if (started && d.age > 0.4 && dist < 2.2) { // magnet + pickup radius
-      d.pos.lerp(new THREE.Vector3(player.pos.x, player.pos.y + 0.8, player.pos.z), 1 - Math.exp(-8 * dt));
+    const dist = Math.hypot(d.pos.x-player.pos.x, d.pos.y-(player.pos.y+0.8), d.pos.z-player.pos.z);
+    if (started && d.age > (d.pickupDelay ?? 0.4) && dist < 2.2) { // magnet + pickup radius
+      const k = 1 - Math.exp(-8 * dt);
+      d.pos.x += (player.pos.x-d.pos.x)*k; d.pos.y += (player.pos.y+0.8-d.pos.y)*k; d.pos.z += (player.pos.z-d.pos.z)*k;
       if (dist < 1.15) {
         const got = invAdd(d.id, d.count);
         if (got > 0) { voxAudio.play?.('click'); showBlockName(d.id); }
@@ -2878,7 +2890,18 @@ function updateDrops(dt) {
     if (d.life <= 0) { scene.remove(d.mesh); drops.splice(i, 1); }
   }
 }
-window.VoxDrops = { spawn: spawnDrop, list: () => drops.map((d) => ({ id: d.id, count: d.count })) };
+window.VoxDrops = { dropHeld: () => dropHeld(false), sprinting: () => doubleWSprint, spawn: spawnDrop, list: () => drops.map((d) => ({ id: d.id, count: d.count })) };
+function dropHeld(all = false) { // Minecraft Q / Ctrl+Q
+  if (!started || inventoryOpen) return false;
+  const idx = 27 + inventory.selected, slot = inventory.slots[idx];
+  if (!slot || slot.count <= 0) return false;
+  const n = all ? slot.count : 1, id = slot.id;
+  if (!creativeMode) { slot.count -= n; if (slot.count <= 0) inventory.slots[idx] = null; syncInv(); saveInventory(); renderHotbar(); }
+  const d = lookDir(), e = eyePos();
+  spawnDrop(e.x + d.x*0.6, e.y - 0.25 + d.y*0.6, e.z + d.z*0.6, id, n,
+    { thrown: true, pickupDelay: 1.2, vel: new THREE.Vector3(d.x*5, d.y*5 + 2.2, d.z*5) });
+  swingViewmodel(); voxAudio.play?.('click'); return true;
+}
 function mineBlock() { swingViewmodel();
   const hit = currentTarget();
   if (!hit || (hit.block === 11 && !creativeMode)) { if (hit) voxAudio.play?.('error'); return; }
@@ -3493,9 +3516,13 @@ window.addEventListener('keydown', (e) => {
   if (started && /^Digit[1-9]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
   if (started && e.code === 'KeyF') { if (creativeMode) setFlying(!flying); else if (!window.VoxGame?.attack?.()) mineBlock(); }
   if (started && e.code === 'KeyR') placeBlock();
+  if (started && e.code === 'KeyQ') dropHeld(e.ctrlKey || e.metaKey);
+  if (started && e.code === 'KeyW') { const now = performance.now();
+    if (now - lastWTap < 350) doubleWSprint = true;
+    lastWTap = now; }
   if (!started && (e.code === 'Enter' || e.code === 'Space')) start();
 });
-window.addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space') jumpHeld = false; if (e.code === 'KeyC') zoomHeld = false; });
+window.addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space') jumpHeld = false; if (e.code === 'KeyC') zoomHeld = false; if (e.code === 'KeyW') doubleWSprint = false; });
 window.addEventListener('blur', () => { keys.clear(); jumpHeld = false; zoomHeld = false; });
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== canvas) { mouseMine = false; mousePlace = false; dragLook = null; stopBreaking?.(); } });
 
@@ -3752,7 +3779,7 @@ function step(dt) {
   }
   crouching = !flying && (keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle);
   const sprinting = !crouching && (keys.has('ControlLeft') || keys.has('ControlRight') ||
-    sprintToggle || (joy.active && joy.mag > 0.92));
+    doubleWSprint || sprintToggle || (joy.active && joy.mag > 0.92));
   const speed = (flying ? (sprinting ? 16 : 10.5)
     : player.inWater || player.inLava ? (sprinting ? 4.6 : 3.4)
     : crouching ? WALK_SPEED * 0.32 : sprinting ? SPRINT_SPEED : WALK_SPEED) *
