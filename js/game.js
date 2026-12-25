@@ -396,7 +396,7 @@ function sendDamage(hit, dmg, direction, attackerSuffix = '') {
   };
   state.hooks.sendEvent?.('damage', payload);
   // A raised shield negates the hit: no kill credit for a blocked blow.
-  const blocked = Boolean(hit.blocking && hit.heldId === 80);
+  const blocked = Boolean(hit.blocking && (hit.heldId === 80 || hit.offhandId === 80)); // shield either hand (0.0.0.81)
   const effDmg = blocked ? 0
     : dmg * (1 - Math.min(20, hit.armourPoints || 0) / 25);
   const creditKey = hit.id || hit.username;
