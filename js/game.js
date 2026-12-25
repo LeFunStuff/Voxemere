@@ -246,7 +246,7 @@ export function damage(n, by = 'the world', opts = {}) {
   // 80% at 20). Applies to melee, arrows, fire, lava and falls; NOT to
   // drowning, starvation, the void or /kill (force), as in Minecraft.
   const armourBypass = opts.force || opts.bypassArmour ||
-    ['drowning', 'starved', 'the void', 'the /kill command', 'a fall'].includes(by);
+    ['drowning', 'starved', 'the void', 'the /kill command', 'a fall', 'suffocation'].includes(by);
   const pts = armourBypass ? 0 : armourPoints();
   if (pts > 0) {
     n = n * (1 - Math.min(20, pts) / 25);
@@ -254,7 +254,7 @@ export function damage(n, by = 'the world', opts = {}) {
   }
   // Protection enchantment (Minecraft EPF, simplified): each level
   // across worn pieces cuts what is left by 4%, capped at 80%.
-  const prot = (opts.force || ['drowning', 'starved', 'the void', 'the /kill command'].includes(by))
+  const prot = (opts.force || ['drowning', 'starved', 'the void', 'the /kill command', 'suffocation'].includes(by))
     ? 0 : (state.hooks.protectionLevels?.() || 0); // Protection also cuts falls (Minecraft)
   if (prot > 0) n = n * (1 - Math.min(0.8, 0.04 * prot));
   const resist = activeEffect('resistance');
@@ -290,7 +290,7 @@ function die(by) {
   renderHearts();
   const sub = deathEl.querySelector('#vox-death-sub');
   const deathMsg = { 'a fall': 'fell from a high place', 'the void': 'fell out of the world',
-    'lava': 'tried to swim in lava', 'fire': 'burned to death', 'drowning': 'drowned',
+    'lava': 'tried to swim in lava', 'fire': 'burned to death', 'drowning': 'drowned', 'suffocation': 'suffocated in a wall',
     'starved': 'starved to death', 'poison': 'died of poison', 'the /kill command': 'was killed by /kill', 'the /damage command': 'was killed by /damage' }[by]
     || `was slain by ${by}`;
   if (sub) sub.textContent = `You ${deathMsg} · Score ${state.score.kills} kills / ${state.score.deaths} deaths`;
