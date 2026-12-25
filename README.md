@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.33**
+**Version 0.0.0.34**
 
 ## Play
 
@@ -11,6 +11,15 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.34
+
+- Version labels fixed everywhere (title/menu/footer were stuck on
+  0.0.0.25); update banner only prompts for strictly newer versions.
+- Command suggestions advance by argument position (/give target ->
+  block -> count, /time set -> value, etc).
+- Half hearts render as half hearts; bucket badge fits its slot;
+  camera toast only on actual mode change; empty-hand held state clear.
 
 ## What's new in 0.0.0.33
 
