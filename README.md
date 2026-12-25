@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.95**
+**Version 0.0.0.96**
 
 ## Play
 
@@ -11,6 +11,20 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.96
+
+- **Barrel (Minecraft, id 197).** 6 planks + 2 oak slabs craft a
+  barrel: the same 27 storage slots as a chest, with the same
+  sync/persistence — but no lid, so it opens even with a solid
+  block on top and barrels can stack floor-to-ceiling (a chest
+  still needs air above its lid). Axes chop it fastest; mining
+  it spills the contents. `/give barrel`, `/setblock`/`/fill
+  barrel` work. Both players should update together — a
+  0.0.0.95 client won't know id 197.
+- **Sneak-place (Minecraft).** Sneak (Shift) + use now places a
+  block against a chest/barrel/door/bed/table face instead of
+  opening/toggling it — storage walls can be built flush.
 
 ## What's new in 0.0.0.95
 
