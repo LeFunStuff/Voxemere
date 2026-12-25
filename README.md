@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.119**
+**Version 0.0.0.120**
 
 ## Play
 
@@ -15,6 +15,16 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.120
+
+Hand visible again: first-person arm raised/enlarged back into clear
+view lower-right (0.0.0.119 slimmed it behind the hotbar). Proper
+day/night: day lasts 20 minutes, night 10 minutes (30-minute cycle,
+sunrise/sunset transitions included; `/time`, sleep, gamerules and
+shared time sync unchanged in meaning). Daytime lighting brightened
+substantially — bright Minecraft noon instead of dusk; night stays
+dark but navigable.
 
 ## What's new in 0.0.0.119
 
