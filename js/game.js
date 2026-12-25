@@ -32,7 +32,8 @@ const state = {
   tags: new Set(),
   team: null,
   objectives: {},
-  lastHurtAt: 0
+  lastHurtAt: 0,
+  deathSeq: 0
 };
 
 function el(tag, css, text) {
@@ -127,7 +128,12 @@ export function damage(n, by = 'the world') {
 }
 
 function die(by) {
+  if (state.dead) return;
   state.dead = true;
+  state.deathSeq += 1;
+  // Shell hides the local body NOW, before the death broadcast, so the
+  // next state packet already carries dead:true (no corpse revival).
+  try { state.hooks.onDeath?.(by); } catch {}
   state.score.deaths += 1;
   buildHud();
   renderHearts();
@@ -135,7 +141,7 @@ function die(by) {
   if (sub) sub.textContent = `Slain by ${by} · Score ${state.score.kills} kills / ${state.score.deaths} deaths`;
   deathEl.style.display = 'grid';
   killFeed(`☠️ You were slain by ${by}`);
-  state.hooks.sendEvent?.('death', { by, killer: by });
+  state.hooks.sendEvent?.('death', { by, killer: by, dead: true, deathSeq: state.deathSeq });
   for (const cb of state.deathCallbacks) {
     try { cb(by); } catch { /* listener errors must not break respawn */ }
   }
@@ -143,6 +149,7 @@ function die(by) {
 
 export function respawn() {
   state.dead = false;
+  state.deathSeq += 1;
   state.health = MAX_HEALTH;
   state.fallStartY = null;
   if (deathEl) deathEl.style.display = 'none';
@@ -152,7 +159,9 @@ export function respawn() {
   } else {
     state.hooks.teleport?.(0, null, 6);
   }
-  state.hooks.sendEvent?.('respawn', {});
+  try { state.hooks.onRespawn?.(); } catch {}
+  const pos = state.hooks.playerPos?.() || null;
+  state.hooks.sendEvent?.('respawn', { dead: false, deathSeq: state.deathSeq, pos });
 }
 
 // Melee attack: engine hook raycasts players; fall back to a no-op swing.
@@ -235,7 +244,8 @@ export function onVoidRespawn() {
   state.health = MAX_HEALTH;
   renderHearts();
   killFeed('🕳️ You fell into the void and respawned at spawn');
-  state.hooks.sendEvent?.('death', { by: 'the void' });
+  state.deathSeq += 1;
+  state.hooks.sendEvent?.('death', { by: 'the void', dead: true, deathSeq: state.deathSeq });
 }
 
 export function onChat(payload = {}) {
@@ -294,13 +304,13 @@ const BLOCK_IDS = {
   air: 0, grass: 1, dirt: 2, stone: 3, log: 4, planks: 5, leaves: 6,
   sand: 7, glass: 8, brick: 9, cobblestone: 10, bedrock: 11,
   'glow block': 12, glow: 12, snow: 13, gravel: 14, 'crafting table': 15,
-  water: 16, 'flowing water': 17, bucket: 18, 'water bucket': 19, lava: 20, 'flowing lava': 21, 'lava bucket': 22
+  water: 16, 'flowing water': 17, bucket: 18, 'water bucket': 19, lava: 20, 'flowing lava': 21, 'lava bucket': 22, boat: 23
 };
 function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 22 ? id : null;
+  return String(id) === n && id >= 0 && id <= 23 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -697,7 +707,7 @@ export function initVoxGame(hooks = {}) {
   // Fall damage comes from the shell's onLand hook; no polling tracker
   // (it double-counted spawn falls). Void is handled by onVoidRespawn.
   window.VoxGame = {
-    health, damage, heal, onDeath, respawn, attack, emote,
+    health, damage, heal, onDeath, respawn, attack, emote, isDead: () => state.dead, deathSeq: () => state.deathSeq,
     runCommand, handleRemoteEvent, killFeed, score, EMOTES, gamemode, isCreative, setGamemode, onGamemodeChange, resolveTarget,
     onLand, onVoidRespawn, onChat, exportState, importState, commands: COMMANDS
   };
