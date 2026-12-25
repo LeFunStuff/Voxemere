@@ -378,7 +378,12 @@ export function attack() {
   const nowA = performance.now();
   const charge = Math.min(1, (nowA - state.lastAttackAt) / cd);
   state.lastAttackAt = nowA; // every swing counts, whiffs too (Minecraft)
-  if (!hit && !mobHit) return false;
+  if (!hit && !mobHit) {
+    // Punching an unridden boat recovers it as an item (Minecraft);
+    // the shell owns boats and validates ownership/rider.
+    if (state.hooks.attackBoat?.()) return true;
+    return false;
+  }
   addExhaustion(0.1); // Minecraft: attacking exhausts
   // Tool damage: swords hit hardest, axes next; fist stays 2-4.
   const TOOL_DMG = { 26: 4, 27: 5, 28: 5, 29: 6, 30: 3, 31: 4, 32: 6, 33: 7, 42: 6, 43: 7, 44: 4, 45: 8, 48: 7, 49: 8, 50: 5, 51: 9, 55: 4, 56: 5, 57: 3, 58: 6, 90: 2, 91: 2, 92: 2, 93: 2, 94: 3 };
