@@ -636,7 +636,7 @@ export function handleRemoteEvent(event, payload = {}) {
     else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command', { force: true });
     else if (payload.effect === 'enchant')
       window.VoxEnchant?.setHeld?.(String(payload.name || ''), payload.level | 0);
-    else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21, 79, 95, 96, 97, 102, 103, 104, 106, 107, 108, 110, 111, 112, 114, 115, 136, 137, 138, 139, 140, 141, 163, 164, 165, 167, 168, 170, 171, 173, 174, 175, 177, 178].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
+    else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21, 79, 95, 96, 97, 102, 103, 104, 106, 107, 108, 110, 111, 112, 114, 115, 136, 137, 138, 139, 140, 141, 163, 164, 165, 167, 168, 170, 171, 173, 174, 175, 177, 178, 182, 183, 184, 186, 187].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
     else if (payload.effect === 'gamemode' && payload.mode) setGamemode(payload.mode);
     else if (payload.effect === 'tp' && payload.pos) {
       state.hooks.teleport?.(payload.pos.x, payload.pos.y, payload.pos.z);
@@ -812,6 +812,8 @@ const BLOCK_IDS = {
   'stone brick slab': 166, 'stone slab': 169, 'smooth stone slab': 169,
   'cobblestone stairs': 172, 'cobble stairs': 172,
   'cobblestone slab': 176, 'cobble slab': 176,
+  'brick stairs': 181, 'bricks stairs': 181,
+  'brick slab': 185, 'bricks slab': 185,
   shears: 116, leather: 117, mutton: 118, 'cooked mutton': 119,
   'leather cap': 120, 'leather tunic': 121, 'leather pants': 122, 'leather boots': 123,
   porkchop: 124, 'cooked porkchop': 125, beef: 126, 'cooked beef': 127,
@@ -836,7 +838,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (Object.hasOwn(BLOCK_IDS, n)) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 180 ? id : null;
+  return String(id) === n && id >= 0 && id <= 187 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -1120,8 +1122,8 @@ export function runCommand(raw) {
       if ([95, 96, 97, 136, 137, 138, 139, 140, 141].includes(blockId(block))) { say('Cannot give a crop — give wheat_seeds, carrot or potato and plant them on farmland'); return true; }
       if ([102, 103, 104].includes(blockId(block))) { say('Cannot give an open/rotated door — give oak_door'); return true; }
       if ([106, 107, 108].includes(blockId(block))) { say('Cannot give an open/rotated trapdoor — give oak_trapdoor'); return true; }
-      if ([110, 111, 112, 163, 164, 165, 173, 174, 175].includes(blockId(block))) { say('Cannot give a rotated stair — give the stairs item'); return true; }
-      if ([114, 115, 167, 168, 170, 171, 177, 178].includes(blockId(block))) { say('Cannot give a top/double slab — give the slab item'); return true; }
+      if ([110, 111, 112, 163, 164, 165, 173, 174, 175, 182, 183, 184].includes(blockId(block))) { say('Cannot give a rotated stair — give the stairs item'); return true; }
+      if ([114, 115, 167, 168, 170, 171, 177, 178, 186, 187].includes(blockId(block))) { say('Cannot give a top/double slab — give the slab item'); return true; }
       if (target && target.id === 'all') {
         state.hooks.sendCommandEffect?.('all', 'give', { block, count });
         state.hooks.give?.(block, count);
