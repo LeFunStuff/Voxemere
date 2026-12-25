@@ -183,11 +183,17 @@ function openPlayerList(hooks) {
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const rows = players.length
-    ? players.map((p) =>
-        `<div style="display:flex;justify-content:space-between;padding:8px 4px;` +
+    ? players.map((p) => {
+        const nameStyle = /^#[0-9a-f]{6}$/i.test(p.teamColour || '')
+          ? ` style="color:${p.teamColour}"` : '';
+        const score = p.listObjective && p.listScore !== null &&
+          p.listScore !== undefined
+          ? ` · ${p.listCriterion === 'health' ? '❤️ ' : ''}${esc(p.listScore)}` : '';
+        return `<div style="display:flex;justify-content:space-between;padding:8px 4px;` +
         `border-bottom:1px solid rgba(23,32,42,.1);font-weight:750">` +
-        `<span>${esc(p.username)}${p.gamemode ? ' · ' + esc(p.gamemode) : ''}</span><span>❤️ ${p.health ?? '—'} · ${p.ping ?? '—'} ms</span></div>`
-      ).join('')
+        `<span${nameStyle}>${esc(p.username)}${p.gamemode ? ' · ' + esc(p.gamemode) : ''}${p.dead ? ' · ☠️' : ''}</span>` +
+        `<span>❤️ ${p.health ?? '—'}${score} · ${p.ping ?? '—'} ms</span></div>`;
+      }).join('')
     : '<p style="font-weight:700">Nobody else online yet.</p>';
   panel.innerHTML = `<h2>Players online (${players.length})</h2>${rows}
     <div class="vox-row"><button class="vox-btn" id="vox-close" type="button">Close</button></div>`;
