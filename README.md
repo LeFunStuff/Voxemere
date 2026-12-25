@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.23**
+**Version 0.0.0.24**
 
 ## Play
 
@@ -11,6 +11,17 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.24
+
+- Real 3D hand/viewmodel: Minecraft-proportioned arm with your skin
+  texture holding the selected block, swing/equip/bob/look-sway.
+- Education-style inventory: beveled slots, 27-slot grid + hotbar,
+  drag-and-drop with ghost (tap still works), counts, avatar preview, X.
+- Playtest fixes: remote bodies no longer rebuild every state packet
+  (duplicate death body, merged limbs, no walk/punch), catalogue preview
+  aspect, desktop mine/place input, player health/ping, online panel
+  overflow, update banner dismiss persists, join/leave notices.
 
 ## What's new in 0.0.0.23
 
