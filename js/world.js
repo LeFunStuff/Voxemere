@@ -490,6 +490,12 @@ export const BLOCKS = {
   // shards (no ancient cities/deep dark yet), same substitute
   // precedent as the ender pearl in the ender chest. Original art.
   204: { name: 'recovery compass', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  // Map (0.0.0.113, Minecraft): empty map (8 paper + compass) is
+  // used to fill it — the filled map remembers the 128x128 area it
+  // was made in (slot metadata `map:{cx,cz}`) and shows that area
+  // top-down while held. Original art.
+  205: { name: 'empty map', tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
+  206: { name: 'map', tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
@@ -752,7 +758,10 @@ export function createWorld(opts = {}) {
         const obj = {};
         for (const [k, b] of edits) if (b !== 17 && b !== 21) obj[k] = b; // flowing fluid is derived, never saved
         localStorage.setItem(LS_KEY, JSON.stringify(obj));
-      } catch (e) { /* quota / unavailable: edits still live in memory + DB queue */ }
+      } catch (e) { // quota / unavailable: warn once, don't lose edits silently (audit)
+        if (!saveLocalSoon.warned) { saveLocalSoon.warned = true;
+          try { opts.onStorageFull?.(); } catch {} }
+      }
     }, 500);
   }
   function loadLocal() {
@@ -853,6 +862,45 @@ export function createWorld(opts = {}) {
     return genBlock(x, y, z);
   }
   const isSolid = (x, y, z) => !!(BLOCKS[getBlock(x, y, z)] || BLOCKS[0]).solid;
+  // Top block of a column for map sampling (0.0.0.113): loaded
+  // chunks scan their data array directly (no key strings); far
+  // columns use the procedural surface/tree top plus any overlay
+  // edits already known. Leaves of neighbouring trees are skipped
+  // at distance — map colours there are approximate, documented.
+  function topBlockAt(x, z) {
+    x = Math.floor(x); z = Math.floor(z);
+    const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
+    const c = chunks.get(chunkKey(cx, cz));
+    if (c) {
+      const lx = x - cx * CHUNK_SIZE, lz = z - cz * CHUNK_SIZE;
+      for (let y = WORLD_HEIGHT - 1; y >= 0; y--) {
+        const b = c.data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
+        if (b) return { id: b, y };
+      }
+      return { id: 0, y: -1 };
+    }
+    const h = terrainHeight(x, z);
+    let gen = { id: surfaceBlock(x, z, h), y: h };
+    if (isTreeAt(x, z)) gen = { id: 4, y: h + trunkHeight(x, z) };
+    else if (h >= 11 && h <= 13 && [1, 7].includes(gen.id) &&
+             hash3(x, h + 1, z, 48) < 0.03) gen = { id: 152, y: h + 1 };
+    let best = gen, removedTop = false;
+    const m = editsByChunk.get(chunkKey(cx, cz));
+    if (m) for (const [k, b] of m) {
+      const [ex, ey, ez] = k.split(',').map(Number);
+      if (ex !== x || ez !== z) continue;
+      if (b && ey > best.y) best = { id: b, y: ey };
+      if (!b && ey === gen.y) removedTop = true;
+    }
+    if (removedTop && best === gen) { // rare: exact scan fallback
+      for (let y = WORLD_HEIGHT - 1; y >= 0; y--) {
+        const b = getBlock(x, y, z);
+        if (b) return { id: b, y };
+      }
+      return { id: 0, y: -1 };
+    }
+    return best;
+  }
   // Cells fluid is flowing THROUGH without occupying (0.0.0.99): an open
   // door/gate/trapdoor, ladder or fence keeps its block id (one id per
   // cell, no waterlogging metadata), but you still swim/burn in it.
@@ -2059,8 +2107,18 @@ export function createWorld(opts = {}) {
       }
       stampRev(x, y, z, rev, actor);
       // Remote same-value: the ordered stamp stays (the sender did
-      // broadcast it), but no mesh/save/queue/fire.
-      if (prev === b && source !== 'local') return true;
+      // broadcast it), no mesh/fire. But with no overlay entry the
+      // value must still be written + queued (0.0.0.113 audit):
+      // otherwise an unfetched stale DB row flips the cell back
+      // next session, when revs are gone.
+      if (prev === b && source !== 'local') {
+        if (!edits.has(k)) {
+          setOverlay(x, y, z, b); stampEdit(x, y, z);
+          if (persist) { saveLocalSoon();
+            if (queueForDb || dbPersisted()) queueDb(x, y, z, b, rev, actor); }
+        }
+        return true;
+      }
     }
     setOverlay(x, y, z, b);
     if ((source !== 'water' && source !== 'fluid') || b === 151 || b === 10 || b === 16) stampEdit(x, y, z); // obsidian/cobble/source formation is a real persisted edit
@@ -2143,9 +2201,15 @@ export function createWorld(opts = {}) {
           const st = editRev.get(key3(x, y, z))?.[0] || 0;
           if (st > maxStored) maxStored = st;
         }
-    if (source === 'local' && diffs === 0)
-      return { ok: true, count: 0, volume };
-    let count = 0;
+    // A fill that changes nothing claims nothing — unless some
+    // same-value cells have no overlay entry, where writing them
+    // stops a stale DB row flipping them back (0.0.0.113 audit,
+    // same rule as setBlocks). Those claim silently: no count.
+    const claimable = entries.some(([x, y, z, prev]) =>
+      prev === b && !edits.has(key3(x, y, z)));
+    if (source === 'local' && diffs === 0 && !claimable)
+      return { ok: true, count: 0, claimed: 0, volume };
+    let count = 0, claimed = 0;
     const cells = []; // changed cells [x,y,z,prev] for edit listeners
     const dirty = new Set();
     // One rev per op, compared per cell (0.0.0.111): a newer single
@@ -2172,7 +2236,14 @@ export function createWorld(opts = {}) {
           ? (pend.rev === undefined || !revBeats(pend.rev, pend.actor || '', [opRev, opActor]))
           : pend.b === b)) pendingDb.delete(k);
       }
-      if (prev === b) continue; // only diffs are stored
+      if (prev === b) { // same value: claim silently if no overlay yet
+        if (!edits.has(k)) {
+          setOverlay(x, y, z, b); stampEdit(x, y, z);
+          if (queueDbCells) queueDb(x, y, z, b, opRev, opActor);
+          claimed++;
+        }
+        continue;
+      }
       cells.push([x, y, z, prev]);
       setOverlay(x, y, z, b); // includes air (0) tombstones
       stampEdit(x, y, z);
@@ -2196,8 +2267,8 @@ export function createWorld(opts = {}) {
       count++;
     }
     if (count) fluidDirty(); // a /fill dam reroutes both fluids (0.0.0.107)
-    if (persist && count) saveLocalSoon();
-    if (broadcast && count) {
+    if (persist && (count || claimed)) saveLocalSoon();
+    if (broadcast && (count || claimed)) {
       const payload = { x1: xa, y1: ya, z1: za, x2: xb, y2: yb, z2: zb, b, by: by ?? username(),
         rev: opRev, actor: opActor, db: Boolean(persist && db && supabase && dbPersisted()) };
       try {
@@ -2206,7 +2277,7 @@ export function createWorld(opts = {}) {
       } catch (e) { /* shell's problem */ }
     }
     if (count) fireEdit({ fill: true, x1: xa, y1: ya, z1: za, x2: xb, y2: yb, z2: zb, b, count, cells, by: by ?? username(), source });
-    return { ok: true, count, volume };
+    return { ok: true, count, claimed, volume };
   }
   // Bulk multi-block edit (0.0.0.65, for /clone): diff-only, one
   // broadcast payload, one edit-listener event after every cell is
@@ -3223,7 +3294,7 @@ export function createWorld(opts = {}) {
 
   const world = {
     BLOCKS,
-    getBlock, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater, flowAt, fluidLevel, fluidHeight,
+    getBlock, topBlockAt, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater, flowAt, fluidLevel, fluidHeight,
     waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size, waterSims, lavaSims, radius: (renderDistance + 1) * CHUNK_SIZE }),
     groundHeight, floorHeight, spawnPoint, oceanAt, oceanTop, OCEAN_SURFACE,
     raycastBlock, pointInShape, pickBoxes, resolveMovement,
