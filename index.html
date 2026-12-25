@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.67</title>
+<title>Voxemere 0.0.0.68</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1497,7 +1497,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.67</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.68</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1567,7 +1567,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.67</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.68</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1662,7 +1662,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.67 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.68 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1683,14 +1683,14 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Door: craft 3 oak doors from 6 planks — place one in a doorway (it is 2 blocks tall and faces you), right-click / tap it to open or close it; axes chop doors fastest</li>
 <li>Trapdoor: craft 2 oak trapdoors from 6 planks — place one over a hole or against a wall, right-click / tap it to swing it open or closed; axes chop trapdoors fastest</li>
 <li>Stairs &amp; slabs: 6 planks craft 4 oak stairs, 3 planks craft 6 oak slabs — stairs face you and you walk up them without jumping; slabs are half blocks (click an underside or the top half of a side for a top slab, stack two in one cell for a double slab)</li>
-<li>Sheep: they graze on grass in the daytime — craft shears (2 iron ingots) and use them on a sheep for 1–3 wool without killing it (wool regrows); sheep also drop mutton (cook it beside a furnace) and sometimes leather. /summon sheep works too</li>
+<li>Animals: sheep, pigs and cows graze on grass in the daytime (/summon sheep|pig|cow works too). Craft shears (2 iron ingots) and use them on a sheep for 1–3 wool without killing it (wool regrows). Sheep drop mutton + sometimes leather, pigs drop porkchops, cows drop beef + leather — cook meat beside a furnace. Use an empty bucket on a cow for a milk bucket: drinking it clears status effects</li>
 <li>Bed: shear a sheep (or craft white wool from 4 string), then a red bed from 3 wool + 3 planks — use it to set your respawn point, and sleep in it at night (or in a thunderstorm) to skip to dawn; everyone online has to sleep. Move to get up</li>
 <li>Torches: craft 4 from 1 coal/charcoal + 1 stick — they light the dark (place on/against a solid block; mining the support pops them off)</li>
 <li>Ladders: craft 3 from 7 sticks and place them against a wall — hold W / joystick forward (or Jump) to climb, Crouch to hold on, let go to slide down slowly. Mining the wall pops them off</li>
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.67';
+<script>window.__VOX_VERSION='0.0.0.68';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1713,7 +1713,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.67';
+const VOXEMERE_VERSION = '0.0.0.68';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2681,11 +2681,11 @@ function vmSetHeld(id){
       }
     }
     vmBlock = grp;
-  } else if ([18,19,22,23,60,62,63,117,118,119].includes(id)) {
+  } else if ([18,19,22,23,60,62,63,117,118,119,124,125,126,127,128].includes(id)) {
     // Items, not blocks: grey bucket with coloured contents / brown boat /
     // leather hide / mutton, smaller so the hand holds no weird cube.
-    const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : id === 117 ? 0xa9743f : id === 118 ? 0xd97b7b : id === 119 ? 0x9a5a3a : 0xb8bec6, depthTest: false });
-    const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : id === 60 ? 0xffffff : id === 62 ? 0xe8e2d4 : id === 63 ? 0x33333a : id === 117 ? 0x8a5a33 : id === 118 ? 0xf2d8ae : id === 119 ? 0x6e4a28 : 0x6b7280;
+    const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : id === 117 ? 0xa9743f : id === 118 ? 0xd97b7b : id === 119 ? 0x9a5a3a : id === 124 ? 0xf0a0a8 : id === 125 ? 0xc97a5a : id === 126 ? 0xb84a4a : id === 127 ? 0x7a4a30 : 0xb8bec6, depthTest: false });
+    const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : id === 60 ? 0xffffff : id === 62 ? 0xe8e2d4 : id === 63 ? 0x33333a : id === 117 ? 0x8a5a33 : id === 118 ? 0xf2d8ae : id === 119 ? 0x6e4a28 : id === 124 ? 0xf6c8c8 : id === 125 ? 0x9a5a3a : id === 126 ? 0xd97b7b : id === 127 ? 0x5a3620 : id === 128 ? 0xffffff : 0x6b7280;
     const top = new THREE.MeshLambertMaterial({ color: topC, depthTest: false });
     vmBlock = new THREE.Mesh(new THREE.CylinderGeometry(id===62?0.025:id===23?0.16:0.11, id===62?0.025:id===23?0.13:0.085, id===62?0.52:id === 23 ? 0.10 : 0.20, id===23?4:12),
       [side, top, side]);
@@ -2904,7 +2904,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11 };
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
@@ -2992,7 +2992,9 @@ const SMELT = [
   { in: 52, out: 54, label: 'Gold Ore → Gold Ingot' },
   { in: 82, out: 83, label: 'Cod → Cooked Cod' },
   { in: 84, out: 85, label: 'Salmon → Cooked Salmon' },
-  { in: 118, out: 119, label: 'Mutton → Cooked Mutton' }
+  { in: 118, out: 119, label: 'Mutton → Cooked Mutton' },
+  { in: 124, out: 125, label: 'Porkchop → Cooked Porkchop' },
+  { in: 126, out: 127, label: 'Beef → Cooked Beef' }
 ];
 // ---- Tools (Minecraft): type/tier, durability, effective blocks ----
 const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wood'],
@@ -3068,7 +3070,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
-  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗' };
+  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { leather: '#c98d54', iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3090,8 +3092,9 @@ function itemTitle(id) {
   if (id === 109) return 'oak stairs · faces you, walk up without jumping';
   if (id === 113) return 'oak slab · half block, stack two for a double slab';
   if (id === 116) return 'shears · use on a sheep for 1–3 wool · 238 durability';
-  if (id === 117) return 'leather · dropped by sheep · craft leather armour (5/8/7/4)';
-  if (id === 118 || id === 119) return `${BLOCKS[id].name} · food +${BLOCKS[id].food} hunger`;
+  if (id === 117) return 'leather · dropped by sheep and cows · craft leather armour (5/8/7/4)';
+  if (id >= 118 && id <= 119 || id >= 124 && id <= 127) return `${BLOCKS[id].name} · food +${BLOCKS[id].food} hunger`;
+  if (id === 128) return 'milk bucket · drink to clear status effects';
   if (id === 98) return 'white wool · shear a sheep, or craft from 4 string · bed = 3 wool + 3 planks';
   if (id === 89) return 'bread · food +5 hunger';
   if (id === 87) return 'wheat seeds · plant on farmland';
@@ -3111,7 +3114,7 @@ function durBar(s) {
 const inventory = { counts: {}, hotbar: [0,0,0,0,0,0,0,0,0], selected: 0,
   slots: Array.from({ length: 36 }, () => null), // 0-26 main, 27-35 hotbar; null = truly empty
   armour: [null, null, null, null] }; // helmet, chestplate, leggings, boots
-const stackMax = (id) => (armourInfo(id) || [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58,61,80,81,90,91,92,93,94,116].includes(id)) ? 1 : 64; // tools/armour/shield/rod don't stack
+const stackMax = (id) => (armourInfo(id) || [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58,61,80,81,90,91,92,93,94,116,128].includes(id)) ? 1 : 64; // tools/armour/shield/rod don't stack
 // Validate a saved/imported slot: real item id, sane count, tool-only
 // durability clamped to the Minecraft max. Garbage becomes empty.
 function cleanSlot(s) {
@@ -3751,7 +3754,8 @@ function swingViewmodel(place) { triggerSwing(localCharacter);
   setTimeout(() => vm.classList.remove('swing','swing-place'), 340); }
 const FISH_TINT = { 81: 0x8a5a33, 82: 0x9db8c4, 83: 0xd9a066, 84: 0xe07856, 85: 0xc96f4a,
   86: 0x4a3220, 87: 0x6abe30, 88: 0xe8c84a, 89: 0xd9a066,
-  117: 0xa9743f, 118: 0xd97b7b, 119: 0x9a5a3a }; // farm + sheep-drop tints too
+  117: 0xa9743f, 118: 0xd97b7b, 119: 0x9a5a3a,
+  124: 0xf0a0a8, 125: 0xc97a5a, 126: 0xb84a4a, 127: 0x7a4a30, 128: 0xf4f4f4 }; // farm + animal-drop tints too
 const drops = [];
 function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   // Merge with nearby same-item drop up to 64 (thrown drops stay separate)
@@ -4220,7 +4224,7 @@ function placeBlock(repeat = false) {
     voxAudio.play?.('place');
     return;
   }
-  if (BLOCKS[id]?.item && ![18,19,22,23,24,59,82,83,84,85,89,118,119].includes(id)) return; // items swing only; blocks (incl. ores/furnace/torch) place
+  if (BLOCKS[id]?.item && ![18,19,22,23,24,59,82,83,84,85,89,118,119,124,125,126,127,128].includes(id)) return; // items swing only; blocks (incl. ores/furnace/torch) place
   if (id === 59) { // golden apple: always edible, even full (Minecraft)
     window.VoxGame?.feed?.(4, 9.6);
     window.VoxGame?.applyEffect?.('regeneration', 5, 1); // Regen II, 5s
@@ -4230,7 +4234,14 @@ function placeBlock(repeat = false) {
     addChatMessage('Voxemere', '🌟🍎 Ate a golden apple (+4 hunger, regeneration, +2 gold hearts)');
     return;
   }
-  if (FOOD_VALUES[id]) { // apple/fish: right-click / tap to eat (Minecraft food)
+  if (id === 128) { // milk bucket: drink clears effects (Minecraft)
+    const had = window.VoxGame?.clearEffects?.() || 0;
+    if (!creativeMode) { invAdd(128, -1); invAdd(18, 1); }
+    voxAudio.play?.('craft'); showBlockName(128);
+    addChatMessage('Voxemere', had ? '🥛 Drank milk — status effects cleared' : '🥛 Drank milk');
+    return;
+  }
+  if (FOOD_VALUES[id]) { // apple/fish/meat: right-click / tap to eat (Minecraft food)
     const [pts, sat, icon] = FOOD_VALUES[id];
     if (window.VoxGame?.eat?.(pts, sat)) {
       if (!creativeMode) invAdd(id, -1);
@@ -4355,6 +4366,7 @@ function placeBlock(repeat = false) {
     if (!creativeMode) invAdd(23, -1);
     return;
   }
+  if (id === 18 && milkCow()) return; // empty bucket on a cow: milk first (Minecraft)
   if (id === 18) { // empty bucket: pick up a water source (or scoop the ocean)
     const src = rayWaterSource();
     if (src) {
@@ -4573,6 +4585,10 @@ function openChest(hit) {
       if (e.target.id === 'chest-close' || e.target === d) { closeChest(); return; }
       const btn = e.target.closest?.('.chest-slot'); if (!btn || !chestState.open) return;
       const { x, y, z } = chestState.open;
+      if (window.VoxGame?.isDead?.() || world.getBlock(x, y, z) !== 100 ||
+          Math.hypot(x + .5 - player.pos.x, y + .5 - player.pos.y, z + .5 - player.pos.z) > 6) {
+        closeChest(); return; // walked away / died / chest gone: no ghost looting
+      }
       const slots = getChest(x, y, z);
       const moved = btn.dataset.kind === 'chest'
         ? transferStack(slots, +btn.dataset.i, inventory.slots)
@@ -4684,7 +4700,9 @@ window.VoxFarm = { tick: farmTick, hydrated: farmHydrated, dropCrop };
 // Minecraft food values: [hunger, saturation, icon]
 const FOOD_VALUES = { 24: [4, 2.4, '🍎'], 82: [2, 0.4, '🐟'], 83: [5, 6.0, '🍳🐟'],
   84: [2, 0.4, '🐠'], 85: [6, 9.6, '🍳🐠'], 89: [5, 6.0, '🍞'],
-  118: [2, 1.2, '🍖'], 119: [6, 9.6, '🍗'] }; // mutton (Minecraft) // bread +5 (Minecraft)
+  118: [2, 1.2, '🍖'], 119: [6, 9.6, '🍗'],
+  124: [3, 1.8, '🥩'], 125: [8, 12.8, '🍖'],
+  126: [3, 1.8, '🥩'], 127: [8, 12.8, '🍖'] }; // meats (Minecraft)
 const bowDraw = { active: false, t: 0, power: 0, source: null, fullPlayed: false, startedAt: 0 };
 let bowNoArrowAt = 0;
 const arrows = [];
@@ -4971,15 +4989,68 @@ window.VoxBow = {
 };
 
 
-// ---- Sheep (0.0.0.66, Minecraft): first passive mob ----
-// Wander/graze on grass by day, flee when hurt, shear for 1-3 wool
-// (regrows), drop mutton/leather/wool + XP when killed. Multiplayer:
-// the spawning client owns/simulates each sheep and broadcasts state
-// at 2/sec; other clients render it and send damage/shear requests
-// back to the owner, so there is exactly one simulation per sheep.
-const sheepFlock = new Map(); // id -> sheep
+// ---- Passive mobs (0.0.0.66 sheep, 0.0.0.68 pig + cow, Minecraft) ----
+// Wander/graze on grass by day, flee when hurt. Sheep shear for 1-3
+// wool (regrows) and drop mutton/leather/wool; pigs drop porkchops;
+// cows drop beef/leather and can be milked with an empty bucket.
+// Multiplayer: the spawning client owns/simulates each animal and
+// broadcasts state at 2/sec; other clients render it and send
+// damage/shear requests back to the owner, so there is exactly one
+// simulation per animal.
+const sheepFlock = new Map(); // id -> animal (all types)
 let sheepSeq = 0, sheepSpawnTimer = 4, sheepSyncTimer = 0;
-const SHEEP_CAP = 8, SHEEP_HP = 8; // Minecraft sheep: 8 HP
+const SHEEP_CAP = 10; // total animals near a player
+const MOB_TYPES = { // Minecraft HP + voice + hitbox half-extents
+  sheep: { hp: 8, voice: 'baa', icon: '🐑', hw: 0.45, hh: 1.3, hd: 0.55 },
+  pig: { hp: 10, voice: 'oink', icon: '🐷', hw: 0.45, hh: 0.95, hd: 0.55 },
+  cow: { hp: 10, voice: 'moo', icon: '🐄', hw: 0.5, hh: 1.45, hd: 0.65 } };
+const mobBox = (sh) => { const t = MOB_TYPES[sh.type];
+  return [[sh.pos.x - t.hw, sh.pos.y, sh.pos.z - t.hd],
+          [sh.pos.x + t.hw, sh.pos.y + t.hh, sh.pos.z + t.hd]]; };
+function makeMobMesh(type) {
+  if (type === 'pig' || type === 'cow') {
+    const cow = type === 'cow';
+    const g = new THREE.Group();
+    const mainMat = new THREE.MeshLambertMaterial({ color: cow ? 0x8a6a52 : 0xf0a8b8 });
+    const paleMat = new THREE.MeshLambertMaterial({ color: cow ? 0xe8e0d4 : 0xe88aa0 });
+    const darkMat = new THREE.MeshLambertMaterial({ color: 0x2b2320 });
+    const bodyY = cow ? 0.92 : 0.66, bodyH = cow ? 0.72 : 0.58;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(cow ? 0.78 : 0.66, bodyH, cow ? 1.15 : 0.95), mainMat);
+    body.position.y = bodyY; body.castShadow = true; g.add(body);
+    if (cow) for (const [px, pz, pw] of [[-0.2, 0.25, 0.34], [0.24, -0.3, 0.3], [0, -0.02, 0.26]]) {
+      const patchM = new THREE.Mesh(new THREE.BoxGeometry(pw, bodyH + 0.02, pw), paleMat);
+      patchM.position.set(px, bodyY, pz); g.add(patchM); }
+    if (cow) { const udder = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.3),
+      new THREE.MeshLambertMaterial({ color: 0xe8a8b8 }));
+      udder.position.set(0, bodyY - bodyH / 2 - 0.06, -0.34); g.add(udder); }
+    const head = new THREE.Group(); head.position.set(0, cow ? 1.12 : 0.74, cow ? 0.72 : 0.58);
+    const skull = new THREE.Mesh(new THREE.BoxGeometry(cow ? 0.5 : 0.46, cow ? 0.5 : 0.46, 0.44), mainMat);
+    skull.castShadow = true; head.add(skull);
+    const snout = new THREE.Mesh(new THREE.BoxGeometry(cow ? 0.36 : 0.26, cow ? 0.28 : 0.2, 0.12), paleMat);
+    snout.position.set(0, cow ? -0.12 : -0.04, 0.27); head.add(snout);
+    for (const sx of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.02), darkMat);
+      eye.position.set(sx * 0.15, 0.06, 0.23); head.add(eye);
+      const nostril = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.02), darkMat);
+      nostril.position.set(sx * (cow ? 0.09 : 0.06), cow ? -0.12 : -0.04, 0.34); head.add(nostril);
+      const ear = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.05), mainMat);
+      ear.position.set(sx * (cow ? 0.34 : 0.28), 0.16, 0); ear.rotation.z = sx * -0.45; head.add(ear);
+      if (cow) { const horn = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 0.07), paleMat);
+        horn.position.set(sx * 0.26, 0.32, 0); horn.rotation.z = sx * -0.35; head.add(horn); }
+    }
+    g.add(head);
+    if (!cow) { const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.06), paleMat);
+      tail.position.set(0, bodyY + 0.18, -0.52); tail.rotation.x = 0.7; g.add(tail); }
+    const legs = [], legH = cow ? 0.62 : 0.4;
+    for (const [lx, lz] of [[-0.26, 0.38], [0.26, 0.38], [-0.26, -0.38], [0.26, -0.38]]) {
+      const leg = new THREE.Group(); leg.position.set(lx, legH, lz);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.18, legH, 0.18), cow ? paleMat : mainMat);
+      m.position.y = -legH / 2; m.castShadow = true; leg.add(m); g.add(leg); legs.push(leg);
+    }
+    return { group: g, body, head, cap: null, legs, woolMat: mainMat, bodyY };
+  }
+  return makeSheepMesh();
+}
 function makeSheepMesh() {
   const g = new THREE.Group();
   const woolMat = new THREE.MeshLambertMaterial({ color: 0xf2f0e8 });
@@ -5005,16 +5076,17 @@ function makeSheepMesh() {
     const m = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.52, 0.17), skinMat);
     m.position.y = -0.26; m.castShadow = true; leg.add(m); g.add(leg); legs.push(leg);
   }
-  return { group: g, body, head, cap, legs, woolMat };
+  return { group: g, body, head, cap, legs, woolMat, bodyY: 0.78 };
 }
 function spawnSheep(x, y, z, opts = {}) {
   if (sheepFlock.size >= SHEEP_CAP + 8) return null;
-  const id = opts.id || `sheep-${myNetId()}-${++sheepSeq}-${Date.now().toString(36)}`;
+  const type = MOB_TYPES[opts.type] ? opts.type : 'sheep';
+  const id = opts.id || `${type}-${myNetId()}-${++sheepSeq}-${Date.now().toString(36)}`;
   if (sheepFlock.has(id)) return sheepFlock.get(id);
-  const mesh = makeSheepMesh();
-  const sh = { id, owner: opts.owner || myNetId(), mesh,
+  const mesh = makeMobMesh(type);
+  const sh = { id, type, owner: opts.owner || myNetId(), mesh,
     pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(),
-    yaw: opts.yaw ?? Math.random() * Math.PI * 2, hp: opts.hp ?? SHEEP_HP,
+    yaw: opts.yaw ?? Math.random() * Math.PI * 2, hp: opts.hp ?? MOB_TYPES[type].hp,
     sheared: Boolean(opts.sheared), regrowAt: 0, state: 'idle',
     stateUntil: performance.now() + 1500 + Math.random() * 3000,
     graze: 0, phase: Math.random() * 6, hurtAt: 0, lastSeen: performance.now(),
@@ -5025,9 +5097,10 @@ function spawnSheep(x, y, z, opts = {}) {
   return sh;
 }
 function applyShearedVisual(sh) {
+  if (sh.type !== 'sheep') return;
   const s = sh.sheared ? 0.78 : 1; // shorn sheep look slimmer (Minecraft)
   sh.mesh.body.scale.set(s, s, 1);
-  sh.mesh.cap.visible = !sh.sheared;
+  if (sh.mesh.cap) sh.mesh.cap.visible = !sh.sheared;
 }
 function removeSheep(sh) {
   scene.remove(sh.mesh.group);
@@ -5035,20 +5108,31 @@ function removeSheep(sh) {
   sheepFlock.delete(sh.id);
 }
 function sheepBroadcast(kind, sh, extra = {}) {
-  window.VoxHandles?.broadcast?.('mob', { kind, id: sh.id, owner: sh.owner,
+  window.VoxHandles?.broadcast?.('mob', { kind, id: sh.id, type: sh.type, owner: sh.owner,
     pos: { x: sh.pos.x, y: sh.pos.y, z: sh.pos.z }, yaw: sh.yaw,
     hp: sh.hp, sheared: sh.sheared, ...extra });
 }
-function summonSheep() {
+function summonMob(type = 'sheep') {
+  if (!MOB_TYPES[type]) return 0;
   const dir = lookDir();
   const x = player.pos.x + dir.x * 2.5, z = player.pos.z + dir.z * 2.5;
   const gy = world?.groundHeight?.(Math.floor(x), Math.floor(z));
   const y = (gy === undefined || gy === null) ? player.pos.y : gy + 1.01;
-  const sh = spawnSheep(x, y, z);
+  const sh = spawnSheep(x, y, z, { type });
   if (!sh) return 0;
   sheepBroadcast('spawn', sh);
-  voxAudio.play?.('baa');
+  voxAudio.play?.(MOB_TYPES[type].voice);
   return 1;
+}
+const summonSheep = () => summonMob('sheep');
+function milkCow() { // empty bucket on a cow -> milk bucket (Minecraft)
+  const hit = raycastSheep(4.5);
+  if (!hit || hit.sheep.type !== 'cow') return false;
+  swingViewmodel(true);
+  if (!creativeMode) { invAdd(18, -1); invAdd(128, 1); }
+  voxAudio.play?.('moo'); showBlockName(128);
+  addChatMessage('Voxemere', '🥛 Milked the cow (+milk bucket — drink it to clear effects)');
+  return true;
 }
 function raycastSheep(reach = ENTITY_REACH) {
   if (!started || window.VoxGame?.isDead?.()) return null;
@@ -5057,8 +5141,7 @@ function raycastSheep(reach = ENTITY_REACH) {
   const wallDist = (wall && BLOCKS[wall.block]?.solid) ? (wall.dist ?? reach) : Infinity;
   let best = null;
   for (const sh of sheepFlock.values()) {
-    const min = [sh.pos.x - 0.45, sh.pos.y, sh.pos.z - 0.55];
-    const max = [sh.pos.x + 0.45, sh.pos.y + 1.3, sh.pos.z + 0.55];
+    const [min, max] = mobBox(sh);
     const o = [eye.x, eye.y, eye.z], d = [dir.x, dir.y, dir.z];
     let t0 = 0, t1 = reach, ok = true;
     for (let i = 0; i < 3; i++) {
@@ -5076,9 +5159,10 @@ function raycastSheep(reach = ENTITY_REACH) {
   return best;
 }
 function sheepSegHit(p0, p1) {
-  for (const sh of sheepFlock.values())
-    if (segHitsBox(p0, p1, [sh.pos.x - 0.45, sh.pos.y, sh.pos.z - 0.55],
-        [sh.pos.x + 0.45, sh.pos.y + 1.3, sh.pos.z + 0.55])) return sh;
+  for (const sh of sheepFlock.values()) {
+    const [min, max] = mobBox(sh);
+    if (segHitsBox(p0, p1, min, max)) return sh;
+  }
   return null;
 }
 function damageSheep(sh, dmg, kb, byArrow = false, actorId = myNetId()) {
@@ -5086,11 +5170,11 @@ function damageSheep(sh, dmg, kb, byArrow = false, actorId = myNetId()) {
   if (sh.owner !== myNetId()) { // owner simulates: ask them to apply it
     window.VoxHandles?.broadcast?.('mob', { kind: 'damage', id: sh.id,
       owner: sh.owner, amount: dmg, kb, by: myUsername, byId: myNetId(), byArrow });
-    flashSheep(sh); voxAudio.play?.('baa');
+    flashSheep(sh); voxAudio.play?.(MOB_TYPES[sh.type].voice);
     return true;
   }
   sh.hp -= dmg; sh.hurtAt = performance.now();
-  flashSheep(sh); voxAudio.play?.('baa');
+  flashSheep(sh); voxAudio.play?.(MOB_TYPES[sh.type].voice);
   if (kb) { const l = Math.hypot(kb.x, kb.z) || 1;
     sh.vel.x += kb.x / l * 4.2; sh.vel.z += kb.z / l * 4.2; sh.vel.y = Math.max(sh.vel.y, 3.6); }
   sh.state = 'flee'; sh.stateUntil = performance.now() + 2500;
@@ -5119,12 +5203,20 @@ function deliverSheepLoot(sh, drops, xp, msg, actorId) {
 function killSheep(sh, byArrow = false, actorId = myNetId()) {
   const { x, y, z } = sh.pos;
   const drops = [];
-  if (!sh.sheared) drops.push([98, 1]); // wool (Minecraft)
-  drops.push([118, 1 + Math.floor(Math.random() * 2)]); // 1-2 mutton
-  if (Math.random() < 0.35) drops.push([117, 1]); // leather sometimes
+  let meat = 'mutton';
+  if (sh.type === 'pig') { drops.push([124, 1 + Math.floor(Math.random() * 3)]); meat = 'porkchops'; } // 1-3
+  else if (sh.type === 'cow') {
+    drops.push([126, 1 + Math.floor(Math.random() * 3)]); meat = 'beef'; // 1-3
+    drops.push([117, Math.floor(Math.random() * 3)]); // 0-2 leather (Minecraft)
+  } else {
+    if (!sh.sheared) drops.push([98, 1]); // wool (Minecraft)
+    drops.push([118, 1 + Math.floor(Math.random() * 2)]); // 1-2 mutton
+    if (Math.random() < 0.35) drops.push([117, 1]); // leather sometimes
+  }
   spawnParticles(Math.floor(x), Math.floor(y + 0.5), Math.floor(z), 98);
-  deliverSheepLoot(sh, drops, 1 + Math.floor(Math.random() * 3),
-    byArrow ? '🐑 Sheep slain by your arrow (+mutton)' : '🐑 Sheep slain (+mutton)', actorId);
+  const name = sh.type[0].toUpperCase() + sh.type.slice(1);
+  deliverSheepLoot(sh, drops.filter(([, n]) => n > 0), 1 + Math.floor(Math.random() * 3),
+    `${MOB_TYPES[sh.type].icon} ${name} slain${byArrow ? ' by your arrow' : ''} (+${meat})`, actorId);
   sheepBroadcast('death', sh);
   removeSheep(sh);
 }
@@ -5133,6 +5225,8 @@ function shearSheep() {
   const hit = raycastSheep(4.5);
   if (!hit) { addChatMessage('Voxemere', '✂️ Use shears on a sheep to harvest wool.'); return; }
   const sh = hit.sheep;
+  if (sh.type !== 'sheep') { voxAudio.play?.('error');
+    addChatMessage('Voxemere', `✂️ You can't shear a ${sh.type} — shears are for sheep.`); return; }
   if (sh.sheared) { voxAudio.play?.('error');
     addChatMessage('Voxemere', '🐑 That sheep is already shorn — its wool will regrow.'); return; }
   if (sh.owner !== myNetId()) {
@@ -5142,6 +5236,7 @@ function shearSheep() {
   voxAudio.play?.('shear');
 }
 function applyShear(sh, actorId = myNetId()) {
+  if (sh.type !== 'sheep') return;
   sh.sheared = true; sh.regrowAt = performance.now() + 45000 + Math.random() * 45000;
   applyShearedVisual(sh);
   const n = 1 + Math.floor(Math.random() * 3); // Minecraft: 1-3 wool
@@ -5157,7 +5252,7 @@ function updateSheep(dt) {
     const owned = [...sheepFlock.values()].filter((s) => s.owner === myNetId()).length;
     const t = world?.timeOfDay?.() ?? 0.25;
     const daytime = t > 0.02 && t < 0.48;
-    if (daytime && owned < 5 && sheepFlock.size < SHEEP_CAP) {
+    if (daytime && owned < 6 && sheepFlock.size < SHEEP_CAP) {
       for (let tries = 0; tries < 8; tries++) {
         const a = Math.random() * Math.PI * 2, r = 14 + Math.random() * 18;
         const x = Math.floor(player.pos.x + Math.cos(a) * r);
@@ -5166,7 +5261,9 @@ function updateSheep(dt) {
         if (gy === undefined || gy === null) continue;
         if (world.getBlock(x, Math.floor(gy), z) !== 1) continue; // grass only
         if (world.getBlock(x, Math.floor(gy) + 1, z) !== 0) continue;
-        const sh = spawnSheep(x + 0.5, gy + 1.01, z + 0.5);
+        const roll = Math.random();
+        const sh = spawnSheep(x + 0.5, gy + 1.01, z + 0.5,
+          { type: roll < 0.5 ? 'sheep' : roll < 0.75 ? 'pig' : 'cow' });
         if (sh) sheepBroadcast('spawn', sh);
         break;
       }
@@ -5196,7 +5293,7 @@ function updateSheep(dt) {
       sh.state = roll < 0.45 ? 'walk' : roll < 0.75 ? 'graze' : 'idle';
       if (sh.state === 'walk') sh.yaw = Math.random() * Math.PI * 2;
       sh.stateUntil = now + 2000 + Math.random() * 4000;
-      if (Math.random() < 0.12 && distP < 16) voxAudio.play?.('baa');
+      if (Math.random() < 0.12 && distP < 16) voxAudio.play?.(MOB_TYPES[sh.type].voice);
     }
     const speed = sh.state === 'flee' ? 3.4 : sh.state === 'walk' ? 1.1 : 0;
     const wantX = Math.sin(sh.yaw) * speed, wantZ = Math.cos(sh.yaw) * speed;
@@ -5205,22 +5302,27 @@ function updateSheep(dt) {
     sh.vel.y -= 24 * dt;
     // Step up one block, blocked by walls/fences (no jumping fences).
     const nx = sh.pos.x + sh.vel.x * dt, nz = sh.pos.z + sh.vel.z * dt;
-    const floorAt = (x, z) => world?.floorHeight?.(Math.floor(x), Math.ceil(sh.pos.y) + 1, Math.floor(z));
+    const floorAt = (x, z) => world?.floorHeight?.(Math.floor(x), Math.floor(sh.pos.y) + 1, Math.floor(z));
     let floor = floorAt(nx, nz);
     if (floor !== undefined && floor !== null && floor + 1 - sh.pos.y > 1.05 && speed > 0) {
       sh.yaw += Math.PI * (0.6 + Math.random() * 0.8); // turn away from wall
       sh.vel.x *= -0.3; sh.vel.z *= -0.3;
     } else { sh.pos.x = nx; sh.pos.z = nz; }
     floor = floorAt(sh.pos.x, sh.pos.z);
+    const prevY = sh.pos.y;
     sh.pos.y += sh.vel.y * dt;
-    if (floor !== undefined && floor !== null && sh.pos.y <= floor + 1.01) {
+    // Land/step only: snap when stepping up <=1 block or crossing the
+    // floor top while falling (fast falls at low FPS tunnel otherwise);
+    // a platform placed overhead is above prevY and never snaps up.
+    if (floor !== undefined && floor !== null && sh.pos.y <= floor + 1.01 &&
+        (floor + 1.01 - sh.pos.y <= 1.05 || prevY >= floor + 0.96)) {
       sh.pos.y = floor + 1.01; sh.vel.y = 0;
     }
     if (sh.pos.y < -8) { sheepBroadcast('death', sh); removeSheep(sh); continue; }
     if (world?.isLava?.(sh.pos.x, sh.pos.y + 0.3, sh.pos.z) && now - (sh.lavaAt || 0) > 500) {
       sh.lavaAt = now; damageSheep(sh, 4, null, false, null); continue; }
     animateSheep(sh, dt, now, speed);
-    if (sync) flockSync.push({ id: sh.id, owner: sh.owner,
+    if (sync) flockSync.push({ id: sh.id, type: sh.type, owner: sh.owner,
       pos: { x: sh.pos.x, y: sh.pos.y, z: sh.pos.z }, yaw: sh.yaw,
       hp: sh.hp, sheared: sh.sheared, moving: speed > 0 });
   }
@@ -5237,18 +5339,23 @@ function animateSheep(sh, dt, now, speed) {
   const grazing = sh.owner === myNetId() && sh.state === 'graze';
   sh.graze += ((grazing ? 1 : 0) - sh.graze) * Math.min(1, dt * 4);
   sh.mesh.head.rotation.x = sh.graze * 0.85 + Math.sin(now * 0.001 + sh.phase) * 0.04;
-  sh.mesh.body.position.y = 0.78 + (speed > 0 ? Math.abs(Math.sin(sh.phase)) * 0.04 : 0);
+  sh.mesh.body.position.y = (sh.mesh.bodyY || 0.78) + (speed > 0 ? Math.abs(Math.sin(sh.phase)) * 0.04 : 0);
   sh.mesh.group.position.copy(sh.pos);
   sh.mesh.group.rotation.y = sh.yaw;
 }
 window.VoxMobs = {
-  list: () => [...sheepFlock.values()].map((s) => ({ id: s.id, owner: s.owner,
+  list: () => [...sheepFlock.values()].map((s) => ({ id: s.id, type: s.type, owner: s.owner,
     x: s.pos.x, y: s.pos.y, z: s.pos.z, hp: s.hp, sheared: s.sheared, state: s.state })),
-  summon: summonSheep,
-  spawnAt: (x, y, z) => { const sh = spawnSheep(x, y, z); if (sh) sheepBroadcast('spawn', sh); return sh?.id || null; },
+  summon: summonMob,
+  spawnAt: (x, y, z, type = 'sheep') => { const sh = spawnSheep(x, y, z, { type }); if (sh) sheepBroadcast('spawn', sh); return sh?.id || null; },
+  milk: milkCow,
   damage: (id, dmg) => { const sh = sheepFlock.get(id); return sh ? damageSheep(sh, dmg, null) : false; },
   shear: (id) => { const sh = sheepFlock.get(id);
-    if (!sh || sh.sheared) return false; applyShear(sh, myNetId()); return true; },
+    if (!sh || sh.type !== 'sheep' || sh.sheared) return false;
+    if (sh.owner !== myNetId()) { // owner applies it, loot routes back
+      window.VoxHandles?.broadcast?.('mob', { kind: 'shear', id: sh.id, owner: sh.owner, by: myUsername, byId: myNetId() });
+      return true; }
+    applyShear(sh, myNetId()); return true; },
   onRemote: (p) => {
     if (p?.kind === 'flock' && Array.isArray(p.sheep)) {
       for (const entry of p.sheep.slice(0, 24))
@@ -5259,15 +5366,18 @@ window.VoxMobs = {
       // Requests addressed to sheep I own:
       const mine = p?.id ? sheepFlock.get(p.id) : null;
       if (mine && mine.owner === myNetId()) {
-        if (p.kind === 'damage') damageSheep(mine, Math.min(20, p.amount || 0), p.kb, Boolean(p.byArrow), p.byId || null);
+        if (p.kind === 'damage') damageSheep(mine, Math.min(20, p.amount || 0),
+          (p.kb && [p.kb.x, p.kb.z].every(Number.isFinite)) ? p.kb : null,
+          Boolean(p.byArrow), p.byId || null);
         if (p.kind === 'shear' && !mine.sheared) applyShear(mine, p.byId || null);
       }
       return;
     }
     if (p.kind === 'loot') { // sheep loot addressed to me (I killed/sheared it)
       if (p.to === myNetId() && p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite)) {
-        for (const [id, n] of (Array.isArray(p.drops) ? p.drops : []))
-          if (BLOCKS[id] && Number.isFinite(n) && n > 0) spawnDrop(p.pos.x, p.pos.y + 0.5, p.pos.z, id, Math.min(64, n));
+        for (const entry of (Array.isArray(p.drops) ? p.drops : [])) {
+          const [id, n] = Array.isArray(entry) ? entry : [];
+          if (BLOCKS[id] && Number.isFinite(n) && n > 0) spawnDrop(p.pos.x, p.pos.y + 0.5, p.pos.z, id, Math.min(64, n)); }
         if (p.xp) window.VoxXP?.gain?.(Math.min(10, p.xp));
         if (p.msg) addChatMessage('Voxemere', String(p.msg).slice(0, 120));
       }
@@ -5278,11 +5388,12 @@ window.VoxMobs = {
     if (!p.pos || ![p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite)) return; // malformed
     let sh = sheepFlock.get(p.id);
     if (!sh) sh = spawnSheep(p.pos?.x || 0, p.pos?.y || 0, p.pos?.z || 0,
-      { id: p.id, owner: p.owner, yaw: p.yaw, hp: p.hp, sheared: p.sheared });
+      { id: p.id, type: p.type, owner: p.owner, yaw: p.yaw, hp: p.hp, sheared: p.sheared });
     if (!sh) return;
     sh.lastSeen = performance.now(); sh.moving = Boolean(p.moving);
     if (p.pos) sh.targetPos.set(p.pos.x, p.pos.y, p.pos.z);
-    sh.targetYaw = p.yaw ?? sh.targetYaw; sh.hp = p.hp ?? sh.hp;
+    if (Number.isFinite(p.yaw)) sh.targetYaw = p.yaw;
+    if (Number.isFinite(p.hp)) sh.hp = p.hp;
     if (Boolean(p.sheared) !== sh.sheared) { sh.sheared = Boolean(p.sheared); applyShearedVisual(sh); }
   },
 };
@@ -6500,6 +6611,8 @@ window.VoxWorld = world;
   let reconciling = false;
   const spillChest = (x, y, z, drop) => {
     const k = chestKey(x, y, z);
+    if (chestState.open?.x === x && chestState.open?.y === y &&
+        chestState.open?.z === z) closeChest(); // never a ghost panel
     if (!chests[k]) return;
     if (drop) for (const s of chests[k])
       if (s) spawnDrop(x + .5, y + .5, z + .5, s.id, s.count, { dur: s.dur });
@@ -6794,6 +6907,7 @@ const voxGameHooks = {
   raycastMob: () => raycastSheep(),
   damageMob: (hit, dmg) => damageSheep(hit.sheep, dmg, hit.direction),
   summonSheep: () => summonSheep(),
+  summonMob: (type) => summonMob(type),
   armourPoints: () => armourPoints(),
   wearArmour: (raw) => wearArmour(raw),
   onHurt: () => { window.__voxLastFlashAt = performance.now(); voxAudio.play?.('hurt'); triggerHurt(localCharacter); player.squash = 0.4;
