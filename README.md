@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.29**
+**Version 0.0.0.30**
 
 ## Play
 
@@ -11,6 +11,11 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.30
+
+- Update banner tap reload fixed: clears caches/service workers,
+  cache-bust reload with fallback, banner always tappable on top.
 
 ## What's new in 0.0.0.29
 
