@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.81</title>
+<title>Voxemere 0.0.0.82</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1507,7 +1507,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.81</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.82</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1578,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.81</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.82</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1673,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.81 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.82 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1704,9 +1704,10 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>Torches: craft 4 from 1 coal/charcoal + 1 stick — they light the dark (place on/against a solid block; mining the support pops them off)</li>
 <li>Ladders: craft 3 from 7 sticks and place them against a wall — hold W / joystick forward (or Jump) to climb, Crouch to hold on, let go to slide down slowly. Mining the wall pops them off</li>
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
+<li>🔮 Enchanting: mine lapis lazuli ore deep underground (stone pickaxe or better, drops 4–8 lapis), make obsidian by pouring water onto a lava source (diamond pickaxe only to harvest it), gather sugar cane from shores (3 cane = 3 paper, 3 paper + leather = a book), then craft an enchanting table from 4 obsidian + 2 diamonds + 1 book. Hold a tool, bow or armour piece and use the table: three offers costing 1/2/3 lapis + 1/2/3 XP levels (Sharpness, Efficiency, Fortune, Power, Protection, Unbreaking). Bookshelves don't boost it yet. /enchant works too</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.81';
+<script>window.__VOX_VERSION='0.0.0.82';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1729,7 +1730,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.81';
+const VOXEMERE_VERSION = '0.0.0.82';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2730,11 +2731,11 @@ function vmSetHeld(id){
       }
     }
     vmBlock = grp;
-  } else if ([18,19,22,23,60,62,63,117,118,119,124,125,126,127,128,129,130,131,132,142,143,144,145,146,148].includes(id)) {
+  } else if ([18,19,22,23,60,62,63,117,118,119,124,125,126,127,128,129,130,131,132,142,143,144,145,146,148,150,152,153,154].includes(id)) {
     // Items, not blocks: grey bucket with coloured contents / brown boat /
     // leather hide / mutton, smaller so the hand holds no weird cube.
-    const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : id === 117 ? 0xa9743f : id === 118 ? 0xd97b7b : id === 119 ? 0x9a5a3a : id === 124 ? 0xf0a0a8 : id === 125 ? 0xc97a5a : id === 126 ? 0xb84a4a : id === 127 ? 0x7a4a30 : id === 129 || id === 130 ? 0xf4efe2 : id === 131 ? 0xe8a0a8 : id === 132 ? 0xc98d54 : id === 142 ? 0x8a5a4a : id === 143 || id === 144 ? 0xe8e2d4 : id === 145 ? 0x7a2a2a : id === 148 ? 0x4a4a52 : 0xb8bec6, depthTest: false });
-    const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : id === 60 ? 0xffffff : id === 62 ? 0xe8e2d4 : id === 63 ? 0x33333a : id === 117 ? 0x8a5a33 : id === 118 ? 0xf2d8ae : id === 119 ? 0x6e4a28 : id === 124 ? 0xf6c8c8 : id === 125 ? 0x9a5a3a : id === 126 ? 0xd97b7b : id === 127 ? 0x5a3620 : id === 128 ? 0xffffff : id === 129 ? 0xffffff : id === 130 ? 0xe8dcc0 : id === 131 ? 0xf2c8c8 : id === 132 ? 0xa9743f : id === 142 ? 0xa9745a : id === 143 || id === 144 ? 0xf4efe2 : id === 145 ? 0xb84a3a : id === 148 ? 0xf97316 : 0x6b7280;
+    const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : id === 117 ? 0xa9743f : id === 118 ? 0xd97b7b : id === 119 ? 0x9a5a3a : id === 124 ? 0xf0a0a8 : id === 125 ? 0xc97a5a : id === 126 ? 0xb84a4a : id === 127 ? 0x7a4a30 : id === 129 || id === 130 ? 0xf4efe2 : id === 131 ? 0xe8a0a8 : id === 132 ? 0xc98d54 : id === 142 ? 0x8a5a4a : id === 143 || id === 144 ? 0xe8e2d4 : id === 145 ? 0x7a2a2a : id === 148 ? 0x4a4a52 : id === 150 ? 0x2456c8 : id === 152 ? 0x7ac74f : id === 153 ? 0xf4efe2 : id === 154 ? 0x8a4a3a : 0xb8bec6, depthTest: false });
+    const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : id === 60 ? 0xffffff : id === 62 ? 0xe8e2d4 : id === 63 ? 0x33333a : id === 117 ? 0x8a5a33 : id === 118 ? 0xf2d8ae : id === 119 ? 0x6e4a28 : id === 124 ? 0xf6c8c8 : id === 125 ? 0x9a5a3a : id === 126 ? 0xd97b7b : id === 127 ? 0x5a3620 : id === 128 ? 0xffffff : id === 129 ? 0xffffff : id === 130 ? 0xe8dcc0 : id === 131 ? 0xf2c8c8 : id === 132 ? 0xa9743f : id === 142 ? 0xa9745a : id === 143 || id === 144 ? 0xf4efe2 : id === 145 ? 0xb84a3a : id === 148 ? 0xf97316 : id === 150 ? 0x4a7fe0 : id === 152 ? 0xa8e07a : id === 153 ? 0xffffff : id === 154 ? 0xd9c8a8 : 0x6b7280;
     const top = new THREE.MeshLambertMaterial({ color: topC, depthTest: false });
     vmBlock = new THREE.Mesh(new THREE.CylinderGeometry(id===62||id===129?0.025:id===23?0.16:id===130?0.075:0.11, id===62||id===129?0.025:id===23?0.13:id===130?0.095:0.085, id===62?0.52:id===129?0.34:id === 23 ? 0.10 : id===130?0.17:0.20, id===23?4:12),
       [side, top, side]);
@@ -3004,10 +3005,10 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12 };
 const isCropId = (id) => (id >= 95 && id <= 97) || (id >= 136 && id <= 141); // wheat/carrot/potato stages (world-only)
 const cropItemId = (id) => id <= 97 ? 87 : id <= 138 ? 133 : 134; // pick-block / immature drop
-const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
+const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113, 149:150 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
   { out: 15, outCount: 1, needs: { 5: 4 }, label: 'Crafting Table ← 4 Planks' },
@@ -3084,7 +3085,10 @@ const RECIPES = [
   { out: 116, outCount: 1, needs: { 41: 2 }, label: 'Shears ← 2 Iron Ingots' },
   { out: 144, outCount: 3, needs: { 143: 1 }, label: '3× Bone Meal ← 1 Bone' },
   { out: 147, outCount: 1, needs: { 146: 5, 7: 4 }, label: 'TNT ← 5 Gunpowder + 4 Sand' },
-  { out: 148, outCount: 1, needs: { 41: 1, 63: 1 }, label: 'Flint & Steel ← 1 Iron Ingot + 1 Flint' }
+  { out: 148, outCount: 1, needs: { 41: 1, 63: 1 }, label: 'Flint & Steel ← 1 Iron Ingot + 1 Flint' },
+  { out: 153, outCount: 3, needs: { 152: 3 }, label: '3× Paper ← 3 Sugar Cane' },
+  { out: 154, outCount: 1, needs: { 153: 3, 117: 1 }, label: 'Book ← 3 Paper + 1 Leather' },
+  { out: 155, outCount: 1, needs: { 151: 4, 47: 2, 154: 1 }, label: 'Enchanting Table ← 4 Obsidian + 2 Diamonds + 1 Book' }
 ];
 // Smelting (Minecraft furnace): 1 coal/charcoal smelts up to 8 items.
 const SMELT = [
@@ -3113,18 +3117,26 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'], 116:['shears','shears'], 148:['flint_and_steel','flint'],
   90:['hoe','wood'], 91:['hoe','stone'], 92:['hoe','iron'], 93:['hoe','diamond'], 94:['hoe','gold'] };
 const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64, shears: 238, flint: 64 }; // Minecraft durability
-const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52], axe: [4,5,15,77,78,79,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115],
+const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,155], axe: [4,5,15,77,78,79,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115],
   shovel: [1,2,7,13,14,86], sword: [6,98], bow: [], shield: [], fishing_rod: [],
   hoe: [6,95,96,97,136,137,138,139,140,141], shears: [6,98], flint_and_steel: [] }; // shears cut leaves/wool fast (Minecraft) // hoes clear leaves/crops fast (Minecraft)
 function toolSpeed(id, block) {
   const t = TOOL_INFO[id]; if (!t) return 1;
   if (!TOOL_BLOCKS[t[0]].includes(block)) return 1;
-  return t[1] === 'gold' ? 12 : t[1] === 'diamond' ? 8 : t[1] === 'iron' ? 6 : t[1] === 'stone' ? 3.5 : 2; // Minecraft-ish speed multipliers
+  const base = t[1] === 'gold' ? 12 : t[1] === 'diamond' ? 8 : t[1] === 'iron' ? 6 : t[1] === 'stone' ? 3.5 : 2; // Minecraft-ish speed multipliers
+  const eff = heldEnch('efficiency'); // Efficiency adds level^2+1 (Minecraft)
+  return eff ? base + eff * eff + 1 : base;
 }
 function wearHeldTool(n = 1) {
   if (creativeMode) return;
   const slot = inventory.slots[27 + inventory.selected];
   if (!slot || !TOOL_INFO[slot.id]) return;
+  // Unbreaking (Minecraft): each point of wear has a 1/(level+1)
+  // chance to actually apply.
+  const unb = enchLevel(slot, 'unbreaking');
+  if (unb) { let applied = 0;
+    for (let i = 0; i < n; i++) if (Math.random() < 1 / (unb + 1)) applied++;
+    n = applied; if (!n) return; }
   const max = TOOL_MAX_DUR[TOOL_INFO[slot.id][1]];
   slot.dur = (slot.dur ?? max) - n;
   if (slot.dur <= 0) {
@@ -3155,9 +3167,12 @@ function wearArmour(rawDamage) {
   inventory.armour = inventory.armour.map((s) => {
     if (!s) return null;
     const max = armourInfo(s.id).maxDur;
-    const dur = (s.dur ?? max) - loss;
+    // Unbreaking on armour (Minecraft): 60% + 40/(level+1) chance to wear.
+    const unb = enchLevel(s, 'unbreaking');
+    const pieceLoss = unb && Math.random() >= 0.6 + 0.4 / (unb + 1) ? 0 : loss;
+    const dur = (s.dur ?? max) - pieceLoss;
     if (dur <= 0) { broke.push(s.id); return null; }
-    return { id: s.id, count: 1, dur };
+    return { ...s, count: 1, dur };
   });
   for (const id of broke) {
     addChatMessage('Voxemere', `Your ${BLOCKS[id].name} broke!`);
@@ -3168,6 +3183,119 @@ function wearArmour(rawDamage) {
   if (typeof updateMultiplayer === 'function') updateMultiplayer.forceSend = true;
   return broke;
 }
+
+// ---- Enchanting (0.0.0.82, Minecraft) -------------------------------------
+// Slot metadata `ench: {name: level}` rides beside `dur` everywhere a
+// stack travels (cleanSlot/invAdd/drops/chest/death/export/DB). The
+// table offers 3 options for the held item costing 1/2/3 lapis and
+// 1/2/3 XP levels (no bookshelf boost yet — documented); offers are
+// seeded and only reroll after a successful enchant, like Minecraft.
+const ENCHANTS = {
+  sharpness:  { label: 'Sharpness',  max: 5 },
+  efficiency: { label: 'Efficiency', max: 5 },
+  fortune:    { label: 'Fortune',    max: 3 },
+  power:      { label: 'Power',      max: 5 },
+  protection: { label: 'Protection', max: 4 },
+  unbreaking: { label: 'Unbreaking', max: 3 },
+};
+function applicableEnchants(id) {
+  const t = TOOL_INFO[id]?.[0];
+  if (t === 'sword' || t === 'axe') return ['sharpness', 'unbreaking'];
+  if (t === 'pickaxe' || t === 'shovel' || t === 'hoe')
+    return ['efficiency', 'fortune', 'unbreaking'];
+  if (t === 'bow') return ['power', 'unbreaking'];
+  if (armourInfo(id)) return ['protection', 'unbreaking'];
+  if (t) return ['unbreaking']; // shield/rod/shears/flint & steel
+  return [];
+}
+const isEnchantable = (id) => applicableEnchants(id).length > 0;
+function cleanEnch(id, ench) {
+  if (!ench || typeof ench !== 'object' || !isEnchantable(id)) return undefined;
+  const out = {};
+  for (const [name, lvl] of Object.entries(ench)) {
+    if (!ENCHANTS[name] || !applicableEnchants(id).includes(name)) continue;
+    const n = Math.floor(lvl);
+    if (Number.isFinite(n) && n >= 1) out[name] = Math.min(ENCHANTS[name].max, n);
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+const enchLevel = (slot, name) => slot?.ench?.[name] || 0;
+const heldSlot = () => inventory.slots[27 + inventory.selected] || null;
+const heldEnch = (name) => enchLevel(heldSlot(), name);
+const enchEqual = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
+function enchText(slot) {
+  if (!slot?.ench) return '';
+  const roman = ['', 'I', 'II', 'III', 'IV', 'V'];
+  return Object.entries(slot.ench)
+    .map(([n, l]) => `${ENCHANTS[n].label} ${roman[l] || l}`).join(', ');
+}
+function protectionLevels() {
+  return (inventory.armour || []).reduce(
+    (sum, s) => sum + enchLevel(s, 'protection'), 0);
+}
+let enchantSeed = (() => { try {
+  let s = +localStorage.getItem('vox-enchant-seed');
+  if (!s) { s = (Math.random() * 2 ** 31) | 0;
+    localStorage.setItem('vox-enchant-seed', String(s)); }
+  return s; } catch { return 12345; } })();
+function enchantOptions(slot) {
+  if (!slot || !isEnchantable(slot.id)) return [];
+  const pool = applicableEnchants(slot.id)
+    .filter((n) => enchLevel(slot, n) < ENCHANTS[n].max);
+  if (!pool.length) return [];
+  return [1, 2, 3].map((tier) => {
+    let h = (enchantSeed ^ Math.imul(slot.id, 374761393) ^
+      Math.imul(tier, 668265263)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+    // Rotate through the pool so the three offers differ when the
+    // item has more than one applicable enchantment.
+    const name = pool[(Math.abs(h) + tier - 1) % pool.length];
+    const level = Math.min(ENCHANTS[name].max,
+      Math.max(enchLevel(slot, name) + 1, tier));
+    return { name, level, lapis: tier, levels: tier };
+  });
+}
+// Apply one table option to the held item. Returns a result object;
+// refuses (without consuming anything) on missing lapis/levels.
+function enchantHeld(tier) {
+  const slot = heldSlot();
+  const opt = enchantOptions(slot)[tier - 1];
+  if (!slot || !opt) return { ok: false, why: 'Hold enchantable gear (tool, bow or armour), then use the table.' };
+  if (!creativeMode) {
+    if (invCount(150) < opt.lapis)
+      return { ok: false, why: `Need ${opt.lapis} lapis lazuli (mine lapis ore deep underground).` };
+    if ((window.VoxXP?.level?.() || 0) < opt.levels)
+      return { ok: false, why: `Need ${opt.levels} XP level${opt.levels > 1 ? 's' : ''} — kill mobs or mine ore.` };
+    invAdd(150, -opt.lapis);
+    window.VoxXP.spendLevels(opt.levels);
+  }
+  slot.ench = { ...(slot.ench || {}), [opt.name]: opt.level };
+  enchantSeed = (Math.random() * 2 ** 31) | 0; // reroll offers (Minecraft)
+  try { localStorage.setItem('vox-enchant-seed', String(enchantSeed)); } catch {}
+  syncInv(); saveInventory(); renderHotbar(); renderInventory();
+  voxAudio.play?.('craft');
+  const roman = ['', 'I', 'II', 'III', 'IV', 'V'][opt.level] || opt.level;
+  addChatMessage('Voxemere',
+    `🔮 Enchanted ${BLOCKS[slot.id].name} with ${ENCHANTS[opt.name].label} ${roman}!`);
+  return { ok: true, ...opt };
+}
+// /enchant + tests: set an enchantment on the held item directly.
+function setHeldEnchant(name, level) {
+  const slot = heldSlot();
+  if (!slot || !ENCHANTS[name] || !applicableEnchants(slot.id).includes(name))
+    return false;
+  const n = Math.max(0, Math.min(ENCHANTS[name].max, Math.floor(level) || 0));
+  slot.ench = { ...(slot.ench || {}) };
+  if (n) slot.ench[name] = n; else delete slot.ench[name];
+  if (!Object.keys(slot.ench).length) delete slot.ench;
+  syncInv(); saveInventory(); renderHotbar(); renderInventory();
+  return true;
+}
+window.VoxEnchant = { options: () => enchantOptions(heldSlot()),
+  enchantHeld, setHeld: setHeldEnchant, held: heldEnch,
+  protection: protectionLevels, text: enchText, clean: cleanEnch,
+  applicable: applicableEnchants };
+
 const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎', 25:'🪵',
   26:'⛏️', 27:'⛏️', 28:'🪓', 29:'🪓', 30:'🥄', 31:'🥄', 32:'🗡️', 33:'🗡️',
   34:'⚫', 35:'⚫', 36:'🔥', 37:'⚫', 38:'🔥',
@@ -3177,7 +3305,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
-  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥' };
+  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { leather: '#c98d54', iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3215,6 +3343,13 @@ function itemTitle(id) {
   if (id === 146) return 'gunpowder · dropped by creepers · 5 + 4 sand crafts TNT';
   if (id === 147) return 'tnt · light it with flint & steel · 4s fuse, big boom';
   if (id === 148) return 'flint and steel · use on TNT to light it · 64 durability';
+  if (id === 149) return 'lapis lazuli ore · deep underground · stone pickaxe or better';
+  if (id === 150) return 'lapis lazuli · enchanting fuel (1–3 per enchant)';
+  if (id === 151) return 'obsidian · water on a lava source · diamond pickaxe only';
+  if (id === 152) return 'sugar cane · grows on shores · 3 crafts 3 paper';
+  if (id === 153) return 'paper · 3 + leather crafts a book';
+  if (id === 154) return 'book · enchanting table = 4 obsidian + 2 diamonds + book';
+  if (id === 155) return 'enchanting table · hold gear, use it, spend lapis + XP levels';
   if (id === 98) return 'white wool · shear a sheep, or craft from 4 string · bed = 3 wool + 3 planks';
   if (id === 89) return 'bread · food +5 hunger';
   if (id === 87) return 'wheat seeds · plant on farmland';
@@ -3246,13 +3381,17 @@ function cleanSlot(s) {
   const max = itemMaxDur(s.id);
   if (max && Number.isFinite(s.dur))
     out.dur = Math.max(1, Math.min(max, Math.floor(s.dur)));
+  const ench = cleanEnch(s.id, s.ench); // enchantments survive saves (0.0.0.82)
+  if (ench) { out.ench = ench; out.count = 1; } // enchanted gear never stacks
   return out;
 }
 // Validate a saved/imported armour slot: right piece for the slot only.
 function cleanArmourSlot(s, slot) {
   const clean = cleanSlot(s);
   if (!clean || armourInfo(clean.id)?.slot !== slot) return null;
-  return { id: clean.id, count: 1, ...(clean.dur !== undefined ? { dur: clean.dur } : {}) };
+  return { id: clean.id, count: 1,
+    ...(clean.dur !== undefined ? { dur: clean.dur } : {}),
+    ...(clean.ench ? { ench: clean.ench } : {}) };
 }
 const cleanArmour = (arr) => [0, 1, 2, 3].map(
   (slot) => cleanArmourSlot(Array.isArray(arr) ? arr[slot] : null, slot));
@@ -3323,11 +3462,11 @@ function invAdd(id, n, opts = {}) {
   n = Math.trunc(n); if (!n) return 0; // no fractional stacks from remote give
   if (n > 0) {
     // A damaged tool keeps its durability: it never merges into a stack.
-    if (Number.isFinite(opts.dur) && itemMaxDur(id)) {
+    if ((Number.isFinite(opts.dur) || opts.ench) && itemMaxDur(id)) {
       for (let i = 0; i < 36; i++) {
         const idx = i < 9 ? 27 + i : i - 9;
         if (!inventory.slots[idx]) {
-          inventory.slots[idx] = cleanSlot({ id, count: 1, dur: opts.dur });
+          inventory.slots[idx] = cleanSlot({ id, count: 1, dur: opts.dur, ench: opts.ench });
           syncInv(); saveInventory(); renderHotbar(); renderInventory();
           return 1;
         }
@@ -3365,7 +3504,7 @@ function invAdd(id, n, opts = {}) {
 function swapSlots(a, b) {
   if (a === b) return;
   const A = inventory.slots[a], B = inventory.slots[b];
-  if (A && B && A.id === B.id && A.count < stackMax(A.id)) { // merge stacks
+  if (A && B && A.id === B.id && !A.ench && !B.ench && A.count < stackMax(A.id)) { // merge stacks (never enchanted)
     const take = Math.min(stackMax(A.id) - A.count, B.count);
     A.count += take; B.count -= take;
     if (B.count <= 0) inventory.slots[b] = null;
@@ -3407,7 +3546,7 @@ function swapRefs(a, b) {
     return false;
   }
   if (typeof a === 'number' && typeof b === 'number' && A && B && A.id === B.id &&
-      A.count < stackMax(A.id)) { // merge stacks (inventory only)
+      !A.ench && !B.ench && A.count < stackMax(A.id)) { // merge stacks (inventory only, never enchanted)
     const take = Math.min(stackMax(A.id) - A.count, B.count);
     A.count += take; B.count -= take;
     if (B.count <= 0) inventory.slots[b] = null;
@@ -3490,7 +3629,7 @@ function renderHotbar() {
     d.className = 'hot-slot' + (i === inventory.selected ? ' selected' : '') + (s ? '' : ' empty');
     d.style.backgroundPosition = s ? tileBg(BLOCK_TILE[id] ?? 3) : '0 0';
     if (!s || armourInfo(id)) d.style.backgroundImage = 'none';
-    d.title = s ? itemTitle(id) : '';
+    d.title = s ? itemTitle(id) + (enchText(s) ? ` · 🔮 ${enchText(s)}` : '') : '';
     d.innerHTML = s ? `${itemBadge(id)}${durBar(s)}${armourInfo(id) && !creativeMode ? '' : `<span class="count">${creativeMode ? '∞' : s.count}</span>`}` : '';
     d.addEventListener('pointerdown', (e) => { e.preventDefault(); selectSlot(i); });
     return d;
@@ -3503,7 +3642,7 @@ function renderHotbar() {
   { const oh = document.getElementById('offhand-hud');
     if (oh) { const s = inventory.offhand;
       oh.className = s ? '' : 'empty';
-      oh.title = s ? `${itemTitle(s.id)} — offhand (F swaps hands${s.id === 80 ? '; hold to block' : ''})`
+      oh.title = s ? `${itemTitle(s.id)}${enchText(s) ? ` · 🔮 ${enchText(s)}` : ''} — offhand (F swaps hands${s.id === 80 ? '; hold to block' : ''})`
                    : 'Offhand — F swaps hands; put a shield here to block with a sword out';
       oh.innerHTML = s ? `${itemBadge(s.id) || '▦'}${durBar(s)}${s.count > 1 ? `<span class="count">${s.count}</span>` : ''}` : '🛡️';
     } }
@@ -3515,7 +3654,7 @@ function slotEl(s, idx) {
   const d = document.createElement('div');
   d.className = 'inv-slot' + (s ? '' : ' empty');
   d.dataset.slot = idx; d.dataset.blockId = s ? s.id : 0;
-  d.title = s ? itemTitle(s.id) : '';
+  d.title = s ? itemTitle(s.id) + (enchText(s) ? ` · 🔮 ${enchText(s)}` : '') : '';
   d.innerHTML = s ? `${armourInfo(s.id) ? '' : `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>`}${itemBadge(s.id)}${durBar(s)}${armourInfo(s.id) && !creativeMode ? '' : `<span class="count">${creativeMode ? '∞' : s.count}</span>`}` : '';
   if (invPicked === idx) d.classList.add('picked');
   d.addEventListener('click', (ev) => {
@@ -3532,12 +3671,12 @@ function slotEl(s, idx) {
       const range = idx >= 27 ? [0,27] : [27,36];
       let left = s.count;
       for (let i = range[0]; i < range[1] && left > 0; i++) { const t = inventory.slots[i];
-        if (t?.id === s.id && t.count < stackMax(s.id)) { const take = Math.min(stackMax(s.id)-t.count, left); t.count += take; left -= take; } }
+        if (t?.id === s.id && !t.ench && !s.ench && t.count < stackMax(s.id)) { const take = Math.min(stackMax(s.id)-t.count, left); t.count += take; left -= take; } }
       for (let i = range[0]; i < range[1] && left > 0; i++) if (!inventory.slots[i]) {
         const take = Math.min(stackMax(s.id), left);
-        inventory.slots[i] = cleanSlot({ id: s.id, count: take, dur: left === s.count ? s.dur : undefined });
+        inventory.slots[i] = cleanSlot({ id: s.id, count: take, dur: left === s.count ? s.dur : undefined, ench: s.ench });
         left -= take; }
-      inventory.slots[idx] = left > 0 ? cleanSlot({ id: s.id, count: left, dur: s.dur }) : null;
+      inventory.slots[idx] = left > 0 ? cleanSlot({ id: s.id, count: left, dur: s.dur, ench: s.ench }) : null;
       syncInv(); saveInventory(); renderHotbar(); renderInventory(); voxAudio.play?.('click'); return;
     }
     if (invPicked === null) { if (s) { invPicked = idx; renderInventory(); } return; }
@@ -3551,7 +3690,7 @@ function armourSlotEl(slot) {
   const d = document.createElement('div');
   d.className = 'inv-slot armour-slot' + (s ? '' : ' empty');
   d.dataset.armourSlot = slot; d.dataset.blockId = s ? s.id : 0;
-  d.title = s ? itemTitle(s.id) : `${ARMOUR_SLOT_NAMES[slot]} slot — tap a piece, then tap here`;
+  d.title = s ? itemTitle(s.id) + (enchText(s) ? ` · 🔮 ${enchText(s)}` : '') : `${ARMOUR_SLOT_NAMES[slot]} slot — tap a piece, then tap here`;
   d.innerHTML = s
     ? `${itemBadge(s.id)}${durBar(s)}`
     : `<span class="armour-ghost">${ARMOUR_BADGE[slot]}</span>`;
@@ -3829,7 +3968,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01};
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,155:2.2}; // obsidian is slow even with diamond (Minecraft 50 hardness)
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -3885,7 +4024,7 @@ function updateBreaking(dt) {
   if (!breaking.active || !started || inventoryOpen || noBuildMode()) { if (!breaking.active || noBuildMode()) crackMesh.visible=false; return; }
   const hit = currentTarget();
   if (!hit || (hit.block === 11 && !creativeMode)) { stopBreaking(); breaking.active = true; return; }
-  const key = `${hit.x},${hit.y},${hit.z},${hit.block},${inventory.hotbar[inventory.selected]}`;
+  const key = `${hit.x},${hit.y},${hit.z},${hit.block},${inventory.hotbar[inventory.selected]},${heldEnch('efficiency')}`;
   if (key !== breaking.key) { breaking.key = key; breaking.progress = 0; breaking.stage = -1; }
   breaking.progress += creativeMode ? 10 : dt * toolSpeed(inventory.hotbar[inventory.selected], hit.block) / (HARDNESS[hit.block] ?? .8); // creative: instant, right tool faster
   const stage = Math.min(9, Math.floor(breaking.progress * 10));
@@ -3949,12 +4088,12 @@ const FISH_TINT = { 81: 0x8a5a33, 82: 0x9db8c4, 83: 0xd9a066, 84: 0xe07856, 85: 
   117: 0xa9743f, 118: 0xd97b7b, 119: 0x9a5a3a,
   124: 0xf0a0a8, 125: 0xc97a5a, 126: 0xb84a4a, 127: 0x7a4a30, 128: 0xf4f4f4,
   129: 0xf4efe2, 130: 0xe8dcc0, 131: 0xe8a0a8, 132: 0xc98d54,
-  133: 0xf07d1a, 134: 0xc8a165, 135: 0xa9743f, 142: 0x8a5a4a, 143: 0xe8e2d4, 144: 0xf4efe2, 145: 0x8a2a2a, 146: 0x6b7280, 147: 0xc22e22, 148: 0x8a8f98 }; // farm + animal-drop tints too
+  133: 0xf07d1a, 134: 0xc8a165, 135: 0xa9743f, 142: 0x8a5a4a, 143: 0xe8e2d4, 144: 0xf4efe2, 145: 0x8a2a2a, 146: 0x6b7280, 147: 0xc22e22, 148: 0x8a8f98, 150: 0x2456c8, 152: 0x7ac74f, 153: 0xf4efe2, 154: 0x8a4a3a }; // farm + animal-drop tints too
 const drops = [];
 function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   // Merge with nearby same-item drop up to 64 (thrown drops stay separate)
   for (const d of opts.thrown ? [] : drops) {
-    if (d.id === id && (d.dur ?? null) === (opts.dur ?? null) && d.count < stackMax(id) && d.pos.distanceTo(new THREE.Vector3(x, y, z)) < 1.6) {
+    if (d.id === id && (d.dur ?? null) === (opts.dur ?? null) && enchEqual(d.ench, opts.ench) && d.count < stackMax(id) && d.pos.distanceTo(new THREE.Vector3(x, y, z)) < 1.6) {
       const take = Math.min(stackMax(id) - d.count, count); d.count += take; count -= take;
       if (!count) return d;
     }
@@ -3974,7 +4113,8 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   mesh.castShadow = true;
   const pos = new THREE.Vector3(x, y, z);
   mesh.position.copy(pos); scene.add(mesh);
-  const d = { id, count, dur: Number.isFinite(opts.dur) ? opts.dur : undefined, pos, vel: opts.vel || new THREE.Vector3((Math.random()-.5)*1.6, 3.2, (Math.random()-.5)*1.6),
+  const d = { id, count, dur: Number.isFinite(opts.dur) ? opts.dur : undefined,
+    ench: cleanEnch(id, opts.ench), pos, vel: opts.vel || new THREE.Vector3((Math.random()-.5)*1.6, 3.2, (Math.random()-.5)*1.6),
     mesh, age: 0, life: 300, pickupDelay: opts.pickupDelay ?? 0.4 };
   drops.push(d); return d;
 }
@@ -3988,7 +4128,7 @@ function updateDrops(dt) {
     // merge nearby same item
     for (let j = drops.length - 1; j > i; j--) {
       const o = drops[j];
-      if (o.id === d.id && (o.dur ?? null) === (d.dur ?? null) && d.count < stackMax(d.id) && d.age > (d.pickupDelay ?? 0.4) && o.age > (o.pickupDelay ?? 0.4) && d.pos.distanceTo(o.pos) < 1.2) {
+      if (o.id === d.id && (o.dur ?? null) === (d.dur ?? null) && enchEqual(o.ench, d.ench) && d.count < stackMax(d.id) && d.age > (d.pickupDelay ?? 0.4) && o.age > (o.pickupDelay ?? 0.4) && d.pos.distanceTo(o.pos) < 1.2) {
         const take = Math.min(stackMax(d.id) - d.count, o.count); d.count += take; o.count -= take;
         if (o.count <= 0) { removeDropMesh(o); drops.splice(j, 1); }
       }
@@ -4022,7 +4162,7 @@ function updateDrops(dt) {
       const k = 1 - Math.exp(-8 * dt);
       d.pos.x += (player.pos.x-d.pos.x)*k; d.pos.y += (player.pos.y+0.8-d.pos.y)*k; d.pos.z += (player.pos.z-d.pos.z)*k;
       if (dist < 1.15) {
-        const got = invAdd(d.id, d.count, { dur: d.dur });
+        const got = invAdd(d.id, d.count, { dur: d.dur, ench: d.ench });
         if (got > 0) { voxAudio.play?.('click'); showBlockName(d.id); }
         d.count -= got;
         if (d.count <= 0) { removeDropMesh(d); drops.splice(i, 1); continue; }
@@ -4031,7 +4171,7 @@ function updateDrops(dt) {
     if (d.life <= 0) { removeDropMesh(d); drops.splice(i, 1); }
   }
 }
-window.VoxDrops = { dropHeld: () => dropHeld(false), sprinting: () => doubleWSprint, spawn: spawnDrop, list: () => drops.map((d) => ({ id: d.id, count: d.count, dur: d.dur ?? null })) };
+window.VoxDrops = { dropHeld: () => dropHeld(false), sprinting: () => doubleWSprint, spawn: spawnDrop, list: () => drops.map((d) => ({ id: d.id, count: d.count, dur: d.dur ?? null, ench: d.ench || null })) };
 function dropHeld(all = false) { // Minecraft Q / Ctrl+Q
   if (!started || inventoryOpen) return false;
   const idx = 27 + inventory.selected, slot = inventory.slots[idx];
@@ -4040,7 +4180,7 @@ function dropHeld(all = false) { // Minecraft Q / Ctrl+Q
   if (!creativeMode) { slot.count -= n; if (slot.count <= 0) inventory.slots[idx] = null; syncInv(); saveInventory(); renderHotbar(); }
   const d = lookDir(), e = eyePos();
   spawnDrop(e.x + d.x*0.6, e.y - 0.25 + d.y*0.6, e.z + d.z*0.6, id, n,
-    { thrown: true, pickupDelay: 1.2, dur: slot.dur, vel: new THREE.Vector3(d.x*5, d.y*5 + 2.2, d.z*5) });
+    { thrown: true, pickupDelay: 1.2, dur: slot.dur, ench: slot.ench, vel: new THREE.Vector3(d.x*5, d.y*5 + 2.2, d.z*5) });
   swingViewmodel(); voxAudio.play?.('click'); return true;
 }
 function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; swingViewmodel();
@@ -4055,7 +4195,7 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   if (hit.block === 100) { // chest contents spill as drops (Minecraft)
     const k = chestKey(hit.x, hit.y, hit.z);
     for (const s of chests[k] || [])
-      if (s) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, s.id, s.count, { dur: s.dur });
+      if (s) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, s.id, s.count, { dur: s.dur, ench: s.ench });
     delete chests[k]; saveChests(); broadcastChest(hit.x, hit.y, hit.z);
     if (chestState.open?.x === hit.x && chestState.open?.y === hit.y &&
         chestState.open?.z === hit.z) closeChest();
@@ -4082,6 +4222,14 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
       }
       continue;
     }
+    if (tb === 152) { // sugar cane pops without cane/ground under it
+      const under = world.getBlock(tx, ty - 1, tz);
+      if (![1, 2, 7, 152].includes(under)) {
+        world.setBlock(tx, ty, tz, 0, { broadcast: true });
+        if (!creativeMode) spawnDrop(tx + .5, ty + .5, tz + .5, 152, 1);
+      }
+      continue;
+    }
     if (tb !== 38 && tb !== 76) continue;
     const dirs = tb === 76 ? [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]
                            : [[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];
@@ -4097,20 +4245,28 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   } else if (!creativeMode && isCropId(hit.block)) {
     dropCrop(hit.x, hit.y, hit.z, hit.block); // harvest (Minecraft drops)
   } else if (!creativeMode && hit.block !== 8) { // glass shatters, drops nothing
-    const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52].includes(hit.block);
+    const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52, 149, 151, 155].includes(hit.block);
     const heldTool = heldToolBeforeWear; // a pick breaking on this hit still drops
     // Minecraft tier gates: iron ore needs stone+, gold/diamond ore iron+
     // (a golden pickaxe is fast but cannot harvest any of the three)
-    const tierOk = (hit.block !== 39 || ['stone','iron','diamond'].includes(heldTool?.[1]))
-      && (![46, 52].includes(hit.block) || ['iron','diamond'].includes(heldTool?.[1]));
+    const tierOk = (![39, 149].includes(hit.block) || ['stone','iron','diamond'].includes(heldTool?.[1]))
+      && (![46, 52].includes(hit.block) || ['iron','diamond'].includes(heldTool?.[1]))
+      && (hit.block !== 151 || heldTool?.[1] === 'diamond'); // obsidian: diamond only (Minecraft)
     if ((!needsPick || heldTool?.[0] === 'pickaxe') && tierOk) {
-      spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, hit.block === 14 ? gravelDropId(Math.random()) : (DROP_BLOCK[hit.block] ?? hit.block), hit.block === 115 ? 2 : 1); // gravel: 10% flint; double slab drops 2 (Minecraft)
+      // Fortune (Minecraft): lapis drops 4-8, boosted by Fortune;
+      // coal/diamond ore sometimes drop extra.
+      const fortune = heldEnch('fortune');
+      const dropCount = hit.block === 115 ? 2
+        : hit.block === 149 ? 4 + Math.floor(Math.random() * 5) + (fortune ? Math.floor(Math.random() * (fortune + 1)) : 0)
+        : [34, 46].includes(hit.block) && fortune && Math.random() < 0.33 * fortune ? 2 : 1;
+      spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, hit.block === 14 ? gravelDropId(Math.random()) : (DROP_BLOCK[hit.block] ?? hit.block), dropCount); // gravel: 10% flint; double slab drops 2 (Minecraft)
       if (hit.block === 1 && Math.random() < 0.125) // grass: 1-in-8 wheat seeds (Minecraft tall-grass rate)
         spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 87, 1);
       if (hit.block === 1) { const veg = Math.random(); // no villages/zombies yet: rare carrot/potato from grass (Voxemere substitute)
         if (veg < 0.03) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 133, 1);
         else if (veg < 0.06) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 134, 1); }
-      if (hit.block === 34) gainXP(2); else if (hit.block === 46) gainXP(7); // ore XP (Minecraft)
+      if (hit.block === 34) gainXP(2); else if (hit.block === 46) gainXP(7);
+      else if (hit.block === 149) gainXP(2 + Math.floor(Math.random() * 4)); // lapis XP 2-5 (Minecraft)
     }
     else voxAudio.play?.('error'); // broke it, but no drop without a pickaxe
   }
@@ -4313,12 +4469,13 @@ function placeBlock(repeat = false) {
     const hid = inventory.hotbar[inventory.selected];
     if (!hid || BLOCKS[hid]?.item) return;
     const hit = currentTarget();
-    if (hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100 || (hit.block >= 101 && hit.block <= 108))) return; // no gate/bed/chest/door/trapdoor flapping
+    if (hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100 || hit.block === 155 || (hit.block >= 101 && hit.block <= 108))) return; // no gate/bed/chest/door/trapdoor/table flapping
   }
   { // Bed/gate use wins over held items (Minecraft use-on-block).
     const hit = currentTarget();
     if (hit && hit.block === 99) { swingViewmodel(true); useBed(hit); return; }
     if (hit && hit.block === 100) { swingViewmodel(true); openChest(hit); return; }
+    if (hit && hit.block === 155) { swingViewmodel(true); openEnchant(hit); return; }
     if (hit && hit.block >= 105 && hit.block <= 108) { // trapdoor: swing open/closed
       const next = { 105: 106, 106: 105, 107: 108, 108: 107 }[hit.block];
       const closing = next === 105 || next === 107;
@@ -4786,7 +4943,7 @@ function broadcastChest(x, y, z) {
 const chestState = { open: null, panel: null };
 function chestSlotHtml(s, kind, i) {
   const inner = s ? `${armourInfo(s.id) ? '' : `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>`}${itemBadge(s.id)}<span class="slot-count">${s.count > 1 ? s.count : ''}</span>${durBar(s)}` : '';
-  return `<button class="chest-slot" data-kind="${kind}" data-i="${i}" title="${s ? itemTitle(s.id) : ''}">${inner}</button>`;
+  return `<button class="chest-slot" data-kind="${kind}" data-i="${i}" title="${s ? itemTitle(s.id) + (enchText(s) ? ` · 🔮 ${enchText(s)}` : '') : ''}">${inner}</button>`;
 }
 function renderChest() {
   if (!chestState.open || !chestState.panel) return;
@@ -4802,10 +4959,10 @@ function renderChest() {
 function transferStack(from, fi, to) {
   const s = from[fi]; if (!s) return 0;
   let left = s.count;
-  if (!itemMaxDur(s.id)) {
+  if (!itemMaxDur(s.id) && !s.ench) {
     for (const t of to) {
       if (!left) break;
-      if (t && t.id === s.id && t.count < stackMax(s.id)) {
+      if (t && t.id === s.id && !t.ench && t.count < stackMax(s.id)) {
         const take = Math.min(stackMax(s.id) - t.count, left);
         t.count += take; left -= take;
       }
@@ -4814,7 +4971,7 @@ function transferStack(from, fi, to) {
   for (let i = 0; i < to.length && left > 0; i++) {
     if (!to[i]) {
       const take = Math.min(stackMax(s.id), left);
-      to[i] = cleanSlot({ id: s.id, count: take, dur: s.dur });
+      to[i] = cleanSlot({ id: s.id, count: take, dur: s.dur, ench: s.ench });
       left -= take;
     }
   }
@@ -4931,6 +5088,85 @@ window.VoxChest = { open: openChest, close: closeChest,
     return true;
   } };
 
+
+// ---- Enchanting table panel (0.0.0.82) -----------------------------------
+// Use the table while holding gear: three seeded offers, 1/2/3 lapis
+// + 1/2/3 XP levels. No bookshelf boost yet (documented in README).
+const enchantState = { open: null, panel: null };
+function renderEnchant() {
+  if (!enchantState.open || !enchantState.panel) return;
+  const slot = heldSlot();
+  const opts = enchantOptions(slot);
+  const lapis = invCount(150), lvl = window.VoxXP?.level?.() || 0;
+  const roman = ['', 'I', 'II', 'III', 'IV', 'V'];
+  enchantState.panel.querySelector('#ench-held').textContent = slot
+    ? `Holding: ${BLOCKS[slot.id].name}${enchText(slot) ? ` · 🔮 ${enchText(slot)}` : ''}`
+    : 'Hold a tool, bow or armour piece, then use the table.';
+  enchantState.panel.querySelector('#ench-opts').innerHTML = opts.length
+    ? opts.map((o, i) => {
+        const afford = creativeMode || (lapis >= o.lapis && lvl >= o.levels);
+        return `<button class="ench-opt" data-tier="${i + 1}" ${afford ? '' : 'disabled'}
+          style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px;
+          background:${afford ? '#3b2d5c' : '#555'};color:#e9e2ff;border:2px solid #7c5cff;
+          cursor:${afford ? 'pointer' : 'not-allowed'};font:700 15px system-ui">
+          🔮 ${ENCHANTS[o.name].label} ${roman[o.level]}
+          <span style="float:right">${o.lapis} 🔷 · ${o.levels} level${o.levels > 1 ? 's' : ''}</span></button>`;
+      }).join('')
+    : '<p>Nothing to enchant in your hand (or it is maxed out).</p>';
+  enchantState.panel.querySelector('#ench-have').textContent =
+    `You have ${lapis} lapis lazuli · level ${lvl}`;
+}
+function openEnchant(hit) {
+  if (!hit || hit.block !== 155) return false;
+  if (!enchantState.panel) {
+    const d = document.createElement('div');
+    d.id = 'enchant-panel';
+    d.innerHTML = `<style>
+      #enchant-panel{position:fixed;inset:0;z-index:86;display:none;place-items:center;background:rgba(10,6,24,.55)}
+      #enchant-panel .ench-card{background:#c6c6c6;border:3px solid #555;box-shadow:inset 0 0 0 2px #fff;
+        padding:14px;width:min(94vw,440px);max-height:92dvh;box-sizing:border-box;overflow:auto;color:#222;font:600 14px system-ui}
+      #enchant-panel h3{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+      </style>
+      <div class="ench-card"><h3>🔮 Enchanting Table
+      <button id="ench-close" aria-label="Close enchanting table">✕</button></h3>
+      <p id="ench-held"></p><div id="ench-opts"></div>
+      <p id="ench-have"></p>
+      <p style="opacity:.75">Offers reroll after each enchant. Bookshelves do not boost the table yet.</p></div>`;
+    document.body.appendChild(d);
+    enchantState.panel = d;
+    d.addEventListener('click', (e) => {
+      if (e.target.id === 'ench-close' || e.target === d) { closeEnchant(); return; }
+      const btn = e.target.closest?.('.ench-opt'); if (!btn || !enchantState.open) return;
+      const { x, y, z } = enchantState.open;
+      if (window.VoxGame?.isDead?.() || world.getBlock(x, y, z) !== 155 ||
+          Math.hypot(x + .5 - player.pos.x, y + .5 - player.pos.y, z + .5 - player.pos.z) > 6) {
+        closeEnchant(); return;
+      }
+      const r = enchantHeld(+btn.dataset.tier);
+      if (!r.ok) { voxAudio.play?.('error'); addChatMessage('Voxemere', r.why); }
+      renderEnchant(); // offers rerolled / lapis+levels updated
+    });
+  }
+  enchantState.open = { x: hit.x, y: hit.y, z: hit.z };
+  enchantState.panel.style.display = 'grid';
+  document.exitPointerLock?.();
+  renderEnchant();
+  voxAudio.play?.('place');
+  return true;
+}
+function closeEnchant() {
+  enchantState.open = null;
+  if (enchantState.panel) enchantState.panel.style.display = 'none';
+}
+document.addEventListener('keydown', (e) => {
+  if (enchantState.open && (e.code === 'Escape' || e.code === 'KeyE')) {
+    e.preventDefault(); e.stopPropagation(); closeEnchant();
+  }
+}, true);
+window.VoxEnchant.open = openEnchant;
+window.VoxEnchant.close = closeEnchant;
+window.VoxEnchant.isOpen = () => Boolean(enchantState.open);
+
 window.VoxSleep = { useBed, wake: wakeUp, isSleeping: () => sleepState.sleeping,
   isNight: isNightNow, checkAllSleeping,
   onRemoteSleep: (payload) => {
@@ -4977,6 +5213,14 @@ function farmTick(force = false) {
     for (let z = pz - 24; z <= pz + 24; z++)
       for (let y = Math.max(1, py - 8); y <= Math.min(46, py + 8); y++) {
         const b = world.getBlock(x, y, z);
+        if (b === 152) { // sugar cane grows up to 3 tall (Minecraft)
+          let height = 1;
+          while (world.getBlock(x, y - height, z) === 152) height++;
+          if (height < 3 && world.getBlock(x, y + 1, z) === 0 &&
+              (force || Math.random() < 0.08))
+            if (world.setBlock(x, y + 1, z, 152, { broadcast: true })) grown++;
+          continue;
+        }
         if (![95, 96, 136, 137, 139, 140].includes(b)) continue; // young/growing stages grow
         if (world.getBlock(x, y - 1, z) !== 86) continue; // orphan: mine-pop handles it
         const chance = farmHydrated(x, y - 1, z) ? 0.10 : 0.05;
@@ -5011,7 +5255,11 @@ let lastArrowDamage = null;
 function leafDropId(r) { return r < 0.02 ? 24 : r < 0.04 ? 25 : r < 0.08 ? 60 : 0; }
 function gravelDropId(r) { return r < 0.10 ? 63 : 14; }
 function bowPowerFor(t) { const f = Math.min(1, t); return Math.min(1, (f * f + 2 * f) / 3); }
-function arrowDamageForSpeed(speed) { return Math.max(1, Math.min(9, Math.round(speed * 0.3))); }
+function arrowDamageForSpeed(speed, powerLvl = 0) {
+  // Power (Minecraft): +25% per level, +25% more at any level.
+  const mult = powerLvl ? 1.25 + 0.25 * powerLvl : 1;
+  return Math.max(1, Math.round(speed * 0.3 * mult));
+}
 function startBowDraw(source = 'place') {
   if (!started || inventoryOpen || window.VoxGame?.isDead?.() ||
       inventory.hotbar[inventory.selected] !== 61) return false;
@@ -5050,7 +5298,7 @@ function fireArrow(power) {
   const d = lookDir(), e = eyePos();
   const pos = new THREE.Vector3(e.x + d.x * 0.6, e.y - 0.08 + d.y * 0.6, e.z + d.z * 0.6);
   const vel = d.clone().multiplyScalar(3 + 27 * power); // full draw 30 blocks/s
-  spawnArrow(pos, vel, power, { pickup: !creativeMode });
+  spawnArrow(pos, vel, power, { pickup: !creativeMode, powerLvl: heldEnch('power') });
   if (!creativeMode) wearHeldTool(1); // bow durability 384 (creative free)
   voxAudio.play?.('bowShoot');
   // Other clients render the flight (visual only; damage stays ours).
@@ -5087,6 +5335,7 @@ function spawnArrow(pos, vel, power = 1, opts = {}) {
     age: 0, stuck: false, stuckAge: 0,
     hostile: Boolean(opts.hostile), hostileDmg: opts.hostileDmg || 4,
     shooterId: opts.shooterId || null,
+    powerLvl: opts.powerLvl || 0, // Power enchantment on the bow (0.0.0.82)
     pickup: opts.pickup !== false && !opts.remote && !opts.hostile,
     remote: Boolean(opts.remote) };
   mesh.lookAt(pos.clone().add(vel));
@@ -5164,6 +5413,10 @@ function wearShield(n) { // wear whichever hand is blocking; break clears it
   if (shieldBlock.hand !== 'off') { wearHeldTool(n); return; }
   const s = inventory.offhand;
   if (!s || s.id !== 80) return;
+  const unb = enchLevel(s, 'unbreaking'); // Unbreaking shield (Minecraft)
+  if (unb) { let applied = 0;
+    for (let i = 0; i < n; i++) if (Math.random() < 1 / (unb + 1)) applied++;
+    n = applied; if (!n) return; }
   s.dur = (s.dur ?? 336) - n;
   if (s.dur <= 0) {
     inventory.offhand = null; stopShieldBlock();
@@ -5262,7 +5515,7 @@ function updateArrows(dt) {
               [p.x - PLAYER_HALF, p.y, p.z - PLAYER_HALF],
               [p.x + PLAYER_HALF, p.y + h, p.z + PLAYER_HALF])) continue;
           const impact = a.vel.length();
-          const dmg = arrowDamageForSpeed(impact);
+          const dmg = arrowDamageForSpeed(impact, a.powerLvl || 0);
           const hl = Math.hypot(a.vel.x, a.vel.z) || 1;
           const kbScale = 0.5 + 0.5 * a.power;
           const knockback = { x: a.vel.x / hl * 4.6 * kbScale, y: 3.4,
@@ -5311,7 +5564,7 @@ function updateArrows(dt) {
       if (!a.remote) { // arrows hit mobs too (Minecraft; skeleton arrows can hit other mobs)
         const sh = sheepSegHit(prev, next, a.shooterId);
         if (sh && prev.distanceTo(sh.pos) - 1 <= blockDist) {
-          damageSheep(sh, a.hostile ? a.hostileDmg : arrowDamageForSpeed(a.vel.length()),
+          damageSheep(sh, a.hostile ? a.hostileDmg : arrowDamageForSpeed(a.vel.length(), a.powerLvl || 0),
             { x: a.vel.x, z: a.vel.z }, true, a.hostile ? null : myNetId());
           voxAudio.play?.('arrowHit');
           removeArrowAt(i); dead = true; break;
@@ -5945,7 +6198,8 @@ function blastResistance(b) {
   if (b === 11) return 3600000;                    // bedrock
   if ([16, 17, 20, 21].includes(b)) return 100;    // water/lava
   if ([3, 9, 10].includes(b)) return 6;            // stone/brick/cobble
-  if ([34, 39, 46, 52].includes(b)) return 3;      // ores
+  if (b === 151) return 1200;                     // obsidian (Minecraft)
+  if ([34, 39, 46, 52, 149].includes(b)) return 3; // ores
   if (b === 36) return 3.5;                        // furnace
   if ([4, 5, 15, 77, 78, 79, 100, 101, 102, 103, 104, 105, 106, 107, 108,
        109, 110, 111, 112, 113, 114, 115].includes(b)) return 3; // wood family
@@ -5954,7 +6208,7 @@ function blastResistance(b) {
   if ([2, 7, 14].includes(b)) return 0.5;          // dirt/sand/gravel
   if ([8, 12].includes(b)) return 0.3;             // glass/glow
   if ([6, 13, 99].includes(b)) return 0.2;         // leaves/snow/bed
-  if (b === 147 || b === 38 || b === 76 || isCropId(b)) return 0; // TNT/torch/ladder/crops
+  if (b === 147 || b === 38 || b === 76 || b === 152 || isCropId(b)) return 0; // TNT/torch/ladder/cane/crops
   return BLOCKS[b]?.solid ? 1 : 0;
 }
 // Entity exposure (Minecraft getSeenPercent): fraction of sample
@@ -7968,7 +8222,7 @@ window.VoxWorld = world;
       if (drop) broadcastChest(x, y, z); // or their copy resurrects (audit 0.0.0.76)
       return; }
     if (drop) for (const s of chests[k])
-      if (s) spawnDrop(x + .5, y + .5, z + .5, s.id, s.count, { dur: s.dur });
+      if (s) spawnDrop(x + .5, y + .5, z + .5, s.id, s.count, { dur: s.dur, ench: s.ench });
     delete chests[k]; saveChests();
     if (drop) broadcastChest(x, y, z);
     if (chestState.open?.x === x && chestState.open?.y === y &&
@@ -8131,7 +8385,8 @@ function blockIdFromName(name) {
         'leather leggings': 'leather pants',
         wool: 'white wool', bed: 'red bed', door: 'oak door',
         trapdoor: 'oak trapdoor', stairs: 'oak stairs',
-        slab: 'oak slab' }[n] || n;
+        slab: 'oak slab', lapis: 'lapis lazuli', 'lapis ore': 'lapis lazuli ore',
+        'enchantment table': 'enchanting table' }[n] || n;
   if (n === 'air') return 0;
   const byId = parseInt(n, 10);
   if (String(byId) === n && BLOCKS[byId]) return byId;
@@ -8283,6 +8538,8 @@ const voxGameHooks = {
   summonMob: (type) => summonMob(type),
   armourPoints: () => armourPoints(),
   wearArmour: (raw) => wearArmour(raw),
+  sharpness: () => heldEnch('sharpness'),
+  protectionLevels: () => protectionLevels(),
   onHurt: () => { window.__voxLastFlashAt = performance.now(); voxAudio.play?.('hurt'); triggerHurt(localCharacter); player.squash = 0.4;
       const v = document.getElementById('damage-vignette');
       if (v) { v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); }
@@ -8294,9 +8551,9 @@ const voxGameHooks = {
     document.body.classList.remove('chat-open');
     document.getElementById('chat-suggest')?.classList.add('hidden');
     if (!keepInventory && !creativeMode) { // Minecraft default: death drops everything
-      for (const s of inventory.slots) if (s) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, s.id, s.count, { pickupDelay: 2, dur: s.dur });
-      for (const s of inventory.armour) if (s) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, s.id, 1, { pickupDelay: 2, dur: s.dur });
-      if (inventory.offhand) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, inventory.offhand.id, inventory.offhand.count, { pickupDelay: 2, dur: inventory.offhand.dur });
+      for (const s of inventory.slots) if (s) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, s.id, s.count, { pickupDelay: 2, dur: s.dur, ench: s.ench });
+      for (const s of inventory.armour) if (s) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, s.id, 1, { pickupDelay: 2, dur: s.dur, ench: s.ench });
+      if (inventory.offhand) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, inventory.offhand.id, inventory.offhand.count, { pickupDelay: 2, dur: inventory.offhand.dur, ench: inventory.offhand.ench });
       inventory.slots = Array.from({ length: 36 }, () => null);
       inventory.armour = [null, null, null, null];
       inventory.offhand = null;
@@ -8808,7 +9065,7 @@ chatForm.addEventListener('submit', async (e) => {
       } else {
         const id = blockIdFromName(fillMatch[7]);
         if (id === null) addChatMessage('Voxemere', `Unknown block: ${fillMatch[7]}`);
-        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
+        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
         else {
           const res = world.fill(c1[0], c1[1], c1[2], c2[0], c2[1], c2[2], id);
           addChatMessage('Voxemere', res.ok
@@ -9065,6 +9322,7 @@ window.visualViewport?.addEventListener('resize', onResize);
     else if ((cmd === 'time' || cmd === 'timeset')) list = argIndex===0 ? ['set','add','query','day','night','noon','midnight'] : ['day','night','noon','midnight','sunrise','sunset','0','1000','6000','12000','13000','18000'];
     else if (cmd === 'difficulty' && argIndex===0) list = ['peaceful','easy','normal','hard'];
     else if (cmd === 'summon' && argIndex===0) list = ['sheep','pig','cow','chicken','zombie','skeleton','spider','creeper'];
+    else if (cmd === 'enchant') list = argIndex===0 ? [...SELECTORS, ...players()] : argIndex===1 ? ['sharpness','efficiency','fortune','power','protection','unbreaking'] : ['1','2','3','4','5'];
     else if (cmd === 'help' && argIndex===0) list = meta().map((c) => c.name);
     else if (['xp','experience'].includes(cmd)) list = argIndex===0 ? ['add','set','query',...SELECTORS] : argIndex===1 ? [...SELECTORS,'10','100'] : ['levels','points'];
     else if (cmd === 'worldborder') list = argIndex===0 ? ['set','add','get'] : ['100','500','1000'];
@@ -9164,6 +9422,14 @@ window.VoxXP = { gain: gainXP, total: () => xpTotal,
   level: () => xpLevelInfo(xpTotal).level,
   setTotal: (n) => { xpTotal = Math.max(0, n | 0); renderXP(); savePlayerState(); },
   setLevels: (n) => { const target=Math.max(0,n|0); let total=0,need=20; for(let l=0;l<target;l++){total+=need;need=20+(l+1)*10;} xpTotal=total; renderXP(); savePlayerState(); },
+  spendLevels: (n) => { // enchanting: deduct levels, keep progress
+    n = Math.max(0, n | 0);
+    const { level, into } = xpLevelInfo(xpTotal);
+    if (level < n) return false;
+    let total = 0, need = 20;
+    for (let l = 0; l < level - n; l++) { total += need; need = 20 + (l + 1) * 10; }
+    xpTotal = total + into; renderXP(); savePlayerState(); return true;
+  },
   addLevels: (n) => {
     const target = Math.max(0, xpLevelInfo(xpTotal).level + (n | 0));
     let total = 0, need = 20;
