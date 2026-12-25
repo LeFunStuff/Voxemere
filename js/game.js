@@ -276,10 +276,10 @@ export function attack() {
   addExhaustion(0.1); // Minecraft: attacking exhausts
   // Tool damage: swords hit hardest, axes next; fist stays 2-4.
   const held = state.hooks.heldItem?.() || 0;
-  const TOOL_DMG = { 26: 4, 27: 5, 28: 5, 29: 6, 30: 3, 31: 4, 32: 6, 33: 7 };
+  const TOOL_DMG = { 26: 4, 27: 5, 28: 5, 29: 6, 30: 3, 31: 4, 32: 6, 33: 7, 42: 6, 43: 7, 44: 4, 45: 8 };
   const dmg = TOOL_DMG[held] ? TOOL_DMG[held] + Math.floor(Math.random() * 2)
     : 2 + Math.floor(Math.random() * 3); // 1-2 hearts fist
-  if (TOOL_DMG[held]) state.hooks.wearHeldTool?.(held >= 32 ? 1 : 2); // sword 1, other tools 2
+  if (TOOL_DMG[held]) state.hooks.wearHeldTool?.([32, 33, 45].includes(held) ? 1 : 2); // sword 1, other tools 2
   state.hooks.sendEvent?.('damage', {
     target: hit.id, amount: dmg, knockback: hit.direction || null,
     attacker: state.hooks.self?.()?.username || 'a player'
@@ -397,7 +397,7 @@ export function handleRemoteEvent(event, payload = {}) {
       else window.VoxXP?.gain?.(payload.amount || 0);
     }
     else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command', { force: true });
-    else if (payload.effect === 'give') state.hooks.give?.(payload.block, payload.count || 1);
+    else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
     else if (payload.effect === 'gamemode' && payload.mode) setGamemode(payload.mode);
     else if (payload.effect === 'tp' && payload.pos) {
       state.hooks.teleport?.(payload.pos.x, payload.pos.y, payload.pos.z);
@@ -521,6 +521,8 @@ const BLOCK_IDS = {
   'stone axe': 29, 'wooden shovel': 30, 'stone shovel': 31,
   'wooden sword': 32, 'stone sword': 33,
   'coal ore': 34, coal: 35, furnace: 36, charcoal: 37, torch: 38,
+  'iron ore': 39, 'raw iron': 40, 'iron ingot': 41, iron: 41,
+  'iron pickaxe': 42, 'iron axe': 43, 'iron shovel': 44, 'iron sword': 45,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -529,7 +531,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 38 ? id : null;
+  return String(id) === n && id >= 0 && id <= 45 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -691,7 +693,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -729,7 +731,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
