@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.45</title>
+<title>Voxemere 0.0.0.46</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1435,6 +1435,19 @@ body.menu-open #vox-hunger,body.inventory-open #vox-hunger{display:none!importan
 #craft-list{padding-bottom:10px;scrollbar-width:thin}
 @media (max-width:700px){#vox-hearts,#vox-hunger{font-size:12px!important;letter-spacing:0!important}}
 #inventory-panel.searching .inv-hint{display:block!important;font-size:11px;color:#333;margin:6px 0 0;font-weight:700}
+
+/* ---- 0.0.0.46 chat/HUD overlap fixes ---- */
+/* Root cause: the 0.0.0.19 close-button block set #chat-box{position:relative},
+   so chat toasts flowed from the top of the page (off-screen on desktop,
+   floating mid-screen on touch) instead of sitting in their HUD zone.
+   Desktop: bottom-left above hearts/hunger. Touch: top-left under buttons. */
+body:not(.chat-open) #chat-box{position:fixed!important;top:auto!important}
+body.touch:not(.chat-open) #chat-box{top:calc(var(--sat) + 124px)!important;bottom:auto!important}
+/* Chat-open input sits just above the hearts row, not floating over it */
+body.chat-open #chat-box{padding-bottom:calc(var(--sab) + var(--slot) + 40px)}
+body.chat-open #hint{display:none!important}
+/* Hint: capped width and raised clear of hearts/hunger/hotbar */
+body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(880px,94vw)!important} /* body prefix beats ui.js injected #hint rule */
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1452,10 +1465,10 @@ body.menu-open #vox-hunger,body.inventory-open #vox-hunger{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.45</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.46</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
-<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory · hold C zoom · Q drop · double-tap W sprint · water bucket = MLG · Chat /tp &lt;player&gt;</div>
+<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · V camera · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
 <div class="hud" id="block-name"></div>
 <div class="hud" id="hotbar" aria-label="Hotbar"></div>
 <div id="game-ui-root"></div>
@@ -1489,7 +1502,7 @@ body.menu-open #vox-hunger,body.inventory-open #vox-hunger{display:none!importan
         <button class="inv-tab" id="inv-tab-craft" type="button">Crafting</button>
         <button class="inv-tab hidden" id="inv-tab-creative" type="button">Creative</button>
       </div>
-      <input id="inv-search" type="search" placeholder="Search blocks…" autocomplete="off">
+      <input id="inv-search" type="search" placeholder="Search items…" autocomplete="off">
       <div id="inventory-grid"></div>
       <div id="craft-list" class="hidden"></div>
       <p class="inv-hint" id="inv-hint">Tap a block, then tap a hotbar slot to move it there.</p>
@@ -1521,7 +1534,7 @@ body.menu-open #vox-hunger,body.inventory-open #vox-hunger{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.45</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.46</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1616,7 +1629,7 @@ body.menu-open #vox-hunger,body.inventory-open #vox-hunger{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.45 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.46 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1630,7 +1643,7 @@ body.menu-open #vox-hunger,body.inventory-open #vox-hunger{display:none!importan
 <li>Food: hold an apple and right-click / tap to eat — hunger drains as you sprint, full hunger heals you</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.45';
+<script>window.__VOX_VERSION='0.0.0.46';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1653,7 +1666,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.45';
+const VOXEMERE_VERSION = '0.0.0.46';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2321,8 +2334,10 @@ function animateCharacter(ch,st,dt,now){
   ch.armR.rotation.x+=(armR-ch.armR.rotation.x)*kk;
   ch.armL.rotation.z+=(armLz-ch.armL.rotation.z)*kk;
   ch.armR.rotation.z+=(armRz-ch.armR.rotation.z)*kk;
-  ch.body.position.y=bodyY; ch.body.rotation.x=bodyX; ch.body.rotation.z=bodyZ;
-  ch.body.rotation.y=bodyYaw;
+  ch.body.position.y+=(bodyY-ch.body.position.y)*kk;
+  ch.body.rotation.x+=(bodyX-ch.body.rotation.x)*kk;
+  ch.body.rotation.z+=(bodyZ-ch.body.rotation.z)*kk;
+  ch.body.rotation.y+=(bodyYaw-ch.body.rotation.y)*kk;
   ch.head.rotation.x+=(headX-ch.head.rotation.x)*_lerpK(dt,16);
   ch.head.rotation.y+=(headY-ch.head.rotation.y)*_lerpK(dt,8);
 }
@@ -2844,7 +2859,12 @@ function toggleInventory(force) {
   inventoryOpen = force !== undefined ? force : !inventoryOpen;
   inventoryPanel.classList.toggle('hidden', !inventoryOpen);
   document.body.classList.toggle('inventory-open', inventoryOpen);
-  if (inventoryOpen) { renderInventory(); document.exitPointerLock?.(); }
+  if (inventoryOpen) { const si = document.getElementById('inv-search');
+    if (si) si.value = ''; // never reopen with a stale dimming query
+    renderInventory(); document.exitPointerLock?.();
+    // deferred so the opening E keystroke doesn't type into the search
+    if (!isTouchDevice) setTimeout(() => si?.focus(), 0); }
+  else document.getElementById('inv-search')?.blur(); // hidden input must not eat E
 }
 document.getElementById('inventory-close').addEventListener('click', () => toggleInventory(false));
 
@@ -3735,7 +3755,7 @@ window.addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
-  if (started && (e.code === 'KeyT' || e.code === 'Slash')) { // Minecraft chat keys
+  if (started && !inventoryOpen && (e.code === 'KeyT' || e.code === 'Slash' || e.code === 'Enter')) { // Minecraft chat keys
     e.preventDefault();
     document.body.classList.add('chat-open');
     document.getElementById('chat-box')?.classList.remove('chat-hidden');
