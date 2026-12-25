@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.103</title>
+<title>Voxemere 0.0.0.104</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1507,7 +1507,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.103</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.104</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1578,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.103</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.104</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1673,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.103 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.104 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1716,7 +1716,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.103';
+<script>window.__VOX_VERSION='0.0.0.104';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1739,7 +1739,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.103';
+const VOXEMERE_VERSION = '0.0.0.104';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -4567,11 +4567,35 @@ function removeDrop(d, announce = true) {
   if (announce) broadcastDrop('remove', d);
   saveDropsSoon();
 }
-const DROPS_KEY = 'voxemere-drops-v1';
+const DROPS_KEY = 'voxemere-drops-v1'; // legacy device-global key (pre-0.0.0.104)
+// Identity-keyed persistence (0.0.0.104, audit P1): villagers, named
+// mobs, drops and bed spawn used to live in device-global stores, so
+// switching account (or playing as guest) on a shared device adopted
+// — and then overwrote — the other identity's levelled villagers,
+// named mobs and death drops. They now key by identityKey() exactly
+// like boats/player state (username for guests, auth id when logged
+// in). The legacy unkeyed store records no owner, so the first
+// identity to actually start playing claims it once and the legacy
+// key is deleted; after that each identity's store is separate.
+function claimLegacyStore(keyed, legacy) {
+  try {
+    if (localStorage.getItem(keyed) == null) {
+      const v = localStorage.getItem(legacy);
+      if (v != null) { localStorage.setItem(keyed, v); localStorage.removeItem(legacy); }
+    }
+  } catch { /* private mode */ }
+  return keyed;
+}
+const dropsKey = () => claimLegacyStore(`voxemere-drops-${identityKey()}-v1`, DROPS_KEY);
+const villagerKey = () => claimLegacyStore(`vox-villagers-${identityKey()}`, 'vox-villagers');
+const namedMobKey = () => claimLegacyStore(`vox-named-mobs-${identityKey()}`, 'vox-named-mobs');
 let dropsSaveTimer = null;
 function saveDropsNow() {
-  if (window.__voxImporting) return;
-  try { localStorage.setItem(DROPS_KEY, JSON.stringify({ savedAt: Date.now(),
+  // Menu-close guard (0.0.0.104, audit P1): pagehide fires from the
+  // menu too, where drops/boats/flock are still empty — saving then
+  // erased last session's death drops, fleet and villagers.
+  if (window.__voxImporting || !started) return;
+  try { localStorage.setItem(dropsKey(), JSON.stringify({ savedAt: Date.now(),
     drops: drops.filter(dropIsMine).map((d) => ({ id: d.id, count: d.count, dur: d.dur ?? null,
       ench: d.ench || null, name: d.name || null, important: Boolean(d.important),
       x: d.pos.x, y: d.pos.y, z: d.pos.z, life: Math.max(0, d.life) })) })); } catch {}
@@ -4586,7 +4610,7 @@ let dropsRestored = false;
 function restoreDrops() {
   if (dropsRestored) return; dropsRestored = true;
   try {
-    const raw = JSON.parse(localStorage.getItem(DROPS_KEY) || 'null');
+    const raw = JSON.parse(localStorage.getItem(dropsKey()) || 'null');
     if (!raw || !Array.isArray(raw.drops)) return;
     const elapsed = Math.max(0, (Date.now() - (raw.savedAt || Date.now())) / 1000);
     const noDrop = [16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115,136,137,138,139,140,141,163,164,165,167,168,170,171,173,174,175,177,178,182,183,184,186,187];
@@ -4986,7 +5010,7 @@ function broadcastBoat(kind, b, extra = {}) {
   window.VoxHandles?.broadcast?.('boat', boatPayload(kind, b, extra));
 }
 function saveBoats() {
-  if (window.__voxImporting) return;
+  if (window.__voxImporting || !started) return; // menu-close guard (0.0.0.104)
   try {
     localStorage.setItem(boatKey(), JSON.stringify(boats.filter(boatIsMine)
       .slice(0, BOAT_CAP).map((b) => ({ id: b.id,
@@ -5222,6 +5246,10 @@ function boatSnapshot() {
     .map((b) => boatPayload('state', b));
 }
 function applyBoatState(p) {
+  // Cap + attribution (0.0.0.104, audit): a peer could spawn
+  // unlimited boat meshes with invented ids/owners.
+  if (p && !boats.some((b) => b.id === p.id) &&
+      (boats.length >= 64 || p.from !== p.owner)) return;
   if (!p || typeof p.id !== 'string' || p.id.length > 128 ||
       typeof p.owner !== 'string' || !p.owner ||
       ![p.x, p.y, p.z, p.heading].every(Number.isFinite)) return false;
@@ -7906,7 +7934,7 @@ function sheepBroadcast(kind, sh, extra = {}) {
 // level XP, stock and restock deadline included — and respawns on
 // join, so levelling one up isn't lost every session. Device-local
 // like chests: if the owner is offline, their villagers wait with them.
-const VILLAGER_KEY = 'vox-villagers';
+const VILLAGER_KEY = 'vox-villagers'; // legacy; live key is villagerKey() (0.0.0.104)
 // Pending restore (0.0.0.98, audit P1): saved kept mobs that could
 // not spawn because the flock was at its cap. They stay queued,
 // merge back into every save (so the periodic flock-only save can
@@ -7916,7 +7944,7 @@ const VILLAGER_KEY = 'vox-villagers';
 const pendingVillagers = [];
 const pendingNamedMobs = [];
 function saveVillagers() {
-  if (window.__voxImporting) return;
+  if (window.__voxImporting || !started) return; // menu-close guard (0.0.0.104)
   try {
     const mine = [...sheepFlock.values()]
       .filter((sh) => sh.type === 'villager' && sh.keep && sh.owner === myNetId())
@@ -7928,7 +7956,7 @@ function saveVillagers() {
         pos: { x: sh.pos.x, y: sh.pos.y, z: sh.pos.z } }));
     const liveIds = new Set(mine.map((v) => v.id));
     for (const v of pendingVillagers) if (!liveIds.has(v.id)) mine.push(v);
-    localStorage.setItem(VILLAGER_KEY, JSON.stringify(mine.slice(0, 48)));
+    localStorage.setItem(villagerKey(), JSON.stringify(mine.slice(0, 48)));
   } catch { /* private mode */ }
 }
 function spawnSavedVillager(v) {
@@ -7948,7 +7976,7 @@ function spawnSavedVillager(v) {
 }
 function restoreVillagers() {
   let list = [];
-  try { list = JSON.parse(localStorage.getItem(VILLAGER_KEY) || '[]'); } catch { list = []; }
+  try { list = JSON.parse(localStorage.getItem(villagerKey()) || '[]'); } catch { list = []; }
   if (!Array.isArray(list)) return;
   for (const v of list.slice(0, 48)) {
     const sh = spawnSavedVillager(v);
@@ -7962,9 +7990,9 @@ function restoreVillagers() {
 // survives reload on its owner's device like a kept villager —
 // type, name, hp, baby/sheared state and position. Device-local:
 // if the owner is offline, their named mobs wait with them.
-const NAMED_MOB_KEY = 'vox-named-mobs';
+const NAMED_MOB_KEY = 'vox-named-mobs'; // legacy; live key is namedMobKey() (0.0.0.104)
 function saveNamedMobs() {
-  if (window.__voxImporting) return;
+  if (window.__voxImporting || !started) return; // menu-close guard (0.0.0.104)
   try {
     const mine = [...sheepFlock.values()]
       .filter((sh) => sh.customName && sh.type !== 'villager' && sh.owner === myNetId())
@@ -7974,7 +8002,7 @@ function saveNamedMobs() {
         pos: { x: sh.pos.x, y: sh.pos.y, z: sh.pos.z } }));
     const liveIds = new Set(mine.map((v) => v.id));
     for (const v of pendingNamedMobs) if (!liveIds.has(v.id)) mine.push(v);
-    localStorage.setItem(NAMED_MOB_KEY, JSON.stringify(mine.slice(0, 48)));
+    localStorage.setItem(namedMobKey(), JSON.stringify(mine.slice(0, 48)));
   } catch { /* private mode */ }
 }
 function spawnSavedNamedMob(v) {
@@ -7992,7 +8020,7 @@ function spawnSavedNamedMob(v) {
 }
 function restoreNamedMobs() {
   let list = [];
-  try { list = JSON.parse(localStorage.getItem(NAMED_MOB_KEY) || '[]'); } catch { list = []; }
+  try { list = JSON.parse(localStorage.getItem(namedMobKey()) || '[]'); } catch { list = []; }
   if (!Array.isArray(list)) return;
   for (const v of list.slice(0, 48)) {
     const sh = spawnSavedNamedMob(v);
@@ -8691,15 +8719,22 @@ function saveFallingSoon() {
 function restoreFalling() {
   try {
     const raw = JSON.parse(localStorage.getItem(FALLING_KEY) || '[]');
+    // Clear immediately (0.0.0.104, audit): leaving the save in place
+    // let a quick quit respawn and re-land the same blocks (dupe).
+    try { localStorage.removeItem(FALLING_KEY); } catch {}
     if (!Array.isArray(raw)) return;
     for (const e of raw.slice(0, 240)) {
       if (!GRAVITY_BLOCKS.has(e.block) ||
           ![e.x, e.y, e.z].every(Number.isFinite)) continue;
       const id = `${myNetId()}:fall${++fallSeq}`;
-      if (spawnFallingBlock(id, e.block, e.x, e.y, e.z, myNetId()))
-        setTimeout(() => window.VoxHandles?.broadcast?.('falling',
-          { kind: 'falling', id, owner: myNetId(), block: e.block,
-            pos: { x: e.x, y: e.y, z: e.z } }), 3000);
+      const made = spawnFallingBlock(id, e.block, e.x, e.y, e.z, myNetId());
+      if (made)
+        setTimeout(() => { // only if it is still falling (not landed)
+          if (fallingBlocks.includes(made))
+            window.VoxHandles?.broadcast?.('falling',
+              { kind: 'falling', id, owner: myNetId(), block: e.block,
+                pos: { x: made.pos.x, y: made.pos.y, z: made.pos.z } });
+        }, 3000);
     }
   } catch { /* corrupt save: start clean */ }
 }
@@ -9455,6 +9490,11 @@ function throwEgg() {
     vel: new THREE.Vector3(dir.x * 17, dir.y * 17 + 1.2, dir.z * 17), mesh, age: 0 };
   mesh.position.copy(egg.pos);
   thrownEggs.push(egg);
+  // Peer sees the flight too (0.0.0.104): visual-only remote copy,
+  // thrower keeps the hatch roll — same pattern as arrows.
+  window.VoxHandles?.broadcast?.('projectile', { kind: 'egg',
+    pos: { x: egg.pos.x, y: egg.pos.y, z: egg.pos.z },
+    vel: { x: egg.vel.x, y: egg.vel.y, z: egg.vel.z } });
   if (!creativeMode) invAdd(130, -1);
   voxAudio.play?.('bowShoot');
   return true;
@@ -9465,11 +9505,22 @@ function updateEggs(dt) {
     e.vel.y -= 20 * dt;
     const prev = e.pos.clone();
     e.pos.addScaledVector(e.vel, dt);
-    const hitMob = sheepSegHit(prev, e.pos);
-    if (e.age > 10 || e.pos.y < -16 || (world?.pointInShape ? world.pointInShape(e.pos.x, e.pos.y, e.pos.z) : world?.isSolid?.(e.pos.x, e.pos.y, e.pos.z)) || hitMob) {
+    // Substep like pearls (0.0.0.104, audit): at 17 blocks/s a frame
+    // step tunnelled through walls on low-FPS phones.
+    const segLen = prev.distanceTo(e.pos);
+    const steps = Math.max(1, Math.ceil(segLen / 0.08));
+    let hitAt = null;
+    for (let k = 1; k <= steps; k++) {
+      const p = prev.clone().lerp(e.pos, k / steps);
+      const inBlock = world?.pointInShape ? world.pointInShape(p.x, p.y, p.z)
+        : world?.isSolid?.(p.x, p.y, p.z);
+      if (inBlock || sheepSegHit(prev.clone().lerp(e.pos, (k - 1) / steps), p)) { hitAt = p; break; }
+    }
+    if (hitAt) e.pos.copy(hitAt);
+    if (e.age > 10 || e.pos.y < -16 || hitAt) {
       spawnParticles(Math.floor(e.pos.x), Math.floor(e.pos.y), Math.floor(e.pos.z), 14);
       voxAudio.play?.('splash');
-      if (Math.random() < 0.125) { // 1-in-8 hatches (Minecraft)
+      if (!e.remote && Math.random() < 0.125) { // 1-in-8 hatches (Minecraft)
         const gy = world?.groundHeight?.(Math.floor(e.pos.x), Math.floor(e.pos.z));
         const y = (gy === undefined || gy === null) ? e.pos.y : gy + 1.01;
         const sh = spawnSheep(e.pos.x, Math.max(y, Math.min(e.pos.y, y + 2)), e.pos.z, { type: 'chicken', baby: true });
@@ -9482,10 +9533,18 @@ function updateEggs(dt) {
     e.mesh.position.copy(e.pos);
   }
 }
-window.VoxEggs = { throwEgg, list: () => thrownEggs.map((e) => ({ x: e.pos.x, y: e.pos.y, z: e.pos.z })) };
+window.VoxEggs = { throwEgg, list: () => thrownEggs.map((e) => ({ x: e.pos.x, y: e.pos.y, z: e.pos.z, remote: Boolean(e.remote) })),
+  spawnRemote: (pos, vel) => {
+    if (thrownEggs.length >= 24) return;
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8),
+      new THREE.MeshLambertMaterial({ color: 0xe8dcc0 }));
+    mesh.scale.y = 1.25; scene.add(mesh);
+    const egg = { pos: pos.clone(), vel: vel.clone(), mesh, age: 0, remote: true };
+    mesh.position.copy(egg.pos); thrownEggs.push(egg);
+  } };
 
 // ---- Ender pearls (0.0.0.86, Minecraft): throw to teleport where
-// it lands, taking 5 HP on arrival. Local-only projectile like eggs.
+// it lands, taking 5 HP on arrival. Peer sees the flight (0.0.0.104).
 const thrownPearls = [];
 function throwPearl() {
   if (!started || window.VoxGame?.isDead?.()) return false;
@@ -9499,6 +9558,9 @@ function throwPearl() {
     vel: new THREE.Vector3(dir.x * 22, dir.y * 22 + 1.5, dir.z * 22), mesh, age: 0 };
   mesh.position.copy(pearl.pos);
   thrownPearls.push(pearl);
+  window.VoxHandles?.broadcast?.('projectile', { kind: 'pearl',
+    pos: { x: pearl.pos.x, y: pearl.pos.y, z: pearl.pos.z },
+    vel: { x: pearl.vel.x, y: pearl.vel.y, z: pearl.vel.z } });
   if (!creativeMode) invAdd(160, -1);
   voxAudio.play?.('teleport');
   return true;
@@ -9550,6 +9612,11 @@ function updatePearls(dt) {
       safe = p;
     }
     if (hit) {
+      if (e.remote) { // visual only: splat of particles, no teleport
+        spawnParticles(Math.floor(safe.x), Math.floor(safe.y), Math.floor(safe.z), 12);
+        scene.remove(e.mesh); e.mesh.geometry.dispose(); e.mesh.material.dispose();
+        thrownPearls.splice(i, 1); continue;
+      }
       const land = pearlLanding(safe);
       if (land) {
         spawnParticles(Math.floor(player.pos.x), Math.floor(player.pos.y + 1), Math.floor(player.pos.z), 12);
@@ -9568,7 +9635,15 @@ function updatePearls(dt) {
     e.mesh.position.copy(e.pos);
   }
 }
-window.VoxPearls = { throwPearl, list: () => thrownPearls.map((e) => ({ x: e.pos.x, y: e.pos.y, z: e.pos.z })) };
+window.VoxPearls = { throwPearl, list: () => thrownPearls.map((e) => ({ x: e.pos.x, y: e.pos.y, z: e.pos.z, remote: Boolean(e.remote) })),
+  spawnRemote: (pos, vel) => {
+    if (thrownPearls.length >= 8) return;
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10),
+      new THREE.MeshLambertMaterial({ color: 0x1e8a6b, emissive: 0x0a4a3a }));
+    scene.add(mesh);
+    const pearl = { pos: pos.clone(), vel: vel.clone(), mesh, age: 0, remote: true };
+    mesh.position.copy(pearl.pos); thrownPearls.push(pearl);
+  } };
 
 // ---- Fishing (0.0.0.60, Minecraft): cast, wait, bite, reel ----
 // Use casts a bobber; it floats on placed water or the ocean plane.
@@ -9842,6 +9917,7 @@ async function start() {
   if (playAsGuest && myUsername === 'Guest') myUsername = 'Guest-' + guestId.slice(-4);
   try { await Promise.race([window.__voxAuthReady, new Promise(r => setTimeout(r, 2500))]); } catch {}
   if (currentUser && !playAsGuest) myUsername = cleanUsername(usernameInput.value) || myUsername;
+  window.VoxGame?.bindIdentity?.(identityKey()); // bed spawn is per-identity (0.0.0.104)
   loadInventory(); renderHotbar();
   await restorePlayerState();
   restoreDrops(); // recover death/ambient drops from last session
@@ -11686,6 +11762,17 @@ async function joinWorld() {
     .on('broadcast', { event: 'falling' }, ({ payload }) => window.VoxGravity?.onRemote?.(payload))
     .on('broadcast', { event: 'drop' }, ({ payload }) => window.VoxDrops?.onRemote?.(payload))
     .on('broadcast', { event: 'boat' }, ({ payload }) => window.VoxBoats?.onRemote?.(payload))
+    .on('broadcast', { event: 'projectile' }, ({ payload }) => {
+      // Thrown egg/pearl flight (0.0.0.104): visual only — the
+      // thrower owns hatching/teleporting, like arrows.
+      const p = payload?.pos, v = payload?.vel;
+      if (![p?.x, p?.y, p?.z, v?.x, v?.y, v?.z].every(Number.isFinite) ||
+          Math.hypot(v.x, v.y, v.z) >= 60) return;
+      const pos = new THREE.Vector3(p.x, p.y, p.z);
+      const vel = new THREE.Vector3(v.x, v.y, v.z);
+      if (payload.kind === 'egg') window.VoxEggs?.spawnRemote?.(pos, vel);
+      else if (payload.kind === 'pearl') window.VoxPearls?.spawnRemote?.(pos, vel);
+    })
     .on('broadcast', { event: 'tell' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('tell', payload))
     .on('broadcast', { event: 'command-effect' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('command-effect', payload))
     .on('broadcast', { event: 'vox-ping' }, ({ payload }) => {
@@ -12248,13 +12335,25 @@ const SAVE_JSON_KEYS = new Set([
 ]);
 const saveKeyAllowed = (k) => SAVE_KEYS.has(k) ||
   /^voxemere-(inventory|player)-[A-Za-z0-9._@-]{1,128}$/.test(k) ||
-  /^vox-boats-[A-Za-z0-9._@-]{1,128}$/.test(k);
+  /^vox-boats-[A-Za-z0-9._@-]{1,128}$/.test(k) ||
+  /^vox-(villagers|named-mobs|spawnpoint)-[A-Za-z0-9._@-]{1,128}$/.test(k) ||
+  /^voxemere-drops-[A-Za-z0-9._@-]{1,128}-v1$/.test(k);
+// Identity-keyed stores (0.0.0.104): export only this identity's
+// villagers/named mobs/drops/bed spawn/fleet, remap on import, and
+// preserve other identities' stores through the atomic apply —
+// the boat pattern from 0.0.0.103, generalised.
+const identityStoreKeys = () => [boatKey(), villagerKey(), namedMobKey(),
+  `vox-spawnpoint-${identityKey()}`, dropsKey()];
+const isIdentityStoreKey = (k) => /^vox-boats-/.test(k) ||
+  /^vox-(villagers|named-mobs|spawnpoint)-/.test(k) ||
+  /^voxemere-drops-.+-v1$/.test(k);
 window.VoxSave = {
   exportData() { try { savePlayerState(); saveInventory(); saveDropsNow(); saveVillagers(); saveNamedMobs(); saveBoats(); } catch {} // flush live state first
     const data = {};
+    const own = new Set(identityStoreKeys());
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
-      // Boats are identity-keyed: export only this identity's fleet.
-      if (saveKeyAllowed(k) && (!k.startsWith('vox-boats-') || k === boatKey()))
+      // Identity-keyed stores: export only this identity's.
+      if (saveKeyAllowed(k) && (!isIdentityStoreKey(k) || own.has(k)))
         data[k] = localStorage.getItem(k); }
     return { game: 'voxemere', version: VOXEMERE_VERSION, exportedAt: new Date().toISOString(), data }; },
   importData(obj) {
@@ -12278,12 +12377,14 @@ window.VoxSave = {
       catch { throw new Error(`save entry ${k} is corrupt — nothing imported`); } };
     for (const k of map.keys())
       if (SAVE_JSON_KEYS.has(k) || k.startsWith('voxemere-inventory-') ||
-          k.startsWith('voxemere-player-') || k.startsWith('vox-boats-')) {
+          k.startsWith('voxemere-player-') || isIdentityStoreKey(k)) {
         const v = parse(k);
         if ((k === 'vox-villagers' || k === 'vox-named-mobs' ||
+             /^vox-(villagers|named-mobs)-/.test(k) ||
              k.startsWith('vox-boats-')) ? !Array.isArray(v)
             : (!v || typeof v !== 'object' || Array.isArray(v)) &&
-              !(v === null && ['vox-spawnpoint', 'vox-worldspawn'].includes(k)))
+              !(v === null && (k === 'vox-spawnpoint' ||
+                k.startsWith('vox-spawnpoint-') || k === 'vox-worldspawn')))
           throw new Error(`save entry ${k} is corrupt — nothing imported`);
       }
     if (map.has('vox-difficulty') &&
@@ -12312,31 +12413,20 @@ window.VoxSave = {
       }
       map.set(k, JSON.stringify(out));
     }
-    if (map.has('voxemere-drops-v1')) {
-      const d = parse('voxemere-drops-v1');
-      if (Number.isFinite(d.savedAt)) d.savedAt = Math.min(d.savedAt, now);
-      map.set('voxemere-drops-v1', JSON.stringify(d));
-    }
-    if (map.has('vox-villagers')) {
-      const list = parse('vox-villagers').slice(0, 48).map((v, i) => {
-        if (!v || typeof v !== 'object') return v;
-        // Remint ids: imported villagers must not collide with the
-        // exporter's live flock or be owned by their net id.
-        v.id = `villager-import-${now.toString(36)}-${i}`;
-        if (Number.isFinite(v.restockAtWall) && v.restockAtWall > now + 600000)
-          v.restockAtWall = now + 600000;
-        return v;
-      });
-      map.set('vox-villagers', JSON.stringify(list));
-    }
-    if (map.has('vox-named-mobs')) {
-      const list = parse('vox-named-mobs').slice(0, 48).map((v, i) => {
-        if (!v || typeof v !== 'object') return v;
-        v.id = `named-import-${now.toString(36)}-${i}`; // remint like villagers
-        return v;
-      });
-      map.set('vox-named-mobs', JSON.stringify(list));
-    }
+    // Identity-keyed stores remap onto this identity (0.0.0.104):
+    // legacy unkeyed entries from pre-0.0.0.104 saves are accepted
+    // and land in this identity's store; other identities' stores
+    // already on this device are preserved below. The pick among
+    // several keyed variants happens after chosenSuffix is known.
+    const remintList = (list, tag) => list.slice(0, 48).map((v, i) => {
+      if (!v || typeof v !== 'object') return v;
+      // Remint ids: imported mobs must not collide with the
+      // exporter's live flock or be owned by their net id.
+      v.id = `${tag}-import-${now.toString(36)}-${i}`;
+      if (Number.isFinite(v.restockAtWall) && v.restockAtWall > now + 600000)
+        v.restockAtWall = now + 600000;
+      return v;
+    });
     // Remap player/inventory onto this device's identity. The
     // newest player entry wins; its savedAt becomes now so an older
     // DB row can't overwrite the import on reload.
@@ -12364,26 +12454,53 @@ window.VoxSave = {
       for (const k of invKeys) map.delete(k);
       map.set(invKey(), value);
     }
-    // Boats remap onto this identity (ids reminted like villagers);
-    // other identities' fleets on this device are preserved.
-    const boatKeys = [...map.keys()].filter((k) => k.startsWith('vox-boats-'));
-    if (boatKeys.length) {
-      const want = chosenSuffix ? `vox-boats-${chosenSuffix}` : null;
+    // Identity-keyed stores remap onto this identity (boats,
+    // villagers, named mobs, drops, bed spawn — 0.0.0.104);
+    // other identities' stores on this device are preserved.
+    const remapStore = (prefix, ownKey, legacyKey, fix) => {
+      const keys = [...map.keys()].filter((k) =>
+        k.startsWith(prefix) || (legacyKey && k === legacyKey));
+      if (!keys.length) return;
+      const want = chosenSuffix ? `${prefix}${chosenSuffix}` : null;
       const pick = (want && map.has(want)) ? want
-        : map.has(boatKey()) ? boatKey() : boatKeys[0];
-      const list = parse(pick).slice(0, 16).map((v, i) => {
+        : map.has(ownKey) ? ownKey
+        : (legacyKey && map.has(legacyKey)) ? legacyKey : keys[0];
+      const value = fix(parse(pick));
+      for (const k of keys) map.delete(k);
+      map.set(ownKey, JSON.stringify(value));
+    };
+    remapStore('vox-boats-', boatKey(), null, (list) =>
+      list.slice(0, 16).map((v, i) => {
         if (!v || typeof v !== 'object') return v;
         v.id = `boat-import-${now.toString(36)}-${i}`;
         return v;
-      });
-      for (const k of boatKeys) map.delete(k);
-      map.set(boatKey(), JSON.stringify(list));
+      }));
+    remapStore('vox-villagers-', villagerKey(), 'vox-villagers',
+      (list) => remintList(list, 'villager'));
+    remapStore('vox-named-mobs-', namedMobKey(), 'vox-named-mobs',
+      (list) => remintList(list, 'named'));
+    remapStore('vox-spawnpoint-', `vox-spawnpoint-${identityKey()}`,
+      'vox-spawnpoint', (v) => v);
+    { // drops keys carry a -v1 suffix, so they remap separately
+      const keys = [...map.keys()].filter((k) =>
+        /^voxemere-drops-.+-v1$/.test(k) || k === 'voxemere-drops-v1');
+      if (keys.length) {
+        const want = chosenSuffix ? `voxemere-drops-${chosenSuffix}-v1` : null;
+        const pick = (want && map.has(want)) ? want
+          : map.has(dropsKey()) ? dropsKey()
+          : map.has('voxemere-drops-v1') ? 'voxemere-drops-v1' : keys[0];
+        const d = parse(pick);
+        if (Number.isFinite(d.savedAt)) d.savedAt = Math.min(d.savedAt, now);
+        for (const k of keys) map.delete(k);
+        map.set(dropsKey(), JSON.stringify(d));
+      }
     }
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k.startsWith('vox-boats-') && k !== boatKey() && !map.has(k))
-        map.set(k, localStorage.getItem(k)); // another identity's fleet survives import
-    }
+    { const own = new Set(identityStoreKeys());
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (isIdentityStoreKey(k) && !own.has(k) && !map.has(k))
+          map.set(k, localStorage.getItem(k)); // another identity's store survives import
+      } }
     // Atomic apply with rollback.
     const snapshot = new Map();
     for (let i = 0; i < localStorage.length; i++) {
