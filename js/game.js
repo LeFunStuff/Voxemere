@@ -252,6 +252,10 @@ export function damage(n, by = 'the world', opts = {}) {
     n = n * (1 - Math.min(20, pts) / 25);
     state.hooks.wearArmour?.(raw); // pieces wear when they absorb
   }
+  // Protection enchantment (Minecraft EPF, simplified): each level
+  // across worn pieces cuts what is left by 4%, capped at 80%.
+  const prot = armourBypass ? 0 : (state.hooks.protectionLevels?.() || 0);
+  if (prot > 0) n = n * (1 - Math.min(0.8, 0.04 * prot));
   const resist = activeEffect('resistance');
   if (resist && !opts.force && by !== 'the void')
     n = Math.max(0, n * Math.max(0, 1 - 0.2 * (resist.amplifier + 1)));
@@ -379,6 +383,9 @@ export function attack() {
   const TOOL_DMG = { 26: 4, 27: 5, 28: 5, 29: 6, 30: 3, 31: 4, 32: 6, 33: 7, 42: 6, 43: 7, 44: 4, 45: 8, 48: 7, 49: 8, 50: 5, 51: 9, 55: 4, 56: 5, 57: 3, 58: 6, 90: 2, 91: 2, 92: 2, 93: 2, 94: 3 };
   let dmg = TOOL_DMG[held] ? TOOL_DMG[held] + Math.floor(Math.random() * 2)
     : 2 + Math.floor(Math.random() * 3); // 1-2 hearts fist
+  // Sharpness (Minecraft): +0.5 per level + 0.5, swords/axes only.
+  const sharp = state.hooks.sharpness?.() || 0;
+  if (sharp && TOOL_DMG[held]) dmg += 0.5 * sharp + 0.5;
   // Attack cooldown (Minecraft Java): swinging again before the weapon
   // has recovered scales damage down (20%..100%), so click-spam no
   // longer melts mobs/players. Swords recover fastest, axes slowest.
@@ -626,6 +633,8 @@ export function handleRemoteEvent(event, payload = {}) {
       else window.VoxXP?.gain?.(payload.amount || 0);
     }
     else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command', { force: true });
+    else if (payload.effect === 'enchant')
+      window.VoxEnchant?.setHeld?.(String(payload.name || ''), payload.level | 0);
     else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21, 79, 95, 96, 97, 102, 103, 104, 106, 107, 108, 110, 111, 112, 114, 115, 136, 137, 138, 139, 140, 141].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
     else if (payload.effect === 'gamemode' && payload.mode) setGamemode(payload.mode);
     else if (payload.effect === 'tp' && payload.pos) {
@@ -808,6 +817,9 @@ const BLOCK_IDS = {
   'young potatoes': 139, 'growing potatoes': 140, 'mature potatoes': 141,
   'rotten flesh': 142, bone: 143, 'bone meal': 144, 'spider eye': 145, gunpowder: 146,
   tnt: 147, 'flint and steel': 148,
+  'lapis lazuli ore': 149, 'lapis ore': 149, 'lapis lazuli': 150, lapis: 150,
+  obsidian: 151, 'sugar cane': 152, paper: 153, book: 154,
+  'enchanting table': 155, 'enchantment table': 155,
   'leather helmet': 120, 'leather chestplate': 121, 'leather leggings': 122,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
@@ -817,7 +829,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 148 ? id : null;
+  return String(id) === n && id >= 0 && id <= 155 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -979,7 +991,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -1017,7 +1029,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
@@ -1422,6 +1434,30 @@ export function runCommand(raw) {
       say(`Applied ${name} ${amplifier + 1} to ${target.username} for ${seconds}s`);
       return true;
     }
+    case 'enchant': {
+      // /enchant <target> <enchantment> [level] — held item (Minecraft)
+      const target = args[0] ? resolveTarget(args[0]) : null;
+      const name = (args[1] || '').toLowerCase().replace(/^minecraft:/, '');
+      const NAMES = ['sharpness', 'efficiency', 'fortune', 'power', 'protection', 'unbreaking'];
+      if (!target || !NAMES.includes(name)) {
+        say(`Usage: /enchant <target> <${NAMES.join('|')}> [level]`);
+        return true;
+      }
+      if (args[2] !== undefined && !/^\d+$/.test(args[2])) {
+        say('Enchantment level must be a whole number'); return true;
+      }
+      const level = args[2] === undefined ? 1 : parseInt(args[2], 10);
+      if (target.id === 'all') {
+        state.hooks.sendCommandEffect?.('all', 'enchant', { name, level });
+        window.VoxEnchant?.setHeld?.(name, level);
+      } else if (target.self) {
+        if (!window.VoxEnchant?.setHeld?.(name, level)) {
+          say(`Your held item cannot take ${name}`); return true;
+        }
+      } else state.hooks.sendCommandEffect?.(target.id, 'enchant', { name, level });
+      say(`Enchanted ${target.username}'s held item with ${name} ${level}`);
+      return true;
+    }
     case 'weather': {
       const mode = (args[0] || '').toLowerCase();
       if (!['clear', 'rain', 'thunder'].includes(mode)) {
@@ -1635,6 +1671,7 @@ export const COMMANDS = [
   ['setworldspawn', '/setworldspawn', 'Set world spawn'],
   ['spectate', '/spectate <player>', 'Go to a player'],
   ['effect', '/effect give <target> <effect> [seconds] [amplifier]', 'Apply a status effect'],
+  ['enchant', '/enchant <target> <enchantment> [level]', 'Enchant held item'], 
   ['weather', '/weather clear|rain|thunder [seconds]', 'Set the weather'],
   ['execute', '/execute as|at <target> run <command>', 'Run as/at target'],
   ['scoreboard', '/scoreboard objectives add <name>', 'Scoreboard objectives'],
