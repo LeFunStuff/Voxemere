@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.69</title>
+<title>Voxemere 0.0.0.70</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1497,7 +1497,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.69</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.70</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1567,7 +1567,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.69</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.70</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1662,7 +1662,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.69 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.70 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1690,7 +1690,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.69';
+<script>window.__VOX_VERSION='0.0.0.70';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1713,7 +1713,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.69';
+const VOXEMERE_VERSION = '0.0.0.70';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -3704,7 +3704,10 @@ function updateBreaking(dt) {
   if (key !== breaking.key) { breaking.key = key; breaking.progress = 0; breaking.stage = -1; }
   breaking.progress += creativeMode ? 10 : dt * toolSpeed(inventory.hotbar[inventory.selected], hit.block) / (HARDNESS[hit.block] ?? .8); // creative: instant, right tool faster
   const stage = Math.min(9, Math.floor(breaking.progress * 10));
-  crackMesh.position.set(hit.x+.5, hit.y+.5, hit.z+.5);
+  if (hit.box) { const b = hit.box;
+    crackMesh.position.set((b[0]+b[3])/2, (b[1]+b[4])/2, (b[2]+b[5])/2);
+      crackMesh.scale.set(Math.max(b[3]-b[0],.02)/1.004, Math.max(b[4]-b[1],.02)/1.004, Math.max(b[5]-b[2],.02)/1.004);
+    } else { crackMesh.position.set(hit.x+.5, hit.y+.5, hit.z+.5); crackMesh.scale.set(1,1,1); }
   crackMesh.material.map = crackTextures[stage];
   crackMesh.visible = true;
   if (stage !== breaking.stage) { breaking.stage = stage; voxAudio.play?.('click'); }
@@ -3743,7 +3746,7 @@ function currentTarget() {
       { x: d.x, y: d.y, z: d.z }, 14);
     if (hit) {
       const e = eyePos();
-      if (Math.hypot(hit.x + .5 - e.x, hit.y + .5 - e.y, hit.z + .5 - e.z) <= (creativeMode?5:BLOCK_REACH)+0.5) return hit;
+      if (Math.hypot((hit.px ?? hit.x + .5) - e.x, (hit.py ?? hit.y + .5) - e.y, (hit.pz ?? hit.z + .5) - e.z) <= (creativeMode?5:BLOCK_REACH)+0.5) return hit;
       return null;
     }
     return null;
@@ -4297,10 +4300,8 @@ function placeBlock(repeat = false) {
       placeId = Math.abs(look.x) > Math.abs(look.z)
         ? (look.x > 0 ? 111 : 112) : (look.z > 0 ? 109 : 110);
     } else if (hit.ny === -1) placeId = 114; // clicked an underside: top slab
-    else if (hit.ny === 0 && firstPerson) { // side face: upper half -> top slab
-      const e = eyePos(), d = lookDir();
-      const hitY = e.y + d.y * (hit.dist || 0);
-      if (hitY - Math.floor(hitY) > 0.5) placeId = 114;
+    else if (hit.ny === 0 && hit.py !== undefined) { // side face: upper half -> top slab
+      if (hit.py - Math.floor(hit.py) > 0.5) placeId = 114;
     }
     if (!world.setBlock(x, y, z, placeId, { broadcast: true })) { voxAudio.play?.('error'); return; }
     blockPop(x, y, z, true);
@@ -4929,11 +4930,20 @@ function updateArrows(dt) {
       a.vel.multiplyScalar(Math.exp(-(inWater ? 4.0 : 0.2) * sdt)); // drag
       const prev = a.pos.clone();
       const next = prev.clone().addScaledVector(a.vel, sdt);
+      // Shape-aware block segment test (0.0.0.70): arrows fly through the
+      // empty half of slabs/doors, stick in the real shape, and can't hit
+      // a mob/player behind a wall inside one substep.
+      const segLen = prev.distanceTo(next);
+      const blockHit = segLen > 0 ? world?.raycastBlock?.(
+        { x: prev.x, y: prev.y, z: prev.z },
+        { x: a.vel.x, y: a.vel.y, z: a.vel.z }, segLen, { mode: 'physical' }) : null;
+      const blockDist = blockHit ? blockHit.dist : Infinity;
       if (!a.remote && typeof remotePlayers !== 'undefined') {
         for (const remote of remotePlayers.values()) {
           if (remote.dead) continue;
           const p = remote.character.group.position;
           const h = remote.crouching ? CROUCH_HEIGHT : PLAYER_HEIGHT;
+          if (prev.distanceTo(p) - 1 > blockDist) continue; // wall in the way
           if (!segHitsBox(prev, next,
               [p.x - PLAYER_HALF, p.y, p.z - PLAYER_HALF],
               [p.x + PLAYER_HALF, p.y + h, p.z + PLAYER_HALF])) continue;
@@ -4958,16 +4968,16 @@ function updateArrows(dt) {
       }
       if (!a.remote) { // arrows hit sheep too (Minecraft)
         const sh = sheepSegHit(prev, next);
-        if (sh) {
+        if (sh && prev.distanceTo(sh.pos) - 1 <= blockDist) {
           damageSheep(sh, arrowDamageForSpeed(a.vel.length()),
             { x: a.vel.x, z: a.vel.z }, true);
           voxAudio.play?.('arrowHit');
           removeArrowAt(i); dead = true; break;
         }
       }
-      if (world?.isSolid?.(next.x, next.y, next.z)) {
+      if (blockHit) {
         const dir = a.vel.clone().normalize();
-        a.pos.copy(prev).addScaledVector(dir, 0.12); // tip embedded
+        a.pos.set(blockHit.px, blockHit.py, blockHit.pz).addScaledVector(dir, 0.12); // tip embedded in the shape
         a.stuck = true; a.stuckAge = 0;
         if (a.vel.length() > 3) voxAudio.play?.('arrowHit');
         a.vel.set(0, 0, 0);
@@ -5190,8 +5200,8 @@ function milkCow() { // empty bucket on a cow -> milk bucket (Minecraft)
 function raycastSheep(reach = ENTITY_REACH) {
   if (!started || window.VoxGame?.isDead?.()) return null;
   const eye = eyePos(), dir = lookDir();
-  const wall = world?.raycastBlock?.(eye, { x: dir.x, y: dir.y, z: dir.z }, reach);
-  const wallDist = (wall && BLOCKS[wall.block]?.solid) ? (wall.dist ?? reach) : Infinity;
+  const wall = world?.raycastBlock?.(eye, { x: dir.x, y: dir.y, z: dir.z }, reach, { mode: 'physical' });
+  const wallDist = wall ? (wall.dist ?? reach) : Infinity; // shape-aware: torch/crop in front of a wall doesn't let punches through
   let best = null;
   for (const sh of sheepFlock.values()) {
     const [min, max] = mobBox(sh);
@@ -5500,7 +5510,7 @@ function updateEggs(dt) {
     const prev = e.pos.clone();
     e.pos.addScaledVector(e.vel, dt);
     const hitMob = sheepSegHit(prev, e.pos);
-    if (e.age > 10 || e.pos.y < -16 || world?.isSolid?.(e.pos.x, e.pos.y, e.pos.z) || hitMob) {
+    if (e.age > 10 || e.pos.y < -16 || (world?.pointInShape ? world.pointInShape(e.pos.x, e.pos.y, e.pos.z) : world?.isSolid?.(e.pos.x, e.pos.y, e.pos.z)) || hitMob) {
       spawnParticles(Math.floor(e.pos.x), Math.floor(e.pos.y), Math.floor(e.pos.z), 14);
       voxAudio.play?.('splash');
       if (Math.random() < 0.125) { // 1-in-8 hatches (Minecraft)
@@ -5631,7 +5641,7 @@ function updateFishing(dt) {
       voxAudio.play?.('splash');
       spawnParticles(Math.floor(p.x), Math.floor(p.y), Math.floor(p.z), 5);
       scheduleBite(4, 15);
-    } else if (world?.isSolid?.(p.x, p.y, p.z)) {
+    } else if (world?.pointInShape ? world.pointInShape(p.x, p.y, p.z) : world?.isSolid?.(p.x, p.y, p.z)) {
       p.copy(prev); fishState.phase = 'land'; fishState.vel.set(0, 0, 0);
       voxAudio.play?.('click');
     } else if (p.y < -8) { removeBobber(); return; }
@@ -6399,7 +6409,7 @@ function step(dt) {
     const ax = Math.floor(player.pos.x + wishDir.x * 0.62);
     const az = Math.floor(player.pos.z + wishDir.z * 0.62);
     const fy = Math.floor(player.pos.y + 0.1);
-    if (world.isSolid(ax, fy, az) && ![77, 78, 109, 110, 111, 112, 113, 114, 115].includes(world.getBlock(ax, fy, az)) &&
+    if (world.isSolid(ax, fy, az) && ![77, 78, 99, 105, 107, 109, 110, 111, 112, 113, 114, 115].includes(world.getBlock(ax, fy, az)) &&
         !world.isSolid(ax, fy + 1, az) &&
         !world.isSolid(ax, fy + 2, az)) player.jumpBuffer = Math.max(player.jumpBuffer, 0.1);
   }
@@ -6620,7 +6630,7 @@ function updateVisual(dt) {
     let allowed = dist;
     if (world?.raycastBlock) {
       const hit = world.raycastBlock({ x: eye.x, y: eye.y, z: eye.z },
-        { x: dir.x, y: dir.y, z: dir.z }, dist);
+        { x: dir.x, y: dir.y, z: dir.z }, dist, { mode: 'physical' });
       if (hit) allowed = Math.max(1.15, hit.dist - 0.28);
     }
     // Snap in fast when blocked, ease back out slowly (no wall pop).
@@ -6634,7 +6644,7 @@ function updateVisual(dt) {
     camPos.y += (cy - camPos.y) * k;
     camPos.z += (cz - camPos.z) * k;
     // Final guard: never leave the camera inside a solid block.
-    if (world?.isSolid?.(camPos.x, camPos.y, camPos.z)) camPos.copy(eye).addScaledVector(dir, Math.max(1.15, Math.min(camDistSmooth, 2)));
+    if (world?.pointInShape?.(camPos.x, camPos.y, camPos.z)) camPos.copy(eye).addScaledVector(dir, Math.max(1.15, Math.min(camDistSmooth, 2)));
     camera.position.copy(camPos);
     camera.lookAt(eye.x, eye.y + 0.15, eye.z);
   }
@@ -6976,9 +6986,8 @@ const voxGameHooks = {
     const eye = eyePos(), dir = lookDir();
     // Audit fix: a solid block in the way stops the punch (no melee
     // through walls), and corpses aren't targets.
-    const wall = world?.raycastBlock?.(eye, { x: dir.x, y: dir.y, z: dir.z }, ENTITY_REACH);
-    const wallDist = (wall && BLOCKS[wall.block]?.solid)
-      ? (wall.dist ?? ENTITY_REACH) : Infinity; // torches/ladders don't block punches
+    const wall = world?.raycastBlock?.(eye, { x: dir.x, y: dir.y, z: dir.z }, ENTITY_REACH, { mode: 'physical' });
+    const wallDist = wall ? (wall.dist ?? ENTITY_REACH) : Infinity; // torches/ladders/crops don't block punches; walls behind them do
     let best = null;
     for (const remote of remotePlayers.values()) {
       if (remote.dead) continue;
@@ -7656,7 +7665,10 @@ function frame(now) {
   const hit = started && !inventoryOpen ? currentTarget() : null;
   if (hit && (hit.dist === undefined || hit.dist > 0.35)) {
     highlight.visible = true;
-    highlight.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
+    if (hit.box) { const b = hit.box; // outline the actual shape (slab/stair/door…)
+      highlight.position.set((b[0]+b[3])/2, (b[1]+b[4])/2, (b[2]+b[5])/2);
+      highlight.scale.set(Math.max(b[3]-b[0],.02)/1.002, Math.max(b[4]-b[1],.02)/1.002, Math.max(b[5]-b[2],.02)/1.002);
+    } else { highlight.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5); highlight.scale.set(1,1,1); }
   } else highlight.visible = false;
   updateWeatherFx(dt, now);
   // Sky dome follows day/night (world drives lights/fog/background)
