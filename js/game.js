@@ -397,7 +397,7 @@ export function rangedHit(hit, amount, direction) {
 }
 
 // --- Status effects (/effect): real, timed, Minecraft-named ---------------
-export const EFFECTS = ['speed', 'slowness', 'jump_boost', 'regeneration', 'resistance', 'night_vision', 'absorption'];
+export const EFFECTS = ['speed', 'slowness', 'jump_boost', 'regeneration', 'resistance', 'night_vision', 'absorption', 'hunger'];
 function activeEffect(name) {
   const e = state.effects[name];
   if (!e) return null;
@@ -429,6 +429,8 @@ function effectTick() {
   for (const name of Object.keys(state.effects)) {
     const e = activeEffect(name);
     if (!e) continue;
+    if (name === 'hunger' && !state.dead && !state.creative)
+      addExhaustion(0.025 * (e.amplifier + 1)); // MC: 0.005/tick/level, tick=250ms here
     if (name === 'regeneration' && !state.dead && state.health < MAX_HEALTH) {
       const every = Math.max(500, 2500 - 500 * e.amplifier);
       if (now - e.lastTick >= every) { e.lastTick = now; heal(1); }
@@ -687,6 +689,7 @@ const BLOCK_IDS = {
   'leather cap': 120, 'leather tunic': 121, 'leather pants': 122, 'leather boots': 123,
   porkchop: 124, 'cooked porkchop': 125, beef: 126, 'cooked beef': 127,
   'milk bucket': 128, milk: 128,
+  feather: 129, egg: 130, 'raw chicken': 131, chicken: 131, 'cooked chicken': 132,
   'leather helmet': 120, 'leather chestplate': 121, 'leather leggings': 122,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
@@ -696,7 +699,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 128 ? id : null;
+  return String(id) === n && id >= 0 && id <= 132 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -858,7 +861,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -896,7 +899,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
@@ -1392,8 +1395,8 @@ export function runCommand(raw) {
     }
     case 'summon': {
       const what = (args[0] || '').toLowerCase().replace(/^minecraft:/, '');
-      const icons = { sheep: '🐑', pig: '🐷', cow: '🐄' };
-      if (!icons[what]) { say('Usage: /summon sheep|pig|cow'); return true; }
+      const icons = { sheep: '🐑', pig: '🐷', cow: '🐄', chicken: '🐔' };
+      if (!icons[what]) { say('Usage: /summon sheep|pig|cow|chicken'); return true; }
       const n = state.hooks.summonMob?.(what) ?? state.hooks.summonSheep?.();
       say(n ? `Summoned a ${what} ${icons[what]}` : `Could not summon a ${what} here.`);
       return true;
@@ -1507,7 +1510,7 @@ export const COMMANDS = [
   ['team', '/team join|leave <name>', 'Manage team'],
   ['worldborder', '/worldborder set <size>', 'World border'],
   ['locate', '/locate spawn|water|lava|tree|glow', 'Locate the nearest feature'],
-  ['summon', '/summon sheep|pig|cow', 'Summon a passive mob'],
+  ['summon', '/summon sheep|pig|cow|chicken', 'Summon a passive mob'],
   ['version', '/version', 'Show Voxemere version']
 ].map(([name, usage, description]) => ({ name, usage, description }));
 
