@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.99</title>
+<title>Voxemere 0.0.0.100</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1507,7 +1507,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.99</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.100</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1578,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.99</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.100</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1673,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.99 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.100 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1711,10 +1711,11 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>🔮 Enchanting: mine lapis lazuli ore deep underground (stone pickaxe or better, drops 4–8 lapis), make obsidian by pouring water onto a lava source (diamond pickaxe only to harvest it), gather sugar cane from shores (3 cane = 3 paper, 3 paper + leather = a book), then craft an enchanting table from 4 obsidian + 2 diamonds + 1 book. Hold a tool, bow or armour piece and use the table: three offers costing 1/2/3 lapis + 1/2/3 XP levels (Sharpness, Efficiency, Fortune, Power, Protection, Unbreaking — fishing rods take Lure + Luck of the Sea; Fortune on a hoe boosts crop yields). Ring the table with bookshelves (6 planks + 3 books each, 2 blocks away with an air gap): 5 shelves raise offers by 1 level, 15 shelves reach level V. Enchant a plain <strong>book</strong> at the table to make an <strong>enchanted book</strong>, then hold gear and use an <strong>anvil</strong> to apply it — that's how shields, shears and flint &amp; steel get Unbreaking. A grindstone strips a book back to plain for XP. /enchant works too</li>
 <li>⚒️ Anvil: 9 iron ingots = an iron block; 3 iron blocks + 4 ingots = an anvil. Gold, diamond, emerald, lapis and coal also compact 9-to-1 into storage blocks (and back). Hold damaged/enchanted gear and use it — repair with its material (each unit restores 25%, 1 XP level), combine a duplicate (each candidate is listed with its durability/enchantments — you pick which one is consumed; two enchanted books merge too), or rename it (enchanted books can be renamed as well). Renamed gear keeps its name through saves, chests and death drops</li>
 <li>⚙️ Grindstone: 2 sticks + 1 stone slab + 2 planks. Hold enchanted gear and use it to strip the enchantments (and name) back off for some XP — handy before re-enchanting at the table. Combining a duplicate on the grindstone repairs it (durabilities add + 5% bonus) but strips enchantments from both, also refunding XP. No XP cost, unlike the anvil</li>
+<li>🏖️ Sand &amp; gravel obey gravity: mine the block under a sand/gravel column (or place sand in mid-air) and it falls as a block, stacking up where it lands — it falls through water, and landing on a torch or bottom slab breaks it back into an item (the classic trick). Anvils fall too — and hurt whatever they land on. Don't stand under it: buried heads suffocate</li>
 <li>💧 Water: two water sources side by side make an infinite source — a flowing block touching two sources (with a solid block or source underneath) becomes a source itself, so a 2×2 pool never runs dry (lava never does this). Water and lava flow through open doors, gates and trapdoors, ladders and fences, and wash away torches, crops and sugar cane; closed doors and solid blocks dam them</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.99';
+<script>window.__VOX_VERSION='0.0.0.100';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1737,7 +1738,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.99';
+const VOXEMERE_VERSION = '0.0.0.100';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -5076,6 +5077,18 @@ function updateSurvival(dt) {
       if (airEl.textContent !== txt) airEl.textContent = txt;
     } else airEl.style.display = 'none';
   }
+  // Suffocation (0.0.0.100, Minecraft): head inside a full opaque
+  // block — falling sand can bury you. Leaves/glass don't suffocate.
+  const headBlock = world?.getBlock?.(Math.floor(player.pos.x),
+    Math.floor(player.pos.y + EYE_HEIGHT), Math.floor(player.pos.z));
+  if (started && !creativeMode && !flying && headBlock &&
+      BLOCKS[headBlock]?.solid && BLOCKS[headBlock]?.opaque && headBlock !== 6) {
+    player.suffocateTick = (player.suffocateTick || 0) - dt;
+    if (player.suffocateTick <= 0) {
+      player.suffocateTick = 0.5;
+      window.VoxGame?.damage?.(1, 'suffocation');
+    }
+  } else player.suffocateTick = 0;
   // Burning: lava ignites; fire ticks 1 HP/s; water extinguishes instantly.
   if (player.inLava && !creativeMode) player.burning = 8;
   if (player.inWater || headInWater() || window.VoxWeather?.raining?.()) player.burning = 0;
@@ -7972,14 +7985,16 @@ function doExplosion(cx, cy, cz, power = 3, attacker = 'a creeper', opts = {}) {
         strength -= 0.225; // Minecraft per-step decay
       }
     }
-    let doorDropped = false;
+    const doorDropped = new Set();
     for (const [key, b] of hitCells) {
       const [x, y, z] = key.split(',').map(Number);
       if (b === 147) { chain.push([x, y, z]); continue; } // TNT in a blast primes itself (Minecraft)
       cells.push([x, y, z, 0]);
       if (isCropId(b)) { if (Math.random() < 0.3) drops.push([x, y, z, -b, 1]); continue; }
       if (Math.random() < 0.3 && b !== 8) { // ~30% drop (Minecraft 1/power)
-        if (b >= 101 && b <= 104) { if (doorDropped) continue; doorDropped = true; }
+        if (b >= 101 && b <= 104) { // one drop per door, not per blast
+          const dk = `${x},${z},${world.getBlock(x, y - 1, z) === b ? y - 1 : y}`;
+          if (doorDropped.has(dk)) continue; doorDropped.add(dk); }
         drops.push([x, y, z, DROP_BLOCK[b] ?? b, isDoubleSlab(b) ? 2 : 1]);
       }
     }
@@ -8130,6 +8145,259 @@ function updatePrimedTnt(dt) {
     }
   }
 }
+
+// ---- Falling blocks (0.0.0.100, Minecraft): sand + gravel obey
+// gravity. The client that made the edit (mined the support, placed
+// sand mid-air, /fill, explosion) simulates the falling entities
+// like primed TNT and broadcasts them; the other player renders
+// them, and the landing block edit is the shared truth. Gravity
+// never triggers on terrain generation, DB resync or local-save
+// load, so natural beaches/cliffs don't collapse on join — only
+// on a real block update, as in Minecraft.
+const GRAVITY_BLOCKS = new Set([7, 14, 157]); // sand, gravel, anvil
+const fallingBlocks = []; let fallSeq = 0;
+const fallThrough = (b) => b === 0 || [16, 17, 20, 21, 79, 102, 104, 106, 108].includes(b); // air, fluids, open gate/door/trapdoor
+function fallSurfaceY(x, y, z) {
+  // Rest height (entity bottom) over column x,z starting search at
+  // cell y: top of the first solid block, or the cell of a non-solid
+  // block a falling block breaks on (torch/ladder/crop — Minecraft).
+  for (let yy = Math.min(47, y); yy >= 0; yy--) {
+    const b = world.getBlock(x, yy, z);
+    if (fallThrough(b)) continue;
+    const def = BLOCKS[b];
+    if (def?.solid) {
+      const shapeTop = def.shape
+        ? Math.max(...def.shape.map((bx) => bx[4])) : null;
+      return { y: yy + (shapeTop ?? Math.min(1.5, def.collisionHeight || 1)),
+               breakCell: -1 };
+    }
+    return { y: yy, breakCell: yy }; // lands ON the torch cell: breaks
+  }
+  return { y: -8, breakCell: -1, void: true }; // bedrock gone: falls out
+}
+function spawnFallingBlock(id, block, x, y, z, owner) {
+  if (fallingBlocks.some((f) => f.id === id) || fallingBlocks.length >= 256)
+    return null;
+  if (!spawnFallingBlock.geo)
+    spawnFallingBlock.geo = new THREE.BoxGeometry(0.98, 0.98, 0.98);
+  spawnFallingBlock.mats = spawnFallingBlock.mats || {};
+  if (!spawnFallingBlock.mats[block]) {
+    const tile = BLOCK_TILE[block] ?? 3;
+    const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
+    tex.repeat.set(1/4, 1/5);
+    tex.offset.set((tile%4)/4, 1-(Math.floor(tile/4)+1)/5);
+    tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+    spawnFallingBlock.mats[block] =
+      new THREE.MeshLambertMaterial({ map: tex });
+  }
+  const mesh = new THREE.Mesh(spawnFallingBlock.geo,
+    spawnFallingBlock.mats[block]);
+  mesh.castShadow = true;
+  mesh.position.set(x, y + 0.49, z); scene.add(mesh);
+  const f = { id, block, owner, mesh,
+    pos: new THREE.Vector3(x, y, z), velY: 0, age: 0, startY: y };
+  fallingBlocks.push(f);
+  return f;
+}
+function removeFallingBlock(f) {
+  const i = fallingBlocks.indexOf(f); if (i < 0) return;
+  fallingBlocks.splice(i, 1);
+  scene.remove(f.mesh); // geometry/material are shared: keep them
+  if (f.owner === myNetId()) saveFallingSoon();
+}
+// Convert every unsupported sand/gravel in the contiguous stack at
+// or above (x, fromY, z) into falling entities. Bottom-up: the
+// stack falls together and restacks where it lands.
+function applyGravityColumn(x, fromY, z) {
+  if (!world) return 0;
+  const y0 = Math.max(1, Math.floor(fromY));
+  // Upper stack: the edited cell itself may be the new sand/gravel;
+  // otherwise the stack starts one above the edit.
+  let made = fallStack(x, GRAVITY_BLOCKS.has(world.getBlock(x, y0, z)) ? y0 : y0 + 1, z);
+  // Lower stack: mining the middle of a floating column also drops
+  // the part below the hole.
+  if (GRAVITY_BLOCKS.has(world.getBlock(x, y0 - 1, z))) {
+    let bottom = y0 - 1;
+    while (bottom > 1 && GRAVITY_BLOCKS.has(world.getBlock(x, bottom - 1, z))) bottom--;
+    made += fallStack(x, bottom, z);
+  }
+  return made;
+}
+function settleStack(x, stack, z) {
+  // Instant-settle (audit): a huge /fill wall or a far-away column
+  // must not spawn hundreds of entities or half-fall. Same landing
+  // rules, computed bottom-up against a virtual occupancy map, one
+  // batched edit for clears + placements.
+  const virtual = new Map();
+  const at = (yy) => virtual.has(yy) ? virtual.get(yy) : world.getBlock(x, yy, z);
+  const clears = [], places = [], dropCounts = {};
+  for (const [y, b] of stack) {
+    let surface = null;
+    for (let yy = y - 1; yy >= 0; yy--) {
+      const below = at(yy);
+      if (fallThrough(below)) continue;
+      const def = BLOCKS[below];
+      surface = def?.solid
+        ? yy + (def.shape ? Math.max(...def.shape.map((bx) => bx[4]))
+                          : Math.min(1.5, def.collisionHeight || 1))
+        : yy;
+      break;
+    }
+    if (surface === null) surface = -8;
+    const cellY = Math.floor(surface + 0.001);
+    clears.push([x, y, z, 0]);
+    if (cellY >= 0 && cellY < 48 && fallThrough(at(cellY))) {
+      places.push([x, cellY, z, b]); virtual.set(cellY, b);
+    } else dropCounts[b] = (dropCounts[b] || 0) + 1;
+  }
+  world.setBlocks([...clears, ...places], { broadcast: true });
+  let chunks = 0;
+  for (const [b, n] of Object.entries(dropCounts))
+    for (let left = n; left > 0 && chunks < 32; left -= 64, chunks++)
+      spawnDrop(x + .5, stack[0][0] + .5, z + .5, +b, Math.min(64, left));
+  return stack.length;
+}
+function fallStack(x, y, z) {
+  // Normalize to the stack bottom: placing sand atop a floating
+  // stack drops the whole stack (Minecraft block update).
+  while (y > 1 && GRAVITY_BLOCKS.has(world.getBlock(x, y - 1, z))) y--;
+  const stack = [];
+  for (; y < 48; y++) {
+    const b = world.getBlock(x, y, z);
+    if (!GRAVITY_BLOCKS.has(b)) break;
+    stack.push([y, b]);
+  }
+  if (!stack.length) return 0;
+  const below = world.getBlock(x, stack[0][0] - 1, z);
+  if (BLOCKS[below]?.solid) return 0; // supported: stays put
+  const room = Math.max(0, 240 - fallingBlocks.length);
+  const far = Math.hypot(x - player.pos.x, z - player.pos.z) > 80;
+  if (far || stack.length > room) return settleStack(x, stack, z);
+  const falling = stack;
+  const made = [];
+  for (const [fy, b] of falling) {
+    const id = `${myNetId()}:fall${++fallSeq}`;
+    const f = spawnFallingBlock(id, b, x + .5, fy, z + .5, myNetId());
+    if (!f) break;
+    made.push(f);
+    window.VoxHandles?.broadcast?.('falling', { kind: 'falling', id,
+      owner: myNetId(), block: b, pos: { x: x + .5, y: fy, z: z + .5 } });
+  }
+  if (made.length)
+    world.setBlocks(made.map((f) => [x, Math.floor(f.pos.y), z, 0]),
+      { broadcast: true });
+  return made.length;
+}
+function landFallingBlock(f, surface) {
+  const cx = Math.floor(f.pos.x), cz = Math.floor(f.pos.z);
+  const cellY = Math.floor(surface.y + 0.001);
+  const target = (cellY >= 0 && cellY < 48) ? world.getBlock(cx, cellY, cz) : -1;
+  removeFallingBlock(f);
+  window.VoxHandles?.broadcast?.('falling',
+    { kind: 'falling-land', id: f.id, owner: myNetId() });
+  if (surface.breakCell >= 0 || !fallThrough(target)) {
+    // Landed on a torch/ladder/crop, or the cell filled mid-fall:
+    // breaks back into an item (Minecraft's torch trick).
+    spawnDrop(cx + .5, Math.max(surface.y, cellY) + .5, cz + .5, f.block, 1);
+    return;
+  }
+  world.setBlock(cx, cellY, cz, f.block, { broadcast: true });
+  if (f.block === 157 && f.startY - surface.y > 1) {
+    const dmg = Math.min(40, Math.floor((f.startY - surface.y - 1) * 2));
+    if (Math.floor(player.pos.x) === cx && Math.floor(player.pos.z) === cz &&
+        Math.abs(player.pos.y - cellY) < 2 && !creativeMode)
+      window.VoxGame?.damage?.(dmg, 'a falling anvil');
+    for (const m of [...sheepFlock.values()])
+      if (m.owner === myNetId() && Math.floor(m.pos.x) === cx &&
+          Math.floor(m.pos.z) === cz && Math.abs(m.pos.y - cellY) < 2)
+        damageSheep(m, dmg, null, false, null, true);
+  }
+  if (Math.hypot(cx - player.pos.x, cz - player.pos.z) < 24)
+    voxAudio.play?.('place');
+  // Landing may itself be unsupported if the world changed mid-fall
+  // (support mined while it fell): re-check the column above.
+  applyGravityColumn(cx, cellY, cz);
+}
+function updateFallingBlocks(dt) {
+  if (!world || !fallingBlocks.length) return;
+  // Lowest first, so a stack's bottom lands and becomes the support
+  // the next one rests on.
+  const ordered = [...fallingBlocks].sort((a, b) => a.pos.y - b.pos.y);
+  for (const f of ordered) {
+    if (!fallingBlocks.includes(f)) continue;
+    f.age += dt;
+    const mine = f.owner === myNetId();
+    const ownerHere = mine || (typeof remotePlayers !== 'undefined' &&
+      [...remotePlayers.values()].some((r) => r.id === f.owner));
+    f.velY = Math.max(-38, f.velY - 24 * dt);
+    let newY = f.pos.y + f.velY * dt;
+    // Never pass through another falling block in the same column.
+    for (const o of fallingBlocks) {
+      if (o === f) continue;
+      if (Math.floor(o.pos.x) === Math.floor(f.pos.x) &&
+          Math.floor(o.pos.z) === Math.floor(f.pos.z) &&
+          o.pos.y < f.pos.y && newY < o.pos.y + 1) {
+        newY = o.pos.y + 1; f.velY = Math.min(f.velY, o.velY);
+      }
+    }
+    const surface = fallSurfaceY(Math.floor(f.pos.x),
+      Math.floor(f.pos.y) - 1, Math.floor(f.pos.z));
+    if (newY <= surface.y) {
+      f.pos.y = surface.y;
+      // Owner lands it; a remaining client takes over if the owner
+      // disconnected mid-fall (same grace as primed TNT). Remote
+      // copies just wait for the land packet / block edit.
+      if (mine || (!ownerHere && f.age > 1.5)) landFallingBlock(f, surface);
+      else if (f.age > 10) removeFallingBlock(f); // stale remote copy
+    } else {
+      f.pos.y = newY;
+    }
+    if (fallingBlocks.includes(f))
+      f.mesh.position.set(f.pos.x, f.pos.y + 0.49, f.pos.z);
+  }
+}
+const FALLING_KEY = 'voxemere-falling-v1';
+let fallingSaveTimer = null;
+function saveFallingSoon() {
+  if (fallingSaveTimer) return;
+  fallingSaveTimer = setTimeout(() => { fallingSaveTimer = null;
+    try { localStorage.setItem(FALLING_KEY, JSON.stringify(
+      fallingBlocks.filter((f) => f.owner === myNetId())
+        .map((f) => ({ block: f.block, x: f.pos.x, y: f.pos.y, z: f.pos.z }))));
+    } catch {}
+  }, 200);
+}
+function restoreFalling() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(FALLING_KEY) || '[]');
+    if (!Array.isArray(raw)) return;
+    for (const e of raw.slice(0, 240)) {
+      if (!GRAVITY_BLOCKS.has(e.block) ||
+          ![e.x, e.y, e.z].every(Number.isFinite)) continue;
+      const id = `${myNetId()}:fall${++fallSeq}`;
+      if (spawnFallingBlock(id, e.block, e.x, e.y, e.z, myNetId()))
+        setTimeout(() => window.VoxHandles?.broadcast?.('falling',
+          { kind: 'falling', id, owner: myNetId(), block: e.block,
+            pos: { x: e.x, y: e.y, z: e.z } }), 3000);
+    }
+  } catch { /* corrupt save: start clean */ }
+}
+window.VoxGravity = { check: applyGravityColumn,
+  onRemote: (p) => { // dedicated 'falling' event: old clients ignore it
+    if (!p) return;
+    if (p.kind === 'falling') {
+      if (p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite) &&
+          GRAVITY_BLOCKS.has(p.block) && p.owner !== myNetId())
+        spawnFallingBlock(String(p.id || ''), p.block,
+          p.pos.x, p.pos.y, p.pos.z, p.owner);
+    } else if (p.kind === 'falling-land') {
+      const f = fallingBlocks.find((x) => x.id === p.id && x.owner === p.owner);
+      if (f) removeFallingBlock(f);
+    }
+  },
+  list: () => fallingBlocks.map((f) => ({ id: f.id, block: f.block,
+    owner: f.owner, pos: { x: f.pos.x, y: f.pos.y, z: f.pos.z } })) };
+
 window.VoxTnt = { prime: primeTnt,
   list: () => primedTnt.map((t) => ({ id: t.id, owner: t.owner,
     pos: { x: t.pos.x, y: t.pos.y, z: t.pos.z },
@@ -8320,6 +8588,18 @@ function updateSheep(dt) {
         if (!sheltered) { sh.burnAt = now;
           spawnParticles(bx, Math.floor(sh.pos.y + 1), bz, 20);
           damageSheep(sh, 1, null, false, null, true); continue; }
+      }
+    }
+    if (sh.owner === myNetId() && now - (sh.suffAt || 0) > 500) {
+      // Suffocation (0.0.0.100): head inside a full opaque block —
+      // falling sand buries mobs instead of snapping them on top.
+      const headY = sh.pos.y + (MOB_TYPES[sh.type].hh || 1) *
+        (sh.baby ? 0.45 : 0.9);
+      const hb = world?.getBlock?.(Math.floor(sh.pos.x),
+        Math.floor(headY), Math.floor(sh.pos.z));
+      if (hb && BLOCKS[hb]?.solid && BLOCKS[hb]?.opaque && hb !== 6) {
+        sh.suffAt = now;
+        damageSheep(sh, 1, null, false, null, true); continue;
       }
     }
     if (sh.baby && sh.growAt && now > sh.growAt) { // grown up (Minecraft)
@@ -9226,6 +9506,7 @@ async function start() {
   loadInventory(); renderHotbar();
   await restorePlayerState();
   restoreDrops(); // recover death/ambient drops from last session
+  restoreFalling(); // sand/gravel/anvils that were mid-fall last session
   restoreVillagers(); // traded/summoned villagers (profession + level) persist
   restoreNamedMobs(); // named mobs (name tag) persist on the owner's device
   myAvatar = readAvatarFromForm();
@@ -10265,7 +10546,12 @@ window.VoxWorld = world;
       return;
     }
     if (tb === 152) { // sugar cane needs cane/grass/dirt/sand under it
-      if (![1, 2, 7, 152].includes(world.getBlock(tx, ty - 1, tz))) pop(152);
+      if (![1, 2, 7, 152].includes(world.getBlock(tx, ty - 1, tz))) {
+        // Whole stack pops (audit 0.0.0.100): the reconciling guard
+        // used to strand the upper segments floating forever.
+        for (let yy = ty; world.getBlock(tx, yy, tz) === 152; yy++)
+          pop(152, yy);
+      }
       return;
     }
     if (tb !== 38 && tb !== 76) return; // torch / ladder
@@ -10276,13 +10562,30 @@ window.VoxWorld = world;
   world.onBlockEdit((e) => {
     if (reconciling) return; // pops below fire their own edits
     const originator = e.source !== 'remote' && e.source !== 'water' && e.source !== 'fluid';
+    // Fluid wash-away is derived on every client: elect one gravity
+    // owner (lowest net id, farmTick pattern) so sand above a washed
+    // torch falls exactly once.
+    const gravityOwner = originator || (e.source === 'fluid' &&
+      (typeof remotePlayers === 'undefined' || !remotePlayers.size ||
+       [String(myNetId()), ...[...remotePlayers.keys()].map(String)].sort()[0] ===
+         String(myNetId())));
     const drop = originator;
     const broadcast = e.source !== 'water' && e.source !== 'fluid';
     reconciling = true;
     try {
       const cells = e.fill ? (e.cells || []) : [[e.x, e.y, e.z, e.prev]];
       const checked = new Set();
+      const gravityCols = new Map(); // "x,z" -> lowest edited y
       for (const [x, y, z, prev] of cells) {
+        if (gravityOwner && !e.resync) {
+          // Edited column + neighbours (Minecraft block updates
+          // reach adjacent columns too).
+          for (const [gx, gz] of [[x,z],[x+1,z],[x-1,z],[x,z+1],[x,z-1]]) {
+            const gk = gx + ',' + gz;
+            if (!gravityCols.has(gk) || y < gravityCols.get(gk))
+              gravityCols.set(gk, y);
+          }
+        }
         if ((prev === 100 || prev === 197) &&
             world.getBlock(x, y, z) !== prev) spillChest(x, y, z, drop);
         // Fresh chest placement starts empty (0.0.0.80): clear any
@@ -10297,11 +10600,23 @@ window.VoxWorld = world;
             for (let i = 0; i < 27; i++) sr[i] = r; }
           saveChests();
         }
-        for (const [tx, ty, tz] of [[x,y+1,z],[x+1,y,z],[x-1,y,z],[x,y,z+1],[x,y,z-1]]) {
+        for (const [tx, ty, tz] of [[x,y+1,z],[x,y-1,z],[x+1,y,z],[x-1,y,z],[x,y,z+1],[x,y,z-1]]) {
           const k = `${tx},${ty},${tz}`;
           if (checked.has(k)) continue;
           checked.add(k);
           checkSupport(tx, ty, tz, drop, broadcast);
+        }
+      }
+      // Sand/gravel gravity (0.0.0.100): only the edit's originator
+      // simulates the fall (remote receivers render the broadcast
+      // entities); resync/DB arrivals never trigger it, so natural
+      // terrain doesn't collapse on join.
+      if (gravityOwner && !e.resync) {
+        let checkedCols = 0;
+        for (const [gk, gy] of gravityCols) {
+          if (++checkedCols > 512) break;
+          const [gx, gz] = gk.split(',').map(Number);
+          try { applyGravityColumn(gx, gy, gz); } catch {}
         }
       }
     } finally { reconciling = false; }
@@ -11006,6 +11321,7 @@ async function joinWorld() {
       if (payload.drops) window.VoxDrops?.applySnapshot?.(payload.drops);
     })
     .on('broadcast', { event: 'mob' }, ({ payload }) => window.VoxMobs?.onRemote?.(payload))
+    .on('broadcast', { event: 'falling' }, ({ payload }) => window.VoxGravity?.onRemote?.(payload))
     .on('broadcast', { event: 'drop' }, ({ payload }) => window.VoxDrops?.onRemote?.(payload))
     .on('broadcast', { event: 'tell' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('tell', payload))
     .on('broadcast', { event: 'command-effect' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('command-effect', payload))
@@ -11245,7 +11561,7 @@ function frame(now) {
   if (accumulator >= STEP) accumulator = 0; // shed backlog: no death spiral
   updateVisual(dt);
   updateMultiplayer(dt);
-  updateBreaking(dt); updateDrops(dt); updateBow(dt); updateArrows(dt); updateEggs(dt); updatePearls(dt); updatePrimedTnt(dt); updateShield(); updateFishing(dt); updateSheep(dt);
+  updateBreaking(dt); updateDrops(dt); updateBow(dt); updateArrows(dt); updateEggs(dt); updatePearls(dt); updatePrimedTnt(dt); updateFallingBlocks(dt); updateShield(); updateFishing(dt); updateSheep(dt);
   debugTimer -= dt; if (debugTimer <= 0) { debugTimer = 0.25; updateDebugOverlay(); }
   updateFpsMeter(now, dt);
   world?.update?.(dt);
