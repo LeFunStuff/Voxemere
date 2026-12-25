@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.41**
+**Version 0.0.0.42**
 
 ## Play
 
@@ -12,7 +12,7 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
 
-## What's new in 0.0.0.41
+## What's new in 0.0.0.42
 
 - Audit fixes: dropped items land on the floor below them (no longer
   teleport onto tree canopies/roofs), blob shadow and sneak edge-stop
