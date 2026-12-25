@@ -36,9 +36,14 @@ const state = {
       fallDamage: true, drowningDamage: true, fireDamage: true, naturalRegeneration: true, mobGriefing: true };
     try { return { ...base, ...JSON.parse(localStorage.getItem('vox-gamerules') || '{}') }; } catch { return base; } })(),
   difficulty: (() => { try { return localStorage.getItem('vox-difficulty') || 'normal'; } catch { return 'normal'; } })(),
+  // Shared world settings (0.0.0.79): difficulty/gamerules/time/weather
+  // belong to the world, not the client. updatedAt (epoch ms of the last
+  // change) lets a join handshake pick the newest copy; 0 = never set
+  // here, so any peer's settings win over local defaults.
+  worldUpdatedAt: (() => { try { return Number(localStorage.getItem('vox-world-updated')) || 0; } catch { return 0; } })(),
   spawnpoint: (() => { try { return JSON.parse(localStorage.getItem('vox-spawnpoint') || 'null'); } catch { return null; } })(),
   worldspawn: (() => { try { return JSON.parse(localStorage.getItem('vox-worldspawn') || 'null'); } catch { return null; } })(),
-  worldborder: null,
+  worldborder: (() => { try { return Number(localStorage.getItem('vox-worldborder')) || null; } catch { return null; } })(),
   tags: new Set(),
   team: null,
   objectives: {},
@@ -522,6 +527,64 @@ export function setWeather(mode, seconds) {
   return true;
 }
 
+// --- Shared world settings (0.0.0.79) ---------------------------------
+// /difficulty, /gamerule, /time and /weather used to be per-client:
+// Azure on peaceful and Gold on hard meant hostiles obeyed whoever
+// spawned them, and a late joiner saw a different time of day. Now a
+// change broadcasts to everyone, and on join the shell asks peers for
+// a snapshot; the copy with the newest updatedAt wins.
+export function worldSettings() {
+  return { difficulty: state.difficulty, gamerules: { ...state.gamerules },
+    weather: state.weather, updatedAt: state.worldUpdatedAt,
+    worldspawn: state.worldspawn, worldborder: state.worldborder,
+    timeFraction: window.VoxWorld?.timeOfDay?.() ?? null, sentAt: Date.now() };
+}
+function persistWorldSettings() {
+  try {
+    localStorage.setItem('vox-difficulty', state.difficulty);
+    localStorage.setItem('vox-gamerules', JSON.stringify(state.gamerules));
+    localStorage.setItem('vox-world-updated', String(state.worldUpdatedAt));
+  } catch {}
+}
+export function applyWorldSettings(p, opts = {}) {
+  if (!p || typeof p !== 'object') return false;
+  const at = Number(p.updatedAt) || 0;
+  if (!opts.force && at <= state.worldUpdatedAt) return false; // stale copy
+  if (['peaceful', 'easy', 'normal', 'hard'].includes(p.difficulty))
+    state.difficulty = p.difficulty;
+  if (p.gamerules && typeof p.gamerules === 'object')
+    for (const k of Object.keys(state.gamerules))
+      if (typeof p.gamerules[k] === 'boolean') state.gamerules[k] = p.gamerules[k];
+  if (p.worldspawn && inBounds(p.worldspawn)) {
+    state.worldspawn = { x: Math.floor(p.worldspawn.x), y: Math.floor(p.worldspawn.y), z: Math.floor(p.worldspawn.z) };
+    try { localStorage.setItem('vox-worldspawn', JSON.stringify(state.worldspawn)); } catch {}
+  }
+  if (Number.isFinite(p.worldborder) && p.worldborder > 0) {
+    state.worldborder = p.worldborder;
+    try { localStorage.setItem('vox-worldborder', String(p.worldborder)); } catch {}
+    window.VoxWorld?.setWorldBorder?.(p.worldborder);
+  }
+  state.worldUpdatedAt = Math.max(at, state.worldUpdatedAt);
+  persistWorldSettings();
+  window.VoxWorld?.setDaylightCycle?.(state.gamerules.doDaylightCycle);
+  if (state.difficulty === 'peaceful') heal();
+  if (p.weather) setWeather(p.weather, p.seconds);
+  if (Number.isFinite(p.timeFraction)) {
+    // Advance the sender's fraction by the transit time (day = 1200s)
+    // so both clocks agree, unless the daylight cycle is frozen.
+    const drift = state.gamerules.doDaylightCycle && Number.isFinite(p.sentAt)
+      ? Math.max(0, Date.now() - p.sentAt) / 1200000 : 0;
+    window.VoxWorld?.setTimeOfDay?.(((p.timeFraction + drift) % 1 + 1) % 1);
+  }
+  if (opts.announce) killFeed(`🌍 World settings synced: ${state.difficulty}`);
+  return true;
+}
+function broadcastWorldSettings() {
+  state.worldUpdatedAt = Date.now();
+  persistWorldSettings();
+  state.hooks.sendCommandEffect?.('all', 'world-settings', worldSettings());
+}
+
 // Remote events arriving from the broadcast channel.
 export function handleRemoteEvent(event, payload = {}) {
   if (event === 'damage' && payload.target === state.hooks.myId?.()) {
@@ -561,6 +624,9 @@ export function handleRemoteEvent(event, payload = {}) {
     else if (payload.effect === 'effect' && payload.name) applyEffect(payload.name, payload.seconds, payload.amplifier);
     else if (payload.effect === 'effect-clear') clearEffects();
     else if (payload.effect === 'weather' && payload.weather) setWeather(payload.weather, payload.seconds);
+    else if (payload.effect === 'world-settings') applyWorldSettings(payload, { announce: true });
+    else if (payload.effect === 'time' && Number.isFinite(payload.fraction))
+      window.VoxWorld?.setTimeOfDay?.(((payload.fraction % 1) + 1) % 1);
     else if (payload.effect === 'title' && payload.text) showTitle(payload.text);
   } else if (event === 'tell') {
     if (payload.target === state.hooks.myId?.()) {
@@ -1046,6 +1112,8 @@ export function runCommand(raw) {
         if (!Number.isFinite(add)) { say('Usage: /time add <ticks>'); return true; }
         const t = window.VoxWorld?.timeOfDay?.() ?? 0;
         window.VoxWorld?.setTimeOfDay?.(t + add / 24000);
+        state.worldUpdatedAt = Date.now(); persistWorldSettings();
+        state.hooks.sendCommandEffect?.('all', 'time', { fraction: t + add / 24000 });
         say(`Added ${add} ticks — daytime is now ${Math.round(((t + add / 24000) % 1) * 24000)}`);
         return true;
       }
@@ -1067,6 +1135,8 @@ export function runCommand(raw) {
       }
       if (window.VoxWorld?.setTimeOfDay) window.VoxWorld.setTimeOfDay(fraction);
       else state.hooks.setTime?.(fraction >= 0.6 || fraction < 0.1 ? 'night' : 'day');
+      state.worldUpdatedAt = Date.now(); persistWorldSettings();
+      state.hooks.sendCommandEffect?.('all', 'time', { fraction });
       say(`Time set to ${when}`);
       return true;
     }
@@ -1250,9 +1320,9 @@ export function runCommand(raw) {
           say(`Usage: /gamerule ${rule} true|false`); return true;
         }
         state.gamerules[rule] = args[1].toLowerCase() === 'true';
-        try { localStorage.setItem('vox-gamerules', JSON.stringify(state.gamerules)); } catch {}
         if (rule === 'doDaylightCycle')
           window.VoxWorld?.setDaylightCycle?.(state.gamerules[rule]);
+        broadcastWorldSettings(); // shared world, shared rules (0.0.0.79)
       }
       say(`${rule} = ${state.gamerules[rule]}`);
       return true;
@@ -1263,8 +1333,8 @@ export function runCommand(raw) {
         say('Usage: /difficulty peaceful|easy|normal|hard'); return true;
       }
       if (d) { state.difficulty = d;
-        try { localStorage.setItem('vox-difficulty', d); } catch {}
-        if (d === 'peaceful') heal(); }
+        if (d === 'peaceful') heal();
+        broadcastWorldSettings(); } // everyone shares difficulty (0.0.0.79)
       say(`Difficulty: ${state.difficulty}`);
       return true;
     }
@@ -1283,6 +1353,7 @@ export function runCommand(raw) {
       if (cmd.toLowerCase() === 'setworldspawn') {
         state.worldspawn = pos;
         try { localStorage.setItem('vox-worldspawn', JSON.stringify(pos)); } catch {}
+        broadcastWorldSettings(); // shared world spawn (0.0.0.79)
         say(`World spawn set to ${pos.x}, ${pos.y}, ${pos.z}`);
       } else {
         state.spawnpoint = pos;
@@ -1345,6 +1416,7 @@ export function runCommand(raw) {
       }
       const seconds = Number(args[1]) > 0 ? Math.min(86400, Number(args[1])) : undefined;
       setWeather(mode, seconds);
+      state.worldUpdatedAt = Date.now(); persistWorldSettings();
       state.hooks.sendCommandEffect?.('all', 'weather', { weather: mode, seconds });
       say(mode === 'clear' ? 'Weather cleared' : `Weather set to ${mode}`);
       return true;
@@ -1422,6 +1494,7 @@ export function runCommand(raw) {
         const total = sub === 'add' ? (state.worldborder || 0) + size : size;
         state.worldborder = total;
         window.VoxWorld?.setWorldBorder?.(total);
+        broadcastWorldSettings(); // shared border (0.0.0.79)
         say(`World border set to ${total} blocks wide`);
       } else if (sub === 'get' || sub === '') {
         say(state.worldborder ? `World border: ${state.worldborder} blocks wide` : 'World border: not set');
@@ -1494,6 +1567,7 @@ export function initVoxGame(hooks = {}) {
   // (it double-counted spawn falls). Void is handled by onVoidRespawn.
   setInterval(effectTick, 250);
   if (!state.gamerules.doDaylightCycle) window.VoxWorld?.setDaylightCycle?.(false);
+  if (state.worldborder) window.VoxWorld?.setWorldBorder?.(state.worldborder);
   window.VoxGame = {
     health, hunger, feed, eat, canSprint: () => state.creative || state.hunger > 6,
     damage, heal, onDeath, respawn, attack, rangedHit, emote, isDead: () => state.dead, deathSeq: () => state.deathSeq,
@@ -1501,7 +1575,8 @@ export function initVoxGame(hooks = {}) {
     applyEffect, clearEffects, effects: () => window.VoxEffects.list(), setWeather, weather: () => state.weather, showTitle,
     runCommand, handleRemoteEvent, killFeed, score, EMOTES, gamemode, isCreative, setGamemode, onGamemodeChange, resolveTarget,
     onLand, onVoidRespawn, onChat, exportState, importState, setSpawnpoint, spawnpoint, commands: COMMANDS,
-    difficulty: () => state.difficulty, gamerule: (k) => state.gamerules[k]
+    difficulty: () => state.difficulty, gamerule: (k) => state.gamerules[k],
+    worldSettings, applyWorldSettings
   };
   return window.VoxGame;
 }
