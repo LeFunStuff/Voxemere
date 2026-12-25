@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.51**
+**Version 0.0.0.52**
 
 ## Play
 
@@ -11,6 +11,19 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.52
+
+- Diamonds (Minecraft): diamond ore generates very deep (y≤5) and rare;
+  mine it with an iron-or-better pickaxe to get a diamond directly
+  (stone/wood/fist drop nothing), then craft diamond pickaxe/axe/
+  shovel/sword (1561 durability, fastest mining, hardest hits).
+  /give diamond_ore, diamond and diamond tools all work; /setblock
+  and /fill diamond_ore too.
+- Ore XP (Minecraft): mining coal ore grants 2 XP and diamond ore
+  7 XP when it actually drops.
+- Audit: iron tools can now mine iron ore drops correctly alongside
+  the new diamond tier (tier gates list every qualifying tier).
 
 ## What's new in 0.0.0.51
 
