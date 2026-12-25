@@ -357,8 +357,7 @@ export const BLOCKS = {
                  [0.3125,0.25,0.375,0.6875,0.625,0.625],
                  [0,0.625,0.25,1,1,0.75]] },
   158: { name: 'iron block', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
-  // Grindstone (0.0.0.85, Minecraft): 2 sticks + 1 slab + 2 planks
-  // (oak slab stands in for the stone slab Voxemere doesn't have yet).
+  // Grindstone (0.0.0.85, Minecraft): 2 sticks + 1 stone slab + 2 planks.
   // Shaped like the anvil: two wooden side supports and the big stone
   // wheel between them, so collision/raycast/meshing share sub-boxes.
   159: { name: 'grindstone', tiles: { top: 3, side: 3, bottom: 3 }, solid: true, opaque: false,
@@ -369,12 +368,61 @@ export const BLOCKS = {
   // Ender pearl (0.0.0.86, Minecraft): dropped by endermen; throw it
   // to teleport where it lands (5 HP on arrival, stacks to 16).
   160: { name: 'ender pearl', tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, item: true },
+  // Stone building set (0.0.0.87, Minecraft): stone bricks (4 stone
+  // craft 4, using the atlas's spare stone_bricks tile 19) plus stone
+  // brick / cobblestone stairs and stone brick / stone / cobblestone
+  // slabs, following the oak shape pattern (base id = item, rotated/
+  // top/double states world-only, double slab drops 2). The stone
+  // slab (3 stone craft 6) is what the grindstone recipe really uses.
+  161: { name: 'stone bricks', tiles: { top: 19, side: 19, bottom: 19 }, solid: true, opaque: true },
+  162: { name: 'stone brick stairs', tiles: { top: 19, side: 19, bottom: 19 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 19, shapeTint: [1, 1, 1],
+         shape: [[0,0,0,1,0.5,1],[0,0.5,0.5,1,1,1]] },
+  163: { name: 'stone brick stairs', tiles: { top: 19, side: 19, bottom: 19 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 19, shapeTint: [1, 1, 1],
+         shape: [[0,0,0,1,0.5,1],[0,0.5,0,1,1,0.5]] },
+  164: { name: 'stone brick stairs', tiles: { top: 19, side: 19, bottom: 19 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 19, shapeTint: [1, 1, 1],
+         shape: [[0,0,0,1,0.5,1],[0.5,0.5,0,1,1,1]] },
+  165: { name: 'stone brick stairs', tiles: { top: 19, side: 19, bottom: 19 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 19, shapeTint: [1, 1, 1],
+         shape: [[0,0,0,1,0.5,1],[0,0.5,0,0.5,1,1]] },
+  166: { name: 'stone brick slab', tiles: { top: 19, side: 19, bottom: 19 }, solid: true, opaque: false, collisionHeight: 0.5,
+         shapeTile: 19, shapeTint: [1, 1, 1], shape: [[0,0,0,1,0.5,1]] },
+  167: { name: 'stone brick slab', tiles: { top: 19, side: 19, bottom: 19 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 19, shapeTint: [1, 1, 1], shape: [[0,0.5,0,1,1,1]] },
+  168: { name: 'double stone brick slab', tiles: { top: 19, side: 19, bottom: 19 }, solid: true, opaque: true, collisionHeight: 1,
+         shapeTile: 19, shapeTint: [1, 1, 1], shape: [[0,0,0,1,1,1]] },
+  169: { name: 'stone slab', tiles: { top: 3, side: 3, bottom: 3 }, solid: true, opaque: false, collisionHeight: 0.5,
+         shapeTile: 3, shapeTint: [1, 1, 1], shape: [[0,0,0,1,0.5,1]] },
+  170: { name: 'stone slab', tiles: { top: 3, side: 3, bottom: 3 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 3, shapeTint: [1, 1, 1], shape: [[0,0.5,0,1,1,1]] },
+  171: { name: 'double stone slab', tiles: { top: 3, side: 3, bottom: 3 }, solid: true, opaque: true, collisionHeight: 1,
+         shapeTile: 3, shapeTint: [1, 1, 1], shape: [[0,0,0,1,1,1]] },
+  172: { name: 'cobblestone stairs', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 11, shapeTint: [1, 1, 1],
+         shape: [[0,0,0,1,0.5,1],[0,0.5,0.5,1,1,1]] },
+  173: { name: 'cobblestone stairs', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 11, shapeTint: [1, 1, 1],
+         shape: [[0,0,0,1,0.5,1],[0,0.5,0,1,1,0.5]] },
+  174: { name: 'cobblestone stairs', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 11, shapeTint: [1, 1, 1],
+         shape: [[0,0,0,1,0.5,1],[0.5,0.5,0,1,1,1]] },
+  175: { name: 'cobblestone stairs', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 11, shapeTint: [1, 1, 1],
+         shape: [[0,0,0,1,0.5,1],[0,0.5,0,0.5,1,1]] },
+  176: { name: 'cobblestone slab', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: false, collisionHeight: 0.5,
+         shapeTile: 11, shapeTint: [1, 1, 1], shape: [[0,0,0,1,0.5,1]] },
+  177: { name: 'cobblestone slab', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: false, collisionHeight: 1,
+         shapeTile: 11, shapeTint: [1, 1, 1], shape: [[0,0.5,0,1,1,1]] },
+  178: { name: 'double cobblestone slab', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true, collisionHeight: 1,
+         shapeTile: 11, shapeTint: [1, 1, 1], shape: [[0,0,0,1,1,1]] },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
