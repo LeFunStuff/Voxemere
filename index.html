@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.41</title>
+<title>Voxemere 0.0.0.42</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1385,7 +1385,7 @@ body.menu-open #vox-air{display:none!important}
  radial-gradient(ellipse at 50% 115%,rgba(255,60,0,.8),transparent 60%)}
 #fire-overlay.burning{opacity:1;animation:fireflicker .28s ease-in-out infinite alternate}
 @keyframes fireflicker{from{filter:brightness(.92) saturate(1)}to{filter:brightness(1.18) saturate(1.3)}}
-/* 0.0.0.41 audit fixes */
+/* 0.0.0.42 audit fixes */
 .inv-slot.search-dim{opacity:.28;filter:grayscale(.7)}
 .inv-slot.search-hit{outline:3px solid #57c84a;outline-offset:-3px}
 #inv-avatar .pv-name{max-width:76px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;text-align:center;word-break:break-word}
@@ -1394,20 +1394,20 @@ body.chat-open #chat-box{padding-bottom:calc(var(--sab) + var(--slot) + 64px)}
 body.chat-open #chat-log{margin-bottom:6px}
 @media (max-width:700px){#update-banner{top:calc(var(--sat) + 52px)!important;left:10px!important;transform:none!important;max-width:min(78vw,340px)}}
 body:not(.chat-open) #chat-box{max-width:min(360px,calc(100vw - 20px))}
-/* ---- 0.0.0.41 audit fixes ---- */
+/* ---- 0.0.0.42 audit fixes ---- */
 /* inventory icon carries the tile; slot itself must not show grass border */
 .inv-slot{background-image:none!important}
 #inventory-panel{max-height:94dvh;overflow-y:auto}
 #craft-list{max-height:46dvh;overflow-y:auto}
 body.inventory-open #hotbar,body.inventory-open #vox-hearts,body.inventory-open #xp-wrap,
 body.inventory-open #locator-bar,body.touch.inventory-open .touch-ui,body.touch.inventory-open .round-btn.touch-ui,body.inventory-open #hint{display:none!important}
-/* ---- 0.0.0.41 audit fixes ---- */
+/* ---- 0.0.0.42 audit fixes ---- */
 body.inventory-open:not(.chat-open) #chat-log,body.inventory-open #help-btn,
 body.inventory-open #vox-ui-buttons,body.inventory-open #online-panel{display:none!important}
 /* settings: title first, readable on grey, account panel out of the way */
 body.settings-open .menu-row::before{order:-2;color:#222;text-shadow:none}
 body.settings-open .menu-account{visibility:hidden}
-/* ---- 0.0.0.41 Violet playtest fixes ---- */
+/* ---- 0.0.0.42 Violet playtest fixes ---- */
 #online-panel{top:calc(var(--sat) + 54px)!important;right:max(8px,var(--sar))!important;
   z-index:35!important;max-width:min(220px,56vw)!important;box-sizing:border-box}
 #chat-log div{overflow-wrap:anywhere;word-break:break-word}
@@ -1429,7 +1429,7 @@ body.settings-open .menu-account{visibility:hidden}
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.41</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.42</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory · hold C zoom · Q drop · double-tap W sprint · water bucket = MLG · Chat /tp &lt;player&gt;</div>
@@ -1498,7 +1498,7 @@ body.settings-open .menu-account{visibility:hidden}
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.41</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.42</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1593,7 +1593,7 @@ body.settings-open .menu-account{visibility:hidden}
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.41 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.42 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1606,7 +1606,7 @@ body.settings-open .menu-account{visibility:hidden}
 <li>Creative: double-tap Jump or F to fly, hold Jump up / Crouch down</li>
 <li>Commands: type /help in chat · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.41';
+<script>window.__VOX_VERSION='0.0.0.42';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1629,7 +1629,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.41';
+const VOXEMERE_VERSION = '0.0.0.42';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2288,7 +2288,7 @@ scene.add(camera);
 const vmGroup = new THREE.Group();
 const vmArmPivot = new THREE.Group();
 let vmArm = null, vmBlock = null, vmAvatarKey = '', vmHeldId = -1, vmEquipT = 9;
-const vmAtlasTex = new THREE.TextureLoader().load(window.__voxPackUrl || ATLAS_DATA_URL);
+let vmAtlasTex = new THREE.TextureLoader().load(window.__voxPackUrl || ATLAS_HYPERREAL_DATA_URL);
 vmAtlasTex.colorSpace = THREE.SRGBColorSpace; vmAtlasTex.magFilter = THREE.NearestFilter;
 function vmBuildArm(){
   const key = JSON.stringify(myAvatar);
@@ -2318,7 +2318,7 @@ function vmSetHeld(id){
     const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : 0x6b7280;
     const top = new THREE.MeshLambertMaterial({ color: topC, depthTest: false });
     vmBlock = new THREE.Mesh(new THREE.CylinderGeometry(id===23?0.16:0.11, id===23?0.13:0.085, id === 23 ? 0.10 : 0.20, id===23?4:12),
-      [side, side, top, side, side, side]);
+      [side, top, side]);
   } else {
     vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.24,0.24),
       new THREE.MeshLambertMaterial({map:tex,depthTest:false}));
@@ -3400,7 +3400,7 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
   function applyPack(dataUrl, name) {
     window.__voxPackUrl = dataUrl;
     document.documentElement.style.setProperty('--atlas', `url("${dataUrl}")`);
-    window.VoxWorld?.setAtlasUrl?.(dataUrl);
+    window.VoxWorld?.setAtlasUrl?.(dataUrl); vmAtlasTex = new THREE.TextureLoader().load(dataUrl); vmAtlasTex.colorSpace=THREE.SRGBColorSpace; vmAtlasTex.magFilter=THREE.NearestFilter; vmHeldId=-1;
     resetBtn?.classList.toggle('hidden', !dataUrl);
     if (name) setStatus(`Texture pack active (this device only): ${name}`);
   }
@@ -3410,7 +3410,7 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
     const url = BUILTIN[kind] || ATLAS_HYPERREAL_DATA_URL;
     window.__voxPackUrl = url;
     document.documentElement.style.setProperty('--atlas', `url("${url}")`);
-    window.VoxWorld?.setAtlasUrl?.(url);
+    window.VoxWorld?.setAtlasUrl?.(url); vmAtlasTex = new THREE.TextureLoader().load(url); vmAtlasTex.colorSpace=THREE.SRGBColorSpace; vmAtlasTex.magFilter=THREE.NearestFilter; vmHeldId=-1;
     resetBtn?.classList.add('hidden');
     if (packSelect) packSelect.value = kind;
     setStatus(kind === 'education' ? 'Education-style textures (original art).'
@@ -3644,7 +3644,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyC') zoomHeld = true; // hold C = zoom
   if (started && e.code === 'KeyE') toggleInventory();
   if (started && /^Digit[1-9]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
-  if (started && e.code === 'KeyF') { if (creativeMode) setFlying(!flying); else if (!window.VoxGame?.attack?.()) mineBlock(); }
+  if (started && e.code === 'KeyF') { if (creativeMode) setFlying(!flying); else if (!window.VoxGame?.attack?.()) startBreaking(); }
   if (started && e.code === 'KeyR') placeBlock();
   if (started && e.code === 'KeyQ') dropHeld(e.ctrlKey || e.metaKey);
   if (started && e.code === 'KeyW') { const now = performance.now();
@@ -4205,7 +4205,7 @@ let joinedWorld = false;
 world = createWorld({
   scene, camera, renderer,
   fancyLeaves: (() => { try { return localStorage.getItem('vox-fancy') !== '0'; } catch { return true; } })(),
-  atlasUrl: window.__voxPackUrl || ATLAS_DATA_URL,
+  atlasUrl: window.__voxPackUrl || ATLAS_HYPERREAL_DATA_URL,
   lights: { sun, hemi },
   getPlayerPos: () => ({ x: player.pos.x, y: player.pos.y, z: player.pos.z }),
   getPlayerVel: () => ({ x: player.vel.x, y: player.vel.y, z: player.vel.z }),
@@ -4335,7 +4335,7 @@ const voxGameHooks = {
   teleport: (x, y, z) => {
     dismountBoat(false); // never snap back onto the boat after /tp or respawn
     const gy = y === null || y === undefined ? world.groundHeight(x, z) + 1.01 : y;
-    player.pos.set(x + 0.5, gy, z + 0.5);
+    player.pos.set(x, gy, z); player.fallDist=0;
     player.vel.set(0, 0, 0);
     camPos.set(player.pos.x, player.pos.y + 4, player.pos.z + 9);
   },
@@ -4348,7 +4348,7 @@ const voxGameHooks = {
   },
   setTime: (when) => world.setTimeOfDay(when === 'night' ? 0.75 : 0.25),
   clearInventory: (itemId) => {
-    if (itemId) inventory.slots = inventory.slots.map((s) => (s && s.id === itemId ? null : s));
+    if (itemId !== null && itemId !== undefined) inventory.slots = inventory.slots.map((s) => (s && s.id === itemId ? null : s));
     else inventory.slots = Array.from({length:36},()=>null);
     saveInventory(); renderHotbar(); renderInventory();
   },
@@ -5198,6 +5198,7 @@ window.VoxFallDamage = (dist) => Math.max(0, Math.ceil(dist - 3)); // HP, MC rul
 window.VoxXP = { gain: gainXP, total: () => xpTotal,
   level: () => xpLevelInfo(xpTotal).level,
   setTotal: (n) => { xpTotal = Math.max(0, n | 0); renderXP(); savePlayerState(); },
+  setLevels: (n) => { const target=Math.max(0,n|0); let total=0,need=20; for(let l=0;l<target;l++){total+=need;need=20+(l+1)*10;} xpTotal=total; renderXP(); savePlayerState(); },
   addLevels: (n) => {
     const target = Math.max(0, xpLevelInfo(xpTotal).level + (n | 0));
     let total = 0, need = 20;
