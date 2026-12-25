@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.119</title>
+<title>Voxemere 0.0.0.120</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1665,7 +1665,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.119</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.120</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1738,7 +1738,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.119</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.120</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1833,7 +1833,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.119 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.120 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1878,7 +1878,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.119';
+<script>window.__VOX_VERSION='0.0.0.120';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1902,7 +1902,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.119';
+const VOXEMERE_VERSION = '0.0.0.120';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2016,8 +2016,8 @@ window.VoxWeather = {
 
 // A few soft, flat, stylised clouds drifting slowly. They wrap around the
 // player so the sky always feels alive without ever changing colour.
-const SKY_TOP_NIGHT = new THREE.Color(0x0b1e3a), SKY_TOP_DAY = new THREE.Color(0x2f7fe0);
-const SKY_HOR_NIGHT = new THREE.Color(0x16283f), SKY_HOR_DAY = new THREE.Color(0xbfe6ff);
+const SKY_TOP_NIGHT = new THREE.Color(0x0b1e3a), SKY_TOP_DAY = new THREE.Color(0x3d9bff);
+const SKY_HOR_NIGHT = new THREE.Color(0x16283f), SKY_HOR_DAY = new THREE.Color(0xd8f2ff);
 const SKY_DUSK = new THREE.Color(0xff9a4d);
 const CLOUD_DUSK = new THREE.Color(0xffb37a), SUN_DUSK = new THREE.Color(0xff8a3c); // preallocated: no per-frame Color allocs
 let cloudMatShared = null;
@@ -2706,7 +2706,7 @@ function vmBuildArm(){
   const mats = skinMaterials(myAvatar).arm;
   for(const m of mats){ m.depthTest=false; }
   // Minecraft arm proportions 4 wide x 12 long x 4 deep, hand at top end
-  vmArm = new THREE.Mesh(new THREE.BoxGeometry(0.125,0.44,0.125), mats); // slim arm (0.0.0.119)
+  vmArm = new THREE.Mesh(new THREE.BoxGeometry(0.145,0.46,0.145), mats); // arm (0.0.0.120: visible again)
   vmArm.position.set(0,0,0); vmArm.rotation.set(0,Math.PI,0); vmArm.renderOrder = 998;
   vmArmPivot.add(vmArm);
 }
@@ -2961,7 +2961,7 @@ function vmSetHeld(id){
     vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.24,0.24),
       new THREE.MeshLambertMaterial({map:tex,depthTest:false}));
   }
-  vmBlock.position.set(-0.10,0.10,-0.10); vmBlock.rotation.set(0.12,-0.5,0.05); // seated in hand
+  vmBlock.position.set(-0.01,0.06,-0.10); // 0.0.0.120 seated on the fist vmBlock.rotation.set(0.12,-0.5,0.05); // seated in hand
   if (id === 25 || TOOL_INFO[id]) { vmBlock.position.set(0.04,-0.04,-0.08); vmBlock.rotation.set(0.1,-0.3,-0.35); } // tool grip in fist
   if (id === 61) { vmBlock.position.set(0.02,0.03,-0.06); vmBlock.rotation.set(0,-0.18,0.10); } // bow upright in fist
   if (BLOCKS[id]?.armour) { vmBlock.position.set(-0.06,0.02,-0.10); vmBlock.rotation.set(0.08,-0.45,0.04); } // armour piece in hand
@@ -3035,10 +3035,10 @@ function setOffhandItem(ch, id) {
     ch.heldOff.scale.set(0.8, id === 38 ? 1.4 : 0.8, 0.8);
   }
 }
-vmArmPivot.position.set(0.10,-0.14,0.02);
-vmArmPivot.rotation.set(-0.58,0,-0.20); // forearm reaching in from bottom-right
+vmArmPivot.position.set(0.12,-0.09,0.02);
+vmArmPivot.rotation.set(-0.58,0,-0.34); // forearm reaching in from bottom-right
 vmGroup.add(vmArmPivot);
-vmGroup.position.set(0.56,-0.50,-0.95); vmGroup.scale.setScalar(0.40); // 0.0.0.119: smaller, lower, clear of hearts/hotbar
+vmGroup.position.set(0.50,-0.39,-0.95); vmGroup.scale.setScalar(0.60); // 0.0.0.120: raised/enlarged, clearly visible lower-right
 vmGroup.rotation.set(0.08,-0.12,0);
 vmGroup.visible = false;
 camera.add(vmGroup);
@@ -3140,9 +3140,11 @@ function updateViewmodel(dt){
     vmOffGroup.position.set(-0.52 + 0.24 * ok, -0.46 + 0.20 * ok, -0.95 + 0.10 * ok);
     vmOffGroup.rotation.set(0.08, 0.35 * (1 - ok), 0);
   }
+  const vmBaseX = camera.aspect < 1 ? 0.19 : 0.50; // portrait: keep hand on-screen (0.0.0.120)
+  vmGroup.scale.setScalar(camera.aspect < 1 ? 0.46 : 0.60);
   vmGroup.position.set(
-    (0.56 + bobX*0.6 + vmSwayX*0.7 + swingX*0.8) * (1 - raiseK) + 0.03 * raiseK,
-    (-0.50 - bobY*0.6 + vmSwayY*0.7 + swingY*0.8 - equip*0.7 - land - (crouching?0.04:0)) * (1 - raiseK) - 0.13 * raiseK,
+    (vmBaseX + bobX*0.6 + vmSwayX*0.7 + swingX*0.8) * (1 - raiseK) + 0.03 * raiseK,
+    (-0.39 - bobY*0.6 + vmSwayY*0.7 + swingY*0.8 - equip*0.7 - land - (crouching?0.04:0)) * (1 - raiseK) - 0.13 * raiseK,
     -0.95 + raiseK * 0.10);
   vmGroup.rotation.set(0.08 + swingRot*0.55, -0.12 + swingRot*0.35 + bowK * 0.10 - shieldK * 0.22, swingRot*0.22 - bowK * 0.08);
   vmArmPivot.rotation.x = -0.58 + swingRot*0.6 + Math.sin(A.phase)*0.05*stride - bowK * 0.35;
@@ -12949,7 +12951,7 @@ function frame(now) {
       sky.material.uniforms.horizon.value.lerp(WEATHER_GREY_HOR, grey);
       cloudMatShared.color.lerp(WEATHER_GREY_HOR, 0.55);
     }
-    renderer.toneMappingExposure = window.VoxEffects?.active?.('night_vision') ? 1.55 : 1.02;
+    renderer.toneMappingExposure = window.VoxEffects?.active?.('night_vision') ? 1.7 : 1.04 + day * 0.24; // 0.0.0.120 bright noon
     scene.fog.color.copy(sky.material.uniforms.horizon.value); // sky-matched fog
     sky.material.uniforms.sunCol.value.setHex(0xfff2c4).lerp(SUN_DUSK, dusk * 0.8);
     const uw = started && (world?.oceanAt?.(camera.position.x, camera.position.y, camera.position.z) ||
