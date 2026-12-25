@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.38</title>
+<title>Voxemere 0.0.0.39</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1385,7 +1385,7 @@ body.menu-open #vox-air{display:none!important}
  radial-gradient(ellipse at 50% 115%,rgba(255,60,0,.8),transparent 60%)}
 #fire-overlay.burning{opacity:1;animation:fireflicker .28s ease-in-out infinite alternate}
 @keyframes fireflicker{from{filter:brightness(.92) saturate(1)}to{filter:brightness(1.18) saturate(1.3)}}
-/* 0.0.0.38 audit fixes */
+/* 0.0.0.39 audit fixes */
 .inv-slot.search-dim{opacity:.28;filter:grayscale(.7)}
 .inv-slot.search-hit{outline:3px solid #57c84a;outline-offset:-3px}
 #inv-avatar .pv-name{max-width:76px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;text-align:center;word-break:break-word}
@@ -1394,6 +1394,16 @@ body.chat-open #chat-box{padding-bottom:calc(var(--sab) + var(--slot) + 64px)}
 body.chat-open #chat-log{margin-bottom:6px}
 @media (max-width:700px){#update-banner{top:calc(var(--sat) + 52px)!important;left:10px!important;transform:none!important;max-width:min(78vw,340px)}}
 body:not(.chat-open) #chat-box{max-width:min(360px,calc(100vw - 20px))}
+/* ---- 0.0.0.39 audit fixes ---- */
+/* inventory icon carries the tile; slot itself must not show grass border */
+.inv-slot{background-image:none!important}
+#inventory-panel{max-height:94dvh;overflow-y:auto}
+#craft-list{max-height:46dvh;overflow-y:auto}
+body.inventory-open #hotbar,body.inventory-open #vox-hearts,body.inventory-open #xp-wrap,
+body.inventory-open #locator-bar,body.touch.inventory-open .touch-ui,body.touch.inventory-open .round-btn.touch-ui,body.inventory-open #hint{display:none!important}
+/* settings: title first, readable on grey, account panel out of the way */
+body.settings-open .menu-row::before{order:-2;color:#222;text-shadow:none}
+body.settings-open .menu-account{visibility:hidden}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1411,7 +1421,7 @@ body:not(.chat-open) #chat-box{max-width:min(360px,calc(100vw - 20px))}
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.38</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.39</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory · hold C zoom · Q drop · double-tap W sprint · water bucket = MLG · Chat /tp &lt;player&gt;</div>
@@ -1480,7 +1490,7 @@ body:not(.chat-open) #chat-box{max-width:min(360px,calc(100vw - 20px))}
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.38</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.39</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1575,7 +1585,7 @@ body:not(.chat-open) #chat-box{max-width:min(360px,calc(100vw - 20px))}
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.38 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.39 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1588,7 +1598,7 @@ body:not(.chat-open) #chat-box{max-width:min(360px,calc(100vw - 20px))}
 <li>Creative: double-tap Jump or F to fly, hold Jump up / Crouch down</li>
 <li>Commands: type /help in chat · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.38';
+<script>window.__VOX_VERSION='0.0.0.39';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1611,7 +1621,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.38';
+const VOXEMERE_VERSION = '0.0.0.39';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2621,12 +2631,12 @@ function renderInventory() {
   document.getElementById('inv-tab-creative')?.classList.toggle('hidden', !creativeMode);
   if (creativeMode && invTab === 'creative') {
     // Creative catalogue: search all items, click = infinite stack to hand
-    const items = Object.keys(BLOCKS).filter((id) => +id > 0 && ![17,21].includes(+id) &&
+    const items = Object.keys(BLOCKS).filter((id) => +id > 0 && ![16,17,20,21].includes(+id) &&
       BLOCKS[id].name.toLowerCase().includes(q)).map((idStr) => {
       const id = +idStr;
       const d = document.createElement('div');
       d.className = 'inv-slot'; d.dataset.blockId = id; d.title = BLOCKS[id].name + ' (∞)';
-      d.innerHTML = `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span><span class="count">∞</span>`;
+      d.innerHTML = `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':id===22?'<span class="bucket-badge">🔥🪣</span>':id===23?'<span class="bucket-badge">⛵</span>':''}<span class="count">∞</span>`;
       d.addEventListener('click', () => {
         inventory.slots[27 + inventory.selected] = { id, count: stackMax(id) };
         syncInv(); saveInventory(); renderHotbar(); renderInventory();
@@ -2650,7 +2660,10 @@ function renderInventory() {
     b.disabled = !Object.entries(r.needs).every(([id, n]) => invCount(+id) >= n);
     b.addEventListener('click', () => {
       for (const [id, n] of Object.entries(r.needs)) invAdd(+id, -n);
-      invAdd(r.out, r.outCount); gainXP(3); voxAudio.play?.('craft');
+      const fitted = invAdd(r.out, r.outCount);
+      if (fitted < r.outCount) // full inventory: overflow drops at feet, never vanishes
+        spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, r.out, r.outCount - fitted, { pickupDelay: 1.2 });
+      gainXP(3); voxAudio.play?.('craft');
       addChatMessage('Voxemere', `Crafted ${r.outCount}× ${BLOCKS[r.out].name}.`);
     });
     return b;
@@ -2675,7 +2688,7 @@ function renderInventory() {
     if (thumb) { if (!img) { img = document.createElement('img'); img.alt = ''; av.prepend(img); }
       if (img.src !== thumb) img.src = thumb; }
     const nm2 = document.getElementById('inv-avatar-name');
-    if (nm2) nm2.textContent = `${myUsername || 'Player'} · ${myAvatar.name || ''}`;
+    if (nm2) nm2.textContent = myUsername || 'Player';
   }
 }
 let inventoryOpen = false;
@@ -2698,6 +2711,7 @@ document.getElementById('inv-respawn')?.addEventListener('click', () => {
 function toggleInventory(force) {
   inventoryOpen = force !== undefined ? force : !inventoryOpen;
   inventoryPanel.classList.toggle('hidden', !inventoryOpen);
+  document.body.classList.toggle('inventory-open', inventoryOpen);
   if (inventoryOpen) { renderInventory(); document.exitPointerLock?.(); }
 }
 document.getElementById('inventory-close').addEventListener('click', () => toggleInventory(false));
@@ -2906,7 +2920,7 @@ function updateDrops(dt) {
     d.mesh.position.set(d.pos.x, d.pos.y + Math.sin(performance.now()*0.004 + i) * 0.06, d.pos.z);
     d.mesh.rotation.y += dt * 2.2;
     const dist = Math.hypot(d.pos.x-player.pos.x, d.pos.y-(player.pos.y+0.8), d.pos.z-player.pos.z);
-    if (started && d.age > (d.pickupDelay ?? 0.4) && dist < 2.2) { // magnet + pickup radius
+    if (started && !window.VoxGame?.isDead?.() && d.age > (d.pickupDelay ?? 0.4) && dist < 2.2) { // magnet + pickup radius
       const k = 1 - Math.exp(-8 * dt);
       d.pos.x += (player.pos.x-d.pos.x)*k; d.pos.y += (player.pos.y+0.8-d.pos.y)*k; d.pos.z += (player.pos.z-d.pos.z)*k;
       if (dist < 1.15) {
@@ -3027,9 +3041,16 @@ function dismountBoat(pop = true) {
 }
 function nearestBoat(maxDist = 2.8) {
   let best = null, bd = maxDist;
+  const d = lookDir();
   for (const b of boats) {
-    const dd = Math.hypot(b.mesh.position.x - player.pos.x, b.mesh.position.z - player.pos.z);
-    if (dd < bd) { bd = dd; best = b; }
+    const dx = b.mesh.position.x - player.pos.x, dz = b.mesh.position.z - player.pos.z;
+    const dd = Math.hypot(dx, dz);
+    if (dd >= bd) continue;
+    if (Math.abs(b.mesh.position.y - player.pos.y) > 2.2) continue; // same level-ish
+    // Must actually be looking at the boat (Minecraft interact), not
+    // merely standing near it while placing a block behind you.
+    if (dd > 0.9 && (dx * d.x + dz * d.z) / dd < 0.35) continue;
+    bd = dd; best = b;
   }
   return best;
 }
@@ -4192,6 +4213,7 @@ window.VoxHandles = {
   },
   isTouch, toggleCamera, setCameraMode, cameraMode: () => cameraMode, inWater: () => Boolean(player.inWater), setCreative, isCreative: () => creativeMode, setFlying, isFlying: () => flying,
   respawnAtSpawn: () => {
+    dismountBoat(false);
     const s = world.spawnPoint();
     player.pos.set(s.x, s.y, s.z); player.vel.set(0, 0, 0);
     spawnProtectUntil = performance.now() + 5000;
@@ -4260,6 +4282,7 @@ function blockIdFromName(name) {
 const voxGameHooks = {
   chat: (msg) => addChatMessage('Voxemere', msg),
   teleport: (x, y, z) => {
+    dismountBoat(false); // never snap back onto the boat after /tp or respawn
     const gy = y === null || y === undefined ? world.groundHeight(x, z) + 1.01 : y;
     player.pos.set(x + 0.5, gy, z + 0.5);
     player.vel.set(0, 0, 0);
@@ -4268,7 +4291,8 @@ const voxGameHooks = {
   give: (block, count) => {
     const id = blockIdFromName(block);
     if (!id) return false;
-    invAdd(id, count);
+    const fitted = invAdd(id, count);
+    if (fitted < count) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, id, count - fitted, { pickupDelay: 1.2 });
     return true;
   },
   setTime: (when) => world.setTimeOfDay(when === 'night' ? 0.75 : 0.25),
@@ -4354,7 +4378,15 @@ const voxGameHooks = {
       document.body.classList.add('hurt'); setTimeout(() => document.body.classList.remove('hurt'), 380); },
   onEmote: (name) => { voxAudio.play?.('chat'); triggerEmote(localCharacter,name);
     localCharacter.anim.emoteSeq=(localCharacter.anim.emoteSeq||0)+1; },
-  onDeath: () => killCharacter(localCharacter),
+  onDeath: (by, keepInventory) => { killCharacter(localCharacter); dismountBoat(false);
+    document.body.classList.remove('chat-open');
+    document.getElementById('chat-suggest')?.classList.add('hidden');
+    if (!keepInventory && !creativeMode) { // Minecraft default: death drops everything
+      for (const s of inventory.slots) if (s) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, s.id, s.count, { pickupDelay: 2 });
+      inventory.slots = Array.from({ length: 36 }, () => null);
+      syncInv(); saveInventory(); renderHotbar(); renderInventory();
+      xpTotal = 0; renderXP();
+    } },
   onRespawn: () => reviveCharacter(localCharacter),
   playerPos: () => ({ x: player.pos.x, y: player.pos.y, z: player.pos.z }),
   isGrounded: () => player.grounded
@@ -4468,7 +4500,7 @@ async function loadProfile() {
 
 async function refreshAuthUI() {
   if (!multiplayerConfigured) {
-    setAuthStatus('Multiplayer is not set up yet — add your Supabase URL and anon key in config.js. You can still play as a guest.');
+    setAuthStatus('Multiplayer service unreachable right now — you can still play as a guest.');
     playBtn.textContent = 'Play multiplayer'; document.getElementById('guest-btn')?.classList.remove('hidden');
     return;
   }
@@ -4489,7 +4521,7 @@ async function refreshAuthUI() {
 }
 
 document.getElementById('signup-btn').addEventListener('click', async () => {
-  if (!multiplayerConfigured) { setAuthStatus('Add your Supabase details in config.js first — see README.'); return; }
+  if (!multiplayerConfigured) { setAuthStatus('Multiplayer service unreachable right now — guest play still works.'); return; }
   const username = cleanUsername(usernameInput.value);
   if (username.length < 3) { setAuthStatus('Pick a username with at least 3 characters.'); return; }
   setAuthStatus('Creating your account…');
@@ -4513,7 +4545,7 @@ document.getElementById('signup-btn').addEventListener('click', async () => {
 try{ const le=localStorage.getItem('vox-last-email'); if(le&&!emailInput.value) emailInput.value=le;
   const lu=localStorage.getItem('vox-last-username'); if(lu&&!usernameInput.value) usernameInput.value=lu; }catch{}
 document.getElementById('login-btn').addEventListener('click', async () => {
-  if (!multiplayerConfigured) { setAuthStatus('Add your Supabase details in config.js first — see README.'); return; }
+  if (!multiplayerConfigured) { setAuthStatus('Multiplayer service unreachable right now — guest play still works.'); return; }
   setAuthStatus('Logging in…');
   const { data, error } = await supabaseClient.auth.signInWithPassword({
     email: emailInput.value.trim(),
@@ -4646,6 +4678,8 @@ async function joinWorld() {
       remote.grounded = payload.grounded !== false;
       remote.crouching = Boolean(payload.crouching);
       remote.flying = Boolean(payload.flying); remote.velY = payload.velY||0;
+      remote.swimming = Boolean(payload.swimming); remote.sitting = Boolean(payload.sitting);
+      remote.pitch = payload.pitch || 0; remote.heldId = payload.heldId || 0;
       remote.locatorColour=payload.locatorColour||remote.locatorColour; remote.health = payload.health ?? remote.health; remote.ping = payload.ping ?? remote.ping;
       if(payload.swingSeq!==undefined&&payload.swingSeq!==remote.swingSeq){remote.swingSeq=payload.swingSeq;triggerSwing(remote.character);}
       if(payload.hurtSeq!==undefined&&payload.hurtSeq!==remote.hurtSeq){remote.hurtSeq=payload.hurtSeq;triggerHurt(remote.character);}
@@ -4835,7 +4869,8 @@ function updateMultiplayer(dt) {
       currentYaw + shortestAngle(remote.targetYaw - currentYaw) * k;
     animateCharacter(remote.character,{speed:remote.speed,grounded:remote.grounded,
       velY:remote.velY||0,crouching:remote.crouching,flying:remote.flying,
-      swimming:false,sprinting:remote.speed>WALK_SPEED,pitch:0},dt,now);
+      swimming:Boolean(remote.swimming),sitting:Boolean(remote.sitting),
+      sprinting:remote.speed>WALK_SPEED,pitch:remote.pitch||0},dt,now);
     remote.character.walkCycle=remote.character.anim.phase;
     if (remote.plate) { // nameplate shrinks when close, caps when far
       const d = camera.position.distanceTo(remote.character.group.position);
@@ -4855,7 +4890,7 @@ function updateMultiplayer(dt) {
     const moved = !updateMultiplayer.lastPos ||
       updateMultiplayer.lastPos.distanceToSquared(player.pos) > 0.0004 ||
       Math.abs(shortestAngle(player.facing - (updateMultiplayer.lastFacing || 0))) > 0.02;
-    broadcastTimer = (moved || speed > 0.1 || updateMultiplayer.forceSend) ? 0 : 1;
+    broadcastTimer = (moved || speed > 0.1 || updateMultiplayer.forceSend) ? 0.125 : 1; // truly max 8/sec moving
     updateMultiplayer.forceSend=false;
     if (!moved && speed <= 0.1 && updateMultiplayer.sentOnce &&
         performance.now() - (updateMultiplayer.lastSentAt || 0) < 1000) return;
@@ -4873,7 +4908,9 @@ function updateMultiplayer(dt) {
         facing: player.facing,
         speed,
         grounded: player.grounded,
-        crouching, flying, velY: player.vel.y, dead: Boolean(window.VoxGame?.isDead?.() ?? localCharacter.anim.dead), deathSeq: window.VoxGame?.deathSeq?.() ?? 0,
+        crouching, flying, velY: player.vel.y, swimming: Boolean(player.inWater),
+        sitting: Boolean(player.ridingBoat), pitch: player.pitch,
+        heldId: inventory.hotbar[inventory.selected] || 0, dead: Boolean(window.VoxGame?.isDead?.() ?? localCharacter.anim.dead), deathSeq: window.VoxGame?.deathSeq?.() ?? 0,
         swingSeq: localCharacter.anim.swingSeq||0, hurtSeq: localCharacter.anim.hurtSeq||0,
         emote: localCharacter.anim.emote, emoteSeq: localCharacter.anim.emoteSeq||0,
         health: window.VoxGame?.health?.() ?? null, ping: window.__voxPing ?? null,
@@ -5156,6 +5193,9 @@ window.VoxSave = {
       if (/^(vox|voxemere-)/.test(k) && !/auth|email/.test(k)) data[k] = localStorage.getItem(k); }
     return { game: 'voxemere', version: VOXEMERE_VERSION, exportedAt: new Date().toISOString(), data }; },
   importData(obj) { if (!obj || obj.game !== 'voxemere' || !obj.data) throw new Error('not a Voxemere save');
+    window.__voxImporting = true; // reload must not save current state over the import
+    for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i);
+      if (/^(vox|voxemere-)/.test(k) && !/auth|email/.test(k) && !(k in obj.data)) localStorage.removeItem(k); }
     let n = 0; for (const [k, v] of Object.entries(obj.data))
       if (/^(vox|voxemere-)/.test(k) && !/auth|email/.test(k) && typeof v === 'string') { localStorage.setItem(k, v); n++; }
     return n; }
@@ -5263,6 +5303,7 @@ function applySavedState(s) {
                                  : window.VoxGame?.setHealth?.(s.health));
 }
 function savePlayerState() {
+  if (window.__voxImporting) return; // imported save wins over unload-save
   if (!started || !stateRestored) return; // never overwrite before restore
   const state = {
     pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z },
