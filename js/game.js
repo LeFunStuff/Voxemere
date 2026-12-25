@@ -18,6 +18,7 @@ export const EMOTES = ['wave', 'dance', 'bow', 'cheer', 'sit', 'spin', 'clap'];
 
 const state = {
   health: MAX_HEALTH,
+  hunger: 20, saturation: 5, exhaustion: 0, lastPos: null, regenTick: 0, starveTick: 0,
   dead: false,
   score: { kills: 0, deaths: 0 },
   deathCallbacks: [],
@@ -31,7 +32,7 @@ const state = {
   weather: 'clear',
   weatherTimer: null,
   gamerules: (() => { const base = { keepInventory: false, doDaylightCycle: true, doWeatherCycle: true,
-      fallDamage: true, drowningDamage: true, fireDamage: true };
+      fallDamage: true, drowningDamage: true, fireDamage: true, naturalRegeneration: true };
     try { return { ...base, ...JSON.parse(localStorage.getItem('vox-gamerules') || '{}') }; } catch { return base; } })(),
   difficulty: (() => { try { return localStorage.getItem('vox-difficulty') || 'normal'; } catch { return 'normal'; } })(),
   spawnpoint: (() => { try { return JSON.parse(localStorage.getItem('vox-spawnpoint') || 'null'); } catch { return null; } })(),
@@ -69,6 +70,7 @@ function el(tag, css, text) {
 
 // --- HUD: hearts, kill feed, death screen --------------------------------
 let heartsEl = null;
+let hungerEl = null;
 let feedEl = null;
 let deathEl = null;
 let titleEl = null;
@@ -90,6 +92,11 @@ function buildHud() {
     'transform:translateX(-50%);z-index:34;font-size:16px;letter-spacing:1px;white-space:nowrap;' +
     'text-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none;');
   heartsEl.id='vox-hearts'; document.body.appendChild(heartsEl);
+  hungerEl = el('div',
+    'position:fixed;right:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 62px);' +
+    'z-index:34;font-size:16px;letter-spacing:1px;white-space:nowrap;' +
+    'text-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none;');
+  hungerEl.id='vox-hunger'; document.body.appendChild(hungerEl);
 
   feedEl = el('div',
     'position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));' +
@@ -128,6 +135,38 @@ function renderHearts() {
   heartsEl.textContent = '❤️'.repeat(Math.max(0, full)) + (half ? '💔' : '') +
     '🖤'.repeat(Math.max(0, 10 - full - (half ? 1 : 0)));
   heartsEl.style.display = state.dead ? 'none' : 'block';
+  renderHunger();
+}
+function renderHunger() {
+  if (!hungerEl) return;
+  const full = Math.floor(state.hunger / 2), half = state.hunger % 2 === 1;
+  // Minecraft: drumsticks mirror hearts on the right of the hotbar.
+  hungerEl.textContent = '🦴'.repeat(Math.max(0, 10 - full - (half ? 1 : 0))) +
+    (half ? '🍖' : '') + '🍗'.repeat(Math.max(0, full));
+  hungerEl.style.display = (state.dead || state.creative) ? 'none' : 'block';
+}
+export function hunger() { return state.hunger; }
+export function feed(points = 20, saturation = 5) {
+  if (state.dead) return state.hunger;
+  state.hunger = Math.max(0, Math.min(20, state.hunger + points));
+  state.saturation = Math.max(0, Math.min(state.hunger, state.saturation + saturation));
+  renderHunger();
+  return state.hunger;
+}
+export function eat(foodPoints, saturationPoints) {
+  // Minecraft: can't eat on a full hunger bar (survival/adventure).
+  if (state.dead || state.creative || state.hunger >= 20) return false;
+  feed(foodPoints, saturationPoints);
+  return true;
+}
+function addExhaustion(n) {
+  if (state.dead || state.creative || state.difficulty === 'peaceful') return;
+  state.exhaustion += n;
+  while (state.exhaustion >= 4) { // Minecraft threshold
+    state.exhaustion -= 4;
+    if (state.saturation > 0) state.saturation = Math.max(0, state.saturation - 1);
+    else if (state.hunger > 0) { state.hunger -= 1; renderHunger(); }
+  }
 }
 
 export function killFeed(text) {
@@ -193,7 +232,7 @@ function die(by) {
   const sub = deathEl.querySelector('#vox-death-sub');
   const deathMsg = { 'a fall': 'fell from a high place', 'the void': 'fell out of the world',
     'lava': 'tried to swim in lava', 'fire': 'burned to death', 'drowning': 'drowned',
-    'the /kill command': 'was killed by /kill', 'the /damage command': 'was killed by /damage' }[by]
+    'starved': 'starved to death', 'the /kill command': 'was killed by /kill', 'the /damage command': 'was killed by /damage' }[by]
     || `was slain by ${by}`;
   if (sub) sub.textContent = `You ${deathMsg} · Score ${state.score.kills} kills / ${state.score.deaths} deaths`;
   deathEl.style.display = 'grid';
@@ -210,6 +249,7 @@ export function respawn() {
   state.dead = false;
   state.deathSeq += 1;
   state.health = MAX_HEALTH;
+  state.hunger = 20; state.saturation = 5; state.exhaustion = 0;
   state.fallStartY = null;
   if (deathEl) deathEl.style.display = 'none';
   renderHearts();
@@ -231,6 +271,7 @@ export function attack() {
   const hit = state.hooks.raycastPlayer?.();
   state.hooks.onSwing?.(Boolean(hit));
   if (!hit) return false;
+  addExhaustion(0.1); // Minecraft: attacking exhausts
   const dmg = 2 + Math.floor(Math.random() * 3); // 1–2 hearts
   state.hooks.sendEvent?.('damage', {
     target: hit.id, amount: dmg, knockback: hit.direction || null,
@@ -269,6 +310,35 @@ function effectTick() {
       const every = Math.max(500, 2500 - 500 * e.amplifier);
       if (now - e.lastTick >= every) { e.lastTick = now; heal(1); }
     }
+  }
+  // Hunger (Minecraft): movement exhausts, saturation drains first.
+  const pos = state.hooks.playerPos?.();
+  if (pos && state.lastPos && !state.dead && !state.creative) {
+    const d = Math.hypot(pos.x - state.lastPos.x, pos.z - state.lastPos.z);
+    if (d > 0.01 && d < 8) { // ignore teleports
+      const sprinting = window.VoxDrops?.sprinting?.() ||
+        Math.hypot(pos.x - state.lastPos.x, pos.z - state.lastPos.z) / 0.25 > 4.8;
+      addExhaustion(d * (sprinting ? 0.1 : 0.005)); // MC sprint 0.1/m
+    }
+  }
+  if (pos) state.lastPos = { x: pos.x, y: pos.y, z: pos.z };
+  if (!state.dead && !state.creative && state.difficulty === 'peaceful' &&
+      state.hunger < 20 && now - (state.peacefulTick || 0) >= 2000) {
+    state.hunger = Math.min(20, state.hunger + 1); renderHunger();
+  }
+  // Natural regeneration: hunger >= 18 heals, costing exhaustion (MC).
+  if (!state.dead && !state.creative && state.gamerules.naturalRegeneration &&
+      state.hunger >= 18 && state.health < MAX_HEALTH &&
+      now - state.regenTick >= 4000) {
+    state.regenTick = now; heal(1); addExhaustion(6);
+  }
+  // Starvation: empty hunger hurts, floored by difficulty (MC).
+  if (!state.dead && !state.creative && state.hunger <= 0 &&
+      state.difficulty !== 'peaceful' && now - state.starveTick >= 4000) {
+    state.starveTick = now;
+    const floor = state.difficulty === 'easy' ? 10 :
+      state.difficulty === 'normal' ? 1 : 0;
+    if (state.health > floor) damage(1, 'starved');
   }
   // Peaceful difficulty slowly regenerates (Minecraft).
   if (state.difficulty === 'peaceful' && !state.dead && state.health < MAX_HEALTH &&
@@ -310,8 +380,9 @@ export function handleRemoteEvent(event, payload = {}) {
     const myName = state.hooks.self?.()?.username;
     if (payload.target !== 'all' && payload.target !== me && payload.target !== myName) return;
     if (payload.effect === 'heal') heal(Math.min(MAX_HEALTH, payload.amount || MAX_HEALTH));
+    else if (payload.effect === 'feed') feed(20, 5);
     else if (payload.effect === 'damage') damage(Math.max(0, Math.min(1000, payload.amount || 2)), payload.by || 'a command');
-    else if (payload.effect === 'clear') state.hooks.clearInventory?.(payload.block || null);
+    else if (payload.effect === 'clear') state.hooks.clearInventory?.(payload.block || null, payload.maxCount ?? null);
     else if (payload.effect === 'xp') {
       if (payload.levels && payload.set) window.VoxXP?.setLevels?.(payload.amount || 0);
       else if (payload.levels) window.VoxXP?.addLevels?.(payload.amount || 0);
@@ -370,6 +441,7 @@ export function onVoidRespawn() {
   if (state.dead) return;
   state.score.deaths += 1;
   state.health = MAX_HEALTH;
+  state.hunger = 20; state.saturation = 5; state.exhaustion = 0;
   renderHearts();
   killFeed('🕳️ You fell into the void and respawned at spawn');
   // Death+respawn PAIR, each with a fresh deathSeq: broadcasting only
@@ -395,11 +467,17 @@ export function onChat(payload = {}) {
 
 // State export/import for shell persistence (player_state).
 export function exportState() {
-  return { health: state.health, score: { ...state.score } };
+  return { health: state.health, hunger: state.hunger,
+    saturation: state.saturation, score: { ...state.score } };
 }
 export function importState(saved = {}) {
   if (Number.isFinite(saved.health)) {
     state.health = Math.max(1, Math.min(MAX_HEALTH, saved.health));
+  }
+  if (Number.isFinite(saved.hunger)) {
+    state.hunger = Math.max(0, Math.min(20, saved.hunger));
+    state.saturation = Math.max(0, Math.min(state.hunger,
+      Number.isFinite(saved.saturation) ? saved.saturation : 5));
   }
   if (saved.score) {
     state.score.kills = saved.score.kills | 0;
@@ -439,7 +517,7 @@ const BLOCK_IDS = {
   air: 0, grass: 1, dirt: 2, stone: 3, log: 4, planks: 5, leaves: 6,
   sand: 7, glass: 8, brick: 9, cobblestone: 10, bedrock: 11,
   'glow block': 12, glow: 12, snow: 13, gravel: 14, 'crafting table': 15,
-  water: 16, 'flowing water': 17, bucket: 18, 'water bucket': 19, lava: 20, 'flowing lava': 21, 'lava bucket': 22, boat: 23,
+  water: 16, 'flowing water': 17, bucket: 18, 'water bucket': 19, lava: 20, 'flowing lava': 21, 'lava bucket': 22, boat: 23, apple: 24,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -448,7 +526,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 23 ? id : null;
+  return String(id) === n && id >= 0 && id <= 24 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -505,6 +583,7 @@ export function setGamemode(mode) {
   if (!['survival', 'creative', 'adventure', 'spectator'].includes(mode)) return state.mode;
   state.mode = mode;
   state.creative = mode === 'creative' || mode === 'spectator'; // invulnerable
+  renderHunger();
   if (state.creative) heal();
   state.hooks.setCreative?.(mode === 'creative');
   for (const cb of gamemodeCallbacks) { try { cb(gamemode()); } catch {} }
@@ -603,7 +682,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([18, 19, 22, 23].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([18, 19, 22, 23, 24].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -641,7 +720,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([18, 19, 22, 23].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([18, 19, 22, 23, 24].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
@@ -665,6 +744,20 @@ export function runCommand(raw) {
       else {
         state.hooks.sendCommandEffect?.(target.id, 'heal', { amount: MAX_HEALTH });
         say(`Healed ${target.username}`);
+      }
+      return true;
+    }
+    case 'feed': {
+      const target = resolveTarget(args[0]);
+      if (!target) { say(`No player matches ${args[0]}`); return true; }
+      if (target.id === 'all') {
+        state.hooks.sendCommandEffect?.('all', 'feed', {});
+        feed(); say('Fed everyone 🍗');
+      } else if (target.self) {
+        say(state.dead ? 'You are dead — respawn first' : 'Fed 🍗'); feed();
+      } else {
+        state.hooks.sendCommandEffect?.(target.id, 'feed', {});
+        say(`Fed ${target.username}`);
       }
       return true;
     }
@@ -764,16 +857,23 @@ export function runCommand(raw) {
       else if (args[0]) itemName = args[0];
       const item = itemName ? blockId(itemName) : null;
       if (itemName && (item === null || item === 0)) { say(`Unknown item: ${itemName}`); return true; }
+      // Minecraft: /clear [target] [item] [maxCount] (0 = count only)
+      const countArg = args[0] && resolveTarget(args[0]) ? args[2] : args[1];
+      if (countArg !== undefined && !/^\d+$/.test(countArg)) {
+        say('Usage: /clear [target] [item] [maxCount]'); return true;
+      }
+      const maxCount = countArg === undefined ? null : parseInt(countArg, 10);
       if (target.id === 'all') {
-        state.hooks.sendCommandEffect?.('all', 'clear', { block: item });
-        state.hooks.clearInventory?.(item);
-        say(item ? `Cleared ${itemName} from everyone` : 'Cleared everyone\'s inventory');
+        state.hooks.sendCommandEffect?.('all', 'clear', { block: item, maxCount });
+        const n = state.hooks.clearInventory?.(item, maxCount);
+        say(`Cleared ${n ?? 0} item(s) from everyone`);
       } else if (target.self) {
-        state.hooks.clearInventory?.(item);
-        say(item ? `Cleared ${itemName}` : 'Inventory cleared');
+        const n = state.hooks.clearInventory?.(item, maxCount);
+        say(maxCount === 0 ? `You have ${n ?? 0} matching item(s)`
+          : `Cleared ${n ?? 0} item(s)`);
       } else {
-        state.hooks.sendCommandEffect?.(target.id, 'clear', { block: item });
-        say(item ? `Cleared ${itemName} from ${target.username}` : `Cleared ${target.username}'s inventory`);
+        state.hooks.sendCommandEffect?.(target.id, 'clear', { block: item, maxCount });
+        say(`Cleared ${itemName || 'inventory'} from ${target.username}`);
       }
       return true;
     }
@@ -821,6 +921,14 @@ export function runCommand(raw) {
         target = resolveTarget(args[0]);
         if (!target) { say(`No player matches ${args[0]}`); return true; }
         text = args.slice(1).join(' ');
+      }
+      // Minecraft: /title <target> title|subtitle|actionbar <text|JSON>
+      text = text.replace(/^(title|subtitle|actionbar)\s+/i, '');
+      if (text.startsWith('{')) {
+        try { const j = JSON.parse(text);
+          text = typeof j.text === 'string' ? j.text :
+            Array.isArray(j.extra) ? j.extra.map((e) => e.text || '').join('') : text;
+        } catch { /* show raw text */ }
       }
       if (!text) { say('Usage: /title [@target] <text>'); return true; }
       if (!target || target.id === 'all') {
@@ -1140,7 +1248,8 @@ export function initVoxGame(hooks = {}) {
   setInterval(effectTick, 250);
   if (!state.gamerules.doDaylightCycle) window.VoxWorld?.setDaylightCycle?.(false);
   window.VoxGame = {
-    health, damage, heal, onDeath, respawn, attack, emote, isDead: () => state.dead, deathSeq: () => state.deathSeq,
+    health, hunger, feed, eat, canSprint: () => state.creative || state.hunger > 6,
+    damage, heal, onDeath, respawn, attack, emote, isDead: () => state.dead, deathSeq: () => state.deathSeq,
     applyEffect, clearEffects, effects: () => window.VoxEffects.list(), setWeather, weather: () => state.weather, showTitle,
     runCommand, handleRemoteEvent, killFeed, score, EMOTES, gamemode, isCreative, setGamemode, onGamemodeChange, resolveTarget,
     onLand, onVoidRespawn, onChat, exportState, importState, commands: COMMANDS
@@ -1154,11 +1263,12 @@ export const COMMANDS = [
   ['teleport', '/teleport x y z', 'Teleport'],
   ['spawn', '/spawn', 'Teleport to spawn'],
   ['heal', '/heal [@target]', 'Restore health'],
+  ['feed', '/feed [@target]', 'Restore hunger'],
   ['kill', '/kill [@target]', 'Kill a player'],
   ['give', '/give [@target] <block> [count]', 'Give blocks'],
   ['time', '/time set|add|query day|night|noon|midnight|<ticks>', 'Set/query time of day'],
   ['timeset', '/timeset day|night|noon|midnight|<ticks>', 'Set time of day'],
-  ['clear', '/clear [target] [item]', 'Clear inventory'],
+  ['clear', '/clear [target] [item] [maxCount]', 'Clear inventory'],
   ['experience', '/experience add [target] <amount> [levels]', 'Give XP'],
   ['list', '/list', 'List online players'],
   ['seed', '/seed', 'Show world seed'],
