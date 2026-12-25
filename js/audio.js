@@ -81,6 +81,7 @@ const THROTTLE_MS = {
   cluck: 220,
   groan: 500,
   rattle: 300,
+  hiss: 400,
   shear: 150,
 };
 
@@ -304,6 +305,11 @@ export function createAudio() {
         noise({ dur: 0.04, gain: 0.32, filterType: 'bandpass',
           freq: rand(1400, 2400), q: 6, start: i * rand(0.05, 0.09) });
       tone({ freq: rand(700, 900), freqEnd: 500, type: 'square', dur: 0.08, gain: 0.05 });
+    },
+    hiss() { // spider: dry hiss, original synth
+      const p = rand(0.9, 1.15);
+      noise({ dur: 0.45, gain: 0.22, filterType: 'highpass', freq: 3200 * p });
+      tone({ freq: 1400 * p, freqEnd: 700 * p, type: 'sawtooth', dur: 0.35, gain: 0.03 });
     },
     shear() { // shears snip
       noise({ dur: 0.07, gain: 0.5, filterType: 'highpass', freq: 2400 });
