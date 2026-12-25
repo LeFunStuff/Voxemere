@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.113**
+**Version 0.0.0.114**
 
 ## Play
 
@@ -11,6 +11,36 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.114
+
+- **Cartography table + map zoom/clone (Minecraft).** 4 planks + 2
+  paper crafts a **cartography table**. Hold a filled map (either
+  hand) and use the table: **zoom out** with 1 paper — 128×128 →
+  256 → 512 → 1024 → 2048, centre re-snapped to the bigger grid so
+  the old area stays inside, like Minecraft — or **clone** with 1
+  empty map, same centre, scale and name, so both players can carry
+  the same map. The held-map panel shows the size, off-map markers
+  clamp to the border instead of vanishing, and a compass/clock in
+  the other hand no longer hides under the map. Map scale rides in
+  the slot metadata (`map:{cx,cz,scale}`, omitted at scale 0), so a
+  zoomed map on a 0.0.0.113 client degrades to a valid 128 map
+  rather than being deleted; the table itself (id 207) does need
+  both players updated. Simplifications, documented: no map
+  locking (that needs glass panes — not in yet), no exploration
+  fog or markers/banners, sampling stays 64×64 so a zoomed map is
+  coarser per pixel.
+- **Audit fixes (0.0.0.113).** Map sampling no longer scans every
+  edit in a chunk per pixel (a column index in the edit overlay —
+  holding a map of a built area you're not standing in could hitch
+  every resample); replacing the surface block at its own height
+  (grass → planks floor) now shows on distant maps, and distant
+  trees sample green canopy instead of brown log; ocean pixels pay
+  one surface lookup instead of two; a filled map lands in the hand
+  that used the empty map; mapless "filled" maps from remote drops
+  or legacy saves normalise to empty instead of persisting as dead
+  items; stairs/slabs/crops/doors have real map colours instead of
+  grey; `/give filled_map` works.
 
 ## What's new in 0.0.0.113
 
