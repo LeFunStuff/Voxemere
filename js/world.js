@@ -248,12 +248,34 @@ export const BLOCKS = {
   106: { name: 'open oak trapdoor',  tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false },
   107: { name: 'oak trapdoor',       tiles: { top: 6,  side: 6, bottom: 6  }, solid: true,  opaque: false, collisionHeight: 0.1875 },
   108: { name: 'open oak trapdoor',  tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false },
+  // Oak stairs + slab (0.0.0.65, Minecraft): shape collision — a list
+  // of sub-boxes [x0,y0,z0,x1,y1,z1] inside the cell, used by both the
+  // mesher and resolveMovement. 109 is the stairs item + stairs whose
+  // high half is on +z; 110/111/112 are the other facings (high half
+  // -z/+x/-x, chosen by placement facing, world-only). 113 is the slab
+  // item + bottom slab, 114 the top slab, 115 the double slab (two
+  // slabs in one cell, drops 2). No corner/inverted stairs (no
+  // per-cell metadata); every stair id drops as 109, slabs as 113.
+  109: { name: 'oak stairs', tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: false, collisionHeight: 1,
+         shape: [[0,0,0,1,0.5,1],[0,0.5,0.5,1,1,1]] },
+  110: { name: 'oak stairs', tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: false, collisionHeight: 1,
+         shape: [[0,0,0,1,0.5,1],[0,0.5,0,1,1,0.5]] },
+  111: { name: 'oak stairs', tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: false, collisionHeight: 1,
+         shape: [[0,0,0,1,0.5,1],[0.5,0.5,0,1,1,1]] },
+  112: { name: 'oak stairs', tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: false, collisionHeight: 1,
+         shape: [[0,0,0,1,0.5,1],[0,0.5,0,0.5,1,1]] },
+  113: { name: 'oak slab',   tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: false, collisionHeight: 0.5,
+         shape: [[0,0,0,1,0.5,1]] },
+  114: { name: 'oak slab',   tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: false, collisionHeight: 1,
+         shape: [[0,0.5,0,1,1,1]] },
+  115: { name: 'double oak slab', tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: true, collisionHeight: 1,
+         shape: [[0,0,0,1,1,1]] },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -744,6 +766,62 @@ export function createWorld(opts = {}) {
             chestBox(0.0625, 0, 0.0625, 0.9375, 0.5625, 0.9375, 6, 1.35, 1.02, 0.62);   // body
             chestBox(0.0625, 0.5625, 0.0625, 0.9375, 0.875, 0.9375, 6, 0.72, 0.50, 0.30); // lid
             chestBox(0.42, 0.38, 0.0, 0.58, 0.70, 0.0625, 11, 1.45, 1.45, 1.5);           // latch
+            continue;
+          }
+          if (BLOCKS[b].shape) { // stairs/slab: render the collision sub-boxes
+            const tCol = 6 % 4, tRow = Math.floor(6 / 4); // planks tile
+            for (const [sx0, sy0, sz0, sx1, sy1, sz1] of BLOCKS[b].shape) {
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + sx0 + (sx1 - sx0) * c[0];
+                  positions[vi + 1] = y + sy0 + (sy1 - sy0) * c[1];
+                  positions[vi + 2] = lz + sz0 + (sz1 - sz0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  const tint = sy0 >= 0.5 ? 1.06 : 0.98; // upper step reads lighter
+                  colours[vi] = face.shade * 1.10 * tint;
+                  colours[vi + 1] = face.shade * 0.92 * tint;
+                  colours[vi + 2] = face.shade * 0.66 * tint;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            }
+            continue;
+          }
+          if (BLOCKS[b].shape) { // stairs/slab: render the collision sub-boxes
+            const tCol = 6 % 4, tRow = Math.floor(6 / 4); // planks tile
+            for (const [sx0, sy0, sz0, sx1, sy1, sz1] of BLOCKS[b].shape) {
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + sx0 + (sx1 - sx0) * c[0];
+                  positions[vi + 1] = y + sy0 + (sy1 - sy0) * c[1];
+                  positions[vi + 2] = lz + sz0 + (sz1 - sz0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  const tint = sy0 >= 0.5 ? 1.06 : 0.98; // upper step reads lighter
+                  colours[vi] = face.shade * 1.10 * tint;
+                  colours[vi + 1] = face.shade * 0.92 * tint;
+                  colours[vi + 2] = face.shade * 0.66 * tint;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            }
             continue;
           }
           if (b >= 105 && b <= 108) { // oak trapdoor: 3/16 slab, frame + handle
@@ -1410,6 +1488,64 @@ export function createWorld(opts = {}) {
     if (count) fireEdit({ fill: true, x1: xa, y1: ya, z1: za, x2: xb, y2: yb, z2: zb, b, count, cells, by: by ?? username(), source });
     return { ok: true, count, volume };
   }
+  // Bulk multi-block edit (0.0.0.65, for /clone): diff-only, one
+  // broadcast payload, one edit-listener event after every cell is
+  // placed (so support reconciliation sees the finished structure,
+  // not a half-built one), coalesced DB queue. Cells [x,y,z,b];
+  // out-of-bounds / non-world ids are skipped and counted.
+  function setBlocks(cells, { broadcast = true, persist = true, by, source = 'local' } = {}) {
+    if (!Array.isArray(cells) || cells.length > FILL_MAX_VOLUME)
+      return { ok: false, reason: 'too large', count: 0, skipped: 0 };
+    let count = 0, skipped = 0;
+    const changed = [], prevCells = [], dirty = new Set();
+    for (const cell of cells) {
+      if (!Array.isArray(cell) || cell.length < 4) { skipped++; continue; }
+      const x = Math.floor(cell[0]), y = Math.floor(cell[1]),
+            z = Math.floor(cell[2]), b = cell[3];
+      if (![x, y, z].every(Number.isFinite) || Math.abs(x) > 100000 ||
+          Math.abs(z) > 100000 || y < 0 || y >= WORLD_HEIGHT || !isWorldId(b)) {
+        skipped++; continue;
+      }
+      const prev = getBlock(x, y, z);
+      if (prev === b) continue;
+      prevCells.push([x, y, z, prev]);
+      changed.push([x, y, z, b]);
+      setOverlay(x, y, z, b);
+      if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
+      else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
+      if (b === 20) { lavaSources.add(key3(x, y, z)); waterDirty = true; }
+      else if (lavaSources.delete(key3(x, y, z))) waterDirty = true;
+      const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
+      const c = chunks.get(chunkKey(cx, cz));
+      if (c) {
+        c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b;
+        if (b && y > c.maxY) c.maxY = y;
+      }
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+        const k = chunkKey(cx + dx, cz + dz);
+        if (!dirty.has(k)) { dirty.add(k); const n = chunks.get(k); if (n) n.dirty = true; }
+      }
+      if (persist) queueDb(x, y, z, b);
+      count++;
+    }
+    if (persist && count) saveLocalSoon();
+    if (broadcast && count) {
+      const payload = { cells: changed, by: by ?? username() };
+      try {
+        if (opts.sendBlocksEdit) opts.sendBlocksEdit(payload);
+        else if (opts.sendBlockEdit) for (const [x, y, z, b] of changed)
+          opts.sendBlockEdit({ x, y, z, b, by: payload.by });
+      } catch (e) { /* shell's problem */ }
+    }
+    if (count) fireEdit({ fill: true, blocks: true, count, cells: prevCells, by: by ?? username(), source });
+    return { ok: true, count, skipped };
+  }
+  function applyRemoteBlocks(e = {}) {
+    const res = setBlocks(e.cells, { broadcast: false, persist: true, by: e.by, source: 'remote' });
+    if (res.ok && Array.isArray(e.cells))
+      for (const [x, y, z] of e.cells) pendingDb.delete(key3(x, y, z));
+    return res;
+  }
   function applyRemoteFill(e = {}) {
     const b = e.b ?? e.block ?? (e.block_type === 'air' ? 0 : parseInt(e.block_type, 10));
     const res = fill(e.x1, e.y1, e.z1, e.x2, e.y2, e.z2, b, { broadcast: false, persist: true, by: e.by, source: 'remote' });
@@ -1642,6 +1778,16 @@ export function createWorld(opts = {}) {
     const p = { x: pos.x, y: pos.y, z: pos.z };
     const out = { pos: p, onGround: false, hitX: false, hitY: false, hitZ: false };
     const EPS = 0.001;
+    // Collision sub-boxes of a cell in world coords (0.0.0.65): shape
+    // blocks (stairs/slab) collide as their boxes; everything else is
+    // one box, collisionHeight tall (fence 1.5, bed, trapdoor).
+    const cellBoxes = (bx, by, bz) => {
+      const def = BLOCKS[getBlock(bx, by, bz)];
+      if (!def || !def.solid) return [];
+      if (def.shape) return def.shape.map(s =>
+        [bx + s[0], by + s[1], bz + s[2], bx + s[3], by + s[4], bz + s[5]]);
+      return [[bx, by, bz, bx + 1, by + (def.collisionHeight || 1), bz + 1]];
+    };
     const overlaps = () => {
       const x0 = Math.floor(p.x - radius), x1 = Math.floor(p.x + radius - EPS);
       // y0-1: a fence/gate cell below feet level still collides up to
@@ -1651,12 +1797,12 @@ export function createWorld(opts = {}) {
       const hits = [];
       for (let bx = x0; bx <= x1; bx++)
         for (let by = y0; by <= y1; by++)
-          for (let bz = z0; bz <= z1; bz++) {
-            const def = BLOCKS[getBlock(bx, by, bz)];
-            if (!def || !def.solid) continue;
-            const top = by + (def.collisionHeight || 1);
-            if (by < p.y + height - EPS && top > p.y + EPS) hits.push([bx, by, bz, top]);
-          }
+          for (let bz = z0; bz <= z1; bz++)
+            for (const b of cellBoxes(bx, by, bz))
+              if (b[0] < p.x + radius - EPS && b[3] > p.x - radius + EPS &&
+                  b[1] < p.y + height - EPS && b[4] > p.y + EPS &&
+                  b[2] < p.z + radius - EPS && b[5] > p.z - radius + EPS)
+                hits.push(b);
       return hits;
     };
     // Y first (gravity/ground), then X, then Z.
@@ -1667,10 +1813,10 @@ export function createWorld(opts = {}) {
       // (rising) collide vertically. Side blocks of a pillar you're
       // falling alongside must NOT ground you (edge-stick slow-mo bug).
       const hits = overlaps().filter(h => delta.y < 0
-        ? h[3] <= prevY + 0.02
+        ? h[4] <= prevY + 0.02
         : h[1] >= prevY + height - 0.02);
       if (hits.length) {
-        if (delta.y < 0) { p.y = Math.max(...hits.map(h => h[3])); out.onGround = true; }
+        if (delta.y < 0) { p.y = Math.max(...hits.map(h => h[4])); out.onGround = true; }
         else p.y = Math.min(...hits.map(h => h[1])) - height - EPS;
         out.hitY = true;
       }
@@ -1681,7 +1827,7 @@ export function createWorld(opts = {}) {
       if (hits.length) {
         p.x = delta.x > 0
           ? Math.min(...hits.map(h => h[0])) - radius - EPS
-          : Math.max(...hits.map(h => h[0])) + 1 + radius + EPS;
+          : Math.max(...hits.map(h => h[3])) + radius + EPS;
         out.hitX = true;
       }
     }
@@ -1691,23 +1837,26 @@ export function createWorld(opts = {}) {
       if (hits.length) {
         p.z = delta.z > 0
           ? Math.min(...hits.map(h => h[2])) - radius - EPS
-          : Math.max(...hits.map(h => h[2])) + 1 + radius + EPS;
+          : Math.max(...hits.map(h => h[5])) + radius + EPS;
         out.hitZ = true;
       }
     }
-    // Standing still on ground still counts as onGround.
-    if (!out.onGround && delta.y <= 0 && Math.abs(p.y * 2 - Math.round(p.y * 2)) < 0.04) {
-      // Support top exactly at feet: normal block (cell below) or a
-      // fence/gate top (cell 1.5 below feet, i.e. p.y is x.5).
-      for (const dy of [0.01, 0.51]) {
-        const below = Math.floor(p.y - dy);
-        const corners = [[p.x - radius, p.z - radius], [p.x + radius - EPS, p.z - radius],
-                         [p.x - radius, p.z + radius - EPS], [p.x + radius - EPS, p.z + radius - EPS]];
-        if (corners.some(([cx, cz]) => {
-          const def = BLOCKS[getBlock(Math.floor(cx), below, Math.floor(cz))];
-          return def && def.solid && Math.abs(below + (def.collisionHeight || 1) - p.y) < 0.02;
-        })) { out.onGround = true; break; }
-      }
+    // Standing still on ground still counts as onGround: a collision
+    // box top exactly at feet level under the footprint (normal block,
+    // fence top at x.5, slab/stair step at x.5, trapdoor, bed).
+    if (!out.onGround && delta.y <= 0) {
+      const x0 = Math.floor(p.x - radius), x1 = Math.floor(p.x + radius - EPS);
+      const z0 = Math.floor(p.z - radius), z1 = Math.floor(p.z + radius - EPS);
+      outer:
+      for (let bx = x0; bx <= x1; bx++)
+        for (let by = Math.floor(p.y) - 1; by <= Math.floor(p.y); by++)
+          for (let bz = z0; bz <= z1; bz++)
+            for (const b of cellBoxes(bx, by, bz))
+              if (Math.abs(b[4] - p.y) < 0.02 &&
+                  b[0] < p.x + radius - EPS && b[3] > p.x - radius + EPS &&
+                  b[2] < p.z + radius - EPS && b[5] > p.z - radius + EPS) {
+                out.onGround = true; break outer;
+              }
     }
     if (worldBorder !== null) {
       p.x = Math.max(-worldBorder, Math.min(worldBorder, p.x));
@@ -1738,17 +1887,52 @@ export function createWorld(opts = {}) {
       if (out.hitZ) sub.z = 0;
       if (out.hitY) sub.y = 0;
     }
+    // Step-up assist (0.0.0.65, Minecraft stairs/slabs): blocked
+    // horizontally while grounded -> retry the move lifted 0.51, then
+    // snap down onto the step. Only kept if it travels further.
+    if (groundedHint && (out.hitX || out.hitZ) && delta.y <= 0.01 &&
+        (delta.x !== 0 || delta.z !== 0)) {
+      const lifted = { x: pos.x, y: pos.y + 0.51, z: pos.z };
+      const r = resolveMovementOnce(lifted, { x: delta.x, y: 0, z: delta.z }, radius, height);
+      const prog = (q) => (q.x - pos.x) * delta.x + (q.z - pos.z) * delta.z;
+      if (prog(r.pos) > prog(out.pos) + 0.0001) {
+        out.pos = r.pos; out.hitX = r.hitX; out.hitZ = r.hitZ;
+        out.onGround = false; // snap below re-grounds us on the step
+      }
+    }
+    // Step-up assist (0.0.0.65, Minecraft stairs/slabs): blocked
+    // horizontally while grounded -> retry the move lifted 0.51, then
+    // snap down onto the step. Only kept if it travels further.
+    if (groundedHint && (out.hitX || out.hitZ) && delta.y <= 0.01 &&
+        (delta.x !== 0 || delta.z !== 0)) {
+      const lifted = { x: pos.x, y: pos.y + 0.51, z: pos.z };
+      const r = resolveMovementOnce(lifted, { x: delta.x, y: 0, z: delta.z }, radius, height);
+      const prog = (q) => (q.x - pos.x) * delta.x + (q.z - pos.z) * delta.z;
+      if (prog(r.pos) > prog(out.pos) + 0.0001) {
+        out.pos = r.pos; out.hitX = r.hitX; out.hitZ = r.hitZ;
+        out.onGround = false; // snap below re-grounds us on the step
+      }
+    }
     if (groundedHint && !out.onGround && delta.y <= 0.01) {
       // Snap down up to 0.65 blocks to the highest support under us.
       let best = null;
       for (const [ox, oz] of [[0,0],[-radius,-radius],[radius,-radius],[-radius,radius],[radius,radius]]) {
+        const sx = p.x + ox, sz = p.z + oz;
         for (let y = Math.floor(p.y - 0.01); y >= Math.floor(p.y - 1.51); y--) {
-          const def = BLOCKS[getBlock(Math.floor(p.x + ox), y, Math.floor(p.z + oz))];
-          if (def && def.solid) {
-            const top = y + (def.collisionHeight || 1);
-            if (best === null || top > best) best = top;
-            break;
-          }
+          const def = BLOCKS[getBlock(Math.floor(sx), y, Math.floor(sz))];
+          if (!def || !def.solid) continue;
+          const boxes = def.shape
+            ? def.shape.map(s => [Math.floor(sx) + s[0], y + s[1], Math.floor(sz) + s[2],
+                                  Math.floor(sx) + s[3], y + s[4], Math.floor(sz) + s[5]])
+            : [[Math.floor(sx), y, Math.floor(sz), Math.floor(sx) + 1,
+                y + (def.collisionHeight || 1), Math.floor(sz) + 1]];
+          let found = false;
+          for (const b of boxes)
+            if (sx >= b[0] && sx < b[3] && sz >= b[2] && sz < b[5] && b[4] <= p.y + 0.01) {
+              if (best === null || b[4] > best) best = b[4];
+              found = true;
+            }
+          if (found) break;
         }
       }
       if (best !== null && best <= p.y + 0.01 && p.y - best <= 0.65) {
@@ -1992,7 +2176,7 @@ export function createWorld(opts = {}) {
 
   const world = {
     BLOCKS,
-    getBlock, setBlock, fill, applyRemoteEdit, applyRemoteFill, isSolid, isWater, isLava, updateWater,
+    getBlock, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater,
     waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size }),
     groundHeight, floorHeight, spawnPoint,
     raycastBlock, resolveMovement,
