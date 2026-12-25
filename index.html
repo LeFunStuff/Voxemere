@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.70</title>
+<title>Voxemere 0.0.0.71</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1497,7 +1497,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.70</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.71</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1567,7 +1567,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.70</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.71</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1662,7 +1662,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.70 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.71 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1683,14 +1683,14 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Door: craft 3 oak doors from 6 planks — place one in a doorway (it is 2 blocks tall and faces you), right-click / tap it to open or close it; axes chop doors fastest</li>
 <li>Trapdoor: craft 2 oak trapdoors from 6 planks — place one over a hole or against a wall, right-click / tap it to swing it open or closed; axes chop trapdoors fastest</li>
 <li>Stairs &amp; slabs: 6 planks craft 4 oak stairs, 3 planks craft 6 oak slabs — stairs face you and you walk up them without jumping; slabs are half blocks (click an underside or the top half of a side for a top slab, stack two in one cell for a double slab)</li>
-<li>Animals: sheep, pigs, cows and chickens graze on grass in the daytime (/summon sheep|pig|cow|chicken works too). Craft shears (2 iron ingots) and use them on a sheep for 1–3 wool without killing it (wool regrows). Sheep drop mutton, pigs drop porkchops, cows drop beef + leather, chickens drop feathers + raw chicken and lay eggs (throw an egg — 1-in-8 hatches a chicken) — cook meat beside a furnace. Use an empty bucket on a cow for a milk bucket: drinking it clears status effects</li>
+<li>Animals: sheep, pigs, cows and chickens graze on grass in the daytime (/summon sheep|pig|cow|chicken works too). Craft shears (2 iron ingots) and use them on a sheep for 1–3 wool without killing it (wool regrows). Sheep drop mutton, pigs drop porkchops, cows drop beef + leather, chickens drop feathers + raw chicken and lay eggs (throw an egg — 1-in-8 hatches a baby chick) — cook meat beside a furnace. Use an empty bucket on a cow for a milk bucket: drinking it clears status effects. Breeding: feed wheat to sheep/cows or seeds to chickens — two in-love adults make a baby (babies grow up in about 5 minutes, feeding them speeds it up); animals follow you when you hold their food. Pigs need carrots, which aren't in Voxemere yet</li>
 <li>Bed: shear a sheep (or craft white wool from 4 string), then a red bed from 3 wool + 3 planks — use it to set your respawn point, and sleep in it at night (or in a thunderstorm) to skip to dawn; everyone online has to sleep. Move to get up</li>
 <li>Torches: craft 4 from 1 coal/charcoal + 1 stick — they light the dark (place on/against a solid block; mining the support pops them off)</li>
 <li>Ladders: craft 3 from 7 sticks and place them against a wall — hold W / joystick forward (or Jump) to climb, Crouch to hold on, let go to slide down slowly. Mining the wall pops them off</li>
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.70';
+<script>window.__VOX_VERSION='0.0.0.71';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1713,7 +1713,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.70';
+const VOXEMERE_VERSION = '0.0.0.71';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -4207,6 +4207,7 @@ function placeBlock(repeat = false) {
     voxAudio.play?.('place');
     return;
   }
+  if ((id === 87 || id === 88) && feedAnimal(id)) return; // breeding food on an animal wins over planting (Minecraft)
   if (id === 87) { // wheat seeds: plant on farmland (Minecraft)
     if (mode === 'adventure') { voxAudio.play?.('error');
       addChatMessage('Voxemere', 'Adventure mode: you cannot plant crops.'); return; }
@@ -5010,7 +5011,8 @@ window.VoxBow = {
 };
 
 
-// ---- Passive mobs (0.0.0.66 sheep, 0.0.0.68 pig + cow, 0.0.0.69 chicken) ----
+// ---- Passive mobs (0.0.0.66 sheep, 0.0.0.68 pig + cow, 0.0.0.69 chicken,
+// 0.0.0.71 breeding/babies/following) ----
 // Wander/graze on grass by day, flee when hurt. Sheep shear for 1-3
 // wool (regrows) and drop mutton/leather/wool; pigs drop porkchops;
 // cows drop beef/leather and can be milked with an empty bucket;
@@ -5022,14 +5024,14 @@ window.VoxBow = {
 const sheepFlock = new Map(); // id -> animal (all types)
 let sheepSeq = 0, sheepSpawnTimer = 4, sheepSyncTimer = 0;
 const SHEEP_CAP = 10; // total animals near a player
-const MOB_TYPES = { // Minecraft HP + voice + hitbox half-extents
-  sheep: { hp: 8, voice: 'baa', icon: '🐑', hw: 0.45, hh: 1.3, hd: 0.55 },
-  pig: { hp: 10, voice: 'oink', icon: '🐷', hw: 0.45, hh: 0.95, hd: 0.55 },
-  cow: { hp: 10, voice: 'moo', icon: '🐄', hw: 0.5, hh: 1.45, hd: 0.65 },
-  chicken: { hp: 4, voice: 'cluck', icon: '🐔', hw: 0.3, hh: 0.7, hd: 0.35 } };
-const mobBox = (sh) => { const t = MOB_TYPES[sh.type];
-  return [[sh.pos.x - t.hw, sh.pos.y, sh.pos.z - t.hd],
-          [sh.pos.x + t.hw, sh.pos.y + t.hh, sh.pos.z + t.hd]]; };
+const MOB_TYPES = { // Minecraft HP + voice + hitbox half-extents + breeding food
+  sheep: { hp: 8, voice: 'baa', icon: '🐑', hw: 0.45, hh: 1.3, hd: 0.55, breedFood: 88 }, // wheat
+  pig: { hp: 10, voice: 'oink', icon: '🐷', hw: 0.45, hh: 0.95, hd: 0.55, breedFood: null }, // carrots: not in Voxemere yet
+  cow: { hp: 10, voice: 'moo', icon: '🐄', hw: 0.5, hh: 1.45, hd: 0.65, breedFood: 88 }, // wheat
+  chicken: { hp: 4, voice: 'cluck', icon: '🐔', hw: 0.3, hh: 0.7, hd: 0.35, breedFood: 87 } }; // seeds
+const mobBox = (sh) => { const t = MOB_TYPES[sh.type], k = sh.baby ? 0.5 : 1;
+  return [[sh.pos.x - t.hw * k, sh.pos.y, sh.pos.z - t.hd * k],
+          [sh.pos.x + t.hw * k, sh.pos.y + t.hh * k, sh.pos.z + t.hd * k]]; };
 function makeMobMesh(type) {
   if (type === 'chicken') { // original box chicken: white body, comb, beak, wings, tail
     const g = new THREE.Group();
@@ -5150,13 +5152,15 @@ function spawnSheep(x, y, z, opts = {}) {
     yaw: Number.isFinite(opts.yaw) ? opts.yaw : Math.random() * Math.PI * 2,
     hp: Number.isFinite(opts.hp) ? Math.max(1, Math.min(MOB_TYPES[type].hp, opts.hp)) : MOB_TYPES[type].hp,
     sheared: Boolean(opts.sheared), regrowAt: 0, state: 'idle',
+    baby: Boolean(opts.baby), growAt: opts.baby ? performance.now() + (opts.growIn ?? 300000) : 0,
+    loveUntil: 0, breedReadyAt: 0, heartsAt: 0,
     stateUntil: performance.now() + 1500 + Math.random() * 3000,
     graze: 0, phase: Math.random() * 6, hurtAt: 0, lastSeen: performance.now(),
     eggAt: performance.now() + 60000 + Math.random() * 60000,
     targetPos: new THREE.Vector3(x, y, z), targetYaw: Number.isFinite(opts.yaw) ? opts.yaw : 0 };
   mesh.group.position.copy(sh.pos); mesh.group.rotation.y = sh.yaw;
   scene.add(mesh.group); sheepFlock.set(id, sh);
-  applyShearedVisual(sh);
+  applyShearedVisual(sh); applyBabyVisual(sh);
   return sh;
 }
 function applyShearedVisual(sh) {
@@ -5164,6 +5168,70 @@ function applyShearedVisual(sh) {
   const s = sh.sheared ? 0.78 : 1; // shorn sheep look slimmer (Minecraft)
   sh.mesh.body.scale.set(s, s, 1);
   if (sh.mesh.cap) sh.mesh.cap.visible = !sh.sheared;
+}
+function applyBabyVisual(sh) { sh.mesh.group.scale.setScalar(sh.baby ? 0.5 : 1); }
+function spawnHearts(x, y, z) { // love-mode hearts (Minecraft)
+  const n = 10, pos = new Float32Array(n * 3), vel = [];
+  for (let i = 0; i < n; i++) { pos.set([x + (Math.random() - .5) * .8, y + Math.random() * .5, z + (Math.random() - .5) * .8], i * 3);
+    vel.push([(Math.random() - .5) * .6, .8 + Math.random() * .7, (Math.random() - .5) * .6]); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xff5a7a, size: .22, transparent: true, depthWrite: false }));
+  scene.add(pts); particleBursts.push({ pts, vel, life: .9 });
+}
+// Breeding (0.0.0.71, Minecraft): feed wheat to sheep/cows, seeds to
+// chickens. Adults enter love mode for 30s and seek a mate of the same
+// type; a pair makes a baby and both cool down for 5 minutes. Babies
+// grow up in ~5 minutes (compressed from Minecraft's 20); feeding a
+// baby cuts 10% off the remaining time. Pigs need carrots (not in
+// Voxemere yet), so they can't breed for now.
+function feedAnimal(foodId) {
+  const hit = raycastSheep(4.5);
+  if (!hit) return false;
+  const sh = hit.sheep, want = MOB_TYPES[sh.type].breedFood;
+  swingViewmodel(true);
+  if (!want) { voxAudio.play?.('error');
+    addChatMessage('Voxemere', '🐷 Pigs breed with carrots — carrots aren\'t in Voxemere yet.');
+    return true; }
+  if (foodId !== want) { voxAudio.play?.('error');
+    addChatMessage('Voxemere', `${MOB_TYPES[sh.type].icon} A ${sh.type} breeds with ${want === 88 ? 'wheat' : 'seeds'}, not ${BLOCKS[foodId].name}.`);
+    return true; }
+  const nowF = performance.now();
+  if (!sh.baby && (sh.loveUntil > nowF || sh.loveRemote)) { voxAudio.play?.('error');
+    addChatMessage('Voxemere', `💕 That ${sh.type} is already in love.`);
+    return true; }
+  if (!sh.baby && nowF < Math.max(sh.breedReadyAt, sh.breedReadyRemoteAt || 0)) {
+    voxAudio.play?.('error');
+    addChatMessage('Voxemere', `${MOB_TYPES[sh.type].icon} That ${sh.type} needs a rest before breeding again.`);
+    return true; }
+  if (!creativeMode) invAdd(foodId, -1);
+  voxAudio.play?.(MOB_TYPES[sh.type].voice);
+  if (sh.owner !== myNetId()) { // owner applies it, XP/message route back
+    window.VoxHandles?.broadcast?.('mob', { kind: 'feed', id: sh.id, owner: sh.owner, by: myUsername, byId: myNetId() });
+    spawnHearts(sh.pos.x, sh.pos.y + 1, sh.pos.z);
+    return true;
+  }
+  applyFeed(sh, myNetId());
+  return true;
+}
+function applyFeed(sh, actorId = myNetId()) {
+  const now = performance.now();
+  if (sh.baby) { // feeding a baby speeds growth (Minecraft: -10% remaining)
+    sh.growAt = now + Math.max(0, (sh.growAt - now) * 0.9);
+    spawnHearts(sh.pos.x, sh.pos.y + 0.7, sh.pos.z);
+    if (actorId === myNetId()) addChatMessage('Voxemere', `${MOB_TYPES[sh.type].icon} The baby ${sh.type} is growing faster.`);
+    sheepBroadcast('state', sh); return;
+  }
+  if (now < sh.breedReadyAt) {
+    if (actorId === myNetId()) addChatMessage('Voxemere',
+      `${MOB_TYPES[sh.type].icon} That ${sh.type} needs a rest before breeding again.`);
+    return;
+  }
+  sh.loveUntil = now + 30000; sh.state = 'love'; sh.stateUntil = sh.loveUntil;
+  spawnHearts(sh.pos.x, sh.pos.y + 1, sh.pos.z);
+  if (actorId === myNetId()) addChatMessage('Voxemere',
+    `💕 The ${sh.type} is in love — feed another ${sh.type} nearby to breed them.`);
+  sheepBroadcast('state', sh);
 }
 function removeSheep(sh) {
   scene.remove(sh.mesh.group);
@@ -5173,7 +5241,9 @@ function removeSheep(sh) {
 function sheepBroadcast(kind, sh, extra = {}) {
   window.VoxHandles?.broadcast?.('mob', { kind, id: sh.id, type: sh.type, owner: sh.owner,
     pos: { x: sh.pos.x, y: sh.pos.y, z: sh.pos.z }, yaw: sh.yaw,
-    hp: sh.hp, sheared: sh.sheared, ...extra });
+    hp: sh.hp, sheared: sh.sheared, baby: sh.baby,
+    love: sh.loveUntil > performance.now(),
+    breedIn: Math.max(0, sh.breedReadyAt - performance.now()), ...extra });
 }
 function summonMob(type = 'sheep') {
   if (!MOB_TYPES[type]) return 0;
@@ -5191,6 +5261,8 @@ const summonSheep = () => summonMob('sheep');
 function milkCow() { // empty bucket on a cow -> milk bucket (Minecraft)
   const hit = raycastSheep(4.5);
   if (!hit || hit.sheep.type !== 'cow') return false;
+  if (hit.sheep.baby) { voxAudio.play?.('error');
+    addChatMessage('Voxemere', '🐄 Baby cows can\'t be milked yet.'); return true; }
   swingViewmodel(true);
   if (!creativeMode) { invAdd(18, -1); invAdd(128, 1); }
   voxAudio.play?.('moo'); showBlockName(128);
@@ -5266,6 +5338,12 @@ function deliverSheepLoot(sh, drops, xp, msg, actorId) {
 function killSheep(sh, byArrow = false, actorId = myNetId()) {
   const { x, y, z } = sh.pos;
   const drops = [];
+  if (sh.baby) { // babies drop no loot (Minecraft)
+    spawnParticles(Math.floor(x), Math.floor(y + 0.5), Math.floor(z), 98);
+    deliverSheepLoot(sh, [], 0,
+      `${MOB_TYPES[sh.type].icon} Baby ${sh.type} slain${byArrow ? ' by your arrow' : ''}`, actorId);
+    sheepBroadcast('death', sh); removeSheep(sh); return;
+  }
   let meat = 'mutton';
   if (sh.type === 'chicken') {
     drops.push([129, Math.floor(Math.random() * 3)]); // 0-2 feathers (Minecraft)
@@ -5292,6 +5370,8 @@ function shearSheep() {
   const sh = hit.sheep;
   if (sh.type !== 'sheep') { voxAudio.play?.('error');
     addChatMessage('Voxemere', `✂️ You can't shear a ${sh.type} — shears are for sheep.`); return; }
+  if (sh.baby) { voxAudio.play?.('error');
+    addChatMessage('Voxemere', '🐑 Baby sheep can\'t be sheared yet.'); return; }
   if (sh.sheared) { voxAudio.play?.('error');
     addChatMessage('Voxemere', '🐑 That sheep is already shorn — its wool will regrow.'); return; }
   if (sh.owner !== myNetId()) {
@@ -5348,8 +5428,12 @@ function updateSheep(dt) {
       animateSheep(sh, dt, now, sh.moving ? 1 : 0);
       continue;
     }
-    if (distP > 72) { sheepBroadcast('death', sh); removeSheep(sh); continue; } // despawn far
-    if (sh.type === 'chicken' && now > sh.eggAt) { // lays an egg (Minecraft, compressed timer)
+    if (distP > 72 && !sh.baby) { sheepBroadcast('death', sh); removeSheep(sh); continue; } // despawn far (babies stay)
+    if (sh.baby && sh.growAt && now > sh.growAt) { // grown up (Minecraft)
+      sh.baby = false; sh.growAt = 0; applyBabyVisual(sh);
+      spawnHearts(sh.pos.x, sh.pos.y + 1, sh.pos.z); sheepBroadcast('state', sh);
+    }
+    if (sh.type === 'chicken' && !sh.baby && now > sh.eggAt) { // lays an egg (Minecraft, compressed timer)
       sh.eggAt = now + 60000 + Math.random() * 60000;
       spawnDrop(sh.pos.x, sh.pos.y + 0.3, sh.pos.z, 130, 1);
       sheepBroadcast('egg', sh);
@@ -5358,15 +5442,60 @@ function updateSheep(dt) {
     if (sh.sheared && sh.regrowAt && now > sh.regrowAt) {
       sh.sheared = false; applyShearedVisual(sh); sheepBroadcast('state', sh);
     }
+    // Love mode: seek the nearest in-love adult of the same type;
+    // meeting makes a baby (owner simulates both, so exactly one).
+    let mate = null;
+    if (!sh.baby && sh.loveUntil > now) {
+      if (now > sh.heartsAt) { sh.heartsAt = now + 700;
+        spawnHearts(sh.pos.x, sh.pos.y + 1, sh.pos.z); }
+      for (const o of sheepFlock.values()) {
+        if (o === sh || o.type !== sh.type || o.baby ||
+            !(o.loveUntil > now || o.loveRemote)) continue;
+        const d = Math.hypot(o.pos.x - sh.pos.x, o.pos.z - sh.pos.z);
+        if (d < 9 && (!mate || d < mate.d)) mate = { o, d };
+      }
+      if (mate && mate.d < 1.3 && sh.id < mate.o.id) { // lower id breeds, once
+        const baby = spawnSheep((sh.pos.x + mate.o.pos.x) / 2, sh.pos.y,
+          (sh.pos.z + mate.o.pos.z) / 2, { type: sh.type, baby: true });
+        if (baby) { // cap full -> keep love, retry (audit 0.0.0.71)
+          for (const parent of [sh, mate.o]) {
+            spawnHearts(parent.pos.x, parent.pos.y + 1, parent.pos.z);
+            if (parent.owner === myNetId()) {
+              parent.loveUntil = 0; parent.breedReadyAt = now + 300000;
+              parent.state = 'idle'; parent.stateUntil = now + 3000;
+              sheepBroadcast('state', parent);
+            } else window.VoxHandles?.broadcast?.('mob',
+              { kind: 'bred', id: parent.id, owner: parent.owner });
+          }
+          sheepBroadcast('spawn', baby); voxAudio.play?.(MOB_TYPES[sh.type].voice);
+          window.VoxXP?.gain?.(1 + Math.floor(Math.random() * 7)); // breeding XP (Minecraft 1-7)
+          addChatMessage('Voxemere', `${MOB_TYPES[sh.type].icon}💕 A baby ${sh.type} was born!`);
+        }
+        mate = null;
+      }
+    } else if (sh.state === 'love') { sh.state = 'idle'; sh.stateUntil = now; }
+    // Temptation: follow the player holding this animal's breeding
+    // food (Minecraft), stopping a couple of blocks away. Local
+    // player only — the owner simulates, remote holders don't tempt.
+    const heldId = inventory.hotbar[inventory.selected];
+    const tempted = !sh.baby && MOB_TYPES[sh.type].breedFood &&
+      heldId === MOB_TYPES[sh.type].breedFood && distP < 10 && distP > 2.4 &&
+      sh.state !== 'flee' && sh.loveUntil <= now;
+    if (tempted) { sh.state = 'follow';
+      sh.yaw = Math.atan2(player.pos.x - sh.pos.x, player.pos.z - sh.pos.z);
+      sh.stateUntil = now + 600; }
+    else if (sh.state === 'follow') { sh.state = 'idle'; sh.stateUntil = now; }
     // Simple wander/graze/flee brain.
-    if (now > sh.stateUntil) {
+    if (now > sh.stateUntil && sh.state !== 'love' && sh.state !== 'follow') {
       const roll = Math.random();
       sh.state = roll < 0.45 ? 'walk' : roll < 0.75 ? 'graze' : 'idle';
       if (sh.state === 'walk') sh.yaw = Math.random() * Math.PI * 2;
       sh.stateUntil = now + 2000 + Math.random() * 4000;
       if (Math.random() < 0.12 && distP < 16) voxAudio.play?.(MOB_TYPES[sh.type].voice);
     }
-    const speed = sh.state === 'flee' ? 3.4 : sh.state === 'walk' ? 1.1 : 0;
+    if (mate) sh.yaw = Math.atan2(mate.o.pos.x - sh.pos.x, mate.o.pos.z - sh.pos.z);
+    const speed = sh.state === 'flee' ? 3.4 : mate ? 2.2
+      : sh.state === 'follow' ? 2.0 : sh.state === 'walk' ? 1.1 : 0;
     const wantX = Math.sin(sh.yaw) * speed, wantZ = Math.cos(sh.yaw) * speed;
     sh.vel.x += (wantX - sh.vel.x) * Math.min(1, dt * 6);
     sh.vel.z += (wantZ - sh.vel.z) * Math.min(1, dt * 6);
@@ -5396,7 +5525,9 @@ function updateSheep(dt) {
     animateSheep(sh, dt, now, speed);
     if (sync) flockSync.push({ id: sh.id, type: sh.type, owner: sh.owner,
       pos: { x: sh.pos.x, y: sh.pos.y, z: sh.pos.z }, yaw: sh.yaw,
-      hp: sh.hp, sheared: sh.sheared, moving: speed > 0 });
+      hp: sh.hp, sheared: sh.sheared, baby: sh.baby,
+      love: sh.loveUntil > now, moving: speed > 0,
+      breedIn: Math.max(0, sh.breedReadyAt - now) });
   }
   // One batched flock message per sync tick, not one per sheep
   // (Supabase Realtime message budget, audit 0.0.0.67).
@@ -5423,12 +5554,24 @@ function animateSheep(sh, dt, now, speed) {
   sh.mesh.group.position.copy(sh.pos);
   sh.mesh.group.rotation.y = sh.yaw;
 }
+function now0(sh) { const t = performance.now();
+  if (t <= (sh.heartsAt || 0)) return false; sh.heartsAt = t + 900; return true; }
 window.VoxMobs = {
   list: () => [...sheepFlock.values()].map((s) => ({ id: s.id, type: s.type, owner: s.owner,
-    x: s.pos.x, y: s.pos.y, z: s.pos.z, hp: s.hp, sheared: s.sheared, state: s.state })),
+    x: s.pos.x, y: s.pos.y, z: s.pos.z, hp: s.hp, sheared: s.sheared, state: s.state,
+    baby: s.baby, love: s.loveUntil > performance.now() })),
   summon: summonMob,
   spawnAt: (x, y, z, type = 'sheep') => { const sh = spawnSheep(x, y, z, { type }); if (sh) sheepBroadcast('spawn', sh); return sh?.id || null; },
   milk: milkCow,
+  feed: (id) => { const sh = sheepFlock.get(id);
+    if (!sh || !MOB_TYPES[sh.type].breedFood) return false;
+    if (sh.owner !== myNetId()) {
+      window.VoxHandles?.broadcast?.('mob', { kind: 'feed', id: sh.id, owner: sh.owner, by: myUsername, byId: myNetId() });
+      return true; }
+    applyFeed(sh, myNetId()); return true; },
+  growUp: (id) => { const sh = sheepFlock.get(id);
+    if (!sh || !sh.baby || sh.owner !== myNetId()) return false;
+    sh.growAt = performance.now() - 1; return true; },
   layEgg: (id) => { const sh = sheepFlock.get(id);
     if (!sh || sh.type !== 'chicken' || sh.owner !== myNetId()) return false;
     sh.eggAt = 0; return true; },
@@ -5453,6 +5596,11 @@ window.VoxMobs = {
           (p.kb && [p.kb.x, p.kb.z].every(Number.isFinite)) ? p.kb : null,
           Boolean(p.byArrow), p.byId || null);
         if (p.kind === 'shear' && !mine.sheared) applyShear(mine, p.byId || null);
+        if (p.kind === 'feed' && MOB_TYPES[mine.type].breedFood) applyFeed(mine, p.byId || null);
+        if (p.kind === 'bred') { mine.loveUntil = 0;
+          mine.breedReadyAt = performance.now() + 300000;
+          mine.state = 'idle'; mine.stateUntil = performance.now() + 3000;
+          sheepBroadcast('state', mine); }
       }
       return;
     }
@@ -5471,17 +5619,21 @@ window.VoxMobs = {
         spawnDrop(p.pos.x, p.pos.y + 0.3, p.pos.z, 130, 1);
       return; }
     if (p.kind === 'death') { const sh = sheepFlock.get(p.id); if (sh) removeSheep(sh); return; }
-    if (p.kind === 'damage' || p.kind === 'shear') return; // for the owner
+    if (p.kind === 'damage' || p.kind === 'shear' || p.kind === 'feed' || p.kind === 'bred') return; // for the owner
     if (!p.pos || ![p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite)) return; // malformed
     let sh = sheepFlock.get(p.id);
     if (!sh) sh = spawnSheep(p.pos?.x || 0, p.pos?.y || 0, p.pos?.z || 0,
-      { id: p.id, type: p.type, owner: p.owner, yaw: p.yaw, hp: p.hp, sheared: p.sheared });
+      { id: p.id, type: p.type, owner: p.owner, yaw: p.yaw, hp: p.hp, sheared: p.sheared, baby: p.baby });
     if (!sh) return;
     sh.lastSeen = performance.now(); sh.moving = Boolean(p.moving);
     if (p.pos) sh.targetPos.set(p.pos.x, p.pos.y, p.pos.z);
     if (Number.isFinite(p.yaw)) sh.targetYaw = p.yaw;
     if (Number.isFinite(p.hp)) sh.hp = p.hp;
     if (Boolean(p.sheared) !== sh.sheared) { sh.sheared = Boolean(p.sheared); applyShearedVisual(sh); }
+    if (Boolean(p.baby) !== sh.baby) { sh.baby = Boolean(p.baby); applyBabyVisual(sh); }
+    sh.loveRemote = Boolean(p.love);
+    if (Number.isFinite(p.breedIn)) sh.breedReadyRemoteAt = performance.now() + Math.min(300000, Math.max(0, p.breedIn));
+    if (p.love && now0(sh)) spawnHearts(sh.pos.x, sh.pos.y + 1, sh.pos.z);
   },
 };
 
@@ -5516,9 +5668,9 @@ function updateEggs(dt) {
       if (Math.random() < 0.125) { // 1-in-8 hatches (Minecraft)
         const gy = world?.groundHeight?.(Math.floor(e.pos.x), Math.floor(e.pos.z));
         const y = (gy === undefined || gy === null) ? e.pos.y : gy + 1.01;
-        const sh = spawnSheep(e.pos.x, Math.max(y, Math.min(e.pos.y, y + 2)), e.pos.z, { type: 'chicken' });
+        const sh = spawnSheep(e.pos.x, Math.max(y, Math.min(e.pos.y, y + 2)), e.pos.z, { type: 'chicken', baby: true });
         if (sh) { sheepBroadcast('spawn', sh); voxAudio.play?.('cluck');
-          addChatMessage('Voxemere', '🐣 The egg hatched a chicken!'); }
+          addChatMessage('Voxemere', '🐣 The egg hatched a baby chick!'); }
       }
       scene.remove(e.mesh); e.mesh.geometry.dispose(); e.mesh.material.dispose();
       thrownEggs.splice(i, 1); continue;
@@ -6236,7 +6388,7 @@ for (const ev of ['pointerup', 'pointercancel']) {
     if (wasShield) { stopShieldBlock('touch'); return; }
     if (wasTap && started && !inventoryOpen) {
       const hid = inventory.hotbar[inventory.selected];
-      const useItem = FOOD_VALUES[hid] || [59, 61, 80, 81, 87, 116].includes(hid) || (hid >= 90 && hid <= 94) || armourInfo(hid);
+      const useItem = FOOD_VALUES[hid] || [18, 59, 61, 80, 81, 87, 88, 116].includes(hid) || (hid >= 90 && hid <= 94) || armourInfo(hid);
       if (useItem) placeBlock();
       else if (!window.VoxGame?.attack?.()) placeBlock(); else swingViewmodel();
     }
