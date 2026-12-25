@@ -849,6 +849,23 @@ export function createWorld(opts = {}) {
   const fluidLevel = (x, y, z) =>
     waterLevels.get(key3(Math.floor(x), Math.floor(y), Math.floor(z))) ??
     lavaLevels.get(key3(Math.floor(x), Math.floor(y), Math.floor(z))) ?? 0;
+  // Rendered surface height (0..1 of the cell) for a fluid cell, using
+  // the same level mapping as the mesher (0.0.0.106). 0 = no fluid.
+  function fluidHeight(x, y, z) {
+    x = Math.floor(x); y = Math.floor(y); z = Math.floor(z);
+    for (const [levels, srcId, flowId, through, maxLevel] of [
+      [waterLevels, 16, 17, waterThrough, 8],
+      [lavaLevels, 20, 21, lavaThrough, 4]]) {
+      const b = getBlock(x, y, z);
+      if (b !== srcId && b !== flowId && !through.has(key3(x, y, z))) continue;
+      const above = getBlock(x, y + 1, z);
+      if (above === srcId || above === flowId || through.has(key3(x, y + 1, z))) return 1;
+      const level = levels.get(key3(x, y, z)) ?? maxLevel;
+      const t = Math.max(0, Math.min(1, (level - 1) / Math.max(1, maxLevel - 1)));
+      return 0.125 + t * 0.75;
+    }
+    return 0;
+  }
   let waterTimer = 0, waterDirty = true;
   for (const [k, b] of edits) { if (b === 16) waterSources.add(k); if (b === 20) lavaSources.add(k); }
   const lavaMaterial = scene ? new THREE.MeshLambertMaterial({
@@ -1734,11 +1751,19 @@ export function createWorld(opts = {}) {
       scene.add(chunk.mesh);
     }
     chunk.dirty = false;
-    meshWater(chunk); meshWater(chunk, 20, 21, lavaMaterial, 'lavaMesh', lavaThrough);
+    chunk.fluidDirty = false;
+    meshWater(chunk); meshWater(chunk, 16, 17, waterMaterial, 'waterMesh', waterThrough, waterLevels, 8);
+    meshWater(chunk, 20, 21, lavaMaterial, 'lavaMesh', lavaThrough, lavaLevels, 4);
   }
 
 
-  function meshWater(chunk, srcId = 16, flowId = 17, mat = waterMaterial, meshKey = 'waterMesh', through = waterThrough) {
+  // Sloped fluid surface (0.0.0.106, Minecraft): a cell's surface height
+  // follows its level (source = 0.875, thinnest flow = 0.125), and each
+  // top corner averages the heights of the wet cells sharing it, so a
+  // stream visibly slopes downhill instead of rendering as flat-topped
+  // full blocks. Dry neighbours are ignored (a pool stays flat); a cell
+  // with fluid above is full height so waterfall columns have no gaps.
+  function meshWater(chunk, srcId, flowId, mat, meshKey, through, levels, maxLevel) {
     if (!scene || !mat) return;
     const { cx, cz, data } = chunk;
     const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE;
@@ -1748,16 +1773,53 @@ export function createWorld(opts = {}) {
     // Wet = source/flowing, or a flow-through cell (open door/ladder…)
     const wet = (lx, y, lz) => { const b = at(lx, y, lz);
       return b === srcId || b === flowId || through.has(key3(x0 + lx, y, z0 + lz)); };
+    // Surface height of one wet cell; null when dry. Sources beyond the
+    // simulation radius have no level entry and render full (pool-flat).
+    const heightCache = new Map();
+    const heightAt = (lx, y, lz) => {
+      const ck = (lx + 2) + ',' + y + ',' + (lz + 2);
+      if (heightCache.has(ck)) return heightCache.get(ck);
+      let h = null;
+      if (wet(lx, y, lz)) {
+        if (wet(lx, y + 1, lz)) h = 1;
+        else {
+          const level = levels.get(key3(x0 + lx, y, z0 + lz)) ?? maxLevel;
+          const t = Math.max(0, Math.min(1, (level - 1) / Math.max(1, maxLevel - 1)));
+          h = 0.125 + t * 0.75;
+        }
+      }
+      heightCache.set(ck, h);
+      return h;
+    };
+    // Height of the top corner at (lx+cx, lz+cz): average of the wet
+    // cells sharing that corner (read globally, so chunk seams match).
+    const cornerHeight = (lx, y, lz, cx, cz, own) => {
+      if (own >= 1) return 1; // waterfall column: no gap under the cell above
+      let sum = 0, n = 0;
+      for (const dx of [cx - 1, cx]) for (const dz of [cz - 1, cz]) {
+        const h = heightAt(lx + dx, y, lz + dz);
+        if (h !== null) { sum += h; n++; }
+      }
+      return n ? sum / n : own;
+    };
     for (let y = 0; y < WORLD_HEIGHT; y++) for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
-      if (!wet(lx, y, lz)) continue;
-      const topY = wet(lx, y + 1, lz) ? 1 : 0.875; // surface sits below rim
+      const own = heightAt(lx, y, lz);
+      if (own === null) continue;
+      const corners = [0, 1].map(cx => [0, 1].map(cz => cornerHeight(lx, y, lz, cx, cz, own)));
       for (const face of FACES) {
         const nx = lx + face.dir[0], ny = y + face.dir[1], nz = lz + face.dir[2];
         const n = at(nx, ny, nz);
-        if (wet(nx, ny, nz) || (n && BLOCKS[n] && BLOCKS[n].opaque)) continue;
+        const nWet = wet(nx, ny, nz);
+        // Partial side quad sealing a waterfall column against low
+        // flowing water beside it (otherwise a slit opens above the
+        // neighbour's sloped surface).
+        const seal = nWet && face.dir[1] === 0 && own >= 1 && (heightAt(nx, ny, nz) ?? 1) < 1;
+        if ((nWet && !seal) || (n && BLOCKS[n] && BLOCKS[n].opaque)) continue;
         const ndx = pos.length / 3;
         for (const c of face.corners) {
-          pos.push(lx + c[0], y + (c[1] ? topY : 0), lz + c[2]);
+          const top = corners[c[0]][c[2]];
+          const bottom = seal ? cornerHeight(lx, y, lz, c[0], c[2], 0) : 0;
+          pos.push(lx + c[0], y + (c[1] ? top : bottom), lz + c[2]);
           nor.push(face.dir[0], face.dir[1], face.dir[2]);
         }
         idx.push(ndx, ndx + 1, ndx + 2, ndx + 2, ndx + 1, ndx + 3);
@@ -1792,9 +1854,30 @@ export function createWorld(opts = {}) {
     if (lx === CHUNK_SIZE - 1) targets.push([cx + 1, cz]);
     if (lz === 0) targets.push([cx, cz - 1]);
     if (lz === CHUNK_SIZE - 1) targets.push([cx, cz + 1]);
+    // Corner-averaged fluid surfaces (0.0.0.106) also reach the
+    // diagonal chunk from a chunk-corner cell.
+    if ((lx === 0 || lx === CHUNK_SIZE - 1) && (lz === 0 || lz === CHUNK_SIZE - 1))
+      targets.push([cx + (lx === 0 ? -1 : 1), cz + (lz === 0 ? -1 : 1)]);
     for (const [tx, tz] of targets) {
       const c = chunks.get(chunkKey(tx, tz));
       if (c) c.dirty = true;
+    }
+  }
+  // Fluid-only remesh (0.0.0.106): level changes never affect solid
+  // geometry, so re-sloping a stream shouldn't rebuild the whole chunk.
+  function markFluidDirtyAround(x, z) {
+    const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
+    const lx = x - cx * CHUNK_SIZE, lz = z - cz * CHUNK_SIZE;
+    const targets = [[cx, cz]];
+    if (lx === 0) targets.push([cx - 1, cz]);
+    if (lx === CHUNK_SIZE - 1) targets.push([cx + 1, cz]);
+    if (lz === 0) targets.push([cx, cz - 1]);
+    if (lz === CHUNK_SIZE - 1) targets.push([cx, cz + 1]);
+    if ((lx === 0 || lx === CHUNK_SIZE - 1) && (lz === 0 || lz === CHUNK_SIZE - 1))
+      targets.push([cx + (lx === 0 ? -1 : 1), cz + (lz === 0 ? -1 : 1)]);
+    for (const [tx, tz] of targets) {
+      const c = chunks.get(chunkKey(tx, tz));
+      if (c) c.fluidDirty = true;
     }
   }
 
@@ -2248,8 +2331,10 @@ export function createWorld(opts = {}) {
         let adjacent = 0;
         for (const [dx, dz] of [[1,0],[-1,0],[0,1],[0,-1]])
           if (getBlock(x + dx, y, z + dz) === 16) adjacent++;
-        if (adjacent >= 2)
+        if (adjacent >= 2) {
           applyEdit(x, y, z, 16, { broadcast: true, persist: true, source: 'fluid' });
+          desired.set(k, maxLevel); // render full-height immediately
+        }
       }
     }
     // Apply diffs (local only: no broadcast, no persistence), except
@@ -2282,6 +2367,19 @@ export function createWorld(opts = {}) {
       if (prevThrough.has(k) !== through.has(k)) {
         const [x, , z] = k.split(',').map(Number);
         markDirtyAround(x, z);
+      }
+    // Level-only changes keep the same block id, so no edit fires to
+    // dirty the chunk — remesh explicitly or the sloped surface (and
+    // current strength) would render stale (0.0.0.106).
+    for (const [k, level] of desired)
+      if (levels.get(k) !== level) {
+        const [x, , z] = k.split(',').map(Number);
+        markFluidDirtyAround(x, z);
+      }
+    for (const k of levels.keys())
+      if (!desired.has(k)) {
+        const [x, , z] = k.split(',').map(Number);
+        markFluidDirtyAround(x, z);
       }
     levels.clear();
     for (const [k, level] of desired) levels.set(k, level);
@@ -2812,6 +2910,16 @@ export function createWorld(opts = {}) {
       meshChunk(c);
       if (++rebuilt >= 2) break;
     }
+    // Fluid-only remeshes (level changes re-sloping streams).
+    let fluidRebuilt = 0;
+    for (const c of chunks.values()) {
+      if (!c.fluidDirty || c.dirty) continue;
+      if (fluidRebuilt >= 1 && elapsed() > budgetMs) break;
+      c.fluidDirty = false;
+      meshWater(c, 16, 17, waterMaterial, 'waterMesh', waterThrough, waterLevels, 8);
+      meshWater(c, 20, 21, lavaMaterial, 'lavaMesh', lavaThrough, lavaLevels, 4);
+      if (++fluidRebuilt >= 4) break;
+    }
     let built = 0;
     while (buildQueue.length && built < 1 && elapsed() <= budgetMs) {
       const [cx, cz] = buildQueue.shift();
@@ -2865,7 +2973,7 @@ export function createWorld(opts = {}) {
 
   const world = {
     BLOCKS,
-    getBlock, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater, flowAt, fluidLevel,
+    getBlock, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater, flowAt, fluidLevel, fluidHeight,
     waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size }),
     groundHeight, floorHeight, spawnPoint, oceanAt, oceanTop, OCEAN_SURFACE,
     raycastBlock, pointInShape, pickBoxes, resolveMovement,
