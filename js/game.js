@@ -353,9 +353,10 @@ export function respawn() {
 export function attack() {
   if (state.dead) return false;
   if (state.hooks.isBlocking?.()) return false; // shield up: no swinging
-  const hit = state.hooks.raycastPlayer?.();
-  state.hooks.onSwing?.(Boolean(hit));
-  if (!hit) return false;
+  const mobHit = state.hooks.raycastMob?.();
+  const hit = mobHit ? null : state.hooks.raycastPlayer?.();
+  state.hooks.onSwing?.(Boolean(hit || mobHit));
+  if (!hit && !mobHit) return false;
   addExhaustion(0.1); // Minecraft: attacking exhausts
   // Tool damage: swords hit hardest, axes next; fist stays 2-4.
   const held = state.hooks.heldItem?.() || 0;
@@ -363,6 +364,7 @@ export function attack() {
   const dmg = TOOL_DMG[held] ? TOOL_DMG[held] + Math.floor(Math.random() * 2)
     : 2 + Math.floor(Math.random() * 3); // 1-2 hearts fist
   if (TOOL_DMG[held]) state.hooks.wearHeldTool?.([32, 33, 45, 51, 58].includes(held) ? 1 : 2); // sword 1, other tools 2
+  if (mobHit) { state.hooks.damageMob?.(mobHit, dmg); return true; } // sheep etc.
   sendDamage(hit, dmg, hit.direction || null);
   return true;
 }
@@ -681,7 +683,7 @@ const BLOCK_IDS = {
   door: 101, 'oak door': 101, 'open oak door': 102,
   trapdoor: 105, 'oak trapdoor': 105, 'open oak trapdoor': 106,
   stairs: 109, 'oak stairs': 109, slab: 113, 'oak slab': 113,
-  stairs: 109, 'oak stairs': 109, slab: 113, 'oak slab': 113,
+  shears: 116, leather: 117, mutton: 118, 'cooked mutton': 119,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -690,7 +692,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 115 ? id : null;
+  return String(id) === n && id >= 0 && id <= 119 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -1384,6 +1386,13 @@ export function runCommand(raw) {
       } else say('Usage: /worldborder set|add|get <size>');
       return true;
     }
+    case 'summon': {
+      const what = (args[0] || '').toLowerCase().replace(/^minecraft:/, '');
+      if (what !== 'sheep') { say('Only sheep can be summoned for now: /summon sheep'); return true; }
+      const n = state.hooks.summonSheep?.();
+      say(n ? 'Summoned a sheep 🐑' : 'Could not summon a sheep here.');
+      return true;
+    }
     case 'locate': {
       const what = (args[0] || '').toLowerCase();
       const me = state.hooks.self?.()?.pos;
@@ -1493,6 +1502,7 @@ export const COMMANDS = [
   ['team', '/team join|leave <name>', 'Manage team'],
   ['worldborder', '/worldborder set <size>', 'World border'],
   ['locate', '/locate spawn|water|lava|tree|glow', 'Locate the nearest feature'],
+  ['summon', '/summon sheep', 'Summon a sheep'],
   ['version', '/version', 'Show Voxemere version']
 ].map(([name, usage, description]) => ({ name, usage, description }));
 
