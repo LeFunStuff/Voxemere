@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.92**
+**Version 0.0.0.93**
 
 ## Play
 
@@ -11,6 +11,20 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.93
+
+- **Enchanted books (Minecraft, id 190).** Enchant a plain book at
+  the enchanting table (same 1/2/3 lapis + XP-level offers, any
+  enchantment, bookshelves boost it too) to make an enchanted
+  book, then hold gear and use an **anvil** to apply it — equal
+  levels combine into level+1, and it's how shields, shears and
+  flint & steel finally get Unbreaking in survival. Fishing
+  treasure is now split between bows and enchanted books (Luck of
+  the Sea raises both), a grindstone strips a book back to plain
+  for XP, and `/give enchanted_book` + `/enchant` on a held book
+  work. Both players should update together — a 0.0.0.92 client
+  won't know id 190.
 
 ## What's new in 0.0.0.92
 
