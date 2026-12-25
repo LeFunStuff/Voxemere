@@ -443,21 +443,13 @@ export function onLand(fallSpeed, fallDistance, damageHP) {
 }
 
 export function onVoidRespawn() {
+  // Minecraft void damage: a REAL death — drops, XP loss and the
+  // keepInventory gamerule all apply, death screen shows, and Respawn
+  // teleports. (Was: free teleport home keeping everything.)
   if (state.dead) return;
-  state.score.deaths += 1;
-  state.health = MAX_HEALTH;
-  state.hunger = 20; state.saturation = 5; state.exhaustion = 0;
+  state.health = 0;
   renderHearts();
-  killFeed('🕳️ You fell into the void and respawned at spawn');
-  // Death+respawn PAIR, each with a fresh deathSeq: broadcasting only
-  // dead:true left remotes hiding this body forever (state packets then
-  // carried dead:false with the SAME seq, which receivers ignore).
-  state.deathSeq += 1;
-  state.hooks.sendEvent?.('death', { by: 'the void', dead: true, deathSeq: state.deathSeq });
-  try { state.hooks.onRespawn?.(); } catch {}
-  state.deathSeq += 1;
-  state.hooks.sendEvent?.('respawn', { dead: false, deathSeq: state.deathSeq,
-    pos: state.hooks.playerPos?.() || null });
+  die('the void');
 }
 
 export function onChat(payload = {}) {
@@ -603,6 +595,12 @@ export function runCommand(raw) {
   const [cmd, ...args] = text.slice(1).split(/\s+/);
   const say = (msg) => state.hooks.chat?.(msg);
   const world = window.VoxWorld;
+  // Dead players can chat/read, but mutating commands wait for respawn
+  // (Minecraft: no /give, /gamemode, /spawn from the death screen).
+  const DEAD_OK = ['help', 'list', 'seed', 'version', 'say', 'tell', 'msg', 'w', 'me'];
+  if (state.dead && !DEAD_OK.includes(cmd.toLowerCase())) {
+    say('You are dead — respawn first'); return true;
+  }
 
   switch (cmd.toLowerCase()) {
     case 'help': {
@@ -690,7 +688,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([18, 19, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -728,7 +726,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([18, 19, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
@@ -807,6 +805,7 @@ export function runCommand(raw) {
       if (!block) { say('Usage: /give [@target] <block> [count]'); return true; }
       if (blockId(block) === null) { say(`Unknown block: ${block}`); return true; }
       if (blockId(block) === 0) { say('Cannot give air'); return true; }
+      if ([16, 17, 20, 21].includes(blockId(block))) { say('Cannot give fluids — use a bucket'); return true; }
       if (target && target.id === 'all') {
         state.hooks.sendCommandEffect?.('all', 'give', { block, count });
         state.hooks.give?.(block, count);
