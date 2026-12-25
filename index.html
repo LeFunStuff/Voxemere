@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.58</title>
+<title>Voxemere 0.0.0.59</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1497,7 +1497,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.58</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.59</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1567,7 +1567,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.58</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.59</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1662,7 +1662,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.58 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.59 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1678,12 +1678,13 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Tools: craft sticks, then wooden/stone pickaxe, axe, shovel and sword — right tool mines much faster, swords hit harder, tools wear out</li>
 <li>Shield: craft from 6 planks + 1 iron ingot — hold right-click / R / press-and-hold with it in hand to block frontal melee and arrows (hits from behind still land; an axe hit disables it for 5s; you move slowly while blocking)</li>
 <li>Bow: mine leaves for string and gravel for flint, craft a bow (3 sticks + 3 string) and arrows (flint + stick + string = 4) — hold right-click / press-and-hold to draw, release to shoot; full draw hits hardest, stuck arrows can be picked back up</li>
+<li>Fishing: craft a rod (3 sticks + 2 string), right-click / tap water to cast, wait for the splash and bobber dip, then use the rod again quickly to reel in cod/salmon (+XP). Cook fish beside a furnace for much better food. Rain makes fish bite faster</li>
 <li>Torches: craft 4 from 1 coal/charcoal + 1 stick — they light the dark (place on/against a solid block; mining the support pops them off)</li>
 <li>Ladders: craft 3 from 7 sticks and place them against a wall — hold W / joystick forward (or Jump) to climb, Crouch to hold on, let go to slide down slowly. Mining the wall pops them off</li>
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.58';
+<script>window.__VOX_VERSION='0.0.0.59';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1706,7 +1707,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.58';
+const VOXEMERE_VERSION = '0.0.0.59';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2559,6 +2560,28 @@ function vmSetHeld(id){
     part(0.045, 0.54, 0.045, 0.18, 0, 0, iron);
     part(0.11, 0.11, 0.06, 0, 0.02, -0.03, iron);        // boss
     vmBlock = grp;
+  } else if (id === 81) {
+    // Fishing rod (original geometry): long tapered pole angled up,
+    // pale line dropping from the tip to a red/white bobber.
+    const grp = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.02, 0.85, 6),
+      new THREE.MeshLambertMaterial({ color: 0x8a5a33, depthTest: false }));
+    pole.position.y = 0.34; grp.add(pole);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.16, 6),
+      new THREE.MeshLambertMaterial({ color: 0x5d3d22, depthTest: false }));
+    grip.position.y = -0.04; grp.add(grip);
+    const lineGeo = new THREE.BufferGeometry().setFromPoints(
+      [new THREE.Vector3(0, 0.76, 0), new THREE.Vector3(0.05, 0.42, -0.06)]);
+    grp.add(new THREE.Line(lineGeo,
+      new THREE.LineBasicMaterial({ color: 0xf2ead8, depthTest: false })));
+    const bobTop = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2),
+      new THREE.MeshLambertMaterial({ color: 0xd92b2b, depthTest: false }));
+    bobTop.position.set(0.05, 0.42, -0.06); grp.add(bobTop);
+    const bobBot = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+      new THREE.MeshLambertMaterial({ color: 0xf4f4f4, depthTest: false }));
+    bobBot.position.copy(bobTop.position); grp.add(bobBot);
+    grp.rotation.z = -0.42;
+    vmBlock = grp;
   } else if (id === 25 || (typeof TOOL_INFO !== 'undefined' && TOOL_INFO[id])) {
     // Stick/tool in hand: brown handle + head/blade (wood pale, stone grey, iron bright)
     const headC = id === 25 ? 0x8a5a33 : TOOL_INFO[id][1] === 'gold' ? 0xf7d154 : TOOL_INFO[id][1] === 'diamond' ? 0x5ff2e0 : TOOL_INFO[id][1] === 'iron' ? 0xd8dde3 : TOOL_INFO[id][1] === 'stone' ? 0x8d9299 : 0xb08954;
@@ -2631,6 +2654,7 @@ function vmSetHeld(id){
   if (id === 61) { vmBlock.position.set(0.02,0.03,-0.06); vmBlock.rotation.set(0,-0.18,0.10); } // bow upright in fist
   if (id >= 64 && id <= 75) { vmBlock.position.set(-0.06,0.02,-0.10); vmBlock.rotation.set(0.08,-0.45,0.04); } // armour piece in hand
   if (id === 80) { vmBlock.position.set(-0.04,0.0,-0.08); vmBlock.rotation.set(0.05,-0.35,0.06); } // shield lowered at side
+  if (id === 81) { vmBlock.position.set(0.05,-0.06,-0.10); vmBlock.rotation.set(0.15,-0.25,-0.15); } // rod angled up from fist
   vmBlock.renderOrder = 999;
   vmGroup.add(vmBlock);
 }
@@ -2664,7 +2688,8 @@ function setHeldItem(ch, id) {
   } else if (heldArmour) { // helmet/chest/legs/boots proportions, not a long tool
     const dims = [[1, 0.75, 1], [1.2, 1.35, 0.65], [1, 1.25, 0.65], [1.1, 0.55, 1]][(id - 64) % 4];
     ch.held.scale.set(dims[0], dims[1], dims[2]);
-  } else ch.held.scale.set(s, heldTool ? 2.2 : s, s); // tools read long in hand
+  } else if (id === 81) ch.held.scale.set(0.35, 3.4, 0.35); // fishing rod pole
+  else ch.held.scale.set(s, heldTool ? 2.2 : s, s); // tools read long in hand
 }
 window.VoxHeldItem = { set: setHeldItem };
 vmArmPivot.position.set(0.15,-0.08,0.04);
@@ -2833,7 +2858,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11 };
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78 }; // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
@@ -2889,7 +2914,8 @@ const RECIPES = [
   { out: 76, outCount: 3, needs: { 25: 7 }, label: '3× Ladder ← 7 Sticks' },
   { out: 77, outCount: 3, needs: { 5: 4, 25: 2 }, label: '3× Oak Fence ← 4 Planks + 2 Sticks' },
   { out: 78, outCount: 1, needs: { 5: 2, 25: 4 }, label: 'Oak Fence Gate ← 2 Planks + 4 Sticks' },
-  { out: 80, outCount: 1, needs: { 5: 6, 41: 1 }, label: 'Shield ← 6 Planks + 1 Iron Ingot' }
+  { out: 80, outCount: 1, needs: { 5: 6, 41: 1 }, label: 'Shield ← 6 Planks + 1 Iron Ingot' },
+  { out: 81, outCount: 1, needs: { 25: 3, 60: 2 }, label: 'Fishing Rod ← 3 Sticks + 2 String' }
 ];
 // Smelting (Minecraft furnace): 1 coal/charcoal smelts up to 8 items.
 const SMELT = [
@@ -2899,7 +2925,9 @@ const SMELT = [
   { in: 34, out: 35, label: 'Coal Ore → Coal' },
   { in: 40, out: 41, label: 'Raw Iron → Iron Ingot' },
   { in: 53, out: 54, label: 'Raw Gold → Gold Ingot' },
-  { in: 52, out: 54, label: 'Gold Ore → Gold Ingot' }
+  { in: 52, out: 54, label: 'Gold Ore → Gold Ingot' },
+  { in: 82, out: 83, label: 'Cod → Cooked Cod' },
+  { in: 84, out: 85, label: 'Salmon → Cooked Salmon' }
 ];
 // ---- Tools (Minecraft): type/tier, durability, effective blocks ----
 const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wood'],
@@ -2908,10 +2936,10 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   42:['pickaxe','iron'], 43:['axe','iron'], 44:['shovel','iron'], 45:['sword','iron'],
   48:['pickaxe','diamond'], 49:['axe','diamond'], 50:['shovel','diamond'], 51:['sword','diamond'],
   55:['pickaxe','gold'], 56:['axe','gold'], 57:['shovel','gold'], 58:['sword','gold'],
-  61:['bow','bow'], 80:['shield','shield'] };
-const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336 }; // Minecraft durability
+  61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'] };
+const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64 }; // Minecraft durability
 const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52], axe: [4,5,15,77,78,79],
-  shovel: [1,2,7,13,14], sword: [6], bow: [], shield: [] };
+  shovel: [1,2,7,13,14], sword: [6], bow: [], shield: [], fishing_rod: [] };
 function toolSpeed(id, block) {
   const t = TOOL_INFO[id]; if (!t) return 1;
   if (!TOOL_BLOCKS[t[0]].includes(block)) return 1;
@@ -2970,7 +2998,8 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   39:'🟠', 40:'🟠', 41:'⬜', 42:'⛏️', 43:'🪓', 44:'🥄', 45:'🗡️',
   46:'💎', 47:'💎', 48:'⛏️', 49:'🪓', 50:'🥄', 51:'🗡️',
   52:'🟡', 53:'🟡', 54:'🟨', 55:'⛏️', 56:'🪓', 57:'🥄', 58:'🗡️', 59:'🌟🍎',
-  60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️' };
+  60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
+  81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -2983,6 +3012,8 @@ function itemBadge(id) {
 function itemTitle(id) {
   const a = armourInfo(id);
   if (id === 80) return 'shield · hold use to block · 336 durability';
+  if (id === 81) return 'fishing rod · use to cast/reel · 64 durability';
+  if (id >= 82 && id <= 85) return `${BLOCKS[id].name} · food +${BLOCKS[id].food} hunger`;
   return a ? `${BLOCKS[id].name} · ${a.points} armour · ${a.maxDur} durability`
            : (BLOCKS[id]?.name || '');
 }
@@ -2997,7 +3028,7 @@ function durBar(s) {
 const inventory = { counts: {}, hotbar: [0,0,0,0,0,0,0,0,0], selected: 0,
   slots: Array.from({ length: 36 }, () => null), // 0-26 main, 27-35 hotbar; null = truly empty
   armour: [null, null, null, null] }; // helmet, chestplate, leggings, boots
-const stackMax = (id) => [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58,61,64,65,66,67,68,69,70,71,72,73,74,75,80].includes(id) ? 1 : 64; // tools/armour/shield don't stack
+const stackMax = (id) => [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58,61,64,65,66,67,68,69,70,71,72,73,74,75,80,81].includes(id) ? 1 : 64; // tools/armour/shield/rod don't stack
 // Validate a saved/imported slot: real item id, sane count, tool-only
 // durability clamped to the Minecraft max. Garbage becomes empty.
 function cleanSlot(s) {
@@ -3630,6 +3661,7 @@ function swingViewmodel(place) { triggerSwing(localCharacter);
   if (!vm) return; vm.classList.remove('swing','swing-place'); void vm.offsetWidth;
   vm.classList.add(place?'swing-place':'swing');
   setTimeout(() => vm.classList.remove('swing','swing-place'), 340); }
+const FISH_TINT = { 81: 0x8a5a33, 82: 0x9db8c4, 83: 0xd9a066, 84: 0xe07856, 85: 0xc96f4a };
 const drops = [];
 function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   // Merge with nearby same-item drop up to 64 (thrown drops stay separate)
@@ -3649,6 +3681,8 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
       ? { color: [0xd8dde3, 0xf2b821, 0x2fd8c8][Math.floor((id - 64) / 4)],
           emissive: [0xd8dde3, 0xf2b821, 0x2fd8c8][Math.floor((id - 64) / 4)],
           emissiveIntensity: 0.35 }
+      : FISH_TINT[id]
+      ? { color: FISH_TINT[id], emissive: FISH_TINT[id], emissiveIntensity: 0.22 }
       : { map: tex, emissive: id===20||id===22 ? 0xff4400 : 0x000000, emissiveIntensity: 0.8 }));
   mesh.castShadow = true;
   const pos = new THREE.Vector3(x, y, z);
@@ -3674,7 +3708,9 @@ function updateDrops(dt) {
       spawnParticles(Math.floor(d.pos.x), Math.floor(d.pos.y), Math.floor(d.pos.z), 20);
       scene.remove(d.mesh); drops.splice(i, 1); continue;
     }
-    const dropInWater = Boolean(world?.isWater?.(d.pos.x, d.pos.y, d.pos.z));
+    const oceanDrop = d.pos.y < 12.82 && d.pos.y > 4 &&
+      Boolean(world?.groundHeight) && world.groundHeight(d.pos.x, d.pos.z) < 12;
+    const dropInWater = oceanDrop || Boolean(world?.isWater?.(d.pos.x, d.pos.y, d.pos.z));
     // Floor BELOW the drop (groundHeight is the canopy/roof top and
     // teleported drops under trees onto the leaves).
     const ground = world?.floorHeight
@@ -3683,7 +3719,8 @@ function updateDrops(dt) {
       d.vel.y += (1.6 - d.vel.y) * (1 - Math.exp(-3 * dt)); // float up
       d.vel.x *= 1 - 2.2*dt; d.vel.z *= 1 - 2.2*dt;
       d.pos.addScaledVector(d.vel, dt);
-      if (!world?.isWater?.(d.pos.x, d.pos.y + 0.35, d.pos.z)) d.pos.y = Math.min(d.pos.y, Math.floor(d.pos.y) + 0.72); // bob at surface
+      if (oceanDrop) d.pos.y = Math.min(d.pos.y, 12.60); // bob on the ocean plane
+      else if (!world?.isWater?.(d.pos.x, d.pos.y + 0.35, d.pos.z)) d.pos.y = Math.min(d.pos.y, Math.floor(d.pos.y) + 0.72); // bob at surface
     }
     else if (d.pos.y > ground || d.vel.y > 0) { d.vel.y -= 18 * dt; d.vel.x *= 1 - 0.6*dt; d.vel.z *= 1 - 0.6*dt; d.pos.addScaledVector(d.vel, dt); if (d.pos.y < ground) { d.pos.y = ground; d.vel.set(0,0,0); } }
     else { d.pos.y = ground; d.vel.set(0,0,0); }
@@ -3731,13 +3768,14 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
     if (!sup) { world.setBlock(tx, ty, tz, 0, { broadcast: true });
       if (!creativeMode) spawnDrop(tx + .5, ty + .5, tz + .5, tb, 1); }
   }
-  if (!creativeMode && ![61, 80].includes(inventory.hotbar[inventory.selected])) wearHeldTool(TOOL_INFO[inventory.hotbar[inventory.selected]]?.[0] === 'sword' && hit.block !== 6 ? 2 : 1); // bow only wears shooting
+  const heldToolBeforeWear = TOOL_INFO[inventory.hotbar[inventory.selected]];
+  if (!creativeMode && ![61, 80, 81].includes(inventory.hotbar[inventory.selected])) wearHeldTool(heldToolBeforeWear?.[0] === 'sword' && hit.block !== 6 ? 2 : 1); // bow only wears shooting
   if (!creativeMode && hit.block === 6) { // leaves: apple 2% / stick 2% / string 4%
     const dropId = leafDropId(Math.random());
     if (dropId) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, dropId, 1);
   } else if (!creativeMode && hit.block !== 8) { // glass shatters, drops nothing
     const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52].includes(hit.block);
-    const heldTool = TOOL_INFO[inventory.hotbar[inventory.selected]];
+    const heldTool = heldToolBeforeWear; // a pick breaking on this hit still drops
     // Minecraft tier gates: iron ore needs stone+, gold/diamond ore iron+
     // (a golden pickaxe is fast but cannot harvest any of the three)
     const tierOk = (hit.block !== 39 || ['stone','iron','diamond'].includes(heldTool?.[1]))
@@ -3937,9 +3975,19 @@ function updateSurvival(dt) {
   } else fireEl?.classList.remove('burning');
 }
 
-function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return;
+function placeBlock(repeat = false) {
+  if (window.VoxGame?.isDead?.() || inventoryOpen) return;
+  const mode = window.VoxGame?.gamemode?.();
+  if (mode === 'spectator') return; // adventure may still use items
+  if (repeat) { // held use repeats ONLY plain block placement
+    const hid = inventory.hotbar[inventory.selected];
+    if (!hid || BLOCKS[hid]?.item) return;
+    const hit = currentTarget();
+    if (hit && (hit.block === 78 || hit.block === 79)) return; // no gate flapping
+  }
   if (inventory.hotbar[inventory.selected] === 61) { startBowDraw('place'); return; } // bow: hold to draw, release fires
   if (inventory.hotbar[inventory.selected] === 80) { startShieldBlock('place'); return; } // shield: hold to block
+  if (inventory.hotbar[inventory.selected] === 81) { useFishingRod(); return; } // rod: use casts / reels
   if (armourInfo(inventory.hotbar[inventory.selected])) { // right-click/tap: equip-swap (Minecraft)
     swingViewmodel(true); equipHeldArmour(); return;
   }
@@ -3961,7 +4009,7 @@ function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return;
   if (!player.ridingBoat) { const nb = nearestBoat(); if (nb && inventory.hotbar[inventory.selected] !== 23) { mountBoat(nb); return; } }
   const id = inventory.hotbar[inventory.selected];
   if (!id) return; // empty hand
-  if (BLOCKS[id]?.item && ![18,19,22,23,24,59].includes(id)) return; // items swing only; blocks (incl. ores/furnace/torch) place
+  if (BLOCKS[id]?.item && ![18,19,22,23,24,59,82,83,84,85].includes(id)) return; // items swing only; blocks (incl. ores/furnace/torch) place
   if (id === 59) { // golden apple: always edible, even full (Minecraft)
     window.VoxGame?.feed?.(4, 9.6);
     window.VoxGame?.applyEffect?.('regeneration', 5, 1); // Regen II, 5s
@@ -3971,15 +4019,21 @@ function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return;
     addChatMessage('Voxemere', '🌟🍎 Ate a golden apple (+4 hunger, regeneration, +2 gold hearts)');
     return;
   }
-  if (id === 24) { // apple: right-click / tap to eat (Minecraft food)
-    if (window.VoxGame?.eat?.(4, 2.4)) {
-      if (!creativeMode) invAdd(24, -1);
-      voxAudio.play?.('craft'); showBlockName(24);
-      addChatMessage('Voxemere', '🍎 Ate an apple (+4 hunger)');
+  if (FOOD_VALUES[id]) { // apple/fish: right-click / tap to eat (Minecraft food)
+    const [pts, sat, icon] = FOOD_VALUES[id];
+    if (window.VoxGame?.eat?.(pts, sat)) {
+      if (!creativeMode) invAdd(id, -1);
+      voxAudio.play?.('craft'); showBlockName(id);
+      addChatMessage('Voxemere', `${icon} Ate ${BLOCKS[id].name} (+${pts} hunger)`);
     } else if (!creativeMode) {
       voxAudio.play?.('error');
       addChatMessage('Voxemere', 'You are full — no need to eat yet.');
     }
+    return;
+  }
+  if (mode === 'adventure') { // placing blocks/fluids/boats is blocked
+    voxAudio.play?.('error');
+    addChatMessage('Voxemere', 'Adventure mode: you cannot place blocks.');
     return;
   }
   if (!creativeMode && invCount(id) <= 0) { voxAudio.play?.('error'); showBlockName(id); return; }
@@ -4045,6 +4099,9 @@ function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return;
 // (1..9 HP), movement slows and FOV tightens while drawing, bow
 // durability 384, creative shoots free. Arrow recipe substitutes
 // string for the (nonexistent) feather: flint + stick + string.
+// Minecraft food values: [hunger, saturation, icon]
+const FOOD_VALUES = { 24: [4, 2.4, '🍎'], 82: [2, 0.4, '🐟'], 83: [5, 6.0, '🍳🐟'],
+  84: [2, 0.4, '🐠'], 85: [6, 9.6, '🍳🐠'] };
 const bowDraw = { active: false, t: 0, power: 0, source: null, fullPlayed: false, startedAt: 0 };
 let bowNoArrowAt = 0;
 const arrows = [];
@@ -4319,6 +4376,159 @@ window.VoxBow = {
     stuck: a.stuck, pickup: a.pickup, remote: a.remote, power: a.power })),
   lastDamage: () => lastArrowDamage,
   leafDropId, gravelDropId, bowPowerFor, arrowDamageForSpeed
+};
+
+// ---- Fishing (0.0.0.59, Minecraft): cast, wait, bite, reel ----
+// Use casts a bobber; it floats on placed water or the ocean plane.
+// A bite arrives after a wait (rain speeds it up, Minecraft), shown
+// by a splash + bobber dip; using the rod again inside the bite
+// window reels in loot + 1-6 XP and wears the rod. Reeling early
+// just retrieves. Loot: cod/salmon, string/stick junk, rare bow.
+const fishState = { active: false, phase: 'idle', pos: new THREE.Vector3(),
+  vel: new THREE.Vector3(), mesh: null, line: null, biteAt: 0,
+  biteUntil: 0, surfY: null, latch: false, hinted: false };
+function fishLoot(r) {
+  return r < 0.52 ? 82 : r < 0.82 ? 84 : r < 0.89 ? 60
+    : r < 0.96 ? 25 : 61; // cod, salmon, string, stick, bow (treasure)
+}
+function makeBobberMesh() {
+  const g = new THREE.Group();
+  const top = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 7, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshLambertMaterial({ color: 0xd92b2b, emissive: 0xd92b2b, emissiveIntensity: 0.3 }));
+  const bot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 7, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+    new THREE.MeshLambertMaterial({ color: 0xf4f4f4 }));
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.16, 5),
+    new THREE.MeshLambertMaterial({ color: 0x8a5a33 }));
+  stick.position.y = 0.14;
+  g.add(top, bot, stick);
+  return g;
+}
+function removeBobber() {
+  if (fishState.mesh) { scene.remove(fishState.mesh);
+    fishState.mesh.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
+  if (fishState.line) { scene.remove(fishState.line);
+    fishState.line.geometry.dispose(); fishState.line.material.dispose(); }
+  fishState.active = false; fishState.phase = 'idle';
+  fishState.mesh = null; fishState.line = null; fishState.surfY = null;
+}
+function castFishing() {
+  const d = lookDir(), e = eyePos();
+  fishState.pos.set(e.x + d.x * 0.5, e.y - 0.1 + d.y * 0.5, e.z + d.z * 0.5);
+  fishState.vel.copy(d).multiplyScalar(10.5);
+  fishState.vel.y += 1.6;
+  fishState.mesh = makeBobberMesh();
+  fishState.mesh.position.copy(fishState.pos);
+  scene.add(fishState.mesh);
+  const lineGeo = new THREE.BufferGeometry().setFromPoints(
+    [fishState.pos.clone(), fishState.pos.clone()]);
+  fishState.line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({
+    color: 0xf2ead8, transparent: true, opacity: 0.75 }));
+  scene.add(fishState.line);
+  fishState.active = true; fishState.phase = 'cast'; fishState.surfY = null;
+  voxAudio.play?.('bowShoot');
+  if (!fishState.hinted) {
+    fishState.hinted = true;
+    addChatMessage('Voxemere', '🎣 Cast! Wait for a splash, then use the rod again to reel in.');
+  }
+  return true;
+}
+function scheduleBite(minS, maxS) {
+  const rainK = window.VoxWeather?.raining?.() ? 0.6 : 1; // Minecraft: rain = faster bites
+  fishState.biteAt = performance.now() +
+    (minS + Math.random() * (maxS - minS)) * 1000 * rainK;
+}
+function reelFishing() {
+  if (!fishState.active) return false;
+  const wasBite = fishState.phase === 'bite' &&
+    performance.now() <= fishState.biteUntil;
+  const p = fishState.pos.clone();
+  removeBobber();
+  voxAudio.play?.('splash');
+  if (!wasBite) return true; // early reel: just retrieves (Minecraft)
+  const loot = fishLoot(Math.random());
+  const xp = 1 + Math.floor(Math.random() * 6); // Minecraft 1-6 XP
+  const e = eyePos();
+  const vel = new THREE.Vector3(e.x - p.x, 0, e.z - p.z)
+    .multiplyScalar(0.95); vel.y = 5.0; // loot arcs to the player
+  spawnDrop(p.x, p.y + 0.2, p.z, loot, 1, { vel, pickupDelay: 0.25, thrown: true });
+  window.VoxXP?.gain?.(xp);
+  if (!creativeMode) wearHeldTool(1); // rod durability 64
+  showBlockName(loot);
+  addChatMessage('Voxemere',
+    `🎣 Caught ${BLOCKS[loot].name}! (+${xp} XP)`);
+  return true;
+}
+function useFishingRod() {
+  // Held right-click repeats placeBlock every 0.24s; a cast/reel must
+  // be one toggle per press, so latch until the press is released.
+  if (fishState.latch) return false;
+  fishState.latch = true;
+  swingViewmodel(true);
+  return fishState.active ? reelFishing() : castFishing();
+}
+function updateFishing(dt) {
+  if (!mousePlace && !keys.has('KeyR')) fishState.latch = false;
+  if (!fishState.active) return;
+  if (!started || inventoryOpen || window.VoxGame?.isDead?.() ||
+      inventory.hotbar[inventory.selected] !== 81) { removeBobber(); return; }
+  const p = fishState.pos;
+  const dist = Math.hypot(p.x - player.pos.x, p.y - player.pos.y, p.z - player.pos.z);
+  if (dist > 40) { removeBobber();
+    addChatMessage('Voxemere', '🎣 The line snapped — too far away.'); return; }
+  if (world?.isLava?.(p.x, p.y, p.z)) { removeBobber();
+    voxAudio.play?.('error'); return; }
+  const now = performance.now();
+  if (fishState.phase === 'cast') {
+    fishState.vel.y -= 14 * dt;
+    fishState.vel.multiplyScalar(Math.exp(-0.35 * dt));
+    const prev = p.clone();
+    p.addScaledVector(fishState.vel, dt);
+    const surf = waterSurfaceY(p.x, p.z, p.y);
+    if (surf !== null && fishState.vel.y < 0 && p.y <= surf + 0.04 &&
+        prev.y >= surf - 0.6) {
+      p.y = surf - 0.02; fishState.surfY = surf;
+      fishState.phase = 'float'; fishState.vel.set(0, 0, 0);
+      voxAudio.play?.('splash');
+      spawnParticles(Math.floor(p.x), Math.floor(p.y), Math.floor(p.z), 5);
+      scheduleBite(4, 15);
+    } else if (world?.isSolid?.(p.x, p.y, p.z)) {
+      p.copy(prev); fishState.phase = 'land'; fishState.vel.set(0, 0, 0);
+      voxAudio.play?.('click');
+    } else if (p.y < -8) { removeBobber(); return; }
+  } else if (fishState.phase === 'float' || fishState.phase === 'bite') {
+    const surf = waterSurfaceY(p.x, p.z, p.y);
+    if (surf === null) { fishState.phase = 'cast'; fishState.vel.set(0, 0, 0); }
+    else {
+      fishState.surfY = surf;
+      const dip = fishState.phase === 'bite' ? -0.20 : 0;
+      p.y = surf - 0.02 + dip + Math.sin(now * 0.003) * 0.03;
+      if (fishState.phase === 'float' && now >= fishState.biteAt) {
+        fishState.phase = 'bite'; fishState.biteUntil = now + 950;
+        voxAudio.play?.('splash');
+        spawnParticles(Math.floor(p.x), Math.floor(p.y), Math.floor(p.z), 14);
+      } else if (fishState.phase === 'bite' && now > fishState.biteUntil) {
+        fishState.phase = 'float'; // it got away; wait for the next
+        voxAudio.play?.('click');
+        scheduleBite(3, 10);
+      }
+    }
+  }
+  if (fishState.mesh) fishState.mesh.position.copy(p);
+  if (fishState.line) { // line from rod hand to bobber
+    const d = lookDir(), e = eyePos();
+    const pos = fishState.line.geometry.attributes.position;
+    pos.setXYZ(0, e.x + d.x * 0.45, e.y - 0.28 + d.y * 0.45, e.z + d.z * 0.45);
+    pos.setXYZ(1, p.x, p.y + 0.18, p.z);
+    pos.needsUpdate = true;
+  }
+}
+window.VoxFishing = {
+  state: () => ({ active: fishState.active, phase: fishState.phase,
+    x: fishState.pos.x, y: fishState.pos.y, z: fishState.pos.z,
+    biteInMs: fishState.active ? Math.max(0, fishState.biteAt - performance.now()) : null }),
+  use: useFishingRod, cast: castFishing, reel: reelFishing,
+  cancel: removeBobber, loot: fishLoot,
+  setBiteIn: (sec) => { fishState.biteAt = performance.now() + sec * 1000; },
 };
 
 // ---------------------------------------------------------------------------
@@ -4731,8 +4941,8 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyC') zoomHeld = true; // hold C = zoom
   if (started && e.code === 'KeyE') toggleInventory();
   if (started && /^Digit[1-9]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
-  if (started && e.code === 'KeyF') { if (canFlyMode()) setFlying(!flying); else if (!window.VoxGame?.attack?.()) startBreaking(); }
-  if (started && e.code === 'KeyR') placeBlock();
+  if (started && !inventoryOpen && e.code === 'KeyF') { if (canFlyMode()) setFlying(!flying); else if (!window.VoxGame?.attack?.()) startBreaking(); }
+  if (started && !inventoryOpen && e.code === 'KeyR') placeBlock();
   if (started && e.code === 'KeyQ') dropHeld(e.ctrlKey || e.metaKey);
   if (started && e.code === 'KeyW') { const now = performance.now();
     if (now - lastWTap < 350) doubleWSprint = true;
@@ -4874,7 +5084,12 @@ for (const ev of ['pointerup', 'pointercancel']) {
     look.id = null;
     if (wasBow) { if (ev === 'pointerup') releaseBow('touch'); else cancelBowDraw(); return; }
     if (wasShield) { stopShieldBlock('touch'); return; }
-    if (wasTap && started && !inventoryOpen) { if (!window.VoxGame?.attack?.()) placeBlock(); else swingViewmodel(); }
+    if (wasTap && started && !inventoryOpen) {
+      const hid = inventory.hotbar[inventory.selected];
+      const useItem = FOOD_VALUES[hid] || [59, 61, 80, 81].includes(hid) || armourInfo(hid);
+      if (useItem) placeBlock();
+      else if (!window.VoxGame?.attack?.()) placeBlock(); else swingViewmodel();
+    }
   });
 }
 
@@ -6183,7 +6398,7 @@ function frame(now) {
   if (accumulator >= STEP) accumulator = 0; // shed backlog: no death spiral
   updateVisual(dt);
   updateMultiplayer(dt);
-  updateBreaking(dt); updateDrops(dt); updateBow(dt); updateArrows(dt); updateShield();
+  updateBreaking(dt); updateDrops(dt); updateBow(dt); updateArrows(dt); updateShield(); updateFishing(dt);
   debugTimer -= dt; if (debugTimer <= 0) { debugTimer = 0.25; updateDebugOverlay(); }
   updateFpsMeter(now, dt);
   world?.update?.(dt);
@@ -6193,7 +6408,7 @@ function frame(now) {
   // Hold-to-mine/place repeat
   if (started && mousePlace) {
     actionTimer -= dt;
-    if (actionTimer <= 0) { actionTimer = 0.24; placeBlock(); }
+    if (actionTimer <= 0) { actionTimer = 0.24; placeBlock(true); }
   }
   // Block highlight
   const hit = started && !inventoryOpen ? currentTarget() : null;
@@ -6240,7 +6455,9 @@ function frame(now) {
     renderer.toneMappingExposure = window.VoxEffects?.active?.('night_vision') ? 1.55 : 1.02;
     scene.fog.color.copy(sky.material.uniforms.horizon.value); // sky-matched fog
     sky.material.uniforms.sunCol.value.setHex(0xfff2c4).lerp(SUN_DUSK, dusk * 0.8);
-    const uw = started && (camera.position.y < 12.82 && player.pos.y < 13.5 || world?.isWater?.(camera.position.x, camera.position.y, camera.position.z));
+    const uw = started && ((camera.position.y < 12.82 && player.pos.y < 13.5 &&
+      world?.groundHeight?.(camera.position.x, camera.position.z) < 12) ||
+      world?.isWater?.(camera.position.x, camera.position.y, camera.position.z));
     if (frame._uw !== uw) { frame._uw = uw;
       document.getElementById('underwater').style.opacity = uw ? '1' : '0'; }
     scene.fog.near = uw ? 2 : weatherMode === 'thunder' ? 22 : weatherMode === 'rain' ? 30 : 40;
