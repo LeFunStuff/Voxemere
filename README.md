@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.91**
+**Version 0.0.0.92**
 
 ## Play
 
@@ -11,6 +11,28 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.92
+
+- **Lure + Luck of the Sea (Minecraft).** Fishing rods now enchant
+  properly at the table (they only rolled Unbreaking before):
+  **Lure** cuts the bite wait by about 3 seconds per level (1s
+  floor, rain still helps), **Luck of the Sea** shifts junk into
+  treasure — at level III the bow chance rises from 4% to 10%.
+  `/enchant @s lure|luck_of_the_sea` works too. Like all gear, the
+  table enchants unenchanted rods only, so combine duplicate rods
+  on an anvil to stack Lure + Luck + Unbreaking. Swapping to a
+  different rod mid-cast cancels the cast.
+- **Anvil/grindstone duplicate choice.** Combining no longer eats
+  the first duplicate it finds unidentified: every candidate is
+  listed with its durability, enchantments, name and where it sits
+  (hotbar/inventory/offhand), least-loss first, and you pick which
+  one is consumed. The grindstone also stops offering combines
+  that are strictly worse than its free disenchant button.
+- **Fortune crop yields (Minecraft).** Harvesting mature wheat,
+  carrots or potatoes with a Fortune tool (a Fortune hoe is the
+  classic) rolls extra seeds/produce per level. Explosions and
+  support-pops don't get the bonus.
 
 ## What's new in 0.0.0.91
 
