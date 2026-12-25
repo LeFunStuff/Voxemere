@@ -447,6 +447,9 @@ export const BLOCKS = {
   // smelts from stone bricks. Stone-bricks tile, original tints.
   188: { name: 'mossy stone bricks', tiles: { top: 19, side: 19, bottom: 19 }, solid: true, opaque: true },
   189: { name: 'cracked stone bricks', tiles: { top: 19, side: 19, bottom: 19 }, solid: true, opaque: true },
+  // Enchanted book (0.0.0.93, Minecraft): item carrying ench
+  // metadata; made at the table from a book, applied on an anvil.
+  190: { name: 'enchanted book', tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
