@@ -595,9 +595,9 @@ export function createWorld(opts = {}) {
               for (const gp of glowPts) {
                 const dx = gp[0] - (lx + 0.5), dy = gp[1] - (y + 0.5), dz = gp[2] - (lz + 0.5);
                 const d2 = dx * dx + dy * dy + dz * dz;
-                if (d2 < 49) glow = Math.max(glow, 1 - Math.sqrt(d2) / 7);
+                if (d2 < 81) glow = Math.max(glow, 1 - Math.sqrt(d2) / 9);
               }
-              if (glow > 0) { const g = glow * glow * 0.85;
+              if (glow > 0) { const g = Math.min(1, glow * glow * 1.15);
                 tr += g; tg += g * 0.72; tb += g * 0.38; }
             }
             if (vCount + 4 > cap) grow();
