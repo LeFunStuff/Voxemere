@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.76**
+**Version 0.0.0.77**
 
 ## Play
 
@@ -11,6 +11,27 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.77
+
+- TNT + flint & steel (Minecraft): TNT crafts from 5 gunpowder
+  (creeper drops) + 4 sand; flint & steel crafts from 1 iron
+  ingot + 1 flint (64 durability). Place TNT and use flint &
+  steel on it: it hops, flashes white and hisses for 4 seconds,
+  then detonates with power 4 — a bigger crater and blast than a
+  creeper (bedrock and fluids survive, ~30% of destroyed blocks
+  drop, armour/shield/resistance/absorption/spawn protection all
+  work). TNT caught in any blast primes itself with a short
+  random fuse, so chains ripple block to block. Mining unlit TNT
+  picks it back up. Player-lit TNT craters even with
+  /gamerule mobGriefing false (that rule only stops mobs, like
+  Minecraft). /give tnt and /give flint_and_steel work;
+  /setblock and /fill place TNT but refuse flint & steel as an
+  item. Multiplayer: the primer's client simulates and detonates
+  the primed TNT; the other player sees the synced flashing fuse
+  entity and the blast. Simplifications: no redstone ignition,
+  fire arrows or lava ignition yet, and flint & steel only lights
+  TNT (no placing fire).
 
 ## What's new in 0.0.0.76
 
