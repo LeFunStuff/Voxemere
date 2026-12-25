@@ -684,6 +684,8 @@ const BLOCK_IDS = {
   trapdoor: 105, 'oak trapdoor': 105, 'open oak trapdoor': 106,
   stairs: 109, 'oak stairs': 109, slab: 113, 'oak slab': 113,
   shears: 116, leather: 117, mutton: 118, 'cooked mutton': 119,
+  'leather cap': 120, 'leather tunic': 121, 'leather pants': 122, 'leather boots': 123,
+  'leather helmet': 120, 'leather chestplate': 121, 'leather leggings': 122,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -692,7 +694,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 119 ? id : null;
+  return String(id) === n && id >= 0 && id <= 123 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -854,7 +856,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -892,7 +894,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
