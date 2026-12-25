@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.36**
+**Version 0.0.0.37**
 
 ## Play
 
@@ -11,6 +11,16 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.37
+
+- Fluids affect dropped items: lava burns drops up, water buoys them
+  to the surface with drag (Minecraft behaviour).
+- Typing in chat/search no longer drives the game (E/Q/WASD in a
+  text field used to toggle inventory/drop/move).
+- Minecraft chat keys: T opens chat, / opens chat with the slash
+  ready for commands. F3 toggles a debug overlay (XYZ, facing,
+  mode, targeted block).
 
 ## What's new in 0.0.0.36
 
