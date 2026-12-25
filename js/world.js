@@ -223,12 +223,16 @@ export const BLOCKS = {
   // Minecraft, use it to set spawn and sleep through the night.
   98: { name: 'white wool',         tiles: { top: 14, side: 14, bottom: 14 }, solid: true,  opaque: true  },
   99: { name: 'red bed',            tiles: { top: 6,  side: 6,  bottom: 6  }, solid: true,  opaque: false, collisionHeight: 0.5625 },
+  // Chest (0.0.0.62, Minecraft): 8 planks, 27 storage slots. Contents
+  // are shell-side block-entity data keyed by cell (localStorage +
+  // broadcast on change); the world cell itself is just this id.
+  100: { name: 'chest',             tiles: { top: 6,  side: 6,  bottom: 6  }, solid: true,  opaque: false },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -690,6 +694,35 @@ export function createWorld(opts = {}) {
             bedBox(0.03, 0.25, 0.03, 0.97, 0.45, 0.97, 14, 1.30, 1.30, 1.28);   // mattress
             bedBox(0.03, 0.45, 0.38, 0.97, 0.5625, 0.97, 10, 1.85, 0.42, 0.42); // red blanket
             bedBox(0.12, 0.45, 0.08, 0.88, 0.5625, 0.34, 14, 1.38, 1.38, 1.36); // pillow
+            continue;
+          }
+          if (b === 100) { // chest: plank body, darker lid band, iron latch
+            const chestBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
+              const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            chestBox(0.0625, 0, 0.0625, 0.9375, 0.5625, 0.9375, 6, 1.35, 1.02, 0.62);   // body
+            chestBox(0.0625, 0.5625, 0.0625, 0.9375, 0.875, 0.9375, 6, 0.72, 0.50, 0.30); // lid
+            chestBox(0.42, 0.38, 0.0, 0.58, 0.70, 0.0625, 11, 1.45, 1.45, 1.5);           // latch
             continue;
           }
           if (b >= 77 && b <= 79) { // fence / gate: post + connecting rails
@@ -1164,6 +1197,7 @@ export function createWorld(opts = {}) {
     if (![x, y, z].every(Number.isFinite)) return false;
     if (!Number.isInteger(b)) return false; // NaN/null/float must not coerce to air
     x = Math.floor(x); y = Math.floor(y); z = Math.floor(z);
+    if (Math.abs(x) > 100000 || Math.abs(z) > 100000) return false; // world border
     // flowing fluid only from the local fluid sim; items never enter the world
     if (y < 0 || y >= WORLD_HEIGHT || !(isWorldId(b) || ((b === 17 || b === 21) && source === 'water'))) return false;
     setOverlay(x, y, z, b);
@@ -1206,6 +1240,9 @@ export function createWorld(opts = {}) {
   function fill(x1, y1, z1, x2, y2, z2, b, { broadcast = true, persist = true, by } = {}) {
     if (!Number.isInteger(b)) return { ok: false, reason: 'not a placeable block', count: 0 };
     if (!isWorldId(b)) return { ok: false, reason: 'not a placeable block', count: 0 };
+    if (![x1, y1, z1, x2, y2, z2].every(Number.isFinite) ||
+        Math.max(Math.abs(x1), Math.abs(x2), Math.abs(z1), Math.abs(z2)) > 100000)
+      return { ok: false, reason: 'outside the world border', count: 0 };
     const xa = Math.floor(Math.min(x1, x2)), xb = Math.floor(Math.max(x1, x2));
     const ya = Math.max(0, Math.floor(Math.min(y1, y2)));
     const yb = Math.min(WORLD_HEIGHT - 1, Math.floor(Math.max(y1, y2)));
