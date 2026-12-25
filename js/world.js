@@ -830,7 +830,7 @@ export function createWorld(opts = {}) {
         if (nl === undefined) {
           const nb = getBlock(cx + dx, cy, cz + dz);
           // Open air at the stream's edge pulls; a solid bank doesn't.
-          nl = (nb === 0 || nb === flowId || through.has(nb)) ? 0 : my;
+          nl = (nb === 0 || nb === flowId || through.has(nk)) ? 0 : my; // key, not block id (0.0.0.104)
         }
         vx += (my - nl) * dx; vz += (my - nl) * dz;
       }
