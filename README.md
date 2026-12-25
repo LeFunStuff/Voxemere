@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.79**
+**Version 0.0.0.80**
 
 ## Play
 
@@ -11,6 +11,39 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.80
+
+Multiplayer state you can trust — the two players' worlds no longer
+silently diverge:
+
+- **Block-edit resync.** A region fetch whose database snapshot
+  predated a just-made edit could overwrite it (the protection
+  evaporated when the edit flushed or arrived remotely mid-fetch).
+  Every edit is now timestamped and fetches skip anything edited
+  while they were in flight; edits whose database write failed are
+  marked local-only and never overwritten either. Region paging is
+  ordered, so big regions can't duplicate or skip rows.
+- **Reconnect recovery.** A dropped multiplayer socket now rejoins
+  (previously only a never-joined client retried, and a closed
+  channel was ignored), then refetches block edits missed while
+  offline and re-asks for shared settings/chests. Coming back
+  online or returning to the tab also resyncs. DB-loaded changes
+  reconcile chests/supports, so a chest mined while you were
+  offline can't resurrect its contents.
+- **Weather ends together.** Rain/thunder carry a shared expiry
+  time: a late joiner no longer restarts a full five minutes of
+  rain, and both players' weather clears at the same moment.
+- **Primed TNT lands where it explodes.** The primer's hop velocity
+  and fuse end time are synced, so the flashing TNT rests in the
+  same place on both screens (and a takeover detonation after a
+  disconnect happens at the right spot). The stale flashing mesh
+  clears when the blast arrives.
+- **Chest revisions can't collide.** Revisions are timestamps now,
+  so both players editing the same chest can't produce the same
+  revision with different contents; and a join snapshot is held
+  even if the chest block itself hasn't loaded yet, instead of
+  being dropped.
 
 ## What's new in 0.0.0.79
 
