@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.105**
+**Version 0.0.0.106**
 
 ## Play
 
@@ -11,6 +11,18 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.106
+
+- **Streams slope downhill (Minecraft).** Flowing water and lava
+  used to render as flat-topped full blocks no matter how thin the
+  flow was. The surface now follows the flow level — a source sits
+  at the usual rim, each step downstream sits lower, and the far
+  end is a thin sheet — with corners averaged between neighbouring
+  cells so the surface is continuous, including across chunk
+  borders. Pools stay flat, waterfall columns stay full height,
+  and a stream thinning after its source is scooped re-slopes
+  instead of keeping a stale surface.
 
 ## What's new in 0.0.0.105
 
