@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.37**
+**Version 0.0.0.38**
 
 ## Play
 
@@ -11,6 +11,14 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.38
+
+- Audit P0 fixes: lava renders with the lava material (was blue
+  water), fall damage uses the shell's exact Minecraft distance
+  (safe 3, then 1 HP/block ceil — was recomputed wrongly), death
+  stops movement/mining/placing and releases pointer lock so the
+  Respawn button is clickable, respawn lands at world spawn.
 
 ## What's new in 0.0.0.37
 
