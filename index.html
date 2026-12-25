@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.59</title>
+<title>Voxemere 0.0.0.60</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1497,7 +1497,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.59</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.60</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1567,7 +1567,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.59</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.60</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1662,7 +1662,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.59 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.60 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1678,13 +1678,14 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Tools: craft sticks, then wooden/stone pickaxe, axe, shovel and sword — right tool mines much faster, swords hit harder, tools wear out</li>
 <li>Shield: craft from 6 planks + 1 iron ingot — hold right-click / R / press-and-hold with it in hand to block frontal melee and arrows (hits from behind still land; an axe hit disables it for 5s; you move slowly while blocking)</li>
 <li>Bow: mine leaves for string and gravel for flint, craft a bow (3 sticks + 3 string) and arrows (flint + stick + string = 4) — hold right-click / press-and-hold to draw, release to shoot; full draw hits hardest, stuck arrows can be picked back up</li>
+<li>Farming: mine grass blocks for wheat seeds (1-in-8), craft a hoe (2 planks/cobble/iron/gold/diamond + 2 sticks) and use it on grass/dirt to till farmland, plant seeds on it, and harvest the golden wheat for wheat + more seeds — 3 wheat crafts bread (+5 hunger). Crops grow faster with water nearby (within 4 blocks) and in rain; landing hard on farmland tramples it back to dirt</li>
 <li>Fishing: craft a rod (3 sticks + 2 string), right-click / tap water to cast, wait for the splash and bobber dip, then use the rod again quickly to reel in cod/salmon (+XP). Cook fish beside a furnace for much better food. Rain makes fish bite faster</li>
 <li>Torches: craft 4 from 1 coal/charcoal + 1 stick — they light the dark (place on/against a solid block; mining the support pops them off)</li>
 <li>Ladders: craft 3 from 7 sticks and place them against a wall — hold W / joystick forward (or Jump) to climb, Crouch to hold on, let go to slide down slowly. Mining the wall pops them off</li>
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.59';
+<script>window.__VOX_VERSION='0.0.0.60';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1707,7 +1708,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.59';
+const VOXEMERE_VERSION = '0.0.0.60';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2591,10 +2592,12 @@ function vmSetHeld(id){
     grp.add(handle);
     if (id !== 25) {
       const isSword = TOOL_INFO[id]?.[0] === 'sword';
+      const isHoe = TOOL_INFO[id]?.[0] === 'hoe';
       const head = new THREE.Mesh(
-        new THREE.BoxGeometry(isSword ? 0.05 : 0.30, isSword ? 0.34 : 0.07, 0.045),
+        new THREE.BoxGeometry(isSword ? 0.05 : isHoe ? 0.16 : 0.30, isSword ? 0.34 : isHoe ? 0.16 : 0.07, 0.045),
         new THREE.MeshLambertMaterial({ color: headC, depthTest: false }));
-      head.position.y = isSword ? 0.36 : 0.20;
+      head.position.y = isSword ? 0.36 : isHoe ? 0.16 : 0.20;
+      if (isHoe) head.position.x = 0.09; // hoe blade juts to one side
       grp.add(head);
     }
     grp.rotation.z = -0.5;
@@ -2635,6 +2638,42 @@ function vmSetHeld(id){
       part(0.15, 0.20, 0.18, 0.10, 0.02, 0);
       part(0.15, 0.09, 0.28, -0.10, -0.10, 0.05, matD);
       part(0.15, 0.09, 0.28, 0.10, -0.10, 0.05, matD);
+    }
+    vmBlock = grp;
+  } else if ([87,88,89].includes(id)) {
+    // Seeds / wheat / bread in hand (original geometry, not cubes):
+    // green seed pouch, golden wheat sheaf, tan bread loaf.
+    const grp = new THREE.Group();
+    if (id === 87) {
+      const pouch = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8),
+        new THREE.MeshLambertMaterial({ color: 0x6abe30, depthTest: false }));
+      pouch.scale.set(1, 0.85, 1); grp.add(pouch);
+      for (let i = 0; i < 5; i++) {
+        const sprout = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.16, 5),
+          new THREE.MeshLambertMaterial({ color: 0x3f8f2a, depthTest: false }));
+        sprout.position.set((i - 2) * 0.045, 0.14, 0); sprout.rotation.z = (i - 2) * 0.22; grp.add(sprout);
+      }
+    } else if (id === 88) {
+      for (let i = 0; i < 5; i++) {
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.46, 5),
+          new THREE.MeshLambertMaterial({ color: 0xe8c84a, depthTest: false }));
+        stalk.position.set((i - 2) * 0.05, 0.08, 0); stalk.rotation.z = (i - 2) * 0.16; grp.add(stalk);
+        const head = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.14, 6),
+          new THREE.MeshLambertMaterial({ color: 0xf2d96b, depthTest: false }));
+        head.position.set((i - 2) * 0.085, 0.34, 0); head.rotation.z = (i - 2) * 0.16; grp.add(head);
+      }
+    } else {
+      const loaf = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.18, 0.24),
+        new THREE.MeshLambertMaterial({ color: 0xd9a066, depthTest: false }));
+      grp.add(loaf);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.22),
+        new THREE.MeshLambertMaterial({ color: 0xb97e46, depthTest: false }));
+      top.position.y = 0.11; grp.add(top);
+      for (const sx of [-0.09, 0, 0.09]) {
+        const score = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, 0.16),
+          new THREE.MeshLambertMaterial({ color: 0xf2d8ae, depthTest: false }));
+        score.position.set(sx, 0.15, 0); score.rotation.y = 0.5; grp.add(score);
+      }
     }
     vmBlock = grp;
   } else if ([18,19,22,23,60,62,63].includes(id)) {
@@ -2679,6 +2718,9 @@ function setHeldItem(ch, id) {
       ? { color: id === 61 ? 0x8a5a33 : TOOL_INFO[id]?.[1] === 'gold' ? 0xf7d154 : TOOL_INFO[id]?.[1] === 'diamond' ? 0x5ff2e0 : TOOL_INFO[id]?.[1] === 'iron' ? 0xd8dde3 : TOOL_INFO[id]?.[1] === 'stone' ? 0x8d9299 : 0xa9743f }
       : [18,19,22,23].includes(id)
       ? { color: id === 23 ? 0x9a6b3f : id === 19 ? 0x7fb2e0 : id === 22 ? 0xe08a4c : 0xb8bec6 }
+      : [87,88,89].includes(id)
+      ? { color: id === 87 ? 0x6abe30 : id === 88 ? 0xe8c84a : 0xd9a066,
+          emissive: id === 87 ? 0x6abe30 : id === 88 ? 0xe8c84a : 0xd9a066, emissiveIntensity: 0.25 }
       : { map: tex });
   const s = [18,19,22,23].includes(id) ? 0.75 : 1;
   if (id === 80) { // shield: wide flat board in the fist
@@ -2858,8 +2900,8 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11 };
-const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78 }; // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13 };
+const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
   { out: 15, outCount: 1, needs: { 5: 4 }, label: 'Crafting Table ← 4 Planks' },
@@ -2915,7 +2957,13 @@ const RECIPES = [
   { out: 77, outCount: 3, needs: { 5: 4, 25: 2 }, label: '3× Oak Fence ← 4 Planks + 2 Sticks' },
   { out: 78, outCount: 1, needs: { 5: 2, 25: 4 }, label: 'Oak Fence Gate ← 2 Planks + 4 Sticks' },
   { out: 80, outCount: 1, needs: { 5: 6, 41: 1 }, label: 'Shield ← 6 Planks + 1 Iron Ingot' },
-  { out: 81, outCount: 1, needs: { 25: 3, 60: 2 }, label: 'Fishing Rod ← 3 Sticks + 2 String' }
+  { out: 81, outCount: 1, needs: { 25: 3, 60: 2 }, label: 'Fishing Rod ← 3 Sticks + 2 String' },
+  { out: 90, outCount: 1, needs: { 5: 2, 25: 2 }, label: 'Wooden Hoe ← 2 Planks + 2 Sticks' },
+  { out: 91, outCount: 1, needs: { 10: 2, 25: 2 }, label: 'Stone Hoe ← 2 Cobblestone + 2 Sticks' },
+  { out: 92, outCount: 1, needs: { 41: 2, 25: 2 }, label: 'Iron Hoe ← 2 Iron Ingots + 2 Sticks' },
+  { out: 93, outCount: 1, needs: { 47: 2, 25: 2 }, label: 'Diamond Hoe ← 2 Diamonds + 2 Sticks' },
+  { out: 94, outCount: 1, needs: { 54: 2, 25: 2 }, label: 'Golden Hoe ← 2 Gold Ingots + 2 Sticks' },
+  { out: 89, outCount: 1, needs: { 88: 3 }, label: 'Bread ← 3 Wheat' }
 ];
 // Smelting (Minecraft furnace): 1 coal/charcoal smelts up to 8 items.
 const SMELT = [
@@ -2936,10 +2984,12 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   42:['pickaxe','iron'], 43:['axe','iron'], 44:['shovel','iron'], 45:['sword','iron'],
   48:['pickaxe','diamond'], 49:['axe','diamond'], 50:['shovel','diamond'], 51:['sword','diamond'],
   55:['pickaxe','gold'], 56:['axe','gold'], 57:['shovel','gold'], 58:['sword','gold'],
-  61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'] };
+  61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'],
+  90:['hoe','wood'], 91:['hoe','stone'], 92:['hoe','iron'], 93:['hoe','diamond'], 94:['hoe','gold'] };
 const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64 }; // Minecraft durability
 const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52], axe: [4,5,15,77,78,79],
-  shovel: [1,2,7,13,14], sword: [6], bow: [], shield: [], fishing_rod: [] };
+  shovel: [1,2,7,13,14,86], sword: [6], bow: [], shield: [], fishing_rod: [],
+  hoe: [6,95,96,97] }; // hoes clear leaves/crops fast (Minecraft)
 function toolSpeed(id, block) {
   const t = TOOL_INFO[id]; if (!t) return 1;
   if (!TOOL_BLOCKS[t[0]].includes(block)) return 1;
@@ -2999,7 +3049,8 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   46:'💎', 47:'💎', 48:'⛏️', 49:'🪓', 50:'🥄', 51:'🗡️',
   52:'🟡', 53:'🟡', 54:'🟨', 55:'⛏️', 56:'🪓', 57:'🥄', 58:'🗡️', 59:'🌟🍎',
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
-  81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠' };
+  81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
+  86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3014,6 +3065,10 @@ function itemTitle(id) {
   if (id === 80) return 'shield · hold use to block · 336 durability';
   if (id === 81) return 'fishing rod · use to cast/reel · 64 durability';
   if (id >= 82 && id <= 85) return `${BLOCKS[id].name} · food +${BLOCKS[id].food} hunger`;
+  if (id === 89) return 'bread · food +5 hunger';
+  if (id === 87) return 'wheat seeds · plant on farmland';
+  if (id === 88) return 'wheat · craft 3 into bread';
+  if (id >= 90 && id <= 94) return `${BLOCKS[id].name} · use on grass/dirt to till farmland`;
   return a ? `${BLOCKS[id].name} · ${a.points} armour · ${a.maxDur} durability`
            : (BLOCKS[id]?.name || '');
 }
@@ -3028,11 +3083,11 @@ function durBar(s) {
 const inventory = { counts: {}, hotbar: [0,0,0,0,0,0,0,0,0], selected: 0,
   slots: Array.from({ length: 36 }, () => null), // 0-26 main, 27-35 hotbar; null = truly empty
   armour: [null, null, null, null] }; // helmet, chestplate, leggings, boots
-const stackMax = (id) => [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58,61,64,65,66,67,68,69,70,71,72,73,74,75,80,81].includes(id) ? 1 : 64; // tools/armour/shield/rod don't stack
+const stackMax = (id) => [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58,61,64,65,66,67,68,69,70,71,72,73,74,75,80,81,90,91,92,93,94].includes(id) ? 1 : 64; // tools/armour/shield/rod don't stack
 // Validate a saved/imported slot: real item id, sane count, tool-only
 // durability clamped to the Minecraft max. Garbage becomes empty.
 function cleanSlot(s) {
-  if (!s || !Number.isInteger(s.id) || !BLOCKS[s.id] || s.id <= 0 || [16,17,20,21,79].includes(s.id)) return null; // fluids/open gate aren't items
+  if (!s || !Number.isInteger(s.id) || !BLOCKS[s.id] || s.id <= 0 || [16,17,20,21,79,95,96,97].includes(s.id)) return null; // fluids/open gate/crops aren't items
   const count = Math.floor(s.count);
   if (!Number.isFinite(count) || count <= 0) return null;
   const out = { id: s.id, count: Math.min(stackMax(s.id), count) };
@@ -3073,20 +3128,22 @@ function loadInventory() {
     if (saved && saved.counts) { // migrate counts+hotbar -> free slots
       const hot = saved.hotbar || [];
       hot.slice(0, 9).forEach((id, i) => {
-        if (BLOCKS[id] && id > 0 && saved.counts[id] > 0)
-          inventory.slots[27 + i] = { id, count: Math.min(stackMax(id), saved.counts[id]) };
+        if (saved.counts[id] > 0)
+          inventory.slots[27 + i] = cleanSlot({ id, count: saved.counts[id] });
       });
       let slot = 0;
       for (const [idS, n] of Object.entries(saved.counts)) {
-        const id = +idS; if (!BLOCKS[id] || id <= 0 || !(n > 0)) continue;
+        const id = +idS; if (!cleanSlot({ id, count: 1 }) || !(n > 0)) continue; // no fluids/gate/crops from legacy saves
         let left = Math.floor(n) - (inventory.slots.slice(27).find((s) => s?.id === id)?.count || 0);
         while (left > 0 && slot < 27) {
           const take = Math.min(stackMax(id), left);
           inventory.slots[slot++] = { id, count: take }; left -= take;
         }
       }
-      if (!inventory.slots.some((s) => s && (s.id === 18 || s.id === 19)))
-        inventory.slots[35] = { id: 19, count: 1 }; // water bucket grant
+      if (!inventory.slots.some((s) => s && (s.id === 18 || s.id === 19))) {
+        const free = inventory.slots.findIndex((s) => !s);
+        if (free >= 0) inventory.slots[free] = { id: 19, count: 1 }; // water bucket grant, never overwriting
+      }
       inventory.armour = cleanArmour(saved.armour);
       syncInv(); return;
     }
@@ -3104,7 +3161,7 @@ function saveInventory() {
 }
 function invCount(id) { syncInv(); return inventory.counts[id] || 0; }
 function invAdd(id, n, opts = {}) {
-  if (!id || !BLOCKS[id]) return 0;
+  if (!id || !BLOCKS[id] || [16,17,20,21,79,95,96,97].includes(id)) return 0; // fluids/gate/crops aren't items
   if (n > 0) {
     // A damaged tool keeps its durability: it never merges into a stack.
     if (Number.isFinite(opts.dur) && itemMaxDur(id)) {
@@ -3364,7 +3421,7 @@ function renderInventory() {
   document.getElementById('inv-tab-creative')?.classList.toggle('hidden', !creativeMode);
   if (creativeMode && invTab === 'creative') {
     // Creative catalogue: search all items, click = infinite stack to hand
-    const items = Object.keys(BLOCKS).filter((id) => +id > 0 && ![16,17,20,21,79].includes(+id) &&
+    const items = Object.keys(BLOCKS).filter((id) => +id > 0 && ![16,17,20,21,79,95,96,97].includes(+id) &&
       BLOCKS[id].name.toLowerCase().includes(q)).map((idStr) => {
       const id = +idStr;
       const d = document.createElement('div');
@@ -3399,6 +3456,7 @@ function renderInventory() {
     b.className = 'craft-btn'; b.type = 'button'; b.textContent = r.label;
     b.disabled = !Object.entries(r.needs).every(([id, n]) => invCount(+id) >= n);
     b.addEventListener('click', () => {
+      if (!Object.entries(r.needs).every(([id, n]) => invCount(+id) >= n)) { renderInventory(); return; }
       for (const [id, n] of Object.entries(r.needs)) invAdd(+id, -n);
       const fitted = invAdd(r.out, r.outCount);
       if (fitted < r.outCount) // full inventory: overflow drops at feet, never vanishes
@@ -3549,7 +3607,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8};
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01};
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -3605,7 +3663,7 @@ function updateBreaking(dt) {
   if (!breaking.active || !started || inventoryOpen || noBuildMode()) { if (!breaking.active || noBuildMode()) crackMesh.visible=false; return; }
   const hit = currentTarget();
   if (!hit || (hit.block === 11 && !creativeMode)) { stopBreaking(); breaking.active = true; return; }
-  const key = `${hit.x},${hit.y},${hit.z}`;
+  const key = `${hit.x},${hit.y},${hit.z},${hit.block},${inventory.hotbar[inventory.selected]}`;
   if (key !== breaking.key) { breaking.key = key; breaking.progress = 0; breaking.stage = -1; }
   breaking.progress += creativeMode ? 10 : dt * toolSpeed(inventory.hotbar[inventory.selected], hit.block) / (HARDNESS[hit.block] ?? .8); // creative: instant, right tool faster
   const stage = Math.min(9, Math.floor(breaking.progress * 10));
@@ -3661,13 +3719,14 @@ function swingViewmodel(place) { triggerSwing(localCharacter);
   if (!vm) return; vm.classList.remove('swing','swing-place'); void vm.offsetWidth;
   vm.classList.add(place?'swing-place':'swing');
   setTimeout(() => vm.classList.remove('swing','swing-place'), 340); }
-const FISH_TINT = { 81: 0x8a5a33, 82: 0x9db8c4, 83: 0xd9a066, 84: 0xe07856, 85: 0xc96f4a };
+const FISH_TINT = { 81: 0x8a5a33, 82: 0x9db8c4, 83: 0xd9a066, 84: 0xe07856, 85: 0xc96f4a,
+  86: 0x4a3220, 87: 0x6abe30, 88: 0xe8c84a, 89: 0xd9a066 }; // farm tints too
 const drops = [];
 function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   // Merge with nearby same-item drop up to 64 (thrown drops stay separate)
   for (const d of opts.thrown ? [] : drops) {
-    if (d.id === id && (d.dur ?? null) === (opts.dur ?? null) && d.count < 64 && d.pos.distanceTo(new THREE.Vector3(x, y, z)) < 1.6) {
-      const take = Math.min(64 - d.count, count); d.count += take; count -= take;
+    if (d.id === id && (d.dur ?? null) === (opts.dur ?? null) && d.count < stackMax(id) && d.pos.distanceTo(new THREE.Vector3(x, y, z)) < 1.6) {
+      const take = Math.min(stackMax(id) - d.count, count); d.count += take; count -= take;
       if (!count) return d;
     }
   }
@@ -3691,22 +3750,26 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
     mesh, age: 0, life: 300, pickupDelay: opts.pickupDelay ?? 0.4 };
   drops.push(d); return d;
 }
+function removeDropMesh(d) {
+  scene.remove(d.mesh); d.mesh.geometry.dispose();
+  d.mesh.material.map?.dispose(); d.mesh.material.dispose();
+}
 function updateDrops(dt) {
   for (let i = drops.length - 1; i >= 0; i--) {
     const d = drops[i]; d.age += dt; d.life -= dt;
     // merge nearby same item
     for (let j = drops.length - 1; j > i; j--) {
       const o = drops[j];
-      if (o.id === d.id && (o.dur ?? null) === (d.dur ?? null) && d.count < 64 && d.age > (d.pickupDelay ?? 0.4) && o.age > (o.pickupDelay ?? 0.4) && d.pos.distanceTo(o.pos) < 1.2) {
-        const take = Math.min(64 - d.count, o.count); d.count += take; o.count -= take;
-        if (o.count <= 0) { scene.remove(o.mesh); drops.splice(j, 1); }
+      if (o.id === d.id && (o.dur ?? null) === (d.dur ?? null) && d.count < stackMax(d.id) && d.age > (d.pickupDelay ?? 0.4) && o.age > (o.pickupDelay ?? 0.4) && d.pos.distanceTo(o.pos) < 1.2) {
+        const take = Math.min(stackMax(d.id) - d.count, o.count); d.count += take; o.count -= take;
+        if (o.count <= 0) { removeDropMesh(o); drops.splice(j, 1); }
       }
     }
     // Fluids affect dropped items too (Minecraft): lava burns them up,
     // water buoys them toward the surface with heavy drag.
     if (world?.isLava?.(d.pos.x, d.pos.y, d.pos.z)) {
       spawnParticles(Math.floor(d.pos.x), Math.floor(d.pos.y), Math.floor(d.pos.z), 20);
-      scene.remove(d.mesh); drops.splice(i, 1); continue;
+      removeDropMesh(d); drops.splice(i, 1); continue;
     }
     const oceanDrop = d.pos.y < 12.82 && d.pos.y > 4 &&
       Boolean(world?.groundHeight) && world.groundHeight(d.pos.x, d.pos.z) < 12;
@@ -3734,10 +3797,10 @@ function updateDrops(dt) {
         const got = invAdd(d.id, d.count, { dur: d.dur });
         if (got > 0) { voxAudio.play?.('click'); showBlockName(d.id); }
         d.count -= got;
-        if (d.count <= 0) { scene.remove(d.mesh); drops.splice(i, 1); continue; }
+        if (d.count <= 0) { removeDropMesh(d); drops.splice(i, 1); continue; }
       }
     }
-    if (d.life <= 0) { scene.remove(d.mesh); drops.splice(i, 1); }
+    if (d.life <= 0) { removeDropMesh(d); drops.splice(i, 1); }
   }
 }
 window.VoxDrops = { dropHeld: () => dropHeld(false), sprinting: () => doubleWSprint, spawn: spawnDrop, list: () => drops.map((d) => ({ id: d.id, count: d.count, dur: d.dur ?? null })) };
@@ -3761,6 +3824,13 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   // under/beside it; a ladder needs a solid side (wall) neighbour.
   for (const [tx, ty, tz] of [[hit.x,hit.y+1,hit.z],[hit.x+1,hit.y,hit.z],[hit.x-1,hit.y,hit.z],[hit.x,hit.y,hit.z+1],[hit.x,hit.y,hit.z-1]]) {
     const tb = world.getBlock(tx, ty, tz);
+    if (tb >= 95 && tb <= 97) { // wheat crop: pops off without farmland under it
+      if (world.getBlock(tx, ty - 1, tz) !== 86) {
+        world.setBlock(tx, ty, tz, 0, { broadcast: true });
+        if (!creativeMode) dropCrop(tx, ty, tz, tb);
+      }
+      continue;
+    }
     if (tb !== 38 && tb !== 76) continue;
     const dirs = tb === 76 ? [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]]
                            : [[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];
@@ -3773,6 +3843,8 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   if (!creativeMode && hit.block === 6) { // leaves: apple 2% / stick 2% / string 4%
     const dropId = leafDropId(Math.random());
     if (dropId) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, dropId, 1);
+  } else if (!creativeMode && hit.block >= 95 && hit.block <= 97) {
+    dropCrop(hit.x, hit.y, hit.z, hit.block); // harvest (Minecraft drops)
   } else if (!creativeMode && hit.block !== 8) { // glass shatters, drops nothing
     const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52].includes(hit.block);
     const heldTool = heldToolBeforeWear; // a pick breaking on this hit still drops
@@ -3782,6 +3854,8 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
       && (![46, 52].includes(hit.block) || ['iron','diamond'].includes(heldTool?.[1]));
     if ((!needsPick || heldTool?.[0] === 'pickaxe') && tierOk) {
       spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, hit.block === 14 ? gravelDropId(Math.random()) : (DROP_BLOCK[hit.block] ?? hit.block), 1); // gravel: 10% flint (Minecraft)
+      if (hit.block === 1 && Math.random() < 0.125) // grass: 1-in-8 wheat seeds (Minecraft tall-grass rate)
+        spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 87, 1);
       if (hit.block === 34) gainXP(2); else if (hit.block === 46) gainXP(7); // ore XP (Minecraft)
     }
     else voxAudio.play?.('error'); // broke it, but no drop without a pickaxe
@@ -3790,7 +3864,8 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
 }
 function pickBlock() {
   const hit = currentTarget(); if (!hit) return;
-  const id = hit.block; // pick-block gives the block itself (Minecraft)
+  const id = (hit.block >= 95 && hit.block <= 97) ? 87
+    : hit.block === 86 ? 2 : hit.block; // crop->seeds, farmland->dirt (Minecraft)
   const at = inventory.hotbar.indexOf(id);
   if (at >= 0) { inventory.selected = at; }
   else if (creativeMode) { inventory.slots[27 + inventory.selected] = { id, count: stackMax(id) }; syncInv(); }
@@ -4009,7 +4084,53 @@ function placeBlock(repeat = false) {
   if (!player.ridingBoat) { const nb = nearestBoat(); if (nb && inventory.hotbar[inventory.selected] !== 23) { mountBoat(nb); return; } }
   const id = inventory.hotbar[inventory.selected];
   if (!id) return; // empty hand
-  if (BLOCKS[id]?.item && ![18,19,22,23,24,59,82,83,84,85].includes(id)) return; // items swing only; blocks (incl. ores/furnace/torch) place
+  if (id >= 90 && id <= 94) { // hoe: till grass/dirt into farmland (Minecraft)
+    if (mode === 'adventure') { voxAudio.play?.('error');
+      addChatMessage('Voxemere', 'Adventure mode: you cannot till soil.'); return; }
+    const hit = currentTarget();
+    if (!hit || ![1, 2].includes(hit.block)) {
+      voxAudio.play?.('error');
+      addChatMessage('Voxemere', '🌱 Use a hoe on grass or dirt to till farmland.');
+      return;
+    }
+    if (![0, 17, 21].includes(world.getBlock(hit.x, hit.y + 1, hit.z))) {
+      voxAudio.play?.('error');
+      addChatMessage('Voxemere', 'Clear the block above before tilling.');
+      return;
+    }
+    if (!world.setBlock(hit.x, hit.y, hit.z, 86, { broadcast: true })) { voxAudio.play?.('error'); return; }
+    blockPop(hit.x, hit.y, hit.z, true);
+    spawnParticles(hit.x, hit.y, hit.z, 2);
+    if (!creativeMode) wearHeldTool(1);
+    voxAudio.play?.('place');
+    return;
+  }
+  if (id === 87) { // wheat seeds: plant on farmland (Minecraft)
+    if (mode === 'adventure') { voxAudio.play?.('error');
+      addChatMessage('Voxemere', 'Adventure mode: you cannot plant crops.'); return; }
+    const hit = currentTarget();
+    if (hit && hit.block >= 95 && hit.block <= 97) {
+      voxAudio.play?.('error');
+      addChatMessage('Voxemere', 'Something is already growing there.');
+      return;
+    }
+    if (!hit || hit.block !== 86) {
+      voxAudio.play?.('error');
+      addChatMessage('Voxemere', '🌱 Plant wheat seeds on farmland (till grass/dirt with a hoe first).');
+      return;
+    }
+    if (world.getBlock(hit.x, hit.y + 1, hit.z) !== 0) {
+      voxAudio.play?.('error');
+      addChatMessage('Voxemere', 'Something is already growing there.');
+      return;
+    }
+    if (!world.setBlock(hit.x, hit.y + 1, hit.z, 95, { broadcast: true })) { voxAudio.play?.('error'); return; }
+    blockPop(hit.x, hit.y + 1, hit.z, true);
+    if (!creativeMode) invAdd(87, -1);
+    voxAudio.play?.('place');
+    return;
+  }
+  if (BLOCKS[id]?.item && ![18,19,22,23,24,59,82,83,84,85,89].includes(id)) return; // items swing only; blocks (incl. ores/furnace/torch) place
   if (id === 59) { // golden apple: always edible, even full (Minecraft)
     window.VoxGame?.feed?.(4, 9.6);
     window.VoxGame?.applyEffect?.('regeneration', 5, 1); // Regen II, 5s
@@ -4093,6 +4214,50 @@ function placeBlock(repeat = false) {
   voxAudio.play?.('place');
 }
 
+// ---- Farming (0.0.0.60, Minecraft): farmland, wheat, bread, hoes ----
+// Hoe grass/dirt -> farmland (86); plant wheat seeds (87) -> young (95)
+// -> growing (96) -> mature (97) wheat; harvest drops wheat (88) +
+// seeds; 3 wheat -> bread (89, +5 hunger). Growth is a random tick
+// around each player: water within 4 blocks of the farmland (or rain)
+// roughly doubles the chance, as in Minecraft. Stage changes broadcast
+// like any block edit, so both players see the same crop.
+function dropCrop(x, y, z, stage) {
+  if (stage === 97) { // mature: 1 wheat + 1 seed, half the time a bonus seed
+    spawnDrop(x + .5, y + .5, z + .5, 88, 1);
+    spawnDrop(x + .5, y + .5, z + .5, 87, Math.random() < 0.5 ? 2 : 1);
+  } else {
+    spawnDrop(x + .5, y + .5, z + .5, 87, 1); // immature: just the seed back
+  }
+}
+function farmHydrated(x, y, z) {
+  // Minecraft: water within 4 blocks horizontally, same level or one
+  // above the farmland, hydrates it.
+  for (let dx = -4; dx <= 4; dx++) for (let dz = -4; dz <= 4; dz++)
+    if (world.isWater(x + dx, y, z + dz) || world.isWater(x + dx, y + 1, z + dz))
+      return true;
+  return false;
+}
+function farmTick(force = false) {
+  if (!world || !started) return 0;
+  let grown = 0;
+  const px = Math.floor(player.pos.x), py = Math.floor(player.pos.y), pz = Math.floor(player.pos.z);
+  const raining = typeof weatherMode !== 'undefined' && weatherMode !== 'clear';
+  for (let x = px - 24; x <= px + 24; x++)
+    for (let z = pz - 24; z <= pz + 24; z++)
+      for (let y = Math.max(1, py - 8); y <= Math.min(46, py + 8); y++) {
+        const b = world.getBlock(x, y, z);
+        if (b !== 95 && b !== 96) continue;
+        if (world.getBlock(x, y - 1, z) !== 86) continue; // orphan: mine-pop handles it
+        const chance = farmHydrated(x, y - 1, z) ? 0.10 : 0.05;
+        if (force || Math.random() < chance + (raining ? 0.05 : 0)) {
+          if (world.setBlock(x, y, z, b + 1, { broadcast: true })) grown++;
+        }
+      }
+  return grown;
+}
+setInterval(() => { try { farmTick(false); } catch {} }, 4000);
+window.VoxFarm = { tick: farmTick, hydrated: farmHydrated, dropCrop };
+
 // ---- Bow + arrows (0.0.0.54): draw, projectile, stick/pickup, PvP ----
 // Minecraft-faithful: ~1s draw (power curve (f^2+2f)/3), full draw
 // ~30 blocks/s, gravity + drag, damage scales with impact speed
@@ -4101,7 +4266,7 @@ function placeBlock(repeat = false) {
 // string for the (nonexistent) feather: flint + stick + string.
 // Minecraft food values: [hunger, saturation, icon]
 const FOOD_VALUES = { 24: [4, 2.4, '🍎'], 82: [2, 0.4, '🐟'], 83: [5, 6.0, '🍳🐟'],
-  84: [2, 0.4, '🐠'], 85: [6, 9.6, '🍳🐠'] };
+  84: [2, 0.4, '🐠'], 85: [6, 9.6, '🍳🐠'], 89: [5, 6.0, '🍞'] }; // bread +5 (Minecraft)
 const bowDraw = { active: false, t: 0, power: 0, source: null, fullPlayed: false, startedAt: 0 };
 let bowNoArrowAt = 0;
 const arrows = [];
@@ -4378,7 +4543,7 @@ window.VoxBow = {
   leafDropId, gravelDropId, bowPowerFor, arrowDamageForSpeed
 };
 
-// ---- Fishing (0.0.0.59, Minecraft): cast, wait, bite, reel ----
+// ---- Fishing (0.0.0.60, Minecraft): cast, wait, bite, reel ----
 // Use casts a bobber; it floats on placed water or the ocean plane.
 // A bite arrives after a wait (rain speeds it up, Minecraft), shown
 // by a splash + bobber dip; using the rod again inside the bite
@@ -5086,7 +5251,7 @@ for (const ev of ['pointerup', 'pointercancel']) {
     if (wasShield) { stopShieldBlock('touch'); return; }
     if (wasTap && started && !inventoryOpen) {
       const hid = inventory.hotbar[inventory.selected];
-      const useItem = FOOD_VALUES[hid] || [59, 61, 80, 81].includes(hid) || armourInfo(hid);
+      const useItem = FOOD_VALUES[hid] || [59, 61, 80, 81, 87].includes(hid) || (hid >= 90 && hid <= 94) || armourInfo(hid);
       if (useItem) placeBlock();
       else if (!window.VoxGame?.attack?.()) placeBlock(); else swingViewmodel();
     }
@@ -5351,6 +5516,18 @@ function step(dt) {
           window.VoxGame?.onLand?.(fallSpeed, fallDistance, damageHP);
         }
         player.fallDist = 0;
+        if (!creativeMode && fallDistance > 0.9 && world) { // trampling (Minecraft): landing hard on farmland turns it back to dirt
+          const fx = Math.floor(player.pos.x), fy = Math.floor(player.pos.y - 0.1), fz = Math.floor(player.pos.z);
+          if (world.getBlock(fx, fy, fz) === 86) {
+            world.setBlock(fx, fy, fz, 2, { broadcast: true });
+            const crop = world.getBlock(fx, fy + 1, fz);
+            if (crop >= 95 && crop <= 97) {
+              world.setBlock(fx, fy + 1, fz, 0, { broadcast: true });
+              dropCrop(fx, fy + 1, fz, crop);
+            }
+            addChatMessage('Voxemere', '🟫 You trampled the farmland back to dirt!');
+          }
+        }
         if (fallDistance > 1.2 && fallSpeed < -6) {
           localCharacter.anim.landT=0; player.squash = Math.min(0.55, -fallSpeed * 0.028);
           player.landDip = Math.min(0.22, -fallSpeed * 0.012);
@@ -5679,7 +5856,7 @@ const voxGameHooks = {
   },
   give: (block, count) => {
     const id = blockIdFromName(block);
-    if (!id || [16,17,20,21,79].includes(id)) return false; // fluids/open gate aren't items
+    if (!id || [16,17,20,21,79,95,96,97].includes(id)) return false; // fluids/open gate/crops aren't items
     const fitted = invAdd(id, count);
     if (fitted < count) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, id, count - fitted, { pickupDelay: 1.2 });
     return true;
@@ -6506,7 +6683,9 @@ window.visualViewport?.addEventListener('resize', onResize);
   const SELECTORS = ['@s','@p','@a','@r','@n','@e'];
   function argSuggestions(cmd, argIndex, partial) {
     const players = () => { try { return voxGameHooks.onlineNames?.() || []; } catch { return []; } };
-    const blocks = () => Object.values(BLOCKS).filter((b) => b.name !== 'air').map((b) => b.name.replace(/ /g, '_'));
+    const blocks = (forGive = false) => Object.entries(BLOCKS)
+      .filter(([id, b]) => b.name !== 'air' && !(forGive && [16,17,20,21,79,95,96,97].includes(+id)))
+      .map(([, b]) => b.name.replace(/ /g, '_'));
     let list = [];
     if (cmd === 'gamemode' && argIndex === 0) list = ['survival','creative','adventure','spectator'];
     else if (cmd === 'emote' && argIndex === 0) list = ['wave','dance','bow','cheer','sit','spin','clap'];
@@ -6519,7 +6698,7 @@ window.visualViewport?.addEventListener('resize', onResize);
     else if (['xp','experience'].includes(cmd)) list = argIndex===0 ? ['add','set','query',...SELECTORS] : argIndex===1 ? [...SELECTORS,'10','100'] : ['levels','points'];
     else if (cmd === 'worldborder') list = argIndex===0 ? ['set','add','get'] : ['100','500','1000'];
     else if (cmd === 'gamerule') list = argIndex===0 ? ['keepInventory','doDaylightCycle','doWeatherCycle','fallDamage','drowningDamage','fireDamage','naturalRegeneration'] : ['true','false'];
-    else if (cmd === 'give') list = argIndex===0 ? [...SELECTORS, ...players(), ...blocks()] : argIndex===1 ? [...blocks(), '1','16','32','64'] : ['1','16','32','64'];
+    else if (cmd === 'give') list = argIndex===0 ? [...SELECTORS, ...players(), ...blocks(true)] : argIndex===1 ? [...blocks(true), '1','16','32','64'] : ['1','16','32','64'];
     else if (cmd === 'fill') list = argIndex>=6 ? blocks() : ['~'];
     else if (cmd === 'setblock') list = argIndex>=3 ? blocks() : ['~'];
     else if (['tp','teleport'].includes(cmd)) list = argIndex===0 ? [...SELECTORS, ...players()] : argIndex===1 ? [...SELECTORS, ...players(), '~ ~ ~'] : ['~'];
