@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.97**
+**Version 0.0.0.98**
 
 ## Play
 
@@ -11,6 +11,24 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.98
+
+- **Ender chest (Minecraft, id 198).** 8 obsidian + 1 ender pearl
+  craft an ender chest (the pearl stands in for Minecraft's eye of
+  ender — no blaze powder yet). Every ender chest opens the same
+  personal 27 slots: only you see your contents, they follow you
+  between ender chests anywhere, mining the block never spills
+  them, and they persist with your player state (local, account
+  save and export/import). Pickaxe needed for the drop; blast
+  resistance 600. `/give ender_chest`, `/setblock`/`/fill
+  ender_chest` work. Both players should update together — a
+  0.0.0.97 client won't know id 198.
+- **Audit fixes.** Kept villagers/named mobs beyond the flock cap
+  are queued and spawn as space frees instead of being permanently
+  erased from the save; guest anonymous sign-in re-owns kept mobs
+  (not just drops) so they no longer expire as "remote" and get
+  wiped by the periodic save.
 
 ## What's new in 0.0.0.97
 
