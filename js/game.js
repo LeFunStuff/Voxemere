@@ -822,6 +822,7 @@ const BLOCK_IDS = {
   obsidian: 151, 'sugar cane': 152, paper: 153, book: 154,
   'enchanting table': 155, 'enchantment table': 155, bookshelf: 156,
   anvil: 157, 'iron block': 158, 'block of iron': 158, grindstone: 159,
+  'ender pearl': 160, pearl: 160,
   'leather helmet': 120, 'leather chestplate': 121, 'leather leggings': 122,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
@@ -829,9 +830,9 @@ const BLOCK_IDS = {
 };
 function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
-  if (n in BLOCK_IDS) return BLOCK_IDS[n];
+  if (Object.hasOwn(BLOCK_IDS, n)) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 159 ? id : null;
+  return String(id) === n && id >= 0 && id <= 160 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -1177,12 +1178,15 @@ export function runCommand(raw) {
       if (args[0] && args[0].startsWith('@') && !resolveTarget(args[0])) {
         say(`No player matches ${args[0]}`); return true;
       }
-      if (args[0] && resolveTarget(args[0])) { target = resolveTarget(args[0]); itemName = args[1] || null; }
+      const arg0IsItem = args[0] && blockId(args[0]) !== null && blockId(args[0]) !== 0 &&
+        (args[1] === undefined || /^\d+$/.test(args[1]));
+      const targetForm = args[0] && !arg0IsItem && resolveTarget(args[0]);
+      if (targetForm) { target = resolveTarget(args[0]); itemName = args[1] || null; }
       else if (args[0]) itemName = args[0];
       const item = itemName ? blockId(itemName) : null;
       if (itemName && (item === null || item === 0)) { say(`Unknown item: ${itemName}`); return true; }
       // Minecraft: /clear [target] [item] [maxCount] (0 = count only)
-      const countArg = args[0] && resolveTarget(args[0]) ? args[2] : args[1];
+      const countArg = targetForm ? args[2] : args[1];
       if (countArg !== undefined && !/^\d+$/.test(countArg)) {
         say('Usage: /clear [target] [item] [maxCount]'); return true;
       }
@@ -1341,7 +1345,7 @@ export function runCommand(raw) {
     }
     case 'gamerule': {
       const rule = args[0];
-      if (!(rule in state.gamerules)) {
+      if (!Object.hasOwn(state.gamerules, rule)) {
         say(rule ? `Unknown gamerule: ${rule}` : 'Gamerules:');
         say(Object.entries(state.gamerules).map(([k, v]) => `${k}=${v}`).join(', '));
         return true;
@@ -1565,9 +1569,9 @@ export function runCommand(raw) {
     }
     case 'summon': {
       const what = (args[0] || '').toLowerCase().replace(/^minecraft:/, '');
-      const icons = { sheep: '🐑', pig: '🐷', cow: '🐄', chicken: '🐔', zombie: '🧟', skeleton: '💀', spider: '🕷️', creeper: '💥' };
-      if (!icons[what]) { say('Usage: /summon sheep|pig|cow|chicken|zombie|skeleton|spider|creeper'); return true; }
-      if (['zombie', 'skeleton', 'spider', 'creeper'].includes(what) && state.difficulty === 'peaceful') {
+      const icons = { sheep: '🐑', pig: '🐷', cow: '🐄', chicken: '🐔', zombie: '🧟', skeleton: '💀', spider: '🕷️', creeper: '💥', enderman: '👁️' };
+      if (!icons[what]) { say('Usage: /summon sheep|pig|cow|chicken|zombie|skeleton|spider|creeper|enderman'); return true; }
+      if (['zombie', 'skeleton', 'spider', 'creeper', 'enderman'].includes(what) && state.difficulty === 'peaceful') {
         say(`${icons[what]} ${what[0].toUpperCase() + what.slice(1)}s cannot exist on peaceful difficulty.`); return true; }
       const n = state.hooks.summonMob?.(what) ?? state.hooks.summonSheep?.();
       say(n ? `Summoned a ${what} ${icons[what]}` : `Could not summon a ${what} here.`);
@@ -1686,7 +1690,7 @@ export const COMMANDS = [
   ['team', '/team join|leave <name>', 'Manage team'],
   ['worldborder', '/worldborder set <size>', 'World border'],
   ['locate', '/locate spawn|water|lava|tree|glow', 'Locate the nearest feature'],
-  ['summon', '/summon sheep|pig|cow|chicken|zombie|skeleton|spider|creeper', 'Summon a mob'],
+  ['summon', '/summon sheep|pig|cow|chicken|zombie|skeleton|spider|creeper|enderman', 'Summon a mob'],
   ['version', '/version', 'Show Voxemere version']
 ].map(([name, usage, description]) => ({ name, usage, description }));
 
