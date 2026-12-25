@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.60**
+**Version 0.0.0.61**
 
 ## Play
 
@@ -11,6 +11,29 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.61
+
+- Wool + bed + sleep (Minecraft): 4 string crafts white wool (no
+  sheep yet — string comes from leaves/fishing), 3 wool + 3 planks
+  crafts a red bed. Place it and use it (right-click / tap, any
+  held item) to set your respawn point beside it. At night, or
+  during a thunderstorm, using it lies you down; when every online
+  player is sleeping the night skips to dawn for everyone (thunder
+  clears too). Moving, dying or daylight wakes you; using the bed
+  again gets you up. Beds are one block (Voxemere has no per-cell
+  metadata for Minecraft's 2-block bed), 0.5625 blocks tall, and
+  chop fastest with an axe; wool cuts fastest with a sword. /give
+  wool and bed, /setblock and /fill both work; both are in the
+  creative catalogue.
+- Audit fixes: bed/gate use now wins over a held bow/shield/rod/
+  armour; sleeping rechecks every second (a sleeper disconnecting
+  or dying no longer soft-locks the night) and wakes you if you
+  move, take damage, or the bed is mined; shell /fill accepts
+  every placeable block again (fences, gates, ladders, farmland,
+  crops, wool, beds, water/lava sources — it had a stale whitelist
+  from before those blocks existed); /give wool and /give bed
+  resolve to white wool / red bed.
 
 ## What's new in 0.0.0.60
 
