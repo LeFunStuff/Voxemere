@@ -123,6 +123,7 @@ export const BLOCKS = {
   20: { name: 'lava',           tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, liquid: true, source: true, lava: true },
   21: { name: 'flowing lava',   tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, liquid: true, lava: true },
   22: { name: 'lava bucket',    tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, item: true },
+  23: { name: 'boat',           tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false, item: true },
 };
 
 // ---- deterministic noise ---------------------------------------------------
