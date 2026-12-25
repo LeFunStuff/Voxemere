@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.113</title>
+<title>Voxemere 0.0.0.114</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1530,8 +1530,12 @@ body.menu-open #vox-dial,body.inventory-open #vox-dial{display:none!important}
 #vox-map .map-label{margin-top:3px;font-size:12px;font-weight:800;color:#fff;
  text-shadow:1px 1px 0 #000;white-space:nowrap}
 body.menu-open #vox-map,body.inventory-open #vox-map{display:none!important}
+/* 0.0.0.114 audit: map + compass/clock share an anchor — the natural
+   pairing hid the dial. While the map shows, the dial sits left of it. */
+body.map-open #vox-dial{right:182px}
 @media (orientation:portrait) and (max-width:700px){
- #vox-map{width:140px}#vox-map canvas{width:128px;height:128px}}
+ #vox-map{width:140px}#vox-map canvas{width:128px;height:128px}
+ body.map-open #vox-dial{right:150px}}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1549,7 +1553,7 @@ body.menu-open #vox-map,body.inventory-open #vox-map{display:none!important}
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.113</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.114</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1622,7 +1626,7 @@ body.menu-open #vox-map,body.inventory-open #vox-map{display:none!important}
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.113</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.114</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1717,7 +1721,7 @@ body.menu-open #vox-map,body.inventory-open #vox-map{display:none!important}
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.113 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.114 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1753,7 +1757,7 @@ body.menu-open #vox-map,body.inventory-open #vox-map{display:none!important}
 <li>Ladders: craft 3 from 7 sticks and place them against a wall — hold W / joystick forward (or Jump) to climb, Crouch to hold on, let go to slide down slowly. Mining the wall pops them off</li>
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>🔮 Enchanting: mine lapis lazuli ore deep underground (stone pickaxe or better, drops 4–8 lapis), make obsidian by pouring water onto a lava source (diamond pickaxe only to harvest it), gather sugar cane from shores (3 cane = 3 paper, 3 paper + leather = a book), then craft an enchanting table from 4 obsidian + 2 diamonds + 1 book. Hold a tool, bow or armour piece and use the table: three offers costing 1/2/3 lapis + 1/2/3 XP levels (Sharpness, Efficiency, Fortune, Power, Protection, Unbreaking — fishing rods take Lure + Luck of the Sea; Fortune on a hoe boosts crop yields). Ring the table with bookshelves (6 planks + 3 books each, 2 blocks away with an air gap): 5 shelves raise offers by 1 level, 15 shelves reach level V. Enchant a plain <strong>book</strong> at the table to make an <strong>enchanted book</strong>, then hold gear and use an <strong>anvil</strong> to apply it — that's how shields, shears and flint &amp; steel get Unbreaking. A grindstone strips a book back to plain for XP. /enchant works too</li>
-<li>🧭 Compass &amp; clock: mine <strong>redstone ore</strong> deep underground (iron pickaxe or better, drops 4–5 redstone dust; a cleric also sells dust). 4 iron + 1 dust = a <strong>compass</strong> — hold it and the needle points at world spawn. 4 gold + 1 dust = a <strong>clock</strong> — hold it and the dial shows the time of day. 9 dust compacts into a block of redstone. A compass + 8 lapis lazuli crafts a <strong>recovery compass</strong> — hold it and the needle points at where you last died (it spins if you never have). 8 paper + a compass crafts an <strong>empty map</strong>: use it to fill it with the 128×128 area around you, then hold the map to see that area top-down with you (and your partner) marked. (No redstone circuitry yet — dust is a crafting ingredient for now.)</li>
+<li>🧭 Compass &amp; clock: mine <strong>redstone ore</strong> deep underground (iron pickaxe or better, drops 4–5 redstone dust; a cleric also sells dust). 4 iron + 1 dust = a <strong>compass</strong> — hold it and the needle points at world spawn. 4 gold + 1 dust = a <strong>clock</strong> — hold it and the dial shows the time of day. 9 dust compacts into a block of redstone. A compass + 8 lapis lazuli crafts a <strong>recovery compass</strong> — hold it and the needle points at where you last died (it spins if you never have). 8 paper + a compass crafts an <strong>empty map</strong>: use it to fill it with the 128×128 area around you, then hold the map to see that area top-down with you (and your partner) marked. 4 planks + 2 paper crafts a <strong>cartography table</strong>: hold a filled map and use it to zoom the map out with paper (up to 2048×2048) or clone it with an empty map so you can both carry the same map. (No redstone circuitry yet — dust is a crafting ingredient for now.)</li>
 <li>⚒️ Anvil: 9 iron ingots = an iron block; 3 iron blocks + 4 ingots = an anvil. Gold, diamond, emerald, lapis and coal also compact 9-to-1 into storage blocks (and back). Hold damaged/enchanted gear and use it — repair with its material (each unit restores 25%, 1 XP level), combine a duplicate (each candidate is listed with its durability/enchantments — you pick which one is consumed; two enchanted books merge too), or rename it (enchanted books can be renamed as well). Renamed gear keeps its name through saves, chests and death drops</li>
 <li>⚙️ Grindstone: 2 sticks + 1 stone slab + 2 planks. Hold enchanted gear and use it to strip the enchantments (and name) back off for some XP — handy before re-enchanting at the table. Combining a duplicate on the grindstone repairs it (durabilities add + 5% bonus) but strips enchantments from both, also refunding XP. No XP cost, unlike the anvil</li>
 <li>🏖️ Sand &amp; gravel obey gravity: mine the block under a sand/gravel column (or place sand in mid-air) and it falls as a block, stacking up where it lands — it falls through water, and landing on a torch or bottom slab breaks it back into an item (the classic trick). Anvils fall too — and hurt whatever they land on. Don't stand under it: buried heads suffocate</li>
@@ -1761,7 +1765,7 @@ body.menu-open #vox-map,body.inventory-open #vox-map{display:none!important}
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.113';
+<script>window.__VOX_VERSION='0.0.0.114';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1784,7 +1788,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.113';
+const VOXEMERE_VERSION = '0.0.0.114';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -3147,7 +3151,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13, 161:19, 162:19, 163:19, 164:19, 165:19, 166:19, 167:19, 168:19, 169:3, 170:3, 171:3, 172:11, 173:11, 174:11, 175:11, 176:11, 177:11, 178:11, 179:11, 180:3, 181:10, 182:10, 183:10, 184:10, 185:10, 186:10, 187:10, 188:19, 189:19, 190:14, 191:11, 192:11, 193:11, 194:11, 195:11, 196:14, 197:6, 198:12, 199:3, 200:11, 201:11, 202:11, 203:11, 204:11, 205:14, 206:14 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13, 161:19, 162:19, 163:19, 164:19, 165:19, 166:19, 167:19, 168:19, 169:3, 170:3, 171:3, 172:11, 173:11, 174:11, 175:11, 176:11, 177:11, 178:11, 179:11, 180:3, 181:10, 182:10, 183:10, 184:10, 185:10, 186:10, 187:10, 188:19, 189:19, 190:14, 191:11, 192:11, 193:11, 194:11, 195:11, 196:14, 197:6, 198:12, 199:3, 200:11, 201:11, 202:11, 203:11, 204:11, 205:14, 206:14, 207:6 };
 const isCropId = (id) => (id >= 95 && id <= 97) || (id >= 136 && id <= 141); // wheat/carrot/potato stages (world-only)
 const cropItemId = (id) => id <= 97 ? 87 : id <= 138 ? 133 : 134; // pick-block / immature drop
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113, 149:150, 163:162, 164:162, 165:162, 167:166, 168:166, 170:169, 171:169, 173:172, 174:172, 175:172, 177:176, 178:176, 180:179, 182:181, 183:181, 184:181, 186:185, 187:185, 199:200 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
@@ -3232,6 +3236,7 @@ const RECIPES = [
   { out: 202, outCount: 1, needs: { 54: 4, 200: 1 }, label: 'Clock ← 4 Gold Ingots + 1 Redstone Dust' },
   { out: 204, outCount: 1, needs: { 201: 1, 150: 8 }, label: 'Recovery Compass ← Compass + 8 Lapis Lazuli' },
   { out: 205, outCount: 1, needs: { 153: 8, 201: 1 }, label: 'Empty Map ← 8 Paper + Compass' },
+  { out: 207, outCount: 1, needs: { 5: 4, 153: 2 }, label: 'Cartography Table ← 4 Planks + 2 Paper' },
   { out: 203, outCount: 1, needs: { 200: 9 }, xp: 0, label: 'Block of Redstone ← 9 Redstone Dust' },
   { out: 200, outCount: 9, needs: { 203: 1 }, xp: 0, label: '9× Redstone Dust ← 1 Block of Redstone' },
   { out: 101, outCount: 3, needs: { 5: 6 }, label: '3× Oak Door ← 6 Planks' },
@@ -3301,7 +3306,7 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'], 116:['shears','shears'], 148:['flint_and_steel','flint'],
   90:['hoe','wood'], 91:['hoe','stone'], 92:['hoe','iron'], 93:['hoe','diamond'], 94:['hoe','gold'] };
 const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64, shears: 238, flint: 64 }; // Minecraft durability
-const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,180,199,203,155,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,181,182,183,184,185,186,187,188,189,191,192,193,194,195,198], axe: [4,5,15,77,78,79,99,100,197,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,156],
+const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,180,199,203,155,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,181,182,183,184,185,186,187,188,189,191,192,193,194,195,198], axe: [4,5,15,77,78,79,99,100,197,207,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,156],
   shovel: [1,2,7,13,14,86], sword: [6,98], bow: [], shield: [], fishing_rod: [],
   hoe: [6,95,96,97,136,137,138,139,140,141], shears: [6,98], flint_and_steel: [] }; // shears cut leaves/wool fast (Minecraft) // hoes clear leaves/crops fast (Minecraft)
 function toolSpeed(id, block) {
@@ -3423,7 +3428,7 @@ const slotName = (slot) => slot?.name || (slot ? BLOCKS[slot.id].name : '');
 function slotTitle(s) {
   if (!s) return '';
   const base = (s.name ? `“${s.name}” (${itemTitle(s.id)})` : itemTitle(s.id)) +
-    (s.map ? ` · centred ${s.map.cx}, ${s.map.cz}` : '');
+    (s.map ? ` · ${mapSize(s.map.scale)}×${mapSize(s.map.scale)} centred ${s.map.cx}, ${s.map.cz}` : '');
   return base + (enchText(s) ? ` · 🔮 ${enchText(s)}` : '');
 }
 const heldSlot = () => inventory.slots[27 + inventory.selected] || null;
@@ -3807,7 +3812,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
-  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 181:'🪜', 185:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣', 179:'💚', 180:'💚', 188:'🌿', 189:'🧱', 190:'🔮📖', 191:'🟨', 192:'💎', 193:'💚', 194:'🔷', 195:'⬛', 196:'🏷️', 197:'🛢️', 198:'🟪', 199:'🔴', 200:'🔻', 201:'🧭', 202:'🕐', 203:'🟥', 204:'💀', 205:'📜', 206:'🗺️' };
+  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 181:'🪜', 185:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣', 179:'💚', 180:'💚', 188:'🌿', 189:'🧱', 190:'🔮📖', 191:'🟨', 192:'💎', 193:'💚', 194:'🔷', 195:'⬛', 196:'🏷️', 197:'🛢️', 198:'🟪', 199:'🔴', 200:'🔻', 201:'🧭', 202:'🕐', 203:'🟥', 204:'💀', 205:'📜', 206:'🗺️', 207:'📐' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { leather: '#c98d54', iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3878,8 +3883,9 @@ function itemTitle(id) {
   if (id === 202) return 'clock · hold it: the dial shows the time of day (sun up = day)';
   if (id === 203) return 'block of redstone · 9 redstone dust compacted · craft it back into 9';
   if (id === 204) return 'recovery compass · compass + 8 lapis · hold it: the needle points at where you last died';
-  if (id === 205) return 'empty map · 8 paper + compass · use it to fill it with the area around you';
-  if (id === 206) return 'map · hold it to see its 128×128 area top-down';
+  if (id === 205) return 'empty map · 8 paper + compass · use it to fill it · clone a filled map with one at a cartography table';
+  if (id === 206) return 'map · hold it to see its area top-down · zoom/clone at a cartography table';
+  if (id === 207) return 'cartography table · 4 planks + 2 paper · hold a filled map, use it: zoom out with paper, clone with an empty map';
   if (id === 98) return 'white wool · shear a sheep, or craft from 4 string · bed = 3 wool + 3 planks';
   if (id === 89) return 'bread · food +5 hunger';
   if (id === 87) return 'wheat seeds · plant on farmland';
@@ -3910,11 +3916,21 @@ function cleanMap(id, map) {
   const cx = Math.floor(map.cx), cz = Math.floor(map.cz);
   if (!Number.isFinite(cx) || !Number.isFinite(cz) ||
       Math.abs(cx) > 100000 || Math.abs(cz) > 100000) return undefined;
-  return { cx, cz };
+  // Scale (0.0.0.114, Minecraft): 0=128 … 4=2048. Omitted when 0 so
+  // pre-0.0.0.114 maps keep their exact shape; an old client reading
+  // a zoomed map drops the scale and keeps a valid 128 map.
+  const scale = Math.max(0, Math.min(4, Math.floor(map.scale) || 0));
+  return scale ? { cx, cz, scale } : { cx, cz };
 }
 const mapEqual = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
-const mapCentreFor = (x, z) => ({ // Minecraft map grid: fixed 128 areas
-  cx: Math.floor((x + 64) / 128) * 128, cz: Math.floor((z + 64) / 128) * 128 });
+const mapSize = (scale) => 128 << Math.max(0, Math.min(4, Math.floor(scale) || 0));
+// Minecraft map grid: areas of 128<<scale, centres snapped so a
+// zoomed-out map still contains the area it was zoomed from.
+const mapCentreFor = (x, z, scale = 0) => {
+  const j = mapSize(scale);
+  return { cx: Math.floor((x + 64) / j) * j + j / 2 - 64,
+           cz: Math.floor((z + 64) / j) * j + j / 2 - 64 };
+};
 // Validate a saved/imported slot: real item id, sane count, tool-only
 // durability clamped to the Minecraft max. Garbage becomes empty.
 function cleanSlot(s) {
@@ -3932,11 +3948,13 @@ function cleanSlot(s) {
   if (ench) { out.ench = ench; out.count = 1; } // enchanted gear never stacks
   if (s.id === 154 && ench) out.id = 190; // a book carrying ench is an enchanted book
   if (s.id === 190 && !ench) out.id = 154; // plain 190 is just a book (no dead item)
-  const name = cleanName(s.id, s.name); // anvil names survive saves (0.0.0.84)
-  if (name) { out.name = name; out.count = 1; }
   const map = cleanMap(s.id, s.map); // filled maps remember their area (0.0.0.113)
   if (map) { out.map = map; out.id = 206; out.count = 1; }
   else if (out.id === 206) out.id = 205; // a map with no area is just empty
+  // Name judged against the FINAL id (0.0.0.114 audit): 205+map+name
+  // used to lose the name, 206+name without a map kept a named empty.
+  const name = cleanName(out.id, s.name); // anvil names survive saves (0.0.0.84)
+  if (name) { out.name = name; out.count = 1; }
   return out;
 }
 // Validate a saved/imported armour slot: right piece for the slot only.
@@ -3986,7 +4004,7 @@ function loadInventory() {
         let left = Math.floor(n) - (inventory.slots.slice(27).find((s) => s?.id === id)?.count || 0);
         while (left > 0 && slot < 27) {
           const take = Math.min(stackMax(id), left);
-          inventory.slots[slot++] = { id, count: take }; left -= take;
+          inventory.slots[slot++] = cleanSlot({ id, count: take }); left -= take;
         }
       }
       if (!inventory.slots.some((s) => s && (s.id === 18 || s.id === 19))) {
@@ -4023,6 +4041,8 @@ function invCount(id) { syncInv(); return inventory.counts[id] || 0; }
 function invAdd(id, n, opts = {}) {
   if (id === 190 && !cleanEnch(190, opts.ench)) id = 154; // no dead plain enchanted books
   if (id === 154 && cleanEnch(190, opts.ench)) id = 190;
+  if (id === 206 && !cleanMap(206, opts.map)) id = 205; // no mapless filled maps (audit)
+  if (id === 205 && cleanMap(205, opts.map)) id = 206;
   if (!id || !BLOCKS[id] || [16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115,136,137,138,139,140,141,163,164,165,167,168,170,171,173,174,175,177,178,182,183,184,186,187].includes(id)) return 0; // fluids/gate/crops aren't items
   if (!Number.isFinite(n)) return 0;
   n = Math.trunc(n); if (!n) return 0; // no fractional stacks from remote give
@@ -4541,7 +4561,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,197:2.5,198:22.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,155:2.2,156:1.5,157:5,158:5,159:2,161:1.5,162:2,163:2,164:2,165:2,166:2,167:2,168:2,169:2,170:2,171:2,172:2,173:2,174:2,175:2,176:2,177:2,178:2,180:2.2,181:2,182:2,183:2,184:2,185:2,186:2,187:2,188:1.5,189:1.5,191:3,192:5,193:5,194:3,195:5,199:1.4,203:5}; // obsidian is slow even with diamond (Minecraft 50 hardness)
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,197:2.5,207:2.5,198:22.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,155:2.2,156:1.5,157:5,158:5,159:2,161:1.5,162:2,163:2,164:2,165:2,166:2,167:2,168:2,169:2,170:2,171:2,172:2,173:2,174:2,175:2,176:2,177:2,178:2,180:2.2,181:2,182:2,183:2,184:2,185:2,186:2,187:2,188:1.5,189:1.5,191:3,192:5,193:5,194:3,195:5,199:1.4,203:5}; // obsidian is slow even with diamond (Minecraft 50 hardness)
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -4661,7 +4681,7 @@ const FISH_TINT = { 81: 0x8a5a33, 82: 0x9db8c4, 83: 0xd9a066, 84: 0xe07856, 85: 
   117: 0xa9743f, 118: 0xd97b7b, 119: 0x9a5a3a,
   124: 0xf0a0a8, 125: 0xc97a5a, 126: 0xb84a4a, 127: 0x7a4a30, 128: 0xf4f4f4,
   129: 0xf4efe2, 130: 0xe8dcc0, 131: 0xe8a0a8, 132: 0xc98d54, 160: 0x1e8a6b, 179: 0x17b978,
-  133: 0xf07d1a, 134: 0xc8a165, 135: 0xa9743f, 142: 0x8a5a4a, 143: 0xe8e2d4, 144: 0xf4efe2, 145: 0x8a2a2a, 146: 0x6b7280, 147: 0xc22e22, 148: 0x8a8f98, 150: 0x2456c8, 152: 0x7ac74f, 153: 0xf4efe2, 154: 0x8a4a3a, 190: 0x7c3fc8, 200: 0xd92b2b, 201: 0xb8bec6, 202: 0xf7d154, 204: 0x2a9d8f, 205: 0xe8dcc0, 206: 0xcbb87a }; // farm + animal-drop tints too
+  133: 0xf07d1a, 134: 0xc8a165, 135: 0xa9743f, 142: 0x8a5a4a, 143: 0xe8e2d4, 144: 0xf4efe2, 145: 0x8a2a2a, 146: 0x6b7280, 147: 0xc22e22, 148: 0x8a8f98, 150: 0x2456c8, 152: 0x7ac74f, 153: 0xf4efe2, 154: 0x8a4a3a, 190: 0x7c3fc8, 200: 0xd92b2b, 201: 0xb8bec6, 202: 0xf7d154, 204: 0x2a9d8f, 205: 0xe8dcc0, 206: 0xcbb87a, 207: 0xb08a4f }; // farm + animal-drop tints too
 const drops = [];
 // Shared drops (0.0.0.97): every drop has a uid + owner. The owner
 // simulates it (like mobs) and broadcasts spawn/update/remove; the
@@ -4777,6 +4797,8 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   }
   if (id === 190 && !cleanEnch(190, opts.ench)) id = 154;
   if (id === 154 && cleanEnch(190, opts.ench)) id = 190;
+  if (id === 206 && !cleanMap(206, opts.map)) id = 205; // no mapless filled maps (audit)
+  if (id === 205 && cleanMap(205, opts.map)) id = 206;
   const owner = opts.owner || myNetId();
   // Merge with nearby same-item drop up to 64 (thrown drops stay
   // separate; only same-owner drops merge — the owner is the one
@@ -5609,7 +5631,7 @@ function placeBlock(repeat = false) {
       return;
     }
     const hit = currentTarget();
-    if (!crouching && hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100 || hit.block === 197 || hit.block === 198 || hit.block === 155 || hit.block === 157 || hit.block === 159 || (hit.block >= 101 && hit.block <= 108))) return; // no gate/bed/chest/door/trapdoor/table/anvil flapping (sneak-place repeats, Minecraft)
+    if (!crouching && hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100 || hit.block === 197 || hit.block === 198 || hit.block === 155 || hit.block === 157 || hit.block === 159 || hit.block === 207 || (hit.block >= 101 && hit.block <= 108))) return; // no gate/bed/chest/door/trapdoor/table/anvil flapping (sneak-place repeats, Minecraft)
   }
   if (!repeat && inventory.hotbar[inventory.selected] === 196) {
     if (useNameTag()) return; // naming wins over trading (Minecraft)
@@ -5633,6 +5655,7 @@ function placeBlock(repeat = false) {
     if (hit && hit.block === 155) { swingViewmodel(true); openEnchant(hit); return; }
     if (hit && hit.block === 157) { swingViewmodel(true); openAnvil(hit); return; }
     if (hit && hit.block === 159) { swingViewmodel(true); openGrindstone(hit); return; }
+    if (hit && hit.block === 207) { swingViewmodel(true); openCartography(hit); return; }
     if (hit && hit.block >= 105 && hit.block <= 108) { // trapdoor: swing open/closed
       const next = { 105: 106, 106: 105, 107: 108, 108: 107 }[hit.block];
       const closing = next === 105 || next === 107;
@@ -5770,7 +5793,15 @@ function placeBlock(repeat = false) {
   if (id === 205) { // empty map: use to fill it (Minecraft)
     const centre = mapCentreFor(player.pos.x, player.pos.z);
     if (!creativeMode) invAdd(205, -1);
-    if (!invAdd(206, 1, { map: centre }))
+    // Land in the hand that used it (0.0.0.114 audit): invAdd took the
+    // first empty hotbar slot, so the filled map often appeared in a
+    // different slot and the panel never showed. Offhand use swaps
+    // refs first, so the selected slot is the hand either way.
+    const handIdx = 27 + inventory.selected;
+    if (!creativeMode && !inventory.slots[handIdx]) {
+      inventory.slots[handIdx] = { id: 206, count: 1, map: centre };
+      syncInv(); saveInventory(); renderHotbar(); renderInventory();
+    } else if (!invAdd(206, 1, { map: centre }))
       spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, 206, 1,
         { map: centre, pickupDelay: 1.2 });
     voxAudio.play?.('craft'); showBlockName(206);
@@ -6791,6 +6822,132 @@ document.addEventListener('keydown', (e) => {
 window.VoxGrindstone.open = openGrindstone;
 window.VoxGrindstone.close = closeGrindstone;
 window.VoxGrindstone.isOpen = () => Boolean(grindState.open);
+
+// ---- Cartography table panel (0.0.0.114, Minecraft) -----------------------
+// Hold a filled map (either hand) and use the table: zoom out with
+// 1 paper (128 -> 256 -> 512 -> 1024 -> 2048, centre re-snapped to
+// the bigger grid so the old area stays inside, like Minecraft) or
+// clone with 1 empty map (same centre/scale/name — both players can
+// carry the same map). No locking: that needs glass panes, not in
+// yet, documented in help/README. Buttons re-render after every
+// action; distance/death/block revalidated per click like the anvil.
+const cartoState = { open: null, panel: null };
+function cartoInfo() {
+  const slot = heldMapSlot();
+  if (!slot) return null;
+  const scale = slot.map.scale || 0;
+  return { slot, scale, size: mapSize(scale),
+    paper: invCount(153), empty: invCount(205) };
+}
+function cartoZoom() {
+  const info = cartoInfo();
+  if (!info) return { ok: false, why: '📐 Hold a filled map, then use the cartography table.' };
+  if (info.scale >= 4)
+    return { ok: false, why: '🗺️ This map is already zoomed out fully (2048×2048).' };
+  if (!creativeMode && invCount(153) < 1)
+    return { ok: false, why: '📐 Zooming out needs 1 paper.' };
+  const nc = mapCentreFor(info.slot.map.cx, info.slot.map.cz, info.scale + 1);
+  if (!creativeMode) invAdd(153, -1);
+  info.slot.map = { cx: nc.cx, cz: nc.cz, scale: info.scale + 1 };
+  syncInv(); saveInventory(); renderHotbar(); renderInventory();
+  voxAudio.play?.('craft');
+  addChatMessage('Voxemere',
+    `🗺️ Map zoomed out — now ${mapSize(info.scale + 1)}×${mapSize(info.scale + 1)} centred ${nc.cx}, ${nc.cz}.`);
+  return { ok: true };
+}
+function cartoClone() {
+  const info = cartoInfo();
+  if (!info) return { ok: false, why: '📐 Hold a filled map, then use the cartography table.' };
+  if (!creativeMode && invCount(205) < 1)
+    return { ok: false, why: '📐 Cloning needs 1 empty map.' };
+  const copy = { ...info.slot.map }, name = info.slot.name;
+  if (!creativeMode) invAdd(205, -1);
+  if (!invAdd(206, 1, { map: copy, name }))
+    spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, 206, 1,
+      { map: copy, name, pickupDelay: 1.2 });
+  voxAudio.play?.('craft');
+  addChatMessage('Voxemere',
+    `🗺️ Map cloned — ${info.size}×${info.size} centred ${copy.cx}, ${copy.cz}. Give the copy to your partner.`);
+  return { ok: true };
+}
+function renderCartography() {
+  if (!cartoState.open || !cartoState.panel) return;
+  const info = cartoInfo();
+  const heldEl = cartoState.panel.querySelector('#carto-held');
+  const optsEl = cartoState.panel.querySelector('#carto-opts');
+  if (!info) {
+    heldEl.textContent = 'Hold a filled map (either hand), then use the cartography table to zoom it out or clone it.';
+    optsEl.innerHTML = '';
+    return;
+  }
+  heldEl.textContent = `Holding: ${slotName(info.slot)} — ${info.size}×${info.size} centred ${info.slot.map.cx}, ${info.slot.map.cz}`;
+  const btn = (action, label, afford) =>
+    `<button class="carto-opt" data-action="${action}" ${afford ? '' : 'disabled'}
+      style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px;
+      background:${afford ? '#3d4451' : '#555'};color:#f2f5f9;border:2px solid #9aa7b8;
+      cursor:${afford ? 'pointer' : 'not-allowed'};font:700 15px system-ui">${label}</button>`;
+  let html = '';
+  html += info.scale >= 4
+    ? '<p>Already zoomed out fully (2048×2048).</p>'
+    : btn('zoom', `📐 Zoom out to ${mapSize(info.scale + 1)}×${mapSize(info.scale + 1)}` +
+        `<span style="float:right">1 paper · have ${info.paper}</span>`,
+        creativeMode || info.paper >= 1);
+  html += btn('clone', '🗺️ Clone this map' +
+      `<span style="float:right">1 empty map · have ${info.empty}</span>`,
+      creativeMode || info.empty >= 1);
+  optsEl.innerHTML = html;
+}
+function openCartography(hit) {
+  if (!hit || hit.block !== 207) return false;
+  if (!cartoState.panel) {
+    const d = document.createElement('div');
+    d.id = 'carto-panel';
+    d.innerHTML = `<style>
+      #carto-panel{position:fixed;inset:0;z-index:86;display:none;place-items:center;background:rgba(10,8,6,.55)}
+      #carto-panel .carto-card{background:#c6c6c6;border:3px solid #555;box-shadow:inset 0 0 0 2px #fff;
+        padding:14px;width:min(94vw,440px);max-height:92dvh;box-sizing:border-box;overflow:auto;color:#222;font:600 14px system-ui}
+      #carto-panel h3{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+      </style>
+      <div class="carto-card"><h3>📐 Cartography Table
+      <button id="carto-close" aria-label="Close cartography table">✕</button></h3>
+      <p id="carto-held"></p><div id="carto-opts"></div>
+      <p style="opacity:.75">Zooming out re-centres the map on the bigger grid, like Minecraft — the old area stays inside. A clone is the same map, name and all: hand it to your partner.</p></div>`;
+    document.body.appendChild(d);
+    cartoState.panel = d;
+    d.addEventListener('click', (e) => {
+      if (e.target.id === 'carto-close' || e.target === d) { closeCartography(); return; }
+      const b = e.target.closest?.('.carto-opt');
+      if (!b || !cartoState.open) return;
+      const { x, y, z } = cartoState.open;
+      if (window.VoxGame?.isDead?.() || world.getBlock(x, y, z) !== 207 ||
+          Math.hypot(x + .5 - player.pos.x, y + .5 - player.pos.y, z + .5 - player.pos.z) > 6) {
+        closeCartography(); return;
+      }
+      const r = b.dataset.action === 'zoom' ? cartoZoom() : cartoClone();
+      if (!r.ok) { voxAudio.play?.('error'); addChatMessage('Voxemere', r.why); }
+      renderCartography();
+    });
+  }
+  cartoState.open = { x: hit.x, y: hit.y, z: hit.z };
+  cartoState.panel.style.display = 'grid';
+  document.exitPointerLock?.();
+  renderCartography();
+  voxAudio.play?.('place');
+  return true;
+}
+function closeCartography() {
+  cartoState.open = null;
+  if (cartoState.panel) cartoState.panel.style.display = 'none';
+}
+document.addEventListener('keydown', (e) => {
+  if (cartoState.open && (e.code === 'Escape' || e.code === 'KeyE')) {
+    e.preventDefault(); e.stopPropagation(); closeCartography();
+  }
+}, true);
+window.VoxCartography = { open: openCartography, close: closeCartography,
+  isOpen: () => Boolean(cartoState.open), info: cartoInfo,
+  zoom: cartoZoom, clone: cartoClone };
+
 
 // ---- Villager trading (0.0.0.88, professions + levels 0.0.0.90) ----
 // Use a villager to trade emeralds. Every villager has a profession
@@ -8466,6 +8623,7 @@ function blastResistance(b) {
   if (b === 36) return 3.5;                        // furnace
   if (b === 100 || b === 197) return 2.5;        // chest/barrel (Minecraft)
   if (b === 198) return 600;                      // ender chest (Minecraft)
+  if (b === 207) return 2.5; // cartography table (Minecraft)
   if ([4, 5, 15, 77, 78, 79, 101, 102, 103, 104, 105, 106, 107, 108,
        109, 110, 111, 112, 113, 114, 115].includes(b)) return 3; // wood family
   if (b === 156) return 1.5;                        // bookshelf (Minecraft)
@@ -11388,7 +11546,7 @@ function blockIdFromName(name) {
         trapdoor: 'oak trapdoor', stairs: 'oak stairs',
         slab: 'oak slab', lapis: 'lapis lazuli', 'lapis ore': 'lapis lazuli ore',
         redstone: 'redstone dust', 'redstone block': 'block of redstone',
-        'enchantment table': 'enchanting table' }[n] || n;
+        'enchantment table': 'enchanting table', 'filled map': 'map' }[n] || n;
   if (n === 'air') return 0;
   const byId = parseInt(n, 10);
   if (String(byId) === n && BLOCKS[byId]) return byId;
@@ -11587,7 +11745,7 @@ const voxGameHooks = {
     localCharacter.anim.emoteSeq=(localCharacter.anim.emoteSeq||0)+1; },
   onDeath: (by, keepInventory) => { killCharacter(localCharacter); dismountBoat(false);
     toggleInventory(false); player.burning = 0; player.air = 15;
-    closeChest(); closeEnchant(); closeAnvil(); closeGrindstone(); closeTrade();
+    closeChest(); closeEnchant(); closeAnvil(); closeGrindstone(); closeCartography(); closeTrade();
     document.body.classList.remove('chat-open');
     document.getElementById('chat-suggest')?.classList.add('hidden');
     if (!keepInventory && !creativeMode) { // Minecraft default: death drops everything
@@ -11617,7 +11775,7 @@ const voxUIHooks = {
   setCamera: (mode) => setCameraMode(mode === 'first' ? 0 : mode === 'front' ? 2 : 1),
   quitToMenu: () => {
     savePlayerState(true); saveDropsNow(); saveBoats(); // flush before started=false blocks saves
-    closeChest(); closeEnchant(); closeAnvil(); closeGrindstone(); closeTrade();
+    closeChest(); closeEnchant(); closeAnvil(); closeGrindstone(); closeCartography(); closeTrade();
     started = false;
     document.body.classList.add('menu-open');
     startCard.classList.remove('hidden');
@@ -12240,7 +12398,7 @@ chatForm.addEventListener('submit', async (e) => {
       } else {
         const id = blockIdFromName(fillMatch[7]);
         if (id === null) addChatMessage('Voxemere', `Unknown block: ${fillMatch[7]}`);
-        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
+        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203, 207].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
         else {
           const res = world.fill(c1[0], c1[1], c1[2], c2[0], c2[1], c2[2], id);
           addChatMessage('Voxemere', res.ok
@@ -12487,7 +12645,7 @@ window.visualViewport?.addEventListener('resize', onResize);
       .filter(([id, b]) => b.name !== 'air' && (forGive
         ? ![16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115,136,137,138,139,140,141,163,164,165,167,168,170,171,173,174,175,177,178,182,183,184,186,187].includes(+id)
         // setblock/fill: only placeable world ids + air (0.0.0.64)
-        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,136,137,138,139,140,141,147,149,151,152,155,156,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,180,181,182,183,184,185,186,187,188,189,191,192,193,194,195,197,198,199,203].includes(+id))))
+        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,136,137,138,139,140,141,147,149,151,152,155,156,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,180,181,182,183,184,185,186,187,188,189,191,192,193,194,195,197,198,199,203,207].includes(+id))))
       .map(([, b]) => b.name.replace(/ /g, '_'))), ...(forGive ? [] : ['air'])];
     let list = [];
     if (cmd === 'gamemode' && argIndex === 0) list = ['survival','creative','adventure','spectator'];
@@ -12792,7 +12950,22 @@ const MAP_COLOURS = { 1:'#5da83c', 2:'#8a5f3c', 3:'#7d7d7d', 4:'#6b4a2a',
   158:'#e8e8e8', 159:'#7d7d7d', 161:'#8d9299', 179:'#17b978', 180:'#17b978',
   188:'#5a7a5a', 189:'#6f757c', 191:'#f7d154', 192:'#7de8e0', 193:'#17b978',
   194:'#2456c8', 195:'#2a2a2a', 197:'#a9743f', 198:'#2a1a3a', 199:'#c22e22',
-  203:'#c22e22' };
+  203:'#c22e22', 207:'#b08a4f',
+  // Stairs/slabs/crops/door variants (0.0.0.114 audit: grey fallback
+  // made stair/slab roofs read as stone)
+  79:'#b08a4f', 102:'#b08a4f', 103:'#b08a4f', 104:'#b08a4f',
+  106:'#b08a4f', 107:'#b08a4f', 108:'#b08a4f',
+  109:'#b08a4f', 110:'#b08a4f', 111:'#b08a4f', 112:'#b08a4f',
+  113:'#b08a4f', 114:'#b08a4f', 115:'#b08a4f',
+  136:'#7ab648', 137:'#9acD32', 138:'#e8c84a',
+  139:'#7ab648', 140:'#9acD32', 141:'#c8a165',
+  162:'#8d9299', 163:'#8d9299', 164:'#8d9299', 165:'#8d9299',
+  166:'#8d9299', 167:'#8d9299', 168:'#8d9299',
+  169:'#7d7d7d', 170:'#7d7d7d', 171:'#7d7d7d',
+  172:'#6f6f6f', 173:'#6f6f6f', 174:'#6f6f6f', 175:'#6f6f6f',
+  176:'#6f6f6f', 177:'#6f6f6f', 178:'#6f6f6f',
+  181:'#9a4a3a', 182:'#9a4a3a', 183:'#9a4a3a', 184:'#9a4a3a',
+  185:'#9a4a3a', 186:'#9a4a3a', 187:'#9a4a3a' };
 let mapTerrainCache = null, mapTerrainAt = 0, mapLastRender = null;
 function heldMapSlot() {
   const main = inventory.slots[27 + inventory.selected];
@@ -12805,15 +12978,22 @@ function sampleMapTerrain(centre) {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const g = c.getContext('2d');
   const heights = new Float32Array(64 * 64);
+  // Scale (0.0.0.114): same 64x64 samples over a bigger area — a
+  // zoomed map samples every size/64 blocks, so cost is unchanged.
+  const size = mapSize(centre.scale), step = size / 64, half = size / 2;
   for (let pz = 0; pz < 64; pz++) for (let px = 0; px < 64; px++) {
-    const wx = centre.cx - 64 + px * 2, wz = centre.cz - 64 + pz * 2;
+    const wx = centre.cx - half + px * step, wz = centre.cz - half + pz * step;
     const t = world.topBlockAt ? world.topBlockAt(wx, wz) : { id: 0, y: -1 };
     const top = t.id, topY = t.y;
     heights[pz * 64 + px] = topY;
     // Ocean: solid seabed below the surface plane reads as water.
-    let col = (topY >= 0 && topY < 12 && world.oceanTop?.(wx, wz) !== null &&
-               world.oceanTop?.(wx, wz) !== undefined)
-      ? '#2f5fd0' : (MAP_COLOURS[top] || '#7d7d7d');
+    // oceanTop once per pixel (0.0.0.114 audit: it was called twice,
+    // each a getBlock scan — ocean maps paid double every resample).
+    let col = MAP_COLOURS[top] || '#7d7d7d';
+    if (topY >= 0 && topY < 12) {
+      const ot = world.oceanTop?.(wx, wz);
+      if (ot !== null && ot !== undefined) col = '#2f5fd0';
+    }
     g.fillStyle = col; g.fillRect(px, pz, 1, 1);
   }
   // Height shading: brighter where the ground rises to the north.
@@ -12837,47 +13017,53 @@ function renderMap() {
     !window.VoxGame?.isDead?.() &&
     !document.body.classList.contains('menu-open');
   el.style.display = show ? 'block' : 'none';
+  document.body.classList.toggle('map-open', show); // dial shifts left
   if (!show) { mapLastRender = null; return; }
   const centre = slot.map, now = performance.now();
+  const scale = centre.scale || 0, size = mapSize(scale);
   if (!mapTerrainCache || mapTerrainCache.cx !== centre.cx ||
-      mapTerrainCache.cz !== centre.cz || now - mapTerrainAt > 2000) {
+      mapTerrainCache.cz !== centre.cz || mapTerrainCache.scale !== scale ||
+      now - mapTerrainAt > 2000) {
     const t0 = performance.now();
-    mapTerrainCache = { cx: centre.cx, cz: centre.cz,
+    mapTerrainCache = { cx: centre.cx, cz: centre.cz, scale,
       canvas: sampleMapTerrain(centre), ms: performance.now() - t0 };
     mapTerrainAt = now;
   }
   const cv = el.querySelector('canvas'), g = cv.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.drawImage(mapTerrainCache.canvas, 0, 0, 128, 128);
-  const toPx = (x, z) => [(x - (centre.cx - 64)) / 128 * 128,
-                          (z - (centre.cz - 64)) / 128 * 128];
+  const toPx = (x, z) => [(x - (centre.cx - size / 2)) / size * 128,
+                          (z - (centre.cz - size / 2)) / size * 128];
+  // Off-map markers clamp to the border (Minecraft) instead of
+  // vanishing (0.0.0.114 audit) — you can see which way to walk.
+  const clampPx = (v) => Math.max(4, Math.min(124, v));
   for (const r of remotePlayers.values()) { // partner marker
     if (r.dead) continue;
     const rp = r.character.group.position;
     const [mx, mz] = toPx(rp.x, rp.z);
-    if (mx < 0 || mx > 128 || mz < 0 || mz > 128) continue;
     g.fillStyle = locatorColourFor(r.username, r.locatorColour);
     g.strokeStyle = '#000'; g.lineWidth = 1;
-    g.beginPath(); g.arc(mx, mz, 3.5, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath(); g.arc(clampPx(mx), clampPx(mz), 3.5, 0, Math.PI * 2); g.fill(); g.stroke();
   }
   const [mx, mz] = toPx(player.pos.x, player.pos.z);
   const inside = mx >= 0 && mx <= 128 && mz >= 0 && mz <= 128;
-  if (inside) { // you: white arrow pointing where you face (north up)
-    g.save(); g.translate(mx, mz); g.rotate(-player.yaw);
+  { // you: white arrow pointing where you face (north up), clamped
+    // to the edge when off the map
+    g.save(); g.translate(clampPx(mx), clampPx(mz)); g.rotate(-player.yaw);
     g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(0, -6); g.lineTo(4, 5); g.lineTo(0, 2.5);
     g.lineTo(-4, 5); g.closePath(); g.fill(); g.stroke(); g.restore();
   }
   const label = el.querySelector('.map-label');
   if (label) label.textContent = inside
-    ? `🗺️ ${centre.cx}, ${centre.cz}`
-    : `🗺️ ${centre.cx}, ${centre.cz} · off map`;
-  mapLastRender = { cx: centre.cx, cz: centre.cz, inside,
+    ? `🗺️ ${size}×${size} · ${centre.cx}, ${centre.cz}`
+    : `🗺️ ${size}×${size} · ${centre.cx}, ${centre.cz} · off map`;
+  mapLastRender = { cx: centre.cx, cz: centre.cz, scale, size, inside,
     sampleMs: mapTerrainCache.ms, marker: [mx, mz] };
 }
 setInterval(renderMap, 250);
 window.VoxMap = { centreFor: mapCentreFor, held: heldMapSlot,
-  lastRender: () => mapLastRender };
+  size: mapSize, lastRender: () => mapLastRender };
 renderXP();
 (()=>{const i=document.getElementById('locator-colour'); if(!i)return;
   i.value=locatorColourFor(myUsername,myLocatorColour);
@@ -13240,13 +13426,13 @@ function applySavedState(s) {
       inventory.slots = Array.from({length:36},()=>null);
       const hot = Array.isArray(s.inventory.hotbar) ? s.inventory.hotbar : [];
       hot.slice(0,9).forEach((id,i)=>{ if(cleanSlot({id,count:1}) && s.inventory.counts[id]>0)
-        inventory.slots[27+i]={id,count:Math.min(stackMax(id),Math.floor(s.inventory.counts[id]))}; });
+        inventory.slots[27+i]=cleanSlot({id,count:Math.min(stackMax(id),Math.floor(s.inventory.counts[id]))}); });
       let slot=0;
       for (const [idS,n] of Object.entries(s.inventory.counts)) {
         const id=+idS; if(!cleanSlot({id,count:1}) || !(n>0)) continue; // no fluids/gate/crops
         let left=Math.floor(n)-(inventory.slots.slice(27).find((sl)=>sl?.id===id)?.count||0);
         while(left>0 && slot<27){ const take=Math.min(stackMax(id),left);
-          inventory.slots[slot++]={id,count:take}; left-=take; }
+          inventory.slots[slot++]=cleanSlot({id,count:take}); left-=take; }
       }
     }
     inventory.selected = cleanSelected(s.inventory.selected);
