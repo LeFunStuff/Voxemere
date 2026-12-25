@@ -138,6 +138,7 @@ export const BLOCKS = {
   35: { name: 'coal',           tiles: { top: 12, side: 12, bottom: 12 }, solid: false, opaque: false, item: true },
   36: { name: 'furnace',        tiles: { top: 11, side: 10, bottom: 11 }, solid: true,  opaque: true  },
   37: { name: 'charcoal',       tiles: { top: 12, side: 12, bottom: 12 }, solid: false, opaque: false, item: true },
+  38: { name: 'torch',          tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false },
 };
 
 // ---- deterministic noise ---------------------------------------------------
@@ -522,7 +523,7 @@ export function createWorld(opts = {}) {
     const glowPts = [];
     for (let y = 0; y <= Math.min(chunk.maxY ?? 0, WORLD_HEIGHT - 1); y++)
       for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++)
-        if (data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] === 12 && glowPts.length < 96)
+        if ((data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] === 12 || data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] === 38) && glowPts.length < 96) // glow + torch light
           glowPts.push([lx + 0.5, y + 0.5, lz + 0.5]);
     const colTop = new Int16Array((CHUNK_SIZE + 2) * (CHUNK_SIZE + 2));
     for (let lz = -1; lz <= CHUNK_SIZE; lz++) for (let lx = -1; lx <= CHUNK_SIZE; lx++) {
@@ -539,7 +540,29 @@ export function createWorld(opts = {}) {
         for (let lx = 0; lx < CHUNK_SIZE; lx++) {
           const idx = (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
           const b = data[idx];
-          if (!b || b >= 16) continue; // water gets its own translucent mesh; items never placed
+          if (!b || BLOCKS[b].item || BLOCKS[b].liquid) continue; // items/fluids never cube-meshed (0.0.0.50: was b>=16, which made coal ore/furnace invisible)
+          if (b === 38) { // torch: crossed warm quads, no collision (Minecraft)
+            for (const [dx, dz] of [[1, 0], [0, 1]]) {
+              if (vCount + 4 > cap) grow();
+              const ndx = vCount, tCol = 13 % 4, tRow = Math.floor(13 / 4);
+              const cs = [[-dx * 0.11, 0, -dz * 0.11, 0, 0, 0.55], [dx * 0.11, 0, dz * 0.11, 1, 0, 0.55],
+                          [dx * 0.11, 0.62, dz * 0.11, 1, 1, 1.6], [-dx * 0.11, 0.62, -dz * 0.11, 0, 1, 1.6]];
+              for (const c of cs) {
+                const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                positions[vi] = lx + 0.5 + c[0]; positions[vi + 1] = y + c[1]; positions[vi + 2] = lz + 0.5 + c[2];
+                normals[vi] = 0; normals[vi + 1] = 1; normals[vi + 2] = 0;
+                uvs[ui] = (tCol + inset + c[3] * (1 - 2 * inset)) / 4;
+                uvs[ui + 1] = 1 - (tRow + 1 - (inset + c[4] * (1 - 2 * inset))) / 5;
+                colours[vi] = 1.55 * c[5]; colours[vi + 1] = 0.92 * c[5]; colours[vi + 2] = 0.42 * c[5];
+                vCount++;
+              }
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 3;
+              indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx;
+              indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2; indices[iCount++] = ndx;
+            }
+            continue;
+          }
           const def = BLOCKS[b];
           const interior = lx > 0 && lx < CHUNK_SIZE - 1 && lz > 0 && lz < CHUNK_SIZE - 1;
           for (let fi = 0; fi < 6; fi++) {
@@ -720,7 +743,7 @@ export function createWorld(opts = {}) {
             flatQuad(lx + 1 - ox, top + 1.02, lz + 1 - oz, 0.10, 11, v * 0.85, v * 0.85, v * 0.9);
         } else if (topBlock !== 1) {
           // sand/gravel: no tufts/flowers
-        } else if (h < 0.17) { // tuft, varied height/width/hue; some tall grass
+        } else if (h < 0.11) { // tuft, varied height/width/hue; some tall grass
           decorCount++;
           const v = 0.85 + hash3(wx, top, wz, 827) * 0.35;
           const tall = hash3(wx, top, wz, 849) > 0.82;
@@ -728,7 +751,7 @@ export function createWorld(opts = {}) {
           const ww = tall ? 0.13 : 0.15 + hash3(wx, top, wz, 853) * 0.07;
           quad(lx + ox, top + 1, lz + oz, 1, 0, ww, hh, 7, 0.55 * v, 1.05 * v, 0.42 * v, 1.3);
           quad(lx + ox, top + 1, lz + oz, 0, 1, ww, hh * 0.92, 7, 0.55 * v, 1.05 * v, 0.42 * v, 1.3);
-        } else if (h < 0.17 + flowerP) { // flower: green stem cross + coloured head
+        } else if (h < 0.11 + flowerP) { // flower: green stem cross + coloured head
           decorCount++;
           quad(lx + ox, top + 1, lz + oz, 1, 0, 0.07, 0.34, 0, 0.35, 0.85, 0.30, 1.1);
           const cols = [[1.5,0.35,0.35],[1.5,1.25,0.30],[1.45,1.45,1.45],[1.25,0.55,1.35]];
@@ -1179,7 +1202,7 @@ export function createWorld(opts = {}) {
       else                                { z += stepZ; t = tMaxZ; tMaxZ += tDeltaZ; nx = 0; ny = 0; nz = -stepZ; }
       if (t > maxDist) break;
       const b = getBlock(x, y, z);
-      if (b && BLOCKS[b].solid) return { x, y, z, block: b, nx, ny, nz, dist: t };
+      if (b && (BLOCKS[b].solid || b === 38)) return { x, y, z, block: b, nx, ny, nz, dist: t }; // torch targetable (Minecraft)
     }
     return null;
   }
