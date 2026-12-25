@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.103**
+**Version 0.0.0.104**
 
 ## Play
 
@@ -11,6 +11,33 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.104
+
+- **Your stuff stays yours on a shared device.** Villagers (with
+  their profession and level), name-tagged mobs, dropped items
+  (including death gear), boats and your bed spawn are now saved
+  per identity — account or guest name — like your inventory
+  already was. Switching account or playing as guest on the same
+  device no longer adopts (and then overwrites) the other
+  identity's levelled librarian, named sheep or death drops.
+  Existing saves migrate automatically: the first identity to
+  play after updating claims the old shared store. Save
+  export/import carries only your identity's stores and leaves
+  other identities' stores on the device untouched.
+- **Opening the page no longer erases anything.** Closing the tab
+  from the menu (or tapping the update banner there) used to wipe
+  saved drops, boats and villagers, because the unload save ran
+  before Play was tapped. It doesn't any more. Falling sand/anvils
+  saved mid-fall also can't duplicate on a quick quit.
+- **Thrown eggs and ender pearls are visible to your partner** —
+  they see the flight and the splat; you still own the hatch roll
+  and the teleport. Eggs also stop tunnelling through walls on
+  low-FPS phones.
+- **Honest `/execute`.** It used to silently ignore its target and
+  run the command as you (`/execute as Gold run give @s diamond`
+  gave *you* the diamond). Now only self execution runs; targeting
+  another player refuses with a message instead.
 
 ## What's new in 0.0.0.103
 
