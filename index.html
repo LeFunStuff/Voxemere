@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.42</title>
+<title>Voxemere 0.0.0.43</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -725,7 +725,7 @@
   body.chat-open #chat-log div { opacity:1 !important; }
   body.chat-open #chat-form { display:flex !important; gap:6px; }
   body.chat-open #chat-input { flex:1; padding:11px; font-size:15px; }
-  #chat-suggest { background:rgba(0,0,0,.82); border:1px solid #555; margin-bottom:6px;
+  #chat-suggest { background:rgba(0,0,0,.82); border:1px solid #555; margin-bottom:6px; max-height:38dvh; overflow-y:auto; max-width:min(440px,92vw);
     max-height:38dvh; overflow-y:auto; pointer-events:auto; }
   #chat-suggest div { padding:7px 10px; color:#fff; cursor:pointer; font-size:13px;
     border-bottom:1px solid rgba(255,255,255,.12); }
@@ -1429,7 +1429,7 @@ body.settings-open .menu-account{visibility:hidden}
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.42</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.43</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory · hold C zoom · Q drop · double-tap W sprint · water bucket = MLG · Chat /tp &lt;player&gt;</div>
@@ -1498,7 +1498,7 @@ body.settings-open .menu-account{visibility:hidden}
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.42</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.43</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1593,7 +1593,7 @@ body.settings-open .menu-account{visibility:hidden}
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.42 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.43 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1606,7 +1606,7 @@ body.settings-open .menu-account{visibility:hidden}
 <li>Creative: double-tap Jump or F to fly, hold Jump up / Crouch down</li>
 <li>Commands: type /help in chat · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.42';
+<script>window.__VOX_VERSION='0.0.0.43';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1629,7 +1629,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.42';
+const VOXEMERE_VERSION = '0.0.0.43';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1689,6 +1689,57 @@ const sky = new THREE.Mesh(
   })
 );
 scene.add(sky);
+
+// ---- Weather: rain/thunder streaks around the player (/weather) ----
+let weatherMode = 'clear';
+const WEATHER_GREY_TOP = new THREE.Color(0x4a5a6a), WEATHER_GREY_HOR = new THREE.Color(0x8a9aa8);
+const rainCount = isTouchDevice ? 420 : 900;
+const rainPos = new Float32Array(rainCount * 6);
+const rainSeed = [];
+for (let i = 0; i < rainCount; i++) {
+  rainSeed.push({ x: (Math.random() - 0.5) * 44, y: Math.random() * 26, z: (Math.random() - 0.5) * 44,
+    v: 17 + Math.random() * 7 });
+}
+const rainGeo = new THREE.BufferGeometry();
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rainLines = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({
+  color: 0xaac8e8, transparent: true, opacity: 0.55, depthWrite: false }));
+rainLines.visible = false; rainLines.frustumCulled = false;
+scene.add(rainLines);
+let lightningAt = 0, lightningFlash = 0;
+function updateWeatherFx(dt, now) {
+  const raining = weatherMode !== 'clear' && started;
+  rainLines.visible = raining;
+  if (raining) {
+    const slant = weatherMode === 'thunder' ? 0.16 : 0.08;
+    for (let i = 0; i < rainCount; i++) {
+      const d = rainSeed[i];
+      d.y -= d.v * dt; d.x += slant * d.v * dt * 0.4;
+      if (d.y < -2) { d.y = 24 + Math.random() * 4;
+        d.x = (Math.random() - 0.5) * 44; d.z = (Math.random() - 0.5) * 44; }
+      const x = player.pos.x + d.x, y = player.pos.y + d.y, z = player.pos.z + d.z;
+      rainPos.set([x, y, z, x - slant * 0.5, y + 0.52, z], i * 6);
+    }
+    rainGeo.attributes.position.needsUpdate = true;
+    rainLines.material.opacity = weatherMode === 'thunder' ? 0.62 : 0.44;
+    if (weatherMode === 'thunder' && now > lightningAt) {
+      lightningAt = now + 4000 + Math.random() * 9000;
+      lightningFlash = 1;
+      voxAudio.play?.('error');
+    }
+  }
+  if (lightningFlash > 0) {
+    lightningFlash = Math.max(0, lightningFlash - dt * 7);
+    hemi.intensity += lightningFlash * 1.6;
+    sun.intensity += lightningFlash * 1.2;
+  }
+}
+window.VoxWeather = {
+  set: (m) => { weatherMode = ['clear', 'rain', 'thunder'].includes(m) ? m : 'clear';
+    return weatherMode; },
+  get: () => weatherMode,
+  raining: () => weatherMode !== 'clear'
+};
 
 // A few soft, flat, stylised clouds drifting slowly. They wrap around the
 // player so the sky always feels alive without ever changing colour.
@@ -2432,8 +2483,10 @@ let spawnProtectUntil = 0;
 const spawnProtected = () => performance.now() < spawnProtectUntil;      // Space / touch Jump held (fly up)
 let lastJumpTap = 0;       // double-tap jump toggles flight
 let flyEnabledAt = 0;
+const canFlyMode = () => creativeMode || window.VoxGame?.gamemode?.() === 'spectator';
+const noBuildMode = () => ['adventure', 'spectator'].includes(window.VoxGame?.gamemode?.());
 function setFlying(on, quiet) {
-  flying = Boolean(on && creativeMode);
+  flying = Boolean(on && canFlyMode());
   if (flying) flyEnabledAt = performance.now();
   if (flying) { player.vel.y = Math.max(player.vel.y, 0); player.peakY = player.pos.y; }
   else player.peakY = player.pos.y;
@@ -2449,6 +2502,7 @@ function setFlying(on, quiet) {
 function setCreative(on, quiet) {
   creativeMode = Boolean(on);
   document.body.classList.toggle('creative', creativeMode);
+  if (window.VoxGame?.gamemode?.() === 'spectator') setFlying(true, true);
   const ct = document.getElementById('creative-toggle');
   if (ct) ct.checked = creativeMode;
   if (!creativeMode && flying) setFlying(false, true);
@@ -2477,7 +2531,7 @@ function jumpTap() {
   const now = performance.now();
   // Tapping Space to rise must not toggle flight off: tighter window,
   // and no toggle-off within 1.2s of enabling flight (e.g. via F).
-  if (creativeMode && now - lastJumpTap < 300 &&
+  if (canFlyMode() && now - lastJumpTap < 300 &&
       !(flying && now - flyEnabledAt < 1200)) { setFlying(!flying); lastJumpTap = 0; return; }
   lastJumpTap = now;
   player.jumpBuffer = 0.14;
@@ -2849,7 +2903,7 @@ function updateBreaking(dt) {
       a.array[j*3]+=b.vel[j][0]*dt; a.array[j*3+1]+=b.vel[j][1]*dt; a.array[j*3+2]+=b.vel[j][2]*dt; }
     a.needsUpdate=true; b.pts.material.opacity=Math.max(0,b.life/.7);
     if(b.life<=0){ scene.remove(b.pts); b.pts.geometry.dispose(); b.pts.material.dispose(); particleBursts.splice(i,1);} }
-  if (!breaking.active || !started || inventoryOpen) { if (!breaking.active) crackMesh.visible=false; return; }
+  if (!breaking.active || !started || inventoryOpen || noBuildMode()) { if (!breaking.active || noBuildMode()) crackMesh.visible=false; return; }
   const hit = currentTarget();
   if (!hit || (hit.block === 11 && !creativeMode)) { stopBreaking(); breaking.active = true; return; }
   const key = `${hit.x},${hit.y},${hit.z}`;
@@ -2989,7 +3043,7 @@ function dropHeld(all = false) { // Minecraft Q / Ctrl+Q
     { thrown: true, pickupDelay: 1.2, vel: new THREE.Vector3(d.x*5, d.y*5 + 2.2, d.z*5) });
   swingViewmodel(); voxAudio.play?.('click'); return true;
 }
-function mineBlock() { if (window.VoxGame?.isDead?.()) return; swingViewmodel();
+function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; swingViewmodel();
   const hit = currentTarget();
   if (!hit || (hit.block === 11 && !creativeMode)) { if (hit) voxAudio.play?.('error'); return; }
   world.setBlock(hit.x, hit.y, hit.z, 0, { broadcast: true }); blockPop(hit.x,hit.y,hit.z,false);
@@ -3172,7 +3226,7 @@ function updateSurvival(dt) {
   }
   // Burning: lava ignites; fire ticks 1 HP/s; water extinguishes instantly.
   if (player.inLava && !creativeMode) player.burning = 8;
-  if (player.inWater || headInWater()) player.burning = 0;
+  if (player.inWater || headInWater() || window.VoxWeather?.raining?.()) player.burning = 0;
   const fireEl = document.getElementById('fire-overlay');
   if (player.burning > 0 && !creativeMode) {
     player.burning -= dt;
@@ -3184,7 +3238,7 @@ function updateSurvival(dt) {
   } else fireEl?.classList.remove('burning');
 }
 
-function placeBlock() { if (window.VoxGame?.isDead?.()) return; swingViewmodel(true); syncInv();
+function placeBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; swingViewmodel(true); syncInv();
   if (!player.ridingBoat) { const nb = nearestBoat(); if (nb && inventory.hotbar[inventory.selected] !== 23) { mountBoat(nb); return; } }
   const id = inventory.hotbar[inventory.selected];
   if (!id) return; // empty hand
@@ -3644,7 +3698,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyC') zoomHeld = true; // hold C = zoom
   if (started && e.code === 'KeyE') toggleInventory();
   if (started && /^Digit[1-9]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
-  if (started && e.code === 'KeyF') { if (creativeMode) setFlying(!flying); else if (!window.VoxGame?.attack?.()) startBreaking(); }
+  if (started && e.code === 'KeyF') { if (canFlyMode()) setFlying(!flying); else if (!window.VoxGame?.attack?.()) startBreaking(); }
   if (started && e.code === 'KeyR') placeBlock();
   if (started && e.code === 'KeyQ') dropHeld(e.ctrlKey || e.metaKey);
   if (started && e.code === 'KeyW') { const now = performance.now();
@@ -3914,7 +3968,8 @@ function step(dt) {
   const speed = (flying ? (sprinting ? 16 : 10.5)
     : player.inWater || player.inLava ? (sprinting ? 4.6 : 3.4)
     : crouching ? WALK_SPEED * 0.32 : sprinting ? SPRINT_SPEED : WALK_SPEED) *
-    (joy.active ? Math.max(0.25, joy.mag) : 1);
+    (joy.active ? Math.max(0.25, joy.mag) : 1) *
+    (window.VoxEffects?.speedMultiplier?.() ?? 1);
 
   // Wish direction relative to camera yaw.
   const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
@@ -3953,7 +4008,7 @@ function step(dt) {
     player.peakY = player.pos.y; // never accumulate fall distance while flying
   } else {
     if (player.jumpBuffer > 0 && (player.grounded || player.coyote > 0)) {
-      player.vel.y = JUMP_VELOCITY;
+      player.vel.y = JUMP_VELOCITY * (window.VoxEffects?.jumpMultiplier?.() ?? 1);
       player.grounded = false;
       player.coyote = 0;
       player.jumpBuffer = 0;
@@ -3987,7 +4042,11 @@ function step(dt) {
   if (flying || player.vel.y > 0) player.fallDist = 0;
   const prevY = player.pos.y;
   const delta = player.vel.clone().multiplyScalar(dt);
-  if (world?.resolveMovement) {
+  if (window.VoxGame?.gamemode?.() === 'spectator') {
+    player.pos.add(delta);
+    player.pos.y = Math.max(1, Math.min(90, player.pos.y));
+    player.grounded = false; player.fallDist = 0;
+  } else if (world?.resolveMovement) {
     const prevPos = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
     const res = world.resolveMovement(
       prevPos, delta, PLAYER_HALF, crouching ? CROUCH_HEIGHT : PLAYER_HEIGHT,
@@ -5016,6 +5075,7 @@ function frame(now) {
     highlight.visible = true;
     highlight.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
   } else highlight.visible = false;
+  updateWeatherFx(dt, now);
   // Sky dome follows day/night (world drives lights/fog/background)
   if (world?.timeOfDay) {
     const t = world.timeOfDay(); // 0 dawn, .25 noon, .5 dusk, .75 midnight (world.js)
@@ -5045,12 +5105,20 @@ function frame(now) {
         if (a.array[i * 3 + 1] < -1) a.array[i * 3 + 1] = 10;
       }
       a.needsUpdate = true; }
+    if (weatherMode !== 'clear') { // rain/thunder greys the sky (Minecraft)
+      const grey = weatherMode === 'thunder' ? 0.55 : 0.36;
+      sky.material.uniforms.top.value.lerp(WEATHER_GREY_TOP, grey);
+      sky.material.uniforms.horizon.value.lerp(WEATHER_GREY_HOR, grey);
+      cloudMatShared.color.lerp(WEATHER_GREY_HOR, 0.55);
+    }
+    renderer.toneMappingExposure = window.VoxEffects?.active?.('night_vision') ? 1.55 : 1.02;
     scene.fog.color.copy(sky.material.uniforms.horizon.value); // sky-matched fog
     sky.material.uniforms.sunCol.value.setHex(0xfff2c4).lerp(SUN_DUSK, dusk * 0.8);
     const uw = started && (camera.position.y < 12.82 && player.pos.y < 13.5 || world?.isWater?.(camera.position.x, camera.position.y, camera.position.z));
     if (frame._uw !== uw) { frame._uw = uw;
       document.getElementById('underwater').style.opacity = uw ? '1' : '0'; }
-    scene.fog.near = uw ? 2 : 40; scene.fog.far = uw ? 26 : 80;
+    scene.fog.near = uw ? 2 : weatherMode === 'thunder' ? 22 : weatherMode === 'rain' ? 30 : 40;
+    scene.fog.far = uw ? 26 : weatherMode === 'thunder' ? 55 : weatherMode === 'rain' ? 68 : 80;
     if (uw) scene.fog.color.setHex(0x144a8a);
     if (now - (frame._musicMoodAt || 0) > 2000) { frame._musicMoodAt = now; voxAudio.setDayNight?.(t); }
   }
@@ -5097,18 +5165,22 @@ window.visualViewport?.addEventListener('resize', onResize);
     const players = () => { try { return voxGameHooks.onlineNames?.() || []; } catch { return []; } };
     const blocks = () => Object.values(BLOCKS).filter((b) => b.name !== 'air').map((b) => b.name.replace(/ /g, '_'));
     let list = [];
-    if (cmd === 'gamemode' && argIndex === 0) list = ['creative','survival'];
+    if (cmd === 'gamemode' && argIndex === 0) list = ['survival','creative','adventure','spectator'];
     else if (cmd === 'emote' && argIndex === 0) list = ['wave','dance','bow','cheer','sit','spin','clap'];
+    else if (cmd === 'weather') list = argIndex===0 ? ['clear','rain','thunder'] : ['60','300','600'];
+    else if (cmd === 'effect') list = argIndex===0 ? ['give','clear'] : argIndex===1 ? [...SELECTORS, ...players()] : argIndex===2 ? ['speed','slowness','jump_boost','regeneration','resistance','night_vision'] : ['30','60','300'];
+    else if (cmd === 'locate' && argIndex===0) list = ['spawn','water','lava','tree','glow','sand','snow'];
     else if ((cmd === 'time' || cmd === 'timeset')) list = argIndex===0 ? ['set','add','query','day','night','noon','midnight'] : ['day','night','noon','midnight','sunrise','sunset','0','1000','6000','12000','13000','18000'];
     else if (cmd === 'difficulty' && argIndex===0) list = ['peaceful','easy','normal','hard'];
     else if (cmd === 'help' && argIndex===0) list = meta().map((c) => c.name);
     else if (['xp','experience'].includes(cmd)) list = argIndex===0 ? ['add','set','query',...SELECTORS] : argIndex===1 ? [...SELECTORS,'10','100'] : ['levels','points'];
     else if (cmd === 'worldborder') list = argIndex===0 ? ['set','add','get'] : ['100','500','1000'];
-    else if (cmd === 'gamerule') list = argIndex===0 ? ['keepInventory','doDaylightCycle'] : ['true','false'];
-    else if (cmd === 'give') list = argIndex===0 ? [...SELECTORS, ...players(), ...blocks()] : argIndex===1 ? blocks() : ['1','16','32','64'];
-    else if (['fill','setblock'].includes(cmd)) list = argIndex>=3 ? blocks() : ['~','~ ~ ~'];
+    else if (cmd === 'gamerule') list = argIndex===0 ? ['keepInventory','doDaylightCycle','doWeatherCycle'] : ['true','false'];
+    else if (cmd === 'give') list = argIndex===0 ? [...SELECTORS, ...players(), ...blocks()] : argIndex===1 ? [...blocks(), '1','16','32','64'] : ['1','16','32','64'];
+    else if (cmd === 'fill') list = argIndex>=6 ? blocks() : ['~'];
+    else if (cmd === 'setblock') list = argIndex>=3 ? blocks() : ['~'];
     else if (['tp','teleport'].includes(cmd)) list = argIndex===0 ? [...SELECTORS, ...players()] : argIndex===1 ? [...SELECTORS, ...players(), '~ ~ ~'] : ['~'];
-    else if (['heal','kill','tell','msg','w','title','damage','spectate','effect','clear','spawnpoint','execute','tag'].includes(cmd))
+    else if (['heal','kill','tell','msg','w','title','damage','spectate','clear','execute','tag'].includes(cmd))
       list = argIndex===0 ? [...SELECTORS, ...players()] : [];
     const q = partial.toLowerCase();
     return list.filter((s) => s.toLowerCase().startsWith(q)).slice(0, 9)
@@ -5186,7 +5258,7 @@ function gainXP(n) {
   clearTimeout(xpFlashTimer);
   xpFlashTimer = setTimeout(() => document.body.classList.remove('xp-flash'), 2600);
   const before = xpLevelInfo(xpTotal).level;
-  xpTotal += Math.max(0, n | 0);
+  xpTotal = Math.max(0, xpTotal + (n | 0));
   renderXP();
   if (xpLevelInfo(xpTotal).level > before) {
     addChatMessage('Voxemere', `Level up! You are now level ${xpLevelInfo(xpTotal).level}.`);
