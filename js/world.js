@@ -61,8 +61,10 @@
 //
 // DAY/NIGHT
 //   Deterministic from epoch so all clients agree without syncing:
-//   full cycle 1200s (Minecraft-like 20min), timeOfDay() = ((Date.now()/1000) % 1200) / 1200.
-//   0.00 dawn, 0.25 noon, 0.50 dusk, 0.75 midnight.
+//   0.0.0.120: day 20min + night 10min = 1800s cycle. The fraction keeps
+//   its meaning (0.00 dawn, 0.25 noon, 0.50 dusk, 0.75 midnight); the
+//   day half (0..0.5) is stretched over 1200s, night half over 600s, so
+//   commands/sleep/spawn thresholds are unchanged.
 //   setTimeOfDay(t) shifts a local offset (debug); setTimeOfDay(null)
 //   returns to pure epoch time.
 //
@@ -90,7 +92,17 @@ export const WORLD_HEIGHT = 48;
 export const CHUNK_SIZE = 16;
 const REGION_CHUNKS = 8; // 128x128 blocks per DB fetch region
 const DEFAULT_RENDER_DISTANCE = 4;
-const DAY_LENGTH_S = 1200;
+const DAY_LENGTH_S = 1800; // full cycle: 1200s day + 600s night (0.0.0.120)
+const DAY_HALF_S = 1200, NIGHT_HALF_S = 600;
+// cycle-seconds -> fraction (day half stretched, night half compressed)
+function cycleToFraction(s) {
+  s = ((s % DAY_LENGTH_S) + DAY_LENGTH_S) % DAY_LENGTH_S;
+  return s < DAY_HALF_S ? s / (DAY_HALF_S * 2) : 0.5 + (s - DAY_HALF_S) / (NIGHT_HALF_S * 2);
+}
+function fractionToCycle(t) {
+  t = ((t % 1) + 1) % 1;
+  return t < 0.5 ? t * DAY_HALF_S * 2 : DAY_HALF_S + (t - 0.5) * NIGHT_HALF_S * 2;
+}
 const LS_KEY = 'voxemere-edits-v1';
 const DB_TABLE = 'world_blocks';
 const DB_PAGE = 1000;
@@ -3181,13 +3193,13 @@ export function createWorld(opts = {}) {
     } catch (e) { console.info('[VoxWorld] sky extras unavailable:', e && e.message); }
   }
   const SKY = {
-    day: [0.53, 0.78, 0.98], sunset: [0.98, 0.55, 0.30], night: [0.13, 0.18, 0.36],
+    day: [0.42, 0.72, 1.0], sunset: [0.98, 0.55, 0.30], night: [0.13, 0.18, 0.36],
   };
   let daylightCycle = true, frozenTime = null, worldBorder = null;
   function timeOfDay() {
     if (!daylightCycle && frozenTime !== null) return frozenTime;
     const now = Date.now() / 1000 + (timeOffset || 0);
-    return ((now % DAY_LENGTH_S) + DAY_LENGTH_S) % DAY_LENGTH_S / DAY_LENGTH_S;
+    return cycleToFraction(now);
   }
   function setDaylightCycle(on) {
     if (!on && daylightCycle) frozenTime = timeOfDay();
@@ -3202,7 +3214,7 @@ export function createWorld(opts = {}) {
   function setTimeOfDay(t) {
     if (t === null || t === undefined) { timeOffset = null; return timeOfDay(); }
     const target = ((t % 1) + 1) % 1;
-    timeOffset = target * DAY_LENGTH_S - (Date.now() / 1000 % DAY_LENGTH_S);
+    timeOffset = fractionToCycle(target) - (Date.now() / 1000 % DAY_LENGTH_S);
     if (!daylightCycle) frozenTime = target;
     return timeOfDay();
   }
@@ -3229,7 +3241,7 @@ export function createWorld(opts = {}) {
     const dl = Math.hypot(sunDir.x, sunDir.y, sunDir.z);
     sunDir.x /= dl; sunDir.y /= dl; sunDir.z /= dl;
     if (lights.sun) {
-      lights.sun.intensity = 0.42 + dayF * 1.45; // moonlight floor: night readable
+      lights.sun.intensity = 0.38 + dayF * 2.65; // 0.0.0.120 bright noon; moonlight floor keeps night navigable
       if (lights.sun.color) lights.sun.color.setRGB(lerp(0.62,1,dayF), lerp(0.72,0.97,dayF), lerp(1,0.9,dayF));
       // Snap to a 4-block cell + time bucket: shadow map refreshes only
       // when this changes (shell gates shadowMap.needsUpdate on same key).
@@ -3242,7 +3254,7 @@ export function createWorld(opts = {}) {
       }
     }
     if (lights.hemi) {
-      lights.hemi.intensity = 0.52 + dayF * 0.34;
+      lights.hemi.intensity = 0.48 + dayF * 0.78; // 0.0.0.120
       if (lights.hemi.color) lights.hemi.color.setRGB(
         lerp(0.35, 0.75, dayF), lerp(0.42, 0.89, dayF), lerp(0.65, 1.0, dayF));
       if (lights.hemi.groundColor) lights.hemi.groundColor.setRGB(
