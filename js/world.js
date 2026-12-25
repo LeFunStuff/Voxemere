@@ -708,6 +708,12 @@ export function createWorld(opts = {}) {
   // a resync must never overwrite them either.
   const editAt = new Map();       // "x,y,z" -> epoch ms of last edit here
   const dirtyDb = new Set();      // "x,y,z" local edits not in the DB
+  // Guest-origin cells (0.0.0.116): a winning edit whose sender did
+  // not persist it (guest) is local-only on every client — never
+  // queued to the DB by an account receiver, and the region-fetch
+  // repair path must not write it either. A later account edit of
+  // the same cell clears the mark and persists normally.
+  const localOnlyEdits = new Set();
   // Per-cell edit revisions (0.0.0.111 audit P0): concurrent edits to
   // the same cell used to swap and stay diverged (each client applied
   // the other's broadcast unconditionally), and a stale remote edit
@@ -774,6 +780,10 @@ export function createWorld(opts = {}) {
         const obj = {};
         for (const [k, b] of edits) if (b !== 17 && b !== 21) obj[k] = b; // flowing fluid is derived, never saved
         localStorage.setItem(LS_KEY, JSON.stringify(obj));
+        // Guest-origin marks persist too, so an account receiver
+        // still won't DB-repair a guest edit after a reload.
+        localStorage.setItem('voxemere-local-only-edits-v1',
+          JSON.stringify([...localOnlyEdits]));
       } catch (e) { // quota / unavailable: warn once, don't lose edits silently (audit)
         if (!saveLocalSoon.warned) { saveLocalSoon.warned = true;
           try { opts.onStorageFull?.(); } catch {} }
@@ -790,6 +800,9 @@ export function createWorld(opts = {}) {
         const b = obj[k] | 0;
         if (isWorldId(b) && [x, y, z].every(Number.isFinite) && y >= 0 && y < WORLD_HEIGHT) setOverlay(x, y, z, b);
       }
+      const marks = JSON.parse(localStorage.getItem('voxemere-local-only-edits-v1') || '[]');
+      if (Array.isArray(marks)) for (const k of marks)
+        if (typeof k === 'string' && /^-?\d+,-?\d+,-?\d+$/.test(k)) localOnlyEdits.add(k);
     } catch (e) { console.info('[VoxWorld] local edits unavailable:', e && e.message); }
   }
   loadLocal();
@@ -2135,16 +2148,17 @@ export function createWorld(opts = {}) {
       if (source === 'remote' && Number.isFinite(inRev)) {
         rev = clampRev(inRev); actor = String(inActor || by || '');
         if (!revBeats(rev, actor, editRev.get(k))) return false; // loser: drop whole
-        // Winner replaces any pending write for this cell. Queue it
-        // ourselves only when the sender did not persist it (guest
-        // sender + account receiver used to lose the edit on reload).
+        // Winner replaces any pending write for this cell.
         const pend = pendingDb.get(k);
         if (pend && (pend.rev === undefined || !revBeats(pend.rev, pend.actor || '', [rev, actor])))
           pendingDb.delete(k);
-        // Only an account receiver queues it (0.0.0.112 audit): a
-        // guest receiver's failed upsert landed the cell in dirtyDb
-        // and resync could never overwrite it that session.
-        queueForDb = persist && inDb === false && dbPersisted();
+        // Guest edits are local-only (0.0.0.116): a remote edit is
+        // never queued to the DB here. Account senders persist their
+        // own edits (db:true); db:false means a guest sender, whose
+        // edit lives in the local overlay only.
+        queueForDb = false;
+        if (inDb === true) localOnlyEdits.delete(k);
+        else localOnlyEdits.add(k);
       } else if (source === 'remote') {
         // Legacy sender (no rev): apply, stamp a fresh rev so later
         // ordered edits order against it, never cancel a pending
@@ -2153,6 +2167,7 @@ export function createWorld(opts = {}) {
         const pend = pendingDb.get(k);
         if (pend && pend.b === b) pendingDb.delete(k);
         queueForDb = false;
+        localOnlyEdits.add(k); // legacy sender: origin unknown, never DB-write it
       } else {
         // A local no-op claims nothing (0.0.0.112 audit): stamping
         // the rev without broadcasting silently dropped a partner's
@@ -2162,6 +2177,10 @@ export function createWorld(opts = {}) {
         // the cell back on reload.
         if (prev === b && edits.has(k)) return true;
         rev = nextRev(x, y, z); actor = actorId();
+        // Our own edit: account edits persist (clear any guest mark);
+        // guest edits stay local-only even if this device later logs in.
+        if (dbPersisted()) localOnlyEdits.delete(k);
+        else localOnlyEdits.add(k);
       }
       stampRev(x, y, z, rev, actor);
       // Remote same-value: the ordered stamp stays (the sender did
@@ -2173,7 +2192,7 @@ export function createWorld(opts = {}) {
         if (!edits.has(k)) {
           setOverlay(x, y, z, b); stampEdit(x, y, z);
           if (persist) { saveLocalSoon();
-            if (queueForDb || dbPersisted()) queueDb(x, y, z, b, rev, actor); }
+            if (queueForDb) queueDb(x, y, z, b, rev, actor); }
         }
         return true;
       }
@@ -2278,10 +2297,11 @@ export function createWorld(opts = {}) {
       : source === 'remote' ? null
       : Math.max(Date.now(), maxStored + 1);
     const opActor = source === 'remote' ? String(inActor || by || '') : actorId();
-    // Guest receivers don't queue DB writes for a guest sender
-    // (0.0.0.112 audit, same gate as applyEdit).
-    const queueDbCells = persist && db &&
-      (source !== 'remote' || dbPersisted());
+    // Remote bulk edits are never DB-queued here (0.0.0.116):
+    // account senders persist their own, guest fills/clones are
+    // local-only. Local bulk edits queue only for accounts
+    // (queueDb itself is gated on dbPersisted).
+    const queueDbCells = persist && db && source !== 'remote';
     for (const [x, y, z, prev] of entries) {
       const k = key3(x, y, z);
       if (remoteOrdered && !revBeats(opRev, opActor, editRev.get(k)))
@@ -2289,6 +2309,7 @@ export function createWorld(opts = {}) {
       if (opRev !== null) stampRev(x, y, z, opRev, opActor);
       else stampRev(x, y, z, nextRev(x, y, z), opActor); // legacy remote
       if (source === 'remote') { // winner cancels a losing pending write
+        if (inDb === true) localOnlyEdits.delete(k); else localOnlyEdits.add(k);
         const pend = pendingDb.get(k);
         if (pend && (remoteOrdered
           ? (pend.rev === undefined || !revBeats(pend.rev, pend.actor || '', [opRev, opActor]))
@@ -2382,13 +2403,13 @@ export function createWorld(opts = {}) {
     const opRev = remoteOrdered ? clampRev(inRev)
       : source === 'remote' ? null
       : Math.max(Date.now(), maxStored + 1);
-    const queueDbCells = persist && db &&
-      (source !== 'remote' || dbPersisted());
+    const queueDbCells = persist && db && source !== 'remote'; // remote never DB-queued (0.0.0.116)
     for (const [x, y, z, b, prev] of todo) {
       const k = key3(x, y, z);
       if (opRev !== null) stampRev(x, y, z, opRev, opActor);
       else stampRev(x, y, z, nextRev(x, y, z), opActor); // legacy remote
       if (source === 'remote') {
+        if (inDb === true) localOnlyEdits.delete(k); else localOnlyEdits.add(k);
         const pend = pendingDb.get(k);
         if (pend && (remoteOrdered
           ? (pend.rev === undefined || !revBeats(pend.rev, pend.actor || '', [opRev, opActor]))
@@ -2436,13 +2457,13 @@ export function createWorld(opts = {}) {
     // old code deleted pending entries for every listed cell, even
     // skipped/unchanged ones, silently losing newer local edits).
     return setBlocks(e.cells, { broadcast: false, persist: true,
-      db: e.db === false, by: e.by, source: 'remote',
+      db: false, by: e.by, source: 'remote',
       rev: e.rev, actor: e.actor, dbPersisted: e.db });
   }
   function applyRemoteFill(e = {}) {
     const b = e.b ?? e.block ?? (e.block_type === 'air' ? 0 : parseInt(e.block_type, 10));
     const res = fill(e.x1, e.y1, e.z1, e.x2, e.y2, e.z2, b,
-      { broadcast: false, persist: true, db: e.db === false, by: e.by,
+      { broadcast: false, persist: true, db: false, by: e.by,
         source: 'remote', rev: e.rev, actor: e.actor, dbPersisted: e.db });
     if (res.ok && opts.onRemoteEdit) { try { opts.onRemoteEdit({ fill: true, ...e, b }); } catch (err) {} }
     return res;
@@ -2501,7 +2522,7 @@ export function createWorld(opts = {}) {
           const rowRev = Date.parse(row.updated_at);
           const stored = editRev.get(k);
           if (stored && Number.isFinite(rowRev) && rowRev < stored[0]) {
-            if (dbPersisted() && edits.has(k))
+            if (dbPersisted() && edits.has(k) && !localOnlyEdits.has(k))
               queueDb(row.x, row.y, row.z, edits.get(k), stored[0], stored[1]);
             continue;
           }
@@ -2572,7 +2593,10 @@ export function createWorld(opts = {}) {
   }
 
   function queueDb(x, y, z, b, rev, actor) {
-    if (!supabase) return;
+    // Central gate (0.0.0.116): only a logged-in account client
+    // ever queues world_blocks writes. Guests (incl. restored
+    // anonymous sessions) keep edits in the local overlay only.
+    if (!supabase || !dbPersisted()) return;
     pendingDb.set(key3(x, y, z), { x, y, z, b, rev, actor }); // coalesce: last wins
     if (pendingDb.size >= FLUSH_MAX) flushDb();
     else if (!flushTimer) flushTimer = setTimeout(flushDb, FLUSH_MS);
@@ -3366,7 +3390,7 @@ export function createWorld(opts = {}) {
     resync,
     stats: () => ({
       chunksLoaded: chunks.size, chunksQueued: buildQueue.length,
-      edits: edits.size, pendingDb: pendingDb.size, dirtyDb: dirtyDb.size,
+      edits: edits.size, pendingDb: pendingDb.size, dirtyDb: dirtyDb.size, localOnly: localOnlyEdits.size,
       regionsFetched: fetchedRegions.size, renderDistance,
     }),
     dispose,
