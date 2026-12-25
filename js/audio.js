@@ -334,6 +334,12 @@ export function createAudio() {
       tone({ freq: 190, freqEnd: 85, type: 'triangle', dur: 0.16, gain: 0.34 });
       noise({ dur: 0.22, gain: 0.22, filterType: 'bandpass', freq: 2600, freqEnd: 700, q: 1.1 });
     },
+    shieldblock() {
+      // Wooden thunk + iron boss ring.
+      tone({ freq: 180, freqEnd: 90, type: 'sine', dur: 0.14, gain: 0.42 });
+      noise({ dur: 0.07, gain: 0.3, filterType: 'bandpass', freq: 900, q: 1.2 });
+      tone({ freq: 1560, freqEnd: 1180, type: 'triangle', dur: 0.16, gain: 0.1 });
+    },
     arrowhit() {
       // Solid thunk.
       tone({ freq: 230, freqEnd: 105, type: 'sine', dur: 0.13, gain: 0.4 });
