@@ -312,6 +312,9 @@ export const BLOCKS = {
   139: { name: 'young potatoes', tiles: { top: 7,  side: 7,  bottom: 7  }, solid: false, opaque: false },
   140: { name: 'growing potatoes', tiles: { top: 7, side: 7, bottom: 7 }, solid: false, opaque: false },
   141: { name: 'mature potatoes', tiles: { top: 7, side: 7,  bottom: 7  }, solid: false, opaque: false },
+  // Rotten flesh (0.0.0.73, Minecraft): zombie drop, eats for +4
+  // hunger but usually gives the Hunger effect.
+  142: { name: 'rotten flesh',   tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false, item: true, food: 4 },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
