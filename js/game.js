@@ -111,12 +111,15 @@ export function heal(n = MAX_HEALTH) {
   return state.health;
 }
 
-export function damage(n, by = 'the world') {
-  if (state.dead || state.creative || !(n > 0)) return state.health;
+export function damage(n, by = 'the world', opts = {}) {
+  // force (/kill, command kill effect): bypasses creative + i-frames,
+  // exactly like Minecraft — /kill kills creative players too.
+  if (state.dead || !(n > 0)) return state.health;
+  if (state.creative && !opts.force) return state.health;
   // Hurt cooldown / i-frames: at most one hit per 0.5s (fall/void bypass
   // via direct health checks in onLand/onVoidRespawn paths below).
   const now = performance.now();
-  if (by !== 'a fall' && by !== 'the void' && now - state.lastHurtAt < 500) {
+  if (!opts.force && by !== 'a fall' && by !== 'the void' && now - state.lastHurtAt < 500) {
     return state.health;
   }
   state.lastHurtAt = now;
@@ -192,9 +195,10 @@ export function handleRemoteEvent(event, payload = {}) {
     killFeed(`☠️ ${payload.username || 'A player'} was slain by ${payload.killer || payload.by || 'the world'}`);
   } else if (event === 'command-effect') {
     const me = state.hooks.myId?.();
-    if (payload.target !== 'all' && payload.target !== me) return;
+    const myName = state.hooks.self?.()?.username;
+    if (payload.target !== 'all' && payload.target !== me && payload.target !== myName) return;
     if (payload.effect === 'heal') heal(payload.amount || MAX_HEALTH);
-    else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command');
+    else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command', { force: true });
     else if (payload.effect === 'give') state.hooks.give?.(payload.block, payload.count || 1);
     else if (payload.effect === 'gamemode' && payload.mode) setGamemode(payload.mode);
     else if (payload.effect === 'tp' && payload.pos) {
@@ -481,8 +485,16 @@ export function runCommand(raw) {
     case 'kill': {
       const target = resolveTarget(args[0]);
       if (!target) { say(`No player matches ${args[0]}`); return true; }
-      if (target.self) damage(MAX_HEALTH, 'the /kill command');
-      else {
+      if (target.id === 'all') {
+        // Broadcast excludes the sender, so kill self locally too —
+        // @a really means everyone, authoritatively.
+        state.hooks.sendCommandEffect?.('all', 'kill', {});
+        damage(MAX_HEALTH, 'the /kill command', { force: true });
+        say('Killed everyone');
+      } else if (target.self) {
+        damage(MAX_HEALTH, 'the /kill command', { force: true });
+        say(`Killed ${target.username || 'you'}`);
+      } else {
         state.hooks.sendCommandEffect?.(target.id, 'kill', {});
         say(`Killed ${target.username}`);
       }
