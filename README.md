@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.63**
+**Version 0.0.0.64**
 
 ## Play
 
@@ -11,6 +11,29 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.64
+
+- Oak trapdoor (Minecraft): 6 planks craft 2 trapdoors. Place one
+  over a hole or against a wall (it needs a solid block beside or
+  under it, hinge faces you), right-click / tap it to swing it open
+  or closed — it won't close into you standing in the hole. Closed
+  it is a 3/16 slab you can stand on; axes chop trapdoors fastest
+  (hardness 3). /give oak_trapdoor (or trapdoor), /setblock and
+  /fill work; trapdoors are in the creative catalogue.
+  Open/rotated trapdoor states are world-only, like doors.
+- Audit fixes: chest contents and block supports are now reconciled
+  on every edit path — removing a chest with /fill, /setblock,
+  /clone or a remote edit spills/deletes its contents instead of
+  leaving them to resurrect in the next chest placed there (and an
+  open chest panel closes); torches, ladders, crops and doors whose
+  support is removed that way pop off instead of floating. A stale
+  chest broadcast can't resurrect contents where no chest exists.
+  Bed respawn is validated: if your bed is gone or the spawn space
+  is blocked you respawn at world spawn with a message (Minecraft),
+  instead of inside solid blocks. Command autocomplete for
+  /setblock and /fill now suggests only placeable blocks plus air,
+  deduped.
 
 ## What's new in 0.0.0.63
 
