@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.28**
+**Version 0.0.0.29**
 
 ## Play
 
@@ -11,6 +11,14 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.29
+
+- Inventory restore fixed: empty slots grey/empty, only owned items,
+  stacks capped at 64 (player-state restore no longer overwrites slots).
+- Movement/animation Minecraft feel: walk 4.3, sprint 5.6, jump 1.25,
+  ground/air accel, calmer walk swing and jump pose.
+- Update banner uses running version (no stale banner).
 
 ## What's new in 0.0.0.28
 
