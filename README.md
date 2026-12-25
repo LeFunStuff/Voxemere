@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.55**
+**Version 0.0.0.56**
 
 ## Play
 
@@ -11,6 +11,23 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.56
+
+- Ladders (Minecraft): craft 3 from 7 sticks and place them against a
+  solid wall (they render as rails + rungs flat against the wall, on
+  whichever side supports them). Hold W / joystick forward — or Jump —
+  to climb at Minecraft speed, Crouch to hold on still, and let go to
+  slide down slowly; climbing negates fall damage, and holding forward
+  at the top carries you up over the ledge. Mining the supporting wall
+  pops the ladder off as a drop, like a torch. /give ladder,
+  /setblock and /fill ladder all work, and ladders are in the creative
+  catalogue.
+- Audit fix — smelting now needs a furnace: the Crafting-tab smelt
+  rows used to work anywhere, furnace or not. They now enable only
+  while you stand beside a placed furnace (within reach), and say so
+  when you don't. Fuel maths is unchanged (1 coal/charcoal smelts up
+  to 8 items).
 
 ## What's new in 0.0.0.55
 
