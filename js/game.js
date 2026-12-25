@@ -136,7 +136,7 @@ function die(by) {
   state.deathSeq += 1;
   // Shell hides the local body NOW, before the death broadcast, so the
   // next state packet already carries dead:true (no corpse revival).
-  try { state.hooks.onDeath?.(by); } catch {}
+  try { state.hooks.onDeath?.(by, state.gamerules.keepInventory); } catch {}
   state.score.deaths += 1;
   buildHud();
   renderHearts();
@@ -152,6 +152,7 @@ function die(by) {
 }
 
 export function respawn() {
+  if (!state.dead) return false; // no free full-heal + teleport while alive
   state.dead = false;
   state.deathSeq += 1;
   state.health = MAX_HEALTH;
@@ -166,6 +167,7 @@ export function respawn() {
   try { state.hooks.onRespawn?.(); } catch {}
   const pos = state.hooks.playerPos?.() || null;
   state.hooks.sendEvent?.('respawn', { dead: false, deathSeq: state.deathSeq, pos });
+  return true;
 }
 
 // Melee attack: engine hook raycasts players; fall back to a no-op swing.
@@ -199,6 +201,8 @@ export function handleRemoteEvent(event, payload = {}) {
     const myName = state.hooks.self?.()?.username;
     if (payload.target !== 'all' && payload.target !== me && payload.target !== myName) return;
     if (payload.effect === 'heal') heal(payload.amount || MAX_HEALTH);
+    else if (payload.effect === 'damage') damage(payload.amount || 2, payload.by || 'a command');
+    else if (payload.effect === 'damage') damage(payload.amount || 2, payload.by || 'a command');
     else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command', { force: true });
     else if (payload.effect === 'give') state.hooks.give?.(payload.block, payload.count || 1);
     else if (payload.effect === 'gamemode' && payload.mode) setGamemode(payload.mode);
@@ -249,8 +253,15 @@ export function onVoidRespawn() {
   state.health = MAX_HEALTH;
   renderHearts();
   killFeed('🕳️ You fell into the void and respawned at spawn');
+  // Death+respawn PAIR, each with a fresh deathSeq: broadcasting only
+  // dead:true left remotes hiding this body forever (state packets then
+  // carried dead:false with the SAME seq, which receivers ignore).
   state.deathSeq += 1;
   state.hooks.sendEvent?.('death', { by: 'the void', dead: true, deathSeq: state.deathSeq });
+  try { state.hooks.onRespawn?.(); } catch {}
+  state.deathSeq += 1;
+  state.hooks.sendEvent?.('respawn', { dead: false, deathSeq: state.deathSeq,
+    pos: state.hooks.playerPos?.() || null });
 }
 
 export function onChat(payload = {}) {
@@ -325,11 +336,12 @@ function resolveTarget(selector) {
   if (!selector || selector === '@s') return me;
   if (selector === '@a' || selector === '@e') return { id: 'all', username: 'everyone', self: false };
   if (selector === '@n' || selector === '@p') {
-    const others = players.filter((p) => !p.self && p.pos && me.pos);
-    if (!others.length) return me;
-    return others.sort((a, b) =>
-      Math.hypot(a.pos.x - me.pos.x, a.pos.z - me.pos.z) -
-      Math.hypot(b.pos.x - me.pos.x, b.pos.z - me.pos.z))[0];
+    // Minecraft @p/@n = nearest player INCLUDING the executor (dist 0).
+    const pool = players.filter((p) => p.pos && me.pos);
+    if (!pool.length) return me;
+    return pool.sort((a, b) =>
+      Math.hypot(a.pos.x - me.pos.x, a.pos.y - me.pos.y, a.pos.z - me.pos.z) -
+      Math.hypot(b.pos.x - me.pos.x, b.pos.y - me.pos.y, b.pos.z - me.pos.z))[0];
   }
   if (selector === '@r') {
     return players[Math.floor(Math.random() * players.length)] || me;
@@ -476,7 +488,10 @@ export function runCommand(raw) {
     case 'heal': {
       const target = resolveTarget(args[0]);
       if (!target) { say(`No player matches ${args[0]}`); return true; }
-      if (target.self) { heal(); say('Healed ❤️'); }
+      if (target.id === 'all') {
+        state.hooks.sendCommandEffect?.('all', 'heal', { amount: MAX_HEALTH });
+        heal(); say('Healed everyone ❤️');
+      } else if (target.self) { heal(); say('Healed ❤️'); }
       else {
         state.hooks.sendCommandEffect?.(target.id, 'heal', { amount: MAX_HEALTH });
         say(`Healed ${target.username}`);
@@ -508,7 +523,11 @@ export function runCommand(raw) {
       const block = (rest[0] || '').toLowerCase();
       const count = Math.max(1, Math.min(64, parseInt(rest[1], 10) || 1));
       if (!block) { say('Usage: /give [@target] <block> [count]'); return true; }
-      if (target && !target.self) {
+      if (target && target.id === 'all') {
+        state.hooks.sendCommandEffect?.('all', 'give', { block, count });
+        state.hooks.give?.(block, count);
+        say(`Gave ${count} × ${block} to everyone`);
+      } else if (target && !target.self) {
         state.hooks.sendCommandEffect?.(target.id, 'give', { block, count });
         say(`Gave ${count} × ${block} to ${target.username}`);
       } else if (state.hooks.give?.(block, count)) say(`Gave ${count} × ${block}`);
@@ -584,7 +603,10 @@ export function runCommand(raw) {
       const target = resolveTarget(args[0]);
       const amount = Number(args[1]) || 2;
       if (!target) { say(`No player matches ${args[0]}`); return true; }
-      if (target.self) damage(amount, 'the /damage command');
+      if (target.id === 'all') {
+        state.hooks.sendCommandEffect?.('all', 'damage', { amount });
+        damage(amount, 'the /damage command');
+      } else if (target.self) damage(amount, 'the /damage command');
       else state.hooks.sendCommandEffect?.(target.id, 'damage', { amount });
       say(`Damaged ${target.username} for ${amount}`);
       return true;
@@ -602,7 +624,10 @@ export function runCommand(raw) {
       if (!mode) { say('Usage: /gamemode creative|survival [target]'); return true; }
       const target = args[1] ? resolveTarget(args[1]) : resolveTarget('@s');
       if (!target) { say(`No player matches ${args[1]}`); return true; }
-      if (target.self) setGamemode(mode);
+      if (target.id === 'all') {
+        state.hooks.sendCommandEffect?.('all', 'gamemode', { mode });
+        setGamemode(mode);
+      } else if (target.self) setGamemode(mode);
       else state.hooks.sendCommandEffect?.(target.id, 'gamemode', { mode });
       say(`Game mode set to ${mode} for ${target.username}`);
       return true;
