@@ -357,12 +357,21 @@ export const BLOCKS = {
                  [0.3125,0.25,0.375,0.6875,0.625,0.625],
                  [0,0.625,0.25,1,1,0.75]] },
   158: { name: 'iron block', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
+  // Grindstone (0.0.0.85, Minecraft): 2 sticks + 1 slab + 2 planks
+  // (oak slab stands in for the stone slab Voxemere doesn't have yet).
+  // Shaped like the anvil: two wooden side supports and the big stone
+  // wheel between them, so collision/raycast/meshing share sub-boxes.
+  159: { name: 'grindstone', tiles: { top: 3, side: 3, bottom: 3 }, solid: true, opaque: false,
+         collisionHeight: 1, shapeTile: 3, shapeTint: [1.02, 0.96, 0.88],
+         shape: [[0.0625,0,0.125,0.1875,0.5625,0.875],
+                 [0.8125,0,0.125,0.9375,0.5625,0.875],
+                 [0.1875,0.3125,0.3125,0.8125,0.9375,0.6875]] },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
