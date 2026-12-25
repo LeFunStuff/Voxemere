@@ -473,12 +473,23 @@ export const BLOCKS = {
   // contents are player data (shell-side), never keyed by cell and
   // never spilled when the block is mined. Original art.
   198: { name: 'ender chest', tiles: { top: 12, side: 12, bottom: 12 }, solid: true, opaque: false },
+  // Redstone + compass + clock (0.0.0.110, Minecraft): redstone ore
+  // deep underground drops 4-5 dust (iron pickaxe or better); dust +
+  // 4 iron crafts a compass (needle points at world spawn), dust +
+  // 4 gold crafts a clock (sun/moon dial). 9 dust compacts into a
+  // block of redstone. No redstone circuitry yet — dust is a crafting
+  // ingredient for now, documented in help/README. Original tints.
+  199: { name: 'redstone ore', tiles: { top: 3, side: 3, bottom: 3 }, solid: true, opaque: true },
+  200: { name: 'redstone dust', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  201: { name: 'compass', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  202: { name: 'clock', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  203: { name: 'block of redstone', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -609,6 +620,7 @@ function genBlock(x, y, z) {
     if (y <= 8 && hash3(x, y, z, 46) < 0.003) return 52; // gold ore, deep (Minecraft)
     if (y <= 9 && hash3(x, y, z, 47) < 0.004) return 149; // lapis ore, deep (Minecraft)
     if (y <= 8 && hash3(x, y, z, 49) < 0.0012) return 180; // emerald ore, deep+rare (Minecraft)
+    if (y <= 10 && hash3(x, y, z, 50) < 0.005) return 199; // redstone ore, deep (Minecraft)
     if (y <= 11 && hash3(x, y, z, 44) < 0.005) return 39; // iron ore, deep only (Minecraft)
     if (hash3(x, y, z, 43) < 0.010) return 34; // coal ore veins (Minecraft)
     return 3; // stone
@@ -740,8 +752,9 @@ export function createWorld(opts = {}) {
               : (y <= 8 && hash3(x, y, z, 46) < 0.003 ? 52
               : (y <= 9 && hash3(x, y, z, 47) < 0.004 ? 149
               : (y <= 8 && hash3(x, y, z, 49) < 0.0012 ? 180
+              : (y <= 10 && hash3(x, y, z, 50) < 0.005 ? 199
               : (y <= 11 && hash3(x, y, z, 44) < 0.005 ? 39
-              : (hash3(x, y, z, 43) < 0.010 ? 34 : 3))))))));
+              : (hash3(x, y, z, 43) < 0.010 ? 34 : 3)))))))));
         }
         data[idx(lx, h, lz)] = surf;
         if (h >= 11 && h <= 13 && (surf === 1 || surf === 7) &&
@@ -1567,6 +1580,10 @@ export function createWorld(opts = {}) {
               const v = 0.85 + hash3(wx, y, wz, 829) * 0.35; tr *= v * 0.42; tg *= v * 0.62; tb *= v * 1.85;
             } else if (b === 180) { // emerald ore: stone toward bright green flecks
               const v = 0.85 + hash3(wx, y, wz, 833) * 0.35; tr *= v * 0.72; tg *= v * 1.08; tb *= v * 0.85;
+            } else if (b === 199) { // redstone ore: stone toward glowing red flecks
+              const v = 0.85 + hash3(wx, y, wz, 843) * 0.35; tr *= v * 1.85; tg *= v * 0.38; tb *= v * 0.36;
+            } else if (b === 203) { // block of redstone: deep red
+              tr *= 1.55; tg *= 0.30; tb *= 0.28;
             } else if (b === 151) { // obsidian: near-black purple glass
               const v = 0.30 + hash3(wx, y, wz, 831) * 0.14; tr *= v * 0.85; tg *= v * 0.62; tb *= v * 1.35;
             } else if (b === 158) { // iron block: pale steel
