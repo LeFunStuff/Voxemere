@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.110</title>
+<title>Voxemere 0.0.0.111</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1535,7 +1535,7 @@ body.menu-open #vox-dial,body.inventory-open #vox-dial{display:none!important}
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.110</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.111</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1607,7 +1607,7 @@ body.menu-open #vox-dial,body.inventory-open #vox-dial{display:none!important}
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.110</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.111</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1702,7 +1702,7 @@ body.menu-open #vox-dial,body.inventory-open #vox-dial{display:none!important}
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.110 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.111 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1746,7 +1746,7 @@ body.menu-open #vox-dial,body.inventory-open #vox-dial{display:none!important}
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.110';
+<script>window.__VOX_VERSION='0.0.0.111';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1769,7 +1769,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.110';
+const VOXEMERE_VERSION = '0.0.0.111';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -5949,7 +5949,7 @@ function wakeUp(reason) {
   if (!sleepState.sleeping) return false;
   sleepState.sleeping = false; sleepState.bed = null;
   sleepOverlay(false);
-  window.VoxHandles?.broadcast?.('sleep', { username: myUsername, sleeping: false });
+  window.VoxHandles?.broadcast?.('sleep', { id: myNetId(), username: myUsername, sleeping: false });
   if (typeof updateMultiplayer === 'function') updateMultiplayer.forceSend = true;
   if (reason) addChatMessage('Voxemere', reason);
   return true;
@@ -5964,7 +5964,7 @@ function checkAllSleeping() {
   if (performance.now() - (sleepState.startedAt || 0) < 1800) return; // falling asleep takes ~2s
   const others = [...remotePlayers.values()].filter((r) => !r.dead);
   if (others.every((r) => r.sleeping)) {
-    window.VoxHandles?.broadcast?.('sleep-skip', { username: myUsername });
+    window.VoxHandles?.broadcast?.('sleep-skip', { id: myNetId(), username: myUsername });
     skipNight();
   } else {
     const awake = others.filter((r) => !r.sleeping).map((r) => r.username).join(', ');
@@ -5997,7 +5997,7 @@ function useBed(hit) {
   sleepState.startedAt = performance.now();
   sleepOverlay(true, '🛏️ Sleeping… (move to get up)');
   voxAudio.play?.('place');
-  window.VoxHandles?.broadcast?.('sleep', { username: myUsername, sleeping: true });
+  window.VoxHandles?.broadcast?.('sleep', { id: myNetId(), username: myUsername, sleeping: true });
   if (typeof updateMultiplayer === 'function') updateMultiplayer.forceSend = true;
   setTimeout(checkAllSleeping, 1800); // Minecraft: ~2s to fall asleep
   return true;
@@ -6981,14 +6981,33 @@ const anyPanelOpen = () => Boolean(chestState.open || enchantState.open ||
   anvilState.open || grindState.open || tradeState.open);
 window.VoxPanels = { anyOpen: anyPanelOpen };
 
+// Id-first remote lookup (0.0.0.111): payload id wins; a bare
+// username matches only when exactly one remote carries it, so
+// namesakes never steal each other's death/sleep/emote state.
+function findRemotePlayer(id, username) {
+  if (id) {
+    const byId = [...remotePlayers.values()].find((r) => r.id === id);
+    if (byId) return byId;
+    if (id === myNetId()) return null; // that's me, not a remote
+  }
+  if (!username) return null;
+  const named = [...remotePlayers.values()].filter((r) => r.username === username);
+  return named.length === 1 ? named[0] : null;
+}
 window.VoxSleep = { useBed, wake: wakeUp, isSleeping: () => sleepState.sleeping,
   isNight: isNightNow, checkAllSleeping,
   onRemoteSleep: (payload) => {
+    // Id-first matching (0.0.0.111): two players can type the same
+    // name; username matching marked the wrong body sleeping and
+    // could stall/trigger the night skip. Legacy no-id payloads
+    // match only when the name is unique among remotes.
+    if (payload?.id && payload.id === myNetId()) return;
     const who = payload?.username;
-    const remote = [...remotePlayers.values()].find((r) => r.username === who);
+    const remote = findRemotePlayer(payload?.id, who);
     if (remote) remote.sleeping = Boolean(payload?.sleeping);
-    if (who && who !== myUsername)
-      addChatMessage('Voxemere', payload?.sleeping ? `🛏️ ${who} is sleeping…` : `${who} got out of bed.`);
+    const label = remote?.username || who;
+    if (label && (payload?.id || label !== myUsername))
+      addChatMessage('Voxemere', payload?.sleeping ? `🛏️ ${label} is sleeping…` : `${label} got out of bed.`);
     if (payload?.sleeping) setTimeout(checkAllSleeping, 400);
   },
   onRemoteSkip: () => { if (sleepState.sleeping) skipNight(); else world.setTimeOfDay(0.02); } };
@@ -8260,6 +8279,8 @@ function flashSheep(sh) {
 // Loot belongs to the player who killed/sheared, not the sheep's
 // owner (audit 0.0.0.67): drops are client-local, so a remote actor
 // gets a 'loot' packet and spawns them on their own client.
+let lootSeq = 0;
+const seenLootSeqs = new Set(); // loot packet dedupe (0.0.0.111)
 function deliverSheepLoot(sh, drops, xp, msg, actorId, kill = false) {
   const { x, y, z } = sh.pos;
   // totalKillCount (0.0.0.109): only a credited kill counts — not
@@ -8270,6 +8291,7 @@ function deliverSheepLoot(sh, drops, xp, msg, actorId, kill = false) {
     if (actorId) { if (xp) window.VoxXP?.gain?.(xp); if (msg) addChatMessage('Voxemere', msg); }
   } else {
     window.VoxHandles?.broadcast?.('mob', { kind: 'loot', id: sh.id,
+      seq: `${myNetId()}:${Date.now()}:${++lootSeq}`,
       owner: sh.owner, to: actorId, pos: { x, y, z }, drops, xp, msg, kill });
   }
 }
@@ -9492,6 +9514,11 @@ window.VoxMobs = {
       return;
     }
     if (p.kind === 'loot') { // sheep loot addressed to me (I killed/sheared it)
+      // Redelivery must not dupe drops/XP/kill-count (0.0.0.111).
+      // Legacy no-seq packets are accepted once — they can't dedupe.
+      if (p.seq && seenLootSeqs.has(p.seq)) return;
+      if (p.seq) { seenLootSeqs.add(p.seq);
+        if (seenLootSeqs.size > 200) seenLootSeqs.delete(seenLootSeqs.values().next().value); }
       if (p.to === myNetId() && p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite)) {
         for (const entry of (Array.isArray(p.drops) ? p.drops : [])) {
           const [id, n] = Array.isArray(entry) ? entry : [];
@@ -11038,6 +11065,12 @@ world = createWorld({
   getPlayerVel: () => ({ x: player.vel.x, y: player.vel.y, z: player.vel.z }),
   username: () => myUsername,
   userId: () => currentUser?.id || null,
+  // Edit-revision identity (0.0.0.111): actor tiebreaks same-ms
+  // concurrent edits; dbPersisted tells receivers whether this
+  // client writes world_blocks itself (account) or not (guest), so
+  // an account receiver queues a guest sender's winning edit.
+  actorId: () => myNetId(),
+  dbPersisted: () => Boolean(currentUser && !currentUser.is_anonymous && !playAsGuest),
   supabase: supabaseClient,
   sendBlockEdit: (edit) => {
     if (joinedWorld && worldChannel) {
@@ -11505,7 +11538,7 @@ const voxUIHooks = {
   },
   setCamera: (mode) => setCameraMode(mode === 'first' ? 0 : mode === 'front' ? 2 : 1),
   quitToMenu: () => {
-    savePlayerState(); saveDropsNow(); saveBoats(); // flush before started=false blocks saves
+    savePlayerState(true); saveDropsNow(); saveBoats(); // flush before started=false blocks saves
     closeChest(); closeEnchant(); closeAnvil(); closeGrindstone(); closeTrade();
     started = false;
     document.body.classList.add('menu-open');
@@ -11905,12 +11938,6 @@ async function joinWorld() {
       remote.locatorColour=payload.locatorColour||remote.locatorColour; remote.health = payload.health ?? remote.health; remote.ping = payload.ping ?? remote.ping;
       refreshRemotePlate(remote);
       updateOnlinePanel(); // throttled inside
-      refreshRemotePlate(remote);
-      updateOnlinePanel(); // throttled inside
-      refreshRemotePlate(remote);
-      updateOnlinePanel(); // throttled inside
-      refreshRemotePlate(remote);
-      updateOnlinePanel(); // throttled inside
       if(payload.swingSeq!==undefined&&payload.swingSeq!==remote.swingSeq){remote.swingSeq=payload.swingSeq;triggerSwing(remote.character);}
       if(payload.hurtSeq!==undefined&&payload.hurtSeq!==remote.hurtSeq){remote.hurtSeq=payload.hurtSeq;triggerHurt(remote.character);}
       if(payload.emoteSeq!==undefined&&payload.emoteSeq!==remote.emoteSeq){remote.emoteSeq=payload.emoteSeq;if(payload.emote)triggerEmote(remote.character,payload.emote);}
@@ -11961,19 +11988,20 @@ async function joinWorld() {
     .on('broadcast', { event: 'damage' }, ({ payload }) => {
       // No creative early-return: game.js already guards self-damage in
       // creative, and other players' hurt flashes should still show.
-      const victim = [...remotePlayers.values()].find(r => r.username === payload?.target || r.id === payload?.target);
+      const victim = findRemotePlayer(payload?.target, payload?.target);
       if (victim) triggerHurt(victim.character);
       window.VoxGame?.handleRemoteEvent?.('damage', payload); })
     .on('broadcast', { event: 'death' }, ({ payload }) => {
+      // Broadcast is self:false — a death naming my username is a
+      // namesake's, never mine (local death hides via onDeath hook).
+      // Id-first lookup (0.0.0.111).
       const who=payload?.who||payload?.username||payload?.target;
-      if(who===myUsername) killCharacter(localCharacter);
-      const victim=[...remotePlayers.values()].find(r=>r.username===who||r.id===who||r.id===payload?.id);
+      const victim=findRemotePlayer(payload?.id||who, who);
       if(victim){ victim.dead=true; victim.deathSeq=Math.max(victim.deathSeq||0, payload?.deathSeq||0); killCharacter(victim.character); }
       window.VoxGame?.handleRemoteEvent?.('death', payload); })
     .on('broadcast', { event: 'respawn' }, ({ payload }) => {
       const who=payload?.who||payload?.username||payload?.target;
-      if(who===myUsername) reviveCharacter(localCharacter);
-      const victim=[...remotePlayers.values()].find(r=>r.username===who||r.id===who||r.id===payload?.id);
+      const victim=findRemotePlayer(payload?.id||who, who);
       if(victim && payload?.pos){ victim.dead=false; victim.deathSeq=Math.max(victim.deathSeq||0,payload.deathSeq||0);
         victim.character.group.position.set(payload.pos.x,payload.pos.y,payload.pos.z);
         victim.targetPos.set(payload.pos.x,payload.pos.y,payload.pos.z);
@@ -11983,7 +12011,7 @@ async function joinWorld() {
       window.VoxGame?.handleRemoteEvent?.('respawn', payload); })
     .on('broadcast', { event: 'emote' }, ({ payload }) => {
       const who=payload?.who||payload?.username;
-      const actor=[...remotePlayers.values()].find(r=>r.username===who||r.id===who);
+      const actor=findRemotePlayer(payload?.id||who, who);
       if(actor&&payload?.emote) triggerEmote(actor.character,payload.emote);
       if(actor&&payload?.name) triggerEmote(actor.character,payload.name);
       window.VoxGame?.handleRemoteEvent?.('emote', payload); })
@@ -12711,7 +12739,7 @@ const isIdentityStoreKey = (k) => /^vox-boats-/.test(k) ||
   /^voxemere-(player|inventory)-/.test(k) ||
   /^voxemere-drops-.+-v1$/.test(k);
 window.VoxSave = {
-  exportData() { try { savePlayerState(); saveInventory(); saveDropsNow(); saveVillagers(); saveNamedMobs(); saveBoats(); } catch {} // flush live state first
+  exportData() { try { savePlayerState(true); saveInventory(); saveDropsNow(); saveVillagers(); saveNamedMobs(); saveBoats(); } catch {} // flush live state first
     const data = {};
     const own = new Set(identityStoreKeys());
     const suffix = identityKey();
@@ -13062,9 +13090,11 @@ function applySavedState(s) {
          scores: s.scores ?? s.inventory?.scores })
                                  : window.VoxGame?.setHealth?.(s.health));
 }
-function savePlayerState() {
+let lastSaveFingerprint = null;
+function savePlayerState(force) {
   if (window.__voxImporting) return; // imported save wins over unload-save
   if (!started || !stateRestored) return; // never overwrite before restore
+  const exp = window.VoxGame?.exportState?.() || {};
   const state = {
     pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z },
     yaw: player.yaw, pitch: player.pitch,
@@ -13074,18 +13104,29 @@ function savePlayerState() {
     // Saturation + kill/death score actually saved (0.0.0.107 audit:
     // exportState had them, the shell never stored them, so saturation
     // reset to 5 and the score to 0 on every reload).
-    saturation: window.VoxGame?.exportState?.().saturation ?? null,
-    score: window.VoxGame?.exportState?.().score ?? null,
-    absorption: window.VoxGame?.exportState?.().absorption ?? null,
-    absorptionFor: window.VoxGame?.exportState?.().absorptionFor ?? null,
-    tags: window.VoxGame?.exportState?.().tags ?? null,
-    team: window.VoxGame?.exportState?.().team ?? null,
-    scores: window.VoxGame?.exportState?.().scores ?? null,
+    saturation: exp.saturation ?? null,
+    score: exp.score ?? null,
+    absorption: exp.absorption ?? null,
+    absorptionFor: exp.absorptionFor ?? null,
+    tags: exp.tags ?? null,
+    team: exp.team ?? null,
+    scores: exp.scores ?? null,
     xp: xpTotal,
     ender: enderSlots,
     spawn: world?.spawnPoint?.() || null,
     savedAt: Date.now()
   };
+  // Dirty-check (0.0.0.111): the 5s timer used to stringify to
+  // localStorage AND upsert player_state even when idle/AFK.
+  // Fingerprint excludes savedAt and rounds pos/angles; force paths
+  // (hide/unload/quit/export) always write. Note beforeunload
+  // passes an Event, so force must be exactly true.
+  const fingerprint = JSON.stringify({ ...state, savedAt: 0,
+    pos: { x: +state.pos.x.toFixed(2), y: +state.pos.y.toFixed(2),
+           z: +state.pos.z.toFixed(2) },
+    yaw: +state.yaw.toFixed(3), pitch: +state.pitch.toFixed(3) });
+  if (force !== true && fingerprint === lastSaveFingerprint) return;
+  lastSaveFingerprint = fingerprint;
   try { localStorage.setItem(playerStateKey(), JSON.stringify(state)); } catch {}
   if (supabaseClient && isAccountUser() && !playAsGuest && dbRestoreSettled) {
     supabaseClient.from('player_state').upsert({
@@ -13162,12 +13203,12 @@ async function restorePlayerState() {
   stateRestored = true;
   savePlayerState(); // persist merged state under the correct key
 }
-setInterval(savePlayerState, 5000);
+setInterval(() => savePlayerState(), 5000);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') savePlayerState();
+  if (document.visibilityState === 'hidden') savePlayerState(true);
 });
-window.addEventListener('beforeunload', savePlayerState);
-window.addEventListener('pagehide', savePlayerState);
+window.addEventListener('beforeunload', () => savePlayerState(true));
+window.addEventListener('pagehide', () => savePlayerState(true));
 
 // ---- 0.0.0.12 shell extras: loading, hint fade, HUD idle, tooltip, online pill ----
 (() => {
