@@ -519,7 +519,7 @@ export function handleRemoteEvent(event, payload = {}) {
       else window.VoxXP?.gain?.(payload.amount || 0);
     }
     else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command', { force: true });
-    else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21, 79, 95, 96, 97, 102, 103, 104, 106, 107, 108].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
+    else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21, 79, 95, 96, 97, 102, 103, 104, 106, 107, 108, 110, 111, 112, 114, 115].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
     else if (payload.effect === 'gamemode' && payload.mode) setGamemode(payload.mode);
     else if (payload.effect === 'tp' && payload.pos) {
       state.hooks.teleport?.(payload.pos.x, payload.pos.y, payload.pos.z);
@@ -680,6 +680,8 @@ const BLOCK_IDS = {
   wool: 98, 'white wool': 98, bed: 99, 'red bed': 99, chest: 100,
   door: 101, 'oak door': 101, 'open oak door': 102,
   trapdoor: 105, 'oak trapdoor': 105, 'open oak trapdoor': 106,
+  stairs: 109, 'oak stairs': 109, slab: 113, 'oak slab': 113,
+  stairs: 109, 'oak stairs': 109, slab: 113, 'oak slab': 113,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -688,7 +690,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 108 ? id : null;
+  return String(id) === n && id >= 0 && id <= 115 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -972,6 +974,10 @@ export function runCommand(raw) {
       if ([95, 96, 97].includes(blockId(block))) { say('Cannot give a wheat crop — give wheat_seeds and plant them on farmland'); return true; }
       if ([102, 103, 104].includes(blockId(block))) { say('Cannot give an open/rotated door — give oak_door'); return true; }
       if ([106, 107, 108].includes(blockId(block))) { say('Cannot give an open/rotated trapdoor — give oak_trapdoor'); return true; }
+      if ([110, 111, 112].includes(blockId(block))) { say('Cannot give a rotated stair — give oak_stairs'); return true; }
+      if ([114, 115].includes(blockId(block))) { say('Cannot give a top/double slab — give oak_slab'); return true; }
+      if ([110, 111, 112].includes(blockId(block))) { say('Cannot give a rotated stair — give oak_stairs'); return true; }
+      if ([114, 115].includes(blockId(block))) { say('Cannot give a top/double slab — give oak_slab'); return true; }
       if (target && target.id === 'all') {
         state.hooks.sendCommandEffect?.('all', 'give', { block, count });
         state.hooks.give?.(block, count);
@@ -1309,8 +1315,12 @@ export function runCommand(raw) {
       const [x1, y1, z1, x2, y2, z2, dx, dy, dz] = n;
       const volume = (Math.abs(x2 - x1) + 1) * (Math.abs(y2 - y1) + 1) *
         (Math.abs(z2 - z1) + 1);
+      // Whole destination region must fit, not just its origin corner
+      // (0.0.0.65 audit: top layers used to vanish silently, counted).
       if (!blockInBounds(x1, y1, z1) || !blockInBounds(x2, y2, z2) ||
-          !blockInBounds(dx, dy, dz)) {
+          !blockInBounds(dx, dy, dz) ||
+          !blockInBounds(dx + Math.abs(x2 - x1), dy + Math.abs(y2 - y1),
+                         dz + Math.abs(z2 - z1))) {
         say('Clone position is outside the world (build height 0-47)');
         return true;
       }
@@ -1320,9 +1330,19 @@ export function runCommand(raw) {
         for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++)
           for (let z = Math.min(z1, z2); z <= Math.max(z1, z2); z++)
             snap.push([x-Math.min(x1,x2),y-Math.min(y1,y2),z-Math.min(z1,z2),window.VoxWorld.getBlock(x,y,z)||0]);
-      let copied = 0;
-      for (const [ox,oy,oz,b] of snap) { window.VoxWorld.setBlock(dx+ox,dy+oy,dz+oz,b); copied++; }
-      say(`Cloned ${copied} blocks`);
+      // Bulk path: diff-only, one broadcast, honest changed count.
+      // Flowing fluid clones as air (sources clone as sources).
+      const cells = snap.map(([ox, oy, oz, b]) =>
+        [dx + ox, dy + oy, dz + oz, (b === 17 || b === 21) ? 0 : b]);
+      if (window.VoxWorld.setBlocks) {
+        const res = window.VoxWorld.setBlocks(cells);
+        say(res.ok ? `Cloned ${res.count} blocks` : 'Clone failed');
+      } else {
+        let copied = 0;
+        for (const [x, y, z, b] of cells)
+          if (window.VoxWorld.setBlock(x, y, z, b)) copied++;
+        say(`Cloned ${copied} blocks`);
+      }
       return true;
     }
     case 'execute': {
