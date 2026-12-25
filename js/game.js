@@ -28,7 +28,9 @@ const state = {
   creative: false,
   gamerules: { keepInventory: false, doDaylightCycle: true },
   difficulty: 'normal',
-  spawnpoint: null,
+  spawnpoint: (() => { try { return JSON.parse(localStorage.getItem('vox-spawnpoint') || 'null'); } catch { return null; } })(),
+  worldspawn: (() => { try { return JSON.parse(localStorage.getItem('vox-worldspawn') || 'null'); } catch { return null; } })(),
+  worldborder: null,
   tags: new Set(),
   team: null,
   objectives: {},
@@ -159,8 +161,9 @@ export function respawn() {
   state.fallStartY = null;
   if (deathEl) deathEl.style.display = 'none';
   renderHearts();
-  if (state.spawnpoint) {
-    state.hooks.teleport?.(state.spawnpoint.x, state.spawnpoint.y, state.spawnpoint.z);
+  if (state.spawnpoint || state.worldspawn) {
+    const sp = state.spawnpoint || state.worldspawn;
+    state.hooks.teleport?.(sp.x, sp.y, sp.z);
   } else {
     state.hooks.teleport?.(0, null, 0);
   }
@@ -202,7 +205,12 @@ export function handleRemoteEvent(event, payload = {}) {
     if (payload.target !== 'all' && payload.target !== me && payload.target !== myName) return;
     if (payload.effect === 'heal') heal(payload.amount || MAX_HEALTH);
     else if (payload.effect === 'damage') damage(payload.amount || 2, payload.by || 'a command');
-    else if (payload.effect === 'damage') damage(payload.amount || 2, payload.by || 'a command');
+    else if (payload.effect === 'clear') state.hooks.clearInventory?.(payload.block || null);
+    else if (payload.effect === 'xp') {
+      if (payload.levels) window.VoxXP?.addLevels?.(payload.amount || 0);
+      else if (payload.set) window.VoxXP?.setTotal?.(payload.amount || 0);
+      else window.VoxXP?.gain?.(payload.amount || 0);
+    }
     else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command', { force: true });
     else if (payload.effect === 'give') state.hooks.give?.(payload.block, payload.count || 1);
     else if (payload.effect === 'gamemode' && payload.mode) setGamemode(payload.mode);
@@ -320,10 +328,13 @@ const BLOCK_IDS = {
   air: 0, grass: 1, dirt: 2, stone: 3, log: 4, planks: 5, leaves: 6,
   sand: 7, glass: 8, brick: 9, cobblestone: 10, bedrock: 11,
   'glow block': 12, glow: 12, snow: 13, gravel: 14, 'crafting table': 15,
-  water: 16, 'flowing water': 17, bucket: 18, 'water bucket': 19, lava: 20, 'flowing lava': 21, 'lava bucket': 22, boat: 23
+  water: 16, 'flowing water': 17, bucket: 18, 'water bucket': 19, lava: 20, 'flowing lava': 21, 'lava bucket': 22, boat: 23,
+  // Minecraft Java ids people actually type:
+  'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
+  bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
 };
 function blockId(name) {
-  const n = String(name || '').toLowerCase().replace(/_/g, ' ');
+  const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
   return String(id) === n && id >= 0 && id <= 23 ? id : null;
@@ -395,6 +406,11 @@ export function runCommand(raw) {
 
   switch (cmd.toLowerCase()) {
     case 'help': {
+      if (args[0]) {
+        const c = COMMANDS.find((x) => x.name === args[0].replace(/^\//, '').toLowerCase());
+        say(c ? `${c.usage} — ${c.description}` : `Unknown command: /${args[0]} — try /help`);
+        return true;
+      }
       say('Commands (' + COMMANDS.length + '):');
       const names = COMMANDS.map((c) => '/' + c.name);
       for (let i = 0; i < names.length; i += 8) say(names.slice(i, i + 8).join(' '));
@@ -467,6 +483,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
+      if ([18, 19, 22, 23].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -500,23 +517,27 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
+      if ([18, 19, 22, 23].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
         : `Set ${block} at ${x}, ${y}, ${z}`);
       return true;
     }
-    case 'spawn':
-      state.hooks.teleport?.(0, null, 0);
+    case 'spawn': {
+      const sp = state.spawnpoint || state.worldspawn;
+      if (sp) state.hooks.teleport?.(sp.x, sp.y, sp.z);
+      else state.hooks.teleport?.(0, null, 0);
       say('Teleported to spawn');
       return true;
+    }
     case 'heal': {
       const target = resolveTarget(args[0]);
       if (!target) { say(`No player matches ${args[0]}`); return true; }
       if (target.id === 'all') {
         state.hooks.sendCommandEffect?.('all', 'heal', { amount: MAX_HEALTH });
         heal(); say('Healed everyone ❤️');
-      } else if (target.self) { heal(); say('Healed ❤️'); }
+      } else if (target.self) { say(state.dead ? 'You are dead — respawn first' : 'Healed ❤️'); heal(); }
       else {
         state.hooks.sendCommandEffect?.(target.id, 'heal', { amount: MAX_HEALTH });
         say(`Healed ${target.username}`);
@@ -546,8 +567,10 @@ export function runCommand(raw) {
       let rest = args;
       if (args[0] && resolveTarget(args[0]) && blockId(args[1] || '') !== null) { target = resolveTarget(args[0]); rest = args.slice(1); }
       const block = (rest[0] || '').toLowerCase();
-      const count = Math.max(1, Math.min(64, parseInt(rest[1], 10) || 1));
+      const count = Math.max(1, Math.min(640, parseInt(rest[1], 10) || 1));
       if (!block) { say('Usage: /give [@target] <block> [count]'); return true; }
+      if (blockId(block) === null) { say(`Unknown block: ${block}`); return true; }
+      if (blockId(block) === 0) { say('Cannot give air'); return true; }
       if (target && target.id === 'all') {
         state.hooks.sendCommandEffect?.('all', 'give', { block, count });
         state.hooks.give?.(block, count);
@@ -561,11 +584,25 @@ export function runCommand(raw) {
     }
     case 'time':
     case 'timeset': {
+      const sub = (args[0] || '').toLowerCase();
+      if (cmd.toLowerCase() === 'time' && (sub === 'query' || sub === '')) {
+        const t = window.VoxWorld?.timeOfDay?.() ?? 0;
+        say(`Daytime: ${Math.round(t * 24000)} ticks (${Math.round(t * 100)}% through the cycle)`);
+        return true;
+      }
+      if (cmd.toLowerCase() === 'time' && sub === 'add') {
+        const add = Number(args[1]);
+        if (!Number.isFinite(add)) { say('Usage: /time add <ticks>'); return true; }
+        const t = window.VoxWorld?.timeOfDay?.() ?? 0;
+        window.VoxWorld?.setTimeOfDay?.(t + add / 24000);
+        say(`Added ${add} ticks — daytime is now ${Math.round(((t + add / 24000) % 1) * 24000)}`);
+        return true;
+      }
       const raw = (cmd.toLowerCase() === 'timeset'
         ? args[0]
-        : (args[0]?.toLowerCase() === 'set' ? args[1] : args[0])) || '';
+        : (sub === 'set' ? args[1] : args[0])) || '';
       const when = String(raw).toLowerCase();
-      const fractions = { day: 0.22, noon: 0.3, night: 0.75, midnight: 0.9 };
+      const fractions = { sunrise: 0, day: 1000 / 24000, noon: 0.25, sunset: 0.5, night: 13000 / 24000, midnight: 0.75 };
       let fraction = fractions[when];
       if (fraction === undefined && when !== '' && Number.isFinite(Number(when))) {
         const n = Number(when);
@@ -580,10 +617,26 @@ export function runCommand(raw) {
       say(`Time set to ${when}`);
       return true;
     }
-    case 'clear':
-      state.hooks.clearInventory?.();
-      say('Inventory cleared');
+    case 'clear': {
+      // /clear | /clear <item> | /clear <target> [item]
+      let target = resolveTarget('@s'), itemName = null;
+      if (args[0] && resolveTarget(args[0])) { target = resolveTarget(args[0]); itemName = args[1] || null; }
+      else if (args[0]) itemName = args[0];
+      const item = itemName ? blockId(itemName) : null;
+      if (itemName && item === null) { say(`Unknown item: ${itemName}`); return true; }
+      if (target.id === 'all') {
+        state.hooks.sendCommandEffect?.('all', 'clear', { block: item });
+        state.hooks.clearInventory?.(item);
+        say(item ? `Cleared ${itemName} from everyone` : 'Cleared everyone\'s inventory');
+      } else if (target.self) {
+        state.hooks.clearInventory?.(item);
+        say(item ? `Cleared ${itemName}` : 'Inventory cleared');
+      } else {
+        state.hooks.sendCommandEffect?.(target.id, 'clear', { block: item });
+        say(item ? `Cleared ${itemName} from ${target.username}` : `Cleared ${target.username}'s inventory`);
+      }
       return true;
+    }
     case 'list': {
       const names = state.hooks.onlineNames?.() || [];
       say(names.length ? `Online: ${names.join(', ')}` : 'Just you online');
@@ -611,7 +664,8 @@ export function runCommand(raw) {
     case 'msg':
     case 'w': {
       const target = resolveTarget(args[0]);
-      if (!target) { say(`No player matches ${args[0]}`); return true; }
+      if (!target || target.id === 'all') { say(`No single player matches ${args[0]}`); return true; }
+      if (!args[1]) { say('Usage: /tell <player> <message>'); return true; }
       state.hooks.sendEvent?.('tell', { target: target.id, text: args.slice(1).join(' ') });
       say(`You whisper to ${target.username}: ${args.slice(1).join(' ')}`);
       return true;
@@ -626,7 +680,8 @@ export function runCommand(raw) {
       return true;
     case 'damage': {
       const target = resolveTarget(args[0]);
-      const amount = Number(args[1]) || 2;
+      const amount = Math.min(1000, Number(args[1]));
+      if (!(amount > 0)) { say('Usage: /damage <target> <amount>'); return true; }
       if (!target) { say(`No player matches ${args[0]}`); return true; }
       if (target.id === 'all') {
         state.hooks.sendCommandEffect?.('all', 'damage', { amount });
@@ -636,10 +691,36 @@ export function runCommand(raw) {
       say(`Damaged ${target.username} for ${amount}`);
       return true;
     }
-    case 'xp': {
-      const amount = parseInt(args[0] === 'add' ? args[2] ?? args[1] : args[0], 10) || 0;
-      window.VoxXP?.gain?.(amount);
-      say(`Gave ${amount} XP`);
+    case 'xp':
+    case 'experience': {
+      // /xp <amount> | /xp add|set|query [target] <amount> [levels|points]
+      let rest = args, mode = 'add';
+      if (['add', 'set', 'query'].includes((args[0] || '').toLowerCase())) {
+        mode = args[0].toLowerCase(); rest = args.slice(1);
+      }
+      let target = resolveTarget('@s');
+      if (rest[0] && resolveTarget(rest[0]) && Number.isNaN(Number(rest[0]))) {
+        target = resolveTarget(rest[0]); rest = rest.slice(1);
+      }
+      if (mode === 'query') {
+        say(target.self ? `XP: ${window.VoxXP?.total?.() ?? 0} points, level ${window.VoxXP?.level?.() ?? 0}`
+                        : 'XP query only works for yourself');
+        return true;
+      }
+      const amount = parseInt(rest[0], 10);
+      const levels = (rest[1] || '').toLowerCase().startsWith('level');
+      if (!Number.isFinite(amount)) { say('Usage: /xp add [target] <amount> [levels]'); return true; }
+      const applySelf = () => {
+        if (levels) window.VoxXP?.addLevels?.(amount);
+        else if (mode === 'set') window.VoxXP?.setTotal?.(amount);
+        else window.VoxXP?.gain?.(amount);
+      };
+      if (target.id === 'all') {
+        state.hooks.sendCommandEffect?.('all', 'xp', { amount, levels, set: mode === 'set' });
+        applySelf();
+      } else if (target.self) applySelf();
+      else state.hooks.sendCommandEffect?.(target.id, 'xp', { amount, levels, set: mode === 'set' });
+      say(`${mode === 'set' ? 'Set' : 'Gave'} ${amount} XP ${levels ? 'levels' : 'points'} to ${target.username}`);
       return true;
     }
     case 'gamemode': {
@@ -664,19 +745,46 @@ export function runCommand(raw) {
           .map(([k, v]) => `${k}=${v}`).join(', ')}`);
         return true;
       }
-      if (args[1] !== undefined) state.gamerules[rule] = args[1] === 'true';
+      if (args[1] !== undefined) {
+        if (!['true', 'false'].includes(args[1].toLowerCase())) {
+          say(`Usage: /gamerule ${rule} true|false`); return true;
+        }
+        state.gamerules[rule] = args[1].toLowerCase() === 'true';
+        if (rule === 'doDaylightCycle')
+          window.VoxWorld?.setDaylightCycle?.(state.gamerules[rule]);
+      }
       say(`${rule} = ${state.gamerules[rule]}`);
       return true;
     }
-    case 'difficulty':
-      if (args[0]) state.difficulty = args[0].toLowerCase();
+    case 'difficulty': {
+      const d = (args[0] || '').toLowerCase();
+      if (d && !['peaceful', 'easy', 'normal', 'hard'].includes(d)) {
+        say('Usage: /difficulty peaceful|easy|normal|hard'); return true;
+      }
+      if (d) { state.difficulty = d; if (d === 'peaceful') heal(); }
       say(`Difficulty: ${state.difficulty}`);
       return true;
+    }
     case 'spawnpoint':
     case 'setworldspawn': {
       const me = state.hooks.self?.()?.pos;
-      state.spawnpoint = me ? { ...me } : null;
-      say('Spawn point set here');
+      let pos = me ? { x: Math.floor(me.x), y: Math.floor(me.y), z: Math.floor(me.z) } : null;
+      const nums = args.filter((a) => /^[~^]?-?\d*(\.\d+)?$/.test(a));
+      if (nums.length >= 3 && me) {
+        const parse = (v, b) => v.startsWith('~') || v.startsWith('^')
+          ? Math.floor(b) + (Number(v.slice(1)) || 0) : Number(v);
+        pos = { x: parse(nums[0], me.x), y: parse(nums[1], me.y), z: parse(nums[2], me.z) };
+      }
+      if (!pos) { say('No position yet'); return true; }
+      if (cmd.toLowerCase() === 'setworldspawn') {
+        state.worldspawn = pos;
+        try { localStorage.setItem('vox-worldspawn', JSON.stringify(pos)); } catch {}
+        say(`World spawn set to ${pos.x}, ${pos.y}, ${pos.z}`);
+      } else {
+        state.spawnpoint = pos;
+        try { localStorage.setItem('vox-spawnpoint', JSON.stringify(pos)); } catch {}
+        say(`Spawn point set to ${pos.x}, ${pos.y}, ${pos.z}`);
+      }
       return true;
     }
     case 'spectate': {
@@ -739,9 +847,20 @@ export function runCommand(raw) {
       if (args[0] === 'leave') state.team = null;
       say(`Team: ${state.team || 'none'}`);
       return true;
-    case 'worldborder':
-      say(`World border: ${args[1] || args[0] || 'not set'} (recorded, not enforced yet)`);
+    case 'worldborder': {
+      const sub = (args[0] || '').toLowerCase();
+      if (sub === 'set' || sub === 'add') {
+        const size = Number(args[1]);
+        if (!(size > 0)) { say('Usage: /worldborder set <size>'); return true; }
+        const total = sub === 'add' ? (state.worldborder || 0) + size : size;
+        state.worldborder = total;
+        window.VoxWorld?.setWorldBorder?.(total);
+        say(`World border set to ${total} blocks wide`);
+      } else if (sub === 'get' || sub === '') {
+        say(state.worldborder ? `World border: ${state.worldborder} blocks wide` : 'World border: not set');
+      } else say('Usage: /worldborder set|add|get <size>');
       return true;
+    }
     case 'locate':
       say('Locate needs terrain feature data from the engine — not available yet');
       return true;
@@ -778,16 +897,17 @@ export function initVoxGame(hooks = {}) {
 }
 
 export const COMMANDS = [
-  ['help', '/help', 'List commands'],
+  ['help', '/help [command]', 'List commands / show usage'],
   ['tp', '/tp x y z | /tp <player>', 'Teleport'],
   ['teleport', '/teleport x y z', 'Teleport'],
   ['spawn', '/spawn', 'Teleport to spawn'],
   ['heal', '/heal [@target]', 'Restore health'],
   ['kill', '/kill [@target]', 'Kill a player'],
   ['give', '/give [@target] <block> [count]', 'Give blocks'],
-  ['time', '/time set day|night|noon|midnight|<ticks>', 'Set time of day'],
+  ['time', '/time set|add|query day|night|noon|midnight|<ticks>', 'Set/query time of day'],
   ['timeset', '/timeset day|night|noon|midnight|<ticks>', 'Set time of day'],
-  ['clear', '/clear', 'Clear inventory'],
+  ['clear', '/clear [target] [item]', 'Clear inventory'],
+  ['experience', '/experience add [target] <amount> [levels]', 'Give XP'],
   ['list', '/list', 'List online players'],
   ['seed', '/seed', 'Show world seed'],
   ['me', '/me <action>', 'Emote in chat'],
@@ -802,7 +922,7 @@ export const COMMANDS = [
   ['title', '/title <player> <text>', 'Show a title'],
   ['playsound', '/playsound <sound>', 'Play a sound'],
   ['damage', '/damage <target> <amount>', 'Damage a player'],
-  ['xp', '/xp <amount>', 'Give XP'],
+  ['xp', '/xp add [target] <amount> [levels]', 'Give XP'],
   ['gamemode', '/gamemode creative|survival', 'Change game mode'],
   ['gamerule', '/gamerule <rule> [true|false]', 'View/set gamerules'],
   ['difficulty', '/difficulty <level>', 'Set difficulty'],
