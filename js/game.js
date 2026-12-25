@@ -30,7 +30,8 @@ const state = {
   effects: {}, // name -> { until, amplifier, lastTick }
   weather: 'clear',
   weatherTimer: null,
-  gamerules: (() => { const base = { keepInventory: false, doDaylightCycle: true, doWeatherCycle: true };
+  gamerules: (() => { const base = { keepInventory: false, doDaylightCycle: true, doWeatherCycle: true,
+      fallDamage: true, drowningDamage: true, fireDamage: true };
     try { return { ...base, ...JSON.parse(localStorage.getItem('vox-gamerules') || '{}') }; } catch { return base; } })(),
   difficulty: (() => { try { return localStorage.getItem('vox-difficulty') || 'normal'; } catch { return 'normal'; } })(),
   spawnpoint: (() => { try { return JSON.parse(localStorage.getItem('vox-spawnpoint') || 'null'); } catch { return null; } })(),
@@ -42,6 +43,22 @@ const state = {
   lastHurtAt: 0,
   deathSeq: 0
 };
+
+// World bounds (Minecraft-style): teleports/spawns outside these are
+// rejected instead of stranding the player in the void forever.
+const BOUND_XZ = 100000, BOUND_Y_MIN = -64, BOUND_Y_MAX = 512;
+const inBounds = (p) => p && [p.x, p.y, p.z].every(Number.isFinite) &&
+  Math.abs(p.x) <= BOUND_XZ && Math.abs(p.z) <= BOUND_XZ &&
+  p.y >= BOUND_Y_MIN && p.y <= BOUND_Y_MAX;
+const blockInBounds = (x, y, z) => Math.abs(x) <= BOUND_XZ &&
+  Math.abs(z) <= BOUND_XZ && y >= 0 && y < 48; // WORLD_HEIGHT
+// Self-heal saves written before bounds existed (e.g. spawn at 999999).
+for (const key of ['spawnpoint', 'worldspawn']) {
+  if (state[key] && !inBounds(state[key])) {
+    state[key] = null;
+    try { localStorage.removeItem('vox-' + key); } catch {}
+  }
+}
 
 function el(tag, css, text) {
   const node = document.createElement(tag);
@@ -140,6 +157,11 @@ export function damage(n, by = 'the world', opts = {}) {
   // exactly like Minecraft — /kill kills creative players too.
   if (state.dead || !(n > 0)) return state.health;
   if (state.creative && !opts.force) return state.health;
+  if (!opts.force) { // Bedrock damage gamerules
+    if (by === 'a fall' && !state.gamerules.fallDamage) return state.health;
+    if (by === 'drowning' && !state.gamerules.drowningDamage) return state.health;
+    if ((by === 'fire' || by === 'lava') && !state.gamerules.fireDamage) return state.health;
+  }
   // Hurt cooldown / i-frames: at most one hit per 0.5s (fall/void bypass
   // via direct health checks in onLand/onVoidRespawn paths below).
   const now = performance.now();
@@ -523,6 +545,7 @@ export function runCommand(raw) {
           dest = { x: parse(args[1], base.x), y: parse(args[2], base.y), z: parse(args[3], base.z) };
         }
         if (!dest || [dest.x, dest.y, dest.z].some(Number.isNaN)) { say('Usage: /tp <target> <x y z>'); return true; }
+        if (!inBounds(dest)) { say('That position is outside the world'); return true; }
         if (who.id === 'all') {
           state.hooks.sendCommandEffect?.('all', 'tp', { pos: dest });
           state.hooks.teleport?.(dest.x, dest.y, dest.z);
@@ -551,6 +574,7 @@ export function runCommand(raw) {
       const z = local ? me.z - nums[0] * Math.sin(yaw) - nums[2] * Math.cos(yaw)
         : parse(args[2], me.z);
       if ([x, y, z].some(Number.isNaN)) { say('Usage: /tp x y z'); return true; }
+      if (!inBounds({ x, y, z })) { say('That position is outside the world'); return true; }
       state.hooks.teleport?.(x, y, z);
       say(`Teleported to ${Math.round(x)}, ${Math.round(y)}, ${Math.round(z)}`);
       return true;
@@ -565,6 +589,10 @@ export function runCommand(raw) {
       const block = (args[6] || '').toLowerCase();
       if ([x1, y1, z1, x2, y2, z2].some(Number.isNaN) || !block) {
         say('Usage: /fill x1 y1 z1 x2 y2 z2 <block>');
+        return true;
+      }
+      if (!blockInBounds(x1, y1, z1) || !blockInBounds(x2, y2, z2)) {
+        say('Fill position is outside the world (build height 0-47)');
         return true;
       }
       const volume = (Math.abs(x2 - x1) + 1) * (Math.abs(y2 - y1) + 1) *
@@ -605,6 +633,10 @@ export function runCommand(raw) {
       const block = (args[3] || '').toLowerCase();
       if ([x, y, z].some(Number.isNaN) || !block) {
         say('Usage: /setblock x y z <block>');
+        return true;
+      }
+      if (!blockInBounds(Math.floor(x), Math.floor(y), Math.floor(z))) {
+        say('That position is outside the world (build height 0-47)');
         return true;
       }
       const blockNum = blockId(block);
@@ -664,8 +696,11 @@ export function runCommand(raw) {
         rest = args.slice(1);
       }
       const block = (rest[0] || '').toLowerCase();
+      if (rest[1] !== undefined && !/^\d+$/.test(rest[1])) {
+        say('Count must be a positive whole number'); return true;
+      }
       if (rest[1] !== undefined && !(parseInt(rest[1], 10) > 0)) {
-        say('Count must be a positive number'); return true;
+        say('Count must be a positive whole number'); return true;
       }
       const count = Math.min(640, parseInt(rest[1], 10) || 1);
       if (!block) { say('Usage: /give [@target] <block> [count]'); return true; }
@@ -706,7 +741,9 @@ export function runCommand(raw) {
       let fraction = fractions[when];
       if (fraction === undefined && when !== '' && Number.isFinite(Number(when))) {
         const n = Number(when);
-        fraction = n > 1 ? (n % 24000) / 24000 : n; // Minecraft ticks or 0-1
+        // Minecraft ticks (negative wraps around the day) or 0-1 fraction
+        fraction = Math.abs(n) > 1 ? (((n % 24000) + 24000) % 24000) / 24000
+                                    : ((n % 1) + 1) % 1;
       }
       if (fraction === undefined) {
         say('Usage: /timeset day|night|noon|midnight|<ticks>');
@@ -749,6 +786,7 @@ export function runCommand(raw) {
       say(`World seed: ${world?.seed ?? state.hooks.seed?.() ?? 'fixed'}`);
       return true;
     case 'me': {
+      if (!args.length) { say('Usage: /me <action>'); return true; }
       const who = state.hooks.self?.()?.username || 'you';
       say(`* ${who} ${args.join(' ')}`.trim());
       state.hooks.sendChat?.(`* ${who} ${args.join(' ')}`.trim());
@@ -763,6 +801,7 @@ export function runCommand(raw) {
       say(`Voxemere ${window.VoxHandles?.version || '0.0.0.6'}`);
       return true;
     case 'say':
+      if (!args.length) { say('Usage: /say <message>'); return true; }
       state.hooks.sendChat?.(args.join(' ')) ||
         say(args.join(' '));
       return true;
@@ -833,7 +872,8 @@ export function runCommand(raw) {
       }
       const amount = parseInt(rest[0], 10);
       const levels = (rest[1] || '').toLowerCase().startsWith('level');
-      if (!Number.isFinite(amount)) { say('Usage: /xp add [target] <amount> [levels]'); return true; }
+      if (!/^-?\d+$/.test(rest[0] || '')) { say('Usage: /xp add [target] <amount> [levels]'); return true; }
+      if (mode === 'set' && amount < 0) { say('XP amount cannot be negative'); return true; }
       const applySelf = () => {
         if (levels && mode === 'set') window.VoxXP?.setLevels?.(amount);
         else if (levels) window.VoxXP?.addLevels?.(amount);
@@ -908,6 +948,7 @@ export function runCommand(raw) {
         pos = { x: parse(nums[0], me.x), y: parse(nums[1], me.y), z: parse(nums[2], me.z) };
       }
       if (!pos) { say('No position yet'); return true; }
+      if (!inBounds(pos)) { say('That position is outside the world'); return true; }
       if (cmd.toLowerCase() === 'setworldspawn') {
         state.worldspawn = pos;
         try { localStorage.setItem('vox-worldspawn', JSON.stringify(pos)); } catch {}
@@ -946,6 +987,12 @@ export function runCommand(raw) {
         say(`Usage: /effect give <target> <${EFFECTS.join('|')}> [seconds] [amplifier]`);
         return true;
       }
+      if (rest[2] !== undefined && !(Number(rest[2]) > 0)) {
+        say('Effect duration must be a positive number of seconds'); return true;
+      }
+      if (rest[3] !== undefined && !/^\d+$/.test(rest[3])) {
+        say('Effect amplifier must be a whole number (0 = level I)'); return true;
+      }
       const seconds = Math.max(1, Math.min(3600, Number(rest[2]) || 30));
       const amplifier = Math.max(0, Math.min(9, parseInt(rest[3], 10) || 0));
       if (target.id === 'all') {
@@ -962,7 +1009,10 @@ export function runCommand(raw) {
         say(`Weather: ${state.weather} — usage: /weather clear|rain|thunder [seconds]`);
         return true;
       }
-      const seconds = Number(args[1]) > 0 ? Number(args[1]) : undefined;
+      if (args[1] !== undefined && !(Number(args[1]) > 0)) {
+        say('Usage: /weather clear|rain|thunder [seconds]'); return true;
+      }
+      const seconds = Number(args[1]) > 0 ? Math.min(86400, Number(args[1])) : undefined;
       setWeather(mode, seconds);
       state.hooks.sendCommandEffect?.('all', 'weather', { weather: mode, seconds });
       say(mode === 'clear' ? 'Weather cleared' : `Weather set to ${mode}`);
@@ -978,6 +1028,11 @@ export function runCommand(raw) {
       const [x1, y1, z1, x2, y2, z2, dx, dy, dz] = n;
       const volume = (Math.abs(x2 - x1) + 1) * (Math.abs(y2 - y1) + 1) *
         (Math.abs(z2 - z1) + 1);
+      if (!blockInBounds(x1, y1, z1) || !blockInBounds(x2, y2, z2) ||
+          !blockInBounds(dx, dy, dz)) {
+        say('Clone position is outside the world (build height 0-47)');
+        return true;
+      }
       if (volume > 32768) { say(`Clone too big: ${volume} (max 32768)`); return true; }
       const snap=[];
       for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++)
