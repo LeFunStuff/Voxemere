@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.71**
+**Version 0.0.0.72**
 
 ## Play
 
@@ -11,6 +11,21 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.72
+
+- Carrots + potatoes (Minecraft): plant a carrot or potato itself
+  on farmland (no separate seed); crops grow young -> growing ->
+  mature like wheat, and a mature harvest drops 2-5. Carrots eat
+  for +3 hunger and pigs now breed with carrots or potatoes (and
+  follow you when you hold one); fed/bred animals no longer
+  despawn when you walk away; potatoes eat for +1, or bake one beside a furnace
+  for a baked potato (+5). /give carrot / potato / baked_potato;
+  crop stages are world-only and /setblock + /fill accept them,
+  while /give refuses them like wheat crops. Simplifications:
+  with no villages or zombies yet, the first carrot/potato comes
+  from mining grass blocks (rare, alongside wheat seeds); no
+  poisonous potatoes, golden carrots or carrot-on-a-stick yet.
 
 ## What's new in 0.0.0.71
 
