@@ -1800,6 +1800,24 @@ export function createWorld(opts = {}) {
       if (isSolid(x, yy, z)) return yy + ((BLOCKS[getBlock(x, yy, z)]?.collisionHeight || 1) - 1);
     return -1;
   }
+  // Ocean plane (0.0.0.101): the visual sea surface sits at y=12.82 over
+  // lowlands, but the water only exists in the column ABOVE the seabed.
+  // The old checks used groundHeight (the surface height) alone, so a
+  // cave dug under the seabed counted as ocean — you swam, drowned and
+  // scooped buckets in dry cave air. oceanTop is the top face of the
+  // highest solid at/below the surface; a point is ocean only between
+  // that top and the surface. A submerged roof therefore dams the fake
+  // sea below it (documented simplification; placed water still works).
+  const OCEAN_SURFACE = 12.82;
+  function oceanTop(x, z) {
+    const top = floorHeight(x, 12, z) + 1;
+    return top <= 12 ? top : null;
+  }
+  function oceanAt(x, y, z) {
+    if (!(y < OCEAN_SURFACE)) return false;
+    const top = oceanTop(x, z);
+    return top !== null && y >= top - 0.01;
+  }
 
   // ---- edits ---------------------------------------------------------------
   function fireEdit(e) {
@@ -2236,12 +2254,16 @@ export function createWorld(opts = {}) {
     // meeting flowing lava makes cobblestone. Deterministic from shared
     // sources, so every client derives the same cell; persist+broadcast
     // is idempotent if several clients report it.
-    if ((lavaSources.size || lavaFlowing.size) && (waterSources.size || waterFlowing.size)) {
+    if (lavaSources.size || lavaFlowing.size) {
       for (const k of [...lavaSources, ...lavaFlowing]) {
         const [x, y, z] = k.split(',').map(Number);
-        const wet = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]
+        // The fake ocean counts as water too (0.0.0.101): a lava bucket
+        // emptied into the sea makes obsidian, not a lava source in it.
+        const wet = oceanAt(x + 0.5, y + 0.5, z + 0.5) ||
+          [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]
           .some(([dx, dy, dz]) => { const b = getBlock(x + dx, y + dy, z + dz);
-            return b === 16 || b === 17 || waterThrough.has(key3(x + dx, y + dy, z + dz)); });
+            return b === 16 || b === 17 || waterThrough.has(key3(x + dx, y + dy, z + dz)) ||
+              oceanAt(x + dx + 0.5, y + dy + 0.5, z + dz + 0.5); });
         if (wet) applyEdit(x, y, z, lavaSources.has(k) ? 151 : 10,
           { broadcast: true, persist: true, source: 'fluid' });
       }
@@ -2805,7 +2827,7 @@ export function createWorld(opts = {}) {
     BLOCKS,
     getBlock, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater,
     waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size }),
-    groundHeight, floorHeight, spawnPoint,
+    groundHeight, floorHeight, spawnPoint, oceanAt, oceanTop, OCEAN_SURFACE,
     raycastBlock, pointInShape, pickBoxes, resolveMovement,
     collide: resolveMovement, // alias
     playerPos, playerVel,
