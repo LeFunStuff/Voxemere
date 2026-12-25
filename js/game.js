@@ -917,10 +917,11 @@ export function applyWorldSettings(p, opts = {}) {
   if (state.difficulty === 'peaceful') heal();
   if (p.weather) setWeather(p.weather, p.seconds, p.weatherEndsAt);
   if (Number.isFinite(p.timeFraction)) {
-    // Advance the sender's fraction by the transit time (day = 1200s)
-    // so both clocks agree, unless the daylight cycle is frozen.
+    // Advance the sender's fraction by the transit time so both clocks
+    // agree, unless frozen. 0.0.0.120: day half runs 1200s (fraction
+    // rate 1/2400 per s), night half 600s (1/1200 per s).
     const drift = state.gamerules.doDaylightCycle && Number.isFinite(p.sentAt)
-      ? Math.max(0, Date.now() - p.sentAt) / 1200000 : 0;
+      ? Math.max(0, Date.now() - p.sentAt) / (p.timeFraction < 0.5 ? 2400000 : 1200000) : 0;
     window.VoxWorld?.setTimeOfDay?.(((p.timeFraction + drift) % 1 + 1) % 1);
   }
   if (opts.announce) killFeed(`🌍 World settings synced: ${state.difficulty}`);
