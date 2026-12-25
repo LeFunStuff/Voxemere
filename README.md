@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.47**
+**Version 0.0.0.48**
 
 ## Play
 
@@ -11,6 +11,26 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.48
+
+- Save import can no longer wipe a good save: empty/garbage files are
+  refused before anything is deleted, and imported state is validated
+  (real item ids only, durability clamped, selected slot 0-8, position
+  in world bounds, pitch clamped, XP never negative). Export flushes
+  live state first, so it never exports a stale position.
+- Tool durability survives Q-drop, death-drop and shift-click moves
+  (it used to reset to full on pickup).
+- The void is a real Minecraft death now: drops, XP loss and
+  keepInventory apply, death screen shows — no more free teleport
+  home keeping everything.
+- Commands while dead: chat/help/list still work, but /give,
+  /gamemode, /spawn and other mutating commands wait for respawn.
+- Stone/brick/cobblestone/glow only drop when mined with a pickaxe
+  (Minecraft); fluids can't be /give'n or setblock/fill-placed.
+- Creative catalogue clicks swap your old stack into a free slot
+  instead of silently deleting it; portrait touch buttons lift clear
+  of the hotbar.
 
 ## What's new in 0.0.0.47
 
