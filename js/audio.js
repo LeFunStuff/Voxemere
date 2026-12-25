@@ -88,6 +88,9 @@ const THROTTLE_MS = {
   ignite: 200,
   explosion: 900,
   shear: 150,
+  enderman: 600,
+  enderscream: 900,
+  teleport: 350,
 };
 
 const clamp01 = (v) => {
@@ -334,6 +337,20 @@ export function createAudio() {
       noise({ dur: 0.85, gain: 0.95, filterType: 'lowpass', freq: 900, freqEnd: 90 });
       noise({ dur: 0.35, gain: 0.6, filterType: 'bandpass', freq: 300, freqEnd: 120, q: 0.7 });
       tone({ freq: 110, freqEnd: 34, type: 'sine', dur: 0.8, gain: 0.85 });
+    },
+    enderman() { // enderman idle: low warbling murmur, original synth
+      const p = rand(0.9, 1.1);
+      tone({ freq: 220 * p, freqEnd: 160 * p, type: 'sawtooth', dur: 0.55, gain: 0.05 });
+      tone({ freq: 330 * p, freqEnd: 240 * p, type: 'triangle', dur: 0.5, gain: 0.04, start: 0.06 });
+    },
+    enderscream() { // looked at it: rising shriek, original synth
+      tone({ freq: 600, freqEnd: 1900, type: 'sawtooth', dur: 0.8, gain: 0.12 });
+      tone({ freq: 900, freqEnd: 2400, type: 'square', dur: 0.7, gain: 0.05, start: 0.05 });
+      noise({ dur: 0.8, gain: 0.10, filterType: 'highpass', freq: 2800 });
+    },
+    teleport() { // pearl/enderman blink: soft whoosh + blip
+      noise({ dur: 0.3, gain: 0.22, filterType: 'bandpass', freq: 1600, freqEnd: 500, q: 2 });
+      tone({ freq: 880, freqEnd: 440, type: 'sine', dur: 0.25, gain: 0.10 });
     },
     shear() { // shears snip
       noise({ dur: 0.07, gain: 0.5, filterType: 'highpass', freq: 2400 });
