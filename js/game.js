@@ -71,7 +71,7 @@ const state = {
   creditedDeaths: [], // victimId:deathSeq already credited (dedupe)
   lastHurtAt: 0,
   lastAttackAt: 0,
-  deathSeq: 0,
+  deathSeq: Date.now(), // session-unique base (0.0.0.113 audit): a reload must not reuse seq 1 and lose kill credit / stick corpses
   lastDeath: null // {x,y,z,at} for the recovery compass (0.0.0.112)
 };
 
@@ -859,7 +859,7 @@ export function applyWorldSettings(p, opts = {}) {
     try { localStorage.setItem('vox-meta-updated', String(state.metaUpdatedAt)); } catch {}
     persistObjectives();
   }
-  const at = Number(p.updatedAt) || 0;
+  const at = Math.min(Number(p.updatedAt) || 0, Date.now()); // fast-clock clamp, like meta (audit)
   if (!opts.force && at <= state.worldUpdatedAt) return false; // stale copy
   if (['peaceful', 'easy', 'normal', 'hard'].includes(p.difficulty))
     state.difficulty = p.difficulty;
@@ -940,8 +940,9 @@ export function handleRemoteEvent(event, payload = {}) {
     }
   } else if (event === 'command-effect') {
     const me = state.hooks.myId?.();
-    const myName = state.hooks.self?.()?.username;
-    if (payload.target !== 'all' && payload.target !== me && payload.target !== myName) return;
+    // Id-only targeting (0.0.0.113 audit): a username target hit
+    // BOTH namesakes; senders have sent ids since 0.0.0.108.
+    if (payload.target !== 'all' && payload.target !== me) return;
     if (payload.effect === 'heal') heal(Math.min(MAX_HEALTH, payload.amount || MAX_HEALTH));
     else if (payload.effect === 'feed') feed(20, 5);
     else if (payload.effect === 'damage')
@@ -972,7 +973,8 @@ export function handleRemoteEvent(event, payload = {}) {
       // Stamp our copy too, so a later join snapshot from us isn't
       // stale-stamped behind the weather change (0.0.0.80).
       if (Number.isFinite(payload.updatedAt))
-        state.worldUpdatedAt = Math.max(state.worldUpdatedAt, payload.updatedAt);
+        state.worldUpdatedAt = Math.max(state.worldUpdatedAt,
+          Math.min(payload.updatedAt, Date.now()));
       persistWorldSettings();
     }
     else if (payload.effect === 'world-settings') applyWorldSettings(payload, { announce: true });
@@ -1203,6 +1205,7 @@ const BLOCK_IDS = {
   'redstone ore': 199, 'redstone dust': 200, redstone: 200,
   compass: 201, clock: 202, 'redstone block': 203,
   'block of redstone': 203, 'recovery compass': 204,
+  'empty map': 205, map: 206, 'filled map': 206,
   'leather helmet': 120, 'leather chestplate': 121, 'leather leggings': 122,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
@@ -1212,7 +1215,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (Object.hasOwn(BLOCK_IDS, n)) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 204 ? id : null;
+  return String(id) === n && id >= 0 && id <= 206 ? id : null;
 }
 
 // Selector engine (0.0.0.108, Minecraft): @s/@p/@n/@r/@a/@e with
@@ -1263,8 +1266,13 @@ export function resolveTargets(selector) {
   if (!selector) return [me];
   if (!selector.startsWith('@')) {
     const name = selector.toLowerCase();
-    const hit = players.find((p) => p.username?.toLowerCase() === name);
-    return hit ? [hit] : [];
+    const hits = players.filter((p) => p.username?.toLowerCase() === name);
+    if (hits.length > 1) { // namesakes: never silently pick the first (audit)
+      state.selectorError =
+        `'${selector}' matches ${hits.length} players with that name — use @a[name=${selector}] to target all of them`;
+      return [];
+    }
+    return hits;
   }
   const m = selector.match(/^@([a-z])(?:\[(.*)\])?$/);
   if (!m || !'saprne'.includes(m[1])) {
@@ -1590,7 +1598,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160, 179, 190, 196, 200, 201, 202, 204].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160, 179, 190, 196, 200, 201, 202, 204, 205, 206].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false || done?.ok === false ? `Could not fill with ${block}`
@@ -1628,7 +1636,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160, 179, 190, 196, 200, 201, 202, 204].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160, 179, 190, 196, 200, 201, 202, 204, 205, 206].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
