@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.98**
+**Version 0.0.0.99**
 
 ## Play
 
@@ -11,6 +11,23 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.99
+
+- **Fluid rules (Minecraft).** Water now forms infinite sources: a
+  flowing block touching two or more horizontally adjacent sources,
+  with a solid block or source underneath, becomes a source itself —
+  a 2×2 pool never runs dry. Lava never does this. Water and lava
+  also flow **through** open doors, fence gates and trapdoors,
+  ladders and fences (you swim/burn in the doorway; the block itself
+  stays, since a cell holds one block id — no waterlogging), and
+  **wash away** torches, crops and sugar cane they reach. Closed
+  doors/gates/trapdoors and solid blocks still dam fluid. Washed-away
+  blocks drop nothing, wooden doors/ladders don't burn in a lava
+  stream (no fire spread yet), and open doors letting water through
+  is a deliberate divergence from Java Minecraft (simplifications). Both players should update
+  together — a 0.0.0.98 client dams fluid at open doors and won't
+  form infinite sources.
 
 ## What's new in 0.0.0.98
 
