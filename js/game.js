@@ -1206,6 +1206,7 @@ const BLOCK_IDS = {
   compass: 201, clock: 202, 'redstone block': 203,
   'block of redstone': 203, 'recovery compass': 204,
   'empty map': 205, map: 206, 'filled map': 206,
+  'cartography table': 207,
   'leather helmet': 120, 'leather chestplate': 121, 'leather leggings': 122,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
@@ -1215,7 +1216,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (Object.hasOwn(BLOCK_IDS, n)) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 206 ? id : null;
+  return String(id) === n && id >= 0 && id <= 207 ? id : null;
 }
 
 // Selector engine (0.0.0.108, Minecraft): @s/@p/@n/@r/@a/@e with
