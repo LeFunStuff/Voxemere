@@ -343,12 +343,15 @@ export const BLOCKS = {
   153: { name: 'paper',            tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
   154: { name: 'book',             tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
   155: { name: 'enchanting table', tiles: { top: 12, side: 12, bottom: 12 }, solid: true, opaque: false },
+  // Bookshelf (0.0.0.83, Minecraft): 6 planks + 3 books. Ring a table
+  // with up to 15 (2 blocks away, air gap) to boost offers to level V.
+  156: { name: 'bookshelf',        tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -863,6 +866,43 @@ export function createWorld(opts = {}) {
               tableBox(cx, 0.75, cz, cx + 0.16, 0.92, cz + 0.16, 11, 0.55, 1.9, 1.8); // diamond corners
             tableBox(0.24, 0.75, 0.30, 0.49, 0.84, 0.72, 14, 1.45, 1.42, 1.30); // book left page
             tableBox(0.51, 0.75, 0.30, 0.76, 0.84, 0.72, 14, 1.38, 1.35, 1.24); // book right page
+            continue;
+          }
+          if (b === 156) { // bookshelf: plank frame + coloured book spines (original)
+            const shelfBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
+              const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            shelfBox(0, 0, 0, 1, 1, 1, 6, 0.92, 0.78, 0.58); // plank carcass
+            const spineCols = [[1.5,0.45,0.4],[0.45,0.8,1.5],[0.5,1.4,0.6],[1.5,1.15,0.4],[1.0,0.55,1.4],[0.45,1.35,1.3]];
+            for (const rowY of [0.08, 0.55]) // two shelves of book spines on every side
+              for (let i = 0; i < 6; i++) {
+                const c = spineCols[(i + (rowY > 0.3 ? 3 : 0)) % 6], a = 0.06 + i * 0.15;
+                shelfBox(a, rowY, -0.012, a + 0.11, rowY + 0.36, 0.012, 14, c[0], c[1], c[2]);
+                shelfBox(a, rowY, 0.988, a + 0.11, rowY + 0.36, 1.012, 14, c[0], c[1], c[2]);
+                shelfBox(-0.012, rowY, a, 0.012, rowY + 0.36, a + 0.11, 14, c[2], c[0], c[1]);
+                shelfBox(0.988, rowY, a, 1.012, rowY + 0.36, a + 0.11, 14, c[1], c[2], c[0]);
+              }
+            shelfBox(0, 0.47, -0.012, 1, 0.53, 1.012, 6, 1.05, 0.9, 0.68); // middle shelf board
             continue;
           }
           if (b === 99) { // bed: plank frame, white mattress/pillow, red blanket
