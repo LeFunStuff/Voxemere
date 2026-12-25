@@ -284,6 +284,14 @@ export const BLOCKS = {
   121: { name: 'leather tunic',  tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, armour: { slot: 1, points: 3, maxDur: 80, material: 'leather' } },
   122: { name: 'leather pants',  tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, armour: { slot: 2, points: 2, maxDur: 75, material: 'leather' } },
   123: { name: 'leather boots',  tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, armour: { slot: 3, points: 1, maxDur: 65, material: 'leather' } },
+  // Pig + cow drops (0.0.0.68, Minecraft): porkchop/beef cook beside a
+  // furnace; a milk bucket (empty bucket used on a cow) clears status
+  // effects when drunk and gives the empty bucket back. Items only.
+  124: { name: 'porkchop',        tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, food: 3 },
+  125: { name: 'cooked porkchop', tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, food: 8 },
+  126: { name: 'beef',            tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, food: 3 },
+  127: { name: 'cooked beef',     tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true, food: 8 },
+  128: { name: 'milk bucket',     tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
