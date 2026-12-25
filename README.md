@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.102**
+**Version 0.0.0.103**
 
 ## Play
 
@@ -11,6 +11,24 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.103
+
+- **Shared boats (Minecraft).** Boats are real world entities now,
+  not device-local props: your partner sees your boat (no more
+  sitting on air), either player can ride it — mounting someone
+  else's empty boat transfers it to the rider, who simulates and
+  keeps it — and boats persist where you left them across reloads
+  (identity-keyed, up to 16 per player). Punch an empty boat to
+  pick it back up as an item. A late joiner receives parked boats
+  in the join snapshot; a boat whose owner is offline waits on
+  their device, like villagers and drops. Both players should
+  update together — a 0.0.0.102 client doesn't see boats at all.
+- **Fixed librarian book offers (Minecraft).** A librarian's
+  enchanted-book trade is now one fixed enchantment per villager,
+  shown in the trading panel before you pay — no more blind
+  purchase re-rolled on every buy. Existing librarians roll theirs
+  once and keep it across reloads.
 
 ## What's new in 0.0.0.102
 
