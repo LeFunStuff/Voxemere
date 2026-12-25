@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.106**
+**Version 0.0.0.107**
 
 ## Play
 
@@ -11,6 +11,25 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.107
+
+- **Streams no longer pop in at 48 blocks.** Fluid simulation used
+  a fixed 48-block radius while terrain renders further, so a
+  waterfall appeared whole as you approached, and fluid near your
+  partner was a dry channel on your screen. The sim radius now
+  covers everything rendered.
+- **Minecraft fluid ticking.** Water updates every 0.25s and lava
+  every 1.5s (lava used to reroute at water speed). A stream's full
+  extent still appears in one step rather than creeping block by
+  block — documented simplification — but lava now genuinely lags.
+  An unchanged world costs nothing: the old code recomputed all
+  fluid three times a second forever, a hitch with big pools.
+- **Water + lava in a doorway react.** Both fluids arriving at the
+  same open door/ladder cell used to coexist indefinitely; they
+  now make cobblestone like anywhere else.
+- **Saturation and kill/death score survive reload** (they were
+  exported by the game but never actually saved by the shell).
 
 ## What's new in 0.0.0.106
 
