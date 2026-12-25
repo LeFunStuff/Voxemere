@@ -25,7 +25,6 @@ const TEAM_COLOURS = { black: '#000000', dark_blue: '#0000aa',
   aqua: '#55ffff', red: '#ff5555', light_purple: '#ff55ff',
   yellow: '#ffff55', white: '#ffffff' };
 const VOID_Y = -24;
-const SAFE_FALL = 3.5; // blocks fallen before damage starts
 
 export const EMOTES = ['wave', 'dance', 'bow', 'cheer', 'sit', 'spin', 'clap'];
 
@@ -269,17 +268,22 @@ export function damage(n, by = 'the world', opts = {}) {
   // 80% at 20). Applies to melee, arrows, fire, lava and falls; NOT to
   // drowning, starvation, the void or /kill (force), as in Minecraft.
   const armourBypass = opts.force || opts.bypassArmour ||
-    ['drowning', 'starved', 'the void', 'the /kill command', 'a fall', 'suffocation'].includes(by);
+    ['drowning', 'starved', 'the void', 'the /kill command', 'a fall', 'suffocation', 'poison', 'the /damage command'].includes(by);
   const pts = armourBypass ? 0 : armourPoints();
   if (pts > 0) {
     n = n * (1 - Math.min(20, pts) / 25);
     state.hooks.wearArmour?.(raw); // pieces wear when they absorb
   }
-  // Protection enchantment (Minecraft EPF, simplified): each level
-  // across worn pieces cuts what is left by 4%, capped at 80%.
-  const prot = (opts.force || ['drowning', 'starved', 'the void', 'the /kill command', 'suffocation'].includes(by))
-    ? 0 : (state.hooks.protectionLevels?.() || 0); // Protection also cuts falls (Minecraft)
-  if (prot > 0) n = n * (1 - Math.min(0.8, 0.04 * prot));
+  // Protection enchantments (Minecraft EPF): Protection counts 1
+  // per level vs everything, fire/blast/projectile variants 2 per
+  // level vs their kind, Feather Falling 3 per level vs falls.
+  // Total capped at 20 EPF = 80% cut. Protection cuts falls too.
+  const kind = opts.kind || (by === 'a fall' ? 'fall'
+    : by === 'fire' || by === 'lava' ? 'fire' : null);
+  const prot = (opts.force || ['drowning', 'starved', 'the void', 'the /kill command', 'suffocation', 'poison', 'the /damage command'].includes(by))
+    ? 0 : (state.hooks.protectionEPF?.(kind) ??
+      state.hooks.protectionLevels?.() ?? 0);
+  if (prot > 0) n = n * (1 - Math.min(20, prot) * 0.04);
   const resist = activeEffect('resistance');
   if (resist && !opts.force && by !== 'the void')
     n = Math.max(0, n * Math.max(0, 1 - 0.2 * (resist.amplifier + 1)));
@@ -292,6 +296,27 @@ export function damage(n, by = 'the world', opts = {}) {
     n -= absorbed;
   }
   state.health = Math.max(0, state.health - n);
+  // Flame arrow (Minecraft): a landed hit sets you burning.
+  if (opts.ignite && !opts.force) state.hooks.ignite?.(opts.ignite);
+  // Thorns (Minecraft): 15% chance per level across worn pieces to
+  // reflect 1-4 damage on the attacker; wears the armour a little.
+  // Never reflects thorns itself (no ping-pong).
+  const thorns = opts.force || opts.kind === 'thorns' ||
+    opts.kind === 'explosion' ||
+    ['poison', 'the /damage command', 'drowning', 'starved',
+     'the void', 'suffocation', 'a fall', 'fire', 'lava'].includes(by)
+    ? 0 : (state.hooks.thornsLvl?.() || 0);
+  if (kind === 'fall' && n > 0) state.hooks.wearBoots?.();
+  if (thorns && (opts.mobId || opts.attackerId) &&
+      Math.random() < 0.15 * thorns) {
+    const reflect = 1 + Math.floor(Math.random() * 4);
+    state.hooks.wearArmour?.(2);
+    if (opts.mobId) state.hooks.thornsReflect?.(opts.mobId, reflect);
+    else state.hooks.sendEvent?.('damage', { target: opts.attackerId,
+      amount: reflect, weapon: 0, kind: 'thorns',
+      attacker: state.hooks.self?.()?.username || 'a player',
+      attackerId: state.hooks.myId?.() || null });
+  }
   state.regenTick = now; // regen timer restarts after damage (no instant +1)
   if (opts.cause === 'player' && opts.attackerId)
     state.lastPlayerDamage = { attackerId: opts.attackerId,
@@ -653,21 +678,31 @@ export function attack() {
   // Sharpness (Minecraft): +0.5 per level + 0.5, swords/axes only.
   const sharp = state.hooks.sharpness?.() || 0;
   if (sharp && TOOL_DMG[held]) dmg += 0.5 * sharp + 0.5;
+  // Smite / Bane of Arthropods (Minecraft): +2.5 per level, but only
+  // against undead / spiders — the shell knows the mob type.
+  if (mobHit && TOOL_DMG[held])
+    dmg += state.hooks.meleeBonus?.(mobHit.sheep?.type) || 0;
   // Attack cooldown (Minecraft Java): swinging again before the weapon
   // has recovered scales damage down (20%..100%), so click-spam no
   // longer melts mobs/players. Swords recover fastest, axes slowest.
   if (charge < 1) dmg = Math.max(1, Math.round(dmg * (0.2 + 0.8 * charge * charge)));
   if (TOOL_DMG[held]) state.hooks.wearHeldTool?.([32, 33, 45, 51, 58].includes(held) ? 1 : 2); // sword 1, other tools 2
   if (mobHit) { state.hooks.damageMob?.(mobHit, dmg); return true; } // sheep etc.
-  sendDamage(hit, dmg, hit.direction || null);
+  // Knockback enchantment (Minecraft): each level launches further.
+  const kbLvl = state.hooks.knockbackLvl?.() || 0;
+  const dir = hit.direction && kbLvl
+    ? { x: hit.direction.x * (1 + 0.55 * kbLvl), y: hit.direction.y,
+        z: hit.direction.z * (1 + 0.55 * kbLvl) }
+    : hit.direction || null;
+  sendDamage(hit, dmg, dir);
   return true;
 }
-function sendDamage(hit, dmg, direction, attackerSuffix = '') {
+function sendDamage(hit, dmg, direction, attackerSuffix = '', extra = {}) {
   const payload = {
     target: hit.id, amount: dmg, knockback: direction || null,
     weapon: state.hooks.heldItem?.() || 0, // axe disables shields (Minecraft)
     attacker: (state.hooks.self?.()?.username || 'a player') + attackerSuffix,
-    attackerId: state.hooks.myId?.() || null
+    attackerId: state.hooks.myId?.() || null, ...extra
   };
   state.hooks.sendEvent?.('damage', payload);
   // No kill credit here: prediction from stale health credited kills
@@ -680,10 +715,11 @@ function sendDamage(hit, dmg, direction, attackerSuffix = '') {
 // as melee — target/amount/knockback/attacker — so red flash, knockback,
 // kill attribution ("was slain by X's arrow") and kill credit all reuse
 // the melee path. Returns the payload (testability).
-export function rangedHit(hit, amount, direction) {
+export function rangedHit(hit, amount, direction, opts = {}) {
   if (state.dead || !hit?.id || !(amount > 0)) return null;
   addExhaustion(0.1);
-  return sendDamage(hit, Math.round(amount), direction, "'s arrow");
+  return sendDamage(hit, Math.round(amount), direction, "'s arrow",
+    { kind: 'projectile', ignite: opts.ignite || 0 }); // Flame (Minecraft)
 }
 
 // --- Status effects (/effect): real, timed, Minecraft-named ---------------
@@ -916,7 +952,10 @@ export function handleRemoteEvent(event, payload = {}) {
     damage(Math.max(0, Math.min(20, payload.amount || 2)),
       payload.attacker || payload.by || 'a player',
       { cause: 'player', attackerId: payload.attackerId || payload.id || null,
-        attackerName: payload.attacker || payload.by || 'a player' });
+        attackerName: payload.attacker || payload.by || 'a player',
+        kind: ['explosion', 'projectile', 'thorns', 'fire'].includes(payload.kind)
+          ? payload.kind : null,
+        ignite: Math.max(0, Math.min(8, payload.ignite || 0)) });
     if (payload.knockback && !state.dead && !state.creative && state.mode !== 'spectator')
       state.hooks.applyKnockback?.(payload.knockback);
   } else if (event === 'death') {
@@ -1111,32 +1150,6 @@ export function importState(saved = {}) {
     }
     persistMeta();
   }
-}
-
-// --- Fall damage + void, polled from the engine's player position --------
-function tickFall() {
-  const pos = state.hooks.playerPos?.() || window.VoxWorld?.playerPos;
-  if (!pos) return;
-  const grounded = state.hooks.isGrounded ? state.hooks.isGrounded() : pos.y <= 0.01;
-
-  if (pos.y < VOID_Y && !state.dead) {
-    damage(MAX_HEALTH, 'the void');
-    return;
-  }
-  if (!grounded) {
-    if (state.wasGrounded || state.fallStartY === null ||
-        pos.y > state.fallStartY) {
-      state.fallStartY = Math.max(state.fallStartY ?? pos.y, pos.y);
-    }
-  } else if (!state.wasGrounded && state.fallStartY !== null) {
-    const fell = state.fallStartY - pos.y;
-    if (fell > SAFE_FALL) {
-      damage(Math.floor(fell - SAFE_FALL), 'a fall');
-    }
-    state.fallStartY = null;
-  }
-  state.wasGrounded = grounded;
-  state.lastY = pos.y;
 }
 
 // --- Commands (applicable real Minecraft commands) -------------------------
@@ -2101,7 +2114,8 @@ export function runCommand(raw) {
       // /enchant <target> <enchantment> [level] — held item (Minecraft)
       const target = args[0] ? resolveTarget(args[0]) : null;
       const name = (args[1] || '').toLowerCase().replace(/^minecraft:/, '');
-      const NAMES = ['sharpness', 'efficiency', 'fortune', 'power', 'protection', 'unbreaking', 'lure', 'luck_of_the_sea'];
+      const NAMES = window.VoxEnchant?.names?.() ||
+        ['sharpness', 'efficiency', 'fortune', 'power', 'protection', 'unbreaking', 'lure', 'luck_of_the_sea'];
       if (!target || !NAMES.includes(name)) {
         say(`Usage: /enchant <target> <${NAMES.join('|')}> [level]`);
         return true;
@@ -2109,8 +2123,8 @@ export function runCommand(raw) {
       if (args[2] !== undefined && !/^\d+$/.test(args[2])) {
         say('Enchantment level must be a whole number'); return true;
       }
-      const MAXL = { sharpness: 5, efficiency: 5, fortune: 3, power: 5, protection: 4, unbreaking: 3, lure: 3, luck_of_the_sea: 3 };
-      const level = Math.min(MAXL[name], args[2] === undefined ? 1 : parseInt(args[2], 10));
+      const maxLvl = window.VoxEnchant?.max?.(name) || 5;
+      const level = Math.min(maxLvl, args[2] === undefined ? 1 : parseInt(args[2], 10));
       if (target.id === 'all') {
         const result = applyToTarget(target,
           () => window.VoxEnchant?.setHeld?.(name, level),
