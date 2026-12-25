@@ -620,6 +620,7 @@ const BLOCK_IDS = {
   'golden helmet': 68, 'golden chestplate': 69, 'golden leggings': 70, 'golden boots': 71,
   'gold helmet': 68, 'gold chestplate': 69, 'gold leggings': 70, 'gold boots': 71,
   'diamond helmet': 72, 'diamond chestplate': 73, 'diamond leggings': 74, 'diamond boots': 75,
+  ladder: 76, ladders: 76,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -628,7 +629,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 75 ? id : null;
+  return String(id) === n && id >= 0 && id <= 76 ? id : null;
 }
 
 function resolveTarget(selector) {
