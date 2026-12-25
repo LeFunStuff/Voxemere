@@ -3,14 +3,29 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.32**
+**Version 0.0.0.33**
 
 ## Play
 
 Play it in a browser via GitHub Pages, or open `index.html` locally.
 
-You can always play as a guest. Log in with an account for multiplayer
-and a saved avatar.
+Guests join multiplayer too — no account needed. Log in to save your
+avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.33
+
+- Guests join multiplayer without an account (anonymous auth when
+  available, anon-key Realtime broadcast otherwise): presence, chat,
+  blocks, damage/death all sync. Guest names get a short suffix.
+- Hyperreal textures are the new default pack (original art);
+  Cartoon/Education still selectable, custom packs still device-only.
+- Updates self-heal: a stale cached page detects the new version and
+  reloads itself once; banner shows the version, checks every minute.
+- Gradient sky dome, brighter readable night, water/lava shimmer.
+- Animation: stride tied to distance (Minecraft-like), snappier swing.
+- Hand: bucket/boat seated in hand, tapered bucket shape.
+- Export/Import save JSON in Settings (inventory/player/edits/settings;
+  never auth tokens).
 
 ## What's new in 0.0.0.31
 
