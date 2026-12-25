@@ -164,6 +164,20 @@ export const BLOCKS = {
   61: { name: 'bow',            tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false, item: true, tool: 'bow', tier: 'bow' },
   62: { name: 'arrow',          tiles: { top: 4,  side: 4,  bottom: 4  }, solid: false, opaque: false, item: true },
   63: { name: 'flint',          tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  // Armour (0.0.0.55, Minecraft points/durability): slot 0 head, 1 chest,
+  // 2 legs, 3 feet. No leather: nothing in game drops it yet.
+  64: { name: 'iron helmet',     tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 0, points: 2, maxDur: 165, material: 'iron' } },
+  65: { name: 'iron chestplate', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 1, points: 6, maxDur: 240, material: 'iron' } },
+  66: { name: 'iron leggings',   tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 2, points: 5, maxDur: 225, material: 'iron' } },
+  67: { name: 'iron boots',      tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 3, points: 2, maxDur: 195, material: 'iron' } },
+  68: { name: 'golden helmet',     tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 0, points: 2, maxDur: 77,  material: 'gold' } },
+  69: { name: 'golden chestplate', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 1, points: 5, maxDur: 112, material: 'gold' } },
+  70: { name: 'golden leggings',   tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 2, points: 3, maxDur: 105, material: 'gold' } },
+  71: { name: 'golden boots',      tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 3, points: 1, maxDur: 91,  material: 'gold' } },
+  72: { name: 'diamond helmet',     tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 0, points: 3, maxDur: 363, material: 'diamond' } },
+  73: { name: 'diamond chestplate', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 1, points: 8, maxDur: 528, material: 'diamond' } },
+  74: { name: 'diamond leggings',   tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 2, points: 6, maxDur: 495, material: 'diamond' } },
+  75: { name: 'diamond boots',      tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 3, points: 3, maxDur: 429, material: 'diamond' } },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
