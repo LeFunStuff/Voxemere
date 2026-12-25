@@ -1595,26 +1595,61 @@ export function runCommand(raw) {
       }
       return runCommand('/' + args.slice(runAt + 1).join(' '));
     }
+    // Scoreboard/tag/team are local-only for now (0.0.0.105 honesty
+    // pass): not saved, not shared, selectors can't filter by them.
+    // Say so instead of implying Minecraft behaviour; validate args
+    // and refuse non-self targets like /execute does.
     case 'scoreboard': {
       if (args[0] === 'objectives' && args[1] === 'add') {
-        state.objectives[args[2]] = 0;
-        say(`Objective ${args[2]} created`);
-      } else {
-        say(`Objectives: ${Object.entries(state.objectives)
+        if (!args[2]) { say('Usage: /scoreboard objectives add <name>'); return true; }
+        if (args[2] in state.objectives) {
+          say(`Objective ${args[2]} already exists (local only — not saved or shared)`);
+        } else {
+          state.objectives[args[2]] = 0;
+          say(`Objective ${args[2]} created (local only — not saved or shared)`);
+        }
+      } else if (!args.length || (args[0] === 'objectives' &&
+          (args[1] === 'list' || args[1] === undefined))) {
+        say(`Objectives (local only): ${Object.entries(state.objectives)
           .map(([k, v]) => `${k}=${v}`).join(', ') || 'none'}`);
+      } else {
+        say('/scoreboard players/setdisplay/remove are not supported yet — nothing changed');
       }
       return true;
     }
-    case 'tag':
-      if (args[1] === 'add') state.tags.add(args[2]);
-      if (args[1] === 'remove') state.tags.delete(args[2]);
-      say(`Tags: ${[...state.tags].join(', ') || 'none'}`);
+    case 'tag': {
+      const target = args[0] ? resolveTarget(args[0]) : null;
+      if (!target) { say(`No player matches '${args[0] || ''}'`); return true; }
+      if (!target.self) {
+        say('/tag another player is not supported yet — nothing changed');
+        return true;
+      }
+      if (args[1] === 'add' || args[1] === 'remove') {
+        if (!args[2]) { say(`Usage: /tag @s ${args[1]} <name>`); return true; }
+        if (args[1] === 'add') state.tags.add(args[2]);
+        else state.tags.delete(args[2]);
+      } else if (args[1] !== 'list' && args[1] !== undefined) {
+        say('Usage: /tag @s add|remove|list [name]'); return true;
+      }
+      say(`Your tags (local only): ${[...state.tags].join(', ') || 'none'}`);
       return true;
-    case 'team':
-      if (args[0] === 'join') state.team = args[1];
-      if (args[0] === 'leave') state.team = null;
-      say(`Team: ${state.team || 'none'}`);
+    }
+    case 'team': {
+      if (args[0] === 'join') {
+        if (!args[1]) { say('Usage: /team join <name>'); return true; }
+        state.team = args[1];
+      } else if (args[0] === 'leave') {
+        if (args[1] && args[1] !== state.team) {
+          say(`You are not on team ${args[1]} — nothing changed`); return true;
+        }
+        state.team = null;
+      } else if (args[0] !== 'list' && args[0] !== undefined) {
+        say(`/team ${args[0]} is not supported yet — nothing changed`);
+        return true;
+      }
+      say(`Your team (local only): ${state.team || 'none'}`);
       return true;
+    }
     case 'worldborder': {
       const sub = (args[0] || '').toLowerCase();
       if (sub === 'set' || sub === 'add') {
