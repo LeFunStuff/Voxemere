@@ -3,14 +3,31 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.115**
+**Version 0.0.0.116**
 
 ## Play
 
 Play it in a browser via GitHub Pages, or open `index.html` locally.
 
-Guests join multiplayer too — no account needed. Log in to save your
-avatar/profile across devices. Settings has Export/Import save (JSON).
+Guests join multiplayer too — no account needed. Guest data is
+**local-only**: nothing guest is saved to the cloud, guest block
+edits sync live while playing and persist in the local save on that
+device, and Settings → Export/Import save (JSON) is how a guest
+moves their data to another device or browser. Log in to save your
+avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.116
+
+- **Guests are local-only (Azure's call).** No anonymous sign-in
+  any more: guests join multiplayer over plain broadcast/presence,
+  their player/inventory/stores stay in identity-keyed localStorage
+  on their device, and guest block edits broadcast live and persist
+  in the local edits overlay only — an account receiver never queues
+  a guest's edit to the database, and the resync repair path won't
+  write one either. Export/Import save in Settings is how guests
+  move data between devices. A restored anonymous session from an
+  older version is still treated as a guest and writes nothing.
+  (Supersedes the 0.0.0.33 anonymous-auth guest path below.)
 
 ## What's new in 0.0.0.115
 
