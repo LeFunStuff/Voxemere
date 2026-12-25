@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.97</title>
+<title>Voxemere 0.0.0.98</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1507,7 +1507,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.97</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.98</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1578,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.97</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.98</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1673,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.97 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.98 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1703,7 +1703,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>👁️ Endermen come out at night: tall, black, purple-eyed and neutral — until you look straight at their face, or hit one. Then it screams, teleports around you and hits hard. Water and rain hurt it (it blinks away). Killing one can drop an ender pearl: throw it to teleport where it lands (5 HP on arrival). /summon enderman works too</li>
 <li>🧨 TNT: craft it from 5 gunpowder (creepers) + 4 sand, place it, then light it with flint &amp; steel (1 iron ingot + 1 flint) — it flashes and hisses for 4 seconds, then blows a bigger crater than a creeper. TNT caught in a blast lights itself, so chains go off one after another. Mining unlit TNT just picks it back up. Mind the spawn tower…</li>
 <li>💀 Skeletons come out at night too: they keep their distance, strafe and shoot arrows at you — block with a shield or close in fast (they burn in daylight like zombies). Killing one drops bones and arrows, rarely its bow. Craft a bone into 3 bone meal and use it on crops to grow them a stage instantly. Melee swings have a cooldown now: spam-clicking hits weakly, timed swings hit full</li>
-<li>🛢️ Storage: a chest (8 planks) stores 27 stacks but its lid needs air above it — a <strong>barrel</strong> (6 planks + 2 oak slabs) stores the same 27 and opens even with a solid block on top, so barrels stack floor-to-ceiling. Use either to open it, tap a stack to move it; mining one spills everything. Sneak (Shift) + use to place a block against a chest/barrel/door face instead of opening it, Minecraft-style</li>
+<li>🛢️ Storage: a chest (8 planks) stores 27 stacks but its lid needs air above it — a <strong>barrel</strong> (6 planks + 2 oak slabs) stores the same 27 and opens even with a solid block on top, so barrels stack floor-to-ceiling. Use either to open it, tap a stack to move it; mining one spills everything. Sneak (Shift) + use to place a block against a chest/barrel/door face instead of opening it, Minecraft-style. An <strong>ender chest</strong> (8 obsidian + 1 ender pearl) opens your own personal 27 slots — every ender chest shares the same contents, only you can see them, and mining the block never spills them</li>
 <li>Bed: shear a sheep (or craft white wool from 4 string), then a red bed from 3 wool + 3 planks — use it to set your respawn point, and sleep in it at night (or in a thunderstorm) to skip to dawn; everyone online has to sleep. Move to get up</li>
 <li>Torches: craft 4 from 1 coal/charcoal + 1 stick — they light the dark (place on/against a solid block; mining the support pops them off)</li>
 <li>Ladders: craft 3 from 7 sticks and place them against a wall — hold W / joystick forward (or Jump) to climb, Crouch to hold on, let go to slide down slowly. Mining the wall pops them off</li>
@@ -1713,7 +1713,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>⚙️ Grindstone: 2 sticks + 1 stone slab + 2 planks. Hold enchanted gear and use it to strip the enchantments (and name) back off for some XP — handy before re-enchanting at the table. Combining a duplicate on the grindstone repairs it (durabilities add + 5% bonus) but strips enchantments from both, also refunding XP. No XP cost, unlike the anvil</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.97';
+<script>window.__VOX_VERSION='0.0.0.98';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1736,7 +1736,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.97';
+const VOXEMERE_VERSION = '0.0.0.98';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -3055,7 +3055,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13, 161:19, 162:19, 163:19, 164:19, 165:19, 166:19, 167:19, 168:19, 169:3, 170:3, 171:3, 172:11, 173:11, 174:11, 175:11, 176:11, 177:11, 178:11, 179:11, 180:3, 181:10, 182:10, 183:10, 184:10, 185:10, 186:10, 187:10, 188:19, 189:19, 190:14, 191:11, 192:11, 193:11, 194:11, 195:11, 196:14, 197:6 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13, 161:19, 162:19, 163:19, 164:19, 165:19, 166:19, 167:19, 168:19, 169:3, 170:3, 171:3, 172:11, 173:11, 174:11, 175:11, 176:11, 177:11, 178:11, 179:11, 180:3, 181:10, 182:10, 183:10, 184:10, 185:10, 186:10, 187:10, 188:19, 189:19, 190:14, 191:11, 192:11, 193:11, 194:11, 195:11, 196:14, 197:6, 198:12 };
 const isCropId = (id) => (id >= 95 && id <= 97) || (id >= 136 && id <= 141); // wheat/carrot/potato stages (world-only)
 const cropItemId = (id) => id <= 97 ? 87 : id <= 138 ? 133 : 134; // pick-block / immature drop
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113, 149:150, 163:162, 164:162, 165:162, 167:166, 168:166, 170:169, 171:169, 173:172, 174:172, 175:172, 177:176, 178:176, 180:179, 182:181, 183:181, 184:181, 186:185, 187:185 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
@@ -3135,6 +3135,7 @@ const RECIPES = [
   { out: 99, outCount: 1, needs: { 98: 3, 5: 3 }, label: 'Red Bed ← 3 Wool + 3 Planks' },
   { out: 100, outCount: 1, needs: { 5: 8 }, label: 'Chest ← 8 Planks' },
   { out: 197, outCount: 1, needs: { 5: 6, 113: 2 }, label: 'Barrel ← 6 Planks + 2 Oak Slabs' },
+  { out: 198, outCount: 1, needs: { 151: 8, 160: 1 }, label: 'Ender Chest ← 8 Obsidian + 1 Ender Pearl' },
   { out: 101, outCount: 3, needs: { 5: 6 }, label: '3× Oak Door ← 6 Planks' },
   { out: 105, outCount: 2, needs: { 5: 6 }, label: '2× Oak Trapdoor ← 6 Planks' },
   { out: 109, outCount: 4, needs: { 5: 6 }, label: '4× Oak Stairs ← 6 Planks' },
@@ -3201,7 +3202,7 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'], 116:['shears','shears'], 148:['flint_and_steel','flint'],
   90:['hoe','wood'], 91:['hoe','stone'], 92:['hoe','iron'], 93:['hoe','diamond'], 94:['hoe','gold'] };
 const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64, shears: 238, flint: 64 }; // Minecraft durability
-const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,180,155,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,181,182,183,184,185,186,187,188,189,191,192,193,194,195], axe: [4,5,15,77,78,79,99,100,197,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,156],
+const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,180,155,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,181,182,183,184,185,186,187,188,189,191,192,193,194,195,198], axe: [4,5,15,77,78,79,99,100,197,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,156],
   shovel: [1,2,7,13,14,86], sword: [6,98], bow: [], shield: [], fishing_rod: [],
   hoe: [6,95,96,97,136,137,138,139,140,141], shears: [6,98], flint_and_steel: [] }; // shears cut leaves/wool fast (Minecraft) // hoes clear leaves/crops fast (Minecraft)
 function toolSpeed(id, block) {
@@ -3706,7 +3707,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
-  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 181:'🪜', 185:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣', 179:'💚', 180:'💚', 188:'🌿', 189:'🧱', 190:'🔮📖', 191:'🟨', 192:'💎', 193:'💚', 194:'🔷', 195:'⬛', 196:'🏷️', 197:'🛢️' };
+  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 181:'🪜', 185:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣', 179:'💚', 180:'💚', 188:'🌿', 189:'🧱', 190:'🔮📖', 191:'🟨', 192:'💎', 193:'💚', 194:'🔷', 195:'⬛', 196:'🏷️', 197:'🛢️', 198:'🟪' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { leather: '#c98d54', iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3724,6 +3725,7 @@ function itemTitle(id) {
   if (id === 99) return 'red bed · use to set respawn + sleep through the night';
   if (id === 100) return 'chest · use to store 27 stacks (lid needs air above)';
   if (id === 197) return 'barrel · use to store 27 stacks (opens under solid blocks)';
+  if (id === 198) return 'ender chest · your personal 27 slots, shared by every ender chest';
   if (id === 101) return 'oak door · place in a doorway, use to open/close';
   if (id === 105) return 'oak trapdoor · place over a hole, use to open/close';
   if (id === 109) return 'oak stairs · faces you, walk up without jumping';
@@ -4404,7 +4406,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,197:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,155:2.2,156:1.5,157:5,158:5,159:2,161:1.5,162:2,163:2,164:2,165:2,166:2,167:2,168:2,169:2,170:2,171:2,172:2,173:2,174:2,175:2,176:2,177:2,178:2,180:2.2,181:2,182:2,183:2,184:2,185:2,186:2,187:2,188:1.5,189:1.5,191:3,192:5,193:5,194:3,195:5}; // obsidian is slow even with diamond (Minecraft 50 hardness)
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,197:2.5,198:22.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,155:2.2,156:1.5,157:5,158:5,159:2,161:1.5,162:2,163:2,164:2,165:2,166:2,167:2,168:2,169:2,170:2,171:2,172:2,173:2,174:2,175:2,176:2,177:2,178:2,180:2.2,181:2,182:2,183:2,184:2,185:2,186:2,187:2,188:1.5,189:1.5,191:3,192:5,193:5,194:3,195:5}; // obsidian is slow even with diamond (Minecraft 50 hardness)
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -4862,7 +4864,7 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   } else if (!creativeMode && isCropId(hit.block)) {
     dropCrop(hit.x, hit.y, hit.z, hit.block, fortuneBeforeWear); // harvest; Fortune boosts yields (Minecraft)
   } else if (!creativeMode && hit.block !== 8) { // glass shatters, drops nothing
-    const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52, 149, 151, 180, 155, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195].includes(hit.block);
+    const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52, 149, 151, 180, 155, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 198].includes(hit.block);
     const heldTool = heldToolBeforeWear; // a pick breaking on this hit still drops
     // Minecraft tier gates: iron ore needs stone+, gold/diamond ore iron+
     // (a golden pickaxe is fast but cannot harvest any of the three)
@@ -5135,7 +5137,7 @@ function placeBlock(repeat = false) {
       return;
     }
     const hit = currentTarget();
-    if (!crouching && hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100 || hit.block === 197 || hit.block === 155 || hit.block === 157 || hit.block === 159 || (hit.block >= 101 && hit.block <= 108))) return; // no gate/bed/chest/door/trapdoor/table/anvil flapping (sneak-place repeats, Minecraft)
+    if (!crouching && hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100 || hit.block === 197 || hit.block === 198 || hit.block === 155 || hit.block === 157 || hit.block === 159 || (hit.block >= 101 && hit.block <= 108))) return; // no gate/bed/chest/door/trapdoor/table/anvil flapping (sneak-place repeats, Minecraft)
   }
   if (!repeat && inventory.hotbar[inventory.selected] === 196) {
     if (useNameTag()) return; // naming wins over trading (Minecraft)
@@ -5155,7 +5157,7 @@ function placeBlock(repeat = false) {
     // (Minecraft), so storage walls can be built against a chest/barrel face.
     const hit = currentTarget();
     if (hit && hit.block === 99) { swingViewmodel(true); useBed(hit); return; }
-    if (hit && (hit.block === 100 || hit.block === 197)) { swingViewmodel(true); openChest(hit); return; }
+    if (hit && (hit.block === 100 || hit.block === 197 || hit.block === 198)) { swingViewmodel(true); openChest(hit); return; }
     if (hit && hit.block === 155) { swingViewmodel(true); openEnchant(hit); return; }
     if (hit && hit.block === 157) { swingViewmodel(true); openAnvil(hit); return; }
     if (hit && hit.block === 159) { swingViewmodel(true); openGrindstone(hit); return; }
@@ -5629,6 +5631,18 @@ try {
   }
 } catch { chests = {}; }
 const chestKey = (x, y, z) => `${x},${y},${z}`;
+// Ender chest contents (0.0.0.98, Minecraft): ONE personal 27-slot
+// store shared by every ender chest block. It is player data, not
+// block-entity data: persisted in the player state (local +
+// Supabase inventory jsonb ride-along + export/import via the
+// player key), never broadcast, never spilled on mine.
+let enderSlots = Array.from({ length: 27 }, () => null);
+function cleanEnderSlots(arr) {
+  if (!Array.isArray(arr)) return null;
+  const slots = arr.slice(0, 27).map(cleanSlot);
+  while (slots.length < 27) slots.push(null);
+  return slots;
+}
 function saveChests() {
   if (window.__voxImporting) return;
   try { localStorage.setItem(CHEST_KEY, JSON.stringify(chests));
@@ -5735,7 +5749,7 @@ function chestSlotHtml(s, kind, i) {
 function renderChest() {
   if (!chestState.open || !chestState.panel) return;
   const { x, y, z } = chestState.open;
-  const slots = getChest(x, y, z);
+  const slots = chestState.open.ender ? enderSlots : getChest(x, y, z);
   chestState.panel.querySelector('#chest-grid').innerHTML =
     slots.map((s, i) => chestSlotHtml(s, 'chest', i)).join('');
   chestState.panel.querySelector('#chest-inv-grid').innerHTML =
@@ -5767,13 +5781,15 @@ function transferStack(from, fi, to) {
   return moved;
 }
 function openChest(hit) {
-  if (!hit || (hit.block !== 100 && hit.block !== 197)) return false;
+  if (!hit || (hit.block !== 100 && hit.block !== 197 && hit.block !== 198)) return false;
   // Barrel (0.0.0.96): no lid, so a solid block on top is fine —
-  // only a chest is blocked by one (Minecraft).
+  // chest and ender chest lids are blocked by one (Minecraft).
   const aboveId = world.getBlock(hit.x, hit.y + 1, hit.z);
-  if (hit.block === 100 && (BLOCKS[aboveId]?.opaque || aboveId === 100 || aboveId === 197)) {
+  if (hit.block !== 197 && (BLOCKS[aboveId]?.opaque || aboveId === 100 || aboveId === 197 || aboveId === 198)) {
     voxAudio.play?.('error');
-    addChatMessage('Voxemere', '🧰 The chest lid is blocked by the block above it.');
+    addChatMessage('Voxemere', hit.block === 198
+      ? '🟪 The ender chest lid is blocked by the block above it.'
+      : '🧰 The chest lid is blocked by the block above it.');
     return false;
   }
   if (!chestState.panel) {
@@ -5808,6 +5824,17 @@ function openChest(hit) {
           Math.hypot(x + .5 - player.pos.x, y + .5 - player.pos.y, z + .5 - player.pos.z) > 6) {
         closeChest(); return; // walked away / died / chest gone: no ghost looting
       }
+      if (chestState.open.ender) {
+        // Personal store: transfer + flush player state, no broadcast.
+        const movedE = btn.dataset.kind === 'chest'
+          ? transferStack(enderSlots, +btn.dataset.i, inventory.slots)
+          : transferStack(inventory.slots, +btn.dataset.i, enderSlots);
+        if (!movedE) { voxAudio.play?.('error'); return; }
+        voxAudio.play?.('click');
+        syncInv(); saveInventory(); savePlayerState();
+        renderHotbar(); renderInventory(); renderChest();
+        return;
+      }
       const slots = getChest(x, y, z);
       const before = slots.map((s) => (s ? { ...s } : null));
       const baseRev = Number(chestRevs[chestKey(x, y, z)]) || 0;
@@ -5826,9 +5853,11 @@ function openChest(hit) {
       renderHotbar(); renderInventory(); renderChest();
     });
   }
-  chestState.open = { x: hit.x, y: hit.y, z: hit.z, block: hit.block };
+  chestState.open = { x: hit.x, y: hit.y, z: hit.z, block: hit.block,
+    ender: hit.block === 198 };
   chestState.panel.querySelector('#chest-title').textContent =
-    hit.block === 197 ? '🛢️ Barrel' : '🧰 Chest';
+    hit.block === 198 ? '🟪 Ender Chest'
+    : hit.block === 197 ? '🛢️ Barrel' : '🧰 Chest';
   chestState.panel.style.display = 'grid';
   document.exitPointerLock?.();
   renderChest();
@@ -5846,6 +5875,7 @@ document.addEventListener('keydown', (e) => {
 }, true);
 window.VoxChest = { open: openChest, close: closeChest,
   isOpen: () => Boolean(chestState.open),
+  ender: () => enderSlots,
   contents: (x, y, z) => chests[chestKey(x, y, z)] || null,
   rev: (x, y, z) => Number(chestRevs[chestKey(x, y, z)]) || 0,
   // Join snapshot (0.0.0.79): every known chest with its revision.
@@ -7361,10 +7391,10 @@ function makeSheepMesh() {
   return { group: g, body, head, cap, legs, woolMat, bodyY: 0.78 };
 }
 function spawnSheep(x, y, z, opts = {}) {
-  if (sheepFlock.size >= SHEEP_CAP + 8) return null;
   const type = MOB_TYPES[opts.type] ? opts.type : 'sheep';
   const id = opts.id || `${type}-${myNetId()}-${++sheepSeq}-${Date.now().toString(36)}`;
-  if (sheepFlock.has(id)) return sheepFlock.get(id);
+  if (sheepFlock.has(id)) return sheepFlock.get(id); // before cap: re-spawn is not growth
+  if (sheepFlock.size >= SHEEP_CAP + 8) return null;
   const profession = type === 'villager'
     ? (validProfession(opts.profession) || randomProfession()) : null;
   const mesh = makeMobMesh(type, profession);
@@ -7526,6 +7556,7 @@ function removeSheep(sh) {
   sheepFlock.delete(sh.id);
   if (sh.type === 'villager' && sh.keep && sh.owner === myNetId()) saveVillagers();
   if (sh.customName && sh.type !== 'villager' && sh.owner === myNetId()) saveNamedMobs();
+  retryPendingMobs(); // freed flock space may fit a queued kept mob
 }
 function sheepBroadcast(kind, sh, extra = {}) {
   window.VoxHandles?.broadcast?.('mob', { kind, id: sh.id, type: sh.type, owner: sh.owner,
@@ -7543,38 +7574,52 @@ function sheepBroadcast(kind, sh, extra = {}) {
 // join, so levelling one up isn't lost every session. Device-local
 // like chests: if the owner is offline, their villagers wait with them.
 const VILLAGER_KEY = 'vox-villagers';
+// Pending restore (0.0.0.98, audit P1): saved kept mobs that could
+// not spawn because the flock was at its cap. They stay queued,
+// merge back into every save (so the periodic flock-only save can
+// no longer erase them from localStorage), and spawn when space
+// frees. Only never-spawned entries queue, so a mob that dies
+// live is never resurrected from here.
+const pendingVillagers = [];
+const pendingNamedMobs = [];
 function saveVillagers() {
   if (window.__voxImporting) return;
   try {
     const mine = [...sheepFlock.values()]
       .filter((sh) => sh.type === 'villager' && sh.keep && sh.owner === myNetId())
-      .slice(0, 24)
       .map((sh) => ({ id: sh.id, profession: sh.profession, tradeXp: sh.tradeXp || 0,
         customName: sh.customName || null,
         tradeUses: sh.tradeUses || [], hp: sh.hp, yaw: sh.yaw,
         restockAtWall: sh.restockAt ? Date.now() + (sh.restockAt - performance.now()) : 0,
         pos: { x: sh.pos.x, y: sh.pos.y, z: sh.pos.z } }));
-    localStorage.setItem(VILLAGER_KEY, JSON.stringify(mine));
+    const liveIds = new Set(mine.map((v) => v.id));
+    for (const v of pendingVillagers) if (!liveIds.has(v.id)) mine.push(v);
+    localStorage.setItem(VILLAGER_KEY, JSON.stringify(mine.slice(0, 48)));
   } catch { /* private mode */ }
+}
+function spawnSavedVillager(v) {
+  if (!v?.pos || ![v.pos.x, v.pos.y, v.pos.z].every(Number.isFinite)) return null;
+  if (Math.abs(v.pos.x) > 100000 || Math.abs(v.pos.z) > 100000 || v.pos.y < 0 || v.pos.y > 64) return null;
+  // A restock deadline that passed while offline (or none at all)
+  // means stock is full again — restoring depleted uses with
+  // restockAt 0 left the villager out of stock forever (0.0.0.90).
+  const restockIn = Number.isFinite(v.restockAtWall) && v.restockAtWall > Date.now()
+    ? Math.min(600000, v.restockAtWall - Date.now()) : 0;
+  return spawnSheep(v.pos.x, v.pos.y, v.pos.z, { id: typeof v.id === 'string' ? v.id : undefined,
+    type: 'villager', keep: true, profession: v.profession, tradeXp: v.tradeXp,
+    customName: v.customName,
+    tradeUses: restockIn ? v.tradeUses : [], hp: v.hp, yaw: v.yaw,
+    restockIn });
 }
 function restoreVillagers() {
   let list = [];
   try { list = JSON.parse(localStorage.getItem(VILLAGER_KEY) || '[]'); } catch { list = []; }
   if (!Array.isArray(list)) return;
-  for (const v of list.slice(0, 24)) {
-    if (!v?.pos || ![v.pos.x, v.pos.y, v.pos.z].every(Number.isFinite)) continue;
-    if (Math.abs(v.pos.x) > 100000 || Math.abs(v.pos.z) > 100000 || v.pos.y < 0 || v.pos.y > 64) continue;
-    // A restock deadline that passed while offline (or none at all)
-    // means stock is full again — restoring depleted uses with
-    // restockAt 0 left the villager out of stock forever (0.0.0.90).
-    const restockIn = Number.isFinite(v.restockAtWall) && v.restockAtWall > Date.now()
-      ? Math.min(600000, v.restockAtWall - Date.now()) : 0;
-    const sh = spawnSheep(v.pos.x, v.pos.y, v.pos.z, { id: typeof v.id === 'string' ? v.id : undefined,
-      type: 'villager', keep: true, profession: v.profession, tradeXp: v.tradeXp,
-      customName: v.customName,
-      tradeUses: restockIn ? v.tradeUses : [], hp: v.hp, yaw: v.yaw,
-      restockIn });
+  for (const v of list.slice(0, 48)) {
+    const sh = spawnSavedVillager(v);
     if (sh) sheepBroadcast('spawn', sh);
+    else if (v && typeof v.id === 'string' && v.pos && sheepFlock.size >= SHEEP_CAP + 8 &&
+        !pendingVillagers.some((q) => q.id === v.id)) pendingVillagers.push(v);
   }
 }
 // Named-mob persistence (0.0.0.95, audit): a name-tagged mob
@@ -7587,32 +7632,56 @@ function saveNamedMobs() {
   try {
     const mine = [...sheepFlock.values()]
       .filter((sh) => sh.customName && sh.type !== 'villager' && sh.owner === myNetId())
-      .slice(0, 24)
       .map((sh) => ({ id: sh.id, type: sh.type, customName: sh.customName,
         hp: sh.hp, yaw: sh.yaw, baby: Boolean(sh.baby), sheared: Boolean(sh.sheared),
         growIn: sh.baby ? Math.max(0, sh.growAt - performance.now()) : 0,
         pos: { x: sh.pos.x, y: sh.pos.y, z: sh.pos.z } }));
-    localStorage.setItem(NAMED_MOB_KEY, JSON.stringify(mine));
+    const liveIds = new Set(mine.map((v) => v.id));
+    for (const v of pendingNamedMobs) if (!liveIds.has(v.id)) mine.push(v);
+    localStorage.setItem(NAMED_MOB_KEY, JSON.stringify(mine.slice(0, 48)));
   } catch { /* private mode */ }
+}
+function spawnSavedNamedMob(v) {
+  if (!v?.pos || !MOB_TYPES[v.type] || v.type === 'villager' ||
+      ![v.pos.x, v.pos.y, v.pos.z].every(Number.isFinite)) return null;
+  if (Math.abs(v.pos.x) > 100000 || Math.abs(v.pos.z) > 100000 ||
+      v.pos.y < 0 || v.pos.y > 64) return null;
+  const name = cleanMobName(v.customName);
+  if (!name) return null;
+  return spawnSheep(v.pos.x, v.pos.y, v.pos.z,
+    { id: typeof v.id === 'string' ? v.id : undefined, type: v.type,
+      keep: true, customName: name, hp: v.hp, yaw: v.yaw,
+      baby: Boolean(v.baby), sheared: Boolean(v.sheared),
+      growIn: Number.isFinite(v.growIn) ? Math.min(300000, v.growIn) : undefined });
 }
 function restoreNamedMobs() {
   let list = [];
   try { list = JSON.parse(localStorage.getItem(NAMED_MOB_KEY) || '[]'); } catch { list = []; }
   if (!Array.isArray(list)) return;
-  for (const v of list.slice(0, 24)) {
-    if (!v?.pos || !MOB_TYPES[v.type] || v.type === 'villager' ||
-        ![v.pos.x, v.pos.y, v.pos.z].every(Number.isFinite)) continue;
-    if (Math.abs(v.pos.x) > 100000 || Math.abs(v.pos.z) > 100000 ||
-        v.pos.y < 0 || v.pos.y > 64) continue;
-    const name = cleanMobName(v.customName);
-    if (!name) continue;
-    const sh = spawnSheep(v.pos.x, v.pos.y, v.pos.z,
-      { id: typeof v.id === 'string' ? v.id : undefined, type: v.type,
-        keep: true, customName: name, hp: v.hp, yaw: v.yaw,
-        baby: Boolean(v.baby), sheared: Boolean(v.sheared),
-        growIn: Number.isFinite(v.growIn) ? Math.min(300000, v.growIn) : undefined });
+  for (const v of list.slice(0, 48)) {
+    const sh = spawnSavedNamedMob(v);
     if (sh) sheepBroadcast('spawn', sh);
+    else if (v && typeof v.id === 'string' && v.pos && sheepFlock.size >= SHEEP_CAP + 8 &&
+        !pendingNamedMobs.some((q) => q.id === v.id)) pendingNamedMobs.push(v);
   }
+}
+// Spawn queued kept mobs as flock space frees (0.0.0.98, audit P1).
+let retryingPendingMobs = false;
+function retryPendingMobs() {
+  if (retryingPendingMobs) return;
+  retryingPendingMobs = true;
+  try {
+    while (pendingVillagers.length && sheepFlock.size < SHEEP_CAP + 8) {
+      const sh = spawnSavedVillager(pendingVillagers[0]);
+      if (!sh) break;
+      pendingVillagers.shift(); sheepBroadcast('spawn', sh);
+    }
+    while (pendingNamedMobs.length && sheepFlock.size < SHEEP_CAP + 8) {
+      const sh = spawnSavedNamedMob(pendingNamedMobs[0]);
+      if (!sh) break;
+      pendingNamedMobs.shift(); sheepBroadcast('spawn', sh);
+    }
+  } finally { retryingPendingMobs = false; }
 }
 function summonMob(type = 'sheep', profession) {
   if (!MOB_TYPES[type]) return 0;
@@ -7841,6 +7910,7 @@ function blastResistance(b) {
   if ([34, 39, 46, 52, 149, 180].includes(b)) return 3; // ores
   if (b === 36) return 3.5;                        // furnace
   if (b === 100 || b === 197) return 2.5;        // chest/barrel (Minecraft)
+  if (b === 198) return 600;                      // ender chest (Minecraft)
   if ([4, 5, 15, 77, 78, 79, 101, 102, 103, 104, 105, 106, 107, 108,
        109, 110, 111, 112, 113, 114, 115].includes(b)) return 3; // wood family
   if (b === 156) return 1.5;                        // bookshelf (Minecraft)
@@ -8221,7 +8291,8 @@ function updateSheep(dt) {
   if (sync) sheepSyncTimer = 0.5; // owner flock state at 2/sec, one batched message
   const flockSync = [];
   if (sync && now - (updateSheep.villagerSaveAt || 0) > 10000) {
-    updateSheep.villagerSaveAt = now; saveVillagers(); saveNamedMobs(); // keep positions fresh
+    updateSheep.villagerSaveAt = now; retryPendingMobs();
+    saveVillagers(); saveNamedMobs(); // keep positions fresh
   }
   for (const sh of [...sheepFlock.values()]) {
     const distP = Math.hypot(sh.pos.x - player.pos.x, sh.pos.z - player.pos.z);
@@ -8522,6 +8593,7 @@ function animateSheep(sh, dt, now, speed) {
 function now0(sh) { const t = performance.now();
   if (t <= (sh.heartsAt || 0)) return false; sh.heartsAt = t + 900; return true; }
 window.VoxMobs = {
+  pending: () => ({ villagers: pendingVillagers.length, named: pendingNamedMobs.length }),
   list: () => [...sheepFlock.values()].map((s) => ({ id: s.id, type: s.type, owner: s.owner,
     x: s.pos.x, y: s.pos.y, z: s.pos.z, hp: s.hp, sheared: s.sheared, state: s.state,
     baby: s.baby, love: s.loveUntil > performance.now(), fuse: Boolean(s.fuse || s.fuseRemote),
@@ -10788,8 +10860,13 @@ async function joinWorld() {
     // (also grants DB edit writes), else plain anon-key Realtime broadcast.
     try { const { data } = await Promise.race([supabaseClient.auth.signInAnonymously(), new Promise(r=>setTimeout(()=>r({}),4000))]);
       if (data?.user) { const oldId = guestId; currentUser = data.user; guestId = data.user.id;
-        // Drops restored under the pre-auth guest id stay mine (0.0.0.97).
-        if (oldId !== guestId) for (const d of drops) if (d.owner === oldId) d.owner = guestId;
+        // Drops restored under the pre-auth guest id stay mine (0.0.0.97);
+        // kept villagers/named mobs too (0.0.0.98, audit P1 — otherwise
+        // they expired as "remote" and the periodic save wiped them).
+        if (oldId !== guestId) {
+          for (const d of drops) if (d.owner === oldId) d.owner = guestId;
+          for (const sh of sheepFlock.values()) if (sh.owner === oldId) sh.owner = guestId;
+        }
       } } catch (e) {}
   }
   if (!playAsGuest && !currentUser) return;
@@ -11035,7 +11112,7 @@ chatForm.addEventListener('submit', async (e) => {
       } else {
         const id = blockIdFromName(fillMatch[7]);
         if (id === null) addChatMessage('Voxemere', `Unknown block: ${fillMatch[7]}`);
-        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
+        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
         else {
           const res = world.fill(c1[0], c1[1], c1[2], c2[0], c2[1], c2[2], id);
           addChatMessage('Voxemere', res.ok
@@ -11282,7 +11359,7 @@ window.visualViewport?.addEventListener('resize', onResize);
       .filter(([id, b]) => b.name !== 'air' && (forGive
         ? ![16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115,136,137,138,139,140,141,163,164,165,167,168,170,171,173,174,175,177,178,182,183,184,186,187].includes(+id)
         // setblock/fill: only placeable world ids + air (0.0.0.64)
-        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,136,137,138,139,140,141,147,149,151,152,155,156,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,180,181,182,183,184,185,186,187,188,189,191,192,193,194,195,197].includes(+id))))
+        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,136,137,138,139,140,141,147,149,151,152,155,156,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,180,181,182,183,184,185,186,187,188,189,191,192,193,194,195,197,198].includes(+id))))
       .map(([, b]) => b.name.replace(/ /g, '_'))), ...(forGive ? [] : ['air'])];
     let list = [];
     if (cmd === 'gamemode' && argIndex === 0) list = ['survival','creative','adventure','spectator'];
@@ -11558,7 +11635,7 @@ window.VoxSave = {
       map.set('voxemere-drops-v1', JSON.stringify(d));
     }
     if (map.has('vox-villagers')) {
-      const list = parse('vox-villagers').slice(0, 24).map((v, i) => {
+      const list = parse('vox-villagers').slice(0, 48).map((v, i) => {
         if (!v || typeof v !== 'object') return v;
         // Remint ids: imported villagers must not collide with the
         // exporter's live flock or be owned by their net id.
@@ -11570,7 +11647,7 @@ window.VoxSave = {
       map.set('vox-villagers', JSON.stringify(list));
     }
     if (map.has('vox-named-mobs')) {
-      const list = parse('vox-named-mobs').slice(0, 24).map((v, i) => {
+      const list = parse('vox-named-mobs').slice(0, 48).map((v, i) => {
         if (!v || typeof v !== 'object') return v;
         v.id = `named-import-${now.toString(36)}-${i}`; // remint like villagers
         return v;
@@ -11738,6 +11815,11 @@ function applySavedState(s) {
     syncInv(); saveInventory(); renderHotbar(); renderInventory();
     window.VoxGame?.renderHud?.();
   }
+  // Ender chest contents (0.0.0.98): restore only when the save
+  // actually carries them — an older save/DB row without the field
+  // must not wipe a filled ender store.
+  { const ender = cleanEnderSlots(s.ender ?? s.inventory?.ender);
+    if (ender) enderSlots = ender; }
   if (Number.isFinite(s.health) && s.health <= 0) {
     // Died before reload: Minecraft respawn, not a 1HP revival at the corpse.
     const sp = world.spawnPoint();
@@ -11766,6 +11848,7 @@ function savePlayerState() {
     absorption: window.VoxGame?.exportState?.().absorption ?? null,
     absorptionFor: window.VoxGame?.exportState?.().absorptionFor ?? null,
     xp: xpTotal,
+    ender: enderSlots,
     spawn: world?.spawnPoint?.() || null,
     savedAt: Date.now()
   };
@@ -11778,7 +11861,7 @@ function savePlayerState() {
       // sending unknown columns would fail the whole upsert.
       inventory: { ...state.inventory, hunger: state.hunger,
         saturation: state.saturation, absorption: state.absorption,
-        absorptionFor: state.absorptionFor },
+        absorptionFor: state.absorptionFor, ender: state.ender },
       health: state.health ?? 20, spawn: state.spawn, xp: state.xp ?? 0,
       updated_at: new Date().toISOString()
     }).then(() => {}, () => {});
