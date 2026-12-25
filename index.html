@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.43</title>
+<title>Voxemere 0.0.0.44</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1412,6 +1412,20 @@ body.settings-open .menu-account{visibility:hidden}
   z-index:35!important;max-width:min(220px,56vw)!important;box-sizing:border-box}
 #chat-log div{overflow-wrap:anywhere;word-break:break-word}
 .file-input-hidden{position:absolute!important;width:1px;height:1px;opacity:0;pointer-events:none}
+/* ---- 0.0.0.44 audit fixes ---- */
+/* Update banner: below the top button row, centred at every width
+   (was touching/overlapping the chat toggle in landscape), and hidden
+   while chat or inventory is open so it never covers them. */
+#update-banner{top:calc(var(--sat) + 52px)!important;left:50%!important;
+  transform:translateX(-50%)!important;max-width:min(92vw,420px)!important}
+body.chat-open #update-banner,body.inventory-open #update-banner{display:none!important}
+/* Autocomplete must never outlive the chat box */
+body:not(.chat-open) #chat-suggest{display:none!important}
+/* Inventory search: hit must beat the white selected outline, dim harder */
+#inventory-panel .inv-slot.search-hit{outline:3px solid #2e9e2e;outline-offset:-3px;
+  box-shadow:inset 0 0 0 2px #b6ffb0}
+#inventory-panel .inv-slot.search-dim{opacity:.16;filter:grayscale(.85)}
+#inventory-panel.searching .inv-hint{display:block!important;font-size:11px;color:#333;margin:6px 0 0;font-weight:700}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1429,7 +1443,7 @@ body.settings-open .menu-account{visibility:hidden}
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.43</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.44</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory · hold C zoom · Q drop · double-tap W sprint · water bucket = MLG · Chat /tp &lt;player&gt;</div>
@@ -1498,7 +1512,7 @@ body.settings-open .menu-account{visibility:hidden}
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.43</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.44</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1593,7 +1607,7 @@ body.settings-open .menu-account{visibility:hidden}
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.43 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.44 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1606,7 +1620,7 @@ body.settings-open .menu-account{visibility:hidden}
 <li>Creative: double-tap Jump or F to fly, hold Jump up / Crouch down</li>
 <li>Commands: type /help in chat · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.43';
+<script>window.__VOX_VERSION='0.0.0.44';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1629,7 +1643,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.43';
+const VOXEMERE_VERSION = '0.0.0.44';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2720,7 +2734,8 @@ function renderInventory() {
   const grid = document.getElementById('inventory-grid');
   if (!grid) return;
   syncInv();
-  const q = (document.getElementById('inv-search')?.value || '').toLowerCase();
+  const q = (document.getElementById('inv-search')?.value || '').trim().toLowerCase();
+  let searchMatches = null;
   document.getElementById('inv-tab-creative')?.classList.toggle('hidden', !creativeMode);
   if (creativeMode && invTab === 'creative') {
     // Creative catalogue: search all items, click = infinite stack to hand
@@ -2738,6 +2753,7 @@ function renderInventory() {
       return d;
     });
     grid.replaceChildren(...items);
+    searchMatches = items.length;
   } else {
     grid.replaceChildren(...inventory.slots.slice(0, 27).map((s, i) => {
       const d = slotEl(s, i);
@@ -2770,6 +2786,16 @@ function renderInventory() {
     d.addEventListener('dblclick', () => { inventory.selected = i; renderHotbar(); renderInventory(); });
     return d;
   }));
+  if (searchMatches === null && q)
+    searchMatches = inventory.slots.filter((s) => s &&
+      BLOCKS[s.id]?.name.toLowerCase().includes(q)).length;
+  inventoryPanel.classList.toggle('searching', !!q);
+  const invHint = document.getElementById('inv-hint');
+  if (invHint) invHint.textContent = !q
+    ? 'Tap a block, then tap a hotbar slot to move it there.'
+    : searchMatches
+      ? `${searchMatches} match${searchMatches === 1 ? '' : 'es'} for “${q}”`
+      : `No matches for “${q}”`;
   const nm = document.getElementById('inv-avatar-name');
   if (nm) nm.textContent = myUsername || 'Player';
   const av = document.getElementById('inv-avatar');
@@ -5175,7 +5201,7 @@ window.visualViewport?.addEventListener('resize', onResize);
     else if (cmd === 'help' && argIndex===0) list = meta().map((c) => c.name);
     else if (['xp','experience'].includes(cmd)) list = argIndex===0 ? ['add','set','query',...SELECTORS] : argIndex===1 ? [...SELECTORS,'10','100'] : ['levels','points'];
     else if (cmd === 'worldborder') list = argIndex===0 ? ['set','add','get'] : ['100','500','1000'];
-    else if (cmd === 'gamerule') list = argIndex===0 ? ['keepInventory','doDaylightCycle','doWeatherCycle'] : ['true','false'];
+    else if (cmd === 'gamerule') list = argIndex===0 ? ['keepInventory','doDaylightCycle','doWeatherCycle','fallDamage','drowningDamage','fireDamage'] : ['true','false'];
     else if (cmd === 'give') list = argIndex===0 ? [...SELECTORS, ...players(), ...blocks()] : argIndex===1 ? [...blocks(), '1','16','32','64'] : ['1','16','32','64'];
     else if (cmd === 'fill') list = argIndex>=6 ? blocks() : ['~'];
     else if (cmd === 'setblock') list = argIndex>=3 ? blocks() : ['~'];
