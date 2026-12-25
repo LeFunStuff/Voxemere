@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.110**
+**Version 0.0.0.111**
 
 ## Play
 
@@ -11,6 +11,35 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.111
+
+- **Concurrent edits converge.** Every block edit (single, `/fill`,
+  `/clone`) now carries a per-cell revision. If both players edit
+  the same cell at once, both screens settle on the same winner
+  instead of swapping and staying diverged; a stale or redelivered
+  edit can no longer overwrite a newer one or cancel its pending
+  database write, and a guest's winning edit is queued for the
+  database by an account player who receives it. Database rows are
+  ordered by their edit time on join/resync, and a row that lost
+  the race gets repaired. Simplifications, documented: ordering is
+  clock-based (a phone clock minutes fast can win unfairly, clamped
+  to 60s of slack), and revisions are not stored on-device, so
+  join-time ordering against the database is approximate.
+- **Namesakes can't steal each other's state.** Death, respawn,
+  damage, emote and sleep packets now match by player id first; a
+  bare username only matches when it's unique. Two players who type
+  the same name no longer hide/revive/sleep each other's bodies or
+  stall the night skip.
+- **Mob loot can't dupe on redelivery.** Loot packets carry a
+  sequence id; repeats are dropped before drops/XP/kill-count are
+  granted. (Packets from a 0.0.0.110 client have no sequence and
+  still can't dedupe — update together.)
+- **Idle saves stop writing.** The 5-second player save now skips
+  the localStorage write and the Supabase upsert when nothing
+  changed; hiding/closing/quitting/exporting always flushes.
+  Re-setting a block to the value it already has is also a no-op
+  instead of a re-mesh/re-save/re-broadcast.
 
 ## What's new in 0.0.0.110
 
