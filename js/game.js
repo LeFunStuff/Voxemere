@@ -11,6 +11,19 @@
 // module degrades gracefully while the voxel engine is still landing.
 
 const MAX_HEALTH = 20;
+// Scoreboard criteria (0.0.0.109, Minecraft): dummy is set by hand;
+// deathCount/playerKillCount/totalKillCount count events; health is
+// derived from current HP and read-only.
+const OBJECTIVE_CRITERIA = ['dummy', 'deathCount', 'playerKillCount',
+  'totalKillCount', 'health'];
+const DISPLAY_SLOTS = ['sidebar', 'list', 'belowName'];
+// Minecraft team colours (name -> nameplate/list colour).
+const TEAM_COLOURS = { black: '#000000', dark_blue: '#0000aa',
+  dark_green: '#00aa00', dark_aqua: '#00aaaa', dark_red: '#aa0000',
+  dark_purple: '#aa00aa', gold: '#ffaa00', gray: '#aaaaaa',
+  dark_gray: '#555555', blue: '#5555ff', green: '#55ff55',
+  aqua: '#55ffff', red: '#ff5555', light_purple: '#ff55ff',
+  yellow: '#ffff55', white: '#ffffff' };
 const VOID_Y = -24;
 const SAFE_FALL = 3.5; // blocks fallen before damage starts
 
@@ -48,11 +61,14 @@ const state = {
   tags: new Set(),
   team: null,
   teams: new Set(), // known team names (world data, synced)
-  objectives: {}, // objective name -> true (definitions, world data)
+  teamColours: {}, // team name -> Minecraft colour name (world data)
+  objectives: {}, // objective name -> criterion (definitions, world data)
   scores: {}, // objective name -> MY score (per-identity, synced in state)
-  displayObjective: null, // sidebar objective (world data)
+  displayObjectives: { sidebar: null, list: null, belowName: null },
   metaUpdatedAt: (() => { try { return Number(localStorage.getItem('vox-meta-updated')) || 0; } catch { return 0; } })(),
   selectorError: null,
+  lastPlayerDamage: null, // {attackerId, attackerName, at} applied hit
+  creditedDeaths: [], // victimId:deathSeq already credited (dedupe)
   lastHurtAt: 0,
   lastAttackAt: 0,
   deathSeq: 0
@@ -226,6 +242,7 @@ export function heal(n = MAX_HEALTH) {
   if (state.dead || !Number.isFinite(n) || n <= 0) return state.health;
   state.health = Math.min(MAX_HEALTH, state.health + n);
   renderHearts();
+  renderScoreboard();
   return state.health;
 }
 
@@ -275,13 +292,17 @@ export function damage(n, by = 'the world', opts = {}) {
   }
   state.health = Math.max(0, state.health - n);
   state.regenTick = now; // regen timer restarts after damage (no instant +1)
+  if (opts.cause === 'player' && opts.attackerId)
+    state.lastPlayerDamage = { attackerId: opts.attackerId,
+      attackerName: opts.attackerName || by, at: now };
   renderHearts();
   state.hooks.onHurt?.(n + absorbed, by);
-  if (state.health <= 0) die(by);
+  renderScoreboard(); // health objective / sidebar follows HP
+  if (state.health <= 0) die(by, opts);
   return state.health;
 }
 
-function die(by) {
+function die(by, opts = {}) {
   if (state.dead) return;
   state.dead = true;
   state.absorption = 0;
@@ -291,6 +312,7 @@ function die(by) {
   // next state packet already carries dead:true (no corpse revival).
   try { state.hooks.onDeath?.(by, state.gamerules.keepInventory); } catch {}
   state.score.deaths += 1;
+  bumpCriterion('deathCount');
   buildHud();
   renderHearts();
   const sub = deathEl.querySelector('#vox-death-sub');
@@ -302,7 +324,26 @@ function die(by) {
   deathEl.style.display = 'grid';
   try { document.exitPointerLock?.(); } catch {}
   killFeed(`☠️ You ${deathMsg}`);
-  state.hooks.sendEvent?.('death', { by, killer: by, dead: true, deathSeq: state.deathSeq });
+  // Attribution: command kills never credit a player; a direct player
+  // hit credits its attacker; environmental deaths (knocked into
+  // lava/the void/a fall) credit a player hit landed in the last 5s.
+  const recent = state.lastPlayerDamage &&
+    performance.now() - state.lastPlayerDamage.at < 5000
+    ? state.lastPlayerDamage : null;
+  const environmental = ['a fall', 'the void', 'lava', 'fire',
+    'drowning', 'suffocation', 'starved', 'poison'].includes(by);
+  let cause = 'environment', killerId = null, killer = by;
+  if (opts.cause === 'command') { cause = 'command'; killerId = opts.attackerId || null; }
+  else if (opts.cause === 'player' && opts.attackerId) {
+    cause = 'player'; killerId = opts.attackerId;
+    killer = opts.attackerName || by;
+  } else if (environmental && recent) {
+    cause = 'player'; killerId = recent.attackerId;
+    killer = recent.attackerName;
+  }
+  state.lastPlayerDamage = null;
+  state.hooks.sendEvent?.('death', { by, killer, killerId, cause,
+    message: deathMsg, dead: true, deathSeq: state.deathSeq });
   for (const cb of state.deathCallbacks) {
     try { cb(by); } catch { /* listener errors must not break respawn */ }
   }
@@ -324,14 +365,96 @@ export function setSpawnpoint(pos) {
 // adopted and overwrote the other identity's bed spawn. The shell
 // binds the identity once auth/username resolve; a legacy unkeyed
 // spawn is claimed by the first identity to bind.
-// --- Tags / team / scoreboard (0.0.0.108) ------------------------------
+// --- Tags / team / scoreboard (0.0.0.108, criteria 0.0.0.109) ------
 // Real wiring, replacing the 0.0.0.105 local-only honesty stubs: my
 // tags/team/scores persist per identity (like spawnpoint), ride the
 // state payload so the other player's selectors can filter by them,
-// and objective/team definitions + the sidebar choice are world data
+// and objective/team definitions + display choices are world data
 // synced through world settings. Changes to another player go through
 // command-effect ('tag'/'team'/'score') and apply on their client.
+// 0.0.0.109: objectives carry a criterion (dummy / deathCount /
+// playerKillCount / totalKillCount / health), all three Minecraft
+// display slots work (sidebar / list / belowName), and teams have
+// colours shown on nameplates, the player list and the sidebar.
 let metaKey = 'vox-meta';
+const validName = (n) => /^[\w-]{1,32}$/.test(n || '') &&
+  !['__proto__', 'constructor', 'prototype'].includes(n);
+const clampScore = (v) => Math.max(-2147483648,
+  Math.min(2147483647, Math.trunc(Number(v) || 0)));
+const canonicalCriterion = (c) => OBJECTIVE_CRITERIA.find(
+  (x) => x.toLowerCase() === String(c || '').toLowerCase()) || null;
+function cleanObjectiveDefs(raw, criteria = {}, previous = {}) {
+  const out = {};
+  const entries = Array.isArray(raw)
+    ? raw.map((n) => [n, criteria?.[n] || previous?.[n]])
+    : Object.entries(raw && typeof raw === 'object' ? raw : {});
+  for (const [name, criterion] of entries.slice(0, 64))
+    if (validName(name)) out[name] = canonicalCriterion(criterion) || 'dummy';
+  return out;
+}
+function cleanTeamColours(raw, teams, previous = {}) {
+  const source = raw && typeof raw === 'object' ? raw : previous;
+  const out = {};
+  for (const [team, colour] of Object.entries(source || {})) {
+    const c = String(colour || '').toLowerCase();
+    if (teams.has(team) && TEAM_COLOURS[c]) out[team] = c;
+  }
+  return out;
+}
+function cleanDisplays(raw, legacySidebar, objectives, previous = {}) {
+  const out = { sidebar: null, list: null, belowName: null };
+  const source = raw && typeof raw === 'object' ? raw : previous;
+  for (const slot of DISPLAY_SLOTS) {
+    const name = source?.[slot];
+    if (name && objectives[name]) out[slot] = name;
+  }
+  if (legacySidebar && objectives[legacySidebar])
+    out.sidebar = legacySidebar;
+  return out;
+}
+function derivedScores(scores = state.scores, hp = state.health) {
+  const out = { ...scores };
+  for (const [name, criterion] of Object.entries(state.objectives))
+    if (criterion === 'health' && Number.isFinite(hp))
+      out[name] = Math.floor(Math.max(0, Math.min(MAX_HEALTH, hp)));
+  return out;
+}
+export function objectiveScore(player, objective) {
+  const criterion = state.objectives[objective];
+  if (!criterion) return null;
+  if (criterion === 'health') {
+    const hp = player?.self ? state.health : player?.health;
+    return Number.isFinite(hp)
+      ? Math.floor(Math.max(0, Math.min(MAX_HEALTH, hp))) : null;
+  }
+  if (player?.self) return state.scores[objective] ?? null;
+  return player?.scores?.[objective] ?? null;
+}
+export function teamColour(team) {
+  return TEAM_COLOURS[state.teamColours[team]] || null;
+}
+export function displayObjective(slot) {
+  return state.displayObjectives[slot] || null;
+}
+export function scoreboardInfo() {
+  return { objectives: { ...state.objectives },
+    displays: { ...state.displayObjectives },
+    teams: [...state.teams],
+    teamColours: { ...state.teamColours } };
+}
+function bumpCriterion(criterion) {
+  let changed = false;
+  for (const [name, c] of Object.entries(state.objectives))
+    if (c === criterion) {
+      state.scores[name] = (state.scores[name] || 0) + 1;
+      changed = true;
+    }
+  if (changed) persistMeta();
+  return changed;
+}
+// Shell reports a credited mob kill (melee/arrow/TNT; environmental
+// deaths have no actor and don't count, as in Minecraft).
+export function recordMobKill() { return bumpCriterion('totalKillCount'); }
 function persistMeta() {
   try { localStorage.setItem(metaKey, JSON.stringify({
     tags: [...state.tags], team: state.team, scores: state.scores })); } catch {}
@@ -339,22 +462,32 @@ function persistMeta() {
   renderScoreboard();
 }
 function persistObjectives() {
+  // Dual format: the name array + sidebar `display` keep a 0.0.0.108
+  // client able to read the registry; criteria/colours/displays ride
+  // alongside for 0.0.0.109+.
   try { localStorage.setItem('vox-objectives', JSON.stringify({
-    objectives: Object.keys(state.objectives), teams: [...state.teams],
-    display: state.displayObjective })); } catch {}
+    objectives: Object.keys(state.objectives),
+    criteria: { ...state.objectives },
+    teams: [...state.teams], teamColours: { ...state.teamColours },
+    display: state.displayObjectives.sidebar,
+    displays: { ...state.displayObjectives } })); } catch {}
   renderScoreboard();
 }
 try {
   const saved = JSON.parse(localStorage.getItem('vox-objectives') || 'null');
   if (saved) {
-    for (const n of saved.objectives || []) if (/^[\w-]{1,32}$/.test(n)) state.objectives[n] = true;
-    for (const n of saved.teams || []) if (/^[\w-]{1,32}$/.test(n)) state.teams.add(n);
-    if (saved.display && state.objectives[saved.display]) state.displayObjective = saved.display;
+    state.objectives = cleanObjectiveDefs(saved.objectives, saved.criteria);
+    state.teams = new Set((Array.isArray(saved.teams) ? saved.teams : [])
+      .filter(validName).slice(0, 64));
+    state.teamColours = cleanTeamColours(saved.teamColours, state.teams);
+    state.displayObjectives = cleanDisplays(
+      saved.displays, saved.display, state.objectives);
   }
 } catch {}
 export function meta() {
   return { tags: [...state.tags], team: state.team,
-    scores: { ...state.scores }, level: window.VoxXP?.level?.() ?? 0,
+    scores: derivedScores(), health: state.health,
+    level: window.VoxXP?.level?.() ?? 0,
     gamemode: state.mode };
 }
 let scoreboardEl = null;
@@ -368,16 +501,22 @@ export function renderScoreboard() {
     scoreboardEl.id = 'vox-scoreboard';
     document.body.appendChild(scoreboardEl);
   }
-  const obj = state.displayObjective;
-  if (!obj || !state.objectives[obj]) { scoreboardEl.style.display = 'none'; return; }
-  const rows = (state.hooks.players?.() || []).map((p) => ({
-    name: p.username,
-    score: p.self ? (state.scores[obj] ?? null) : (p.scores?.[obj] ?? null)
+  const obj = state.displayObjectives.sidebar;
+  if (!obj || !state.objectives[obj] || state.dead ||
+      document.body.classList.contains('menu-open')) {
+    scoreboardEl.style.display = 'none'; return;
+  }
+  const esc = (t) => String(t).replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const rows = enrichedPlayers().map((p) => ({
+    name: p.username, colour: teamColour(p.team),
+    score: objectiveScore(p, obj)
   })).filter((r) => r.score !== null)
-    .sort((a, b) => b.score - a.score);
-  const html = `<div style="text-align:center;color:#ffd75e;margin-bottom:4px">${obj}</div>` +
+    .sort((a, b) => b.score - a.score || String(a.name).localeCompare(String(b.name)));
+  const html = `<div style="text-align:center;color:#ffd75e;margin-bottom:4px">${esc(obj)}</div>` +
     rows.map((r) => `<div style="display:flex;justify-content:space-between;gap:14px">` +
-      `<span>${String(r.name).replace(/[<>&]/g, '')}</span><span style="color:#ff5555">${r.score}</span></div>`).join('');
+      `<span${r.colour ? ` style="color:${r.colour}"` : ''}>${esc(r.name)}</span>` +
+      `<span style="color:#ff5555">${r.score}</span></div>`).join('');
   if (scoreboardEl.innerHTML !== html) scoreboardEl.innerHTML = html;
   scoreboardEl.style.display = rows.length ? 'block' : 'none';
 }
@@ -387,12 +526,13 @@ export function bindIdentity(key) {
   metaKey = `vox-meta-${key}`;
   try {
     const m = JSON.parse(localStorage.getItem(metaKey) || 'null');
-    state.tags = new Set((m?.tags || []).filter((t) => /^[\w-]{1,32}$/.test(t)));
+    state.tags = new Set((m?.tags || [])
+      .filter((t) => /^[\w-]{1,32}$/.test(t)).slice(0, 64));
     state.team = /^[\w-]{1,32}$/.test(m?.team || '') ? m.team : null;
     if (state.team) state.teams.add(state.team);
     state.scores = {};
-    for (const [k, v] of Object.entries(m?.scores || {}))
-      if (/^[\w-]{1,32}$/.test(k) && Number.isFinite(v)) state.scores[k] = Math.trunc(v);
+    for (const [k, v] of Object.entries(m?.scores || {}).slice(0, 64))
+      if (/^[\w-]{1,32}$/.test(k) && Number.isFinite(v)) state.scores[k] = clampScore(v);
   } catch { state.tags = new Set(); state.team = null; state.scores = {}; }
   renderScoreboard();
   try {
@@ -416,6 +556,7 @@ export function spawnpoint() { return state.spawnpoint ? { ...state.spawnpoint }
 export function respawn() {
   if (!state.dead) return false; // no free full-heal + teleport while alive
   state.dead = false;
+  state.lastPlayerDamage = null;
   state.deathSeq += 1;
   state.health = MAX_HEALTH;
   state.absorption = 0;
@@ -502,22 +643,14 @@ function sendDamage(hit, dmg, direction, attackerSuffix = '') {
   const payload = {
     target: hit.id, amount: dmg, knockback: direction || null,
     weapon: state.hooks.heldItem?.() || 0, // axe disables shields (Minecraft)
-    attacker: (state.hooks.self?.()?.username || 'a player') + attackerSuffix
+    attacker: (state.hooks.self?.()?.username || 'a player') + attackerSuffix,
+    attackerId: state.hooks.myId?.() || null
   };
   state.hooks.sendEvent?.('damage', payload);
-  // A raised shield negates the hit: no kill credit for a blocked blow.
-  const blocked = Boolean(hit.blocking && (hit.heldId === 80 || hit.offhandId === 80)); // shield either hand (0.0.0.81)
-  const effDmg = blocked ? 0
-    : dmg * (1 - Math.min(20, hit.armourPoints || 0) / 25);
-  const creditKey = hit.id || hit.username;
-  if (Number.isFinite(hit.health) && hit.health - effDmg <= 0 &&
-      !(state.lastKillCredit?.key === creditKey &&
-        performance.now() - state.lastKillCredit.at < 3000)) {
-    state.lastKillCredit = { key: creditKey, at: performance.now() };
-    state.score.kills += 1;
-    window.VoxXP?.gain?.(7);
-    killFeed(`⚔️ You slew ${hit.username || 'a player'} (+7 XP)`);
-  }
+  // No kill credit here: prediction from stale health credited kills
+  // that armour/Protection/absorption/i-frames prevented (audit P1).
+  // The victim's death broadcast carries killerId + cause, and the
+  // killer credits itself in handleRemoteEvent('death').
   return payload;
 }
 // Ranged hit (bow arrow, shell-simulated): same damage broadcast contract
@@ -657,8 +790,10 @@ export function worldSettings() {
     weather: state.weather, weatherEndsAt: state.weatherEndsAt,
     updatedAt: state.worldUpdatedAt,
     worldspawn: state.worldspawn, worldborder: state.worldborder,
-    objectives: Object.keys(state.objectives), teams: [...state.teams],
-    displayObjective: state.displayObjective,
+    objectives: { ...state.objectives }, teams: [...state.teams],
+    teamColours: { ...state.teamColours },
+    displayObjective: state.displayObjectives.sidebar,
+    displayObjectives: { ...state.displayObjectives },
     metaUpdatedAt: state.metaUpdatedAt,
     timeFraction: window.VoxWorld?.timeOfDay?.() ?? null, sentAt: Date.now() };
 }
@@ -674,17 +809,24 @@ export function applyWorldSettings(p, opts = {}) {
   // Registry (objectives/teams/sidebar) has its OWN timestamp, checked
   // before the world-settings staleness guard: a stale peer changing a
   // gamerule must not roll back newer objectives (0.0.0.108 audit).
-  const metaAt = Number(p.metaUpdatedAt) || 0;
-  if (Array.isArray(p.objectives) && (opts.force || metaAt > state.metaUpdatedAt)) {
-    state.objectives = {};
-    for (const n of p.objectives)
-      if (/^[\w-]{1,32}$/.test(n) && !['__proto__', 'constructor', 'prototype'].includes(n))
-        state.objectives[n] = true;
+  // Clamp a fast-clock peer's timestamp so it can't poison the
+  // newest-wins guard one-way (audit P2).
+  const metaAt = Math.min(Number(p.metaUpdatedAt) || 0, Date.now());
+  if (((Array.isArray(p.objectives)) ||
+        (p.objectives && typeof p.objectives === 'object')) &&
+      (opts.force || metaAt > state.metaUpdatedAt)) {
+    const prevObjectives = state.objectives;
+    const prevColours = state.teamColours;
+    const prevDisplays = state.displayObjectives;
+    state.objectives = cleanObjectiveDefs(
+      p.objectives, p.criteria, prevObjectives);
     state.teams = new Set((Array.isArray(p.teams) ? p.teams : [])
-      .filter((n) => /^[\w-]{1,32}$/.test(n)));
+      .filter(validName).slice(0, 64));
     if (state.team) state.teams.add(state.team);
-    state.displayObjective = p.displayObjective && state.objectives[p.displayObjective]
-      ? p.displayObjective : null;
+    state.teamColours = cleanTeamColours(
+      p.teamColours, state.teams, prevColours);
+    state.displayObjectives = cleanDisplays(p.displayObjectives,
+      p.displayObjective, state.objectives, prevDisplays);
     state.metaUpdatedAt = Math.max(metaAt, state.metaUpdatedAt);
     try { localStorage.setItem('vox-meta-updated', String(state.metaUpdatedAt)); } catch {}
     persistObjectives();
@@ -743,18 +885,41 @@ export function handleRemoteEvent(event, payload = {}) {
       if (block.knockback) state.hooks.applyKnockback?.(block.knockback);
       return;
     }
-    damage(Math.max(0, Math.min(20, payload.amount || 2)), payload.attacker || payload.by || 'a player');
+    damage(Math.max(0, Math.min(20, payload.amount || 2)),
+      payload.attacker || payload.by || 'a player',
+      { cause: 'player', attackerId: payload.attackerId || payload.id || null,
+        attackerName: payload.attacker || payload.by || 'a player' });
     if (payload.knockback && !state.dead && !state.creative && state.mode !== 'spectator')
       state.hooks.applyKnockback?.(payload.knockback);
   } else if (event === 'death') {
-    killFeed(`☠️ ${payload.username || 'A player'} was slain by ${payload.killer || payload.by || 'the world'}`);
+    killFeed(payload.message
+      ? `☠️ ${payload.username || 'A player'} ${payload.message}`
+      : `☠️ ${payload.username || 'A player'} was slain by ${payload.killer || payload.by || 'the world'}`);
+    // Authoritative kill credit: once per victim deathSeq, only for
+    // cause 'player' naming me — never for /kill or /damage.
+    const me = state.hooks.myId?.();
+    const key = `${payload.id}:${payload.deathSeq}`;
+    if (payload.cause === 'player' && payload.killerId && me &&
+        payload.killerId === me && payload.id !== me &&
+        !state.creditedDeaths.includes(key)) {
+      state.creditedDeaths.push(key);
+      if (state.creditedDeaths.length > 64) state.creditedDeaths.shift();
+      state.score.kills += 1;
+      bumpCriterion('playerKillCount');
+      bumpCriterion('totalKillCount');
+      window.VoxXP?.gain?.(7);
+      killFeed(`⚔️ You slew ${payload.username || 'a player'} (+7 XP)`);
+    }
   } else if (event === 'command-effect') {
     const me = state.hooks.myId?.();
     const myName = state.hooks.self?.()?.username;
     if (payload.target !== 'all' && payload.target !== me && payload.target !== myName) return;
     if (payload.effect === 'heal') heal(Math.min(MAX_HEALTH, payload.amount || MAX_HEALTH));
     else if (payload.effect === 'feed') feed(20, 5);
-    else if (payload.effect === 'damage') damage(Math.max(0, Math.min(1000, payload.amount || 2)), payload.by || 'a command');
+    else if (payload.effect === 'damage')
+      damage(Math.max(0, Math.min(1000, payload.amount || 2)),
+        'the /damage command',
+        { cause: 'command', attackerId: payload.id || null });
     else if (payload.effect === 'clear') state.hooks.clearInventory?.(payload.block || null, payload.maxCount ?? null);
     else if (payload.effect === 'xp') {
       if (payload.levels && payload.set) window.VoxXP?.setLevels?.(payload.amount || 0);
@@ -762,7 +927,9 @@ export function handleRemoteEvent(event, payload = {}) {
       else if (payload.set) window.VoxXP?.setTotal?.(payload.amount || 0);
       else window.VoxXP?.gain?.(payload.amount || 0);
     }
-    else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command', { force: true });
+    else if (payload.effect === 'kill')
+      damage(MAX_HEALTH, 'the /kill command',
+        { force: true, cause: 'command', attackerId: payload.id || null });
     else if (payload.effect === 'enchant')
       window.VoxEnchant?.setHeld?.(String(payload.name || ''), payload.level | 0);
     else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21, 79, 95, 96, 97, 102, 103, 104, 106, 107, 108, 110, 111, 112, 114, 115, 136, 137, 138, 139, 140, 141, 163, 164, 165, 167, 168, 170, 171, 173, 174, 175, 177, 178, 182, 183, 184, 186, 187].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
@@ -785,7 +952,7 @@ export function handleRemoteEvent(event, payload = {}) {
       window.VoxWorld?.setTimeOfDay?.(((payload.fraction % 1) + 1) % 1);
     else if (payload.effect === 'title' && payload.text) showTitle(payload.text);
     else if (payload.effect === 'tag' && /^[\w-]{1,32}$/.test(payload.name || '')) {
-      if (payload.op === 'add') state.tags.add(payload.name);
+      if (payload.op === 'add' && state.tags.size < 64) state.tags.add(payload.name);
       else if (payload.op === 'remove') state.tags.delete(payload.name);
       persistMeta();
     }
@@ -796,11 +963,12 @@ export function handleRemoteEvent(event, payload = {}) {
     }
     else if (payload.effect === 'playsound' && payload.name)
       window.VoxHandles?.audio?.play?.(String(payload.name).toLowerCase());
-    else if (payload.effect === 'score' && /^[\w-]{1,32}$/.test(payload.objective || '')) {
-      const v = Math.trunc(Number(payload.value) || 0);
+    else if (payload.effect === 'score' && /^[\w-]{1,32}$/.test(payload.objective || '') &&
+        state.objectives[payload.objective] !== 'health') {
+      const v = clampScore(payload.value);
       if (payload.op === 'set') state.scores[payload.objective] = v;
-      else if (payload.op === 'add') state.scores[payload.objective] = (state.scores[payload.objective] || 0) + v;
-      else if (payload.op === 'remove') state.scores[payload.objective] = (state.scores[payload.objective] || 0) - v;
+      else if (payload.op === 'add') state.scores[payload.objective] = clampScore((state.scores[payload.objective] || 0) + v);
+      else if (payload.op === 'remove') state.scores[payload.objective] = clampScore((state.scores[payload.objective] || 0) - v);
       else if (payload.op === 'reset') delete state.scores[payload.objective];
       persistMeta();
     }
@@ -899,14 +1067,15 @@ export function importState(saved = {}) {
   // save without them must not wipe the local meta store.
   if (Array.isArray(saved.tags) || saved.team !== undefined || saved.scores) {
     if (Array.isArray(saved.tags))
-      state.tags = new Set(saved.tags.filter((t) => /^[\w-]{1,32}$/.test(t)));
+      state.tags = new Set(saved.tags
+        .filter((t) => /^[\w-]{1,32}$/.test(t)).slice(0, 64));
     if (saved.team !== undefined)
       state.team = /^[\w-]{1,32}$/.test(saved.team || '') ? saved.team : null;
     if (state.team) state.teams.add(state.team);
     if (saved.scores && typeof saved.scores === 'object') {
       state.scores = {};
-      for (const [k, v] of Object.entries(saved.scores))
-        if (/^[\w-]{1,32}$/.test(k) && Number.isFinite(v)) state.scores[k] = Math.trunc(v);
+      for (const [k, v] of Object.entries(saved.scores).slice(0, 64))
+        if (/^[\w-]{1,32}$/.test(k) && Number.isFinite(v)) state.scores[k] = clampScore(v);
     }
     persistMeta();
   }
@@ -1026,9 +1195,13 @@ const SELECTOR_ARGS = ['name', 'type', 'distance', 'limit', 'sort',
 function parseRange(v, { int = false } = {}) {
   const num = int ? /^-?\d+$/ : /^-?\d+(\.\d+)?$/;
   if (v.includes('..')) {
-    const [a, b] = v.split('..');
+    const parts = v.split('..');
+    if (parts.length !== 2) return null; // 0..2..99 is malformed
+    const [a, b] = parts;
     if ((a && !num.test(a)) || (b && !num.test(b)) || (!a && !b)) return null;
-    return { lo: a ? Number(a) : -Infinity, hi: b ? Number(b) : Infinity };
+    const lo = a ? Number(a) : -Infinity, hi = b ? Number(b) : Infinity;
+    if (lo > hi) return null; // 5..3 matches nobody: say so
+    return { lo, hi };
   }
   if (!num.test(v)) return null;
   return { lo: Number(v), hi: Number(v) };
@@ -1044,9 +1217,11 @@ function enrichedPlayers() {
   const list = players.length ? players : [me];
   return list.map((p) => p.self
     ? { ...p, tags: mine.tags, team: mine.team, scores: mine.scores,
+        health: state.health, dead: state.dead,
         level: mine.level, gamemode: mine.gamemode }
-    : { tags: [], team: null, scores: {}, level: 0,
-        gamemode: 'survival', ...p });
+    : { tags: [], team: null, scores: {}, level: 0, dead: false,
+        gamemode: 'survival', ...p })
+    .map((p) => ({ ...p, scores: derivedScores(p.scores || {}, p.health) }));
 }
 export function resolveTargets(selector) {
   state.selectorError = null;
@@ -1065,10 +1240,15 @@ export function resolveTargets(selector) {
   }
   const kind = m[1];
   let pool = kind === 's' ? [me] : [...players];
+  let hasLimit = false;
   const dist = (p) => p.pos && me.pos
     ? Math.hypot(p.pos.x - me.pos.x, p.pos.y - me.pos.y, p.pos.z - me.pos.z)
     : Infinity;
   if (m[2] !== undefined) {
+    if (!m[2].trim()) {
+      state.selectorError = `Empty selector arguments in ${selector}`;
+      return [];
+    }
     // Split args on commas not inside scores={...}.
     const parts = []; let depth = 0, cur = '';
     for (const ch of m[2]) {
@@ -1077,7 +1257,7 @@ export function resolveTargets(selector) {
       if (ch === ',' && depth === 0) { parts.push(cur); cur = ''; }
       else cur += ch;
     }
-    if (cur) parts.push(cur);
+    parts.push(cur); // trailing comma -> empty part -> error below
     const opts = {};
     for (const part of parts) {
       const eq = part.indexOf('=');
@@ -1202,6 +1382,7 @@ export function resolveTargets(selector) {
     if (opts.limit) {
       if (!/^\d+$/.test(opts.limit[0]) || Number(opts.limit[0]) < 1)
         return bad('limit', opts.limit[0]);
+      hasLimit = true;
       pool = pool.slice(0, Number(opts.limit[0]));
     }
   } else {
@@ -1209,8 +1390,9 @@ export function resolveTargets(selector) {
       pool.sort((a, b) => dist(a) - dist(b));
     else if (kind === 'r') pool.sort(() => Math.random() - 0.5);
   }
-  // @s/@p/@n/@r are single-target in Minecraft (limit can widen @p/@r).
-  if (['s', 'p', 'n', 'r'].includes(kind) && !(m[2] && /limit=/.test(m[2])))
+  // @s/@p/@n/@r are single-target in Minecraft (a parsed limit= can
+  // widen @p/@r — an objective NAMED limit must not, audit P2).
+  if (['s', 'p', 'n', 'r'].includes(kind) && !hasLimit)
     pool = pool.slice(0, 1);
   return pool;
 }
@@ -1230,12 +1412,31 @@ function matchFail(selector) {
 }
 // Apply a command to every resolved target: self locally, others via
 // command-effect (one packet each, so filtered selectors are exact).
+// Returns what actually happened so callers can word feedback
+// honestly: remote effects are unacked, so they are 'Sent…', and a
+// disconnected channel is 'Couldn't reach…', never past-tense success.
 function applyToTarget(target, selfFn, effect, data = {}) {
+  const result = { self: false, remoteSent: 0, remoteFailed: 0 };
   for (const t of target.list || [target]) {
-    if (t.self) selfFn?.();
-    else if (effect) state.hooks.sendCommandEffect?.(t.id, effect, data);
+    if (t.self) { selfFn?.(); result.self = true; }
+    else if (effect && state.hooks.sendCommandEffect?.(t.id, effect, data) === true)
+      result.remoteSent++;
+    else result.remoteFailed++;
   }
+  return result;
 }
+function reportTarget(say, target, result, done, sent) {
+  if (result.remoteFailed && !result.self && !result.remoteSent)
+    say(`Couldn't reach ${target.username} — command not sent`);
+  else if (result.remoteSent) say(sent);
+  else say(done);
+  if (result.remoteFailed && (result.self || result.remoteSent))
+    say(`Couldn't reach everyone — some commands weren't sent`);
+}
+const allDead = (target) => {
+  const list = target.list || [target];
+  return list.length > 0 && list.every((t) => t.dead || t.health === 0);
+};
 
 const gamemodeCallbacks = [];
 export function gamemode() { return state.mode; }
@@ -1278,14 +1479,20 @@ export function runCommand(raw) {
     }
     case 'tp':
     case 'teleport': {
-      // /tp <target> <x y z> and /tp <target> <destination> (selectors incl @a)
-      if (args.length >= 2 && resolveTarget(args[0]) &&
-          (args.length === 2 ? Boolean(resolveTarget(args[1])?.pos)
-                             : args.slice(1, 4).every((v) => /^[~^]?-?\d*(\.\d+)?$/.test(v)))) {
+      // /tp <target> <x y z> and /tp <target> <destination> (selectors incl @a).
+      // A selector/no-match first arg must say so, not fall through to
+      // the coordinate form's Usage line (audit P2).
+      if (args.length === 2 || args.length >= 4) {
         const who = resolveTarget(args[0]);
+        if (!who) { say(matchFail(args[0])); return true; }
         let dest;
-        if (args.length === 2) dest = resolveTarget(args[1]).pos;
-        else {
+        if (args.length === 2) {
+          const destTarget = resolveTarget(args[1]);
+          if (!destTarget?.pos) { say(matchFail(args[1])); return true; }
+          dest = destTarget.pos;
+        } else if (!args.slice(1, 4).every((v) => /^[~^]?-?\d*(\.\d+)?$/.test(v))) {
+          say('Usage: /tp <target> <x y z>'); return true;
+        } else {
           const base = who.pos || state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
           const parse = (v, b) => v.startsWith('~') || v.startsWith('^')
             ? b + (Number(v.slice(1)) || 0) : Number(v);
@@ -1293,10 +1500,12 @@ export function runCommand(raw) {
         }
         if (!dest || [dest.x, dest.y, dest.z].some(Number.isNaN)) { say('Usage: /tp <target> <x y z>'); return true; }
         if (!inBounds(dest)) { say('That position is outside the world'); return true; }
-        applyToTarget(who,
+        const result = applyToTarget(who,
           () => state.hooks.teleport?.(dest.x, dest.y, dest.z),
           'tp', { pos: dest });
-        say(`Teleported ${who.username} to ${Math.round(dest.x)}, ${Math.round(dest.y)}, ${Math.round(dest.z)}`);
+        reportTarget(say, who, result,
+          `Teleported ${who.username} to ${Math.round(dest.x)}, ${Math.round(dest.y)}, ${Math.round(dest.z)}`,
+          `Sent teleport to ${who.username} (${Math.round(dest.x)}, ${Math.round(dest.y)}, ${Math.round(dest.z)})`);
         return true;
       }
       if (args.length === 1) {
@@ -1403,32 +1612,48 @@ export function runCommand(raw) {
     case 'heal': {
       const target = resolveTarget(args[0]);
       if (!target) { say(matchFail(args[0])); return true; }
-      if (target.self && state.dead) { say('You are dead — respawn first'); return true; }
-      applyToTarget(target, () => heal(), 'heal', { amount: MAX_HEALTH });
-      say(target.id === 'all' ? `Healed ${target.username} ❤️`
-        : target.self ? 'Healed ❤️' : `Healed ${target.username}`);
+      if (allDead(target)) {
+        say(target.self ? 'You are dead — respawn first'
+          : `${target.username} is already dead — they need to respawn`);
+        return true;
+      }
+      const result = applyToTarget(target, () => heal(), 'heal', { amount: MAX_HEALTH });
+      reportTarget(say, target, result,
+        target.self ? 'Healed ❤️' : `Healed ${target.username} ❤️`,
+        `Sent heal to ${target.username} ❤️`);
       return true;
     }
     case 'feed': {
       const target = resolveTarget(args[0]);
       if (!target) { say(matchFail(args[0])); return true; }
-      if (target.self && state.dead) { say('You are dead — respawn first'); return true; }
-      applyToTarget(target, () => feed(), 'feed', {});
-      say(target.id === 'all' ? `Fed ${target.username} 🍗`
-        : target.self ? 'Fed 🍗' : `Fed ${target.username}`);
+      if (allDead(target)) {
+        say(target.self ? 'You are dead — respawn first'
+          : `${target.username} is already dead — they need to respawn`);
+        return true;
+      }
+      const result = applyToTarget(target, () => feed(), 'feed', {});
+      reportTarget(say, target, result,
+        target.self ? 'Fed 🍗' : `Fed ${target.username} 🍗`,
+        `Sent feed to ${target.username} 🍗`);
       return true;
     }
     case 'kill': {
       const target = resolveTarget(args[0]);
       if (!target) { say(matchFail(args[0])); return true; }
-      if (target.self && state.dead) {
-        say('You are already dead — respawn first'); return true;
+      if (allDead(target)) {
+        say(target.self ? 'You are already dead — respawn first'
+          : `${target.username} is already dead`);
+        return true;
       }
       // Filtered selectors kill exactly who matched — no more, no less.
-      applyToTarget(target,
-        () => damage(MAX_HEALTH, 'the /kill command', { force: true }),
+      const result = applyToTarget(target,
+        () => damage(MAX_HEALTH, 'the /kill command',
+          { force: true, cause: 'command',
+            attackerId: state.hooks.myId?.() || null }),
         'kill', {});
-      say(`Killed ${target.username || 'you'}`);
+      reportTarget(say, target, result,
+        `Killed ${target.username || 'you'}`,
+        `Sent kill to ${target.username}`);
       return true;
     }
     case 'give': {
@@ -1458,12 +1683,15 @@ export function runCommand(raw) {
       if ([110, 111, 112, 163, 164, 165, 173, 174, 175, 182, 183, 184].includes(blockId(block))) { say('Cannot give a rotated stair — give the stairs item'); return true; }
       if ([114, 115, 167, 168, 170, 171, 177, 178, 186, 187].includes(blockId(block))) { say('Cannot give a top/double slab — give the slab item'); return true; }
       if (target && target.id === 'all') {
-        applyToTarget(target, () => state.hooks.give?.(block, count),
-          'give', { block, count });
-        say(`Gave ${count} × ${block} to ${target.username}`);
+        const result = applyToTarget(target,
+          () => state.hooks.give?.(block, count), 'give', { block, count });
+        reportTarget(say, target, result,
+          `Gave ${count} × ${block} to ${target.username}`,
+          `Sent ${count} × ${block} to ${target.username}`);
       } else if (target && !target.self) {
-        state.hooks.sendCommandEffect?.(target.id, 'give', { block, count });
-        say(`Gave ${count} × ${block} to ${target.username}`);
+        say(state.hooks.sendCommandEffect?.(target.id, 'give', { block, count }) === true
+          ? `Sent ${count} × ${block} to ${target.username}`
+          : `Couldn't reach ${target.username} — command not sent`);
       } else if (state.hooks.give?.(block, count)) say(`Gave ${count} × ${block}`);
       else say(`Unknown block: ${block}`);
       return true;
@@ -1530,18 +1758,21 @@ export function runCommand(raw) {
       const maxCount = countArg === undefined ? null : parseInt(countArg, 10);
       if (target.id === 'all') {
         let n = null;
-        applyToTarget(target,
+        const result = applyToTarget(target,
           () => { n = state.hooks.clearInventory?.(item, maxCount); },
           'clear', { block: item, maxCount });
-        say(n === null ? `Cleared ${itemName || 'inventory'} from ${target.username}`
-          : `Cleared ${n} item(s) from ${target.username}`);
+        reportTarget(say, target, result,
+          n === null ? `Cleared ${itemName || 'inventory'} from ${target.username}`
+            : `Cleared ${n} item(s) from ${target.username}`,
+          `Sent clear (${itemName || 'inventory'}) to ${target.username}`);
       } else if (target.self) {
         const n = state.hooks.clearInventory?.(item, maxCount);
         say(maxCount === 0 ? `You have ${n ?? 0} matching item(s)`
           : `Cleared ${n ?? 0} item(s)`);
       } else {
-        state.hooks.sendCommandEffect?.(target.id, 'clear', { block: item, maxCount });
-        say(`Cleared ${itemName || 'inventory'} from ${target.username}`);
+        say(state.hooks.sendCommandEffect?.(target.id, 'clear', { block: item, maxCount }) === true
+          ? `Sent clear (${itemName || 'inventory'}) to ${target.username}`
+          : `Couldn't reach ${target.username} — command not sent`);
       }
       return true;
     }
@@ -1586,8 +1817,10 @@ export function runCommand(raw) {
       }
       if (!args[1]) { say('Usage: /tell <player> <message>'); return true; }
       if (target.self) { say('You cannot whisper to yourself'); return true; }
-      state.hooks.sendEvent?.('tell', { target: target.id, text: args.slice(1).join(' ') });
-      say(`You whisper to ${target.username}: ${args.slice(1).join(' ')}`);
+      say(state.hooks.sendEvent?.('tell',
+        { target: target.id, text: args.slice(1).join(' ') }) === true
+        ? `You whisper to ${target.username}: ${args.slice(1).join(' ')}`
+        : `Couldn't reach ${target.username} — message not sent`);
       return true;
     }
     case 'title': {
@@ -1609,8 +1842,13 @@ export function runCommand(raw) {
       if (!target) {
         showTitle(text);
         state.hooks.sendCommandEffect?.('all', 'title', { text });
-      } else applyToTarget(target, () => showTitle(text), 'title', { text });
-      say(`Title shown: ${text}`);
+        say(`Title shown: ${text}`);
+      } else {
+        const result = applyToTarget(target, () => showTitle(text),
+          'title', { text });
+        reportTarget(say, target, result,
+          `Title shown: ${text}`, `Sent title to ${target.username}: ${text}`);
+      }
       return true;
     }
     case 'playsound': {
@@ -1626,8 +1864,10 @@ export function runCommand(raw) {
       if (args[1]) {
         const target = resolveTarget(args[1]);
         if (!target) { say(matchFail(args[1])); return true; }
-        applyToTarget(target, () => audio?.play?.(name), 'playsound', { name });
-        say(`Sent sound ${name} to ${target.username}`);
+        const result = applyToTarget(target, () => audio?.play?.(name),
+          'playsound', { name });
+        reportTarget(say, target, result,
+          `Played sound ${name}`, `Sent sound ${name} to ${target.username}`);
         return true;
       }
       // play() returns false when unknown, locked or throttled; say so
@@ -1641,10 +1881,18 @@ export function runCommand(raw) {
       const amount = Math.min(1000, Number(args[1]));
       if (!(amount > 0)) { say('Usage: /damage <target> <amount>'); return true; }
       if (!target) { say(matchFail(args[0])); return true; }
-      if (target.self && state.dead) { say('You are dead — respawn first'); return true; }
-      applyToTarget(target,
-        () => damage(amount, 'the /damage command'), 'damage', { amount });
-      say(`Damaged ${target.username} for ${amount}`);
+      if (allDead(target)) {
+        say(target.self ? 'You are dead — respawn first'
+          : `${target.username} is already dead`);
+        return true;
+      }
+      const result = applyToTarget(target,
+        () => damage(amount, 'the /damage command',
+          { cause: 'command', attackerId: state.hooks.myId?.() || null }),
+        'damage', { amount });
+      reportTarget(say, target, result,
+        `Damaged ${target.username} for ${amount}`,
+        `Sent ${amount} damage to ${target.username}`);
       return true;
     }
     case 'xp':
@@ -1676,11 +1924,13 @@ export function runCommand(raw) {
         else if (mode === 'set') window.VoxXP?.setTotal?.(amount);
         else window.VoxXP?.gain?.(amount);
       };
-      applyToTarget(target, applySelf, 'xp',
+      const result = applyToTarget(target, applySelf, 'xp',
         { amount, levels, set: mode === 'set' });
-      say(mode === 'set' ? `Set ${target.username} to ${amount} XP ${levels ? 'levels' : 'points'}`
-        : amount < 0 ? `Took ${-amount} XP ${levels ? 'levels' : 'points'} from ${target.username}`
-        : `Gave ${amount} XP ${levels ? 'levels' : 'points'} to ${target.username}`);
+      reportTarget(say, target, result,
+        mode === 'set' ? `Set ${target.username} to ${amount} XP ${levels ? 'levels' : 'points'}`
+          : amount < 0 ? `Took ${-amount} XP ${levels ? 'levels' : 'points'} from ${target.username}`
+          : `Gave ${amount} XP ${levels ? 'levels' : 'points'} to ${target.username}`,
+        `Sent XP change to ${target.username}`);
       return true;
     }
     case 'gamemode': {
@@ -1692,8 +1942,11 @@ export function runCommand(raw) {
       if (!mode) { say('Usage: /gamemode survival|creative|adventure|spectator [target]'); return true; }
       const target = args[1] ? resolveTarget(args[1]) : resolveTarget('@s');
       if (!target) { say(matchFail(args[1])); return true; }
-      applyToTarget(target, () => setGamemode(mode), 'gamemode', { mode });
-      say(`Game mode set to ${mode} for ${target.username}`);
+      const result = applyToTarget(target, () => setGamemode(mode),
+        'gamemode', { mode });
+      reportTarget(say, target, result,
+        `Game mode set to ${mode} for ${target.username}`,
+        `Sent game mode ${mode} to ${target.username}`);
       return true;
     }
     case 'gamerule': {
@@ -1758,7 +2011,9 @@ export function runCommand(raw) {
     }
     case 'spectate': {
       const target = resolveTarget(args[0]);
-      if (!target?.pos) { say(matchFail(args[0])); return true; }
+      if (!target) { say(matchFail(args[0])); return true; }
+      if (target.list) { say('Spectate one player at a time'); return true; }
+      if (!target.pos) { say(`No position for ${target.username}`); return true; }
       state.hooks.teleport?.(target.pos.x, target.pos.y + 2, target.pos.z);
       say(`Spectating ${target.username} (teleported to them)`);
       return true;
@@ -1772,8 +2027,11 @@ export function runCommand(raw) {
       const target = rest[0] ? resolveTarget(rest[0]) : resolveTarget('@s');
       if (!target) { say(matchFail(rest[0])); return true; }
       if (clear) {
-        applyToTarget(target, () => clearEffects(), 'effect-clear', {});
-        say(`Cleared effects from ${target.username}`);
+        const result = applyToTarget(target, () => clearEffects(),
+          'effect-clear', {});
+        reportTarget(say, target, result,
+          `Cleared effects from ${target.username}`,
+          `Sent effect clear to ${target.username}`);
         return true;
       }
       const name = (rest[1] || '').toLowerCase().replace(/^minecraft:/, '');
@@ -1789,10 +2047,12 @@ export function runCommand(raw) {
       }
       const seconds = Math.max(1, Math.min(3600, Number(rest[2]) || 30));
       const amplifier = Math.max(0, Math.min(9, parseInt(rest[3], 10) || 0));
-      applyToTarget(target,
+      const result = applyToTarget(target,
         () => applyEffect(name, seconds, amplifier),
         'effect', { name, seconds, amplifier });
-      say(`Applied ${name} ${amplifier + 1} to ${target.username} for ${seconds}s`);
+      reportTarget(say, target, result,
+        `Applied ${name} ${amplifier + 1} to ${target.username} for ${seconds}s`,
+        `Sent ${name} ${amplifier + 1} to ${target.username} for ${seconds}s`);
       return true;
     }
     case 'enchant': {
@@ -1810,18 +2070,21 @@ export function runCommand(raw) {
       const MAXL = { sharpness: 5, efficiency: 5, fortune: 3, power: 5, protection: 4, unbreaking: 3, lure: 3, luck_of_the_sea: 3 };
       const level = Math.min(MAXL[name], args[2] === undefined ? 1 : parseInt(args[2], 10));
       if (target.id === 'all') {
-        applyToTarget(target,
+        const result = applyToTarget(target,
           () => window.VoxEnchant?.setHeld?.(name, level),
           'enchant', { name, level });
-        say(level ? `Sent ${name} ${level} to ${target.username}'s held item (applies where it fits)` : `Sent removal of ${name} to ${target.username}`);
+        reportTarget(say, target, result,
+          level ? `Enchanted held items with ${name} ${level}` : `Removed ${name}`,
+          level ? `Sent ${name} ${level} to ${target.username}'s held item (applies where it fits)` : `Sent removal of ${name} to ${target.username}`);
       } else if (target.self) {
         if (!window.VoxEnchant?.setHeld?.(name, level)) {
           say(`Your held item cannot take ${name}`); return true;
         }
         say(level ? `Enchanted your held item with ${name} ${level}` : `Removed ${name} from your held item`);
       } else {
-        state.hooks.sendCommandEffect?.(target.id, 'enchant', { name, level });
-        say(level ? `Sent ${name} ${level} to ${target.username}'s held item (applies if it fits)` : `Sent removal of ${name} to ${target.username}`);
+        say(state.hooks.sendCommandEffect?.(target.id, 'enchant', { name, level }) === true
+          ? (level ? `Sent ${name} ${level} to ${target.username}'s held item (applies if it fits)` : `Sent removal of ${name} to ${target.username}`)
+          : `Couldn't reach ${target.username} — command not sent`);
       }
       return true;
     }
@@ -1922,36 +2185,46 @@ export function runCommand(raw) {
         const op = (args[1] || 'list').toLowerCase();
         if (op === 'add') {
           const name = args[2];
-          if (!/^[\w-]{1,32}$/.test(name || '') ||
-              ['__proto__', 'constructor', 'prototype'].includes(name)) {
-            say('Usage: /scoreboard objectives add <name> [dummy]'); return true;
+          if (!validName(name)) {
+            say(`Usage: /scoreboard objectives add <name> [${OBJECTIVE_CRITERIA.join('|')}]`); return true;
           }
-          if (args[3] && args[3].toLowerCase() !== 'dummy') {
-            say(`Only dummy objectives are supported (not '${args[3]}')`); return true;
+          const criterion = args[3] ? canonicalCriterion(args[3]) : 'dummy';
+          if (!criterion) {
+            say(`Unknown criterion '${args[3]}' — supported: ${OBJECTIVE_CRITERIA.join(', ')}`); return true;
           }
           if (state.objectives[name]) { say(`Objective ${name} already exists`); return true; }
-          state.objectives[name] = true;
+          if (Object.keys(state.objectives).length >= 64) {
+            say('Objective limit reached (64)'); return true;
+          }
+          state.objectives[name] = criterion;
           persistObjectives(); broadcastMeta();
-          say(`Objective ${name} created`);
+          say(`Objective ${name} created (${criterion})`);
         } else if (op === 'remove') {
           const name = args[2];
           if (!state.objectives[name]) { say(`No objective named ${name || ''}`); return true; }
           delete state.objectives[name];
-          if (state.displayObjective === name) state.displayObjective = null;
-          persistObjectives(); broadcastMeta();
+          delete state.scores[name]; // scores die with the objective
+          for (const slot of DISPLAY_SLOTS)
+            if (state.displayObjectives[slot] === name)
+              state.displayObjectives[slot] = null;
+          persistObjectives(); persistMeta(); broadcastMeta();
           say(`Objective ${name} removed`);
         } else if (op === 'list') {
           const names = Object.keys(state.objectives);
-          say(names.length ? `Objectives: ${names.join(', ')}` : 'No objectives yet — /scoreboard objectives add <name>');
+          say(names.length
+            ? `Objectives: ${names.map((n) => `${n} (${state.objectives[n]})`).join(', ')}`
+            : 'No objectives yet — /scoreboard objectives add <name>');
         } else if (op === 'setdisplay') {
-          const slot = (args[2] || '').toLowerCase(), name = args[3];
-          if (slot !== 'sidebar') {
-            say('Only the sidebar slot is supported: /scoreboard objectives setdisplay sidebar <objective>'); return true;
+          const slot = DISPLAY_SLOTS.find(
+            (x) => x.toLowerCase() === (args[2] || '').toLowerCase());
+          const name = args[3];
+          if (!slot) {
+            say(`Usage: /scoreboard objectives setdisplay ${DISPLAY_SLOTS.join('|')} [objective]`); return true;
           }
           if (name && !state.objectives[name]) { say(`No objective named ${name}`); return true; }
-          state.displayObjective = name || null;
+          state.displayObjectives[slot] = name || null;
           persistObjectives(); broadcastMeta();
-          say(name ? `Sidebar now shows ${name}` : 'Sidebar cleared');
+          say(name ? `${slot} now shows ${name}` : `${slot} cleared`);
         } else say('Usage: /scoreboard objectives add|remove|list|setdisplay …');
         return true;
       }
@@ -1963,16 +2236,18 @@ export function runCommand(raw) {
         }
         if (op === 'list' && !args[2]) {
           const names = Object.keys(state.objectives);
+          const mine = derivedScores();
           say(names.length ? names.map((n) =>
-            `${n}: ${state.scores[n] ?? '—'}`).join(', ') : 'No objectives yet');
+            `${n}: ${mine[n] ?? '—'}`).join(', ') : 'No objectives yet');
           return true;
         }
         const target = resolveTarget(args[2]);
         if (!target) { say(matchFail(args[2])); return true; }
         if (op === 'list') {
           for (const t of target.list || [target]) {
-            const sc = t.self ? state.scores : (t.scores || {});
-            const entries = Object.entries(sc);
+            const sc = t.self ? derivedScores() : (t.scores || {});
+            const entries = Object.entries(sc)
+              .filter(([k]) => state.objectives[k]);
             say(`${t.username}: ${entries.length
               ? entries.map(([k, v]) => `${k}=${v}`).join(', ') : 'no scores'}`);
           }
@@ -1985,10 +2260,14 @@ export function runCommand(raw) {
         }
         if (op === 'get') {
           for (const t of target.list || [target]) {
-            const v = t.self ? state.scores[obj] : t.scores?.[obj];
+            const v = objectiveScore(t, obj) ?? undefined;
             say(v === undefined ? `${t.username} has no score in ${obj}`
               : `${t.username} has ${v} in ${obj}`);
           }
+          return true;
+        }
+        if (state.objectives[obj] === 'health') {
+          say(`${obj} tracks health automatically — it can't be set by hand`);
           return true;
         }
         let value = 0;
@@ -1996,17 +2275,19 @@ export function runCommand(raw) {
           if (!/^-?\d+$/.test(args[4] || '')) {
             say(`Usage: /scoreboard players ${op} <target> ${obj} <value>`); return true;
           }
-          value = parseInt(args[4], 10);
+          value = clampScore(parseInt(args[4], 10));
         }
-        applyToTarget(target, () => {
+        const result = applyToTarget(target, () => {
           if (op === 'set') state.scores[obj] = value;
-          else if (op === 'add') state.scores[obj] = (state.scores[obj] || 0) + value;
-          else if (op === 'remove') state.scores[obj] = (state.scores[obj] || 0) - value;
+          else if (op === 'add') state.scores[obj] = clampScore((state.scores[obj] || 0) + value);
+          else if (op === 'remove') state.scores[obj] = clampScore((state.scores[obj] || 0) - value);
           else delete state.scores[obj];
           persistMeta();
         }, 'score', { objective: obj, op, value });
-        say(op === 'reset' ? `Reset ${obj} for ${target.username}`
-          : `Set ${obj} for ${target.username} (${op} ${value})`);
+        reportTarget(say, target, result,
+          op === 'reset' ? `Reset ${obj} for ${target.username}`
+            : `Set ${obj} for ${target.username} (${op} ${value})`,
+          `Sent ${obj} ${op} to ${target.username}`);
         return true;
       }
       say('Usage: /scoreboard objectives … | /scoreboard players …');
@@ -2028,12 +2309,21 @@ export function runCommand(raw) {
       if (!/^[\w-]{1,32}$/.test(name || '')) {
         say(`Usage: /tag <target> ${op} <name>`); return true;
       }
-      applyToTarget(target, () => {
-        if (op === 'add') state.tags.add(name); else state.tags.delete(name);
+      if (op === 'add' && (target.list || [target]).every((t) =>
+          (t.tags || []).includes(name) || (t.tags || []).length >= 64)) {
+        say(`${target.username} already has tag ${name} (or the 64-tag limit)`);
+        return true;
+      }
+      const result = applyToTarget(target, () => {
+        if (op === 'add') { if (state.tags.size < 64) state.tags.add(name); }
+        else state.tags.delete(name);
         persistMeta();
       }, 'tag', { op, name });
-      say(op === 'add' ? `Tagged ${target.username} with ${name}`
-        : `Removed tag ${name} from ${target.username}`);
+      reportTarget(say, target, result,
+        op === 'add' ? `Tagged ${target.username} with ${name}`
+          : `Removed tag ${name} from ${target.username}`,
+        op === 'add' ? `Sent tag ${name} to ${target.username}`
+          : `Sent tag removal (${name}) to ${target.username}`);
       return true;
     }
     case 'team': {
@@ -2042,6 +2332,7 @@ export function runCommand(raw) {
         const name = args[1];
         if (!/^[\w-]{1,32}$/.test(name || '')) { say('Usage: /team add <name>'); return true; }
         if (state.teams.has(name)) { say(`Team ${name} already exists`); return true; }
+        if (state.teams.size >= 64) { say('Team limit reached (64)'); return true; }
         state.teams.add(name);
         persistObjectives(); broadcastMeta();
         say(`Team ${name} created`);
@@ -2051,6 +2342,7 @@ export function runCommand(raw) {
         const name = args[1];
         if (!state.teams.has(name)) { say(`No team named ${name || ''}`); return true; }
         state.teams.delete(name);
+        delete state.teamColours[name];
         if (state.team === name) { state.team = null; persistMeta(); }
         persistObjectives(); broadcastMeta();
         // Members on other clients keep the name until they leave;
@@ -2066,19 +2358,49 @@ export function runCommand(raw) {
         const target = args[2] ? resolveTarget(args[2]) : resolveTarget('@s');
         if (!target) { say(matchFail(args[2])); return true; }
         if (!state.teams.has(name)) {
+          if (state.teams.size >= 64) { say('Team limit reached (64)'); return true; }
           state.teams.add(name); persistObjectives(); broadcastMeta();
         }
-        applyToTarget(target, () => { state.team = name; persistMeta(); },
+        const result = applyToTarget(target,
+          () => { state.team = name; persistMeta(); },
           'team', { team: name });
-        say(`${target.username} joined team ${name}`);
+        reportTarget(say, target, result,
+          `${target.username} joined team ${name}`,
+          `Sent team ${name} join to ${target.username}`);
         return true;
       }
       if (op === 'leave') {
         const target = args[1] ? resolveTarget(args[1]) : resolveTarget('@s');
         if (!target) { say(matchFail(args[1])); return true; }
-        applyToTarget(target, () => { state.team = null; persistMeta(); },
+        const result = applyToTarget(target,
+          () => { state.team = null; persistMeta(); },
           'team', { team: null });
-        say(`${target.username} left their team`);
+        reportTarget(say, target, result,
+          `${target.username} left their team`,
+          `Sent team leave to ${target.username}`);
+        return true;
+      }
+      if (op === 'modify') {
+        const name = args[1];
+        const option = (args[2] || '').toLowerCase();
+        if (!state.teams.has(name)) { say(`No team named ${name || ''}`); return true; }
+        if (option !== 'color' && option !== 'colour') {
+          say('Usage: /team modify <team> color <colour|reset>'); return true;
+        }
+        const colour = (args[3] || '').toLowerCase();
+        if (colour === 'reset') {
+          delete state.teamColours[name];
+          persistObjectives(); broadcastMeta();
+          say(`Team ${name} colour reset`);
+          return true;
+        }
+        if (!TEAM_COLOURS[colour]) {
+          say(`Unknown colour '${args[3] || ''}' — try: ${Object.keys(TEAM_COLOURS).join(', ')}, reset`);
+          return true;
+        }
+        state.teamColours[name] = colour;
+        persistObjectives(); broadcastMeta();
+        say(`Team ${name} colour set to ${colour}`);
         return true;
       }
       if (op === 'list') {
@@ -2088,11 +2410,12 @@ export function runCommand(raw) {
         for (const name of names) {
           const members = players.filter((p) => p.team === name)
             .map((p) => p.username);
-          say(`Team ${name}: ${members.join(', ') || '(no one online)'}`);
+          const colour = state.teamColours[name];
+          say(`Team ${name}${colour ? ` (${colour})` : ''}: ${members.join(', ') || '(no one online)'}`);
         }
         return true;
       }
-      say('Usage: /team add|remove|join|leave|list …');
+      say('Usage: /team add|remove|join|leave|list|modify …');
       return true;
     }
     case 'worldborder': {
@@ -2189,6 +2512,7 @@ export function initVoxGame(hooks = {}) {
     applyEffect, clearEffects, effects: () => window.VoxEffects.list(), setWeather, weather: () => state.weather, weatherEndsAt: () => state.weatherEndsAt, showTitle,
     runCommand, handleRemoteEvent, killFeed, score, EMOTES, gamemode, isCreative, setGamemode, onGamemodeChange, resolveTarget, resolveTargets, meta, renderScoreboard,
     onLand, onVoidRespawn, onChat, exportState, importState, setSpawnpoint, spawnpoint, bindIdentity, commands: COMMANDS,
+    recordMobKill, scoreboardInfo, teamColour, displayObjective, objectiveScore,
     difficulty: () => state.difficulty, gamerule: (k) => state.gamerules[k],
     worldSettings, applyWorldSettings
   };
@@ -2233,9 +2557,9 @@ export const COMMANDS = [
   ['enchant', '/enchant <target> <enchantment> [level]', 'Enchant held item'], 
   ['weather', '/weather clear|rain|thunder [seconds]', 'Set the weather'],
   ['execute', '/execute as|at <target> run <command>', 'Run as/at target'],
-  ['scoreboard', '/scoreboard objectives add|remove|list|setdisplay …', 'Scoreboard objectives & scores'],
+  ['scoreboard', '/scoreboard objectives add <name> [dummy|deathCount|playerKillCount|totalKillCount|health] · setdisplay sidebar|list|belowName', 'Scoreboard objectives, criteria & scores'],
   ['tag', '/tag <target> add|remove|list [name]', 'Manage tags (selector-filterable)'],
-  ['team', '/team add|remove|join|leave|list …', 'Manage teams (selector-filterable)'],
+  ['team', '/team add|remove|join|leave|list|modify <team> color <colour> …', 'Manage teams & colours (selector-filterable)'],
   ['worldborder', '/worldborder set <size>', 'World border'],
   ['locate', '/locate spawn|water|lava|tree|glow', 'Locate the nearest feature'],
   ['summon', '/summon sheep|pig|cow|chicken|villager [profession]|zombie|skeleton|spider|creeper|enderman', 'Summon a mob'],
