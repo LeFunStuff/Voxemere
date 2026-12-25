@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.21**
+**Version 0.0.0.22**
 
 ## Play
 
@@ -11,6 +11,18 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.22
+
+- Polish/bug fixes from screenshot review: crosshair no longer shows on
+  the main menu (subtler in third person), menu panorama is daytime-lit
+  even at real midnight, water fades out at the horizon instead of a
+  hard striped plane edge, held-block viewmodel slightly smaller and
+  clear of the touch buttons, dark block-target outline readable on
+  bright grass, speckled flower heads, slightly translucent clouds.
+- Block-break particles are capped (14 bursts), use typed-array
+  velocities, spawn spread through the block, and dispose their
+  geometry/material instead of leaking on every mined block.
 
 ## What's new in 0.0.0.21
 

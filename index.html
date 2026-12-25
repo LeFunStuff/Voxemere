@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.21</title>
+<title>Voxemere 0.0.0.22</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1270,6 +1270,12 @@
   #underwater{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;
     background:radial-gradient(ellipse at center,rgba(20,90,180,.28),rgba(6,40,110,.55));
     transition:opacity .25s;}
+  /* 0.0.0.22 polish */
+  body.menu-open #crosshair{display:none !important}
+  body:not(.first-person):not(.menu-open) #crosshair{opacity:.55}
+  #viewmodel{width:50px;height:50px;right:calc(var(--sar) + 76px);
+    bottom:calc(var(--sab) + var(--slot) + 38px)}
+  body.touch #viewmodel{right:calc(var(--sar) + var(--btn)*2.15 + 24px)}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1287,7 +1293,7 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.21</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.22</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory</div>
@@ -1356,7 +1362,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.21</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.22</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1446,7 +1452,7 @@
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.21 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.22 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1471,7 +1477,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.21';
+const VOXEMERE_VERSION = '0.0.0.22';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1543,7 +1549,7 @@ scene.add(cloudGroup);
 {
   const cloudMat = cloudMatShared = new THREE.MeshStandardMaterial({
     color: 0xffffff, roughness: 1, metalness: 0,
-    emissive: 0xdcefff, emissiveIntensity: 0.35, flatShading: true
+    emissive: 0xdcefff, emissiveIntensity: 0.35, flatShading: true, transparent: true, opacity: 0.92
   });
   const puff = new THREE.BoxGeometry(1, 1, 1);
   let seed = 7;
@@ -1566,17 +1572,18 @@ scene.add(cloudGroup);
 // Visual only (no swimming yet); shores are the sand ring at h<=13.
 const waterMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, fog: false,
-  uniforms: { uTime: { value: 0 }, uDay: { value: 1 } },
+  uniforms: { uTime: { value: 0 }, uDay: { value: 1 }, uCenter: { value: new THREE.Vector2(0, 0) } },
   vertexShader: `varying vec2 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0);
     vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragmentShader: `varying vec2 vW; uniform float uTime; uniform float uDay;
+  fragmentShader: `varying vec2 vW; uniform float uTime; uniform float uDay; uniform vec2 uCenter;
     void main(){
       float w1 = sin(vW.x * 0.9 + uTime * 1.4) * sin(vW.y * 0.8 - uTime * 1.1);
       float w2 = sin((vW.x + vW.y) * 2.3 - uTime * 2.0);
       vec3 deep = mix(vec3(0.02,0.08,0.20), vec3(0.05,0.32,0.72), uDay);
       vec3 lite = mix(vec3(0.10,0.20,0.38), vec3(0.35,0.65,0.95), uDay);
-      vec3 col = mix(deep, lite, 0.5 + 0.28 * w1 + 0.14 * w2);
-      gl_FragColor = vec4(col, 0.62);
+      vec3 col = mix(deep, lite, 0.5 + 0.22 * w1 + 0.08 * w2);
+      float edge = smoothstep(205.0, 115.0, length(vW - uCenter));
+      gl_FragColor = vec4(col, 0.62 * edge);
     }`
 });
 const water = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), waterMat);
@@ -2264,21 +2271,31 @@ function particleTexture(block) {
   particleTexCache.set(block, tex); return tex;
 }
 function spawnParticles(x, y, z, block = 2) {
-  const n = 36, pos = new Float32Array(n*3), vel = [];
-  for (let i=0;i<n;i++){ pos.set([x+.5,y+.5,z+.5],i*3);
-    vel.push([(Math.random()-.5)*3.4, Math.random()*3.6, (Math.random()-.5)*3.4]); }
+  if (particleBursts.length >= 14) { // hard cap: rapid mining can't pile up
+    const old = particleBursts.shift();
+    scene.remove(old.pts); old.pts.geometry.dispose(); old.pts.material.dispose();
+  }
+  const n = 30, pos = new Float32Array(n*3), vel = new Float32Array(n*3);
+  for (let i=0;i<n;i++){
+    pos[i*3] = x + 0.2 + Math.random() * 0.6;
+    pos[i*3+1] = y + 0.2 + Math.random() * 0.6;
+    pos[i*3+2] = z + 0.2 + Math.random() * 0.6;
+    vel[i*3] = (Math.random()-.5)*3.4; vel[i*3+1] = Math.random()*3.6; vel[i*3+2] = (Math.random()-.5)*3.4;
+  }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({map:particleTexture(block),size:.21,transparent:true,alphaTest:.4,depthWrite:false}));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({map:particleTexture(block),size:.19,transparent:true,alphaTest:.4,depthWrite:false}));
+  pts.frustumCulled = false;
   scene.add(pts); particleBursts.push({pts,vel,life:.7});
 }
 function updateBreaking(dt) {
   for (let i=particleBursts.length-1;i>=0;i--){ const b=particleBursts[i]; b.life-=dt;
     const a=b.pts.geometry.attributes.position;
-    for(let j=0;j<b.vel.length;j++){ b.vel[j][1]-=9*dt;
-      a.array[j*3]+=b.vel[j][0]*dt; a.array[j*3+1]+=b.vel[j][1]*dt; a.array[j*3+2]+=b.vel[j][2]*dt; }
+    for(let j=0;j<b.vel.length;j+=3){ b.vel[j+1]-=9*dt;
+      a.array[j]+=b.vel[j]*dt; a.array[j+1]+=b.vel[j+1]*dt; a.array[j+2]+=b.vel[j+2]*dt; }
     a.needsUpdate=true; b.pts.material.opacity=Math.max(0,b.life/.7);
-    if(b.life<=0){ scene.remove(b.pts); particleBursts.splice(i,1);} }
+    if(b.life<=0){ scene.remove(b.pts); b.pts.geometry.dispose(); b.pts.material.dispose();
+      particleBursts.splice(i,1);} }
   if (!breaking.active || !started || inventoryOpen) { if (!breaking.active) crackMesh.visible=false; return; }
   const hit = currentTarget();
   if (!hit || (hit.block === 11 && !creativeMode)) { stopBreaking(); breaking.active = true; return; }
@@ -2300,7 +2317,7 @@ function updateBreaking(dt) {
 // Target highlight
 const highlight = new THREE.LineSegments(
   new THREE.EdgesGeometry(new THREE.BoxGeometry(1.002, 1.002, 1.002)),
-  new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })
+  new THREE.LineBasicMaterial({ color: 0x141414, transparent: true, opacity: 0.6 })
 );
 highlight.visible = false;
 scene.add(highlight);
@@ -3874,6 +3891,10 @@ function frame(now) {
   // Night readability floor (never pitch black on a phone)
   if (hemi.intensity < 0.46) hemi.intensity = 0.46;
   if (sun.intensity < 0.35) sun.intensity = 0.35;
+  if (!started) { // menu panorama always daytime-lit, even at real midnight
+    if (hemi.intensity < 0.85) hemi.intensity = 0.85;
+    if (sun.intensity < 1.6) sun.intensity = 1.6;
+  }
   // Hold-to-mine/place repeat
   if (started && mousePlace) {
     actionTimer -= dt;
@@ -3901,6 +3922,7 @@ function frame(now) {
     waterMat.uniforms.uTime.value = now * 0.001;
     waterMat.uniforms.uDay.value = day;
     water.position.x = player.pos.x; water.position.z = player.pos.z;
+    waterMat.uniforms.uCenter.value.set(player.pos.x, player.pos.z);
     motes.position.set(player.pos.x, player.pos.y + 0.4, player.pos.z);
     moteMat.opacity = 0.10 + (1 - day) * 0.55;
     moteMat.color.setHex(day > 0.55 ? 0xfff6d8 : 0xffd76a);
@@ -4080,7 +4102,7 @@ try { const u = new URL(location.href);
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
-const RUNNING_VERSION = '0.0.0.21';
+const RUNNING_VERSION = '0.0.0.22';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });

@@ -693,8 +693,8 @@ export function createWorld(opts = {}) {
           quad(lx + ox, top + 1, lz + oz, 1, 0, 0.07, 0.34, 0, 0.35, 0.85, 0.30, 1.1);
           const cols = [[1.5,0.35,0.35],[1.5,1.25,0.30],[1.45,1.45,1.45],[1.25,0.55,1.35]];
           const c = cols[Math.floor(hash3(wx, top, wz, 829) * 4) % 4];
-          quad(lx + ox, top + 1.30, lz + oz, 1, 0, 0.16, 0.20, 13, c[0], c[1], c[2], 1.15);
-          quad(lx + ox, top + 1.30, lz + oz, 0, 1, 0.16, 0.20, 13, c[0], c[1], c[2], 1.15);
+          quad(lx + ox, top + 1.30, lz + oz, 1, 0, 0.15, 0.19, 7, c[0], c[1], c[2], 1.15);
+          quad(lx + ox, top + 1.30, lz + oz, 0, 1, 0.15, 0.19, 7, c[0], c[1], c[2], 1.15);
         }
       }
     }
