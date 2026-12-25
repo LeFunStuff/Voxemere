@@ -798,8 +798,14 @@ export function createWorld(opts = {}) {
     return genBlock(x, y, z);
   }
   const isSolid = (x, y, z) => !!(BLOCKS[getBlock(x, y, z)] || BLOCKS[0]).solid;
-  const isWater = (x, y, z) => { const b = getBlock(x, y, z); return b === 16 || b === 17; };
-  const isLava = (x, y, z) => { const b = getBlock(x, y, z); return b === 20 || b === 21; };
+  // Cells fluid is flowing THROUGH without occupying (0.0.0.99): an open
+  // door/gate/trapdoor, ladder or fence keeps its block id (one id per
+  // cell, no waterlogging metadata), but you still swim/burn in it.
+  const waterThrough = new Set(), lavaThrough = new Set();
+  const isWater = (x, y, z) => { const b = getBlock(x, y, z);
+    return b === 16 || b === 17 || waterThrough.has(key3(Math.floor(x), Math.floor(y), Math.floor(z))); };
+  const isLava = (x, y, z) => { const b = getBlock(x, y, z);
+    return b === 20 || b === 21 || lavaThrough.has(key3(Math.floor(x), Math.floor(y), Math.floor(z))); };
   // Water simulation state: sources are persisted/broadcast block 16;
   // flowing block 17 is recomputed locally on every client from sources
   // (never persisted/broadcast, so flow costs no DB/Realtime traffic).
@@ -1690,24 +1696,27 @@ export function createWorld(opts = {}) {
       scene.add(chunk.mesh);
     }
     chunk.dirty = false;
-    meshWater(chunk); meshWater(chunk, 20, 21, lavaMaterial, 'lavaMesh');
+    meshWater(chunk); meshWater(chunk, 20, 21, lavaMaterial, 'lavaMesh', lavaThrough);
   }
 
 
-  function meshWater(chunk, srcId = 16, flowId = 17, mat = waterMaterial, meshKey = 'waterMesh') {
+  function meshWater(chunk, srcId = 16, flowId = 17, mat = waterMaterial, meshKey = 'waterMesh', through = waterThrough) {
     if (!scene || !mat) return;
     const { cx, cz, data } = chunk;
     const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE;
     const pos = [], nor = [], idx = [];
     const at = (lx, y, lz) => (lx >= 0 && lx < CHUNK_SIZE && lz >= 0 && lz < CHUNK_SIZE && y >= 0 && y < WORLD_HEIGHT)
       ? data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] : getBlock(x0 + lx, y, z0 + lz);
+    // Wet = source/flowing, or a flow-through cell (open door/ladder…)
+    const wet = (lx, y, lz) => { const b = at(lx, y, lz);
+      return b === srcId || b === flowId || through.has(key3(x0 + lx, y, z0 + lz)); };
     for (let y = 0; y < WORLD_HEIGHT; y++) for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
-      const b = data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
-      if (b !== srcId && b !== flowId) continue;
-      const topY = at(lx, y + 1, lz) === srcId || at(lx, y + 1, lz) === flowId ? 1 : 0.875; // surface sits below rim
+      if (!wet(lx, y, lz)) continue;
+      const topY = wet(lx, y + 1, lz) ? 1 : 0.875; // surface sits below rim
       for (const face of FACES) {
-        const n = at(lx + face.dir[0], y + face.dir[1], lz + face.dir[2]);
-        if (n === srcId || n === flowId || (n && BLOCKS[n] && BLOCKS[n].opaque)) continue;
+        const nx = lx + face.dir[0], ny = y + face.dir[1], nz = lz + face.dir[2];
+        const n = at(nx, ny, nz);
+        if (wet(nx, ny, nz) || (n && BLOCKS[n] && BLOCKS[n].opaque)) continue;
         const ndx = pos.length / 3;
         for (const c of face.corners) {
           pos.push(lx + c[0], y + (c[1] ? topY : 0), lz + c[2]);
@@ -1805,13 +1814,14 @@ export function createWorld(opts = {}) {
     if (y < 0 || y >= WORLD_HEIGHT || !(isWorldId(b) || ((b === 17 || b === 21) && source === 'water'))) return false;
     const prev = getBlock(x, y, z); // listeners reconcile chest/support state
     setOverlay(x, y, z, b);
-    if ((source !== 'water' && source !== 'fluid') || b === 151 || b === 10) stampEdit(x, y, z); // obsidian/cobble formation is a real persisted edit
+    if ((source !== 'water' && source !== 'fluid') || b === 151 || b === 10 || b === 16) stampEdit(x, y, z); // obsidian/cobble/source formation is a real persisted edit
     if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
     else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
     if (b !== 17) waterFlowing.delete(key3(x, y, z));
     if (b === 20) { lavaSources.add(key3(x, y, z)); waterDirty = true; }
     else if (lavaSources.delete(key3(x, y, z))) waterDirty = true;
     if (b !== 21) lavaFlowing.delete(key3(x, y, z));
+    if (source !== 'water' && source !== 'fluid') waterDirty = true; // reroute promptly
     const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
     const c = chunks.get(chunkKey(cx, cz));
     if (c) { c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b; if (b && y > c.maxY) c.maxY = y; }
@@ -2132,7 +2142,13 @@ export function createWorld(opts = {}) {
   // Simple Minecraft-like flow: source level 8, falls straight down as a
   // falling column, spreads sideways losing 1 level per block (max 7) when
   // supported. Recomputed from sources; flowing cells are local-only.
-  function simulateFluid(sources, flowing, srcId, flowId, maxLevel) {
+  // Minecraft fluid rules (0.0.0.99): fluid flows through open doors,
+  // gates and trapdoors, ladders and fences without replacing them, and
+  // washes away torches, crops and sugar cane. Closed doors/gates/
+  // trapdoors and every solid block still dam it.
+  const FLOW_THROUGH = new Set([76, 77, 79, 102, 104, 106, 108]);
+  const WASH_AWAY = new Set([38, 95, 96, 97, 136, 137, 138, 139, 140, 141, 152]);
+  function simulateFluid(sources, flowing, through, srcId, flowId, maxLevel) {
     const p = playerPos();
     const desired = new Map(); // key -> level
     const queue = [];
@@ -2142,10 +2158,11 @@ export function createWorld(opts = {}) {
       if (getBlock(x, y, z) !== srcId) continue;
       desired.set(k, maxLevel); queue.push([x, y, z, maxLevel]);
     }
-    const passable = (x, y, z) => { const b = getBlock(x, y, z); return b === 0 || b === flowId; };
-    let guard = 0;
-    while (queue.length && guard++ < 6000) {
-      const [x, y, z, level] = queue.shift();
+    const passable = (x, y, z) => { const b = getBlock(x, y, z);
+      return b === 0 || b === flowId || FLOW_THROUGH.has(b) || WASH_AWAY.has(b); };
+    let guard = 0, qi = 0;
+    while (qi < queue.length && guard++ < 6000) {
+      const [x, y, z, level] = queue[qi++];
       if (desired.get(key3(x, y, z)) !== level) continue;
       if (y > 0 && passable(x, y - 1, z)) {
         const k = key3(x, y - 1, z);
@@ -2159,7 +2176,28 @@ export function createWorld(opts = {}) {
         if ((desired.get(k) || 0) < level - 1) { desired.set(k, level - 1); queue.push([nx, y, nz, level - 1]); }
       }
     }
-    // Apply diffs (local only: no broadcast, no persistence).
+    // Infinite water source (Minecraft): a flowing cell with two or
+    // more horizontally adjacent sources and a solid block or source
+    // below becomes a source itself. Water only — lava never does.
+    // Deterministic from shared sources, so every client derives and
+    // broadcasts the same cell; idempotent like obsidian formation.
+    if (srcId === 16) {
+      for (const k of desired.keys()) {
+        if (sources.has(k)) continue;
+        const [x, y, z] = k.split(',').map(Number);
+        const b = getBlock(x, y, z);
+        if (b !== 0 && b !== flowId && !WASH_AWAY.has(b)) continue; // never eat a door/ladder
+        const below = getBlock(x, y - 1, z);
+        if (below !== 16 && !BLOCKS[below]?.solid) continue;
+        let adjacent = 0;
+        for (const [dx, dz] of [[1,0],[-1,0],[0,1],[0,-1]])
+          if (getBlock(x + dx, y, z + dz) === 16) adjacent++;
+        if (adjacent >= 2)
+          applyEdit(x, y, z, 16, { broadcast: true, persist: true, source: 'fluid' });
+      }
+    }
+    // Apply diffs (local only: no broadcast, no persistence), except
+    // wash-away, which is a real removal every client derives.
     for (const k of [...flowing]) {
       if (!desired.has(k)) {
         const [x, y, z] = k.split(',').map(Number);
@@ -2167,18 +2205,33 @@ export function createWorld(opts = {}) {
         if (getBlock(x, y, z) === flowId) applyEdit(x, y, z, 0, { broadcast: false, persist: false, source: 'water' });
       }
     }
+    const prevThrough = new Set(through);
+    through.clear();
     for (const k of desired.keys()) {
       const [x, y, z] = k.split(',').map(Number);
-      if (getBlock(x, y, z) === 0) {
+      const b = getBlock(x, y, z);
+      if (b === 0) {
         flowing.add(k);
         applyEdit(x, y, z, flowId, { broadcast: false, persist: false, source: 'water' });
+      } else if (WASH_AWAY.has(b)) {
+        // Washed away (Minecraft): remove for real, then flow fills in.
+        applyEdit(x, y, z, 0, { broadcast: true, persist: true, source: 'fluid' });
+        flowing.add(k);
+        applyEdit(x, y, z, flowId, { broadcast: false, persist: false, source: 'water' });
+      } else if (FLOW_THROUGH.has(b)) {
+        through.add(k); // block stays; fluid passes (and you swim in it)
       }
     }
+    for (const k of [...prevThrough, ...through])
+      if (prevThrough.has(k) !== through.has(k)) {
+        const [x, , z] = k.split(',').map(Number);
+        markDirtyAround(x, z);
+      }
   }
   function simulateWater() {
     waterDirty = false;
-    simulateFluid(waterSources, waterFlowing, 16, 17, 8); // spreads 7
-    simulateFluid(lavaSources, lavaFlowing, 20, 21, 4);   // lava spreads 3, slower feel
+    simulateFluid(waterSources, waterFlowing, waterThrough, 16, 17, 8); // spreads 7
+    simulateFluid(lavaSources, lavaFlowing, lavaThrough, 20, 21, 4);   // lava spreads 3, slower feel
     // Minecraft: water meeting a lava SOURCE makes obsidian; water
     // meeting flowing lava makes cobblestone. Deterministic from shared
     // sources, so every client derives the same cell; persist+broadcast
@@ -2187,7 +2240,8 @@ export function createWorld(opts = {}) {
       for (const k of [...lavaSources, ...lavaFlowing]) {
         const [x, y, z] = k.split(',').map(Number);
         const wet = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]
-          .some(([dx, dy, dz]) => { const b = getBlock(x + dx, y + dy, z + dz); return b === 16 || b === 17; });
+          .some(([dx, dy, dz]) => { const b = getBlock(x + dx, y + dy, z + dz);
+            return b === 16 || b === 17 || waterThrough.has(key3(x + dx, y + dy, z + dz)); });
         if (wet) applyEdit(x, y, z, lavaSources.has(k) ? 151 : 10,
           { broadcast: true, persist: true, source: 'fluid' });
       }
