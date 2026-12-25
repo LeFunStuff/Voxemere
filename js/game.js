@@ -272,7 +272,12 @@ export function attack() {
   state.hooks.onSwing?.(Boolean(hit));
   if (!hit) return false;
   addExhaustion(0.1); // Minecraft: attacking exhausts
-  const dmg = 2 + Math.floor(Math.random() * 3); // 1–2 hearts
+  // Tool damage: swords hit hardest, axes next; fist stays 2-4.
+  const held = state.hooks.heldItem?.() || 0;
+  const TOOL_DMG = { 26: 4, 27: 5, 28: 5, 29: 6, 30: 3, 31: 4, 32: 6, 33: 7 };
+  const dmg = TOOL_DMG[held] ? TOOL_DMG[held] + Math.floor(Math.random() * 2)
+    : 2 + Math.floor(Math.random() * 3); // 1-2 hearts fist
+  if (TOOL_DMG[held]) state.hooks.wearHeldTool?.(held >= 32 ? 1 : 2); // sword 1, other tools 2
   state.hooks.sendEvent?.('damage', {
     target: hit.id, amount: dmg, knockback: hit.direction || null,
     attacker: state.hooks.self?.()?.username || 'a player'
@@ -518,6 +523,9 @@ const BLOCK_IDS = {
   sand: 7, glass: 8, brick: 9, cobblestone: 10, bedrock: 11,
   'glow block': 12, glow: 12, snow: 13, gravel: 14, 'crafting table': 15,
   water: 16, 'flowing water': 17, bucket: 18, 'water bucket': 19, lava: 20, 'flowing lava': 21, 'lava bucket': 22, boat: 23, apple: 24,
+  stick: 25, 'wooden pickaxe': 26, 'stone pickaxe': 27, 'wooden axe': 28,
+  'stone axe': 29, 'wooden shovel': 30, 'stone shovel': 31,
+  'wooden sword': 32, 'stone sword': 33,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -526,7 +534,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 24 ? id : null;
+  return String(id) === n && id >= 0 && id <= 33 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -682,7 +690,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([18, 19, 22, 23, 24].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([18, 19, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -720,7 +728,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([18, 19, 22, 23, 24].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([18, 19, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
