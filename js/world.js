@@ -366,6 +366,9 @@ export const BLOCKS = {
          shape: [[0.0625,0,0.125,0.1875,0.5625,0.875],
                  [0.8125,0,0.125,0.9375,0.5625,0.875],
                  [0.1875,0.3125,0.3125,0.8125,0.9375,0.6875]] },
+  // Ender pearl (0.0.0.86, Minecraft): dropped by endermen; throw it
+  // to teleport where it lands (5 HP on arrival, stacks to 16).
+  160: { name: 'ender pearl', tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, item: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
