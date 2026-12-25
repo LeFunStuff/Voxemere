@@ -684,6 +684,42 @@ export function createWorld(opts = {}) {
   // a resync must never overwrite them either.
   const editAt = new Map();       // "x,y,z" -> epoch ms of last edit here
   const dirtyDb = new Set();      // "x,y,z" local edits not in the DB
+  // Per-cell edit revisions (0.0.0.111 audit P0): concurrent edits to
+  // the same cell used to swap and stay diverged (each client applied
+  // the other's broadcast unconditionally), and a stale remote edit
+  // deleted the pending DB write of a newer local edit. Every real
+  // edit now carries (rev, actor); the lexicographic winner applies,
+  // the loser is dropped whole — no overlay change, no pendingDb
+  // delete, no reconciliation fire. Fluid-derived edits are exempt:
+  // they are derived identically on every client.
+  const editRev = new Map();      // "x,y,z" -> [rev, actorId]
+  const actorId = () => {
+    try { return String(opts.actorId?.() || username() || 'local'); }
+    catch { return 'local'; }
+  };
+  const dbPersisted = () => {
+    try { return opts.dbPersisted ? Boolean(opts.dbPersisted()) : true; }
+    catch { return true; }
+  };
+  // A peer clock far ahead must not win forever: clamp incoming revs
+  // to 60s of slack (chest-rev precedent, wider so the next local
+  // edit's rev+1 still beats a slightly-fast peer).
+  const clampRev = (rev) => Math.min(rev, Date.now() + 60000);
+  const revBeats = (rev, actor, stored) =>
+    !stored || rev > stored[0] || (rev === stored[0] && actor > stored[1]);
+  function stampRev(x, y, z, rev, actor) {
+    editRev.set(key3(x, y, z), [rev, actor]);
+    if (editRev.size > 32768) { // bound memory; oldest revs go first
+      let n = 16384;
+      for (const k of editRev.keys()) { editRev.delete(k); if (--n <= 0) break; }
+    }
+  }
+  // Next local rev for a cell: wall clock, but always past the stored
+  // rev so a same-millisecond or clamped-fast-peer edit still orders.
+  function nextRev(x, y, z) {
+    const stored = editRev.get(key3(x, y, z));
+    return Math.max(Date.now(), (stored ? stored[0] : 0) + 1);
+  }
   function stampEdit(x, y, z) {
     editAt.set(key3(x, y, z), Date.now());
     if (editAt.size > 32768) { // bound memory; oldest stamps go first
@@ -1970,7 +2006,8 @@ export function createWorld(opts = {}) {
   function fireEdit(e) {
     for (const cb of [...listeners]) { try { cb(e); } catch (err) { /* listener's problem */ } }
   }
-  function applyEdit(x, y, z, b, { broadcast, persist, source, by }) {
+  function applyEdit(x, y, z, b, { broadcast, persist, source, by,
+                                   rev: inRev, actor: inActor, db: inDb }) {
     if (![x, y, z].every(Number.isFinite)) return false;
     if (!Number.isInteger(b)) return false; // NaN/null/float must not coerce to air
     x = Math.floor(x); y = Math.floor(y); z = Math.floor(z);
@@ -1978,6 +2015,37 @@ export function createWorld(opts = {}) {
     // flowing fluid only from the local fluid sim; items never enter the world
     if (y < 0 || y >= WORLD_HEIGHT || !(isWorldId(b) || ((b === 17 || b === 21) && source === 'water'))) return false;
     const prev = getBlock(x, y, z); // listeners reconcile chest/support state
+    // Revision ordering (0.0.0.111): fluid-derived edits exempt.
+    const fluidDerived = source === 'water' || source === 'fluid';
+    let rev = null, actor = null, queueForDb = persist;
+    if (!fluidDerived) {
+      const k = key3(x, y, z);
+      if (source === 'remote' && Number.isFinite(inRev)) {
+        rev = clampRev(inRev); actor = String(inActor || by || '');
+        if (!revBeats(rev, actor, editRev.get(k))) return false; // loser: drop whole
+        // Winner replaces any pending write for this cell. Queue it
+        // ourselves only when the sender did not persist it (guest
+        // sender + account receiver used to lose the edit on reload).
+        const pend = pendingDb.get(k);
+        if (pend && (pend.rev === undefined || !revBeats(pend.rev, pend.actor || '', [rev, actor])))
+          pendingDb.delete(k);
+        queueForDb = persist && inDb === false;
+      } else if (source === 'remote') {
+        // Legacy sender (no rev): apply, stamp a fresh rev so later
+        // ordered edits order against it, never cancel a pending
+        // write of a different value.
+        rev = nextRev(x, y, z); actor = String(inActor || by || '');
+        const pend = pendingDb.get(k);
+        if (pend && pend.b === b) pendingDb.delete(k);
+        queueForDb = false;
+      } else {
+        rev = nextRev(x, y, z); actor = actorId();
+      }
+      stampRev(x, y, z, rev, actor);
+      // Same value: rev already raised above (an older conflicting
+      // edit must still lose), but no mesh/save/queue/broadcast/fire.
+      if (prev === b) return true;
+    }
     setOverlay(x, y, z, b);
     if ((source !== 'water' && source !== 'fluid') || b === 151 || b === 10 || b === 16) stampEdit(x, y, z); // obsidian/cobble/source formation is a real persisted edit
     if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
@@ -1994,9 +2062,12 @@ export function createWorld(opts = {}) {
     const c = chunks.get(chunkKey(cx, cz));
     if (c) { c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b; if (b && y > c.maxY) c.maxY = y; }
     markDirtyAround(x, z);
-    if (persist) { saveLocalSoon(); queueDb(x, y, z, b); }
+    if (persist) { saveLocalSoon(); if (queueForDb) queueDb(x, y, z, b, rev, actor); }
     if (broadcast && opts.sendBlockEdit) {
-      try { opts.sendBlockEdit({ x, y, z, b, by: by ?? username() }); } catch (e) { /* shell's problem */ }
+      try { opts.sendBlockEdit({ x, y, z, b, by: by ?? username(),
+        rev, actor, db: Boolean(persist && supabase && dbPersisted()),
+        ...(fluidDerived ? { source: 'fluid' } : {}) }); }
+      catch (e) { /* shell's problem */ }
     }
     fireEdit({ x, y, z, b, prev, by: by ?? username(), source });
     return true;
@@ -2006,10 +2077,12 @@ export function createWorld(opts = {}) {
   }
   function applyRemoteEdit(e = {}) {
     const b = e.b ?? e.block ?? (e.block_type === 'air' ? 0 : parseInt(e.block_type, 10));
-    const ok = applyEdit(e.x, e.y, e.z, b, { broadcast: false, persist: true, source: 'remote', by: e.by });
-    // Remote edits persist to localStorage but must not re-queue a DB write
-    // for a row the sender already wrote.
-    if (ok) pendingDb.delete(key3(Math.floor(e.x), Math.floor(e.y), Math.floor(e.z)));
+    // Rev ordering inside applyEdit decides; a losing/stale edit is
+    // dropped whole and must not cancel a pending local DB write
+    // (0.0.0.111 — the old unconditional pendingDb.delete did both).
+    const ok = applyEdit(e.x, e.y, e.z, b, { broadcast: false, persist: true,
+      source: e.source === 'fluid' ? 'fluid' : 'remote',
+      by: e.by, rev: e.rev, actor: e.actor, db: e.db });
     if (ok && opts.onRemoteEdit) { try { opts.onRemoteEdit({ x: e.x, y: e.y, z: e.z, b, by: e.by }); } catch (err) {} }
     return ok;
   }
@@ -2020,7 +2093,7 @@ export function createWorld(opts = {}) {
   // (dirty-flag set, rebuilt in update), coalesces persistence through the
   // same pendingDb upsert queue, and sends ONE broadcast for the whole fill.
   const FILL_MAX_VOLUME = 32768;
-  function fill(x1, y1, z1, x2, y2, z2, b, { broadcast = true, persist = true, db = true, by, source = 'local' } = {}) {
+  function fill(x1, y1, z1, x2, y2, z2, b, { broadcast = true, persist = true, db = true, by, source = 'local', rev: inRev, actor: inActor, dbPersisted: inDb } = {}) {
     if (!Number.isInteger(b)) return { ok: false, reason: 'not a placeable block', count: 0 };
     if (!isWorldId(b)) return { ok: false, reason: 'not a placeable block', count: 0 };
     if (![x1, y1, z1, x2, y2, z2].every(Number.isFinite) ||
@@ -2038,12 +2111,34 @@ export function createWorld(opts = {}) {
     let count = 0;
     const cells = []; // changed cells [x,y,z,prev] for edit listeners
     const dirty = new Set();
+    // One rev per op, compared per cell (0.0.0.111): a newer single
+    // edit inside a concurrent older fill volume survives; the rest
+    // of the fill still applies and count stays honest.
+    const remoteOrdered = source === 'remote' && Number.isFinite(inRev);
+    const opRev = remoteOrdered ? clampRev(inRev)
+      : source === 'remote' ? null : Date.now();
+    const opActor = remoteOrdered ? String(inActor || by || '')
+      : source === 'remote' ? String(inActor || by || '') : actorId();
+    let opRevOut = opRev || 0; // broadcast the max rev actually stamped
     for (let x = xa; x <= xb; x++) {
       for (let z = za; z <= zb; z++) {
         const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
         const c = chunks.get(chunkKey(cx, cz));
         for (let y = ya; y <= yb; y++) {
           const prev = getBlock(x, y, z);
+          const k = key3(x, y, z);
+          if (remoteOrdered && !revBeats(opRev, opActor, editRev.get(k)))
+            continue; // this cell has a newer edit: fill loses here
+          if (opRev !== null) { const r = Math.max(opRev,
+            (editRev.get(k)?.[0] || 0) + (remoteOrdered ? 0 : 1));
+            stampRev(x, y, z, r, opActor); if (r > opRevOut) opRevOut = r; }
+          else stampRev(x, y, z, nextRev(x, y, z), opActor); // legacy remote
+          if (source === 'remote') { // winner cancels a losing pending write
+            const pend = pendingDb.get(k);
+            if (pend && (remoteOrdered
+              ? (pend.rev === undefined || !revBeats(pend.rev, pend.actor || '', [opRev, opActor]))
+              : pend.b === b)) pendingDb.delete(k);
+          }
           if (prev === b) continue; // only diffs are stored
           cells.push([x, y, z, prev]);
           setOverlay(x, y, z, b); // includes air (0) tombstones
@@ -2056,7 +2151,7 @@ export function createWorld(opts = {}) {
             c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b;
             if (b && y > c.maxY) c.maxY = y;
           }
-          if (persist && db) queueDb(x, y, z, b); // coalesced batched upsert
+          if (persist && db) queueDb(x, y, z, b, editRev.get(key3(x, y, z))?.[0], opActor); // coalesced batched upsert
           count++;
         }
         // mark this chunk + border neighbours dirty once
@@ -2069,7 +2164,8 @@ export function createWorld(opts = {}) {
     if (count) fluidDirty(); // a /fill dam reroutes both fluids (0.0.0.107)
     if (persist && count) saveLocalSoon();
     if (broadcast && count) {
-      const payload = { x1: xa, y1: ya, z1: za, x2: xb, y2: yb, z2: zb, b, by: by ?? username() };
+      const payload = { x1: xa, y1: ya, z1: za, x2: xb, y2: yb, z2: zb, b, by: by ?? username(),
+        rev: opRevOut, actor: opActor, db: Boolean(persist && db && supabase && dbPersisted()) };
       try {
         if (opts.sendFillEdit) opts.sendFillEdit(payload);
         else if (opts.sendBlockEdit) opts.sendBlockEdit({ fill: payload, ...payload });
@@ -2083,11 +2179,16 @@ export function createWorld(opts = {}) {
   // placed (so support reconciliation sees the finished structure,
   // not a half-built one), coalesced DB queue. Cells [x,y,z,b];
   // out-of-bounds / non-world ids are skipped and counted.
-  function setBlocks(cells, { broadcast = true, persist = true, db = true, by, source = 'local' } = {}) {
+  function setBlocks(cells, { broadcast = true, persist = true, db = true, by, source = 'local', rev: inRev, actor: inActor, dbPersisted: inDb } = {}) {
     if (!Array.isArray(cells) || cells.length > FILL_MAX_VOLUME)
       return { ok: false, reason: 'too large', count: 0, skipped: 0 };
     let count = 0, skipped = 0;
     const changed = [], prevCells = [], dirty = new Set();
+    const remoteOrdered = source === 'remote' && Number.isFinite(inRev);
+    const opRev = remoteOrdered ? clampRev(inRev)
+      : source === 'remote' ? null : Date.now();
+    const opActor = source === 'remote' ? String(inActor || by || '') : actorId();
+    let opRevOut = opRev || 0;
     // Dedupe by cell (last wins): duplicates double-counted and gave
     // wrong prev values to chest/support reconciliation (audit 0.0.0.66).
     const uniq = new Map();
@@ -2102,6 +2203,20 @@ export function createWorld(opts = {}) {
         skipped++; continue;
       }
       const prev = getBlock(x, y, z);
+      const k = key3(x, y, z);
+      if (remoteOrdered && !revBeats(opRev, opActor, editRev.get(k))) {
+        skipped++; continue; // newer edit already here: bulk op loses
+      }
+      if (opRev !== null) { const r = Math.max(opRev,
+        (editRev.get(k)?.[0] || 0) + (remoteOrdered ? 0 : 1));
+        stampRev(x, y, z, r, opActor); if (r > opRevOut) opRevOut = r; }
+      else stampRev(x, y, z, nextRev(x, y, z), opActor); // legacy remote
+      if (source === 'remote') {
+        const pend = pendingDb.get(k);
+        if (pend && (remoteOrdered
+          ? (pend.rev === undefined || !revBeats(pend.rev, pend.actor || '', [opRev, opActor]))
+          : pend.b === b)) pendingDb.delete(k);
+      }
       if (prev === b) continue;
       prevCells.push([x, y, z, prev]);
       changed.push([x, y, z, b]);
@@ -2121,13 +2236,14 @@ export function createWorld(opts = {}) {
         const k = chunkKey(cx + dx, cz + dz);
         if (!dirty.has(k)) { dirty.add(k); const n = chunks.get(k); if (n) n.dirty = true; }
       }
-      if (persist && db) queueDb(x, y, z, b);
+      if (persist && db) queueDb(x, y, z, b, editRev.get(key3(x, y, z))?.[0], opActor);
       count++;
     }
     if (count) fluidDirty(); // clone can dam/reroute either fluid
     if (persist && count) saveLocalSoon();
     if (broadcast && count) {
-      const payload = { cells: changed, by: by ?? username() };
+      const payload = { cells: changed, by: by ?? username(),
+        rev: opRevOut, actor: opActor, db: Boolean(persist && db && supabase && dbPersisted()) };
       try {
         if (opts.sendBlocksEdit) opts.sendBlocksEdit(payload);
         else if (opts.sendBlockEdit) for (const [x, y, z, b] of changed)
@@ -2138,22 +2254,20 @@ export function createWorld(opts = {}) {
     return { ok: true, count, skipped };
   }
   function applyRemoteBlocks(e = {}) {
-    const res = setBlocks(e.cells, { broadcast: false, persist: true, db: false, by: e.by, source: 'remote' }); // sender wrote DB
-    if (res.ok && Array.isArray(e.cells))
-      for (const [x, y, z] of e.cells) pendingDb.delete(key3(x, y, z));
-    return res;
+    // Per-cell rev compare inside setBlocks; pending writes are only
+    // replaced for cells the remote op actually won (0.0.0.111 — the
+    // old code deleted pending entries for every listed cell, even
+    // skipped/unchanged ones, silently losing newer local edits).
+    return setBlocks(e.cells, { broadcast: false, persist: true,
+      db: e.db === false, by: e.by, source: 'remote',
+      rev: e.rev, actor: e.actor, dbPersisted: e.db });
   }
   function applyRemoteFill(e = {}) {
     const b = e.b ?? e.block ?? (e.block_type === 'air' ? 0 : parseInt(e.block_type, 10));
-    const res = fill(e.x1, e.y1, e.z1, e.x2, e.y2, e.z2, b, { broadcast: false, persist: true, db: false, by: e.by, source: 'remote' });
-    // Sender already wrote DB rows; keep only localStorage copy.
-    if (res.ok) {
-      for (let x = Math.min(e.x1, e.x2); x <= Math.max(e.x1, e.x2); x++)
-        for (let z = Math.min(e.z1, e.z2); z <= Math.max(e.z1, e.z2); z++)
-          for (let y = Math.max(0, Math.min(e.y1, e.y2)); y <= Math.min(WORLD_HEIGHT - 1, Math.max(e.y1, e.y2)); y++)
-            pendingDb.delete(key3(x, y, z));
-      if (opts.onRemoteEdit) { try { opts.onRemoteEdit({ fill: true, ...e, b }); } catch (err) {} }
-    }
+    const res = fill(e.x1, e.y1, e.z1, e.x2, e.y2, e.z2, b,
+      { broadcast: false, persist: true, db: e.db === false, by: e.by,
+        source: 'remote', rev: e.rev, actor: e.actor, dbPersisted: e.db });
+    if (res.ok && opts.onRemoteEdit) { try { opts.onRemoteEdit({ fill: true, ...e, b }); } catch (err) {} }
     return res;
   }
 
@@ -2164,14 +2278,18 @@ export function createWorld(opts = {}) {
     const size = REGION_CHUNKS * CHUNK_SIZE;
     const x0 = rx * size, z0 = rz * size;
     return supabase.from(DB_TABLE)
-      .select('x,y,z,block_type')
+      .select('x,y,z,block_type,updated_at')
       .gte('x', x0).lt('x', x0 + size)
       .gte('z', z0).lt('z', z0 + size)
       .gte('y', 0).lt('y', WORLD_HEIGHT)
       .order('x').order('y').order('z'); // stable paging (0.0.0.80)
   }
-  function buildEditRow({ x, y, z, b }) {
-    const row = { x, y, z, block_type: String(b), updated_at: new Date().toISOString() };
+  function buildEditRow({ x, y, z, b, rev }) {
+    // updated_at doubles as the row's rev on fetch (0.0.0.111), so
+    // stamp the edit time, not flush time — clamped to now so a
+    // fast clock can't poison ordering for everyone else.
+    const at = Number.isFinite(rev) ? Math.min(rev, Date.now()) : Date.now();
+    const row = { x, y, z, block_type: String(b), updated_at: new Date(at).toISOString() };
     try {
       const uid = opts.userId && opts.userId();
       if (typeof uid === 'string' && UUID_RE.test(uid)) row.updated_by = uid;
@@ -2201,7 +2319,18 @@ export function createWorld(opts = {}) {
           const k = key3(row.x, row.y, row.z);
           if (pendingDb.has(k) || dirtyDb.has(k)) continue; // local edit is newer / local-only
           if ((editAt.get(k) || 0) > fetchStart) continue; // edited while fetching: snapshot is stale
+          // Row rev (0.0.0.111): a DB row older than the rev we hold
+          // lost the race — keep our value and repair the row.
+          const rowRev = Date.parse(row.updated_at);
+          const stored = editRev.get(k);
+          if (stored && Number.isFinite(rowRev) && rowRev < stored[0]) {
+            if (dbPersisted() && edits.has(k))
+              queueDb(row.x, row.y, row.z, edits.get(k), stored[0], stored[1]);
+            continue;
+          }
           const prev = getBlock(row.x, row.y, row.z);
+          if (Number.isFinite(rowRev) && (!stored || rowRev > stored[0]))
+            stampRev(row.x, row.y, row.z, rowRev, '');
           if (prev === b) continue;
           changedCells.push([row.x, row.y, row.z, prev]);
           setOverlay(row.x, row.y, row.z, b);
@@ -2265,9 +2394,9 @@ export function createWorld(opts = {}) {
     return true;
   }
 
-  function queueDb(x, y, z, b) {
+  function queueDb(x, y, z, b, rev, actor) {
     if (!supabase) return;
-    pendingDb.set(key3(x, y, z), { x, y, z, b }); // coalesce: last wins
+    pendingDb.set(key3(x, y, z), { x, y, z, b, rev, actor }); // coalesce: last wins
     if (pendingDb.size >= FLUSH_MAX) flushDb();
     else if (!flushTimer) flushTimer = setTimeout(flushDb, FLUSH_MS);
   }
@@ -2288,7 +2417,7 @@ export function createWorld(opts = {}) {
       }
       for (const it of batch) {
         const k = key3(it.x, it.y, it.z);
-        if (pendingDb.get(k)?.b === it.b) pendingDb.delete(k);
+        if (pendingDb.get(k) === it) pendingDb.delete(k); // edited during flush stays queued
         dirtyDb.delete(k);
       }
       if (pendingDb.size && !flushTimer)
@@ -2300,7 +2429,7 @@ export function createWorld(opts = {}) {
         console.info('[VoxWorld] edit upsert failed, kept in localStorage only -', e && e.message);
         for (const it of batch) {
           const k = key3(it.x, it.y, it.z);
-          if (pendingDb.get(k)?.b === it.b) pendingDb.delete(k);
+          if (pendingDb.get(k) === it) pendingDb.delete(k);
           dirtyDb.add(k); // local-only: resync must not overwrite it
         }
         saveLocalSoon();
@@ -3056,6 +3185,7 @@ export function createWorld(opts = {}) {
     update, timeOfDay, setTimeOfDay, setAtlasUrl, setDaylightCycle, setWorldBorder,
     loadedRadius, isReadyAtSpawn,
     flushEdits: () => flushDb(),
+    editRevAt: (x, y, z) => editRev.get(key3(Math.floor(x), Math.floor(y), Math.floor(z))) || null,
     resync,
     stats: () => ({
       chunksLoaded: chunks.size, chunksQueued: buildQueue.length,
