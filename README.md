@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.46**
+**Version 0.0.0.47**
 
 ## Play
 
@@ -11,6 +11,25 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.47
+
+- Tools, Minecraft-style: sticks plus wooden and stone pickaxe, axe,
+  shovel and sword, all craftable (sticks from planks; stone tools
+  from cobblestone + sticks) and in the creative catalogue and
+  /give (try /give wooden_pickaxe).
+- Right tool, right block: pickaxes tear through stone/brick/
+  cobblestone/glow, axes through wood, shovels through dirt/sand/
+  gravel/snow, swords through leaves — wooden tools mine 2x faster,
+  stone 3.5x. Stone now drops cobblestone like Minecraft (the brick
+  recipe uses cobblestone), and leaves sometimes drop a stick.
+- Swords hit hardest in PvP (wooden 6-7, stone 7-8), axes next;
+  tools have real durability (wood 59, stone 131) with a Minecraft
+  green-to-red bar under the slot, wear on mining and fighting, and
+  break with a message. Durability persists in saves/export.
+- Held tools render as a handle + head/blade in first person and
+  long in other players' hands; right-clicking with a tool swings
+  instead of trying to place it as a block.
 
 ## What's new in 0.0.0.46
 
