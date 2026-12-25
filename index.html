@@ -1349,7 +1349,7 @@ body:not(.menu-open) #account-reopen{display:none!important} /* no Account butto
 #xp-wrap{width:min(340px,52vw)!important}
 #xp-bar{height:7px!important}
 .hot-slot .count{font-size:13px!important;font-weight:900;text-shadow:1px 1px 0 #000}
-.inv-slot.empty,.hot-slot.empty{background-image:none!important;background-color:#8b8b8b!important}
+.inv-slot.empty,.hot-slot.empty{background-image:none!important;background-color:#8b8b8b!important}.inv-slot.empty .inv-icon{display:none!important}
 .inv-slot.picked{outline:3px solid #7ee787;outline-offset:-3px}
 #inventory-panel{background:#c6c6c6!important}
 .inv-slot{background-color:#8b8b8b!important;border:2px solid!important;border-color:#373737 #fff #fff #373737!important}
@@ -1360,7 +1360,7 @@ body:not(.menu-open) #account-reopen{display:none!important} /* no Account butto
  bottom:calc(var(--sab) + var(--slot) + 14px)!important;top:auto!important;transform:none!important;
  font-size:15px!important;letter-spacing:1px!important;white-space:nowrap;pointer-events:none;
  text-shadow:1px 1px 0 rgba(0,0,0,.8)}
-body.menu-open .inv-slot.empty,.hot-slot.empty{background-image:none!important;background-color:#8b8b8b!important}
+body.menu-open .inv-slot.empty,.hot-slot.empty{background-image:none!important;background-color:#8b8b8b!important}.inv-slot.empty .inv-icon{display:none!important}
 .inv-slot.picked{outline:3px solid #7ee787;outline-offset:-3px}
 #inventory-panel{background:#c6c6c6!important}
 .inv-slot{background-color:#8b8b8b!important;border:2px solid!important;border-color:#373737 #fff #fff #373737!important}
@@ -1570,7 +1570,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.28';
+const VOXEMERE_VERSION = '0.0.0.29';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2110,9 +2110,9 @@ function animateCharacter(ch,st,dt,now){
   const speed=st.speed||0, moving=speed>.25;
   A.crouch+=(((st.crouching)?1:0)-A.crouch)*_lerpK(dt,14);
   A.air+=(((st.grounded)?0:1)-A.air)*_lerpK(dt,10);
-  if(st.grounded&&moving&&!st.flying&&!st.swimming) A.phase+=dt*(3.4+speed*1.55);
+  if(st.grounded&&moving&&!st.flying&&!st.swimming) A.phase+=dt*(2.2+speed*1.35);
   if(st.swimming) A.phase+=dt*(2.2+speed*1.1);
-  const amp=_clamp(speed/5.6,0,1.55), sw=Math.sin(A.phase)*.78*Math.min(1,amp+.15);
+  const amp=_clamp(speed/4.3,0,1.3), sw=Math.sin(A.phase)*.62*Math.min(1,amp+.1);
   // defaults: idle breathing
   let legL=0,legR=0,armL=Math.sin(t*1.7+A.phase)*.05,armR=-armL;
   let armLz=.07+Math.sin(t*1.7)*.02,armRz=-armLz,bodyY=Math.sin(t*1.7)*.012,bodyX=0,bodyZ=0,bodyYaw=0;
@@ -2128,8 +2128,8 @@ function animateCharacter(ch,st,dt,now){
   if(A.air>.05&&!st.flying&&!st.swimming){       // jump rise / fall
     const rise=_clamp((st.velY||0)/7,-1,1);
     legL=.55-rise*.25; legR=-.38+rise*.18;
-    armL=-2.5+rise*.5+Math.sin(t*9)*.12*(1-Math.abs(rise));
-    armR=-2.15+rise*.4-Math.sin(t*9)*.12*(1-Math.abs(rise));
+    armL=-1.15+rise*.3+Math.sin(t*7)*.08*(1-Math.abs(rise));
+    armR=-0.95+rise*.25-Math.sin(t*7)*.08*(1-Math.abs(rise));
     armLz=.45; armRz=-.45; bodyX=-.06-rise*.08; bodyY=.02;
   }
   if(st.flying){                                  // creative flight pose
@@ -2311,10 +2311,10 @@ const player = {
   squash: 0,
   facing: Math.PI
 };
-const WALK_SPEED = 5.6;
-const SPRINT_SPEED = 8.6;
-const GRAVITY = 32;
-const JUMP_VELOCITY = 9.6; // ~1.44-block jump, less floaty
+const WALK_SPEED = 4.3; // Minecraft walk
+const SPRINT_SPEED = 5.6; // Minecraft sprint
+const GRAVITY = 28;
+const JUMP_VELOCITY = 8.9; // ~1.25-block Minecraft jump
 const EYE_HEIGHT = EYE_HEIGHT_MC; // 1.62 Minecraft
 
 let firstPerson = false;
@@ -3555,7 +3555,7 @@ function step(dt) {
   if (moving) wishDir.normalize();
 
   // Smooth horizontal acceleration / friction (frame-rate independent).
-  const accel = flying ? 7 : player.inWater ? 4.5 : player.grounded ? (moving ? 18 : 16) : 6; // water drag // flight: smooth // snappy start/stop, Bedrock-like
+  const accel = flying ? 7 : player.inWater || player.inLava ? 4.5 : player.grounded ? (moving ? 14 : 18) : 3.2; // MC ground snap, air drift // flight: smooth // snappy start/stop, Bedrock-like
   const blend = 1 - Math.exp(-accel * dt);
   player.vel.x += (wishDir.x * speed * (moving ? 1 : 0) - player.vel.x) * blend;
   player.vel.z += (wishDir.z * speed * (moving ? 1 : 0) - player.vel.z) * blend;
@@ -4804,7 +4804,7 @@ try { const u = new URL(location.href);
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
-const RUNNING_VERSION = '0.0.0.25';
+const RUNNING_VERSION = VOXEMERE_VERSION;
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -4848,12 +4848,25 @@ function applySavedState(s) {
     if (Number.isFinite(pitch)) player.pitch = pitch;
     player.vel.set(0, 0, 0);
   }
-  if (s.inventory?.counts) {
-    inventory.counts = s.inventory.counts;
-    if (Array.isArray(s.inventory.hotbar) && s.inventory.hotbar.length === 9)
-      inventory.hotbar = s.inventory.hotbar;
+  if (s.inventory) {
+    if (Array.isArray(s.inventory.slots)) {
+      inventory.slots = s.inventory.slots.slice(0,36).map((sl)=>
+        sl && sl.id>0 && sl.count>0 ? {id:sl.id,count:Math.min(stackMax(sl.id),sl.count)} : null);
+      while (inventory.slots.length<36) inventory.slots.push(null);
+    } else if (s.inventory.counts) {
+      inventory.slots = Array.from({length:36},()=>null);
+      const hot = Array.isArray(s.inventory.hotbar) ? s.inventory.hotbar : [];
+      hot.slice(0,9).forEach((id,i)=>{ if(id>0 && s.inventory.counts[id]>0)
+        inventory.slots[27+i]={id,count:Math.min(stackMax(id),s.inventory.counts[id])}; });
+      let slot=0;
+      for (const [idS,n] of Object.entries(s.inventory.counts)) {
+        const id=+idS; let left=n-(inventory.slots.slice(27).find((sl)=>sl?.id===id)?.count||0);
+        while(left>0 && slot<27){ const take=Math.min(stackMax(id),left);
+          inventory.slots[slot++]={id,count:take}; left-=take; }
+      }
+    }
     if (Number.isFinite(s.inventory.selected)) inventory.selected = s.inventory.selected;
-    saveInventory(); renderHotbar(); renderInventory();
+    syncInv(); saveInventory(); renderHotbar(); renderInventory();
   }
   if (Number.isFinite(s.health))
     (window.VoxGame?.importState ? window.VoxGame.importState({ health: s.health })
