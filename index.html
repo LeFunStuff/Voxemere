@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.84</title>
+<title>Voxemere 0.0.0.85</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1507,7 +1507,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.84</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.85</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1578,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.84</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.85</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1673,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.84 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.85 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1706,9 +1706,10 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>🔮 Enchanting: mine lapis lazuli ore deep underground (stone pickaxe or better, drops 4–8 lapis), make obsidian by pouring water onto a lava source (diamond pickaxe only to harvest it), gather sugar cane from shores (3 cane = 3 paper, 3 paper + leather = a book), then craft an enchanting table from 4 obsidian + 2 diamonds + 1 book. Hold a tool, bow or armour piece and use the table: three offers costing 1/2/3 lapis + 1/2/3 XP levels (Sharpness, Efficiency, Fortune, Power, Protection, Unbreaking). Ring the table with bookshelves (6 planks + 3 books each, 2 blocks away with an air gap): 5 shelves raise offers by 1 level, 15 shelves reach level V. /enchant works too</li>
 <li>⚒️ Anvil: 9 iron ingots = an iron block; 3 iron blocks + 4 ingots = an anvil. Hold damaged/enchanted gear and use it — repair with its material (each unit restores 25%, 1 XP level), combine a duplicate (durability + enchantments merge), or rename it. Renamed gear keeps its name through saves, chests and death drops</li>
+<li>⚙️ Grindstone: 2 sticks + 1 oak slab + 2 planks. Hold enchanted gear and use it to strip the enchantments (and name) back off for some XP — handy before re-enchanting at the table. Combining a duplicate on the grindstone repairs it (durabilities add + 5% bonus) but strips enchantments from both, also refunding XP. No XP cost, unlike the anvil</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.84';
+<script>window.__VOX_VERSION='0.0.0.85';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1731,7 +1732,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.84';
+const VOXEMERE_VERSION = '0.0.0.85';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -3006,17 +3007,17 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3 };
 const isCropId = (id) => (id >= 95 && id <= 97) || (id >= 136 && id <= 141); // wheat/carrot/potato stages (world-only)
 const cropItemId = (id) => id <= 97 ? 87 : id <= 138 ? 133 : 134; // pick-block / immature drop
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113, 149:150 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
 const RECIPES = [
-  { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
+  { out: 5, outCount: 4, needs: { 4: 1 }, xp: 0, label: '4× Planks ← 1 Log' },
   { out: 15, outCount: 1, needs: { 5: 4 }, label: 'Crafting Table ← 4 Planks' },
   { out: 9, outCount: 4, needs: { 10: 4 }, label: '4× Brick ← 4 Cobblestone' },
   { out: 8, outCount: 4, needs: { 7: 4 }, label: '4× Glass ← 4 Sand' },
   { out: 12, outCount: 2, needs: { 3: 2, 14: 2 }, label: '2× Glow Block ← 2 Stone + 2 Gravel' },
-  { out: 4, outCount: 1, needs: { 5: 4 }, label: 'Log ← 4 Planks (undo)' },
+  { out: 4, outCount: 1, needs: { 5: 4 }, xp: 0, label: 'Log ← 4 Planks (undo)' },
   { out: 18, outCount: 1, needs: { 10: 3 }, label: 'Bucket ← 3 Cobblestone' },
   { out: 22, outCount: 1, needs: { 18: 1, 12: 1 }, label: 'Lava Bucket ← Bucket + Glow' },
   { out: 23, outCount: 1, needs: { 5: 5 }, label: 'Boat ← 5 Planks' },
@@ -3091,9 +3092,10 @@ const RECIPES = [
   { out: 154, outCount: 1, needs: { 153: 3, 117: 1 }, label: 'Book ← 3 Paper + 1 Leather' },
   { out: 155, outCount: 1, needs: { 151: 4, 47: 2, 154: 1 }, label: 'Enchanting Table ← 4 Obsidian + 2 Diamonds + 1 Book' },
   { out: 156, outCount: 1, needs: { 5: 6, 154: 3 }, label: 'Bookshelf ← 6 Planks + 3 Books' },
-  { out: 158, outCount: 1, needs: { 41: 9 }, label: 'Iron Block ← 9 Iron Ingots' },
-  { out: 41, outCount: 9, needs: { 158: 1 }, label: '9× Iron Ingot ← 1 Iron Block' },
-  { out: 157, outCount: 1, needs: { 158: 3, 41: 4 }, label: 'Anvil ← 3 Iron Blocks + 4 Iron Ingots' }
+  { out: 158, outCount: 1, needs: { 41: 9 }, xp: 0, label: 'Iron Block ← 9 Iron Ingots' },
+  { out: 41, outCount: 9, needs: { 158: 1 }, xp: 0, label: '9× Iron Ingot ← 1 Iron Block' },
+  { out: 157, outCount: 1, needs: { 158: 3, 41: 4 }, label: 'Anvil ← 3 Iron Blocks + 4 Iron Ingots' },
+  { out: 159, outCount: 1, needs: { 25: 2, 113: 1, 5: 2 }, label: 'Grindstone ← 2 Sticks + 1 Oak Slab + 2 Planks' }
 ];
 // Smelting (Minecraft furnace): 1 coal/charcoal smelts up to 8 items.
 const SMELT = [
@@ -3122,7 +3124,7 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'], 116:['shears','shears'], 148:['flint_and_steel','flint'],
   90:['hoe','wood'], 91:['hoe','stone'], 92:['hoe','iron'], 93:['hoe','diamond'], 94:['hoe','gold'] };
 const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64, shears: 238, flint: 64 }; // Minecraft durability
-const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,155,157,158], axe: [4,5,15,77,78,79,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,156],
+const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,155,157,158,159], axe: [4,5,15,77,78,79,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,156],
   shovel: [1,2,7,13,14,86], sword: [6,98], bow: [], shield: [], fishing_rod: [],
   hoe: [6,95,96,97,136,137,138,139,140,141], shears: [6,98], flint_and_steel: [] }; // shears cut leaves/wool fast (Minecraft) // hoes clear leaves/crops fast (Minecraft)
 function toolSpeed(id, block) {
@@ -3392,7 +3394,7 @@ function anvilInfo(slot = heldSlot()) {
   if (!slot || !itemMaxDur(slot.id)) return null;
   const max = itemMaxDur(slot.id), dur = slot.dur ?? max;
   const material = repairMaterial(slot.id);
-  const perUnit = Math.max(1, Math.floor(max / 4));
+  const perUnit = Math.max(1, Math.ceil(max / 4)); // 4 units always fill (floor needed a 5th)
   const unitsNeeded = dur >= max ? 0 : Math.ceil((max - dur) / perUnit);
   return { slot, max, dur, missing: max - dur, material, perUnit,
     unitsNeeded, materialHave: material ? invCount(material) : 0,
@@ -3461,6 +3463,81 @@ window.VoxAnvil = { info: () => anvilInfo(), repair: anvilRepair,
   combine: anvilCombine, rename: anvilRename, material: repairMaterial,
   cleanName };
 
+// ---- Grindstone (0.0.0.85, Minecraft) --------------------------------------
+// Hold gear and use a grindstone: strip its enchantments (and custom
+// name) back off for an XP refund, or combine a duplicate to repair
+// (durabilities add + 5% bonus, Minecraft) with enchantments stripped
+// from both and refunded. No XP cost — the anvil is the one that
+// charges and keeps enchantments. Simplified vs Minecraft: the XP
+// refund is a flat 5 points per total enchantment level (Minecraft's
+// formula is opaque and level-scaled; 5/level is always less than the
+// table charged, so disenchant/re-enchant can't farm XP), and the
+// recipe takes an oak slab because Voxemere has no stone slab yet.
+const enchLevels = (slot) =>
+  Object.values(slot?.ench || {}).reduce((a, b) => a + b, 0);
+const grindXP = (slot) => creativeMode ? 0 : enchLevels(slot) * 5;
+function grindDuplicate(slot) {
+  if (!slot) return null;
+  const heldIdx = 27 + inventory.selected;
+  const refs = [...inventory.slots.keys()].filter((i) => i !== heldIdx);
+  refs.push('off');
+  for (const ref of refs) {
+    const s = getRef(ref);
+    if (!s || s.id !== slot.id || s.count !== 1) continue;
+    const max = itemMaxDur(slot.id);
+    const resultDur = Math.min(max,
+      (slot.dur ?? max) + (s.dur ?? max) + Math.floor(max * 0.05));
+    // Only offer the combine when it actually does something: repairs
+    // the held item or strips enchantments from either piece.
+    if (resultDur <= (slot.dur ?? max) && !enchLevels(slot) && !enchLevels(s))
+      continue;
+    return { ref, slot: s, resultDur, xp: grindXP(slot) + grindXP(s) };
+  }
+  return null;
+}
+function grindInfo(slot = heldSlot()) {
+  if (!slot || !itemMaxDur(slot.id)) return null;
+  const max = itemMaxDur(slot.id);
+  return { slot, max, dur: slot.dur ?? max, xp: grindXP(slot),
+    hasEnch: enchLevels(slot) > 0, hasName: Boolean(slot.name),
+    duplicate: grindDuplicate(slot) };
+}
+function grindDone(msg) {
+  syncInv(); saveInventory(); renderHotbar(); renderInventory();
+  voxAudio.play?.('craft');
+  addChatMessage('Voxemere', msg);
+  if (typeof renderGrindstone === 'function') renderGrindstone();
+}
+function grindDisenchant() {
+  const info = grindInfo();
+  if (!info) return { ok: false, why: 'Hold enchanted gear, then use the grindstone.' };
+  if (!info.hasEnch && !info.hasName)
+    return { ok: false, why: `${BLOCKS[info.slot.id].name} has no enchantments to strip.` };
+  const was = enchText(info.slot), xp = info.xp;
+  delete info.slot.ench; delete info.slot.name;
+  if (xp) window.VoxXP?.gain?.(xp);
+  grindDone(`⚙️ Ground the ${was ? `🔮 ${was} ` : ''}off your ${BLOCKS[info.slot.id].name}` +
+    (xp ? ` (+${xp} XP).` : '.'));
+  return { ok: true, xp };
+}
+function grindCombine() {
+  const info = grindInfo();
+  if (!info) return { ok: false, why: 'Hold gear, then use the grindstone.' };
+  const dup = info.duplicate;
+  if (!dup)
+    return { ok: false, why: `No duplicate ${BLOCKS[info.slot.id].name} in your inventory to combine.` };
+  info.slot.dur = dup.resultDur;
+  if (info.slot.dur >= info.max) delete info.slot.dur;
+  delete info.slot.ench; delete info.slot.name;
+  setRef(dup.ref, null);
+  if (dup.xp) window.VoxXP?.gain?.(dup.xp);
+  grindDone(`⚙️ Combined into a plain ${BLOCKS[info.slot.id].name} (${info.slot.dur ?? info.max}/${info.max})` +
+    (dup.xp ? ` (+${dup.xp} XP).` : '.'));
+  return { ok: true, dur: info.slot.dur ?? info.max, xp: dup.xp };
+}
+window.VoxGrindstone = { info: () => grindInfo(),
+  disenchant: grindDisenchant, combine: grindCombine, xpFor: grindXP };
+
 window.VoxEnchant = { options: (pos) => enchantOptions(heldSlot(), pos),
   shelves: countBookshelves,
   enchantHeld, setHeld: setHeldEnchant, held: heldEnch,
@@ -3476,7 +3553,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
-  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜' };
+  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { leather: '#c98d54', iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3524,6 +3601,7 @@ function itemTitle(id) {
   if (id === 156) return 'bookshelf · ring a table (2 away, air gap): 5 shelves +1 level, 15 shelves level V';
   if (id === 157) return 'anvil · use while holding gear: repair, combine duplicates, rename';
   if (id === 158) return 'iron block · 9 iron ingots · 3 + 4 ingots crafts an anvil';
+  if (id === 159) return 'grindstone · hold enchanted gear, use it: strip enchantments for XP, or combine a duplicate to repair';
   if (id === 98) return 'white wool · shear a sheep, or craft from 4 string · bed = 3 wool + 3 planks';
   if (id === 89) return 'bread · food +5 hunger';
   if (id === 87) return 'wheat seeds · plant on farmland';
@@ -4000,7 +4078,7 @@ function renderInventory() {
       const fitted = invAdd(r.out, r.outCount);
       if (fitted < r.outCount) // full inventory: overflow drops at feet, never vanishes
         spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, r.out, r.outCount - fitted, { pickupDelay: 1.2 });
-      if (r.out !== 4) gainXP(3); // log-undo recipe: no XP (no infinite loop)
+      if (r.xp !== 0) gainXP(3); // reversible/storage recipes: no XP (no infinite loop)
       voxAudio.play?.('craft');
       addChatMessage('Voxemere', `Crafted ${r.outCount}× ${BLOCKS[r.out].name}.`);
     });
@@ -4148,7 +4226,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,155:2.2,156:1.5,157:5,158:5}; // obsidian is slow even with diamond (Minecraft 50 hardness)
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,155:2.2,156:1.5,157:5,158:5,159:2}; // obsidian is slow even with diamond (Minecraft 50 hardness)
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -4292,11 +4370,17 @@ function restoreDrops() {
     const raw = JSON.parse(localStorage.getItem(DROPS_KEY) || 'null');
     if (!raw || !Array.isArray(raw.drops)) return;
     const elapsed = Math.max(0, (Date.now() - (raw.savedAt || Date.now())) / 1000);
+    const noDrop = [16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115,136,137,138,139,140,141];
     for (const d of raw.drops.slice(0, 128)) {
-      const life = (Number(d.life) || 0) - elapsed;
-      if (life <= 0 || !BLOCKS[d.id]) continue;
-      const made = spawnDrop(d.x, d.y, d.z, d.id, d.count,
-        { dur: d.dur ?? undefined, ench: d.ench || undefined, name: d.name || undefined,
+      const life = Math.min(300, (Number(d.life) || 0) - elapsed);
+      if (life <= 0 || !BLOCKS[d.id] || noDrop.includes(d.id)) continue;
+      if (![d.x, d.y, d.z].every(Number.isFinite)) continue;
+      const maxDur = itemMaxDur(d.id);
+      const count = Math.max(1, Math.min(stackMax(d.id), Math.floor(d.count) || 1));
+      const dur = maxDur && Number.isFinite(d.dur)
+        ? Math.max(1, Math.min(maxDur, Math.floor(d.dur))) : undefined;
+      const made = spawnDrop(d.x, d.y, d.z, d.id, count,
+        { dur, ench: d.ench || undefined, name: d.name || undefined,
           important: d.important, pickupDelay: 0.4, vel: new THREE.Vector3(0, 0, 0) });
       if (made) made.life = life;
     }
@@ -4339,6 +4423,7 @@ function removeDropMesh(d) {
   d.mesh.material.map?.dispose(); d.mesh.material.dispose();
 }
 function updateDrops(dt) {
+  const dropTotalBefore = drops.reduce((a, d) => a + d.count, 0);
   for (let i = drops.length - 1; i >= 0; i--) {
     const d = drops[i]; d.age += dt; d.life -= dt;
     // merge nearby same item
@@ -4386,7 +4471,9 @@ function updateDrops(dt) {
     }
     if (d.life <= 0) { removeDropMesh(d); drops.splice(i, 1); }
   }
-  if (drops.length) saveDropsSoon();
+  // Persist pickups/removals too — including the LAST drop, or a crash
+  // after pickup resurrects it beside the copy in your inventory.
+  if (drops.reduce((a, d) => a + d.count, 0) !== dropTotalBefore) saveDropsSoon();
 }
 window.VoxDrops = { dropHeld: () => dropHeld(false), sprinting: () => doubleWSprint, spawn: spawnDrop, list: () => drops.map((d) => ({ id: d.id, count: d.count, dur: d.dur ?? null, ench: d.ench || null, name: d.name || null })) };
 function dropHeld(all = false) { // Minecraft Q / Ctrl+Q
@@ -4465,7 +4552,7 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   } else if (!creativeMode && isCropId(hit.block)) {
     dropCrop(hit.x, hit.y, hit.z, hit.block); // harvest (Minecraft drops)
   } else if (!creativeMode && hit.block !== 8) { // glass shatters, drops nothing
-    const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52, 149, 151, 155, 157, 158].includes(hit.block);
+    const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52, 149, 151, 155, 157, 158, 159].includes(hit.block);
     const heldTool = heldToolBeforeWear; // a pick breaking on this hit still drops
     // Minecraft tier gates: iron ore needs stone+, gold/diamond ore iron+
     // (a golden pickaxe is fast but cannot harvest any of the three)
@@ -4697,7 +4784,7 @@ function placeBlock(repeat = false) {
     const hid = inventory.hotbar[inventory.selected];
     if (!hid || BLOCKS[hid]?.item) return;
     const hit = currentTarget();
-    if (hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100 || hit.block === 155 || hit.block === 157 || (hit.block >= 101 && hit.block <= 108))) return; // no gate/bed/chest/door/trapdoor/table/anvil flapping
+    if (hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100 || hit.block === 155 || hit.block === 157 || hit.block === 159 || (hit.block >= 101 && hit.block <= 108))) return; // no gate/bed/chest/door/trapdoor/table/anvil flapping
   }
   { // Bed/gate use wins over held items (Minecraft use-on-block).
     const hit = currentTarget();
@@ -4705,6 +4792,7 @@ function placeBlock(repeat = false) {
     if (hit && hit.block === 100) { swingViewmodel(true); openChest(hit); return; }
     if (hit && hit.block === 155) { swingViewmodel(true); openEnchant(hit); return; }
     if (hit && hit.block === 157) { swingViewmodel(true); openAnvil(hit); return; }
+    if (hit && hit.block === 159) { swingViewmodel(true); openGrindstone(hit); return; }
     if (hit && hit.block >= 105 && hit.block <= 108) { // trapdoor: swing open/closed
       const next = { 105: 106, 106: 105, 107: 108, 108: 107 }[hit.block];
       const closing = next === 105 || next === 107;
@@ -5251,7 +5339,8 @@ function openChest(hit) {
       voxAudio.play?.('click');
       if (!slots.some(Boolean)) delete chests[chestKey(x, y, z)];
       saveChests(); broadcastChest(x, y, z);
-      syncInv(); saveInventory(); renderHotbar(); renderInventory(); renderChest();
+      syncInv(); saveInventory(); savePlayerState(); // flush: quick restart must not revert the transfer
+      renderHotbar(); renderInventory(); renderChest();
     });
   }
   chestState.open = { x: hit.x, y: hit.y, z: hit.z };
@@ -5330,7 +5419,7 @@ function renderEnchant() {
   const lapis = invCount(150), lvl = window.VoxXP?.level?.() || 0;
   const roman = ['', 'I', 'II', 'III', 'IV', 'V'];
   enchantState.panel.querySelector('#ench-held').textContent = slot
-    ? `Holding: ${BLOCKS[slot.id].name}${enchText(slot) ? ` · 🔮 ${enchText(slot)}` : ''}`
+    ? `Holding: ${slotName(slot)}${enchText(slot) ? ` · 🔮 ${enchText(slot)}` : ''}`
     : 'Hold a tool, bow or armour piece, then use the table.';
   enchantState.panel.querySelector('#ench-opts').innerHTML = opts.length
     ? opts.map((o, i) => {
@@ -5517,6 +5606,94 @@ document.addEventListener('keydown', (e) => {
 window.VoxAnvil.open = openAnvil;
 window.VoxAnvil.close = closeAnvil;
 window.VoxAnvil.isOpen = () => Boolean(anvilState.open);
+
+// ---- Grindstone panel (0.0.0.85) -------------------------------------------
+// Same shape as the anvil panel: buttons re-render after every action,
+// distance/death/block revalidated on each click.
+const grindState = { open: null, panel: null };
+function renderGrindstone() {
+  if (!grindState.open || !grindState.panel) return;
+  const info = grindInfo();
+  const heldEl = grindState.panel.querySelector('#grind-held');
+  const optsEl = grindState.panel.querySelector('#grind-opts');
+  if (!info) {
+    heldEl.textContent = 'Hold enchanted or damaged gear (tool, bow, shield or armour), then use the grindstone.';
+    optsEl.innerHTML = '';
+    return;
+  }
+  const s = info.slot;
+  heldEl.textContent = `Holding: ${slotName(s)} (${info.dur}/${info.max})` +
+    (enchText(s) ? ` · 🔮 ${enchText(s)}` : '');
+  const btn = (action, label, afford) =>
+    `<button class="grind-opt" data-action="${action}" ${afford ? '' : 'disabled'}
+      style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px;
+      background:${afford ? '#4a4238' : '#555'};color:#f5efe4;border:2px solid #a89880;
+      cursor:${afford ? 'pointer' : 'not-allowed'};font:700 15px system-ui">${label}</button>`;
+  let html = '';
+  if (info.hasEnch || info.hasName)
+    html += btn('disenchant',
+      `⚙️ Strip ${info.hasEnch ? 'enchantments' : 'the name'}${info.hasName && info.hasEnch ? ' + name' : ''}` +
+      `<span style="float:right">${info.xp ? `+${info.xp} XP` : 'no XP'}</span>`, true);
+  else
+    html += '<p>No enchantments to strip. Enchant at a table first, or combine a duplicate to repair.</p>';
+  if (info.duplicate) {
+    const d = info.duplicate;
+    html += btn('combine',
+      `⚙️ Combine duplicate ${BLOCKS[s.id].name} → ${d.resultDur}/${info.max} (strips enchantments)` +
+      `<span style="float:right">${d.xp ? `+${d.xp} XP` : 'free'}</span>`, true);
+  }
+  optsEl.innerHTML = html;
+}
+function openGrindstone(hit) {
+  if (!hit || hit.block !== 159) return false;
+  if (!grindState.panel) {
+    const d = document.createElement('div');
+    d.id = 'grind-panel';
+    d.innerHTML = `<style>
+      #grind-panel{position:fixed;inset:0;z-index:86;display:none;place-items:center;background:rgba(10,8,6,.55)}
+      #grind-panel .grind-card{background:#c6c6c6;border:3px solid #555;box-shadow:inset 0 0 0 2px #fff;
+        padding:14px;width:min(94vw,440px);max-height:92dvh;box-sizing:border-box;overflow:auto;color:#222;font:600 14px system-ui}
+      #grind-panel h3{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+      </style>
+      <div class="grind-card"><h3>⚙️ Grindstone
+      <button id="grind-close" aria-label="Close grindstone">✕</button></h3>
+      <p id="grind-held"></p><div id="grind-opts"></div>
+      <p style="opacity:.75">Stripping enchantments refunds some XP and frees the item to re-enchant at the table. Combining a duplicate repairs (+5% bonus) but strips enchantments from both. The anvil keeps enchantments — for a price.</p></div>`;
+    document.body.appendChild(d);
+    grindState.panel = d;
+    d.addEventListener('click', (e) => {
+      if (e.target.id === 'grind-close' || e.target === d) { closeGrindstone(); return; }
+      const b = e.target.closest?.('.grind-opt');
+      if (!b || !grindState.open) return;
+      const { x, y, z } = grindState.open;
+      if (window.VoxGame?.isDead?.() || world.getBlock(x, y, z) !== 159 ||
+          Math.hypot(x + .5 - player.pos.x, y + .5 - player.pos.y, z + .5 - player.pos.z) > 6) {
+        closeGrindstone(); return;
+      }
+      const r = b.dataset.action === 'combine' ? grindCombine() : grindDisenchant();
+      if (!r.ok) { voxAudio.play?.('error'); addChatMessage('Voxemere', r.why); }
+      renderGrindstone();
+    });
+  }
+  grindState.open = { x: hit.x, y: hit.y, z: hit.z };
+  grindState.panel.style.display = 'grid';
+  document.exitPointerLock?.();
+  renderGrindstone();
+  voxAudio.play?.('place');
+  return true;
+}
+function closeGrindstone() {
+  grindState.open = null;
+  if (grindState.panel) grindState.panel.style.display = 'none';
+}
+document.addEventListener('keydown', (e) => {
+  if (grindState.open && (e.code === 'Escape' || e.code === 'KeyE')) {
+    e.preventDefault(); e.stopPropagation(); closeGrindstone();
+  }
+}, true);
+window.VoxGrindstone.open = openGrindstone;
+window.VoxGrindstone.close = closeGrindstone;
+window.VoxGrindstone.isOpen = () => Boolean(grindState.open);
 
 window.VoxSleep = { useBed, wake: wakeUp, isSleeping: () => sleepState.sleeping,
   isNight: isNightNow, checkAllSleeping,
@@ -6550,7 +6727,7 @@ function blastResistance(b) {
   if ([16, 17, 20, 21].includes(b)) return 100;    // water/lava
   if ([3, 9, 10].includes(b)) return 6;            // stone/brick/cobble
   if (b === 151 || b === 155 || b === 157) return 1200; // obsidian/table/anvil (Minecraft)
-  if (b === 158) return 6;                          // iron block (Minecraft)
+  if (b === 158 || b === 159) return 6;             // iron block / grindstone (Minecraft)
   if ([34, 39, 46, 52, 149].includes(b)) return 3; // ores
   if (b === 36) return 3.5;                        // furnace
   if ([4, 5, 15, 77, 78, 79, 100, 101, 102, 103, 104, 105, 106, 107, 108,
@@ -8117,7 +8294,7 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 let mouseMine = false, mousePlace = false, actionTimer = 0;
 document.addEventListener('mousedown', (e) => {
   if (!started || inventoryOpen || isTouch) return;
-  if (e.target.closest?.('button,input,select,textarea,a,#inventory-panel,#chat-box,#online-panel,.cat-panel,#help-panel')) return;
+  if (e.target.closest?.('button,input,select,textarea,a,#inventory-panel,#chat-box,#online-panel,.cat-panel,#help-panel,#chest-panel,#enchant-panel,#anvil-panel,#grind-panel')) return;
   voxAudio.unlock?.();
   if (document.pointerLockElement !== canvas) {
     canvas.requestPointerLock?.()?.catch?.(() => {});
@@ -8906,6 +9083,7 @@ const voxGameHooks = {
     localCharacter.anim.emoteSeq=(localCharacter.anim.emoteSeq||0)+1; },
   onDeath: (by, keepInventory) => { killCharacter(localCharacter); dismountBoat(false);
     toggleInventory(false); player.burning = 0; player.air = 15;
+    closeChest(); closeEnchant(); closeAnvil(); closeGrindstone();
     document.body.classList.remove('chat-open');
     document.getElementById('chat-suggest')?.classList.add('hidden');
     if (!keepInventory && !creativeMode) { // Minecraft default: death drops everything
@@ -8919,6 +9097,7 @@ const voxGameHooks = {
       syncInv(); saveInventory(); renderHotbar(); renderInventory();
       window.VoxGame?.renderHud?.();
       xpTotal = 0; renderXP();
+      savePlayerState(); // flush cleared inventory/XP: quit+restart must not resurrect pre-death gear
     } },
   onRespawn: () => { reviveCharacter(localCharacter); player.burning = 0; player.air = 15;
     spawnProtectUntil = performance.now() + 5000; },
@@ -8933,6 +9112,8 @@ const voxUIHooks = {
   },
   setCamera: (mode) => setCameraMode(mode === 'first' ? 0 : mode === 'front' ? 2 : 1),
   quitToMenu: () => {
+    savePlayerState(); saveDropsNow(); // flush before started=false blocks saves
+    closeChest(); closeEnchant(); closeAnvil(); closeGrindstone();
     started = false;
     document.body.classList.add('menu-open');
     startCard.classList.remove('hidden');
@@ -9424,7 +9605,7 @@ chatForm.addEventListener('submit', async (e) => {
       } else {
         const id = blockIdFromName(fillMatch[7]);
         if (id === null) addChatMessage('Voxemere', `Unknown block: ${fillMatch[7]}`);
-        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
+        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
         else {
           const res = world.fill(c1[0], c1[1], c1[2], c2[0], c2[1], c2[2], id);
           addChatMessage('Voxemere', res.ok
@@ -9670,7 +9851,7 @@ window.visualViewport?.addEventListener('resize', onResize);
       .filter(([id, b]) => b.name !== 'air' && (forGive
         ? ![16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115,136,137,138,139,140,141].includes(+id)
         // setblock/fill: only placeable world ids + air (0.0.0.64)
-        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,136,137,138,139,140,141,147,149,151,152,155,156,157,158].includes(+id))))
+        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,136,137,138,139,140,141,147,149,151,152,155,156,157,158,159].includes(+id))))
       .map(([, b]) => b.name.replace(/ /g, '_'))), ...(forGive ? [] : ['air'])];
     let list = [];
     if (cmd === 'gamemode' && argIndex === 0) list = ['survival','creative','adventure','spectator'];
@@ -9764,6 +9945,7 @@ function renderXP() {
 }
 let xpFlashTimer = 0;
 function gainXP(n) {
+  if (creativeMode) return; // Minecraft: creative earns no XP to spend in survival
   document.body.classList.add('xp-flash');
   clearTimeout(xpFlashTimer);
   xpFlashTimer = setTimeout(() => document.body.classList.remove('xp-flash'), 2600);
