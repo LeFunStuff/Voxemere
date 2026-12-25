@@ -14,12 +14,14 @@ export const PRESET_AVATARS = [
   { name: 'Midnight', top: '#312e81', legs: '#111827', accent: '#a5b4fc', skin: '#e8b08a', hair: '#030712', accessory: 'crown' }
 ];
 
-const settings = {
-  sensitivity: 1,
-  volume: 0.8,
-  muted: false,
-  camera: 'third'
-};
+const settings = (() => {
+  const base = { sensitivity: 1, volume: 0.8, muted: false, camera: 'third' };
+  try { return { ...base, ...JSON.parse(localStorage.getItem('vox-ui-settings') || '{}') }; }
+  catch { return base; }
+})();
+function saveSettings() {
+  try { localStorage.setItem('vox-ui-settings', JSON.stringify(settings)); } catch {}
+}
 
 function injectStyles() {
   if (document.getElementById('vox-ui-styles')) return;
@@ -139,17 +141,17 @@ function openSettings(hooks) {
   sens.addEventListener('input', () => {
     settings.sensitivity = Number(sens.value);
     panel.querySelector('#vox-sens-val').textContent = `${settings.sensitivity.toFixed(1)}×`;
-    hooks.onSettings?.({ ...settings });
+    saveSettings(); hooks.onSettings?.({ ...settings });
   });
   const vol = panel.querySelector('#vox-vol');
   vol.addEventListener('input', () => {
     settings.volume = Number(vol.value);
     panel.querySelector('#vox-vol-val').textContent = `${Math.round(settings.volume * 100)}%`;
-    hooks.onSettings?.({ ...settings });
+    saveSettings(); hooks.onSettings?.({ ...settings });
   });
   panel.querySelector('#vox-mute').addEventListener('change', (e) => {
     settings.muted = e.target.checked;
-    hooks.onSettings?.({ ...settings });
+    saveSettings(); hooks.onSettings?.({ ...settings });
   });
   panel.querySelector('#vox-cam-third').addEventListener('click', () => {
     settings.camera = 'third'; hooks.setCamera?.('third');
@@ -178,11 +180,13 @@ function openPlayerList(hooks) {
   const players = hooks.players?.() || [];
   panel = document.createElement('div');
   panel.className = 'vox-panel';
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const rows = players.length
     ? players.map((p) =>
         `<div style="display:flex;justify-content:space-between;padding:8px 4px;` +
         `border-bottom:1px solid rgba(23,32,42,.1);font-weight:750">` +
-        `<span>${p.username}${p.gamemode ? ' · ' + p.gamemode : ''}</span><span>❤️ ${p.health ?? '—'} · ${p.ping ?? '—'} ms</span></div>`
+        `<span>${esc(p.username)}${p.gamemode ? ' · ' + esc(p.gamemode) : ''}</span><span>❤️ ${p.health ?? '—'} · ${p.ping ?? '—'} ms</span></div>`
       ).join('')
     : '<p style="font-weight:700">Nobody else online yet.</p>';
   panel.innerHTML = `<h2>Players online (${players.length})</h2>${rows}
@@ -193,6 +197,7 @@ function openPlayerList(hooks) {
 
 export function initVoxUI(hooks = {}) {
   injectStyles();
+  hooks.onSettings?.({ ...settings }); // apply persisted sensitivity/volume/mute
   buildPresetGallery();
 
   // Pause/settings + player-list buttons (top-right, below online panel).
@@ -223,9 +228,17 @@ export function initVoxUI(hooks = {}) {
   document.addEventListener('fullscreenchange', () => {
     window.dispatchEvent(new Event('resize'));
   });
+  let tabListOpen = false;
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape' && panel) closePanel();
-    if (e.code === 'Tab') { e.preventDefault(); openPlayerList(hooks); }
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') ||
+      document.activeElement?.isContentEditable;
+    if (e.code === 'Tab' && !typing && !e.repeat) {
+      e.preventDefault(); tabListOpen = true; openPlayerList(hooks);
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Tab' && tabListOpen) { tabListOpen = false; closePanel(); }
   });
 
   window.VoxUI = {
