@@ -194,6 +194,13 @@ export const BLOCKS = {
   // melee/arrow damage. No offhand in Voxemere yet, so it blocks from
   // the main hand (documented simplification).
   80: { name: 'shield',             tiles: { top: 6,  side: 6, bottom: 6  }, solid: false, opaque: false, item: true },
+  // Fishing (0.0.0.59, Minecraft): rod + fish. Raw fish eat for +2
+  // hunger, cooked (furnace) for +5/+6. Items only, never world cells.
+  81: { name: 'fishing rod',        tiles: { top: 6,  side: 6, bottom: 6  }, solid: false, opaque: false, item: true, tool: 'fishing_rod', tier: 'rod' },
+  82: { name: 'cod',                tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, food: 2 },
+  83: { name: 'cooked cod',         tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, food: 5 },
+  84: { name: 'salmon',             tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, food: 2 },
+  85: { name: 'cooked salmon',      tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, food: 6 },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
