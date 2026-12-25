@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.109**
+**Version 0.0.0.110**
 
 ## Play
 
@@ -11,6 +11,32 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.110
+
+- **Compass + clock (Minecraft).** Redstone ore generates deep
+  underground (iron pickaxe or better, drops 4–5 redstone dust,
+  1–5 XP; Fortune boosts it, smelting the ore gives 1 dust, and a
+  journeyman cleric sells 2 dust per emerald). 4 iron ingots + 1
+  dust crafts a **compass**: hold it (either hand) and the needle —
+  on the HUD dial and on the item in your hand — points at world
+  spawn (the `/setworldspawn` point when set), with the distance
+  shown. 4 gold ingots + 1 dust crafts a **clock**: the dial tracks
+  the sun (up at noon, down at midnight) and labels dawn/day/dusk/
+  night. 9 dust compacts into a block of redstone and back.
+  Simplification, documented: no redstone circuitry yet — dust is a
+  crafting ingredient for now. Both players should update together:
+  a 0.0.0.109 client doesn't know ids 199–203 and will delete those
+  stacks on save.
+- **Audit fixes.** Save export no longer leaks other identities'
+  player/inventory stores (only yours, identity scrubbed); a slow
+  Supabase restore can't revert progress made while it loaded;
+  `/give` overflow drops split into stack-sized drops instead of
+  vanishing on reload; died-before-reload respawns at your bed/world
+  spawn; removed-objective scores are pruned on sync and ghost
+  remote scores refused; chest revisions from a fast-clock peer are
+  clamped; pick-block on water/lava gives the bucket; `schema.sql`
+  no longer rejects modern edits on a fresh setup.
 
 ## What's new in 0.0.0.109
 
