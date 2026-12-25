@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.43**
+**Version 0.0.0.44**
 
 ## Play
 
@@ -11,6 +11,27 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.44
+
+- Inventory search now gives feedback in survival too: matches get a
+  green outline (even on the selected slot), non-matches dim hard, and
+  the hint line says how many matches (or "No matches").
+- Chat autocomplete no longer stays on screen covering the HUD after
+  chat is closed.
+- Update banner no longer touches/overlaps the chat toggle in
+  landscape: it sits centred below the top button row and hides while
+  chat or inventory is open.
+- Minecraft damage gamerules: /gamerule fallDamage, drowningDamage and
+  fireDamage (all default true, persisted like the others).
+- Command validation: /tp, /spawnpoint and /setworldspawn reject
+  positions outside the world instead of stranding you in the void
+  (and bad saved spawns from before self-heal on load); /fill,
+  /setblock and /clone reject out-of-build-height positions;
+  /xp set rejects negative amounts; /give counts and /xp amounts must
+  be whole numbers; /effect and /weather reject invalid durations;
+  /time set with negative ticks wraps around the day; empty /say and
+  /me show usage instead of broadcasting nothing.
 
 ## What's new in 0.0.0.43
 
