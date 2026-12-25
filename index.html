@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.79</title>
+<title>Voxemere 0.0.0.80</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1497,7 +1497,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.79</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.80</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1567,7 +1567,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.79</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.80</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1662,7 +1662,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.79 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.80 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1695,7 +1695,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.79';
+<script>window.__VOX_VERSION='0.0.0.80';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1718,7 +1718,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.79';
+const VOXEMERE_VERSION = '0.0.0.80';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -4620,8 +4620,13 @@ function saveChests() {
   catch { /* private mode */ }
 }
 function bumpChestRev(x, y, z) {
+  // Timestamp revs (0.0.0.80): per-device counters collided when both
+  // players edited the same chest from the same base rev (both made
+  // rev N+1, the guard rejected one, contents silently diverged).
+  // Epoch-ms revs are monotonic per device and comparable across
+  // devices; legacy small counters always lose to a timestamp.
   const k = chestKey(x, y, z);
-  chestRevs[k] = (Number(chestRevs[k]) || 0) + 1;
+  chestRevs[k] = Math.max(Date.now(), (Number(chestRevs[k]) || 0) + 1);
   return chestRevs[k];
 }
 function getChest(x, y, z) {
@@ -4750,7 +4755,7 @@ window.VoxChest = { open: openChest, close: closeChest,
     if (!Array.isArray(list)) return 0;
     let applied = 0;
     for (const entry of list.slice(0, 512))
-      if (window.VoxChest.onRemote(entry)) applied++;
+      if (window.VoxChest.onRemote({ ...entry, snapshot: true })) applied++;
     return applied;
   },
   onRemote: (payload) => {
@@ -4763,9 +4768,14 @@ window.VoxChest = { open: openChest, close: closeChest,
     if (rev && rev <= localRev) return false;
     if (!rev && localRev) return false; // legacy sender, we know newer
     // A stale/late broadcast must not resurrect contents where the
-    // chest itself is gone (0.0.0.64). Empty payloads still clear.
+    // chest itself is gone (0.0.0.64) — but on join the chest BLOCK
+    // may not have arrived from the region fetch yet, and dropping
+    // the snapshot lost the contents for good (0.0.0.80). Hold
+    // contents for unknown cells: if the block never becomes a
+    // chest, the edit listener / spill path deletes them, and the
+    // rev guard stops stale copies either way. Empty payloads clear.
     if (slots.some(Boolean) && typeof world !== 'undefined' && world?.getBlock &&
-        world.getBlock(x, y, z) !== 100) return false;
+        world.getBlock(x, y, z) !== 100 && !payload.snapshot) return false;
     const clean = slots.slice(0, 27).map(cleanSlot);
     while (clean.length < 27) clean.push(null);
     if (clean.some(Boolean)) chests[chestKey(x, y, z)] = clean;
@@ -5908,7 +5918,7 @@ function explodeCreeper(sh) {
 // ripple. Player-lit TNT craters even with mobGriefing off
 // (Minecraft: that rule only stops mobs).
 const primedTnt = []; let tntSeq = 0;
-function spawnPrimedTnt(id, x, y, z, fuseMs, owner) {
+function spawnPrimedTnt(id, x, y, z, fuseMs, owner, vel, fuseEndsAt) {
   if (primedTnt.some((t) => t.id === id) || primedTnt.length >= 64) return null;
   const grp = new THREE.Group();
   const bodyMat = new THREE.MeshLambertMaterial({ color: 0xc22e22 });
@@ -5923,8 +5933,13 @@ function spawnPrimedTnt(id, x, y, z, fuseMs, owner) {
   grp.position.set(x, y, z); scene.add(grp);
   const t = { id, owner, mesh: grp, bodyMat,
     pos: new THREE.Vector3(x, y, z),
-    vel: new THREE.Vector3((Math.random() - .5) * 0.8, 2.4, (Math.random() - .5) * 0.8),
-    fuseEnd: performance.now() + fuseMs, fuseMs };
+    // Primer's velocity verbatim (0.0.0.80): re-randomising per client
+    // put the flashing entity in a different place on each screen.
+    vel: vel && [vel.x, vel.y, vel.z].every(Number.isFinite)
+      ? new THREE.Vector3(vel.x, vel.y, vel.z)
+      : new THREE.Vector3((Math.random() - .5) * 0.8, 2.4, (Math.random() - .5) * 0.8),
+    fuseEnd: performance.now() + fuseMs, fuseMs,
+    fuseEndsAt: Number.isFinite(fuseEndsAt) ? fuseEndsAt : Date.now() + fuseMs };
   primedTnt.push(t);
   if (Math.hypot(x - player.pos.x, z - player.pos.z) < 32) voxAudio.play?.('tntfuse');
   return t;
@@ -5933,9 +5948,11 @@ function primeTnt(x, y, z, fuseMs = 4000) {
   if (world.getBlock(x, y, z) !== 147) return false;
   world.setBlock(x, y, z, 0, { broadcast: true });
   const id = `${myNetId()}:tnt${++tntSeq}`;
-  spawnPrimedTnt(id, x + .5, y, z + .5, fuseMs, myNetId());
+  const t = spawnPrimedTnt(id, x + .5, y, z + .5, fuseMs, myNetId());
   window.VoxHandles?.broadcast?.('mob', { kind: 'tnt', id, owner: myNetId(),
-    pos: { x: x + .5, y, z: z + .5 }, fuseMs });
+    pos: { x: x + .5, y, z: z + .5 }, fuseMs,
+    vel: t ? { x: t.vel.x, y: t.vel.y, z: t.vel.z } : null,
+    fuseEndsAt: t ? t.fuseEndsAt : Date.now() + fuseMs });
   return true;
 }
 function useFlintSteel() {
@@ -6446,13 +6463,28 @@ window.VoxMobs = {
       return;
     }
     if (p.kind === 'tnt') { // remote primed TNT: render the fuse entity; owner detonates
-      if (p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite) && p.owner !== myNetId())
+      if (p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite) && p.owner !== myNetId()) {
+        // Same hop + same fuse end as the primer (0.0.0.80), so the
+        // entity rests where it will actually detonate.
+        const left = Number.isFinite(p.fuseEndsAt)
+          ? p.fuseEndsAt - Date.now() : Number(p.fuseMs) || 4000;
         spawnPrimedTnt(String(p.id || ''), p.pos.x, p.pos.y, p.pos.z,
-          Math.min(10000, Math.max(100, Number(p.fuseMs) || 4000)), p.owner);
+          Math.min(10000, Math.max(100, left)), p.owner, p.vel, p.fuseEndsAt);
+      }
       return; }
-    if (p.kind === 'explode') { // remote creeper blast: visual only here
-      if (p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite))
+    if (p.kind === 'explode') { // remote blast: visual here; clear stale primed mesh
+      if (p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite)) {
         explosionVisual(p.pos.x, p.pos.y, p.pos.z);
+        for (let i = primedTnt.length - 1; i >= 0; i--) {
+          const t = primedTnt[i];
+          if (t.owner === p.owner &&
+              Math.hypot(t.pos.x - p.pos.x, t.pos.y + 0.5 - p.pos.y, t.pos.z - p.pos.z) < 3.5) {
+            scene.remove(t.mesh);
+            t.mesh.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
+            primedTnt.splice(i, 1);
+          }
+        }
+      }
       return; }
     if (p.kind === 'egg') { // owner's chicken laid: drop is client-local
       const layer = sheepFlock.get(p.id);
@@ -7793,6 +7825,15 @@ window.VoxWorld = world;
       const checked = new Set();
       for (const [x, y, z, prev] of cells) {
         if (prev === 100 && world.getBlock(x, y, z) !== 100) spillChest(x, y, z, drop);
+        // Fresh chest placement starts empty (0.0.0.80): clear any
+        // held snapshot contents for this cell. Resync arrivals are
+        // exempt — there the held snapshot IS this chest's contents,
+        // the block just loaded after them.
+        if (prev !== 100 && world.getBlock(x, y, z) === 100 && !e.resync &&
+            chests[chestKey(x, y, z)]) {
+          delete chests[chestKey(x, y, z)];
+          bumpChestRev(x, y, z); saveChests();
+        }
         for (const [tx, ty, tz] of [[x,y+1,z],[x+1,y,z],[x-1,y,z],[x,y,z+1],[x,y,z-1]]) {
           const k = `${tx},${ty},${tz}`;
           if (checked.has(k)) continue;
@@ -8471,24 +8512,36 @@ async function joinWorld() {
       for (const presence of leftPresences || []) removeRemotePlayer(presence.key);
     });
   await new Promise((resolve) => {
+    let everSubscribed = false;
     worldChannel.subscribe(async (status) => {
-      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        addChatMessage('Voxemere', 'Multiplayer connection hiccup — retrying…');
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        // Established sessions recover too (0.0.0.80): previously only
+        // a never-joined client retried, and CLOSED was unhandled, so
+        // a dropped socket silently ended multiplayer until reload.
+        if (everSubscribed && joinedWorld)
+          addChatMessage('Voxemere', 'Multiplayer connection hiccup — reconnecting…');
+        joinedWorld = false;
         setTimeout(() => { if (!joinedWorld) { worldChannel = null; joinWorld(); } }, 3000);
         resolve(); return; }
       if (status === 'SUBSCRIBED') {
+        const reconnected = everSubscribed;
+        everSubscribed = true;
         joinedWorld = true;
         document.body.classList.add('multiplayer');
         onlinePanel.classList.remove('hidden');
         await worldChannel.track({ username: myUsername, avatar: myAvatar, locatorColour: window.VoxLocatorColour?.get() });
         updateOnlinePanel();
-        window.__voxJoinedAt=performance.now(); addChatMessage('Voxemere', 'You joined the world.');
+        window.__voxJoinedAt=performance.now();
+        addChatMessage('Voxemere', reconnected ? 'Reconnected to the world.' : 'You joined the world.');
         // Ask peers for shared settings/chests (0.0.0.79); retry once
-        // in case the first request raced another join.
+        // in case the first request raced another join. On reconnect,
+        // also refetch block edits missed while the socket was down.
         const askSync = () => { if (joinedWorld && worldChannel)
           worldChannel.send({ type: 'broadcast', event: 'world-sync-request',
             payload: { from: myNetId() } }); };
         askSync(); setTimeout(askSync, 2500);
+        if (reconnected) world.resync?.();
+        clearInterval(window.__voxPingTimer);
         window.__voxPingTimer = setInterval(()=>{ if(joinedWorld&&worldChannel)
           worldChannel.send({type:'broadcast',event:'vox-ping',payload:{from:myNetId(),t:performance.now()}}); },5000);
         resolve();
@@ -8497,12 +8550,19 @@ async function joinWorld() {
   });
 }
 
+// Back online / tab visible again: refetch block edits that may have
+// been missed while asleep or offline (0.0.0.80; resync debounces).
+window.addEventListener('online', () => { if (joinedWorld) world.resync?.(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && joinedWorld) world.resync?.();
+});
 async function leaveWorld() {
   if (worldChannel) {
     await supabaseClient.removeChannel(worldChannel);
     worldChannel = null;
   }
   joinedWorld = false;
+  clearInterval(window.__voxPingTimer);
   document.body.classList.remove('multiplayer');
   onlinePanel.classList.add('hidden');
   for (const id of [...remotePlayers.keys()]) removeRemotePlayer(id);
