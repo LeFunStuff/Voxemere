@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.100</title>
+<title>Voxemere 0.0.0.101</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1507,7 +1507,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.100</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.101</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1578,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.100</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.101</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1673,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.100 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.101 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1712,10 +1712,10 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>⚒️ Anvil: 9 iron ingots = an iron block; 3 iron blocks + 4 ingots = an anvil. Gold, diamond, emerald, lapis and coal also compact 9-to-1 into storage blocks (and back). Hold damaged/enchanted gear and use it — repair with its material (each unit restores 25%, 1 XP level), combine a duplicate (each candidate is listed with its durability/enchantments — you pick which one is consumed; two enchanted books merge too), or rename it (enchanted books can be renamed as well). Renamed gear keeps its name through saves, chests and death drops</li>
 <li>⚙️ Grindstone: 2 sticks + 1 stone slab + 2 planks. Hold enchanted gear and use it to strip the enchantments (and name) back off for some XP — handy before re-enchanting at the table. Combining a duplicate on the grindstone repairs it (durabilities add + 5% bonus) but strips enchantments from both, also refunding XP. No XP cost, unlike the anvil</li>
 <li>🏖️ Sand &amp; gravel obey gravity: mine the block under a sand/gravel column (or place sand in mid-air) and it falls as a block, stacking up where it lands — it falls through water, and landing on a torch or bottom slab breaks it back into an item (the classic trick). Anvils fall too — and hurt whatever they land on. Don't stand under it: buried heads suffocate</li>
-<li>💧 Water: two water sources side by side make an infinite source — a flowing block touching two sources (with a solid block or source underneath) becomes a source itself, so a 2×2 pool never runs dry (lava never does this). Water and lava flow through open doors, gates and trapdoors, ladders and fences, and wash away torches, crops and sugar cane; closed doors and solid blocks dam them</li>
+<li>💧 Water: buckets pour where you aim (pouring into a source just empties the bucket; only a falling MLG pours at your feet), and an empty bucket scoops the sea only when you aim at its surface or swim in it — caves under the seabed are dry. Two water sources side by side make an infinite source — a flowing block touching two sources (with a solid block or source underneath) becomes a source itself, so a 2×2 pool never runs dry (lava never does this). Water and lava flow through open doors, gates and trapdoors, ladders and fences, and wash away torches, crops and sugar cane; closed doors and solid blocks dam them</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.100';
+<script>window.__VOX_VERSION='0.0.0.101';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1738,7 +1738,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.100';
+const VOXEMERE_VERSION = '0.0.0.101';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -4679,8 +4679,7 @@ function updateDrops(dt) {
       spawnParticles(Math.floor(d.pos.x), Math.floor(d.pos.y), Math.floor(d.pos.z), 20);
       removeDrop(d); continue;
     }
-    const oceanDrop = d.pos.y < 12.82 && d.pos.y > 4 &&
-      Boolean(world?.groundHeight) && world.groundHeight(d.pos.x, d.pos.z) < 12;
+    const oceanDrop = Boolean(world?.oceanAt?.(d.pos.x, d.pos.y, d.pos.z)); // above seabed only, not caves (0.0.0.101)
     const dropInWater = oceanDrop || Boolean(world?.isWater?.(d.pos.x, d.pos.y, d.pos.z));
     // Floor BELOW the drop (groundHeight is the canopy/roof top and
     // teleported drops under trees onto the leaves).
@@ -4926,8 +4925,24 @@ function rayWaterSource() {
   }
   return null;
 }
-function swapBucket(fromId, toId) {
-  if (creativeMode) return;
+function scoopOcean() {
+  // Empty bucket on the fake ocean (0.0.0.101): you must actually be
+  // aiming at the sea surface within reach, or be in the sea looking
+  // not-up. The old check (lowland + below y13.4) scooped water out of
+  // dry caves, houses and shore walls.
+  if (!world?.oceanAt) return false;
+  const d = lookDir(), e = eyePos(), reach = creativeMode ? 5 : BLOCK_REACH;
+  if (d.y < -0.05) { // ray meets the surface plane, unoccluded?
+    const t = (12.82 - e.y) / d.y;
+    const wall = world.raycastBlock?.(e, d, reach, { mode: 'physical' });
+    if (t > 0 && t <= reach && (!wall || t < wall.dist) &&
+        world.oceanAt(e.x + d.x * t, 12.7, e.z + d.z * t)) return true;
+  }
+  return d.y < 0.35 && (world.oceanAt(player.pos.x, player.pos.y + 0.35, player.pos.z) ||
+    world.oceanAt(e.x, e.y, e.z));
+}
+function swapBucket(fromId, toId, fillInCreative = false) {
+  if (creativeMode && !fillInCreative) return; // creative pour keeps the filled bucket; scooping fills it (Minecraft)
   const idx = 27 + inventory.selected;
   if (inventory.slots[idx]?.id === fromId) inventory.slots[idx] = { id: toId, count: 1 };
   else { invAdd(fromId, -1); invAdd(toId, 1); }
@@ -4961,7 +4976,8 @@ function waterSurfaceY(x, z, fallbackY) {
   for (let y = Math.floor(fallbackY) + 2; y > Math.floor(fallbackY) - 6; y--) {
     if (world?.isWater?.(x, y, z)) return y + 0.82;
   }
-  if (world?.groundHeight && world.groundHeight(x, z) < 12) return 12.82; // ocean
+  const oTop = world?.oceanTop?.(x, z);
+  if (oTop !== null && oTop !== undefined && fallbackY >= oTop - 1.5) return 12.82; // ocean, not a cave under it
   return null;
 }
 function placeBoat() {
@@ -4969,7 +4985,7 @@ function placeBoat() {
   const x = player.pos.x + d.x * 2.2, z = player.pos.z + d.z * 2.2;
   const surf = waterSurfaceY(x, z, player.pos.y);
   const y = surf !== null ? surf - 0.18
-    : (world?.groundHeight ? world.groundHeight(x, z) : player.pos.y);
+    : (world?.floorHeight ? world.floorHeight(x, player.pos.y + 0.5, z) + 1 : player.pos.y); // cave floor, not the roof
   const mesh = makeBoatMesh();
   mesh.position.set(x, y, z);
   const heading = Math.atan2(-d.x, -d.z) + Math.PI;
@@ -5024,7 +5040,7 @@ function stepBoat(dt, input) {
   else { boat.mesh.position.x = nx; boat.mesh.position.z = nz; }
   const surf = waterSurfaceY(boat.mesh.position.x, boat.mesh.position.z, boat.mesh.position.y);
   const targetY = surf !== null ? surf - 0.18
-    : (world?.groundHeight ? world.groundHeight(boat.mesh.position.x, boat.mesh.position.z) : boat.mesh.position.y);
+    : (world?.floorHeight ? world.floorHeight(boat.mesh.position.x, boat.mesh.position.y + 0.5, boat.mesh.position.z) + 1 : boat.mesh.position.y);
   boat.bob += dt * 2.2;
   boat.mesh.position.y += (targetY + Math.sin(boat.bob) * 0.045 - boat.mesh.position.y) * (1 - Math.exp(-6 * dt));
   boat.mesh.rotation.y = boat.heading;
@@ -5053,8 +5069,7 @@ window.VoxBoats = { list: () => boats.map((b) => ({ x: b.mesh.position.x, y: b.m
 function headInWater() {
   const eyeY = player.pos.y + EYE_HEIGHT;
   if (world?.isWater?.(player.pos.x, eyeY, player.pos.z)) return true;
-  return eyeY < 12.82 && player.pos.y > 4 &&
-    (world?.groundHeight ? world.groundHeight(player.pos.x, player.pos.z) < 12 : false);
+  return Boolean(world?.oceanAt?.(player.pos.x, eyeY, player.pos.z)); // dry caves under the seabed don't drown you
 }
 function updateSurvival(dt) {
   if (player.air === undefined) player.air = 15;
@@ -5440,18 +5455,36 @@ function placeBlock(repeat = false) {
     return;
   }
   if (id === 19 || id === 16 || id === 22 || id === 20) { // bucket: place fluid source (MLG!)
+    const fluidId = (id === 22 || id === 20) ? 20 : 16;
+    // Cells a bucket may pour into (Minecraft): air, flowing fluid, and
+    // the wash-away set (torch/crops/cane) the stream would remove anyway.
+    const pourable = (b) => b === 0 || b === 17 || b === 21 ||
+      b === 38 || b === 152 || (b >= 95 && b <= 97) || (b >= 136 && b <= 141);
     const hit = currentTarget();
     let cell = hit ? { x: hit.x + hit.nx, y: hit.y + hit.ny, z: hit.z + hit.nz } : null;
-    if (!cell || ![0, 17, 21].includes(world.getBlock(cell.x, cell.y, cell.z))) {
-      // Falling fallback: drop it at/under your feet so MLG timing is forgiving.
+    if (cell && world.getBlock(cell.x, cell.y, cell.z) === fluidId) {
+      // Pouring into a source of the same fluid empties the bucket into
+      // it (Minecraft) — it must not dump a second source at your feet.
+      voxAudio.play?.('place');
+      if (id === 19) swapBucket(19, 18); if (id === 22) swapBucket(22, 18);
+      return;
+    }
+    if (cell && !pourable(world.getBlock(cell.x, cell.y, cell.z)) &&
+        ![16, 20].includes(world.getBlock(cell.x, cell.y, cell.z))) {
+      voxAudio.play?.('error'); return; // aimed at a solid face: fail honestly, keep the bucket
+    }
+    if (!cell) {
+      // No block in reach: only the falling MLG fallback pours at your
+      // feet. Standing on the ground aiming at the sky does nothing,
+      // like Minecraft (0.0.0.101 — it used to dump water at your feet).
+      if (player.grounded || flying || player.vel.y > -3) { voxAudio.play?.('error'); return; }
       const fx = Math.floor(player.pos.x), fz = Math.floor(player.pos.z);
-      cell = null;
       for (const fy of [Math.floor(player.pos.y), Math.floor(player.pos.y) - 1]) {
-        if ([0, 17, 21].includes(world.getBlock(fx, fy, fz))) { cell = { x: fx, y: fy, z: fz }; break; }
+        if (pourable(world.getBlock(fx, fy, fz))) { cell = { x: fx, y: fy, z: fz }; break; }
       }
       if (!cell) { voxAudio.play?.('error'); return; }
     }
-    if (!world.setBlock(cell.x, cell.y, cell.z, (id === 22 || id === 20) ? 20 : 16, { broadcast: true })) { voxAudio.play?.('error'); return; } // top of world: keep the bucket
+    if (!world.setBlock(cell.x, cell.y, cell.z, fluidId, { broadcast: true })) { voxAudio.play?.('error'); return; } // top of world: keep the bucket
     world.updateWater?.(1); // flow immediately
     spawnParticles(cell.x, cell.y, cell.z, 8);
     voxAudio.play?.('place');
@@ -5467,11 +5500,11 @@ function placeBlock(repeat = false) {
   if (id === 18) { // empty bucket: pick up a water source (or scoop the ocean)
     const src = rayWaterSource();
     if (src) {
-      world.setBlock(src.x, src.y, src.z, 0, { broadcast: true });
+      if (!world.setBlock(src.x, src.y, src.z, 0, { broadcast: true })) { voxAudio.play?.('error'); return; }
       world.updateWater?.(1);
-      voxAudio.play?.('place'); swapBucket(18, src.block === 20 ? 22 : 19); return;
+      voxAudio.play?.('place'); swapBucket(18, src.block === 20 ? 22 : 19, true); return;
     }
-    if (player.pos.y < 13.4 && lookDir().y < 0.2 && world.groundHeight(player.pos.x, player.pos.z) < 12) { voxAudio.play?.('place'); swapBucket(18, 19); return; }
+    if (scoopOcean()) { voxAudio.play?.('place'); swapBucket(18, 19, true); return; }
     voxAudio.play?.('error'); return;
   }
   const hit = currentTarget();
@@ -6883,7 +6916,8 @@ function updateArrows(dt) {
       spawnParticles(Math.floor(a.pos.x), Math.floor(a.pos.y), Math.floor(a.pos.z), 20);
       removeArrowAt(i); continue;
     }
-    const inWater = Boolean(world?.isWater?.(a.pos.x, a.pos.y, a.pos.z));
+    const inWater = Boolean(world?.isWater?.(a.pos.x, a.pos.y, a.pos.z) ||
+      world?.oceanAt?.(a.pos.x, a.pos.y, a.pos.z)); // sea drags arrows too
     const speed = a.vel.length();
     const steps = Math.max(1, Math.min(48, Math.ceil(speed * dt / 0.22)));
     const sdt = dt / steps;
@@ -7718,8 +7752,7 @@ function milkCow() { // empty bucket on a cow -> milk bucket (Minecraft)
   if (hit.sheep.baby) { voxAudio.play?.('error');
     addChatMessage('Voxemere', '🐄 Baby cows can\'t be milked yet.'); return true; }
   swingViewmodel(true);
-  if (!creativeMode) swapBucket(18, 128); // milk lands in the hand used
-  else showBlockName(128);
+  swapBucket(18, 128, true); // milk lands in the hand used (creative fills too)
   voxAudio.play?.('moo');
   addChatMessage('Voxemere', '🥛 Milked the cow (+milk bucket — drink it to clear effects)');
   return true;
@@ -8676,6 +8709,7 @@ function updateSheep(dt) {
       let enderCalm = false;
       if (sh.type === 'enderman') {
         const wet = world?.isWater?.(sh.pos.x, sh.pos.y + 0.4, sh.pos.z) ||
+          world?.oceanAt?.(sh.pos.x, sh.pos.y + 0.4, sh.pos.z) ||
           (window.VoxWeather?.raining?.() && !(() => {
             const bx = Math.floor(sh.pos.x), bz = Math.floor(sh.pos.z);
             for (let y = Math.floor(sh.pos.y) + 3; y < 48; y++)
@@ -10113,8 +10147,9 @@ function inWaterNow() {
   if (!world) return false;
   const p = player.pos;
   if (world.isWater?.(p.x, p.y + 0.35, p.z) || world.isWater?.(p.x, p.y + 1.1, p.z)) return true;
-  // Ocean plane (visual water at y=12.82 over lowlands) also swims.
-  return p.y < 12.55 && p.y > 4 && (world.groundHeight ? world.groundHeight(p.x, p.z) < 12 : false);
+  // Ocean plane (visual water at y=12.82 over lowlands) also swims —
+  // but only in the column above the seabed, never in a cave under it.
+  return Boolean(world.oceanAt?.(p.x, p.y + 0.35, p.z));
 }
 function step(dt) {
   if (window.VoxGame?.isDead?.()) { player.vel.set(0, 0, 0); return; } // dead: no move/mine/place
@@ -11621,8 +11656,7 @@ function frame(now) {
     renderer.toneMappingExposure = window.VoxEffects?.active?.('night_vision') ? 1.55 : 1.02;
     scene.fog.color.copy(sky.material.uniforms.horizon.value); // sky-matched fog
     sky.material.uniforms.sunCol.value.setHex(0xfff2c4).lerp(SUN_DUSK, dusk * 0.8);
-    const uw = started && ((camera.position.y < 12.82 && player.pos.y < 13.5 &&
-      world?.groundHeight?.(camera.position.x, camera.position.z) < 12) ||
+    const uw = started && (world?.oceanAt?.(camera.position.x, camera.position.y, camera.position.z) ||
       world?.isWater?.(camera.position.x, camera.position.y, camera.position.z));
     if (frame._uw !== uw) { frame._uw = uw;
       document.getElementById('underwater').style.opacity = uw ? '1' : '0'; }
