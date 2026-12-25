@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.64</title>
+<title>Voxemere 0.0.0.65</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1497,7 +1497,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.64</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.65</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1567,7 +1567,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.64</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.65</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1662,7 +1662,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.64 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.65 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1682,13 +1682,14 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Fishing: craft a rod (3 sticks + 2 string), right-click / tap water to cast, wait for the splash and bobber dip, then use the rod again quickly to reel in cod/salmon (+XP). Cook fish beside a furnace for much better food. Rain makes fish bite faster</li>
 <li>Door: craft 3 oak doors from 6 planks — place one in a doorway (it is 2 blocks tall and faces you), right-click / tap it to open or close it; axes chop doors fastest</li>
 <li>Trapdoor: craft 2 oak trapdoors from 6 planks — place one over a hole or against a wall, right-click / tap it to swing it open or closed; axes chop trapdoors fastest</li>
+<li>Stairs &amp; slabs: 6 planks craft 4 oak stairs, 3 planks craft 6 oak slabs — stairs face you and you walk up them without jumping; slabs are half blocks (click an underside or the top half of a side for a top slab, stack two in one cell for a double slab)</li>
 <li>Bed: craft white wool from 4 string, then a red bed from 3 wool + 3 planks — use it to set your respawn point, and sleep in it at night (or in a thunderstorm) to skip to dawn; everyone online has to sleep. Move to get up</li>
 <li>Torches: craft 4 from 1 coal/charcoal + 1 stick — they light the dark (place on/against a solid block; mining the support pops them off)</li>
 <li>Ladders: craft 3 from 7 sticks and place them against a wall — hold W / joystick forward (or Jump) to climb, Crouch to hold on, let go to slide down slowly. Mining the wall pops them off</li>
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.64';
+<script>window.__VOX_VERSION='0.0.0.65';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1711,7 +1712,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.64';
+const VOXEMERE_VERSION = '0.0.0.65';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2903,8 +2904,8 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6 };
-const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6 };
+const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
   { out: 15, outCount: 1, needs: { 5: 4 }, label: 'Crafting Table ← 4 Planks' },
@@ -2971,7 +2972,9 @@ const RECIPES = [
   { out: 99, outCount: 1, needs: { 98: 3, 5: 3 }, label: 'Red Bed ← 3 Wool + 3 Planks' },
   { out: 100, outCount: 1, needs: { 5: 8 }, label: 'Chest ← 8 Planks' },
   { out: 101, outCount: 3, needs: { 5: 6 }, label: '3× Oak Door ← 6 Planks' },
-  { out: 105, outCount: 2, needs: { 5: 6 }, label: '2× Oak Trapdoor ← 6 Planks' }
+  { out: 105, outCount: 2, needs: { 5: 6 }, label: '2× Oak Trapdoor ← 6 Planks' },
+  { out: 109, outCount: 4, needs: { 5: 6 }, label: '4× Oak Stairs ← 6 Planks' },
+  { out: 113, outCount: 6, needs: { 5: 3 }, label: '6× Oak Slab ← 3 Planks' }
 ];
 // Smelting (Minecraft furnace): 1 coal/charcoal smelts up to 8 items.
 const SMELT = [
@@ -2995,7 +2998,7 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'],
   90:['hoe','wood'], 91:['hoe','stone'], 92:['hoe','iron'], 93:['hoe','diamond'], 94:['hoe','gold'] };
 const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64 }; // Minecraft durability
-const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52], axe: [4,5,15,77,78,79,99,100,101,102,103,104,105,106,107,108],
+const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52], axe: [4,5,15,77,78,79,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115],
   shovel: [1,2,7,13,14,86], sword: [6,98], bow: [], shield: [], fishing_rod: [],
   hoe: [6,95,96,97] }; // hoes clear leaves/crops fast (Minecraft)
 function toolSpeed(id, block) {
@@ -3059,7 +3062,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
-  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟' };
+  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3078,6 +3081,8 @@ function itemTitle(id) {
   if (id === 100) return 'chest · use to store 27 stacks';
   if (id === 101) return 'oak door · place in a doorway, use to open/close';
   if (id === 105) return 'oak trapdoor · place over a hole, use to open/close';
+  if (id === 109) return 'oak stairs · faces you, walk up without jumping';
+  if (id === 113) return 'oak slab · half block, stack two for a double slab';
   if (id === 98) return 'white wool · craft a bed (3 wool + 3 planks)';
   if (id === 89) return 'bread · food +5 hunger';
   if (id === 87) return 'wheat seeds · plant on farmland';
@@ -3101,7 +3106,7 @@ const stackMax = (id) => [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,
 // Validate a saved/imported slot: real item id, sane count, tool-only
 // durability clamped to the Minecraft max. Garbage becomes empty.
 function cleanSlot(s) {
-  if (!s || !Number.isInteger(s.id) || !BLOCKS[s.id] || s.id <= 0 || [16,17,20,21,79,95,96,97,102,103,104,106,107,108].includes(s.id)) return null; // fluids/open gate/crops aren't items
+  if (!s || !Number.isInteger(s.id) || !BLOCKS[s.id] || s.id <= 0 || [16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115].includes(s.id)) return null; // fluids/open gate/crops aren't items
   const count = Math.floor(s.count);
   if (!Number.isFinite(count) || count <= 0) return null;
   const out = { id: s.id, count: Math.min(stackMax(s.id), count) };
@@ -3175,7 +3180,7 @@ function saveInventory() {
 }
 function invCount(id) { syncInv(); return inventory.counts[id] || 0; }
 function invAdd(id, n, opts = {}) {
-  if (!id || !BLOCKS[id] || [16,17,20,21,79,95,96,97,102,103,104,106,107,108].includes(id)) return 0; // fluids/gate/crops aren't items
+  if (!id || !BLOCKS[id] || [16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115].includes(id)) return 0; // fluids/gate/crops aren't items
   if (!Number.isFinite(n)) return 0;
   n = Math.trunc(n); if (!n) return 0; // no fractional stacks from remote give
   if (n > 0) {
@@ -3437,7 +3442,7 @@ function renderInventory() {
   document.getElementById('inv-tab-creative')?.classList.toggle('hidden', !creativeMode);
   if (creativeMode && invTab === 'creative') {
     // Creative catalogue: search all items, click = infinite stack to hand
-    const items = Object.keys(BLOCKS).filter((id) => +id > 0 && ![16,17,20,21,79,95,96,97,102,103,104,106,107,108].includes(+id) &&
+    const items = Object.keys(BLOCKS).filter((id) => +id > 0 && ![16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115].includes(+id) &&
       BLOCKS[id].name.toLowerCase().includes(q)).map((idStr) => {
       const id = +idStr;
       const d = document.createElement('div');
@@ -3623,7 +3628,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,98:.8,99:.2,100:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3};
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,98:.8,99:.2,100:2.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2};
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -3892,7 +3897,7 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
     const tierOk = (hit.block !== 39 || ['stone','iron','diamond'].includes(heldTool?.[1]))
       && (![46, 52].includes(hit.block) || ['iron','diamond'].includes(heldTool?.[1]));
     if ((!needsPick || heldTool?.[0] === 'pickaxe') && tierOk) {
-      spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, hit.block === 14 ? gravelDropId(Math.random()) : (DROP_BLOCK[hit.block] ?? hit.block), 1); // gravel: 10% flint (Minecraft)
+      spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, hit.block === 14 ? gravelDropId(Math.random()) : (DROP_BLOCK[hit.block] ?? hit.block), hit.block === 115 ? 2 : 1); // gravel: 10% flint; double slab drops 2 (Minecraft)
       if (hit.block === 1 && Math.random() < 0.125) // grass: 1-in-8 wheat seeds (Minecraft tall-grass rate)
         spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 87, 1);
       if (hit.block === 34) gainXP(2); else if (hit.block === 46) gainXP(7); // ore XP (Minecraft)
@@ -3905,7 +3910,7 @@ function pickBlock() {
   const hit = currentTarget(); if (!hit) return;
   const id = (hit.block >= 95 && hit.block <= 97) ? 87
     : hit.block === 86 ? 2
-    : (hit.block >= 102 && hit.block <= 104) ? 101 : (hit.block >= 106 && hit.block <= 108) ? 105 : hit.block === 79 ? 78 : hit.block; // crop->seeds, farmland->dirt, door/gate->item
+    : (hit.block >= 102 && hit.block <= 104) ? 101 : (hit.block >= 106 && hit.block <= 108) ? 105 : (hit.block >= 110 && hit.block <= 112) ? 109 : (hit.block === 114 || hit.block === 115) ? 113 : hit.block === 79 ? 78 : hit.block; // crop->seeds, farmland->dirt, door/gate->item
   const at = inventory.hotbar.indexOf(id);
   if (at >= 0) { inventory.selected = at; }
   else if (creativeMode) { inventory.slots[27 + inventory.selected] = { id, count: stackMax(id) }; syncInv(); }
@@ -4233,6 +4238,42 @@ function placeBlock(repeat = false) {
     return;
   }
   if (!creativeMode && invCount(id) <= 0) { voxAudio.play?.('error'); showBlockName(id); return; }
+  if (id === 109 || id === 113) { // oak stairs / slab (Minecraft shapes)
+    const hit = currentTarget();
+    if (!hit) return;
+    // Slab on slab: clicking the exposed face of a slab fills the cell
+    // into a double slab instead of placing beside it.
+    if (id === 113 && ((hit.block === 113 && hit.ny === 1) ||
+                       (hit.block === 114 && hit.ny === -1))) {
+      if (!world.setBlock(hit.x, hit.y, hit.z, 115, { broadcast: true })) { voxAudio.play?.('error'); return; }
+      blockPop(hit.x, hit.y, hit.z, true);
+      if (!creativeMode) invAdd(113, -1);
+      voxAudio.play?.('place');
+      return;
+    }
+    const x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz;
+    if (y < 0 || y >= 48) { voxAudio.play?.('error'); return; }
+    if (![0, 17, 21].includes(world.getBlock(x, y, z))) return;
+    if (Math.abs(x + .5 - player.pos.x) < PLAYER_HALF + .5 &&
+        Math.abs(z + .5 - player.pos.z) < PLAYER_HALF + .5 &&
+        y + 1 > player.pos.y && y < player.pos.y + PLAYER_HEIGHT) return; // not inside the player
+    let placeId = id;
+    if (id === 109) { // high half on the far side from the placer
+      const look = lookDir();
+      placeId = Math.abs(look.x) > Math.abs(look.z)
+        ? (look.x > 0 ? 111 : 112) : (look.z > 0 ? 109 : 110);
+    } else if (hit.ny === -1) placeId = 114; // clicked an underside: top slab
+    else if (hit.ny === 0 && firstPerson) { // side face: upper half -> top slab
+      const e = eyePos(), d = lookDir();
+      const hitY = e.y + d.y * (hit.dist || 0);
+      if (hitY - Math.floor(hitY) > 0.5) placeId = 114;
+    }
+    if (!world.setBlock(x, y, z, placeId, { broadcast: true })) { voxAudio.play?.('error'); return; }
+    blockPop(x, y, z, true);
+    if (!creativeMode) invAdd(id, -1);
+    voxAudio.play?.('place');
+    return;
+  }
   if (id === 105) { // oak trapdoor: slab in the target cell, hinge faces placer
     const hit = currentTarget();
     if (!hit) return;
@@ -5787,7 +5828,7 @@ function step(dt) {
     const ax = Math.floor(player.pos.x + wishDir.x * 0.62);
     const az = Math.floor(player.pos.z + wishDir.z * 0.62);
     const fy = Math.floor(player.pos.y + 0.1);
-    if (world.isSolid(ax, fy, az) && ![77, 78].includes(world.getBlock(ax, fy, az)) &&
+    if (world.isSolid(ax, fy, az) && ![77, 78, 109, 110, 111, 112, 113, 114, 115].includes(world.getBlock(ax, fy, az)) &&
         !world.isSolid(ax, fy + 1, az) &&
         !world.isSolid(ax, fy + 2, az)) player.jumpBuffer = Math.max(player.jumpBuffer, 0.1);
   }
@@ -6096,6 +6137,11 @@ world = createWorld({
     if (joinedWorld && worldChannel) {
       worldChannel.send({ type: 'broadcast', event: 'fill', payload: edit });
     }
+  },
+  sendBlocksEdit: (edit) => { // /clone bulk: one payload, not 32k
+    if (joinedWorld && worldChannel) {
+      worldChannel.send({ type: 'broadcast', event: 'blocks', payload: edit });
+    }
   }
 });
 world.setCreative = (on) => setCreative(on);
@@ -6267,7 +6313,8 @@ function blockIdFromName(name) {
         'gold helmet': 'golden helmet', 'gold chestplate': 'golden chestplate',
         'gold leggings': 'golden leggings', 'gold boots': 'golden boots',
         wool: 'white wool', bed: 'red bed', door: 'oak door',
-        trapdoor: 'oak trapdoor' }[n] || n;
+        trapdoor: 'oak trapdoor', stairs: 'oak stairs',
+        slab: 'oak slab' }[n] || n;
   if (n === 'air') return 0;
   const byId = parseInt(n, 10);
   if (String(byId) === n && BLOCKS[byId]) return byId;
@@ -6287,7 +6334,7 @@ const voxGameHooks = {
   },
   give: (block, count) => {
     const id = blockIdFromName(block);
-    if (!id || [16,17,20,21,79,95,96,97,102,103,104,106,107,108].includes(id)) return false; // fluids/open gate/crops aren't items
+    if (!id || [16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115].includes(id)) return false; // fluids/open gate/crops aren't items
     const fitted = invAdd(id, count);
     if (fitted < count) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, id, count - fitted, { pickupDelay: 1.2 });
     return true;
@@ -6757,6 +6804,9 @@ async function joinWorld() {
     .on('broadcast', { event: 'fill' }, ({ payload }) => {
       if (payload) world?.applyRemoteFill?.(payload);
     })
+    .on('broadcast', { event: 'blocks' }, ({ payload }) => {
+      if (payload) world?.applyRemoteBlocks?.(payload);
+    })
     .on('broadcast', { event: 'arrow' }, ({ payload }) => {
       // Remote arrow flight (visual only — shooter owns damage/pickup).
       const p = payload?.pos, v = payload?.vel;
@@ -6880,7 +6930,7 @@ chatForm.addEventListener('submit', async (e) => {
       } else {
         const id = blockIdFromName(fillMatch[7]);
         if (id === null) addChatMessage('Voxemere', `Unknown block: ${fillMatch[7]}`);
-        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
+        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
         else {
           const res = world.fill(c1[0], c1[1], c1[2], c2[0], c2[1], c2[2], id);
           addChatMessage('Voxemere', res.ok
@@ -7120,9 +7170,9 @@ window.visualViewport?.addEventListener('resize', onResize);
     const players = () => { try { return voxGameHooks.onlineNames?.() || []; } catch { return []; } };
     const blocks = (forGive = false) => [...new Set(Object.entries(BLOCKS)
       .filter(([id, b]) => b.name !== 'air' && (forGive
-        ? ![16,17,20,21,79,95,96,97,102,103,104,106,107,108].includes(+id)
+        ? ![16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115].includes(+id)
         // setblock/fill: only placeable world ids + air (0.0.0.64)
-        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108].includes(+id))))
+        : (+id <= 15 || [16,20,34,36,38,39,46,52,76,77,78,79,86,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115].includes(+id))))
       .map(([, b]) => b.name.replace(/ /g, '_'))), ...(forGive ? [] : ['air'])];
     let list = [];
     if (cmd === 'gamemode' && argIndex === 0) list = ['survival','creative','adventure','spectator'];
