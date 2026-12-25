@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.99**
+**Version 0.0.0.100**
 
 ## Play
 
@@ -11,6 +11,28 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.100
+
+- **Sand + gravel gravity (Minecraft).** Mine the block under a
+  sand/gravel column — or place sand in mid-air, `/fill` it, or
+  blow its support away — and it falls as a block, stacking where
+  it lands. It falls through water and lava, lands on slabs and
+  stairs, and landing on a torch, ladder or crop breaks it back
+  into an item (the classic torch trick). The player who made the
+  edit simulates the fall and the other player sees the same
+  falling blocks; if they disconnect mid-fall the remaining client
+  lands them. Gravity only triggers on a real block update, never
+  on terrain generation or joining, so beaches and cliffs don't
+  collapse on load. Standing under falling sand can bury you —
+  **suffocation** is real now (head in a full block, 1 HP per
+  half second, mobs included; leaves and glass don't suffocate).
+  Audit fixes folded in: sugar cane stacks no longer float when
+  their ground is removed, a door whose top half is blasted away
+  no longer orphans its bottom half, and explosions drop one door
+  per door destroyed (was one per blast). Both players
+  should update together — a 0.0.0.99 client neither sends nor
+  sees falling blocks, and sand it places floats.
 
 ## What's new in 0.0.0.99
 
