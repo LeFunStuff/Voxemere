@@ -1346,6 +1346,7 @@ export function createWorld(opts = {}) {
     if (t === null || t === undefined) { timeOffset = null; return timeOfDay(); }
     const target = ((t % 1) + 1) % 1;
     timeOffset = target * DAY_LENGTH_S - (Date.now() / 1000 % DAY_LENGTH_S);
+    if (!daylightCycle) frozenTime = target;
     return timeOfDay();
   }
   function updateSky() {
@@ -1372,7 +1373,7 @@ export function createWorld(opts = {}) {
     sunDir.x /= dl; sunDir.y /= dl; sunDir.z /= dl;
     if (lights.sun) {
       lights.sun.intensity = 0.42 + dayF * 1.45; // moonlight floor: night readable
-      if (lights.sun.color) lights.sun.color.setRGB(1, lerp(0.55, 0.97, dayF), lerp(0.35, 0.9, dayF));
+      if (lights.sun.color) lights.sun.color.setRGB(lerp(0.62,1,dayF), lerp(0.72,0.97,dayF), lerp(1,0.9,dayF));
       // Snap to a 4-block cell + time bucket: shadow map refreshes only
       // when this changes (shell gates shadowMap.needsUpdate on same key).
       const sx = Math.round(p.x / 4) * 4, sz = Math.round(p.z / 4) * 4;
@@ -1393,7 +1394,7 @@ export function createWorld(opts = {}) {
     if (skyDome) { skyDome.position.set(p.x, p.y, p.z);
       skyDome.material.uniforms.bot.value.setRGB(r, g, b);
       skyDome.material.uniforms.top.value.setRGB(r*0.55, g*0.72, Math.min(1, b*1.05)); }
-    if (waterMaterial) waterMaterial.opacity = 0.64 + Math.sin(Date.now()/700)*0.05;
+    if (waterMaterial) waterMaterial.opacity = 0.68;
     if (lavaMaterial) lavaMaterial.emissiveIntensity = 1.5 + Math.sin(Date.now()/300)*0.35;
     if (stars) {
       stars.position.set(p.x, p.y, p.z);
@@ -1427,7 +1428,7 @@ export function createWorld(opts = {}) {
     // Unload far chunks (edits overlay + procedural gen make this lossless).
     for (const [k, c] of [...chunks]) {
       if (Math.max(Math.abs(c.cx - pcx), Math.abs(c.cz - pcz)) > renderDistance + 1) {
-        if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); } if (c.waterMesh) { scene && scene.remove(c.waterMesh); c.waterMesh.geometry.dispose(); }
+        if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); } if (c.waterMesh) { scene && scene.remove(c.waterMesh); c.waterMesh.geometry.dispose(); } if (c.lavaMesh) { scene && scene.remove(c.lavaMesh); c.lavaMesh.geometry.dispose(); }
         chunks.delete(k);
       }
     }
@@ -1492,7 +1493,7 @@ export function createWorld(opts = {}) {
     if (flushTimer) clearTimeout(flushTimer);
     if (lsTimer) clearTimeout(lsTimer);
     for (const c of chunks.values()) {
-      if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); } if (c.waterMesh) { scene && scene.remove(c.waterMesh); c.waterMesh.geometry.dispose(); }
+      if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); } if (c.waterMesh) { scene && scene.remove(c.waterMesh); c.waterMesh.geometry.dispose(); } if (c.lavaMesh) { scene && scene.remove(c.lavaMesh); c.lavaMesh.geometry.dispose(); }
     }
     chunks.clear(); buildQueue.length = 0; listeners.clear();
     for (const o of [stars, sunSprite, moonSprite]) {
