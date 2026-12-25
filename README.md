@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.62**
+**Version 0.0.0.63**
 
 ## Play
 
@@ -11,6 +11,18 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.63
+
+- Oak door (Minecraft): 6 planks craft 3 doors. A door is 2 blocks
+  tall, faces you when placed, and needs solid ground under it and
+  both doorway blocks clear. Right-click / tap it (any held item) to
+  open or close it — it swings flat against the hinge edge and won't
+  close into you. Mining either half drops one door; mining the
+  ground under it pops it off as a drop. Axes chop doors fastest
+  (hardness 3). /give oak_door (or door), /setblock and /fill work;
+  doors are in the creative catalogue. Open/rotated door states are
+  world-only, like the open fence gate.
 
 ## What's new in 0.0.0.62
 
