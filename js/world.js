@@ -201,12 +201,28 @@ export const BLOCKS = {
   83: { name: 'cooked cod',         tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, food: 5 },
   84: { name: 'salmon',             tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, food: 2 },
   85: { name: 'cooked salmon',      tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, food: 6 },
+  // Farming (0.0.0.60, Minecraft): hoe grass/dirt into farmland, plant
+  // wheat seeds, crop grows young -> growing -> mature (three world ids,
+  // no per-cell metadata), harvest wheat + seeds, craft bread. Crop
+  // cells are world-only, never inventory items (like the open gate).
+  86: { name: 'farmland',           tiles: { top: 2,  side: 2,  bottom: 2  }, solid: true,  opaque: true  },
+  87: { name: 'wheat seeds',        tiles: { top: 7,  side: 7,  bottom: 7  }, solid: false, opaque: false, item: true },
+  88: { name: 'wheat',              tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, item: true },
+  89: { name: 'bread',              tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false, item: true, food: 5 },
+  90: { name: 'wooden hoe',         tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false, item: true, tool: 'hoe', tier: 'wood' },
+  91: { name: 'stone hoe',          tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'hoe', tier: 'stone' },
+  92: { name: 'iron hoe',           tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'hoe', tier: 'iron' },
+  93: { name: 'diamond hoe',        tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'hoe', tier: 'diamond' },
+  94: { name: 'golden hoe',         tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'hoe', tier: 'gold' },
+  95: { name: 'young wheat',        tiles: { top: 7,  side: 7,  bottom: 7  }, solid: false, opaque: false },
+  96: { name: 'growing wheat',      tiles: { top: 7,  side: 7,  bottom: 7  }, solid: false, opaque: false },
+  97: { name: 'mature wheat',       tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -614,6 +630,32 @@ export function createWorld(opts = {}) {
           const idx = (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
           const b = data[idx];
           if (!b || BLOCKS[b].item || BLOCKS[b].liquid) continue; // items/fluids never cube-meshed (0.0.0.50: was b>=16, which made coal ore/furnace invisible)
+          if (b >= 95 && b <= 97) { // wheat crop: crossed stalks, green -> gold as it ripens
+            const stage = b - 95; // 0 young, 1 growing, 2 mature
+            const hgt = [0.34, 0.62, 0.92][stage], wid = [0.16, 0.22, 0.28][stage];
+            const tint = [[0.70, 1.45, 0.55], [1.35, 1.55, 0.50], [1.25, 1.05, 0.50]][stage];
+            const cropTile = stage === 2 ? 13 : 7; // mature: warm glow tile reads golden; young/growing: leaves
+            for (const [dx, dz] of [[1, 0], [0, 1]]) {
+              if (vCount + 4 > cap) grow();
+              const ndx = vCount, tCol = cropTile % 4, tRow = Math.floor(cropTile / 4);
+              const cs = [[-dx * wid, 0, -dz * wid, 0, 0], [dx * wid, 0, dz * wid, 1, 0],
+                          [dx * wid, hgt, dz * wid, 1, 1], [-dx * wid, hgt, -dz * wid, 0, 1]];
+              for (const c of cs) {
+                const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                positions[vi] = lx + 0.5 + c[0]; positions[vi + 1] = y + c[1]; positions[vi + 2] = lz + 0.5 + c[2];
+                normals[vi] = 0; normals[vi + 1] = 1; normals[vi + 2] = 0;
+                uvs[ui] = (tCol + inset + c[3] * (1 - 2 * inset)) / 4;
+                uvs[ui + 1] = 1 - (tRow + 1 - (inset + c[4] * (1 - 2 * inset))) / 5;
+                colours[vi] = tint[0]; colours[vi + 1] = tint[1]; colours[vi + 2] = tint[2];
+                vCount++;
+              }
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 3;
+              indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx;
+              indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2; indices[iCount++] = ndx;
+            }
+            continue;
+          }
           if (b >= 77 && b <= 79) { // fence / gate: post + connecting rails
             const connects = (dx, dz) => {
               const n = local(lx + dx, y, lz + dz);
@@ -790,6 +832,8 @@ export function createWorld(opts = {}) {
               tr *= 0.82 + patch * 0.42; tg *= 0.94 + patch * 0.10; tb *= 0.78 + patch * 0.30;
               if (b === 6) { const v = 0.88 + hash3(wx, y, wz, 815) * 0.24; tr *= v; tg *= v; tb *= v;
                 if (patch > 0.80) { tr *= 1.9; tg *= 0.95; tb *= 0.45; } } // autumn canopy patches
+            } else if (b === 86) { // farmland: dirt darkened to moist tilled soil
+              tr *= 0.52; tg *= 0.40; tb *= 0.32;
             } else if (b === 4) { // occasional pale birch-like trunk column
               if (hash2(wx, wz, 819) < 0.16) { tr *= 1.55; tg *= 1.48; tb *= 1.32; }
             } else if (b === 34) { // coal ore: stone darkened toward black flecks
@@ -1080,7 +1124,8 @@ export function createWorld(opts = {}) {
   }
   function applyEdit(x, y, z, b, { broadcast, persist, source, by }) {
     if (![x, y, z].every(Number.isFinite)) return false;
-    x = Math.floor(x); y = Math.floor(y); z = Math.floor(z); b = b | 0;
+    if (!Number.isInteger(b)) return false; // NaN/null/float must not coerce to air
+    x = Math.floor(x); y = Math.floor(y); z = Math.floor(z);
     // flowing fluid only from the local fluid sim; items never enter the world
     if (y < 0 || y >= WORLD_HEIGHT || !(isWorldId(b) || ((b === 17 || b === 21) && source === 'water'))) return false;
     setOverlay(x, y, z, b);
@@ -1121,7 +1166,7 @@ export function createWorld(opts = {}) {
   // same pendingDb upsert queue, and sends ONE broadcast for the whole fill.
   const FILL_MAX_VOLUME = 32768;
   function fill(x1, y1, z1, x2, y2, z2, b, { broadcast = true, persist = true, by } = {}) {
-    b = b | 0;
+    if (!Number.isInteger(b)) return { ok: false, reason: 'not a placeable block', count: 0 };
     if (!isWorldId(b)) return { ok: false, reason: 'not a placeable block', count: 0 };
     const xa = Math.floor(Math.min(x1, x2)), xb = Math.floor(Math.max(x1, x2));
     const ya = Math.max(0, Math.floor(Math.min(y1, y2)));
@@ -1394,7 +1439,7 @@ export function createWorld(opts = {}) {
       else                                { z += stepZ; t = tMaxZ; tMaxZ += tDeltaZ; nx = 0; ny = 0; nz = -stepZ; }
       if (t > maxDist) break;
       const b = getBlock(x, y, z);
-      if (b && (BLOCKS[b].solid || b === 38 || b === 76 || b === 79)) return { x, y, z, block: b, nx, ny, nz, dist: t }; // torch/ladder/open gate targetable (Minecraft)
+      if (b && (BLOCKS[b].solid || b === 38 || b === 76 || b === 79 || (b >= 95 && b <= 97))) return { x, y, z, block: b, nx, ny, nz, dist: t }; // torch/ladder/open gate/crop targetable (Minecraft)
     }
     return null;
   }
