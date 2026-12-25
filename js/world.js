@@ -866,7 +866,16 @@ export function createWorld(opts = {}) {
     }
     return 0;
   }
-  let waterTimer = 0, waterDirty = true;
+  // Fluid ticking (0.0.0.107, Minecraft): water every 5 ticks (0.25s),
+  // lava every 30 ticks (1.5s) in the overworld. Separate dirty flags
+  // and timers; a sim runs only when something changed or the player
+  // moved far enough for new sources to enter the sim radius — the
+  // old code recomputed every 0.35s forever, a phone hitch with big
+  // pools (audit: 65x65 pool ~25ms/sim).
+  let waterTimer = 0, lavaTimer = 0, waterDirty = true, lavaDirty = true;
+  let lastWaterSimPos = null, lastLavaSimPos = null;
+  let waterSims = 0, lavaSims = 0; // waterStats, for tests/perf checks
+  const fluidDirty = () => { waterDirty = true; lavaDirty = true; };
   for (const [k, b] of edits) { if (b === 16) waterSources.add(k); if (b === 20) lavaSources.add(k); }
   const lavaMaterial = scene ? new THREE.MeshLambertMaterial({
     color: 0xff5a00, transparent: true, opacity: 0.88, depthWrite: false,
@@ -1957,10 +1966,13 @@ export function createWorld(opts = {}) {
     if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
     else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
     if (b !== 17) waterFlowing.delete(key3(x, y, z));
-    if (b === 20) { lavaSources.add(key3(x, y, z)); waterDirty = true; }
-    else if (lavaSources.delete(key3(x, y, z))) waterDirty = true;
+    if (b === 20) { lavaSources.add(key3(x, y, z)); lavaDirty = true; }
+    else if (lavaSources.delete(key3(x, y, z))) lavaDirty = true;
     if (b !== 21) lavaFlowing.delete(key3(x, y, z));
-    if (source !== 'water' && source !== 'fluid') waterDirty = true; // reroute promptly
+    // Any real edit can dam/reroute either fluid. Fluid-derived edits
+    // (flow cells, wash-away, obsidian/cobble/source formation) don't
+    // re-dirty: the sim that made them already accounts for them.
+    if (source !== 'water' && source !== 'fluid') fluidDirty();
     const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
     const c = chunks.get(chunkKey(cx, cz));
     if (c) { c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b; if (b && y > c.maxY) c.maxY = y; }
@@ -2019,10 +2031,10 @@ export function createWorld(opts = {}) {
           cells.push([x, y, z, prev]);
           setOverlay(x, y, z, b); // includes air (0) tombstones
           stampEdit(x, y, z);
-          if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
-          else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
-          if (b === 20) { lavaSources.add(key3(x, y, z)); waterDirty = true; }
-          else if (lavaSources.delete(key3(x, y, z))) waterDirty = true;
+          if (b === 16) waterSources.add(key3(x, y, z));
+          else waterSources.delete(key3(x, y, z));
+          if (b === 20) lavaSources.add(key3(x, y, z));
+          else lavaSources.delete(key3(x, y, z));
           if (c) {
             c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b;
             if (b && y > c.maxY) c.maxY = y;
@@ -2037,6 +2049,7 @@ export function createWorld(opts = {}) {
         }
       }
     }
+    if (count) fluidDirty(); // a /fill dam reroutes both fluids (0.0.0.107)
     if (persist && count) saveLocalSoon();
     if (broadcast && count) {
       const payload = { x1: xa, y1: ya, z1: za, x2: xb, y2: yb, z2: zb, b, by: by ?? username() };
@@ -2077,10 +2090,10 @@ export function createWorld(opts = {}) {
       changed.push([x, y, z, b]);
       setOverlay(x, y, z, b);
       stampEdit(x, y, z);
-      if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
-      else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
-      if (b === 20) { lavaSources.add(key3(x, y, z)); waterDirty = true; }
-      else if (lavaSources.delete(key3(x, y, z))) waterDirty = true;
+      if (b === 16) waterSources.add(key3(x, y, z));
+      else waterSources.delete(key3(x, y, z));
+      if (b === 20) lavaSources.add(key3(x, y, z));
+      else lavaSources.delete(key3(x, y, z));
       const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
       const c = chunks.get(chunkKey(cx, cz));
       if (c) {
@@ -2094,6 +2107,7 @@ export function createWorld(opts = {}) {
       if (persist && db) queueDb(x, y, z, b);
       count++;
     }
+    if (count) fluidDirty(); // clone can dam/reroute either fluid
     if (persist && count) saveLocalSoon();
     if (broadcast && count) {
       const payload = { cells: changed, by: by ?? username() };
@@ -2174,10 +2188,10 @@ export function createWorld(opts = {}) {
           if (prev === b) continue;
           changedCells.push([row.x, row.y, row.z, prev]);
           setOverlay(row.x, row.y, row.z, b);
-          if (b === 16) { waterSources.add(k); waterDirty = true; }
-          else if (waterSources.delete(k)) waterDirty = true;
-          if (b === 20) { lavaSources.add(k); waterDirty = true; }
-          else if (lavaSources.delete(k)) waterDirty = true;
+          if (b === 16) waterSources.add(k);
+          else waterSources.delete(k);
+          if (b === 20) lavaSources.add(k);
+          else lavaSources.delete(k);
           const cx = Math.floor(row.x / CHUNK_SIZE), cz = Math.floor(row.z / CHUNK_SIZE);
           const c = chunks.get(chunkKey(cx, cz));
           if (c) {
@@ -2195,6 +2209,7 @@ export function createWorld(opts = {}) {
       // Reconcile chest/support state for DB-loaded changes (a chest
       // mined while we were offline must not resurrect its contents).
       // source 'remote': listeners delete contents, never drop dupes.
+      if (changedCells.length) fluidDirty(); // DB-loaded dams/sources reroute
       if (changedCells.length)
         fireEdit({ fill: true, resync: true, count: changedCells.length,
                    cells: changedCells, source: 'remote' });
@@ -2291,16 +2306,27 @@ export function createWorld(opts = {}) {
     const p = playerPos();
     const desired = new Map(); // key -> level
     const queue = [];
+    // Sim radius covers everything rendered (0.0.0.107): the old fixed
+    // 48 made streams pop in whole at 48 blocks while terrain renders
+    // to ~64-72, and fluid near your partner was a dry channel for you.
+    const radius = (renderDistance + 1) * CHUNK_SIZE;
+    const seeds = [];
     for (const k of sources) {
       const [x, y, z] = k.split(',').map(Number);
-      if (Math.abs(x - p.x) > 48 || Math.abs(z - p.z) > 48) continue;
+      if (Math.abs(x - p.x) > radius || Math.abs(z - p.z) > radius) continue;
       if (getBlock(x, y, z) !== srcId) continue;
-      desired.set(k, maxLevel); queue.push([x, y, z, maxLevel]);
+      seeds.push([x, y, z, (x - p.x) ** 2 + (z - p.z) ** 2]);
+    }
+    // Nearest sources first, so if the BFS budget ever truncates a
+    // huge pool the holes are far away, not under the player.
+    seeds.sort((a, b) => a[3] - b[3]);
+    for (const [x, y, z] of seeds) {
+      desired.set(key3(x, y, z), maxLevel); queue.push([x, y, z, maxLevel]);
     }
     const passable = (x, y, z) => { const b = getBlock(x, y, z);
       return b === 0 || b === flowId || FLOW_THROUGH.has(b) || WASH_AWAY.has(b); };
     let guard = 0, qi = 0;
-    while (qi < queue.length && guard++ < 6000) {
+    while (qi < queue.length && guard++ < 20000) {
       const [x, y, z, level] = queue[qi++];
       if (desired.get(key3(x, y, z)) !== level) continue;
       if (y > 0 && passable(x, y - 1, z)) {
@@ -2384,32 +2410,62 @@ export function createWorld(opts = {}) {
     levels.clear();
     for (const [k, level] of desired) levels.set(k, level);
   }
-  function simulateWater() {
-    waterDirty = false;
-    simulateFluid(waterSources, waterFlowing, waterThrough, waterLevels, 16, 17, 8); // spreads 7
-    simulateFluid(lavaSources, lavaFlowing, lavaThrough, lavaLevels, 20, 21, 4);   // lava spreads 3, slower feel
+  function reactFluids() {
     // Minecraft: water meeting a lava SOURCE makes obsidian; water
     // meeting flowing lava makes cobblestone. Deterministic from shared
     // sources, so every client derives the same cell; persist+broadcast
     // is idempotent if several clients report it.
-    if (lavaSources.size || lavaFlowing.size) {
-      for (const k of [...lavaSources, ...lavaFlowing]) {
-        const [x, y, z] = k.split(',').map(Number);
-        // The fake ocean counts as water too (0.0.0.101): a lava bucket
-        // emptied into the sea makes obsidian, not a lava source in it.
-        const wet = oceanAt(x + 0.5, y + 0.5, z + 0.5) ||
-          [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]
-          .some(([dx, dy, dz]) => { const b = getBlock(x + dx, y + dy, z + dz);
-            return b === 16 || b === 17 || waterThrough.has(key3(x + dx, y + dy, z + dz)) ||
-              oceanAt(x + dx + 0.5, y + dy + 0.5, z + dz + 0.5); });
-        if (wet) applyEdit(x, y, z, lavaSources.has(k) ? 151 : 10,
+    // Through-cells included (0.0.0.107): water and lava arriving at
+    // the same open door/ladder cell used to coexist forever, both
+    // isWater and isLava, never reacting.
+    if (!lavaSources.size && !lavaFlowing.size && !lavaThrough.size) return;
+    for (const k of [...lavaSources, ...lavaFlowing, ...lavaThrough]) {
+      const [x, y, z] = k.split(',').map(Number);
+      // The fake ocean counts as water too (0.0.0.101): a lava bucket
+      // emptied into the sea makes obsidian, not a lava source in it.
+      const wet = waterThrough.has(k) || oceanAt(x + 0.5, y + 0.5, z + 0.5) ||
+        [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]
+        .some(([dx, dy, dz]) => { const b = getBlock(x + dx, y + dy, z + dz);
+          return b === 16 || b === 17 || waterThrough.has(key3(x + dx, y + dy, z + dz)) ||
+            oceanAt(x + dx + 0.5, y + dy + 0.5, z + dz + 0.5); });
+      if (wet) {
+        applyEdit(x, y, z, lavaSources.has(k) ? 151 : 10,
           { broadcast: true, persist: true, source: 'fluid' });
+        // The cell is rock now: drop stale derived state immediately
+        // instead of waiting for the next lava tick (up to 1.5s of
+        // phantom burning/swimming in a cobblestone door).
+        lavaThrough.delete(k); lavaLevels.delete(k);
+        if (waterThrough.delete(k)) waterLevels.delete(k);
+        markDirtyAround(x, z);
       }
     }
   }
+  function simulateWater() {
+    waterDirty = false; waterSims++;
+    const p = playerPos(); lastWaterSimPos = { x: p.x, z: p.z };
+    simulateFluid(waterSources, waterFlowing, waterThrough, waterLevels, 16, 17, 8); // spreads 7
+    reactFluids();
+  }
+  function simulateLava() {
+    lavaDirty = false; lavaSims++;
+    const p = playerPos(); lastLavaSimPos = { x: p.x, z: p.z };
+    simulateFluid(lavaSources, lavaFlowing, lavaThrough, lavaLevels, 20, 21, 4); // lava spreads 3
+    reactFluids();
+  }
   function updateWater(dt = 0) {
-    waterTimer -= dt;
-    if (waterDirty || waterTimer <= 0) { waterTimer = 0.35; simulateWater(); }
+    waterTimer -= dt; lavaTimer -= dt;
+    // Moving brings new sources inside the sim radius (0.0.0.107).
+    const p = playerPos();
+    if (!lastWaterSimPos || Math.hypot(p.x - lastWaterSimPos.x, p.z - lastWaterSimPos.z) >= 8)
+      waterDirty = true;
+    if (!lastLavaSimPos || Math.hypot(p.x - lastLavaSimPos.x, p.z - lastLavaSimPos.z) >= 8)
+      lavaDirty = true;
+    // Minecraft tick pacing: water 0.25s, lava 1.5s. Extent still
+    // appears in one step per sim (documented simplification — gradual
+    // step-spread needs stateful cross-client flow), but lava reroutes
+    // now genuinely lag water, and an unchanged world costs nothing.
+    if (waterDirty && waterTimer <= 0) { waterTimer = 0.25; simulateWater(); }
+    if (lavaDirty && lavaTimer <= 0) { lavaTimer = 1.5; simulateLava(); }
   }
 
   // ---- raycast (voxel DDA, shape-aware 0.0.0.70) -------------------------
@@ -2974,7 +3030,7 @@ export function createWorld(opts = {}) {
   const world = {
     BLOCKS,
     getBlock, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater, flowAt, fluidLevel, fluidHeight,
-    waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size }),
+    waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size, waterSims, lavaSims, radius: (renderDistance + 1) * CHUNK_SIZE }),
     groundHeight, floorHeight, spawnPoint, oceanAt, oceanTop, OCEAN_SURFACE,
     raycastBlock, pointInShape, pickBoxes, resolveMovement,
     collide: resolveMovement, // alias
