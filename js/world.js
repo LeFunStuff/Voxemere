@@ -825,34 +825,6 @@ export function createWorld(opts = {}) {
             }
             continue;
           }
-          if (BLOCKS[b].shape) { // stairs/slab: render the collision sub-boxes
-            const tCol = 6 % 4, tRow = Math.floor(6 / 4); // planks tile
-            for (const [sx0, sy0, sz0, sx1, sy1, sz1] of BLOCKS[b].shape) {
-              for (const face of FACES) {
-                if (vCount + 4 > cap) grow();
-                const ndx = vCount;
-                for (const c of face.corners) {
-                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
-                  positions[vi] = lx + sx0 + (sx1 - sx0) * c[0];
-                  positions[vi + 1] = y + sy0 + (sy1 - sy0) * c[1];
-                  positions[vi + 2] = lz + sz0 + (sz1 - sz0) * c[2];
-                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
-                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
-                  const v = face.dir[1] !== 0 ? c[2] : c[1];
-                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
-                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
-                  const tint = sy0 >= 0.5 ? 1.06 : 0.98; // upper step reads lighter
-                  colours[vi] = face.shade * 1.10 * tint;
-                  colours[vi + 1] = face.shade * 0.92 * tint;
-                  colours[vi + 2] = face.shade * 0.66 * tint;
-                  vCount++;
-                }
-                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
-                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
-              }
-            }
-            continue;
-          }
           if (b >= 105 && b <= 108) { // oak trapdoor: 3/16 slab, frame + handle
             const tCol = 6 % 4, tRow = Math.floor(6 / 4); // planks tile
             const box = (x0, y0, z0, x1, y1, z1, tr, tg, tb) => {
@@ -1770,17 +1742,136 @@ export function createWorld(opts = {}) {
     if (waterDirty || waterTimer <= 0) { waterTimer = 0.35; simulateWater(); }
   }
 
-  // ---- raycast (voxel DDA) ---------------------------------------------------
-  function raycastBlock(origin, dir, maxDist = 6) {
+  // ---- raycast (voxel DDA, shape-aware 0.0.0.70) -------------------------
+  // Pick/physical sub-boxes (cell-local) for shaped blocks, matching the
+  // mesher geometry. null = plain full cube (fast path). Fence/gate are
+  // neighbour-aware like the mesher; physical fence/gate posts reach
+  // their 1.5 collision height.
+  const PICK_BOXES = {
+    38: [[.39,0,.39,.61,.62,.61]],                       // torch
+    95: [[.34,0,.34,.66,.34,.66]],                       // young wheat
+    96: [[.28,0,.28,.72,.62,.72]],                       // growing wheat
+    97: [[.22,0,.22,.78,.92,.78]],                       // mature wheat
+    99: [[0,0,0,1,.5625,1]],                             // bed
+    101: [[0,0,.406,1,1,.594]], 103: [[.406,0,0,.594,1,1]],   // closed door
+    102: [[0,0,0,.1875,1,1]],   104: [[0,0,0,1,1,.1875]],     // open door
+    105: [[0,0,0,1,.1875,1]],   107: [[0,0,0,1,.1875,1]],     // closed trapdoor
+    106: [[0,0,0,1,1,.1875]],   108: [[0,0,0,.1875,1,1]],     // open trapdoor
+  };
+  function pickBoxes(b, x, y, z, physical = false) {
+    if (BLOCKS[b]?.shape) return BLOCKS[b].shape; // stairs/slabs
+    if (PICK_BOXES[b]) return PICK_BOXES[b];
+    const connects = (dx, dz) => {
+      const n = getBlock(x + dx, y, z + dz);
+      return n >= 77 && n <= 79 || (n >= 101 && n <= 104) || !!(n && BLOCKS[n] && BLOCKS[n].solid);
+    };
+    if (b === 76) { // ladder: thin box against its support wall
+      let sx = 0, sz = -1;
+      for (const [ax, az] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nb = getBlock(x + ax, y, z + az);
+        if (nb && BLOCKS[nb].solid) { sx = ax; sz = az; break; }
+      }
+      if (sx > 0) return [[.8125,0,0,1,1,1]];
+      if (sx < 0) return [[0,0,0,.1875,1,1]];
+      if (sz > 0) return [[0,0,.8125,1,1,1]];
+      return [[0,0,0,1,1,.1875]];
+    }
+    if (b === 77) { // fence: post + rails toward connections
+      const top = physical ? 1.5 : 1;
+      const boxes = [[.375,0,.375,.625,top,.625]];
+      for (const [dx, dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        if (!connects(dx, dz)) continue;
+        for (const [ry0, ry1] of [[.34,.52],[.72,.90]]) {
+          if (dx) boxes.push([Math.min(.5,.5+dx*.5),ry0,.4375,Math.max(.5,.5+dx*.5),ry1,.5625]);
+          else boxes.push([.4375,ry0,Math.min(.5,.5+dz*.5),.5625,ry1,Math.max(.5,.5+dz*.5)]);
+        }
+      }
+      return boxes;
+    }
+    if (b === 78 || b === 79) { // gate: end posts + rails (open = swung)
+      const spanX = connects(1,0) || connects(-1,0) || !(connects(0,1) || connects(0,-1));
+      const open = b === 79, top = physical && !open ? 1.5 : 1, boxes = [];
+      for (const end of [0,1]) {
+        const a = end ? .8125 : .0625, c = end ? .9375 : .1875;
+        boxes.push(spanX ? [a,0,.375,c,top,.625] : [.375,0,a,.625,top,c]);
+      }
+      for (const [ry0, ry1] of [[.34,.52],[.72,.90]]) {
+        if (!open) boxes.push(spanX ? [.1875,ry0,.4375,.8125,ry1,.5625]
+                                    : [.4375,ry0,.1875,.5625,ry1,.8125]);
+        else boxes.push(spanX ? [.0625,ry0,.625,.1875,ry1,1]
+                              : [.625,ry0,.0625,1,ry1,.1875]);
+      }
+      if (!open) boxes.push([.4375,.34,.4375,.5625,.90,.5625]); // centre stile
+      return boxes;
+    }
+    return null;
+  }
+  // Is a world point inside the block's actual shape? (arrows/eggs/camera)
+  function pointInShape(px, py, pz) {
+    const x = Math.floor(px), y = Math.floor(py), z = Math.floor(pz);
+    const b = getBlock(x, y, z);
+    if (!b) return false;
+    const physical = BLOCKS[b].solid || b === 79 || b === 102 || b === 104 || b === 106 || b === 108;
+    if (!physical) return false;
+    const boxes = pickBoxes(b, x, y, z, true);
+    if (!boxes) return true; // full cube
+    const lx = px - x, ly = py - y, lz = pz - z;
+    return boxes.some(s => lx >= s[0] && lx <= s[3] && ly >= s[1] && ly <= s[4] && lz >= s[2] && lz <= s[5]);
+  }
+  // mode 'pick' (default): mining/placing target set incl. torch/ladder/
+  // crops. mode 'physical': what stops punches/arrows/camera — solid
+  // blocks + open door/gate/trapdoor slabs, never torch/ladder/crops.
+  // Shaped cells are slab-tested per sub-box, so aiming through the
+  // empty half of a slab/stair/door misses it (Minecraft). Returns the
+  // hit point (px,py,pz) and world-space sub-box too.
+  function raycastBlock(origin, dir, maxDist = 6, opts = {}) {
+    const physical = opts.mode === 'physical';
     const o = Array.isArray(origin) ? { x: origin[0], y: origin[1], z: origin[2] } : origin;
     const d0 = Array.isArray(dir) ? { x: dir[0], y: dir[1], z: dir[2] } : dir;
     const len = Math.hypot(d0.x, d0.y, d0.z);
     if (!len) return null;
     const d = { x: d0.x / len, y: d0.y / len, z: d0.z / len };
+    const targetable = (b) => !!b && (BLOCKS[b].solid || b === 79 || b === 102 || b === 104 ||
+      b === 106 || b === 108 || (!physical && (b === 38 || b === 76 || (b >= 95 && b <= 97))));
+    // Slab-test one cell's sub-boxes; returns {t, nx,ny,nz, box} or null.
+    const testCell = (cx, cy, cz, b, tMin) => {
+      const boxes = pickBoxes(b, cx, cy, cz, physical);
+      if (!boxes) { // full cube: cell entry is the hit
+        return tMin <= maxDist ? { t: Math.max(tMin, 0), box: [cx, cy, cz, cx+1, cy+1, cz+1], full: true } : null;
+      }
+      let best = null;
+      for (const s of boxes) {
+        let t0 = -Infinity, t1 = Infinity, axis = -1;
+        const lo = [cx + s[0], cy + s[1], cz + s[2]], hi = [cx + s[3], cy + s[4], cz + s[5]];
+        const oo = [o.x, o.y, o.z], dd = [d.x, d.y, d.z];
+        let ok = true;
+        for (let i = 0; i < 3; i++) {
+          if (Math.abs(dd[i]) < 1e-9) { if (oo[i] < lo[i] || oo[i] > hi[i]) { ok = false; break; } }
+          else {
+            let ta = (lo[i] - oo[i]) / dd[i], tb = (hi[i] - oo[i]) / dd[i];
+            if (ta > tb) [ta, tb] = [tb, ta];
+            if (ta > t0) { t0 = ta; axis = i; }
+            t1 = Math.min(t1, tb);
+            if (t0 > t1) { ok = false; break; }
+          }
+        }
+        if (!ok || t1 < Math.max(tMin, 0)) continue;
+        const t = Math.max(t0, 0);
+        if (t > maxDist) continue;
+        if (!best || t < best.t) {
+          const n = [0, 0, 0];
+          if (axis >= 0 && t0 > 0) n[axis] = dd[axis] > 0 ? -1 : 1;
+          best = { t, nx: n[0], ny: n[1], nz: n[2], box: [lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]] };
+        }
+      }
+      return best;
+    };
     let x = Math.floor(o.x), y = Math.floor(o.y), z = Math.floor(o.z);
     const startBlock = getBlock(x, y, z);
-    if (startBlock && BLOCKS[startBlock].solid) {
-      return { x, y, z, block: startBlock, nx: 0, ny: 0, nz: 0, dist: 0 };
+    if (targetable(startBlock)) {
+      const hit = testCell(x, y, z, startBlock, 0);
+      if (hit && hit.t === 0) return { x, y, z, block: startBlock, nx: 0, ny: 0, nz: 0, dist: 0,
+        px: o.x, py: o.y, pz: o.z, box: hit.box };
     }
     const stepX = d.x > 0 ? 1 : -1, stepY = d.y > 0 ? 1 : -1, stepZ = d.z > 0 ? 1 : -1;
     const tDeltaX = d.x !== 0 ? Math.abs(1 / d.x) : Infinity;
@@ -1796,7 +1887,12 @@ export function createWorld(opts = {}) {
       else                                { z += stepZ; t = tMaxZ; tMaxZ += tDeltaZ; nx = 0; ny = 0; nz = -stepZ; }
       if (t > maxDist) break;
       const b = getBlock(x, y, z);
-      if (b && (BLOCKS[b].solid || b === 38 || b === 76 || b === 79 || b === 102 || b === 104 || b === 106 || b === 108 || (b >= 95 && b <= 97))) return { x, y, z, block: b, nx, ny, nz, dist: t }; // torch/ladder/open gate/crop targetable (Minecraft)
+      if (!targetable(b)) continue;
+      const hit = testCell(x, y, z, b, t);
+      if (!hit) continue; // ray passed through the empty part of the shape
+      const hn = hit.full ? { nx, ny, nz } : hit;
+      return { x, y, z, block: b, nx: hn.nx, ny: hn.ny, nz: hn.nz, dist: hit.t,
+        px: o.x + d.x * hit.t, py: o.y + d.y * hit.t, pz: o.z + d.z * hit.t, box: hit.box };
     }
     return null;
   }
@@ -2197,7 +2293,7 @@ export function createWorld(opts = {}) {
     getBlock, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater,
     waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size }),
     groundHeight, floorHeight, spawnPoint,
-    raycastBlock, resolveMovement,
+    raycastBlock, pointInShape, pickBoxes, resolveMovement,
     collide: resolveMovement, // alias
     playerPos, playerVel,
     onBlockEdit(cb) { listeners.add(cb); return () => listeners.delete(cb); },
