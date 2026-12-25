@@ -1341,6 +1341,7 @@
 #hint,#block-name{background:rgba(0,0,0,.55)!important;border:2px solid rgba(255,255,255,.35)!important;border-radius:0!important}
 #xp-bar{background:#222!important;border:2px solid #000!important}#xp-fill{background:#7ee83a!important}
 body.hud-idle .round-btn,body.hud-idle #online-panel{opacity:.35!important}
+.bucket-badge{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;pointer-events:none;text-shadow:0 1px 2px #000}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1361,7 +1362,7 @@ body.hud-idle .round-btn,body.hud-idle #online-panel{opacity:.35!important}
   <p>Alpha prototype · <span id="version-tag">0.0.0.25</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
-<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory · Chat /tp &lt;player&gt; to teleport</div>
+<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory · V camera · hold C zoom · water bucket = MLG · Chat /tp &lt;player&gt;</div>
 <div class="hud" id="block-name"></div>
 <div class="hud" id="hotbar" aria-label="Hotbar"></div>
 <div id="game-ui-root"></div>
@@ -1543,7 +1544,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.25';
+const VOXEMERE_VERSION = '0.0.0.26';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1566,7 +1567,7 @@ renderer.toneMappingExposure = 1.02;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xbfe6ff, 40, 80); // hides chunk edge (render dist 4)
 
-const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 600);
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 600) // near 0.05: no see-through-blocks at walls;
 
 // Always-blue sky dome with a soft sun glow. It follows the player so it
 // can never be reached or left behind.
@@ -2291,6 +2292,8 @@ const JUMP_VELOCITY = 9.6; // ~1.44-block jump, less floaty
 const EYE_HEIGHT = EYE_HEIGHT_MC; // 1.62 Minecraft
 
 let firstPerson = false;
+let cameraMode = 1; // 0 first, 1 third-back, 2 third-front (V / camera button cycles)
+let zoomHeld = false, pinchZoom = 0, camDistSmooth = 6.4;
 let lookSensitivity = 1;
 let sprintToggle = false;
 let crouchToggle = false;
@@ -2354,7 +2357,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13 };
 const DROP_BLOCK = { 1:2, 13:2 }; // grass/snow drop dirt
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
@@ -2362,7 +2365,8 @@ const RECIPES = [
   { out: 9, outCount: 4, needs: { 3: 4 }, label: '4× Brick ← 4 Stone' },
   { out: 8, outCount: 4, needs: { 7: 4 }, label: '4× Glass ← 4 Sand' },
   { out: 12, outCount: 2, needs: { 3: 2, 14: 2 }, label: '2× Glow Block ← 2 Stone + 2 Gravel' },
-  { out: 4, outCount: 1, needs: { 5: 4 }, label: 'Log ← 4 Planks (undo)' }
+  { out: 4, outCount: 1, needs: { 5: 4 }, label: 'Log ← 4 Planks (undo)' },
+  { out: 18, outCount: 1, needs: { 10: 3 }, label: 'Bucket ← 3 Cobblestone' }
 ];
 const inventory = { counts: {}, hotbar: [2, 5, 3, 4, 8, 12, 9, 10, 15], selected: 0 };
 function invKey() { return `voxemere-inventory-${(typeof currentUser !== 'undefined' && currentUser && (typeof playAsGuest === 'undefined' || !playAsGuest)) ? 'id-' + currentUser.id : (myUsername || 'guest').toLowerCase()}`; }
@@ -2370,9 +2374,11 @@ function loadInventory() {
   try {
     const saved = JSON.parse(localStorage.getItem(invKey()) ||
       localStorage.getItem(`voxemere-inventory-${(myUsername || 'guest').toLowerCase()}`) || 'null');
-    if (saved && saved.counts) { inventory.counts = Object.fromEntries(Object.entries(saved.counts).filter(([,n]) => n > 0)); inventory.hotbar = saved.hotbar || inventory.hotbar; return; }
+    if (saved && saved.counts) { inventory.counts = Object.fromEntries(Object.entries(saved.counts).filter(([,n]) => n > 0)); inventory.hotbar = saved.hotbar || inventory.hotbar;
+      if (!inventory.counts[18] && !inventory.counts[19]) { inventory.counts[19] = 1; inventory.hotbar[8] = 19; } // water bucket grant
+      return; }
   } catch { /* fresh start */ }
-  inventory.counts = { 2: 64, 5: 32, 8: 16, 12: 8, 15: 1 }; // starter kit
+  inventory.counts = { 2: 64, 5: 32, 8: 16, 12: 8, 15: 1, 19: 1 }; inventory.hotbar[8] = 19; // starter kit + water bucket (MLG!)
 }
 function saveInventory() {
   for (const id of Object.keys(inventory.counts))
@@ -2412,7 +2418,7 @@ function renderHotbar() {
     d.className = 'hot-slot' + (i === inventory.selected ? ' selected' : '');
     d.style.backgroundPosition = tileBg(BLOCK_TILE[id] ?? 3);
     d.title = BLOCKS[id]?.name || '';
-    d.innerHTML = `<span class="key">${i + 1}</span><span class="count">${creativeMode ? '' : (invCount(id) || '')}</span>`;
+    d.innerHTML = `<span class="key">${i + 1}</span>${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':''}<span class="count">${creativeMode ? '' : (invCount(id) || '')}</span>`;
     d.addEventListener('pointerdown', (e) => { e.preventDefault(); selectSlot(i); });
     return d;
   }));
@@ -2438,7 +2444,7 @@ function renderInventory() {
     d.className = 'inv-slot'; d.dataset.blockId = id;
     d.title = `${BLOCKS[id].name} — tap or drag to a hotbar slot`;
     d.dataset.name = BLOCKS[id].name;
-    d.innerHTML = `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span><span class="count">${creativeMode ? '∞' : invCount(id)}</span>`;
+    d.innerHTML = `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':''}<span class="count">${creativeMode ? '∞' : invCount(id)}</span>`;
     if (invPicked === id) d.classList.add('picked');
     d.addEventListener('click', () => {
       invPicked = id; // tap-to-pick, then tap a hotbar slot below
@@ -2469,7 +2475,7 @@ function renderInventory() {
     d.className = 'inv-slot' + (i === inventory.selected ? ' selected' : '');
     d.dataset.hotbarIndex = i; d.dataset.blockId = id;
     d.title = BLOCKS[id]?.name || '';
-    d.innerHTML = `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span><span class="count">${creativeMode ? '∞' : (invCount(id) || '')}</span>`;
+    d.innerHTML = `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>${id===18?'<span class="bucket-badge">🪣</span>':id===19?'<span class="bucket-badge">💧🪣</span>':''}<span class="count">${creativeMode ? '∞' : (invCount(id) || '')}</span>`;
     d.addEventListener('click', () => {
       if (invPicked !== null) { inventory.hotbar[i] = invPicked; invPicked = null; saveInventory(); }
       inventory.selected = i; renderHotbar(); renderInventory(); voxAudio.play?.('click');
@@ -2682,16 +2688,61 @@ function pickBlock() {
   else { showBlockName(id); return; }
   saveInventory(); renderHotbar(); showBlockName(id); voxAudio.play?.('click');
 }
+function rayWaterSource() {
+  // March the look ray for a water SOURCE block (bucket pickup).
+  const d = lookDir(), e = eyePos();
+  for (let t = 0.2; t <= (creativeMode ? 5 : BLOCK_REACH); t += 0.1) {
+    const x = Math.floor(e.x + d.x * t), y = Math.floor(e.y + d.y * t), z = Math.floor(e.z + d.z * t);
+    const b = world.getBlock(x, y, z);
+    if (b === 16) return { x, y, z };
+    if (b && BLOCKS[b].solid) return null;
+  }
+  return null;
+}
+function swapBucket(fromId, toId) {
+  if (creativeMode) return;
+  invAdd(fromId, -1); invAdd(toId, 1);
+  if (inventory.hotbar[inventory.selected] === fromId) inventory.hotbar[inventory.selected] = toId;
+  saveInventory(); renderHotbar(); showBlockName(toId);
+}
 function placeBlock() { swingViewmodel(true);
-  const hit = currentTarget();
-  if (!hit) return;
   const id = inventory.hotbar[inventory.selected];
   if (!creativeMode && invCount(id) <= 0) { voxAudio.play?.('error'); showBlockName(id); return; }
+  if (id === 19 || id === 16) { // water bucket: place a water source (MLG!)
+    const hit = currentTarget();
+    let cell = hit ? { x: hit.x + hit.nx, y: hit.y + hit.ny, z: hit.z + hit.nz } : null;
+    if (!cell || ![0, 17].includes(world.getBlock(cell.x, cell.y, cell.z))) {
+      // Falling fallback: drop it at/under your feet so MLG timing is forgiving.
+      const fx = Math.floor(player.pos.x), fz = Math.floor(player.pos.z);
+      cell = null;
+      for (const fy of [Math.floor(player.pos.y), Math.floor(player.pos.y) - 1]) {
+        if ([0, 17].includes(world.getBlock(fx, fy, fz))) { cell = { x: fx, y: fy, z: fz }; break; }
+      }
+      if (!cell) { voxAudio.play?.('error'); return; }
+    }
+    world.setBlock(cell.x, cell.y, cell.z, 16, { broadcast: true });
+    world.updateWater?.(1); // flow immediately
+    spawnParticles(cell.x, cell.y, cell.z, 8);
+    voxAudio.play?.('place');
+    if (id === 19) swapBucket(19, 18);
+    return;
+  }
+  if (id === 18) { // empty bucket: pick up a water source (or scoop the ocean)
+    const src = rayWaterSource();
+    if (src) {
+      world.setBlock(src.x, src.y, src.z, 0, { broadcast: true });
+      world.updateWater?.(1);
+      voxAudio.play?.('place'); swapBucket(18, 19); return;
+    }
+    if (player.pos.y < 13.4 && lookDir().y < 0.2) { voxAudio.play?.('place'); swapBucket(18, 19); return; }
+    voxAudio.play?.('error'); return;
+  }
+  const hit = currentTarget();
+  if (!hit) return;
   const x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz;
   // don't place inside the player
-  const px = Math.floor(player.pos.x), pz = Math.floor(player.pos.z);
   if (Math.abs(x+.5-player.pos.x)<PLAYER_HALF+.5 && Math.abs(z+.5-player.pos.z)<PLAYER_HALF+.5 && y+1>player.pos.y && y<player.pos.y+PLAYER_HEIGHT) return;
-  if (world.getBlock(x, y, z) !== 0) return;
+  if (![0, 17].includes(world.getBlock(x, y, z))) return; // can replace flowing water
   world.setBlock(x, y, z, id, { broadcast: true }); blockPop(x,y,z,true);
   if (!creativeMode) invAdd(id, -1); // creative: infinite blocks
   voxAudio.play?.('place');
@@ -3063,35 +3114,43 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   keys.add(e.code);
   if (e.code === 'Space') { jumpHeld = true; if (started) jumpTap(); else player.jumpBuffer = 0.14; }
-  if (e.code === 'KeyV' || e.code === 'KeyC') toggleCamera();
+  if (e.code === 'KeyV') toggleCamera();
+  if (e.code === 'KeyC') zoomHeld = true; // hold C = zoom
   if (started && e.code === 'KeyE') toggleInventory();
   if (started && /^Digit[1-9]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
   if (started && e.code === 'KeyF') { if (creativeMode) setFlying(!flying); else if (!window.VoxGame?.attack?.()) mineBlock(); }
   if (started && e.code === 'KeyR') placeBlock();
   if (!started && (e.code === 'Enter' || e.code === 'Space')) start();
 });
-window.addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space') jumpHeld = false; });
-window.addEventListener('blur', () => { keys.clear(); jumpHeld = false; });
+window.addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space') jumpHeld = false; if (e.code === 'KeyC') zoomHeld = false; });
+window.addEventListener('blur', () => { keys.clear(); jumpHeld = false; zoomHeld = false; });
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== canvas) { mouseMine = false; mousePlace = false; dragLook = null; stopBreaking?.(); } });
 
 let dragLook = null;
 document.addEventListener('mousemove', (e) => {
   if (document.pointerLockElement === canvas) {
-    player.yaw -= e.movementX * 0.0022 * lookSensitivity;
-    player.pitch -= e.movementY * 0.0022 * lookSensitivity;
+    const mx = Math.max(-90, Math.min(90, e.movementX || 0)); // clamp lock spikes
+    const my = Math.max(-90, Math.min(90, e.movementY || 0));
+    player.yaw -= mx * 0.0022 * lookSensitivity;
+    player.pitch -= my * 0.0022 * lookSensitivity;
   } else if (dragLook && started && !isTouch) {
     // Pointer-lock fallback (cloud browsers etc.): drag to look.
     player.yaw -= (e.clientX - dragLook.x) * 0.005 * lookSensitivity;
     player.pitch -= (e.clientY - dragLook.y) * 0.005 * lookSensitivity;
     dragLook = { x: e.clientX, y: e.clientY };
   } else return;
-  player.pitch = THREE.MathUtils.clamp(player.pitch, -1.45, 1.45);
+  player.pitch = THREE.MathUtils.clamp(player.pitch, -1.54, 1.54);
 });
 
-function toggleCamera() {
-  firstPerson = !firstPerson;
+function setCameraMode(mode) {
+  cameraMode = ((mode % 3) + 3) % 3;
+  firstPerson = cameraMode === 0;
   document.body.classList.toggle('first-person', firstPerson);
   playerModel.visible = !firstPerson;
+  camDistSmooth = 6.4; // reset boom so mode switch never starts inside a wall
+  if (started) addChatMessage?.('Voxemere', ['First person','Third person (back)','Third person (front)'][cameraMode] + ' — V cycles, hold C / pinch zooms.');
 }
+function toggleCamera() { setCameraMode(cameraMode + 1); }
 
 // ---------------------------------------------------------------------------
 // Input — touch joystick, look-drag and buttons
@@ -3179,7 +3238,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (look.moved) {
     player.yaw -= (e.clientX - look.x) * 0.0052 * lookSensitivity;
     player.pitch -= (e.clientY - look.y) * 0.0052 * lookSensitivity;
-    player.pitch = THREE.MathUtils.clamp(player.pitch, -1.45, 1.45);
+    player.pitch = THREE.MathUtils.clamp(player.pitch, -1.54, 1.54);
   }
   look.x = e.clientX; look.y = e.clientY;
 });
@@ -3193,6 +3252,25 @@ for (const ev of ['pointerup', 'pointercancel']) {
     if (wasTap && started && !inventoryOpen) { if (!window.VoxGame?.attack?.()) placeBlock(); else swingViewmodel(); }
   });
 }
+
+
+// Pinch zoom (touch): two fingers apart/together narrows/widens FOV.
+const pinchPts = new Map(); let pinchStart = 0;
+canvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') pinchPts.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
+canvas.addEventListener('pointermove', (e) => {
+  if (!pinchPts.has(e.pointerId)) return;
+  pinchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinchPts.size === 2) {
+    const [a, b] = [...pinchPts.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (!pinchStart) pinchStart = d;
+    pinchZoom = Math.max(0, Math.min(1, (d - pinchStart) / 180));
+    look.moved = true; stopHoldMine();
+  }
+});
+for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, (e) => {
+  pinchPts.delete(e.pointerId); if (pinchPts.size < 2) { pinchStart = 0; pinchZoom = 0; }
+});
 
 const jumpBtn = document.getElementById('jump-btn');
 jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); start(); jumpHeld = true; jumpTap(); });
@@ -3273,12 +3351,27 @@ function shortestAngle(a) {
   return a;
 }
 
+function inWaterNow() {
+  if (!world) return false;
+  const p = player.pos;
+  if (world.isWater?.(p.x, p.y + 0.35, p.z) || world.isWater?.(p.x, p.y + 1.1, p.z)) return true;
+  // Ocean plane (visual water at y=12.82 over lowlands) also swims.
+  return p.y < 12.55 && p.y > 4 && (world.groundHeight ? world.groundHeight(p.x, p.z) < 12 : false);
+}
 function step(dt) {
   const input = readInput();
+  const wasInWater = Boolean(player.inWater);
+  player.inWater = !flying && inWaterNow();
+  if (player.inWater && !wasInWater && player.vel.y < -3) { // splashdown: MLG!
+    spawnParticles(Math.floor(player.pos.x), Math.floor(player.pos.y), Math.floor(player.pos.z), 8);
+    voxAudio.play?.('place');
+  }
+  if (player.inWater) { player.fallDist = 0; player.peakY = player.pos.y; } // water negates fall damage
   crouching = !flying && (keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle);
   const sprinting = !crouching && (keys.has('ControlLeft') || keys.has('ControlRight') ||
     sprintToggle || (joy.active && joy.mag > 0.92));
   const speed = (flying ? (sprinting ? 16 : 10.5)
+    : player.inWater ? (sprinting ? 4.6 : 3.4)
     : crouching ? WALK_SPEED * 0.32 : sprinting ? SPRINT_SPEED : WALK_SPEED) *
     (joy.active ? Math.max(0.25, joy.mag) : 1);
 
@@ -3293,7 +3386,7 @@ function step(dt) {
   if (moving) wishDir.normalize();
 
   // Smooth horizontal acceleration / friction (frame-rate independent).
-  const accel = flying ? 7 : player.grounded ? (moving ? 18 : 16) : 6; // flight: smooth // snappy start/stop, Bedrock-like
+  const accel = flying ? 7 : player.inWater ? 4.5 : player.grounded ? (moving ? 18 : 16) : 6; // water drag // flight: smooth // snappy start/stop, Bedrock-like
   const blend = 1 - Math.exp(-accel * dt);
   player.vel.x += (wishDir.x * speed * (moving ? 1 : 0) - player.vel.x) * blend;
   player.vel.z += (wishDir.z * speed * (moving ? 1 : 0) - player.vel.z) * blend;
@@ -3325,8 +3418,17 @@ function step(dt) {
       player.jumpBuffer = 0;
       player.squash = -0.35; // stretch on take-off
     }
-    player.vel.y -= GRAVITY * dt;
-    player.vel.y = Math.max(player.vel.y, -42);
+    if (player.inWater) {
+      // Buoyancy + drag: sink slowly, Jump swims up, Crouch dives.
+      const down = keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle;
+      const targetY = (jumpHeld || keys.has('Space')) ? 3.4 : down ? -2.6 : -0.85;
+      player.vel.y += (targetY - player.vel.y) * (1 - Math.exp(-3.2 * dt));
+      player.vel.y = Math.max(player.vel.y, -4.5);
+      player.jumpBuffer = 0;
+    } else {
+      player.vel.y -= GRAVITY * dt;
+      player.vel.y = Math.max(player.vel.y, -42);
+    }
   }
 
   const wasGrounded = player.grounded;
@@ -3370,7 +3472,7 @@ function step(dt) {
         // block, ceil. Jade: use damageHP / fallDistance, not fall speed.
         const damageHP = Math.max(0, Math.ceil(fallDistance - 3));
         player.lastFallDistance = fallDistance; player.lastFallDamage = damageHP;
-        if (!flying && !creativeMode && !spawnProtected() && fallDistance > 0.5) {
+        if (!flying && !creativeMode && !player.inWater && !spawnProtected() && fallDistance > 0.5) { // water landing = no fall damage
           window.VoxGame?.onLand?.(fallSpeed, fallDistance, damageHP);
         }
         player.fallDist = 0;
@@ -3421,7 +3523,7 @@ function updateVisual(dt) {
 
   // Unified animation: walk/run/jump/fall/crouch/fly/swim/swing/hurt/emote.
   player.squash += (0 - player.squash) * (1 - Math.exp(-10 * dt));
-  const swimming = !flying && player.pos.y < 12.55 && player.pos.y > 9.5 && !player.grounded;
+  const swimming = Boolean(player.inWater);
   animateCharacter(localCharacter,{speed:hSpeed,grounded:player.grounded,velY:player.vel.y,
     crouching,flying,swimming,sprinting,pitch:player.pitch},dt,performance.now());
   localCharacter.body.scale.set(1 + player.squash * 0.35, 1 - player.squash * 0.45, 1 + player.squash * 0.35);
@@ -3453,30 +3555,59 @@ function updateVisual(dt) {
     player.pos.z + 26);
   sun.target.position.copy(player.pos);
 
-  // Camera.
+  // Camera: first / third-back / third-front with collision boom so the
+  // camera never clips inside blocks (see-through-walls fix).
   player.landDip = (player.landDip || 0) * Math.exp(-9 * dt);
   const eye = camTarget.set(player.pos.x, player.pos.y + (crouching ? CROUCH_EYE : EYE_HEIGHT) - player.landDip, player.pos.z);
-  if (firstPerson) {
+  if (cameraMode === 0) {
     camera.position.copy(eye);
+    // If the eye is inside a solid block, pull back along look until free.
+    if (world?.isSolid?.(eye.x, eye.y, eye.z)) {
+      const d = lookDir();
+      for (let t = 0.1; t <= 0.7; t += 0.1) {
+        camera.position.set(eye.x - d.x * t, eye.y - d.y * t, eye.z - d.z * t);
+        if (!world.isSolid(camera.position.x, camera.position.y, camera.position.z)) break;
+      }
+    }
     camera.rotation.order = 'YXZ';
     camera.rotation.set(player.pitch, player.yaw, 0);
     camPos.copy(camera.position);
   } else {
+    const front = cameraMode === 2;
     const dist = 6.4;
-    const cx = eye.x + Math.sin(player.yaw) * Math.cos(player.pitch) * dist;
-    const cy = Math.max(0.55, eye.y - Math.sin(player.pitch) * dist + 0.7);
-    const cz = eye.z + Math.cos(player.yaw) * Math.cos(player.pitch) * dist;
-    const k = 1 - Math.exp(-14 * dt);
+    const sgn = front ? -1 : 1;
+    const dir = new THREE.Vector3(
+      Math.sin(player.yaw) * Math.cos(player.pitch) * sgn,
+      -Math.sin(player.pitch) * sgn + 0.11,
+      Math.cos(player.yaw) * Math.cos(player.pitch) * sgn).normalize();
+    // Collision: raycast eye -> desired camera, shorten boom before walls.
+    let allowed = dist;
+    if (world?.raycastBlock) {
+      const hit = world.raycastBlock({ x: eye.x, y: eye.y, z: eye.z },
+        { x: dir.x, y: dir.y, z: dir.z }, dist);
+      if (hit) allowed = Math.max(0.45, hit.dist - 0.28);
+    }
+    // Snap in fast when blocked, ease back out slowly (no wall pop).
+    camDistSmooth = allowed < camDistSmooth ? allowed
+      : camDistSmooth + (allowed - camDistSmooth) * (1 - Math.exp(-5 * dt));
+    const cx = eye.x + dir.x * camDistSmooth;
+    const cy = Math.max(0.55, eye.y + dir.y * camDistSmooth);
+    const cz = eye.z + dir.z * camDistSmooth;
+    const k = 1 - Math.exp(-18 * dt);
     camPos.x += (cx - camPos.x) * k;
     camPos.y += (cy - camPos.y) * k;
     camPos.z += (cz - camPos.z) * k;
+    // Final guard: never leave the camera inside a solid block.
+    if (world?.isSolid?.(camPos.x, camPos.y, camPos.z)) camPos.copy(eye).addScaledVector(dir, Math.min(0.45, camDistSmooth));
     camera.position.copy(camPos);
     camera.lookAt(eye.x, eye.y + 0.15, eye.z);
   }
 
   // Subtle FOV kick while sprinting.
-  const targetFov = sprinting && hSpeed > WALK_SPEED ? 77 : 72;
-  fovKick += (targetFov - fovKick) * (1 - Math.exp(-6 * dt));
+  const zoomAmt = Math.max(zoomHeld ? 1 : 0, pinchZoom || 0);
+  const baseFov = player.inWater ? 68 : flying ? 78 : sprinting && hSpeed > WALK_SPEED ? 77 : 72;
+  const targetFov = baseFov + (26 - baseFov) * zoomAmt; // hold C / pinch: zoom to 26 FOV
+  fovKick += (targetFov - fovKick) * (1 - Math.exp(-(zoomAmt ? 10 : 6) * dt));
   if (Math.abs(camera.fov - fovKick) > 0.01) {
     camera.fov = fovKick;
     camera.updateProjectionMatrix();
@@ -3579,7 +3710,7 @@ window.VoxHandles = {
   broadcast: (event, payload) => {
     if (joinedWorld && worldChannel) worldChannel.send({ type: 'broadcast', event, payload });
   },
-  isTouch, toggleCamera, setCreative, isCreative: () => creativeMode, setFlying, isFlying: () => flying,
+  isTouch, toggleCamera, setCameraMode, cameraMode: () => cameraMode, inWater: () => Boolean(player.inWater), setCreative, isCreative: () => creativeMode, setFlying, isFlying: () => flying,
   respawnAtSpawn: () => {
     const s = world.spawnPoint();
     player.pos.set(s.x, s.y, s.z); player.vel.set(0, 0, 0);
@@ -4307,7 +4438,7 @@ function frame(now) {
       a.needsUpdate = true; }
     scene.fog.color.copy(sky.material.uniforms.horizon.value); // sky-matched fog
     sky.material.uniforms.sunCol.value.setHex(0xfff2c4).lerp(SUN_DUSK, dusk * 0.8);
-    const uw = started && camera.position.y < 12.82;
+    const uw = started && (camera.position.y < 12.82 && player.pos.y < 13.5 || world?.isWater?.(camera.position.x, camera.position.y, camera.position.z));
     if (frame._uw !== uw) { frame._uw = uw;
       document.getElementById('underwater').style.opacity = uw ? '1' : '0'; }
     scene.fog.near = uw ? 2 : 40; scene.fog.far = uw ? 26 : 80;
