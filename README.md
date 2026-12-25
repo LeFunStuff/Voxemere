@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.39**
+**Version 0.0.0.40**
 
 ## Play
 
@@ -11,6 +11,17 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.40
+
+- Violet guest-playtest fixes: tapping Space to rise no longer toggles
+  creative flight off; /tp supports <target> <x y z> and <target>
+  <destination> with selectors; /help prints in chunks; online panel
+  sits below the top-right buttons instead of clipping; drag-look
+  sensitivity matches pointer lock; inventory search clears per tab;
+  file pickers (texture pack / save import / skin upload) open reliably
+  and say what to choose; export toast names the .json file; glow
+  blocks light a wider area; settings Respawn only works when dead.
 
 ## What's new in 0.0.0.39
 
