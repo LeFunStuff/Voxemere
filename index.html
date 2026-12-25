@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.60</title>
+<title>Voxemere 0.0.0.61</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1497,7 +1497,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.60</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.61</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1567,7 +1567,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.60</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.61</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1662,7 +1662,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.60 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.61 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1680,12 +1680,13 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Bow: mine leaves for string and gravel for flint, craft a bow (3 sticks + 3 string) and arrows (flint + stick + string = 4) — hold right-click / press-and-hold to draw, release to shoot; full draw hits hardest, stuck arrows can be picked back up</li>
 <li>Farming: mine grass blocks for wheat seeds (1-in-8), craft a hoe (2 planks/cobble/iron/gold/diamond + 2 sticks) and use it on grass/dirt to till farmland, plant seeds on it, and harvest the golden wheat for wheat + more seeds — 3 wheat crafts bread (+5 hunger). Crops grow faster with water nearby (within 4 blocks) and in rain; landing hard on farmland tramples it back to dirt</li>
 <li>Fishing: craft a rod (3 sticks + 2 string), right-click / tap water to cast, wait for the splash and bobber dip, then use the rod again quickly to reel in cod/salmon (+XP). Cook fish beside a furnace for much better food. Rain makes fish bite faster</li>
+<li>Bed: craft white wool from 4 string, then a red bed from 3 wool + 3 planks — use it to set your respawn point, and sleep in it at night (or in a thunderstorm) to skip to dawn; everyone online has to sleep. Move to get up</li>
 <li>Torches: craft 4 from 1 coal/charcoal + 1 stick — they light the dark (place on/against a solid block; mining the support pops them off)</li>
 <li>Ladders: craft 3 from 7 sticks and place them against a wall — hold W / joystick forward (or Jump) to climb, Crouch to hold on, let go to slide down slowly. Mining the wall pops them off</li>
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.60';
+<script>window.__VOX_VERSION='0.0.0.61';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1708,7 +1709,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.60';
+const VOXEMERE_VERSION = '0.0.0.61';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2900,7 +2901,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6 };
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
@@ -2963,7 +2964,9 @@ const RECIPES = [
   { out: 92, outCount: 1, needs: { 41: 2, 25: 2 }, label: 'Iron Hoe ← 2 Iron Ingots + 2 Sticks' },
   { out: 93, outCount: 1, needs: { 47: 2, 25: 2 }, label: 'Diamond Hoe ← 2 Diamonds + 2 Sticks' },
   { out: 94, outCount: 1, needs: { 54: 2, 25: 2 }, label: 'Golden Hoe ← 2 Gold Ingots + 2 Sticks' },
-  { out: 89, outCount: 1, needs: { 88: 3 }, label: 'Bread ← 3 Wheat' }
+  { out: 89, outCount: 1, needs: { 88: 3 }, label: 'Bread ← 3 Wheat' },
+  { out: 98, outCount: 1, needs: { 60: 4 }, label: 'White Wool ← 4 String' },
+  { out: 99, outCount: 1, needs: { 98: 3, 5: 3 }, label: 'Red Bed ← 3 Wool + 3 Planks' }
 ];
 // Smelting (Minecraft furnace): 1 coal/charcoal smelts up to 8 items.
 const SMELT = [
@@ -2987,8 +2990,8 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'],
   90:['hoe','wood'], 91:['hoe','stone'], 92:['hoe','iron'], 93:['hoe','diamond'], 94:['hoe','gold'] };
 const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64 }; // Minecraft durability
-const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52], axe: [4,5,15,77,78,79],
-  shovel: [1,2,7,13,14,86], sword: [6], bow: [], shield: [], fishing_rod: [],
+const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52], axe: [4,5,15,77,78,79,99],
+  shovel: [1,2,7,13,14,86], sword: [6,98], bow: [], shield: [], fishing_rod: [],
   hoe: [6,95,96,97] }; // hoes clear leaves/crops fast (Minecraft)
 function toolSpeed(id, block) {
   const t = TOOL_INFO[id]; if (!t) return 1;
@@ -3050,7 +3053,8 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   52:'🟡', 53:'🟡', 54:'🟨', 55:'⛏️', 56:'🪓', 57:'🥄', 58:'🗡️', 59:'🌟🍎',
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
-  86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️' };
+  86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
+  98:'⬜', 99:'🛏️' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3065,6 +3069,8 @@ function itemTitle(id) {
   if (id === 80) return 'shield · hold use to block · 336 durability';
   if (id === 81) return 'fishing rod · use to cast/reel · 64 durability';
   if (id >= 82 && id <= 85) return `${BLOCKS[id].name} · food +${BLOCKS[id].food} hunger`;
+  if (id === 99) return 'red bed · use to set respawn + sleep through the night';
+  if (id === 98) return 'white wool · craft a bed (3 wool + 3 planks)';
   if (id === 89) return 'bread · food +5 hunger';
   if (id === 87) return 'wheat seeds · plant on farmland';
   if (id === 88) return 'wheat · craft 3 into bread';
@@ -3607,7 +3613,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01};
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,98:.8,99:.2};
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -4058,7 +4064,23 @@ function placeBlock(repeat = false) {
     const hid = inventory.hotbar[inventory.selected];
     if (!hid || BLOCKS[hid]?.item) return;
     const hit = currentTarget();
-    if (hit && (hit.block === 78 || hit.block === 79)) return; // no gate flapping
+    if (hit && (hit.block === 78 || hit.block === 79 || hit.block === 99)) return; // no gate/bed flapping
+  }
+  { // Bed/gate use wins over held items (Minecraft use-on-block).
+    const hit = currentTarget();
+    if (hit && hit.block === 99) { swingViewmodel(true); useBed(hit); return; }
+    if (hit && (hit.block === 78 || hit.block === 79)) {
+      if (hit.block === 79 && // don't close it into the player
+          Math.abs(hit.x + .5 - player.pos.x) < PLAYER_HALF + .5 &&
+          Math.abs(hit.z + .5 - player.pos.z) < PLAYER_HALF + .5 &&
+          hit.y + 1.5 > player.pos.y && hit.y < player.pos.y + PLAYER_HEIGHT) {
+        voxAudio.play?.('error'); return;
+      }
+      swingViewmodel(true);
+      world.setBlock(hit.x, hit.y, hit.z, hit.block === 78 ? 79 : 78, { broadcast: true });
+      voxAudio.play?.('place'); blockPop(hit.x, hit.y, hit.z, true);
+      return;
+    }
   }
   if (inventory.hotbar[inventory.selected] === 61) { startBowDraw('place'); return; } // bow: hold to draw, release fires
   if (inventory.hotbar[inventory.selected] === 80) { startShieldBlock('place'); return; } // shield: hold to block
@@ -4067,20 +4089,6 @@ function placeBlock(repeat = false) {
     swingViewmodel(true); equipHeldArmour(); return;
   }
   swingViewmodel(true); syncInv();
-  { // Fence gate (Minecraft): use toggles it open/closed, any held item.
-    const hit = currentTarget();
-    if (hit && (hit.block === 78 || hit.block === 79)) {
-      if (hit.block === 79 && // don't close it into the player
-          Math.abs(hit.x + .5 - player.pos.x) < PLAYER_HALF + .5 &&
-          Math.abs(hit.z + .5 - player.pos.z) < PLAYER_HALF + .5 &&
-          hit.y + 1.5 > player.pos.y && hit.y < player.pos.y + PLAYER_HEIGHT) {
-        voxAudio.play?.('error'); return;
-      }
-      world.setBlock(hit.x, hit.y, hit.z, hit.block === 78 ? 79 : 78, { broadcast: true });
-      voxAudio.play?.('place'); blockPop(hit.x, hit.y, hit.z, true);
-      return;
-    }
-  }
   if (!player.ridingBoat) { const nb = nearestBoat(); if (nb && inventory.hotbar[inventory.selected] !== 23) { mountBoat(nb); return; } }
   const id = inventory.hotbar[inventory.selected];
   if (!id) return; // empty hand
@@ -4213,6 +4221,104 @@ function placeBlock(repeat = false) {
   if (!creativeMode) invAdd(id, -1); // creative: infinite blocks
   voxAudio.play?.('place');
 }
+
+
+// ---- Bed + sleep (0.0.0.61, Minecraft): wool, spawn point, night skip ----
+// 4 string -> white wool (98, no sheep yet); 3 wool + 3 planks -> red
+// bed (99). Use a bed: sets your respawn point beside it; at night (or
+// in thunder) you lie down — when every online player is sleeping the
+// night skips to dawn for everyone. Moving, dying or daylight wakes you.
+const sleepState = { sleeping: false, bed: null, overlay: null, timer: null };
+function isNightNow() {
+  const t = world.timeOfDay();
+  return t > 0.52 && t < 0.98; // dusk..dawn (0 dawn, .25 noon, .5 dusk, .75 midnight)
+}
+function sleepOverlay(show, text) {
+  if (!sleepState.overlay) {
+    const d = document.createElement('div');
+    d.id = 'sleep-overlay';
+    d.style.cssText = 'position:fixed;inset:0;z-index:90;background:rgba(4,6,18,.88);' +
+      'display:none;place-items:center;color:#e8ecff;font:600 20px system-ui;' +
+      'text-align:center;padding:24px;pointer-events:none;transition:opacity .6s';
+    document.body.appendChild(d);
+    sleepState.overlay = d;
+  }
+  sleepState.overlay.textContent = text || '';
+  sleepState.overlay.style.display = show ? 'grid' : 'none';
+}
+function wakeUp(reason) {
+  if (!sleepState.sleeping) return false;
+  sleepState.sleeping = false; sleepState.bed = null;
+  sleepOverlay(false);
+  window.VoxHandles?.broadcast?.('sleep', { username: myUsername, sleeping: false });
+  if (typeof updateMultiplayer === 'function') updateMultiplayer.forceSend = true;
+  if (reason) addChatMessage('Voxemere', reason);
+  return true;
+}
+function skipNight() {
+  world.setTimeOfDay(0.02); // just after dawn
+  if (weatherMode === 'thunder') window.VoxWeather?.set?.('clear');
+  wakeUp('☀️ You slept through the night.');
+}
+function checkAllSleeping() {
+  if (!sleepState.sleeping) return;
+  if (performance.now() - (sleepState.startedAt || 0) < 1800) return; // falling asleep takes ~2s
+  const others = [...remotePlayers.values()].filter((r) => !r.dead);
+  if (others.every((r) => r.sleeping)) {
+    window.VoxHandles?.broadcast?.('sleep-skip', { username: myUsername });
+    skipNight();
+  } else {
+    const awake = others.filter((r) => !r.sleeping).map((r) => r.username).join(', ');
+    sleepOverlay(true, `🛏️ Sleeping… waiting for ${awake} to sleep too (move to get up)`);
+  }
+}
+function useBed(hit) {
+  if (!hit || hit.block !== 99) return false;
+  // Respawn beside the bed (Minecraft sets spawn at the bed).
+  const sp = { x: hit.x, y: hit.y + 1, z: hit.z };
+  if (window.VoxGame?.setSpawnpoint?.(sp))
+    addChatMessage('Voxemere', '🛏️ Respawn point set at this bed.');
+  if (sleepState.sleeping) { wakeUp('You got out of bed.'); return true; }
+  if (!isNightNow() && weatherMode !== 'thunder') {
+    voxAudio.play?.('error');
+    addChatMessage('Voxemere', 'You can only sleep at night or during a thunderstorm.');
+    return true;
+  }
+  sleepState.sleeping = true;
+  sleepState.bed = { x: hit.x, y: hit.y, z: hit.z };
+  sleepState.pos = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+  sleepState.health = window.VoxGame?.health?.() ?? null;
+  sleepState.startedAt = performance.now();
+  sleepOverlay(true, '🛏️ Sleeping… (move to get up)');
+  voxAudio.play?.('place');
+  window.VoxHandles?.broadcast?.('sleep', { username: myUsername, sleeping: true });
+  if (typeof updateMultiplayer === 'function') updateMultiplayer.forceSend = true;
+  setTimeout(checkAllSleeping, 1800); // Minecraft: ~2s to fall asleep
+  return true;
+}
+setInterval(() => { // waking conditions + all-sleeping recheck, gently
+  if (!sleepState.sleeping) return;
+  if (window.VoxGame?.isDead?.()) { wakeUp(); return; }
+  const b = sleepState.bed, sp = sleepState.pos;
+  if (b && world.getBlock(b.x, b.y, b.z) !== 99) wakeUp('Your bed is gone — you woke up.');
+  else if (sp && Math.hypot(player.pos.x - sp.x, player.pos.y - sp.y, player.pos.z - sp.z) > 1.2)
+    wakeUp('You got out of bed.');
+  else if (sleepState.health !== null && (window.VoxGame?.health?.() ?? sleepState.health) < sleepState.health)
+    wakeUp('You woke up hurt!');
+  else if (!isNightNow() && weatherMode !== 'thunder') wakeUp();
+  else checkAllSleeping(); // a sleeper disconnecting/dying must not soft-lock the night
+}, 1000);
+window.VoxSleep = { useBed, wake: wakeUp, isSleeping: () => sleepState.sleeping,
+  isNight: isNightNow, checkAllSleeping,
+  onRemoteSleep: (payload) => {
+    const who = payload?.username;
+    const remote = [...remotePlayers.values()].find((r) => r.username === who);
+    if (remote) remote.sleeping = Boolean(payload?.sleeping);
+    if (who && who !== myUsername)
+      addChatMessage('Voxemere', payload?.sleeping ? `🛏️ ${who} is sleeping…` : `${who} got out of bed.`);
+    if (payload?.sleeping) setTimeout(checkAllSleeping, 400);
+  },
+  onRemoteSkip: () => { if (sleepState.sleeping) skipNight(); else world.setTimeOfDay(0.02); } };
 
 // ---- Farming (0.0.0.60, Minecraft): farmland, wheat, bread, hoes ----
 // Hoe grass/dirt -> farmland (86); plant wheat seeds (87) -> young (95)
@@ -5836,7 +5942,8 @@ function blockIdFromName(name) {
         'oak leaves': 'leaves', bricks: 'brick', glowstone: 'glow',
         'snow block': 'snow', 'oak boat': 'boat', cobble: 'cobblestone',
         'gold helmet': 'golden helmet', 'gold chestplate': 'golden chestplate',
-        'gold leggings': 'golden leggings', 'gold boots': 'golden boots' }[n] || n;
+        'gold leggings': 'golden leggings', 'gold boots': 'golden boots',
+        wool: 'white wool', bed: 'red bed' }[n] || n;
   if (n === 'air') return 0;
   const byId = parseInt(n, 10);
   if (String(byId) === n && BLOCKS[byId]) return byId;
@@ -6286,7 +6393,7 @@ async function joinWorld() {
       remote.flying = Boolean(payload.flying); remote.velY = payload.velY||0;
       remote.swimming = Boolean(payload.swimming); remote.sitting = Boolean(payload.sitting);
       remote.pitch = payload.pitch || 0; remote.heldId = payload.heldId || 0;
-      remote.blocking = Boolean(payload.blocking);
+      remote.blocking = Boolean(payload.blocking); remote.sleeping = Boolean(payload.sleeping);
       remote.armour = Array.isArray(payload.armour) ? payload.armour.slice(0, 4) : (remote.armour || [0,0,0,0]);
       remote.armourPoints = remote.armour.reduce((sum, id, slot) =>
         sum + ((Number.isInteger(id) && id >= 64 && id <= 75 && (id - 64) % 4 === slot)
@@ -6365,6 +6472,8 @@ async function joinWorld() {
       if(actor&&payload?.emote) triggerEmote(actor.character,payload.emote);
       if(actor&&payload?.name) triggerEmote(actor.character,payload.name);
       window.VoxGame?.handleRemoteEvent?.('emote', payload); })
+    .on('broadcast', { event: 'sleep' }, ({ payload }) => window.VoxSleep?.onRemoteSleep?.(payload))
+    .on('broadcast', { event: 'sleep-skip' }, () => window.VoxSleep?.onRemoteSkip?.())
     .on('broadcast', { event: 'command-effect' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('command-effect', payload))
     .on('broadcast', { event: 'vox-ping' }, ({ payload }) => {
       if(payload?.from && payload.from!==myNetId())
@@ -6445,7 +6554,7 @@ chatForm.addEventListener('submit', async (e) => {
       } else {
         const id = blockIdFromName(fillMatch[7]);
         if (id === null) addChatMessage('Voxemere', `Unknown block: ${fillMatch[7]}`);
-        else if (id > 15 && ![34, 36, 38, 39, 46, 52].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
+        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
         else {
           const res = world.fill(c1[0], c1[1], c1[2], c2[0], c2[1], c2[2], id);
           addChatMessage('Voxemere', res.ok
@@ -6542,7 +6651,7 @@ function updateMultiplayer(dt) {
         grounded: player.grounded,
         crouching, flying, velY: player.vel.y, swimming: Boolean(player.inWater),
         sitting: Boolean(player.ridingBoat), pitch: player.pitch,
-        heldId: inventory.hotbar[inventory.selected] || 0, blocking: shieldRaised(),
+        heldId: inventory.hotbar[inventory.selected] || 0, blocking: shieldRaised(), sleeping: Boolean(window.VoxSleep?.isSleeping?.()),
         armour: inventory.armour.map((s) => s?.id || 0), dead: Boolean(window.VoxGame?.isDead?.() ?? localCharacter.anim.dead), deathSeq: window.VoxGame?.deathSeq?.() ?? 0,
         swingSeq: localCharacter.anim.swingSeq||0, hurtSeq: localCharacter.anim.hurtSeq||0,
         emote: localCharacter.anim.emote, emoteSeq: localCharacter.anim.emoteSeq||0,
