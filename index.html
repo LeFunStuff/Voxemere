@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.61</title>
+<title>Voxemere 0.0.0.62</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1497,7 +1497,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.61</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.62</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1567,7 +1567,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.61</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.62</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1662,7 +1662,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.61 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.62 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1686,7 +1686,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.61';
+<script>window.__VOX_VERSION='0.0.0.62';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1709,7 +1709,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.61';
+const VOXEMERE_VERSION = '0.0.0.62';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2901,7 +2901,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6 };
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
 const RECIPES = [
   { out: 5, outCount: 4, needs: { 4: 1 }, label: '4× Planks ← 1 Log' },
@@ -2966,7 +2966,8 @@ const RECIPES = [
   { out: 94, outCount: 1, needs: { 54: 2, 25: 2 }, label: 'Golden Hoe ← 2 Gold Ingots + 2 Sticks' },
   { out: 89, outCount: 1, needs: { 88: 3 }, label: 'Bread ← 3 Wheat' },
   { out: 98, outCount: 1, needs: { 60: 4 }, label: 'White Wool ← 4 String' },
-  { out: 99, outCount: 1, needs: { 98: 3, 5: 3 }, label: 'Red Bed ← 3 Wool + 3 Planks' }
+  { out: 99, outCount: 1, needs: { 98: 3, 5: 3 }, label: 'Red Bed ← 3 Wool + 3 Planks' },
+  { out: 100, outCount: 1, needs: { 5: 8 }, label: 'Chest ← 8 Planks' }
 ];
 // Smelting (Minecraft furnace): 1 coal/charcoal smelts up to 8 items.
 const SMELT = [
@@ -2990,7 +2991,7 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'],
   90:['hoe','wood'], 91:['hoe','stone'], 92:['hoe','iron'], 93:['hoe','diamond'], 94:['hoe','gold'] };
 const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64 }; // Minecraft durability
-const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52], axe: [4,5,15,77,78,79,99],
+const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52], axe: [4,5,15,77,78,79,99,100],
   shovel: [1,2,7,13,14,86], sword: [6,98], bow: [], shield: [], fishing_rod: [],
   hoe: [6,95,96,97] }; // hoes clear leaves/crops fast (Minecraft)
 function toolSpeed(id, block) {
@@ -3054,7 +3055,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
-  98:'⬜', 99:'🛏️' };
+  98:'⬜', 99:'🛏️', 100:'🧰' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3070,6 +3071,7 @@ function itemTitle(id) {
   if (id === 81) return 'fishing rod · use to cast/reel · 64 durability';
   if (id >= 82 && id <= 85) return `${BLOCKS[id].name} · food +${BLOCKS[id].food} hunger`;
   if (id === 99) return 'red bed · use to set respawn + sleep through the night';
+  if (id === 100) return 'chest · use to store 27 stacks';
   if (id === 98) return 'white wool · craft a bed (3 wool + 3 planks)';
   if (id === 89) return 'bread · food +5 hunger';
   if (id === 87) return 'wheat seeds · plant on farmland';
@@ -3168,6 +3170,8 @@ function saveInventory() {
 function invCount(id) { syncInv(); return inventory.counts[id] || 0; }
 function invAdd(id, n, opts = {}) {
   if (!id || !BLOCKS[id] || [16,17,20,21,79,95,96,97].includes(id)) return 0; // fluids/gate/crops aren't items
+  if (!Number.isFinite(n)) return 0;
+  n = Math.trunc(n); if (!n) return 0; // no fractional stacks from remote give
   if (n > 0) {
     // A damaged tool keeps its durability: it never merges into a stack.
     if (Number.isFinite(opts.dur) && itemMaxDur(id)) {
@@ -3613,7 +3617,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,98:.8,99:.2};
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,98:.8,99:.2,100:2.5};
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -3825,6 +3829,14 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   const hit = currentTarget();
   if (!hit || (hit.block === 11 && !creativeMode)) { if (hit) voxAudio.play?.('error'); return; }
   world.setBlock(hit.x, hit.y, hit.z, 0, { broadcast: true }); blockPop(hit.x,hit.y,hit.z,false);
+  if (hit.block === 100) { // chest contents spill as drops (Minecraft)
+    const k = chestKey(hit.x, hit.y, hit.z);
+    for (const s of chests[k] || [])
+      if (s) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, s.id, s.count, { dur: s.dur });
+    delete chests[k]; saveChests(); broadcastChest(hit.x, hit.y, hit.z);
+    if (chestState.open?.x === hit.x && chestState.open?.y === hit.y &&
+        chestState.open?.z === hit.z) closeChest();
+  }
   // Torches/ladders whose support just went pop off (Minecraft): check
   // above and all four side neighbours. A torch keeps any solid support
   // under/beside it; a ladder needs a solid side (wall) neighbour.
@@ -4064,11 +4076,12 @@ function placeBlock(repeat = false) {
     const hid = inventory.hotbar[inventory.selected];
     if (!hid || BLOCKS[hid]?.item) return;
     const hit = currentTarget();
-    if (hit && (hit.block === 78 || hit.block === 79 || hit.block === 99)) return; // no gate/bed flapping
+    if (hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100)) return; // no gate/bed/chest flapping
   }
   { // Bed/gate use wins over held items (Minecraft use-on-block).
     const hit = currentTarget();
     if (hit && hit.block === 99) { swingViewmodel(true); useBed(hit); return; }
+    if (hit && hit.block === 100) { swingViewmodel(true); openChest(hit); return; }
     if (hit && (hit.block === 78 || hit.block === 79)) {
       if (hit.block === 79 && // don't close it into the player
           Math.abs(hit.x + .5 - player.pos.x) < PLAYER_HALF + .5 &&
@@ -4308,6 +4321,148 @@ setInterval(() => { // waking conditions + all-sleeping recheck, gently
   else if (!isNightNow() && weatherMode !== 'thunder') wakeUp();
   else checkAllSleeping(); // a sleeper disconnecting/dying must not soft-lock the night
 }, 1000);
+
+// ---- Chest + storage (0.0.0.62, Minecraft): 8 planks -> chest (100),
+// 27 slots. Contents are block-entity data keyed by cell: persisted in
+// localStorage (so export/import carries them), broadcast on every
+// change so the other player sees the same contents, and spilled as
+// drops when the chest is mined. Click/tap a stack to move it between
+// chest and inventory (merges where it can).
+const CHEST_KEY = 'voxemere-chests-v1';
+let chests = {};
+try {
+  const raw = JSON.parse(localStorage.getItem(CHEST_KEY) || '{}');
+  for (const [k, v] of Object.entries(raw || {})) {
+    if (!/^-?\d+,-?\d+,-?\d+$/.test(k) || !Array.isArray(v)) continue;
+    const slots = v.slice(0, 27).map(cleanSlot);
+    while (slots.length < 27) slots.push(null);
+    if (slots.some(Boolean)) chests[k] = slots;
+  }
+} catch { chests = {}; }
+const chestKey = (x, y, z) => `${x},${y},${z}`;
+function saveChests() {
+  try { localStorage.setItem(CHEST_KEY, JSON.stringify(chests)); } catch { /* private mode */ }
+}
+function getChest(x, y, z) {
+  const k = chestKey(x, y, z);
+  if (!chests[k]) chests[k] = Array.from({ length: 27 }, () => null);
+  return chests[k];
+}
+function broadcastChest(x, y, z) {
+  window.VoxHandles?.broadcast?.('chest',
+    { x, y, z, slots: chests[chestKey(x, y, z)] || [] });
+}
+const chestState = { open: null, panel: null };
+function chestSlotHtml(s, kind, i) {
+  const inner = s ? `${armourInfo(s.id) ? '' : `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>`}${itemBadge(s.id)}<span class="slot-count">${s.count > 1 ? s.count : ''}</span>${durBar(s)}` : '';
+  return `<button class="chest-slot" data-kind="${kind}" data-i="${i}" title="${s ? itemTitle(s.id) : ''}">${inner}</button>`;
+}
+function renderChest() {
+  if (!chestState.open || !chestState.panel) return;
+  const { x, y, z } = chestState.open;
+  const slots = getChest(x, y, z);
+  chestState.panel.querySelector('#chest-grid').innerHTML =
+    slots.map((s, i) => chestSlotHtml(s, 'chest', i)).join('');
+  chestState.panel.querySelector('#chest-inv-grid').innerHTML =
+    inventory.slots.map((s, i) => chestSlotHtml(s, 'inv', i)).join('');
+}
+// Move a stack between two slot arrays, merging onto same-id stacks
+// first; damaged tools/armour never merge. Returns items moved.
+function transferStack(from, fi, to) {
+  const s = from[fi]; if (!s) return 0;
+  let left = s.count;
+  if (!itemMaxDur(s.id)) {
+    for (const t of to) {
+      if (!left) break;
+      if (t && t.id === s.id && t.count < stackMax(s.id)) {
+        const take = Math.min(stackMax(s.id) - t.count, left);
+        t.count += take; left -= take;
+      }
+    }
+  }
+  for (let i = 0; i < to.length && left > 0; i++) {
+    if (!to[i]) {
+      const take = Math.min(stackMax(s.id), left);
+      to[i] = cleanSlot({ id: s.id, count: take, dur: s.dur });
+      left -= take;
+    }
+  }
+  const moved = s.count - left;
+  from[fi] = left > 0 ? { ...s, count: left } : null;
+  return moved;
+}
+function openChest(hit) {
+  if (!hit || hit.block !== 100) return false;
+  if (!chestState.panel) {
+    const d = document.createElement('div');
+    d.id = 'chest-panel';
+    d.innerHTML = `<style>
+      #chest-panel{position:fixed;inset:0;z-index:85;display:none;place-items:center;background:rgba(0,0,0,.45)}
+      #chest-panel .chest-card{background:#c6c6c6;border:3px solid #555;box-shadow:inset 0 0 0 2px #fff;
+        padding:12px;width:min(94vw,460px);max-height:92dvh;box-sizing:border-box;overflow:auto;color:#222;font:600 14px system-ui}
+      #chest-panel h3{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+      #chest-panel .chest-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+      #chest-panel .chest-slot{position:relative;aspect-ratio:1;background:#8b8b8b;border:2px solid;
+        border-color:#373737 #fff #fff #373737;cursor:pointer;padding:0;font-size:15px}
+      #chest-panel .chest-slot .slot-count{position:absolute;right:2px;bottom:0;color:#fff;
+        text-shadow:1px 1px 0 #222;font:700 13px system-ui}
+      #chest-panel .chest-slot .bucket-badge{position:absolute;inset:0;display:grid;place-items:center}
+      #chest-panel .chest-slot .inv-icon{position:absolute;inset:3px;background-image:var(--atlas);
+        background-size:400% 500%;image-rendering:pixelated}
+      #chest-panel p{margin:8px 0 4px}
+      </style>
+      <div class="chest-card"><h3>🧰 Chest <button id="chest-close" aria-label="Close chest">✕</button></h3>
+      <div class="chest-grid" id="chest-grid"></div>
+      <p>Inventory — tap a stack to move it</p>
+      <div class="chest-grid" id="chest-inv-grid"></div></div>`;
+    document.body.appendChild(d);
+    chestState.panel = d;
+    d.addEventListener('click', (e) => {
+      if (e.target.id === 'chest-close' || e.target === d) { closeChest(); return; }
+      const btn = e.target.closest?.('.chest-slot'); if (!btn || !chestState.open) return;
+      const { x, y, z } = chestState.open;
+      const slots = getChest(x, y, z);
+      const moved = btn.dataset.kind === 'chest'
+        ? transferStack(slots, +btn.dataset.i, inventory.slots)
+        : transferStack(inventory.slots, +btn.dataset.i, slots);
+      if (!moved) { voxAudio.play?.('error'); return; }
+      voxAudio.play?.('click');
+      if (!slots.some(Boolean)) delete chests[chestKey(x, y, z)];
+      saveChests(); broadcastChest(x, y, z);
+      syncInv(); saveInventory(); renderHotbar(); renderInventory(); renderChest();
+    });
+  }
+  chestState.open = { x: hit.x, y: hit.y, z: hit.z };
+  chestState.panel.style.display = 'grid';
+  document.exitPointerLock?.();
+  renderChest();
+  voxAudio.play?.('place');
+  return true;
+}
+function closeChest() {
+  chestState.open = null;
+  if (chestState.panel) chestState.panel.style.display = 'none';
+}
+document.addEventListener('keydown', (e) => {
+  if (chestState.open && (e.code === 'Escape' || e.code === 'KeyE')) {
+    e.preventDefault(); e.stopPropagation(); closeChest();
+  }
+}, true);
+window.VoxChest = { open: openChest, close: closeChest,
+  isOpen: () => Boolean(chestState.open),
+  contents: (x, y, z) => chests[chestKey(x, y, z)] || null,
+  onRemote: (payload) => {
+    const { x, y, z, slots } = payload || {};
+    if (![x, y, z].every(Number.isInteger) || !Array.isArray(slots)) return;
+    const clean = slots.slice(0, 27).map(cleanSlot);
+    while (clean.length < 27) clean.push(null);
+    if (clean.some(Boolean)) chests[chestKey(x, y, z)] = clean;
+    else delete chests[chestKey(x, y, z)];
+    saveChests();
+    if (chestState.open && chestState.open.x === x &&
+        chestState.open.y === y && chestState.open.z === z) renderChest();
+  } };
+
 window.VoxSleep = { useBed, wake: wakeUp, isSleeping: () => sleepState.sleeping,
   isNight: isNightNow, checkAllSleeping,
   onRemoteSleep: (payload) => {
@@ -6474,6 +6629,8 @@ async function joinWorld() {
       window.VoxGame?.handleRemoteEvent?.('emote', payload); })
     .on('broadcast', { event: 'sleep' }, ({ payload }) => window.VoxSleep?.onRemoteSleep?.(payload))
     .on('broadcast', { event: 'sleep-skip' }, () => window.VoxSleep?.onRemoteSkip?.())
+    .on('broadcast', { event: 'chest' }, ({ payload }) => window.VoxChest?.onRemote?.(payload))
+    .on('broadcast', { event: 'tell' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('tell', payload))
     .on('broadcast', { event: 'command-effect' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('command-effect', payload))
     .on('broadcast', { event: 'vox-ping' }, ({ payload }) => {
       if(payload?.from && payload.from!==myNetId())
@@ -6554,7 +6711,7 @@ chatForm.addEventListener('submit', async (e) => {
       } else {
         const id = blockIdFromName(fillMatch[7]);
         if (id === null) addChatMessage('Voxemere', `Unknown block: ${fillMatch[7]}`);
-        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
+        else if (id > 15 && ![16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100].includes(id)) addChatMessage('Voxemere', `${fillMatch[7]} is an item/fluid, not a placeable block`);
         else {
           const res = world.fill(c1[0], c1[1], c1[2], c2[0], c2[1], c2[2], id);
           addChatMessage('Voxemere', res.ok
@@ -7069,11 +7226,11 @@ function applySavedState(s) {
     } else if (s.inventory.counts) {
       inventory.slots = Array.from({length:36},()=>null);
       const hot = Array.isArray(s.inventory.hotbar) ? s.inventory.hotbar : [];
-      hot.slice(0,9).forEach((id,i)=>{ if(BLOCKS[id] && id>0 && s.inventory.counts[id]>0)
-        inventory.slots[27+i]={id,count:Math.min(stackMax(id),s.inventory.counts[id])}; });
+      hot.slice(0,9).forEach((id,i)=>{ if(cleanSlot({id,count:1}) && s.inventory.counts[id]>0)
+        inventory.slots[27+i]={id,count:Math.min(stackMax(id),Math.floor(s.inventory.counts[id]))}; });
       let slot=0;
       for (const [idS,n] of Object.entries(s.inventory.counts)) {
-        const id=+idS; if(!BLOCKS[id] || id<=0 || !(n>0)) continue;
+        const id=+idS; if(!cleanSlot({id,count:1}) || !(n>0)) continue; // no fluids/gate/crops
         let left=Math.floor(n)-(inventory.slots.slice(27).find((sl)=>sl?.id===id)?.count||0);
         while(left>0 && slot<27){ const take=Math.min(stackMax(id),left);
           inventory.slots[slot++]={id,count:take}; left-=take; }
