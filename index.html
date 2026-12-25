@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.80</title>
+<title>Voxemere 0.0.0.81</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1476,7 +1476,17 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
  font-size:19px;opacity:.32;pointer-events:none;filter:grayscale(1)}
 #inv-armour .armour-total{font-size:11px;font-weight:900;color:#333;text-align:center;line-height:1.25}
 .armour-badge{font-size:21px!important;letter-spacing:-3px;display:flex!important;align-items:center;justify-content:center;gap:1px}
+/* ---- 0.0.0.81 offhand: HUD slot left of hotbar + inventory slot ---- */
+#offhand-hud{position:fixed;z-index:34;left:calc(50% - var(--slot)*5.5 - 26px);
+ bottom:calc(var(--sab) - 2px);width:var(--slot);height:var(--slot);
+ background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.28);border-radius:2px;
+ box-shadow:inset 0 0 0 1px rgba(0,0,0,.45);display:grid;place-items:center;
+ font-size:calc(var(--slot)*.55);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+#offhand-hud.empty{opacity:.45}
+#offhand-hud .count{position:absolute;right:2px;bottom:0;font-size:12px;font-weight:800;color:#fff;text-shadow:1px 1px 0 #000}
+body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!important}
 @media (orientation:portrait) and (max-width:700px){
+ #offhand-hud{left:8px;bottom:calc(var(--sab) + var(--slot) + 150px)}
  #inv-armour{flex-basis:40px}#inv-armour .inv-slot{width:38px;height:38px;flex-basis:38px}
  .inv-head{gap:6px}#inv-avatar{flex-basis:46px!important;width:46px!important}
  .inv-tab{font-size:12px;padding:8px 2px}.inv-tabs{padding-right:36px}}
@@ -1497,12 +1507,13 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.80</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.81</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
 <div class="hud" id="block-name"></div>
 <div class="hud" id="hotbar" aria-label="Hotbar"></div>
+<div id="offhand-hud" class="empty" role="button" aria-label="Offhand slot — press and hold to block with a shield, tap to swap hands" title="Offhand (F swaps hands; hold to block with shield)"></div>
 <div id="game-ui-root"></div>
 <button id="fullscreen-btn" type="button" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
 <button id="ingame-settings-btn" type="button" title="Settings" aria-label="Settings">⚙</button>
@@ -1567,7 +1578,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.80</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.81</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1662,7 +1673,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.80 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.81 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1672,11 +1683,11 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Mine: hold left-click or tap-and-hold · Place: right-click or tap</li>
 <li>Jump: Space (hold to keep jumping) · Sprint: Ctrl or double-tap W · Crouch: Shift · Drop: Q (Ctrl+Q stack)</li>
 <li>Inventory: E · Camera: V · Chat: 💬 or Enter · Help: H</li>
-<li>Creative: double-tap Jump or F to fly, hold Jump up / Crouch down</li>
+<li>Creative: double-tap Jump to fly, hold Jump up / Crouch down</li>
 <li>Food: hold an apple and right-click / tap to eat — hunger drains as you sprint, full hunger heals you. A golden apple (8 gold ingots + apple) can be eaten even when full and grants regeneration + 2 gold absorption hearts</li>
 <li>Armour: craft leather (cap/tunic/pants/boots, from cow leather), iron, golden or diamond helmet, chestplate, leggings and boots (5/8/7/4 material) — right-click / tap while holding a piece to wear it, or use the armour slots in your inventory. Each armour point cuts damage by 4% (leather set = 28%, diamond set = 80%); armour wears as it protects you and drops when you die</li>
 <li>Tools: craft sticks, then wooden/stone pickaxe, axe, shovel and sword — right tool mines much faster, swords hit harder, tools wear out</li>
-<li>Shield: craft from 6 planks + 1 iron ingot — hold right-click / R / press-and-hold with it in hand to block frontal melee and arrows (hits from behind still land; an axe hit disables it for 5s; you move slowly while blocking)</li>
+<li>Shield + offhand: craft a shield from 6 planks + 1 iron ingot, then press <b>F</b> (or shift-click it / drag it to the OFFHAND slot in your inventory) to put it in your offhand — now hold right-click / R to block frontal melee and arrows <i>while your sword stays in your main hand</i> (on touch, press-and-hold the offhand slot beside the hotbar). F swaps hands, Minecraft-style. Hits from behind still land; an axe hit disables the shield for 5s; you move slowly while blocking. Any item can sit in the offhand, but only a shield works from there for now</li>
 <li>Bow: mine leaves for string and gravel for flint, craft a bow (3 sticks + 3 string) and arrows (flint + stick + feather from chickens = 4) — hold right-click / press-and-hold to draw, release to shoot; full draw hits hardest, stuck arrows can be picked back up</li>
 <li>Farming: mine grass blocks for wheat seeds (1-in-8) and the odd carrot/potato, craft a hoe (2 planks/cobble/iron/gold/diamond + 2 sticks) and use it on grass/dirt to till farmland, plant seeds, carrots or potatoes on it, and harvest — wheat gives wheat + seeds (3 wheat crafts bread, +5 hunger), mature carrots/potatoes drop 2–5. Carrots eat for +3 hunger, potatoes +1 (bake one beside a furnace for +5). Crops grow faster with water nearby (within 4 blocks) and in rain; landing hard on farmland tramples it back to dirt</li>
 <li>Fishing: craft a rod (3 sticks + 2 string), right-click / tap water to cast, wait for the splash and bobber dip, then use the rod again quickly to reel in cod/salmon (+XP). Cook fish beside a furnace for much better food. Rain makes fish bite faster</li>
@@ -1695,7 +1706,7 @@ body.menu-open #vox-armour,body.inventory-open #vox-armour{display:none!importan
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.80';
+<script>window.__VOX_VERSION='0.0.0.81';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1718,7 +1729,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.80';
+const VOXEMERE_VERSION = '0.0.0.81';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2282,8 +2293,15 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
   held.rotation.set(0.2, -0.4, 0);
   held.visible = false; held.castShadow = true;
   armR.add(held);
+  // Offhand item in the left hand (0.0.0.81; shield board when id 80).
+  const heldOff = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.30, 0.30),
+    new THREE.MeshLambertMaterial({ color: 0xa9743f, emissive: 0x7c5228, emissiveIntensity: 0.25 }));
+  heldOff.position.set(0, -13.5 * U, 2.5 * U);
+  heldOff.rotation.set(0.2, 0.4, 0);
+  heldOff.visible = false; heldOff.castShadow = true;
+  armL.add(heldOff);
   group.userData.avatarKey = JSON.stringify(a);
-  return { group, body, legL, legR, armL, armR, head, held, heldId: 0, walkCycle: 0,
+  return { group, body, legL, legR, armL, armR, head, held, heldId: 0, heldOff, offhandId: 0, walkCycle: 0,
     armourMeshes, armourMats, armourTrimMats, armourIds: [0, 0, 0, 0],
     anim:{phase:Math.random()*6.28,crouch:0,swingT:9,hurtT:9,landT:9,emote:null,emoteT:9,dead:false,deadT:9,air:0} };
 }
@@ -2418,7 +2436,9 @@ function animateCharacter(ch,st,dt,now){
     legL=Math.sin(A.phase+1.2)*.55; legR=-legL; bodyY=Math.sin(t*2)*.03-.25; headX=-.75;
   }
   if(st.sitting){ bodyY=-.48; legL=-1.35; legR=-1.35; armL=-.45+Math.sin(t*2.4)*.12; armR=-.45-Math.sin(t*2.4)*.12; bodyX+=.08; }
-  if(st.blocking){ armR=-1.25; armRz=.55; bodyYaw=.18; } // shield raised (Minecraft pose)
+  if(st.blocking){ // shield raised (Minecraft pose), arm follows the hand
+    if(st.blockingHand==='off'){ armL=-1.25; armLz=-.55; bodyYaw=-.18; }
+    else { armR=-1.25; armRz=.55; bodyYaw=.18; } }
   if(A.crouch>.02){                               // crouch / sneak
     const c=A.crouch;
     bodyY=bodyY*(1-c)-.26*c; bodyX+=.42*c;
@@ -2767,6 +2787,20 @@ function setHeldItem(ch, id) {
   else ch.held.scale.set(s, heldTool ? 2.2 : s, s); // tools read long in hand
 }
 window.VoxHeldItem = { set: setHeldItem };
+function setOffhandItem(ch, id) {
+  if (!ch?.heldOff || ch.offhandId === (id || 0)) return;
+  ch.offhandId = id || 0;
+  ch.heldOff.visible = Boolean(id);
+  if (!id) return;
+  if (id === 80) { // shield board in the left fist
+    ch.heldOff.material = new THREE.MeshLambertMaterial({ color: 0xa9743f,
+      emissive: 0x7c5228, emissiveIntensity: 0.25 });
+    ch.heldOff.scale.set(1.25, 1.85, 0.16);
+  } else {
+    ch.heldOff.material = new THREE.MeshLambertMaterial({ color: 0xd8dde3 });
+    ch.heldOff.scale.set(0.8, 0.8, 0.8);
+  }
+}
 vmArmPivot.position.set(0.15,-0.08,0.04);
 vmArmPivot.rotation.set(-0.42,0,-0.38);
 vmGroup.add(vmArmPivot);
@@ -2774,12 +2808,40 @@ vmGroup.position.set(0.42,-0.34,-0.95); vmGroup.scale.setScalar(0.72);
 vmGroup.rotation.set(0.08,-0.12,0);
 vmGroup.visible = false;
 camera.add(vmGroup);
+// Offhand viewmodel (0.0.0.81): left arm + shield board, mirrors the
+// main-hand shield geometry; only shown for an offhand shield.
+const vmOffGroup = new THREE.Group();
+{
+  const wood = new THREE.MeshLambertMaterial({ color: 0xa9743f, depthTest: false });
+  const woodD = new THREE.MeshLambertMaterial({ color: 0x7c5228, depthTest: false });
+  const iron = new THREE.MeshLambertMaterial({ color: 0xd8dde3, depthTest: false,
+    emissive: 0xd8dde3, emissiveIntensity: 0.25 });
+  const part = (w, h, d, x, y, z, m) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    mesh.position.set(x, y, z); mesh.renderOrder = 999; vmOffGroup.add(mesh); return mesh;
+  };
+  part(0.36, 0.54, 0.035, 0, 0, 0, wood);
+  part(0.018, 0.54, 0.012, -0.09, 0, -0.02, woodD);
+  part(0.018, 0.54, 0.012, 0.09, 0, -0.02, woodD);
+  part(0.38, 0.045, 0.045, 0, 0.27, 0, iron);
+  part(0.38, 0.045, 0.045, 0, -0.27, 0, iron);
+  part(0.045, 0.54, 0.045, -0.18, 0, 0, iron);
+  part(0.045, 0.54, 0.045, 0.18, 0, 0, iron);
+  part(0.11, 0.11, 0.06, 0, 0.02, -0.03, iron);
+}
+vmOffGroup.position.set(-0.52, -0.46, -0.95);
+vmOffGroup.scale.setScalar(0.58);
+vmOffGroup.rotation.set(0.08, 0.35, 0);
+vmOffGroup.visible = false;
+camera.add(vmOffGroup);
 let vmPrevYaw = 0, vmPrevPitch = 0, vmSwayX = 0, vmSwayY = 0;
 function updateViewmodel(dt){
   const show = firstPerson && (typeof started!=='undefined' && started) &&
     !localCharacter.anim.dead && !(typeof inventoryOpen!=='undefined' && inventoryOpen) &&
     !document.body.classList.contains('menu-open');
   vmGroup.visible = Boolean(show);
+  vmOffGroup.visible = Boolean(show && typeof inventory !== 'undefined' &&
+    inventory.offhand?.id === 80);
   if(!show) return;
   vmBuildArm();
   if(typeof inventory!=='undefined'){ const hid=inventory.hotbar[inventory.selected]; if(vmBlock) vmBlock.visible=Boolean(hid); if(hid) vmSetHeld(hid); else vmHeldId=0; }
@@ -2800,9 +2862,17 @@ function updateViewmodel(dt){
   const equip = vmEquipT < 0.28 ? Math.sin(vmEquipT/0.28*Math.PI)*0.16 : 0;
   const land = (player.landDip||0)*0.55;
   const bowK = (typeof bowDraw !== 'undefined' && bowDraw.active) ? Math.min(1, bowDraw.power * 1.6) : 0;
-  const shieldK = (typeof shieldBlock !== 'undefined' && shieldBlock.active)
+  const shieldK = (typeof shieldBlock !== 'undefined' && shieldBlock.active &&
+      shieldBlock.hand !== 'off')
     ? Math.min(1, (performance.now() - shieldBlock.startedAt) / 250) : 0;
   const raiseK = Math.max(bowK, shieldK);
+  { // offhand shield: lowered at the left, squares up centre-left raised
+    const ok = (typeof shieldBlock !== 'undefined' && shieldBlock.active &&
+        shieldBlock.hand === 'off')
+      ? Math.min(1, (performance.now() - shieldBlock.startedAt) / 250) : 0;
+    vmOffGroup.position.set(-0.52 + 0.24 * ok, -0.46 + 0.20 * ok, -0.95 + 0.10 * ok);
+    vmOffGroup.rotation.set(0.08, 0.35 * (1 - ok), 0);
+  }
   vmGroup.position.set(
     (0.42 + bobX + vmSwayX + swingX) * (1 - raiseK) + 0.03 * raiseK,
     (-0.34 - bobY + vmSwayY + swingY - equip - land - (crouching?0.05:0)) * (1 - raiseK) - 0.13 * raiseK,
@@ -2811,7 +2881,8 @@ function updateViewmodel(dt){
   vmArmPivot.rotation.x = -0.42 + swingRot*0.75 + Math.sin(A.phase)*0.05*stride - bowK * 0.35;
   if(vmBlock && vmHeldId !== 61 && vmHeldId !== 80) vmBlock.rotation.y = -0.5 + Math.sin(performance.now()*0.0012)*0.03;
   if(vmBlock && vmHeldId === 80) { // square up to the camera as it raises
-    const sk = (typeof shieldBlock !== 'undefined' && shieldBlock.active)
+    const sk = (typeof shieldBlock !== 'undefined' && shieldBlock.active &&
+        shieldBlock.hand !== 'off')
       ? Math.min(1, (performance.now() - shieldBlock.startedAt) / 250) : 0;
     vmBlock.rotation.y = -0.35 * (1 - sk);
     vmBlock.position.x = -0.04 - 0.10 * sk;
@@ -2886,7 +2957,7 @@ function setFlying(on, quiet) {
   const cb = document.getElementById('crouch-btn');
   if (cb) cb.querySelector('.btn-lbl').textContent = flying ? 'Down' : 'Crouch';
   if (!quiet && typeof addChatMessage === 'function')
-    addChatMessage('Voxemere', flying ? 'Flying on — Jump/Space up, Crouch/Shift down, double-tap Jump or F to stop.'
+    addChatMessage('Voxemere', flying ? 'Flying on — Jump/Space up, Crouch/Shift down, double-tap Jump to stop.'
                                       : 'Flying off.');
 }
 function setCreative(on, quiet) {
@@ -2900,7 +2971,7 @@ function setCreative(on, quiet) {
   else renderHotbar();
   if (!quiet && typeof addChatMessage === 'function')
     addChatMessage('Voxemere', creativeMode
-      ? 'Creative mode: invincible, instant mine, infinite blocks. Double-tap Jump or press F to fly.'
+      ? 'Creative mode: invincible, instant mine, infinite blocks. Double-tap Jump to fly.'
       : 'Survival mode.');
   return creativeMode;
 }
@@ -3162,7 +3233,8 @@ function durBar(s) {
 }
 const inventory = { counts: {}, hotbar: [0,0,0,0,0,0,0,0,0], selected: 0,
   slots: Array.from({ length: 36 }, () => null), // 0-26 main, 27-35 hotbar; null = truly empty
-  armour: [null, null, null, null] }; // helmet, chestplate, leggings, boots
+  armour: [null, null, null, null], // helmet, chestplate, leggings, boots
+  offhand: null }; // 0.0.0.81: offhand stack (shield works from here)
 const stackMax = (id) => id === 130 ? 16 : (armourInfo(id) || [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58,61,80,81,90,91,92,93,94,116,128,148].includes(id)) ? 1 : 64; // tools/armour/shield/rod don't stack
 // Validate a saved/imported slot: real item id, sane count, tool-only
 // durability clamped to the Minecraft max. Garbage becomes empty.
@@ -3184,6 +3256,7 @@ function cleanArmourSlot(s, slot) {
 }
 const cleanArmour = (arr) => [0, 1, 2, 3].map(
   (slot) => cleanArmourSlot(Array.isArray(arr) ? arr[slot] : null, slot));
+const cleanOffhand = (s) => cleanSlot(s); // any real item; only shield acts
 const cleanSelected = (n) => Number.isFinite(n) ? Math.max(0, Math.min(8, Math.floor(n))) : 0;
 function syncInv() {
   inventory.counts = {};
@@ -3193,6 +3266,7 @@ function syncInv() {
   });
   inventory.hotbar = inventory.slots.slice(27, 36).map((s) => s ? s.id : 0);
   inventory.armour = cleanArmour(inventory.armour);
+  inventory.offhand = cleanOffhand(inventory.offhand);
 }
 function invKey() { return `voxemere-inventory-${(typeof currentUser !== 'undefined' && currentUser && (typeof playAsGuest === 'undefined' || !playAsGuest)) ? 'id-' + currentUser.id : (myUsername || 'guest').toLowerCase()}`; }
 function loadInventory() {
@@ -3203,6 +3277,7 @@ function loadInventory() {
       inventory.slots = saved.slots.slice(0, 36).map(cleanSlot);
       while (inventory.slots.length < 36) inventory.slots.push(null);
       inventory.armour = cleanArmour(saved.armour);
+      inventory.offhand = cleanOffhand(saved.offhand);
       inventory.selected = cleanSelected(saved.selected); syncInv(); return;
     }
     if (saved && saved.counts) { // migrate counts+hotbar -> free slots
@@ -3225,6 +3300,7 @@ function loadInventory() {
         if (free >= 0) inventory.slots[free] = { id: 19, count: 1 }; // water bucket grant, never overwriting
       }
       inventory.armour = cleanArmour(saved.armour);
+      inventory.offhand = cleanOffhand(saved.offhand);
       syncInv(); return;
     }
   } catch { /* fresh start */ }
@@ -3233,6 +3309,7 @@ function loadInventory() {
     .forEach(([id, count], i) => { inventory.slots[27 + i] = { id, count }; });
   inventory.slots[0] = { id: 24, count: 3 }; // starter apples (food)
   inventory.armour = [null, null, null, null];
+  inventory.offhand = null;
   syncInv();
 }
 function saveInventory() {
@@ -3295,17 +3372,19 @@ function swapSlots(a, b) {
   } else { inventory.slots[a] = B; inventory.slots[b] = A; }
   syncInv(); saveInventory(); renderHotbar(); renderInventory();
 }
-// Slot refs: inventory index 0-35, or 'a0'-'a3' for armour slots.
+// Slot refs: inventory index 0-35, 'a0'-'a3' armour, 'off' offhand (0.0.0.81).
 // Armour refs only accept empty or the matching piece; everything else
 // swaps freely (click-pick, drag, shift-click and right-click all share).
 const isArmourRef = (ref) => typeof ref === 'string' && ref[0] === 'a';
 const armourRefSlot = (ref) => Number(ref.slice(1));
 function getRef(ref) {
-  return isArmourRef(ref) ? inventory.armour[armourRefSlot(ref)]
-                          : inventory.slots[ref];
+  return ref === 'off' ? inventory.offhand
+    : isArmourRef(ref) ? inventory.armour[armourRefSlot(ref)]
+                       : inventory.slots[ref];
 }
 function setRef(ref, value) {
-  if (isArmourRef(ref)) inventory.armour[armourRefSlot(ref)] = value;
+  if (ref === 'off') inventory.offhand = value;
+  else if (isArmourRef(ref)) inventory.armour[armourRefSlot(ref)] = value;
   else inventory.slots[ref] = value;
 }
 function refAccepts(ref, s) {
@@ -3327,7 +3406,7 @@ function swapRefs(a, b) {
     voxAudio.play?.('error');
     return false;
   }
-  if (!isArmourRef(a) && !isArmourRef(b) && A && B && A.id === B.id &&
+  if (typeof a === 'number' && typeof b === 'number' && A && B && A.id === B.id &&
       A.count < stackMax(A.id)) { // merge stacks (inventory only)
     const take = Math.min(stackMax(A.id) - A.count, B.count);
     A.count += take; B.count -= take;
@@ -3366,6 +3445,20 @@ window.VoxArmour = {
     if (empty < 0) { addChatMessage('Voxemere', 'Inventory full — free a slot first.'); return false; }
     return swapRefs('a' + slot, empty);
   }
+};
+function swapHands() { // Minecraft F: main hand <-> offhand
+  if (!started || inventoryOpen || window.VoxGame?.isDead?.()) return false;
+  stopShieldBlock(); cancelBowDraw();
+  const ok = swapRefs(27 + inventory.selected, 'off');
+  if (ok) { voxAudio.play?.('click');
+    showBlockName(inventory.hotbar[inventory.selected]); }
+  return ok;
+}
+window.VoxOffhand = {
+  get: () => inventory.offhand ? { ...inventory.offhand } : null,
+  id: () => inventory.offhand?.id || 0,
+  swapHands,
+  set: (s) => { inventory.offhand = cleanOffhand(s); afterArmourChange(); },
 };
 function tileBg(tile) {
   const col = tile % 4, row = Math.floor(tile / 4);
@@ -3407,6 +3500,13 @@ function renderHotbar() {
   more.title = 'Inventory (E)';
   more.addEventListener('pointerdown', (e) => { e.preventDefault(); toggleInventory(); });
   hotbarEl.appendChild(more);
+  { const oh = document.getElementById('offhand-hud');
+    if (oh) { const s = inventory.offhand;
+      oh.className = s ? '' : 'empty';
+      oh.title = s ? `${itemTitle(s.id)} — offhand (F swaps hands${s.id === 80 ? '; hold to block' : ''})`
+                   : 'Offhand — F swaps hands; put a shield here to block with a sword out';
+      oh.innerHTML = s ? `${itemBadge(s.id) || '▦'}${durBar(s)}${s.count > 1 ? `<span class="count">${s.count}</span>` : ''}` : '🛡️';
+    } }
   const vm = document.getElementById('viewmodel');
   if (vm) { const bp = tileBg(BLOCK_TILE[inventory.hotbar[inventory.selected]] ?? 3); vm.style.backgroundPosition = bp; vm.style.setProperty('--vm-pos', bp); }
 }
@@ -3421,6 +3521,10 @@ function slotEl(s, idx) {
   d.addEventListener('click', (ev) => {
     if (ev.shiftKey && s && armourInfo(s.id)) { // shift-click: equip/swap
       invPicked = null; swapRefs(idx, 'a' + armourInfo(s.id).slot);
+      voxAudio.play?.('click'); return;
+    }
+    if (ev.shiftKey && s && s.id === 80) { // shift-click shield: offhand
+      invPicked = null; swapRefs(idx, 'off');
       voxAudio.play?.('click'); return;
     }
     if (ev.shiftKey && s) { // Minecraft shift-click: hotbar <-> inventory
@@ -3467,6 +3571,34 @@ function armourSlotEl(slot) {
   });
   return d;
 }
+function offhandSlotEl() {
+  const s = inventory.offhand;
+  const d = document.createElement('div');
+  d.className = 'inv-slot offhand-slot' + (s ? '' : ' empty');
+  d.dataset.offhand = '1'; d.dataset.blockId = s ? s.id : 0;
+  d.title = s ? `${itemTitle(s.id)} — offhand (F swaps hands)`
+              : 'Offhand slot — tap an item, then tap here (shield blocks from here)';
+  d.innerHTML = s
+    ? `${itemBadge(s.id)}${durBar(s)}${s.count > 1 ? `<span class="count">${s.count}</span>` : ''}`
+    : '<span class="armour-ghost">🛡️</span>';
+  if (invPicked === 'off') d.classList.add('picked');
+  d.addEventListener('click', (ev) => {
+    if (ev.shiftKey && s) { // shift-click: back to inventory
+      invPicked = null;
+      const empty = inventory.slots.findIndex((sl) => !sl);
+      if (empty < 0) { addChatMessage('Voxemere', 'Inventory full — free a slot first.'); return; }
+      swapRefs('off', empty); voxAudio.play?.('click'); return;
+    }
+    if (invPicked === null) {
+      if (s) { invPicked = 'off'; renderInventory(); }
+      return;
+    }
+    const from = invPicked; invPicked = null;
+    if (swapRefs(from, 'off')) voxAudio.play?.('click');
+    else renderInventory();
+  });
+  return d;
+}
 function renderArmourSlots() {
   const wrap = document.getElementById('inv-armour');
   if (!wrap) return;
@@ -3477,8 +3609,10 @@ function renderArmourSlots() {
   const pts = armourPoints();
   total.textContent = pts ? `🛡️ ${pts} · ${pts * 4}%` : '🛡️ 0';
   total.title = 'Total armour points and damage reduction';
+  const offLabel = document.createElement('div');
+  offLabel.className = 'inv-armour-label'; offLabel.textContent = 'OFFHAND';
   wrap.replaceChildren(label,
-    ...[0, 1, 2, 3].map(armourSlotEl), total);
+    ...[0, 1, 2, 3].map(armourSlotEl), total, offLabel, offhandSlotEl());
 }
 // Is a placed furnace within interact reach? (Minecraft smelting gate)
 function furnaceNear() {
@@ -3591,11 +3725,12 @@ function renderInventory() {
   }));
   if (searchMatches === null && q)
     searchMatches = inventory.slots.filter((s) => s &&
-      BLOCKS[s.id]?.name.toLowerCase().includes(q)).length;
+      BLOCKS[s.id]?.name.toLowerCase().includes(q)).length +
+      (inventory.offhand && BLOCKS[inventory.offhand.id]?.name.toLowerCase().includes(q) ? 1 : 0);
   inventoryPanel.classList.toggle('searching', !!q);
   const invHint = document.getElementById('inv-hint');
   if (invHint) invHint.textContent = !q
-    ? 'Tap a block, then tap a hotbar slot to move it there. Armour: tap a piece, then its armour slot (or right-click it in hand).'
+    ? 'Tap a block, then tap a hotbar slot to move it there. Armour: tap a piece, then its armour slot. Offhand: tap a shield, then the OFFHAND slot (or press F in game to swap hands).'
     : searchMatches
       ? `${searchMatches} match${searchMatches === 1 ? '' : 'es'} for “${q}”`
       : `No matches for “${q}”`;
@@ -3654,7 +3789,8 @@ document.getElementById('inventory-close').addEventListener('click', () => toggl
     const slot = e.target.closest?.('.inv-slot'); if(!slot || slot.classList.contains('empty')) return;
     dragId = +slot.dataset.blockId;
     dragFromHotbar = slot.dataset.slot!==undefined ? +slot.dataset.slot
-      : slot.dataset.armourSlot!==undefined ? 'a' + slot.dataset.armourSlot : -1;
+      : slot.dataset.armourSlot!==undefined ? 'a' + slot.dataset.armourSlot
+      : slot.dataset.offhand!==undefined ? 'off' : -1;
     dragMoved = false; startX=e.clientX; startY=e.clientY;
   });
   panel?.addEventListener('pointermove', (e) => {
@@ -3665,7 +3801,7 @@ document.getElementById('inventory-close').addEventListener('click', () => toggl
     ghost.style.backgroundPosition = tileBg(BLOCK_TILE[dragId] ?? 3);
     document.querySelectorAll('.inv-slot').forEach(el=>el.classList.remove('drop-target'));
     const under = document.elementFromPoint(e.clientX,e.clientY)
-      ?.closest?.('.inv-slot[data-slot],.inv-slot[data-armour-slot]');
+      ?.closest?.('.inv-slot[data-slot],.inv-slot[data-armour-slot],.inv-slot[data-offhand]');
     under?.classList.add('drop-target');
   });
   panel?.addEventListener('pointerup', (e) => {
@@ -3675,10 +3811,10 @@ document.getElementById('inventory-close').addEventListener('click', () => toggl
     document.querySelectorAll('.inv-slot').forEach(el=>el.classList.remove('drop-target'));
     if(!wasDrag) return; // tap handled by click
     const under = document.elementFromPoint(e.clientX,e.clientY)
-      ?.closest?.('.inv-slot[data-slot],.inv-slot[data-armour-slot]');
+      ?.closest?.('.inv-slot[data-slot],.inv-slot[data-armour-slot],.inv-slot[data-offhand]');
     if(under && from!==-1){
       const i = under.dataset.slot!==undefined ? +under.dataset.slot
-        : 'a' + under.dataset.armourSlot;
+        : under.dataset.armourSlot!==undefined ? 'a' + under.dataset.armourSlot : 'off';
       invPicked=null;
       if (swapRefs(from, i)) {
         if (typeof i === 'number' && i >= 27) inventory.selected = i - 27;
@@ -3715,7 +3851,7 @@ const crackMesh = new THREE.Mesh(
 crackMesh.visible = false; scene.add(crackMesh);
 const breaking = { active:false, key:null, progress:0, stage:-1 };
 function stopBreaking() { breaking.active=false; breaking.key=null; breaking.progress=0; breaking.stage=-1; crackMesh.visible=false; }
-function startBreaking() { breaking.active = true; }
+function startBreaking() { if (typeof shieldBlock !== 'undefined' && shieldBlock.active) return; breaking.active = true; } // no mining behind a raised shield
 const particleBursts = [];
 const particleTexCache = new Map();
 function particleTexture(block) {
@@ -4239,6 +4375,14 @@ function placeBlock(repeat = false) {
   swingViewmodel(true); syncInv();
   if (!player.ridingBoat) { const nb = nearestBoat(); if (nb && inventory.hotbar[inventory.selected] !== 23) { mountBoat(nb); return; } }
   const id = inventory.hotbar[inventory.selected];
+  // Offhand shield (0.0.0.81): right-click blocks when the main hand
+  // has no use action of its own (sword/tool/empty/inert item) —
+  // blocks, food, bow, buckets etc. in the main hand win (Minecraft).
+  if (inventory.offhand?.id === 80 &&
+      (!id || [25, 60, 62, 63, 117, 143, 146].includes(id) ||
+       ['sword', 'pickaxe', 'axe', 'shovel'].includes(TOOL_INFO[id]?.[0]))) {
+    startShieldBlock('place', 'off'); return;
+  }
   if (!id) return; // empty hand
   if (id >= 90 && id <= 94) { // hoe: till grass/dirt into farmland (Minecraft)
     if (mode === 'adventure') { voxAudio.play?.('error');
@@ -4970,27 +5114,32 @@ function segHitsBox(p0, p1, min, max) {
   }
   return true;
 }
-// ---- Shield (0.0.0.58, Minecraft): hold use to block ----
+// ---- Shield (0.0.0.58 main hand; 0.0.0.81 offhand, Minecraft) ----
 // 0.25s raise before it protects (5 ticks), frontal hits only, axe
-// hits disable it for 5s, movement slows while raised. Main-hand
-// blocking (no offhand system yet) — documented in README/help.
-const shieldBlock = { active: false, source: null, startedAt: 0, disabledUntil: 0 };
+// hits disable it for 5s, movement slows while raised. The shield
+// can block from the main hand or the offhand (sword stays out).
+const shieldBlock = { active: false, source: null, hand: 'main', startedAt: 0, disabledUntil: 0 };
 const AXE_IDS = [28, 29, 43, 49, 56];
+const shieldInHand = (hand) => hand === 'off'
+  ? inventory.offhand?.id === 80
+  : inventory.hotbar[inventory.selected] === 80;
 function shieldRaised() {
   return shieldBlock.active &&
     performance.now() - shieldBlock.startedAt >= 250 &&
-    inventory.hotbar[inventory.selected] === 80;
+    shieldInHand(shieldBlock.hand);
 }
-function startShieldBlock(source = 'place') {
+function startShieldBlock(source = 'place', hand) {
+  hand = hand || (shieldInHand('main') ? 'main' : 'off');
   if (!started || inventoryOpen || window.VoxGame?.isDead?.() ||
-      inventory.hotbar[inventory.selected] !== 80) return false;
+      window.VoxGame?.gamemode?.() === 'spectator' ||
+      !shieldInHand(hand)) return false;
   if (performance.now() < shieldBlock.disabledUntil) {
     voxAudio.play?.('error');
     addChatMessage('Voxemere', '🛡️ Your shield is disabled — wait a moment.');
     return false;
   }
   if (shieldBlock.active) return true;
-  shieldBlock.active = true; shieldBlock.source = source;
+  shieldBlock.active = true; shieldBlock.source = source; shieldBlock.hand = hand; shieldBlock.raisedSent = false;
   shieldBlock.startedAt = performance.now();
   if (typeof updateMultiplayer === 'function') updateMultiplayer.forceSend = true;
   return true;
@@ -5003,8 +5152,25 @@ function stopShieldBlock(source) {
 }
 function updateShield() {
   if (!shieldBlock.active) return;
-  if (inventory.hotbar[inventory.selected] !== 80 || inventoryOpen ||
-      window.VoxGame?.isDead?.() || !started) stopShieldBlock();
+  if (!shieldInHand(shieldBlock.hand) || inventoryOpen ||
+      window.VoxGame?.isDead?.() || !started) { stopShieldBlock(); return; }
+  if (!shieldBlock.raisedSent && shieldRaised()) {
+    shieldBlock.raisedSent = true;
+    if (typeof updateMultiplayer === 'function') updateMultiplayer.forceSend = true;
+  }
+}
+function wearShield(n) { // wear whichever hand is blocking; break clears it
+  if (creativeMode) return;
+  if (shieldBlock.hand !== 'off') { wearHeldTool(n); return; }
+  const s = inventory.offhand;
+  if (!s || s.id !== 80) return;
+  s.dur = (s.dur ?? 336) - n;
+  if (s.dur <= 0) {
+    inventory.offhand = null; stopShieldBlock();
+    addChatMessage('Voxemere', 'Your Shield broke!');
+    voxAudio.play?.('break');
+  }
+  syncInv(); saveInventory(); renderHotbar(); renderInventory();
 }
 // Called by game.js on incoming damage: decides the block, wears the
 // shield, handles axe-disable. Returns {blocked, knockback} or null.
@@ -5019,7 +5185,7 @@ function shieldBlockHit(payload) {
   const dot = (d.x * -(kb.x / hl)) + (d.z * -(kb.z / hl));
   if (dot <= 0) return null;
   const raw = Math.max(0, payload.amount || 0);
-  if (!creativeMode && raw > 0) wearHeldTool(Math.max(1, Math.floor(raw)));
+  if (!creativeMode && raw > 0) wearShield(Math.max(1, Math.floor(raw)));
   voxAudio.play?.('shieldBlock');
   spawnParticles(Math.floor(player.pos.x), Math.floor(player.pos.y + 1),
                  Math.floor(player.pos.z), 6);
@@ -5033,7 +5199,7 @@ function shieldBlockHit(payload) {
   return { blocked: true, knockback: reduced };
 }
 window.VoxShield = {
-  state: () => ({ active: shieldBlock.active, raised: shieldRaised(),
+  state: () => ({ active: shieldBlock.active, raised: shieldRaised(), hand: shieldBlock.hand,
     disabledMs: Math.max(0, shieldBlock.disabledUntil - performance.now()) }),
   start: startShieldBlock, stop: stopShieldBlock, hit: shieldBlockHit,
 };
@@ -5102,7 +5268,7 @@ function updateArrows(dt) {
           const knockback = { x: a.vel.x / hl * 4.6 * kbScale, y: 3.4,
                               z: a.vel.z / hl * 4.6 * kbScale };
           const hit = { id: remote.id, username: remote.username, health: remote.health,
-                        heldId: remote.heldId || 0, blocking: Boolean(remote.blocking),
+                        heldId: remote.heldId || 0, offhandId: remote.offhandId || 0, blocking: Boolean(remote.blocking),
                         armourPoints: remote.armourPoints || 0 };
           if (a.hostile) { // skeleton's arrow, not mine: no kill credit
             window.VoxHandles?.sendEvent?.('damage', { target: hit.id,
@@ -7125,7 +7291,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyC') zoomHeld = true; // hold C = zoom
   if (started && e.code === 'KeyE') toggleInventory();
   if (started && /^Digit[1-9]$/.test(e.code)) selectSlot(+e.code.slice(5) - 1);
-  if (started && !inventoryOpen && e.code === 'KeyF') { if (canFlyMode()) setFlying(!flying); else if (!window.VoxGame?.attack?.()) startBreaking(); }
+  if (started && !inventoryOpen && e.code === 'KeyF') swapHands(); // Minecraft F: swap main/offhand (flight = double-tap Jump)
   if (started && !inventoryOpen && e.code === 'KeyR') placeBlock();
   if (started && e.code === 'KeyQ') dropHeld(e.ctrlKey || e.metaKey);
   if (started && e.code === 'KeyW') { const now = performance.now();
@@ -7296,6 +7462,25 @@ for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, (e)
   pinchPts.delete(e.pointerId); if (pinchPts.size < 2) { pinchStart = 0; pinchZoom = 0; }
 });
 
+// Offhand HUD (0.0.0.81): press-and-hold blocks with an offhand
+// shield (touch has no spare mouse button); a quick tap swaps hands.
+{
+  const oh = document.getElementById('offhand-hud');
+  let ohT0 = 0, ohBlocked = false;
+  oh?.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation(); start();
+    ohT0 = performance.now(); ohBlocked = false;
+    if (inventory.offhand?.id === 80 && startShieldBlock('touch', 'off'))
+      ohBlocked = true;
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave'])
+    oh?.addEventListener(ev, (e) => {
+      if (ohBlocked) { stopShieldBlock('touch'); ohBlocked = false;
+        if (ev === 'pointerup' && performance.now() - ohT0 < 250) swapHands();
+        return; }
+      if (ev === 'pointerup' && performance.now() - ohT0 < 400) swapHands();
+    });
+}
 const jumpBtn = document.getElementById('jump-btn');
 jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); start(); jumpHeld = true; jumpTap(); });
 for (const ev of ['pointerup','pointercancel','pointerleave'])
@@ -7593,9 +7778,11 @@ function updateVisual(dt) {
   const swimming = Boolean(player.inWater);
   animateCharacter(localCharacter,{speed:hSpeed,grounded:player.grounded,velY:player.vel.y,
     crouching,flying,swimming,sprinting,sitting:Boolean(player.ridingBoat),pitch:player.pitch,
-    blocking:typeof shieldBlock!=='undefined'&&shieldBlock.active},dt,performance.now());
+    blocking:typeof shieldBlock!=='undefined'&&shieldBlock.active,
+    blockingHand:typeof shieldBlock!=='undefined'?shieldBlock.hand:'main'},dt,performance.now());
   localCharacter.body.scale.set(1 + player.squash * 0.35, 1 - player.squash * 0.45, 1 + player.squash * 0.35);
   setHeldItem(localCharacter, inventory.hotbar[inventory.selected] || 0);
+  setOffhandItem(localCharacter, inventory.offhand?.id || 0);
   setCharacterArmour(localCharacter, inventory.armour.map((s) => s?.id || 0));
   player.walkCycle = localCharacter.anim.phase;
   updateViewmodel(dt);
@@ -7862,7 +8049,7 @@ window.VoxHandles = {
   avatar: () => myAvatar,
   audio: voxAudio,
   world,
-  inventory, invAdd, invCount, selectSlot, toggleInventory,
+  inventory, invAdd, invCount, selectSlot, toggleInventory, swapHands,
   armourPoints, equipHeldArmour, cleanArmour,
   addChatMessage: (...a) => addChatMessage(...a),
   sendChat: (text) => {
@@ -7988,6 +8175,16 @@ const voxGameHooks = {
       if (left <= 0) return s;
       cleared += 1; left -= 1; return null;
     });
+    if (inventory.offhand &&
+        (itemId === null || itemId === undefined || inventory.offhand.id === itemId)) {
+      if (maxCount === 0) cleared += inventory.offhand.count;
+      else if (left > 0) {
+        const take = Math.min(inventory.offhand.count, left);
+        cleared += take; left -= take;
+        inventory.offhand = take >= inventory.offhand.count ? null
+          : { ...inventory.offhand, count: inventory.offhand.count - take };
+      }
+    }
     saveInventory(); renderHotbar(); renderInventory();
     window.VoxGame?.renderHud?.();
     return cleared;
@@ -8053,6 +8250,7 @@ const voxGameHooks = {
         const hl = Math.hypot(dir.x, dir.z) || 1;
         best = { id: remote.id, username: remote.username, dist: t0,
           health: remote.health, heldId: remote.heldId || 0,
+          offhandId: remote.offhandId || 0,
           blocking: Boolean(remote.blocking),
           armourPoints: remote.armourPoints || 0,
           direction: { x: dir.x / hl * 5.4, y: 4.4, z: dir.z / hl * 5.4 } };
@@ -8098,8 +8296,10 @@ const voxGameHooks = {
     if (!keepInventory && !creativeMode) { // Minecraft default: death drops everything
       for (const s of inventory.slots) if (s) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, s.id, s.count, { pickupDelay: 2, dur: s.dur });
       for (const s of inventory.armour) if (s) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, s.id, 1, { pickupDelay: 2, dur: s.dur });
+      if (inventory.offhand) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, inventory.offhand.id, inventory.offhand.count, { pickupDelay: 2, dur: inventory.offhand.dur });
       inventory.slots = Array.from({ length: 36 }, () => null);
       inventory.armour = [null, null, null, null];
+      inventory.offhand = null;
       syncInv(); saveInventory(); renderHotbar(); renderInventory();
       window.VoxGame?.renderHud?.();
       xpTotal = 0; renderXP();
@@ -8401,6 +8601,8 @@ async function joinWorld() {
       remote.swimming = Boolean(payload.swimming); remote.sitting = Boolean(payload.sitting);
       remote.pitch = payload.pitch || 0; remote.heldId = payload.heldId || 0;
       remote.blocking = Boolean(payload.blocking); remote.sleeping = Boolean(payload.sleeping);
+      remote.offhandId = (Number.isInteger(payload.offhandId) && BLOCKS[payload.offhandId]) ? payload.offhandId : (remote.offhandId || 0);
+      remote.blockingHand = payload.blockingHand === 'off' ? 'off' : 'main';
       remote.armour = Array.isArray(payload.armour) ? payload.armour.slice(0, 4) : (remote.armour || [0,0,0,0]);
       remote.armourPoints = remote.armour.reduce((sum, id, slot) =>
         sum + ((Number.isInteger(id) && BLOCKS[id]?.armour?.slot === slot)
@@ -8626,13 +8828,13 @@ chatForm.addEventListener('submit', async (e) => {
       const mode = (gm[1] === 'creative' || gm[1] === 'c') ? 'creative' : 'survival';
       setCreative(mode === 'creative', true);
       if (!window.VoxGame?.runCommand?.(`/gamemode ${mode}`))
-        addChatMessage('Voxemere', `Game mode set to ${mode}${mode === 'creative' ? ' (invincible, double-tap Jump or F to fly)' : ''}`);
+        addChatMessage('Voxemere', `Game mode set to ${mode}${mode === 'creative' ? ' (invincible, double-tap Jump to fly)' : ''}`);
       else if (mode === 'creative')
-        addChatMessage('Voxemere', 'Double-tap Jump or press F to fly. Instant mine, infinite blocks.');
+        addChatMessage('Voxemere', 'Double-tap Jump to fly. Instant mine, infinite blocks.');
       chatInput.blur(); return;
     }
     if (window.VoxGame?.runCommand?.(text)) { chatInput.blur(); return; }
-    if (text === '/help') addChatMessage('Voxemere', 'Commands coming with the gameplay update. Mine: left-click/F · Place: right-click/R · Inventory: E');
+    if (text === '/help') addChatMessage('Voxemere', 'Commands coming with the gameplay update. Mine: left-click · Place: right-click/R · F swaps hands (offhand) · Inventory: E');
     else if (text === '/spawn') { window.VoxHandles.respawnAtSpawn(); addChatMessage('Voxemere', 'Back at spawn.'); }
     else if (text === '/time') addChatMessage('Voxemere', `Time of day: ${Math.round((world?.timeOfDay?.() ?? 0) * 100)}% through the cycle.`);
     else addChatMessage('Voxemere', `Unknown command ${text.split(' ')[0]} — try /help`);
@@ -8659,11 +8861,12 @@ function updateMultiplayer(dt) {
     remote.character.group.rotation.y =
       currentYaw + shortestAngle(remote.targetYaw - currentYaw) * k;
     setHeldItem(remote.character, remote.heldId || 0);
+    setOffhandItem(remote.character, remote.offhandId || 0);
     setCharacterArmour(remote.character, remote.armour || [0, 0, 0, 0]);
     animateCharacter(remote.character,{speed:remote.speed,grounded:remote.grounded,
       velY:remote.velY||0,crouching:remote.crouching,flying:remote.flying,
       swimming:Boolean(remote.swimming),sitting:Boolean(remote.sitting),
-      sprinting:remote.speed>WALK_SPEED,pitch:remote.pitch||0,blocking:Boolean(remote.blocking)},dt,now);
+      sprinting:remote.speed>WALK_SPEED,pitch:remote.pitch||0,blocking:Boolean(remote.blocking),blockingHand:remote.blockingHand||'main'},dt,now);
     remote.character.walkCycle=remote.character.anim.phase;
     if (remote.plate) { // nameplate shrinks when close, caps when far
       const d = camera.position.distanceTo(remote.character.group.position);
@@ -8703,7 +8906,7 @@ function updateMultiplayer(dt) {
         grounded: player.grounded,
         crouching, flying, velY: player.vel.y, swimming: Boolean(player.inWater),
         sitting: Boolean(player.ridingBoat), pitch: player.pitch,
-        heldId: inventory.hotbar[inventory.selected] || 0, blocking: shieldRaised(), sleeping: Boolean(window.VoxSleep?.isSleeping?.()),
+        heldId: inventory.hotbar[inventory.selected] || 0, offhandId: inventory.offhand?.id || 0, blocking: shieldRaised(), blockingHand: shieldBlock.hand, sleeping: Boolean(window.VoxSleep?.isSleeping?.()),
         armour: inventory.armour.map((s) => s?.id || 0), dead: Boolean(window.VoxGame?.isDead?.() ?? localCharacter.anim.dead), deathSeq: window.VoxGame?.deathSeq?.() ?? 0,
         swingSeq: localCharacter.anim.swingSeq||0, hurtSeq: localCharacter.anim.hurtSeq||0,
         emote: localCharacter.anim.emote, emoteSeq: localCharacter.anim.emoteSeq||0,
@@ -9125,6 +9328,7 @@ function applySavedState(s) {
       inventory.slots = s.inventory.slots.slice(0,36).map(cleanSlot);
       while (inventory.slots.length<36) inventory.slots.push(null);
       inventory.armour = cleanArmour(s.inventory.armour);
+      inventory.offhand = cleanOffhand(s.inventory.offhand);
     } else if (s.inventory.counts) {
       inventory.slots = Array.from({length:36},()=>null);
       const hot = Array.isArray(s.inventory.hotbar) ? s.inventory.hotbar : [];
@@ -9139,7 +9343,10 @@ function applySavedState(s) {
       }
     }
     inventory.selected = cleanSelected(s.inventory.selected);
-    if (!Array.isArray(s.inventory.slots)) inventory.armour = cleanArmour(s.inventory.armour);
+    if (!Array.isArray(s.inventory.slots)) {
+      inventory.armour = cleanArmour(s.inventory.armour);
+      inventory.offhand = cleanOffhand(s.inventory.offhand);
+    }
     syncInv(); saveInventory(); renderHotbar(); renderInventory();
     window.VoxGame?.renderHud?.();
   }
