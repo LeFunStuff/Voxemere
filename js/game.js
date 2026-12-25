@@ -323,7 +323,7 @@ export function attack() {
   addExhaustion(0.1); // Minecraft: attacking exhausts
   // Tool damage: swords hit hardest, axes next; fist stays 2-4.
   const held = state.hooks.heldItem?.() || 0;
-  const TOOL_DMG = { 26: 4, 27: 5, 28: 5, 29: 6, 30: 3, 31: 4, 32: 6, 33: 7, 42: 6, 43: 7, 44: 4, 45: 8, 48: 7, 49: 8, 50: 5, 51: 9, 55: 4, 56: 5, 57: 3, 58: 6 };
+  const TOOL_DMG = { 26: 4, 27: 5, 28: 5, 29: 6, 30: 3, 31: 4, 32: 6, 33: 7, 42: 6, 43: 7, 44: 4, 45: 8, 48: 7, 49: 8, 50: 5, 51: 9, 55: 4, 56: 5, 57: 3, 58: 6, 90: 2, 91: 2, 92: 2, 93: 2, 94: 3 };
   const dmg = TOOL_DMG[held] ? TOOL_DMG[held] + Math.floor(Math.random() * 2)
     : 2 + Math.floor(Math.random() * 3); // 1-2 hearts fist
   if (TOOL_DMG[held]) state.hooks.wearHeldTool?.([32, 33, 45, 51, 58].includes(held) ? 1 : 2); // sword 1, other tools 2
@@ -483,7 +483,7 @@ export function handleRemoteEvent(event, payload = {}) {
       else window.VoxXP?.gain?.(payload.amount || 0);
     }
     else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command', { force: true });
-    else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21, 79].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
+    else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21, 79, 95, 96, 97].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
     else if (payload.effect === 'gamemode' && payload.mode) setGamemode(payload.mode);
     else if (payload.effect === 'tp' && payload.pos) {
       state.hooks.teleport?.(payload.pos.x, payload.pos.y, payload.pos.z);
@@ -637,6 +637,10 @@ const BLOCK_IDS = {
   shield: 80,
   'fishing rod': 81, rod: 81, cod: 82, 'cooked cod': 83,
   salmon: 84, 'cooked salmon': 85,
+  farmland: 86, 'wheat seeds': 87, seeds: 87, wheat: 88, bread: 89,
+  'wooden hoe': 90, 'stone hoe': 91, 'iron hoe': 92,
+  'diamond hoe': 93, 'golden hoe': 94, 'gold hoe': 94,
+  'wheat crop': 95, 'young wheat': 95, 'growing wheat': 96, 'mature wheat': 97,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
   bricks: 9, glowstone: 12, 'snow block': 13, 'oak boat': 23, cobble: 10
@@ -645,7 +649,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 85 ? id : null;
+  return String(id) === n && id >= 0 && id <= 97 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -807,7 +811,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -845,7 +849,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
@@ -926,6 +930,7 @@ export function runCommand(raw) {
       if (blockId(block) === 0) { say('Cannot give air'); return true; }
       if ([16, 17, 20, 21].includes(blockId(block))) { say('Cannot give fluids — use a bucket'); return true; }
       if (blockId(block) === 79) { say('Cannot give an open fence gate — give oak_fence_gate'); return true; }
+      if ([95, 96, 97].includes(blockId(block))) { say('Cannot give a wheat crop — give wheat_seeds and plant them on farmland'); return true; }
       if (target && target.id === 'all') {
         state.hooks.sendCommandEffect?.('all', 'give', { block, count });
         state.hooks.give?.(block, count);
