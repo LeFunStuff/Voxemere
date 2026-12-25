@@ -1329,9 +1329,12 @@ export function createWorld(opts = {}) {
     if (lights.sun) {
       lights.sun.intensity = 0.28 + dayF * 1.55;
       if (lights.sun.color) lights.sun.color.setRGB(1, lerp(0.55, 0.97, dayF), lerp(0.35, 0.9, dayF));
-      lights.sun.position.set(p.x + sunDir.x * 90, p.y + Math.max(sunDir.y, 0.06) * 90, p.z + sunDir.z * 90);
+      // Snap to a 4-block cell + time bucket: shadow map refreshes only
+      // when this changes (shell gates shadowMap.needsUpdate on same key).
+      const sx = Math.round(p.x / 4) * 4, sz = Math.round(p.z / 4) * 4;
+      lights.sun.position.set(sx + sunDir.x * 90, p.y + Math.max(sunDir.y, 0.06) * 90, sz + sunDir.z * 90);
       if (lights.sun.target) {
-        lights.sun.target.position.set(p.x, p.y, p.z);
+        lights.sun.target.position.set(sx, p.y, sz);
         if (scene && lights.sun.target.parent !== scene) { try { scene.add(lights.sun.target); } catch (e) {} }
         if (lights.sun.target.updateMatrixWorld) lights.sun.target.updateMatrixWorld();
       }
@@ -1392,7 +1395,7 @@ export function createWorld(opts = {}) {
       ensureRegionsAround(pcx, pcz);
     }
     const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    const budgetMs = 5; // keep frames smooth on phones; checked BEFORE work
+    const budgetMs = 3; // 0.0.0.32 perf: tighter budget, checked BEFORE work
     const elapsed = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
     // Edited chunks first (player is looking at them), then new terrain.
     // Always rebuild at least one dirty chunk so edits feel instant.
@@ -1401,10 +1404,10 @@ export function createWorld(opts = {}) {
       if (!c.dirty) continue;
       if (rebuilt >= 1 && elapsed() > budgetMs) break;
       meshChunk(c);
-      if (++rebuilt >= 4) break;
+      if (++rebuilt >= 2) break;
     }
     let built = 0;
-    while (buildQueue.length && built < 2 && elapsed() <= budgetMs) {
+    while (buildQueue.length && built < 1 && elapsed() <= budgetMs) {
       const [cx, cz] = buildQueue.shift();
       queued.delete(chunkKey(cx, cz));
       if (chunks.has(chunkKey(cx, cz))) continue;
