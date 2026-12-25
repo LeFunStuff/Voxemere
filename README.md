@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.83**
+**Version 0.0.0.84**
 
 ## Play
 
@@ -11,6 +11,32 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.84
+
+- **Anvil + iron block (Minecraft).** Nine iron ingots craft an
+  **iron block** (craft it back into 9 ingots), and 3 iron blocks +
+  4 ingots craft an **anvil** — a shaped iron block (base, waist,
+  top plate) you mine with a pickaxe. Hold gear and use the anvil:
+  **repair** it with its material (planks/cobblestone/iron/diamond/
+  gold/leather; each unit restores 25% durability for 1 XP level),
+  **combine** a duplicate from your inventory or offhand
+  (durabilities add with Minecraft's 12% bonus, enchantments merge
+  keeping the higher level), or **rename** it for 1 level. Renamed
+  gear shows its name in the hotbar, inventory, chest and tooltips,
+  and keeps it through saves, export/import, chests, the offhand,
+  Q-drops and death drops; named gear never merges into a plain
+  stack. Honest simplifications: no prior-work penalty, no anvil
+  damage stages or falling, renaming is gear-only, and bows/rods/
+  shears/flint & steel combine-only (no repair material, as in
+  Minecraft). Both players should update together — a 0.0.0.83
+  client will not know the anvil/iron block or item names.
+- **Audit fixes.** Death drops now persist on this device across
+  reload/quit (the 5-minute despawn still runs while away; drops are
+  not yet broadcast to the other player), axes can roll
+  Efficiency/Fortune, creative pick-block never deletes held gear,
+  `/enchant` reports the level actually applied, and obsidian/
+  cobblestone formation is stamped like any other edit.
 
 ## What's new in 0.0.0.83
 
@@ -56,7 +82,7 @@ avatar/profile across devices. Settings has Export/Import save (JSON).
   through saves, export/import, chests, death drops and the offhand,
   shows them in item tooltips, and never merges into a plain stack.
   `/enchant <target> <enchantment> [level]` works too. Honest
-  simplifications: no enchanted books/anvil, and Protection uses
+  simplifications: no enchanted books, and Protection uses
   the simplified 4%-per-level formula.
 
 ## What's new in 0.0.0.81
