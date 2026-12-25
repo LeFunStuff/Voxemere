@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.117</title>
+<title>Voxemere 0.0.0.118</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1045,14 +1045,31 @@
     .menu-main{ left:37%; width:min(330px,50vw); }
     .menu-account{ max-height:92dvh; bottom:20px; }
   }
-  /* Loading: dirt pattern (own CSS speckles, no atlas collage) */
-  #loading-screen::before{ background-image:
-    radial-gradient(circle at 20% 30%, rgba(0,0,0,.35) 0 6px, transparent 7px),
-    radial-gradient(circle at 70% 60%, rgba(255,220,180,.16) 0 5px, transparent 6px),
-    radial-gradient(circle at 45% 80%, rgba(0,0,0,.3) 0 7px, transparent 8px),
-    radial-gradient(circle at 85% 20%, rgba(0,0,0,.28) 0 5px, transparent 6px);
-    background-size:96px 96px; background-position:0 0; opacity:1; filter:none; }
-  #loading-screen{ background:#4a3220; }
+  /* Loading (0.0.0.118): pixel-square dirt tiles, dark vignette, card.
+     Azure's screenshot: the old radial-gradient speckles read as
+     polka dots. Square conic tiles read as dirt blocks instead. */
+  #loading-screen{ background:#2e1d10; }
+  #loading-screen::before{ opacity:1; filter:none;
+    background-image:
+      conic-gradient(from 90deg at 50% 50%, #5a3d22 90deg, #4a3018 90deg 180deg,
+        #63452a 180deg 270deg, #402a14 270deg),
+      conic-gradient(from 90deg at 50% 50%, #6b4a2c 90deg, #52361c 90deg 180deg,
+        #755232 180deg 270deg, #4a3018 270deg);
+    background-size:72px 72px, 54px 54px;
+    background-position:0 0, 27px 13px; }
+  #loading-screen::after{ content:""; position:absolute; inset:0;
+    background:radial-gradient(ellipse at 50% 42%, rgba(0,0,0,.08) 0 34%,
+      rgba(0,0,0,.55) 78%, rgba(0,0,0,.8) 100%); }
+  #loading-card{ display:flex; flex-direction:column; align-items:center;
+    gap:14px; width:min(460px,92vw); padding:30px 22px 26px;
+    background:rgba(18,12,7,.72); border:3px solid #000;
+    outline:2px solid rgba(255,255,255,.22);
+    box-shadow:0 18px 50px rgba(0,0,0,.55); box-sizing:border-box; }
+  #loading-bar{ width:100%; height:18px; }
+  #loading-fill{ width:6%; transition:width .3s ease; }
+  #loading-pct{ font-weight:900; font-size:15px; margin:-6px 0 0;
+    text-shadow:2px 2px 0 rgba(0,0,0,.8); }
+  #loading-tip{ padding-right:0 !important; }
   /* Viewmodel hand/arm: Minecraft proportions, angled from bottom-right */
   #viewmodel{ width:52px; height:52px;
     right:calc(var(--sar) + 58px); bottom:calc(var(--sab) + var(--slot) + 30px);
@@ -1205,8 +1222,6 @@
   body.menu-open #account-reopen{bottom:30px}
   #hint{padding-right:44px}
   #hint-close{width:30px;height:30px;min-width:30px;font-size:16px;top:50%;transform:translateY(-50%)}
-  #loading-tip{position:relative;padding-right:40px}
-  #loading-tip-close{width:30px;height:30px;min-width:30px;font-size:16px;top:50%;transform:translateY(-50%)}
   #update-banner{padding-right:48px}
   #update-close{width:30px;height:30px;min-width:30px;font-size:16px;top:50%;transform:translateY(-50%)}
   #help-panel{position:fixed;inset:0;z-index:125;display:none;align-items:center;justify-content:center;
@@ -1558,15 +1573,64 @@ body.map-open #vox-dial{right:182px}
 <canvas id="game"></canvas>
 <div id="vignette"></div><div id="underwater"></div>
 <div id="loading-screen" aria-label="Loading">
-  <h1 id="loading-logo">VOXE<span>MERE</span></h1>
-  <p id="loading-status">Loading world…</p>
-  <div id="loading-bar"><div id="loading-fill"></div></div>
-  <p id="loading-tip"><span id="loading-tip-text">Tip: tap to place, hold to mine.</span><button class="vox-close" id="loading-tip-close" type="button" aria-label="Dismiss tip">✕</button></p>
+  <div id="loading-card">
+    <h1 id="loading-logo">VOXE<span>MERE</span></h1>
+    <p id="loading-status">Loading page…</p>
+    <div id="loading-bar" role="progressbar" aria-label="Loading progress"
+      aria-valuemin="0" aria-valuemax="100" aria-valuenow="6"><div id="loading-fill"></div></div>
+    <p id="loading-pct">6%</p>
+    <p id="loading-tip"><span id="loading-tip-text">Tip: tap to place, hold to mine.</span></p>
+  </div>
 </div>
+<script>
+/* 0.0.0.118 loading progress, defined BEFORE the game module so the bar
+   moves while the big scripts download/parse (Azure's screenshot sat at
+   a frozen near-empty bar). Stages are real milestones; between them the
+   bar creeps toward the stage cap, and a stall says so honestly instead
+   of freezing. No close button: loading is not dismissible. */
+window.VoxLoading = (() => {
+  const t0 = Date.now();
+  let pct = 6, cap = 34, stage = 'Loading page…', done = false, lastMove = Date.now();
+  const el = id => document.getElementById(id);
+  function render() {
+    const f = el('loading-fill'), st = el('loading-status'),
+          pc = el('loading-pct'), bar = el('loading-bar');
+    if (f) f.style.width = pct + '%';
+    if (pc) pc.textContent = Math.round(pct) + '%';
+    if (bar) bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+    if (st) {
+      const secs = Math.round((Date.now() - t0) / 1000);
+      st.textContent = done ? stage
+        : secs >= 20 ? stage + ' Still loading (' + secs + 's) — slow connection? If this never finishes, refresh.'
+        : secs >= 8 ? stage + ' Still working… (' + secs + 's)'
+        : stage;
+    }
+  }
+  const timer = setInterval(() => {
+    if (done) return;
+    if (pct < cap) { pct = Math.min(cap, pct + Math.max(.25, (cap - pct) * .06)); lastMove = Date.now(); }
+    render();
+  }, 180);
+  render();
+  return {
+    set(p, msg) { if (done) return;
+      pct = Math.max(pct, Math.min(100, p)); cap = Math.min(99, Math.max(cap, pct + 14));
+      if (msg) stage = msg; lastMove = Date.now(); render(); },
+    stage(p, msg) { this.set(p, msg); },
+    state: () => ({ pct: Math.round(pct), stage, done,
+      elapsed: Math.round((Date.now() - t0) / 1000) }),
+    hide() { if (done) return; done = true; pct = 100; stage = 'Ready!'; render();
+      clearInterval(timer);
+      const s = el('loading-screen');
+      if (s && !new URLSearchParams(location.search).has('loading')) {
+        s.classList.add('hidden-load'); setTimeout(() => s.remove(), 600); } }
+  };
+})();
+</script>
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.117</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.118</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1639,7 +1703,7 @@ body.map-open #vox-dial{right:182px}
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.117</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.118</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1734,7 +1798,7 @@ body.map-open #vox-dial{right:182px}
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.117 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.118 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1779,7 +1843,7 @@ body.map-open #vox-dial{right:182px}
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.117';
+<script>window.__VOX_VERSION='0.0.0.118';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1801,8 +1865,9 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
 const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
+window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.117';
+const VOXEMERE_VERSION = '0.0.0.118';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -11431,6 +11496,7 @@ let joinedWorld = false;
 // uses public.world_blocks (block_type TEXT holding the numeric ID as text,
 // '0'/'air' = tombstone); until that table is reachable the world degrades
 // to broadcast + localStorage. See js/world.js.
+window.VoxLoading?.set(72, 'Generating terrain…');
 world = createWorld({
   scene, camera, renderer,
   fancyLeaves: (() => { try { return localStorage.getItem('vox-fancy') !== '0'; } catch { return true; } })(),
@@ -13812,22 +13878,12 @@ window.addEventListener('pagehide', () => savePlayerState(true));
     'Tip: /gamemode creative for flight and infinite blocks.',
     'Tip: the locator bar replaces XP when friends are online.'];
   const tipEl = (document.getElementById('loading-tip-text')||document.getElementById('loading-tip'));
-  const fillEl = document.getElementById('loading-fill');
-  const statusEl = document.getElementById('loading-status');
   let tipI = 0;
   const tipTimer = setInterval(() => { if (tipEl) tipEl.textContent = tips[++tipI % tips.length]; }, 2800);
-  window.VoxLoading = {
-    set(pct, msg) { if (fillEl) fillEl.style.width = pct + '%';
-      if (msg && statusEl) statusEl.textContent = msg; },
-    hide() { const el = document.getElementById('loading-screen');
-      if (el && !new URLSearchParams(location.search).has('loading')) {
-        el.classList.add('hidden-load'); setTimeout(() => el.remove(), 600); }
-      clearInterval(tipTimer); }
-  };
-  VoxLoading.set(35, 'Generating terrain…');
-  setTimeout(() => VoxLoading.set(70, 'Loading textures…'), 350);
-  setTimeout(() => VoxLoading.set(100, 'Ready!'), 750);
-  setTimeout(() => VoxLoading.hide(), 1150);
+  /* Progress itself lives in the early inline VoxLoading (0.0.0.118);
+     reaching here means the whole module ran — menu is next. */
+  window.VoxLoading?.set(92, 'Almost ready…');
+  setTimeout(() => { clearInterval(tipTimer); window.VoxLoading?.hide(); }, 400);
   document.getElementById('online-panel')?.classList.add('collapsed');
   document.getElementById('ingame-settings-btn')?.addEventListener('click', () => {
     const row = document.querySelector('.menu-row');
@@ -14055,7 +14111,6 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
   $('account-reopen')?.addEventListener('click',()=>document.body.classList.remove('account-collapsed'));
   $('online-close')?.addEventListener('click',e=>{e.stopPropagation();$('online-panel')?.classList.add('hidden');});
   $('hint-close')?.addEventListener('click',()=>$('hint')?.classList.add('faded'));
-  $('loading-tip-close')?.addEventListener('click',()=>{const t=$('loading-tip');if(t)t.style.display='none';});
   $('update-close')?.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();
     try{ if(window.__voxLatestVersion) localStorage.setItem('vox-update-dismissed',window.__voxLatestVersion); }catch{}
     $('update-banner')?.classList.add('hidden');});
