@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.35**
+**Version 0.0.0.36**
 
 ## Play
 
@@ -11,6 +11,16 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.36
+
+- Survival inventory search works: matching stacks (inventory + hotbar)
+  highlight green, the rest dim in place so slots stay movable.
+- Chat overlay clears the hotbar; mobile update banner no longer sits
+  over the chat toggle; avatar/skin labels wrap instead of truncating.
+- Low-FPS timing: physics now tracks up to 0.2s of real time per frame
+  (was 0.1s slow-motion) with backlog shedding, no death spiral.
+- Hint bar de-duplicated (V camera appeared twice).
 
 ## What's new in 0.0.0.35
 
