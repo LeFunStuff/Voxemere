@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.86**
+**Version 0.0.0.87**
 
 ## Play
 
@@ -11,6 +11,31 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.87
+
+- **Stone building set (Minecraft).** 4 stone craft 4 **stone
+  bricks**; 6 stone bricks craft 4 **stone brick stairs** and
+  3 craft 6 **stone brick slabs**; 3 stone craft 6 **stone slabs**;
+  cobblestone makes **cobblestone stairs** (6 → 4) and
+  **cobblestone slabs** (3 → 6). Stairs face you and you walk up
+  them without jumping; slabs are half blocks (underside/top-half
+  click for a top slab, stack two for a double slab that drops
+  both) — same shape collision as oak. A pickaxe mines the whole
+  set fastest (and is needed for drops, like stone), blast
+  resistance 6. `/give stone_bricks / stone_brick_stairs /
+  stone_brick_slab / stone_slab / cobblestone_stairs /
+  cobblestone_slab`, `/setblock` and `/fill` work; all are in the
+  creative catalogue. The **grindstone recipe now uses a stone
+  slab** (2 sticks + 1 stone slab + 2 planks), as in Minecraft —
+  the oak-slab stand-in is gone. Both players should update
+  together — a 0.0.0.86 client won't know ids 161–178.
+- **Audit fixes.** Environmental damage no longer aggros mobs:
+  a zombie/skeleton burning in daylight, anything in lava, and a
+  wet enderman (which also teleported twice) no longer turn on
+  the nearest player. `/fill`/`/setblock` with an ender pearl now
+  honestly refuse it as an item instead of reporting a fill that
+  placed nothing, and spectators no longer consume ender pearls.
 
 ## What's new in 0.0.0.86
 
