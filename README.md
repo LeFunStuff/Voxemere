@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.57**
+**Version 0.0.0.58**
 
 ## Play
 
@@ -11,6 +11,23 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.58
+
+- Shield (Minecraft): craft from 6 planks + 1 iron ingot (336
+  durability). Hold right-click / R / press-and-hold on touch with
+  the shield in hand to raise it — after a short raise, frontal
+  melee and arrow damage is negated and knockback becomes a shove,
+  but you move slowly and can't sprint or swing while blocking.
+  Hits from behind still land, and an axe hit disables the shield
+  for 5 seconds, as in Minecraft. Other players see the raised
+  shield. Simplification: Voxemere has no offhand yet, so the
+  shield blocks from the main hand. /give shield works; /setblock
+  and /fill reject it as an item; it's in the creative catalogue.
+- Audit fixes: melee punches no longer hit through walls or target
+  dead players, mining with a shield doesn't wear it out, melee
+  kill credit now fires (and can't fire on unknown health), and
+  armour points no longer reduce fall damage (Minecraft).
 
 ## What's new in 0.0.0.57
 
