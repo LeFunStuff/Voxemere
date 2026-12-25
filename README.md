@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.116**
+**Version 0.0.0.117**
 
 ## Play
 
@@ -15,6 +15,17 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.117
+
+- **Signed-in menu fixed (Azure's phone screenshot).** Logged-in
+  players no longer get the Account & avatar login panel open over
+  the menu: it starts collapsed behind an Account button, and
+  email/password/Create account/Log in stay hidden while signed in
+  (username, avatar and Log out only). The "Logged in as…" line no
+  longer overlaps Settings in portrait, the FPS meter no longer
+  covers the VOXEMERE title in the menu, and the account panel
+  title isn't clipped.
 
 ## What's new in 0.0.0.116
 
