@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.108**
+**Version 0.0.0.109**
 
 ## Play
 
@@ -11,6 +11,30 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.109
+
+- **Scoreboard criteria are real (Minecraft).** Objectives can be
+  `dummy`, `deathCount`, `playerKillCount`, `totalKillCount` or
+  `health` (`/scoreboard objectives add deaths deathCount`). Health
+  objectives track HP automatically and refuse manual edits; kill
+  counts credit only real kills — `/kill` and `/damage` never count,
+  and kill credit is now authoritative (the victim's death reports
+  the killer) instead of predicted from stale health.
+- **All three display slots + team colours.** `setdisplay` accepts
+  `sidebar`, `list` (tab/online list) and `belowName` (under the
+  nameplate, hearts for health objectives). `/team modify <team>
+  color <colour>` colours nameplates, the sidebar and player lists;
+  nameplates also redraw when a player renames.
+- **Remote commands tell the truth.** Effects on another player say
+  "Sent …" (broadcast is unacked), a disconnected channel says
+  "Couldn't reach …", and healing/killing an already-dead partner
+  says so instead of claiming success.
+- **Save export carries the scoreboard.** Objective/team definitions,
+  display slots and your tags/team/scores now travel in
+  export/import (identity-scrubbed like other stores); dying before
+  a reload no longer wipes your kill/death score. Selector
+  validation tightened (`@a[]`, `5..3`, objective named `limit`).
 
 ## What's new in 0.0.0.108
 
