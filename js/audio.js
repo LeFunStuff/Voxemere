@@ -80,6 +80,7 @@ const THROTTLE_MS = {
   moo: 400,
   cluck: 220,
   groan: 500,
+  rattle: 300,
   shear: 150,
 };
 
@@ -297,6 +298,12 @@ export function createAudio() {
       const p = rand(0.85, 1.1);
       tone({ freq: 140 * p, freqEnd: 95 * p, type: 'sawtooth', dur: 0.7, gain: 0.14 });
       tone({ freq: 210 * p, freqEnd: 150 * p, type: 'triangle', dur: 0.65, gain: 0.09, start: 0.05 });
+    },
+    rattle() { // skeleton: dry bone clicks, original synth
+      for (let i = 0; i < 3; i++)
+        noise({ dur: 0.04, gain: 0.32, filterType: 'bandpass',
+          freq: rand(1400, 2400), q: 6, start: i * rand(0.05, 0.09) });
+      tone({ freq: rand(700, 900), freqEnd: 500, type: 'square', dur: 0.08, gain: 0.05 });
     },
     shear() { // shears snip
       noise({ dur: 0.07, gain: 0.5, filterType: 'highpass', freq: 2400 });
