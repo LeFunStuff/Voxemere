@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.85</title>
+<title>Voxemere 0.0.0.86</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1507,7 +1507,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.85</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.86</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1578,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.85</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.86</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1673,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.85 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.86 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1698,6 +1698,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>🧟 Zombies come out at night (not on peaceful): they chase and hit you — armour and a raised shield help, and they burn in daylight unless sheltered or raining. Killing one drops rotten flesh (edible, but it usually makes you hungry) and sometimes a carrot, potato or iron ingot. /summon zombie works too</li>
 <li>🕷️ Spiders come out at night too: fast, wide and low, they leap at you and climb straight up walls — a tower won't keep them out. In daylight they're neutral unless you hit them, and they don't burn. Killing one drops string and sometimes a spider eye (edible, +2 hunger, but it poisons you — poison never quite kills; milk clears it). /summon spider works too</li>
 <li>💥 Creepers come out at night too: green, silent and armless, they walk up to you, hiss, flash white and explode after about a second and a half — the blast hurts, knocks you back and tears a crater in the ground (bedrock survives; /gamerule mobGriefing false stops the block damage). Run away when you hear the fuse, get a solid wall between you and it (walls and water absorb blasts), or kill it first: it drops gunpowder. They don't burn in daylight. /summon creeper works too</li>
+<li>👁️ Endermen come out at night: tall, black, purple-eyed and neutral — until you look straight at their face, or hit one. Then it screams, teleports around you and hits hard. Water and rain hurt it (it blinks away). Killing one can drop an ender pearl: throw it to teleport where it lands (5 HP on arrival). /summon enderman works too</li>
 <li>🧨 TNT: craft it from 5 gunpowder (creepers) + 4 sand, place it, then light it with flint &amp; steel (1 iron ingot + 1 flint) — it flashes and hisses for 4 seconds, then blows a bigger crater than a creeper. TNT caught in a blast lights itself, so chains go off one after another. Mining unlit TNT just picks it back up. Mind the spawn tower…</li>
 <li>💀 Skeletons come out at night too: they keep their distance, strafe and shoot arrows at you — block with a shield or close in fast (they burn in daylight like zombies). Killing one drops bones and arrows, rarely its bow. Craft a bone into 3 bone meal and use it on crops to grow them a stage instantly. Melee swings have a cooldown now: spam-clicking hits weakly, timed swings hit full</li>
 <li>Bed: shear a sheep (or craft white wool from 4 string), then a red bed from 3 wool + 3 planks — use it to set your respawn point, and sleep in it at night (or in a thunderstorm) to skip to dawn; everyone online has to sleep. Move to get up</li>
@@ -1709,7 +1710,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>⚙️ Grindstone: 2 sticks + 1 oak slab + 2 planks. Hold enchanted gear and use it to strip the enchantments (and name) back off for some XP — handy before re-enchanting at the table. Combining a duplicate on the grindstone repairs it (durabilities add + 5% bonus) but strips enchantments from both, also refunding XP. No XP cost, unlike the anvil</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.85';
+<script>window.__VOX_VERSION='0.0.0.86';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1732,7 +1733,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.85';
+const VOXEMERE_VERSION = '0.0.0.86';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2733,11 +2734,11 @@ function vmSetHeld(id){
       }
     }
     vmBlock = grp;
-  } else if ([18,19,22,23,60,62,63,117,118,119,124,125,126,127,128,129,130,131,132,142,143,144,145,146,148,150,152,153,154].includes(id)) {
+  } else if ([18,19,22,23,60,62,63,117,118,119,124,125,126,127,128,129,130,131,132,142,143,144,145,146,148,150,152,153,154,160].includes(id)) {
     // Items, not blocks: grey bucket with coloured contents / brown boat /
     // leather hide / mutton, smaller so the hand holds no weird cube.
-    const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : id === 117 ? 0xa9743f : id === 118 ? 0xd97b7b : id === 119 ? 0x9a5a3a : id === 124 ? 0xf0a0a8 : id === 125 ? 0xc97a5a : id === 126 ? 0xb84a4a : id === 127 ? 0x7a4a30 : id === 129 || id === 130 ? 0xf4efe2 : id === 131 ? 0xe8a0a8 : id === 132 ? 0xc98d54 : id === 142 ? 0x8a5a4a : id === 143 || id === 144 ? 0xe8e2d4 : id === 145 ? 0x7a2a2a : id === 148 ? 0x4a4a52 : id === 150 ? 0x2456c8 : id === 152 ? 0x7ac74f : id === 153 ? 0xf4efe2 : id === 154 ? 0x8a4a3a : 0xb8bec6, depthTest: false });
-    const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : id === 60 ? 0xffffff : id === 62 ? 0xe8e2d4 : id === 63 ? 0x33333a : id === 117 ? 0x8a5a33 : id === 118 ? 0xf2d8ae : id === 119 ? 0x6e4a28 : id === 124 ? 0xf6c8c8 : id === 125 ? 0x9a5a3a : id === 126 ? 0xd97b7b : id === 127 ? 0x5a3620 : id === 128 ? 0xffffff : id === 129 ? 0xffffff : id === 130 ? 0xe8dcc0 : id === 131 ? 0xf2c8c8 : id === 132 ? 0xa9743f : id === 142 ? 0xa9745a : id === 143 || id === 144 ? 0xf4efe2 : id === 145 ? 0xb84a3a : id === 148 ? 0xf97316 : id === 150 ? 0x4a7fe0 : id === 152 ? 0xa8e07a : id === 153 ? 0xffffff : id === 154 ? 0xd9c8a8 : 0x6b7280;
+    const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : id === 117 ? 0xa9743f : id === 118 ? 0xd97b7b : id === 119 ? 0x9a5a3a : id === 124 ? 0xf0a0a8 : id === 125 ? 0xc97a5a : id === 126 ? 0xb84a4a : id === 127 ? 0x7a4a30 : id === 129 || id === 130 ? 0xf4efe2 : id === 131 ? 0xe8a0a8 : id === 132 ? 0xc98d54 : id === 142 ? 0x8a5a4a : id === 143 || id === 144 ? 0xe8e2d4 : id === 145 ? 0x7a2a2a : id === 148 ? 0x4a4a52 : id === 150 ? 0x2456c8 : id === 152 ? 0x7ac74f : id === 153 ? 0xf4efe2 : id === 154 ? 0x8a4a3a : id === 160 ? 0x1e6b5a : 0xb8bec6, depthTest: false });
+    const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : id === 60 ? 0xffffff : id === 62 ? 0xe8e2d4 : id === 63 ? 0x33333a : id === 117 ? 0x8a5a33 : id === 118 ? 0xf2d8ae : id === 119 ? 0x6e4a28 : id === 124 ? 0xf6c8c8 : id === 125 ? 0x9a5a3a : id === 126 ? 0xd97b7b : id === 127 ? 0x5a3620 : id === 128 ? 0xffffff : id === 129 ? 0xffffff : id === 130 ? 0xe8dcc0 : id === 131 ? 0xf2c8c8 : id === 132 ? 0xa9743f : id === 142 ? 0xa9745a : id === 143 || id === 144 ? 0xf4efe2 : id === 145 ? 0xb84a3a : id === 148 ? 0xf97316 : id === 150 ? 0x4a7fe0 : id === 152 ? 0xa8e07a : id === 153 ? 0xffffff : id === 154 ? 0xd9c8a8 : id === 160 ? 0x3fd9b0 : 0x6b7280;
     const top = new THREE.MeshLambertMaterial({ color: topC, depthTest: false });
     vmBlock = new THREE.Mesh(new THREE.CylinderGeometry(id===62||id===129?0.025:id===23?0.16:id===130?0.075:0.11, id===62||id===129?0.025:id===23?0.13:id===130?0.095:0.085, id===62?0.52:id===129?0.34:id === 23 ? 0.10 : id===130?0.17:0.20, id===23?4:12),
       [side, top, side]);
@@ -3007,7 +3008,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13 };
 const isCropId = (id) => (id >= 95 && id <= 97) || (id >= 136 && id <= 141); // wheat/carrot/potato stages (world-only)
 const cropItemId = (id) => id <= 97 ? 87 : id <= 138 ? 133 : 134; // pick-block / immature drop
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113, 149:150 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
@@ -3553,7 +3554,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
-  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️' };
+  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { leather: '#c98d54', iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3602,6 +3603,7 @@ function itemTitle(id) {
   if (id === 157) return 'anvil · use while holding gear: repair, combine duplicates, rename';
   if (id === 158) return 'iron block · 9 iron ingots · 3 + 4 ingots crafts an anvil';
   if (id === 159) return 'grindstone · hold enchanted gear, use it: strip enchantments for XP, or combine a duplicate to repair';
+  if (id === 160) return 'ender pearl · dropped by endermen · throw to teleport where it lands (5 HP)';
   if (id === 98) return 'white wool · shear a sheep, or craft from 4 string · bed = 3 wool + 3 planks';
   if (id === 89) return 'bread · food +5 hunger';
   if (id === 87) return 'wheat seeds · plant on farmland';
@@ -3622,7 +3624,7 @@ const inventory = { counts: {}, hotbar: [0,0,0,0,0,0,0,0,0], selected: 0,
   slots: Array.from({ length: 36 }, () => null), // 0-26 main, 27-35 hotbar; null = truly empty
   armour: [null, null, null, null], // helmet, chestplate, leggings, boots
   offhand: null }; // 0.0.0.81: offhand stack (shield works from here)
-const stackMax = (id) => id === 130 ? 16 : (armourInfo(id) || [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58,61,80,81,90,91,92,93,94,116,128,148].includes(id)) ? 1 : 64; // tools/armour/shield/rod don't stack
+const stackMax = (id) => (id === 130 || id === 160) ? 16 : (armourInfo(id) || [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58,61,80,81,90,91,92,93,94,116,128,148].includes(id)) ? 1 : 64; // tools/armour/shield/rod don't stack
 // Validate a saved/imported slot: real item id, sane count, tool-only
 // durability clamped to the Minecraft max. Garbage becomes empty.
 function cleanSlot(s) {
@@ -4345,7 +4347,7 @@ const FISH_TINT = { 81: 0x8a5a33, 82: 0x9db8c4, 83: 0xd9a066, 84: 0xe07856, 85: 
   86: 0x4a3220, 87: 0x6abe30, 88: 0xe8c84a, 89: 0xd9a066,
   117: 0xa9743f, 118: 0xd97b7b, 119: 0x9a5a3a,
   124: 0xf0a0a8, 125: 0xc97a5a, 126: 0xb84a4a, 127: 0x7a4a30, 128: 0xf4f4f4,
-  129: 0xf4efe2, 130: 0xe8dcc0, 131: 0xe8a0a8, 132: 0xc98d54,
+  129: 0xf4efe2, 130: 0xe8dcc0, 131: 0xe8a0a8, 132: 0xc98d54, 160: 0x1e8a6b,
   133: 0xf07d1a, 134: 0xc8a165, 135: 0xa9743f, 142: 0x8a5a4a, 143: 0xe8e2d4, 144: 0xf4efe2, 145: 0x8a2a2a, 146: 0x6b7280, 147: 0xc22e22, 148: 0x8a8f98, 150: 0x2456c8, 152: 0x7ac74f, 153: 0xf4efe2, 154: 0x8a4a3a }; // farm + animal-drop tints too
 const drops = [];
 const DROPS_KEY = 'voxemere-drops-v1';
@@ -4852,9 +4854,10 @@ function placeBlock(repeat = false) {
   // Offhand shield (0.0.0.81): right-click blocks when the main hand
   // has no use action of its own (sword/tool/empty/inert item) —
   // blocks, food, bow, buckets etc. in the main hand win (Minecraft).
-  if (inventory.offhand?.id === 80 &&
-      (!id || [25, 60, 62, 63, 117, 143, 146].includes(id) ||
-       ['sword', 'pickaxe', 'axe', 'shovel'].includes(TOOL_INFO[id]?.[0]))) {
+  const mainHasUse = id && (FOOD_VALUES[id] ||
+    [18, 19, 22, 23, 59, 87, 128, 130, 133, 134, 144, 160].includes(id) ||
+    (id >= 90 && id <= 94) || (BLOCKS[id] && !BLOCKS[id].item));
+  if (inventory.offhand?.id === 80 && !mainHasUse) {
     startShieldBlock('place', 'off'); return;
   }
   if (!id) return; // empty hand
@@ -4927,8 +4930,9 @@ function placeBlock(repeat = false) {
     addChatMessage('Voxemere', `✨ Bone meal: ${BLOCKS[NEXT[hit.block]].name}`);
     return;
   }
-  if (BLOCKS[id]?.item && ![18,19,22,23,24,59,82,83,84,85,89,118,119,124,125,126,127,128,130,131,132,133,134,135,142,145].includes(id)) return; // items swing only; blocks (incl. ores/furnace/torch) place
+  if (BLOCKS[id]?.item && ![18,19,22,23,24,59,82,83,84,85,89,118,119,124,125,126,127,128,130,131,132,133,134,135,142,145,160].includes(id)) return; // items swing only; blocks (incl. ores/furnace/torch) place
   if (id === 130) { throwEgg(); return; } // egg: use to throw (Minecraft)
+  if (id === 160) { throwPearl(); return; } // ender pearl: throw to teleport (Minecraft)
   if (id === 59) { // golden apple: always edible, even full (Minecraft)
     window.VoxGame?.feed?.(4, 9.6);
     window.VoxGame?.applyEffect?.('regeneration', 5, 1); // Regen II, 5s
@@ -5176,7 +5180,7 @@ function useBed(hit) {
     return true;
   }
   const monsterNear = (window.VoxMobs?.list?.() || []).some((m) =>
-    ['zombie', 'skeleton', 'spider', 'creeper'].includes(m.type) && Math.hypot(m.x - player.pos.x, m.z - player.pos.z) < 8);
+    ['zombie', 'skeleton', 'spider', 'creeper', 'enderman'].includes(m.type) && (m.type !== 'enderman' || m.state === 'chase') && Math.hypot(m.x - player.pos.x, m.z - player.pos.z) < 8);
   if (monsterNear) { // Minecraft: "You may not rest now; there are monsters nearby"
     voxAudio.play?.('error');
     addChatMessage('Voxemere', '👹 You may not rest now — there are monsters nearby!');
@@ -5253,11 +5257,21 @@ function getChest(x, y, z) {
   if (!chests[k]) chests[k] = Array.from({ length: 27 }, () => null);
   return chests[k];
 }
-function broadcastChest(x, y, z) {
+function broadcastChest(x, y, z, delta = null) {
   const rev = bumpChestRev(x, y, z); saveChests();
-  window.VoxHandles?.broadcast?.('chest',
-    { x, y, z, rev, slots: chests[chestKey(x, y, z)] || [] });
+  // Per-slot delta (0.0.0.86): a transfer broadcasts only the slots it
+  // changed, each with its before/after value. Whole-array
+  // last-writer-wins lost one side whenever both players used the
+  // same chest at once (A deposits, B withdraws a different stack,
+  // whoever's array landed last silently erased the other's move).
+  // Receivers apply a slot change only if their copy still matches
+  // the before value, so unrelated concurrent moves both survive.
+  // Whole-array form remains for spill/delete/snapshot paths.
+  window.VoxHandles?.broadcast?.('chest', delta
+    ? { x, y, z, rev, baseRev: delta.baseRev, changes: delta.changes }
+    : { x, y, z, rev, slots: chests[chestKey(x, y, z)] || [] });
 }
+const slotEq = (a, b) => JSON.stringify(cleanSlot(a)) === JSON.stringify(cleanSlot(b));
 const chestState = { open: null, panel: null };
 function chestSlotHtml(s, kind, i) {
   const inner = s ? `${armourInfo(s.id) ? '' : `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>`}${itemBadge(s.id)}<span class="slot-count">${s.count > 1 ? s.count : ''}</span>${durBar(s)}` : '';
@@ -5332,13 +5346,19 @@ function openChest(hit) {
         closeChest(); return; // walked away / died / chest gone: no ghost looting
       }
       const slots = getChest(x, y, z);
+      const before = slots.map((s) => (s ? { ...s } : null));
+      const baseRev = Number(chestRevs[chestKey(x, y, z)]) || 0;
       const moved = btn.dataset.kind === 'chest'
         ? transferStack(slots, +btn.dataset.i, inventory.slots)
         : transferStack(inventory.slots, +btn.dataset.i, slots);
       if (!moved) { voxAudio.play?.('error'); return; }
       voxAudio.play?.('click');
+      const changes = [];
+      for (let i = 0; i < 27; i++)
+        if (!slotEq(before[i], slots[i]))
+          changes.push({ i, before: before[i], after: slots[i] ? { ...slots[i] } : null });
       if (!slots.some(Boolean)) delete chests[chestKey(x, y, z)];
-      saveChests(); broadcastChest(x, y, z);
+      saveChests(); broadcastChest(x, y, z, { baseRev, changes });
       syncInv(); saveInventory(); savePlayerState(); // flush: quick restart must not revert the transfer
       renderHotbar(); renderInventory(); renderChest();
     });
@@ -5380,7 +5400,34 @@ window.VoxChest = { open: openChest, close: closeChest,
   },
   onRemote: (payload) => {
     const { x, y, z, slots } = payload || {};
-    if (![x, y, z].every(Number.isInteger) || !Array.isArray(slots)) return false;
+    if (![x, y, z].every(Number.isInteger)) return false;
+    if (Array.isArray(payload.changes)) {
+      // Delta form (0.0.0.86): apply each slot change only where our
+      // copy still equals the sender's before value (or already equals
+      // after — idempotent redelivery). A slot that matches neither
+      // was changed concurrently here; keeping ours avoids erasing a
+      // move the sender never saw. Rev is max-merged, never a gate:
+      // a concurrent delta legitimately carries a lower rev than ours.
+      if (typeof world !== 'undefined' && world?.getBlock &&
+          world.getBlock(x, y, z) !== 100) return false;
+      const cur = getChest(x, y, z);
+      let applied = 0;
+      for (const c of payload.changes.slice(0, 27)) {
+        if (!c || !Number.isInteger(c.i) || c.i < 0 || c.i > 26) continue;
+        if (slotEq(cur[c.i], c.after)) { applied++; continue; }
+        if (!slotEq(cur[c.i], c.before)) continue; // concurrent same-slot edit
+        cur[c.i] = cleanSlot(c.after); applied++;
+      }
+      if (!cur.some(Boolean)) delete chests[chestKey(x, y, z)];
+      const rev = Number(payload.rev) || 0;
+      if (rev > (Number(chestRevs[chestKey(x, y, z)]) || 0))
+        chestRevs[chestKey(x, y, z)] = rev;
+      saveChests();
+      if (chestState.open && chestState.open.x === x &&
+          chestState.open.y === y && chestState.open.z === z) renderChest();
+      return applied > 0;
+    }
+    if (!Array.isArray(slots)) return false;
     // Revision guard: a stale copy (e.g. a late joiner's empty chest,
     // or an old snapshot) must not overwrite newer contents.
     const rev = Number(payload.rev) || 0;
@@ -5694,6 +5741,13 @@ document.addEventListener('keydown', (e) => {
 window.VoxGrindstone.open = openGrindstone;
 window.VoxGrindstone.close = closeGrindstone;
 window.VoxGrindstone.isOpen = () => Boolean(grindState.open);
+// Any station panel open (0.0.0.86): game keys/wheel/movement must not
+// leak behind chest/enchanting/anvil/grindstone panels — digits used
+// to swap the held item under the panel, Q dropped it, WASD walked
+// you away mid-transfer. Esc/E close is handled in capture phase.
+const anyPanelOpen = () => Boolean(chestState.open || enchantState.open ||
+  anvilState.open || grindState.open);
+window.VoxPanels = { anyOpen: anyPanelOpen };
 
 window.VoxSleep = { useBed, wake: wakeUp, isSleeping: () => sleepState.sleeping,
   isNight: isNightNow, checkAllSleeping,
@@ -6165,7 +6219,10 @@ const MOB_TYPES = { // Minecraft HP + voice + hitbox half-extents + breeding foo
   spider: { hp: 16, voice: 'hiss', icon: '🕷️', hw: 0.7, hh: 0.9, hd: 0.7, breedFoods: [], hostile: true, neutralDay: true, climbs: true },
   // Creeper (0.0.0.76, Minecraft): 20 HP, silent until the fuse —
   // walks up, hisses, flashes and explodes; drops gunpowder.
-  creeper: { hp: 20, voice: 'creeper', icon: '💥', hw: 0.3, hh: 1.7, hd: 0.3, breedFoods: [], hostile: true } };
+  creeper: { hp: 20, voice: 'creeper', icon: '💥', hw: 0.3, hh: 1.7, hd: 0.3, breedFoods: [], hostile: true },
+  // Enderman (0.0.0.86, Minecraft): 40 HP, 2.9 tall, neutral until
+  // looked at or hurt; teleports, water/rain hurt it, drops pearls.
+  enderman: { hp: 40, voice: 'enderman', icon: '👁️', hw: 0.3, hh: 2.9, hd: 0.3, breedFoods: [], hostile: true, neutral: true } };
 const mobBox = (sh) => { const t = MOB_TYPES[sh.type], k = sh.baby ? 0.5 : 1;
   return [[sh.pos.x - t.hw * k, sh.pos.y, sh.pos.z - t.hd * k],
           [sh.pos.x + t.hw * k, sh.pos.y + t.hh * k, sh.pos.z + t.hd * k]]; };
@@ -6374,6 +6431,41 @@ function makeMobMesh(type) {
     }
     return { group: g, body, head, cap: null, legs, woolMat: green,
       mats: [green, darkGreen, pale], bodyY: 0.82 };
+  }
+  if (type === 'enderman') { // original box enderman: tall black, long limbs, purple eyes
+    const g = new THREE.Group();
+    const black = new THREE.MeshLambertMaterial({ color: 0x2e2438 });
+    const dark = new THREE.MeshLambertMaterial({ color: 0x453457 });
+    const purple = new THREE.MeshLambertMaterial({ color: 0xd84df0, emissive: 0x8a1fb0 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.95, 0.26), black);
+    body.position.y = 1.95; body.castShadow = true; g.add(body);
+    const chest = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.28), dark);
+    chest.position.y = 2.18; g.add(chest);
+    const head = new THREE.Group(); head.position.set(0, 2.68, 0);
+    const skull = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.44, 0.44), black);
+    skull.castShadow = true; head.add(skull);
+    for (const sx of [-1, 1]) { // glowing purple eyes
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.02), purple);
+      eye.position.set(sx * 0.11, 0.03, 0.23); head.add(eye); }
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.02), dark);
+    jaw.position.set(0, -0.16, 0.23); head.add(jaw);
+    g.add(head);
+    const arms = [];
+    for (const sx of [-1, 1]) { // arms hang past the knees
+      const arm = new THREE.Group(); arm.position.set(sx * 0.3, 2.36, 0);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.13, 1.55, 0.13), black);
+      m.position.y = -0.72; m.castShadow = true; arm.add(m);
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.3, 0.16), dark);
+      hand.position.y = -1.55; arm.add(hand);
+      g.add(arm); arms.push(arm);
+    }
+    const legs = [];
+    for (const lx of [-0.13, 0.13]) {
+      const leg = new THREE.Group(); leg.position.set(lx, 1.48, 0);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.48, 0.15), black);
+      m.position.y = -0.74; m.castShadow = true; leg.add(m); g.add(leg); legs.push(leg);
+    }
+    return { group: g, body, head, cap: null, legs, arms, woolMat: black, bodyY: 1.95 };
   }
   if (type === 'zombie') { // original box zombie: green skin, teal shirt, arms out
     const g = new THREE.Group();
@@ -6614,8 +6706,36 @@ function damageSheep(sh, dmg, kb, byArrow = false, actorId = myNetId()) {
   else { sh.state = 'flee'; sh.stateUntil = performance.now() + 2500;
     sh.yaw = Math.atan2(sh.vel.x, sh.vel.z); }
   if (sh.hp <= 0) { killSheep(sh, byArrow, actorId); return true; }
+  // Enderman blinks away when hurt (Minecraft) — arrows especially
+  // rarely connect twice from the same spot.
+  if (sh.type === 'enderman') teleportEnderman(sh);
   sheepBroadcast('state', sh);
   return true;
+}
+function teleportEnderman(sh, near = null) {
+  // Minecraft: random teleport up to ~32 blocks, landing on solid
+  // ground with 3 blocks of headroom, never in water. `near` biases
+  // the landing around a point (aggro blink toward the player).
+  for (let tries = 0; tries < 24; tries++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = near ? 4 + Math.random() * 8 : 6 + Math.random() * 20;
+    const cx = near ? near.x : sh.pos.x, cz = near ? near.z : sh.pos.z;
+    const x = Math.floor(cx + Math.cos(a) * r), z = Math.floor(cz + Math.sin(a) * r);
+    const gy = world?.groundHeight?.(x, z);
+    if (gy === undefined || gy === null) continue;
+    const y = Math.floor(gy);
+    if (world.getBlock(x, y + 1, z) !== 0 || world.getBlock(x, y + 2, z) !== 0 ||
+        world.getBlock(x, y + 3, z) !== 0) continue;
+    if (world.isWater?.(x + 0.5, y + 1.2, z + 0.5)) continue;
+    spawnParticles(Math.floor(sh.pos.x), Math.floor(sh.pos.y + 1), Math.floor(sh.pos.z), 12);
+    sh.pos.set(x + 0.5, gy + 1.01, z + 0.5);
+    sh.vel.set(0, 0, 0); sh.grounded = true;
+    spawnParticles(x, y + 1, z, 12);
+    voxAudio.play?.('teleport');
+    sheepBroadcast('state', sh);
+    return true;
+  }
+  return false;
 }
 function flashSheep(sh) {
   sh.mesh.woolMat.emissive?.setHex(0xaa2222);
@@ -6644,6 +6764,10 @@ function killSheep(sh, byArrow = false, actorId = myNetId()) {
     sheepBroadcast('death', sh); removeSheep(sh); return;
   }
   let meat = 'mutton';
+  if (sh.type === 'enderman') {
+    if (Math.random() < 0.55) drops.push([160, 1]); // 0-1 ender pearl (Minecraft ~50%+looting)
+    meat = 'ender pearl';
+  } else
   if (sh.type === 'skeleton') {
     drops.push([143, Math.floor(Math.random() * 3)]); // 0-2 bones (Minecraft)
     drops.push([62, Math.floor(Math.random() * 3)]); // 0-2 arrows
@@ -6979,7 +7103,7 @@ function zombieAttack(sh, target) {
   if (now < (sh.attackAt || 0)) return;
   // No hitting through walls: a solid block between zombie and
   // target blocks the swing (shape-aware physical raycast).
-  const zFrom = { x: sh.pos.x, y: sh.pos.y + (sh.type === 'spider' ? 0.5 : 1.4), z: sh.pos.z };
+  const zFrom = { x: sh.pos.x, y: sh.pos.y + (sh.type === 'spider' ? 0.5 : sh.type === 'enderman' ? 2.2 : 1.4), z: sh.pos.z };
   const zTo = { x: target.pos.x, y: target.pos.y + 1.0, z: target.pos.z };
   const zDist = Math.hypot(zTo.x - zFrom.x, zTo.y - zFrom.y, zTo.z - zFrom.z);
   if (zDist > 0.01) {
@@ -6992,6 +7116,7 @@ function zombieAttack(sh, target) {
   sh.swingAt = now;
   const diff = window.VoxGame?.difficulty?.() || 'normal';
   const dmg = sh.type === 'spider' ? (diff === 'hard' ? 3 : 2) // Minecraft spider 2/2/3
+    : sh.type === 'enderman' ? (diff === 'easy' ? 4 : diff === 'hard' ? 10 : 7) // Minecraft enderman 4/7/10
     : diff === 'easy' ? 3 : diff === 'hard' ? 6 : 4; // Minecraft zombie 3/4/6
   const hl = Math.hypot(target.pos.x - sh.pos.x, target.pos.z - sh.pos.z) || 1;
   const kb = { x: (target.pos.x - sh.pos.x) / hl * 5.4, y: 4.4,
@@ -7093,7 +7218,8 @@ function updateSheep(dt) {
         if (world.getBlock(x, Math.floor(gy) + 1, z) !== 0 ||
             world.getBlock(x, Math.floor(gy) + 2, z) !== 0) continue;
         const hRoll = Math.random();
-        const hType = hRoll < 0.3 ? 'skeleton' : hRoll < 0.6 ? 'zombie' : hRoll < 0.8 ? 'spider' : 'creeper'; // night mix
+        const hType = hRoll < 0.25 ? 'skeleton' : hRoll < 0.5 ? 'zombie' : hRoll < 0.65 ? 'spider' : hRoll < 0.85 ? 'creeper' : 'enderman'; // night mix
+        if (hType === 'enderman' && world.getBlock(x, Math.floor(gy) + 3, z) !== 0) continue;
         const sh = spawnSheep(x + 0.5, gy + 1.01, z + 0.5, { type: hType });
         if (sh) { sheepBroadcast('spawn', sh);
           if (Math.hypot(x - player.pos.x, z - player.pos.z) < 24)
@@ -7197,7 +7323,44 @@ function updateSheep(dt) {
       // darkness (night/thunder) or a recent hit makes them hostile.
       const spiderCalm = sh.type === 'spider' && !isNightNow() &&
         weatherMode !== 'thunder' && now > (sh.aggroUntil || 0);
-      zombieTgt = spiderCalm ? null : zombieTarget(sh);
+      // Enderman (Minecraft): neutral until you look at its face or
+      // hurt it. Stare check = look direction vs direction to its
+      // head, within 64 blocks, line of sight clear. Water/rain
+      // damage it and it blinks away.
+      let enderCalm = false;
+      if (sh.type === 'enderman') {
+        const wet = world?.isWater?.(sh.pos.x, sh.pos.y + 0.4, sh.pos.z) ||
+          (window.VoxWeather?.raining?.() && !(() => {
+            const bx = Math.floor(sh.pos.x), bz = Math.floor(sh.pos.z);
+            for (let y = Math.floor(sh.pos.y) + 3; y < 48; y++)
+              if (BLOCKS[world.getBlock(bx, y, bz)]?.opaque) return true;
+            return false; })());
+        if (wet && now - (sh.wetAt || 0) > 500) {
+          sh.wetAt = now; teleportEnderman(sh);
+          damageSheep(sh, 1, null, false, null); continue;
+        }
+        if (now > (sh.aggroUntil || 0)) {
+          enderCalm = true;
+          if (started && !creativeMode && !window.VoxGame?.isDead?.() &&
+              window.VoxGame?.gamemode?.() !== 'spectator') {
+            const eye = eyePos(), dir = lookDir();
+            const dx = sh.pos.x - eye.x, dy = (sh.pos.y + 2.68) - eye.y, dz = sh.pos.z - eye.z;
+            const d = Math.hypot(dx, dy, dz);
+            if (d > 0.1 && d < 64 &&
+                (dir.x * dx + dir.y * dy + dir.z * dz) / d > 0.985) {
+              const wall = world?.raycastBlock?.(eye,
+                { x: dx / d, y: dy / d, z: dz / d }, d, { mode: 'physical' });
+              if (!wall || wall.dist > d - 0.6) {
+                sh.aggroUntil = now + 30000; enderCalm = false;
+                voxAudio.play?.('enderscream');
+                addChatMessage('Voxemere', '👁️ The enderman saw you looking…');
+                teleportEnderman(sh, player.pos);
+              }
+            }
+          }
+        }
+      }
+      zombieTgt = (spiderCalm || enderCalm) ? null : zombieTarget(sh);
       if (zombieTgt) {
         sh.state = 'chase'; sh.stateUntil = now + 1000;
         sh.yaw = Math.atan2(zombieTgt.pos.x - sh.pos.x, zombieTgt.pos.z - sh.pos.z);
@@ -7259,7 +7422,7 @@ function updateSheep(dt) {
     const speed = sh.state === 'flee' ? 3.4 : mate ? 2.2
       : sh.state === 'chase' ? (sh.type === 'skeleton'
           ? (zombieTgt && zombieTgt.d > 14 ? 2.4 : zombieTgt && zombieTgt.d < 6 ? 2.2 : 1.6)
-          : (sh.type === 'creeper' && sh.fuse ? 0 : zombieTgt && zombieTgt.d < 1.2 ? 0 : sh.type === 'spider' ? 2.7 : sh.type === 'creeper' ? 2.4 : 2.3))
+          : (sh.type === 'creeper' && sh.fuse ? 0 : zombieTgt && zombieTgt.d < 1.2 ? 0 : sh.type === 'spider' ? 2.7 : sh.type === 'enderman' ? 3.1 : sh.type === 'creeper' ? 2.4 : 2.3))
       : sh.state === 'follow' ? 2.0 : sh.state === 'walk' ? 1.1 : 0;
     const moveYaw = sh.moveYaw ?? sh.yaw;
     const wantX = Math.sin(moveYaw) * speed, wantZ = Math.cos(moveYaw) * speed;
@@ -7317,7 +7480,7 @@ function animateSheep(sh, dt, now, speed) {
     sh.mesh.legs.forEach((leg, i) => {
       leg.rotation.x = (i % 2 ? -swing : swing) * 0.7; });
     sh.mesh.head.rotation.x = Math.sin(now * 0.002 + sh.phase) * 0.06;
-  } else if (sh.type === 'zombie' || sh.type === 'skeleton') {
+  } else if (sh.type === 'zombie' || sh.type === 'skeleton' || sh.type === 'enderman') {
     sh.mesh.legs[0].rotation.x = swing; sh.mesh.legs[1].rotation.x = -swing;
     const sw = sh.swingAt && now - sh.swingAt < 350
       ? Math.sin((now - sh.swingAt) / 350 * Math.PI) * 0.7 : 0;
@@ -7325,6 +7488,11 @@ function animateSheep(sh, dt, now, speed) {
       // Bow arm extended, draw arm pulls back just before a shot.
       sh.mesh.arms[0].rotation.x = -1.35;
       sh.mesh.arms[1].rotation.x = -1.1 - sw * 0.5;
+    } else if (sh.type === 'enderman' && sh.mesh.arms) {
+      // Arms hang and swing; raised + shaking while aggro (Minecraft).
+      const aggro = sh.state === 'chase';
+      sh.mesh.arms[0].rotation.x = aggro ? -0.7 - sw + Math.sin(now * 0.05) * 0.12 : swing * 0.7;
+      sh.mesh.arms[1].rotation.x = aggro ? -0.7 - sw - Math.sin(now * 0.05) * 0.12 : -swing * 0.7;
     } else if (sh.mesh.arms) for (const arm of sh.mesh.arms)
       arm.rotation.x = -1.45 - sw + (speed > 0 ? Math.sin(sh.phase) * 0.08 : 0);
   } else if (sh.mesh.legs.length === 2) { // chicken
@@ -7511,6 +7679,55 @@ function updateEggs(dt) {
   }
 }
 window.VoxEggs = { throwEgg, list: () => thrownEggs.map((e) => ({ x: e.pos.x, y: e.pos.y, z: e.pos.z })) };
+
+// ---- Ender pearls (0.0.0.86, Minecraft): throw to teleport where
+// it lands, taking 5 HP on arrival. Local-only projectile like eggs.
+const thrownPearls = [];
+function throwPearl() {
+  if (!started || window.VoxGame?.isDead?.()) return false;
+  if (thrownPearls.length >= 8) return false;
+  const dir = lookDir(), eye = eyePos();
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10),
+    new THREE.MeshLambertMaterial({ color: 0x1e8a6b, emissive: 0x0a4a3a }));
+  scene.add(mesh);
+  const pearl = { pos: new THREE.Vector3(eye.x + dir.x * 0.5, eye.y - 0.1 + dir.y * 0.5, eye.z + dir.z * 0.5),
+    vel: new THREE.Vector3(dir.x * 22, dir.y * 22 + 1.5, dir.z * 22), mesh, age: 0 };
+  mesh.position.copy(pearl.pos);
+  thrownPearls.push(pearl);
+  if (!creativeMode) invAdd(160, -1);
+  voxAudio.play?.('teleport');
+  return true;
+}
+function updatePearls(dt) {
+  for (let i = thrownPearls.length - 1; i >= 0; i--) {
+    const e = thrownPearls[i]; e.age += dt;
+    e.vel.y -= 20 * dt;
+    const prev = e.pos.clone();
+    e.pos.addScaledVector(e.vel, dt);
+    const hitMob = sheepSegHit(prev, e.pos);
+    const hitBlock = world?.pointInShape ? world.pointInShape(e.pos.x, e.pos.y, e.pos.z)
+      : world?.isSolid?.(e.pos.x, e.pos.y, e.pos.z);
+    if (e.age > 10 || e.pos.y < -16) {
+      scene.remove(e.mesh); e.mesh.geometry.dispose(); e.mesh.material.dispose();
+      thrownPearls.splice(i, 1); continue;
+    }
+    if (hitBlock || hitMob) {
+      // Land beside the impact point, feet on the floor below it.
+      const gy = world?.groundHeight?.(Math.floor(prev.x), Math.floor(prev.z));
+      const landY = (gy === undefined || gy === null) ? prev.y : Math.max(prev.y - 1, gy + 1.01);
+      spawnParticles(Math.floor(player.pos.x), Math.floor(player.pos.y + 1), Math.floor(player.pos.z), 12);
+      player.pos.set(prev.x, landY, prev.z);
+      player.vel.set(0, 0, 0); player.fallDist = 0; player.peakY = player.pos.y;
+      spawnParticles(Math.floor(prev.x), Math.floor(landY + 1), Math.floor(prev.z), 12);
+      voxAudio.play?.('teleport');
+      if (!creativeMode) window.VoxGame?.damage?.(5, 'an ender pearl'); // Minecraft: 5 HP
+      scene.remove(e.mesh); e.mesh.geometry.dispose(); e.mesh.material.dispose();
+      thrownPearls.splice(i, 1); continue;
+    }
+    e.mesh.position.copy(e.pos);
+  }
+}
+window.VoxPearls = { throwPearl, list: () => thrownPearls.map((e) => ({ x: e.pos.x, y: e.pos.y, z: e.pos.z })) };
 
 // ---- Fishing (0.0.0.60, Minecraft): cast, wait, bite, reel ----
 // Use casts a bobber; it floats on placed water or the ocean plane.
@@ -8059,6 +8276,7 @@ function updateDebugOverlay() {
 window.addEventListener('keydown', (e) => {
   // Typing in chat/search/fields must never drive the game (E/Q/WASD...).
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || document.activeElement?.isContentEditable) return;
+  if (anyPanelOpen()) return; // station panel owns the keyboard (Esc/E close in capture phase)
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
@@ -8221,7 +8439,7 @@ for (const ev of ['pointerup', 'pointercancel']) {
     if (wasShield) { stopShieldBlock('touch'); return; }
     if (wasTap && started && !inventoryOpen) {
       const hid = inventory.hotbar[inventory.selected];
-      const useItem = FOOD_VALUES[hid] || [18, 59, 61, 80, 81, 87, 88, 116, 148].includes(hid) || (hid >= 90 && hid <= 94) || armourInfo(hid);
+      const useItem = FOOD_VALUES[hid] || [18, 59, 61, 80, 81, 87, 88, 116, 130, 148, 160].includes(hid) || (hid >= 90 && hid <= 94) || armourInfo(hid);
       if (useItem) placeBlock();
       else if (!window.VoxGame?.attack?.()) placeBlock(); else swingViewmodel();
     }
@@ -8313,7 +8531,7 @@ window.addEventListener('mouseup', (e) => {
   if (e.button === 2) { mousePlace = false; releaseBow('place'); stopShieldBlock('place'); }
 });
 window.addEventListener('wheel', (e) => {
-  if (!started || inventoryOpen) return;
+  if (!started || inventoryOpen || anyPanelOpen()) return;
   selectSlot(inventory.selected + (e.deltaY > 0 ? 1 : -1));
 }, { passive: true });
 // Touch mine/place is tap/hold on the world (above); no MINE/PLACE buttons.
@@ -8328,6 +8546,7 @@ const camPos = new THREE.Vector3(0, 4, 12);
 let fovKick = 72;
 
 function readInput() {
+  if (inventoryOpen || anyPanelOpen()) { inputVec.set(0, 0); return inputVec; }
   let x = 0, y = 0;
   if (keys.has('KeyW') || keys.has('ArrowUp')) y += 1;
   if (keys.has('KeyS') || keys.has('ArrowDown')) y -= 1;
@@ -9736,7 +9955,7 @@ function frame(now) {
   if (accumulator >= STEP) accumulator = 0; // shed backlog: no death spiral
   updateVisual(dt);
   updateMultiplayer(dt);
-  updateBreaking(dt); updateDrops(dt); updateBow(dt); updateArrows(dt); updateEggs(dt); updatePrimedTnt(dt); updateShield(); updateFishing(dt); updateSheep(dt);
+  updateBreaking(dt); updateDrops(dt); updateBow(dt); updateArrows(dt); updateEggs(dt); updatePearls(dt); updatePrimedTnt(dt); updateShield(); updateFishing(dt); updateSheep(dt);
   debugTimer -= dt; if (debugTimer <= 0) { debugTimer = 0.25; updateDebugOverlay(); }
   updateFpsMeter(now, dt);
   world?.update?.(dt);
@@ -9861,7 +10080,7 @@ window.visualViewport?.addEventListener('resize', onResize);
     else if (cmd === 'locate' && argIndex===0) list = ['spawn','water','lava','tree','glow','sand','snow'];
     else if ((cmd === 'time' || cmd === 'timeset')) list = argIndex===0 ? ['set','add','query','day','night','noon','midnight'] : ['day','night','noon','midnight','sunrise','sunset','0','1000','6000','12000','13000','18000'];
     else if (cmd === 'difficulty' && argIndex===0) list = ['peaceful','easy','normal','hard'];
-    else if (cmd === 'summon' && argIndex===0) list = ['sheep','pig','cow','chicken','zombie','skeleton','spider','creeper'];
+    else if (cmd === 'summon' && argIndex===0) list = ['sheep','pig','cow','chicken','zombie','skeleton','spider','creeper','enderman'];
     else if (cmd === 'enchant') list = argIndex===0 ? [...SELECTORS, ...players()] : argIndex===1 ? ['sharpness','efficiency','fortune','power','protection','unbreaking'] : ['1','2','3','4','5'];
     else if (cmd === 'help' && argIndex===0) list = meta().map((c) => c.name);
     else if (['xp','experience'].includes(cmd)) list = argIndex===0 ? ['add','set','query',...SELECTORS] : argIndex===1 ? [...SELECTORS,'10','100'] : ['levels','points'];
@@ -10117,6 +10336,7 @@ function identityKey() {
 }
 function playerStateKey() { return `voxemere-player-${identityKey()}`; }
 let stateRestored = false; // saves blocked until restore settles (no overwrite race)
+let dbRestoreSettled = false; // DB upsert blocked until the read actually settles
 function applySavedState(s) {
   if (!s) return;
   if (Number.isFinite(s.xp)) { xpTotal = Math.max(0, Math.floor(s.xp)); renderXP(); }
@@ -10187,7 +10407,7 @@ function savePlayerState() {
     savedAt: Date.now()
   };
   try { localStorage.setItem(playerStateKey(), JSON.stringify(state)); } catch {}
-  if (supabaseClient && currentUser && !playAsGuest) {
+  if (supabaseClient && currentUser && !playAsGuest && dbRestoreSettled) {
     supabaseClient.from('player_state').upsert({
       id: currentUser.id, position: { ...state.pos, yaw: state.yaw, pitch: state.pitch }, inventory: state.inventory,
       health: state.health ?? 20, spawn: state.spawn, xp: state.xp ?? 0,
@@ -10211,17 +10431,36 @@ async function restorePlayerState() {
   // 2) Supabase, awaited; newer of local/DB wins. Saves stay blocked
   //    until this settles so defaults can't clobber the stored row.
   if (supabaseClient && currentUser && !playAsGuest) {
+    dbRestoreSettled = false;
     try {
-      const { data } = await Promise.race([
-        supabaseClient.from('player_state').select('*').eq('id', currentUser.id).maybeSingle(),
-        new Promise(r => setTimeout(() => r({ data: null }), 3000))
+      const fetchRow = supabaseClient.from('player_state').select('*')
+        .eq('id', currentUser.id).maybeSingle();
+      const raced = await Promise.race([
+        fetchRow.then((r) => ({ ...r, settled: true })),
+        new Promise(r => setTimeout(() => r({ data: null, settled: false }), 3000))
       ]);
-      if (data) {
-        const dbAt = Date.parse(data.updated_at || '') || 0;
-        if (!local || dbAt >= (local.savedAt || 0)) applySavedState(data);
+      if (raced.settled) {
+        dbRestoreSettled = true;
+        const data = raced.data;
+        if (data) {
+          const dbAt = Date.parse(data.updated_at || '') || 0;
+          if (!local || dbAt >= (local.savedAt || 0)) applySavedState(data);
+        }
+      } else {
+        // Slow read (audit 0.0.0.86): local state is playable now, but
+        // the DB upsert stays blocked until the fetch really settles —
+        // upserting on a timed-out read wiped accounts on new devices.
+        fetchRow.then(({ data }) => {
+          dbRestoreSettled = true;
+          if (data) {
+            const dbAt = Date.parse(data.updated_at || '') || 0;
+            if (!local || dbAt >= (local.savedAt || 0)) applySavedState(data);
+          }
+          savePlayerState();
+        }, () => { dbRestoreSettled = true; });
       }
-    } catch {}
-  }
+    } catch { dbRestoreSettled = true; }
+  } else dbRestoreSettled = true;
   stateRestored = true;
   savePlayerState(); // persist merged state under the correct key
 }
