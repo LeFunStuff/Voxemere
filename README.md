@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.93**
+**Version 0.0.0.94**
 
 ## Play
 
@@ -11,6 +11,21 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.94
+
+- **Mineral storage blocks (Minecraft, ids 191–195).** Gold,
+  diamond, emerald, lapis and coal now compact 9-to-1 into blocks
+  (and craft back into 9), like the iron block — no XP either way,
+  pickaxe-mined. `/give gold_block` etc. work.
+- **Book + book on the anvil.** Hold an enchanted book and combine
+  another: enchantments merge, equal levels level up, and the
+  result can be renamed (names survive saves/chests/drops).
+- **Librarians sell enchanted books** (Journeyman, 8 emeralds,
+  random enchantment), and **fishing treasure bows** now come
+  enchanted (Power/Unbreaking) and worn, as in Minecraft. Both
+  players should update together — a 0.0.0.93 client won't know
+  ids 191–195.
 
 ## What's new in 0.0.0.93
 
