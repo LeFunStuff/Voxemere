@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.67**
+**Version 0.0.0.68**
 
 ## Play
 
@@ -11,6 +11,32 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.68
+
+- Pigs and cows (Minecraft): passive animals now graze together —
+  sheep, pigs and cows spawn on grass in the daytime, wander, graze,
+  flee when hurt, and each has its own voice (baa/oink/moo).
+  /summon sheep|pig|cow works for all three, and melee and arrows
+  hit them all. Pigs drop 1-3 porkchops, cows drop 1-3 beef and
+  0-2 leather (a steadier leather source for armour); cook pork
+  and beef beside a furnace (+8 hunger). Use an empty bucket on a
+  cow for a milk bucket — drinking it clears status effects and
+  gives the empty bucket back. /give porkchop / cooked_porkchop /
+  beef / cooked_beef / milk_bucket; /setblock and /fill refuse
+  them as items; they're in the creative catalogue. In multiplayer
+  each animal is simulated by its spawning player's client and
+  synced like sheep, with loot routed to whoever killed it.
+  Simplifications: no breeding, carrot/wheat following, saddles
+  or dyeing yet, and animals despawn when far away.
+- Audit fixes: animals no longer teleport onto platforms placed
+  overhead (floor snap is step-only), pig/cow hitboxes match their
+  bodies, malformed mob packets (NaN yaw/hp/knockback, junk loot
+  entries) are ignored, shearing routes through the animal's owner
+  and only works on sheep, and the chest panel re-checks distance,
+  death and that the chest still exists on every transfer (no
+  looting a chest you teleported away from, no ghost panel after
+  the chest is mined).
 
 ## What's new in 0.0.0.67
 
