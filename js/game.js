@@ -294,13 +294,13 @@ const BLOCK_IDS = {
   air: 0, grass: 1, dirt: 2, stone: 3, log: 4, planks: 5, leaves: 6,
   sand: 7, glass: 8, brick: 9, cobblestone: 10, bedrock: 11,
   'glow block': 12, glow: 12, snow: 13, gravel: 14, 'crafting table': 15,
-  water: 16, 'flowing water': 17, bucket: 18, 'water bucket': 19
+  water: 16, 'flowing water': 17, bucket: 18, 'water bucket': 19, lava: 20, 'flowing lava': 21, 'lava bucket': 22
 };
 function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 19 ? id : null;
+  return String(id) === n && id >= 0 && id <= 22 ? id : null;
 }
 
 function resolveTarget(selector) {
