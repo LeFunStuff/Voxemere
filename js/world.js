@@ -516,6 +516,20 @@ export function createWorld(opts = {}) {
   const editsByChunk = new Map(); // "cx,cz" -> Map("x,y,z" -> blockId)
   const listeners = new Set();
   const pendingDb = new Map();    // "x,y,z" -> {x,y,z,b} awaiting upsert
+  // Resync guards (0.0.0.80): editAt stamps every local/remote edit so
+  // a region fetch whose DB snapshot predates the edit can't overwrite
+  // it (pendingDb alone evaporated on flush / remote receipt).
+  // dirtyDb holds edits whose upsert ultimately failed: local-only,
+  // a resync must never overwrite them either.
+  const editAt = new Map();       // "x,y,z" -> epoch ms of last edit here
+  const dirtyDb = new Set();      // "x,y,z" local edits not in the DB
+  function stampEdit(x, y, z) {
+    editAt.set(key3(x, y, z), Date.now());
+    if (editAt.size > 32768) { // bound memory; oldest stamps go first
+      let n = 16384;
+      for (const k of editAt.keys()) { editAt.delete(k); if (--n <= 0) break; }
+    }
+  }
   let flushTimer = null, lsTimer = null;
 
   function setOverlay(x, y, z, b) {
@@ -1462,6 +1476,7 @@ export function createWorld(opts = {}) {
     if (y < 0 || y >= WORLD_HEIGHT || !(isWorldId(b) || ((b === 17 || b === 21) && source === 'water'))) return false;
     const prev = getBlock(x, y, z); // listeners reconcile chest/support state
     setOverlay(x, y, z, b);
+    if (source !== 'water' && source !== 'fluid') stampEdit(x, y, z);
     if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
     else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
     if (b !== 17) waterFlowing.delete(key3(x, y, z));
@@ -1525,6 +1540,7 @@ export function createWorld(opts = {}) {
           if (prev === b) continue; // only diffs are stored
           cells.push([x, y, z, prev]);
           setOverlay(x, y, z, b); // includes air (0) tombstones
+          stampEdit(x, y, z);
           if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
           else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
           if (b === 20) { lavaSources.add(key3(x, y, z)); waterDirty = true; }
@@ -1582,6 +1598,7 @@ export function createWorld(opts = {}) {
       prevCells.push([x, y, z, prev]);
       changed.push([x, y, z, b]);
       setOverlay(x, y, z, b);
+      stampEdit(x, y, z);
       if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
       else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
       if (b === 20) { lavaSources.add(key3(x, y, z)); waterDirty = true; }
@@ -1641,7 +1658,8 @@ export function createWorld(opts = {}) {
       .select('x,y,z,block_type')
       .gte('x', x0).lt('x', x0 + size)
       .gte('z', z0).lt('z', z0 + size)
-      .gte('y', 0).lt('y', WORLD_HEIGHT);
+      .gte('y', 0).lt('y', WORLD_HEIGHT)
+      .order('x').order('y').order('z'); // stable paging (0.0.0.80)
   }
   function buildEditRow({ x, y, z, b }) {
     const row = { x, y, z, block_type: String(b), updated_at: new Date().toISOString() };
@@ -1660,6 +1678,8 @@ export function createWorld(opts = {}) {
     if (!supabase || fetchedRegions.has(rk) || fetchingRegions.has(rk)) return;
     if ((regionRetryAt.get(rk) || 0) > Date.now()) return;
     fetchingRegions.add(rk);
+    const fetchStart = Date.now();
+    const changedCells = []; // [x,y,z,prev] actually changed by this fetch
     try {
       let from = 0, total = 0;
       for (;;) {
@@ -1669,16 +1689,17 @@ export function createWorld(opts = {}) {
         for (const row of rows) {
           const b = row.block_type === 'air' ? 0 : parseInt(row.block_type, 10);
           if (!isWorldId(b) || row.y < 0 || row.y >= WORLD_HEIGHT) continue;
-          if (pendingDb.has(key3(row.x, row.y, row.z))) continue; // local edit is newer
+          const k = key3(row.x, row.y, row.z);
+          if (pendingDb.has(k) || dirtyDb.has(k)) continue; // local edit is newer / local-only
+          if ((editAt.get(k) || 0) > fetchStart) continue; // edited while fetching: snapshot is stale
+          const prev = getBlock(row.x, row.y, row.z);
+          if (prev === b) continue;
+          changedCells.push([row.x, row.y, row.z, prev]);
           setOverlay(row.x, row.y, row.z, b);
-          if (b === 16) { waterSources.add(key3(row.x, row.y, row.z)); waterDirty = true; }
-          else if (waterSources.delete(key3(row.x, row.y, row.z))) waterDirty = true;
-          if (b === 20) { lavaSources.add(key3(row.x, row.y, row.z)); waterDirty = true; }
-          else if (lavaSources.delete(key3(row.x, row.y, row.z))) waterDirty = true;
-          if (b === 16) { waterSources.add(key3(row.x, row.y, row.z)); waterDirty = true; }
-          else if (waterSources.delete(key3(row.x, row.y, row.z))) waterDirty = true;
-          if (b === 20) { lavaSources.add(key3(row.x, row.y, row.z)); waterDirty = true; }
-          else if (lavaSources.delete(key3(row.x, row.y, row.z))) waterDirty = true;
+          if (b === 16) { waterSources.add(k); waterDirty = true; }
+          else if (waterSources.delete(k)) waterDirty = true;
+          if (b === 20) { lavaSources.add(k); waterDirty = true; }
+          else if (lavaSources.delete(k)) waterDirty = true;
           const cx = Math.floor(row.x / CHUNK_SIZE), cz = Math.floor(row.z / CHUNK_SIZE);
           const c = chunks.get(chunkKey(cx, cz));
           if (c) {
@@ -1693,6 +1714,12 @@ export function createWorld(opts = {}) {
       }
       fetchedRegions.add(rk);
       if (total) saveLocalSoon();
+      // Reconcile chest/support state for DB-loaded changes (a chest
+      // mined while we were offline must not resurrect its contents).
+      // source 'remote': listeners delete contents, never drop dupes.
+      if (changedCells.length)
+        fireEdit({ fill: true, resync: true, count: changedCells.length,
+                   cells: changedCells, source: 'remote' });
     } catch (e) {
       // Table may not exist yet / offline / RLS: degrade, retry in 30s.
       console.info('[VoxWorld] edit fetch deferred for region', rk, '-', e && e.message);
@@ -1710,6 +1737,23 @@ export function createWorld(opts = {}) {
     for (let rx = rMinX; rx <= rMaxX; rx++)
       for (let rz = rMinZ; rz <= rMaxZ; rz++) fetchRegion(rx, rz);
   }
+  // Reconnect resync (0.0.0.80): edits missed while the socket was
+  // down were never refetched (fetchedRegions only ever grew). Clear
+  // the fetched set and refetch around the player; the editAt /
+  // pendingDb / dirtyDb guards keep newer local edits safe.
+  let lastResyncAt = 0;
+  function resync() {
+    if (!supabase || disposed) return false;
+    const now = Date.now();
+    if (now - lastResyncAt < 5000) return false; // debounce reconnect flaps
+    lastResyncAt = now;
+    fetchedRegions.clear();
+    regionRetryAt.clear();
+    const p = playerPos();
+    ensureRegionsAround(Math.floor(p.x / CHUNK_SIZE),
+                        Math.floor(p.z / CHUNK_SIZE));
+    return true;
+  }
 
   function queueDb(x, y, z, b) {
     if (!supabase) return;
@@ -1721,7 +1765,10 @@ export function createWorld(opts = {}) {
     if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
     if (!supabase || pendingDb.size === 0 || disposed) return;
     const batch = [...pendingDb.values()];
-    pendingDb.clear();
+    // Don't clear pendingDb up front (0.0.0.80): a region fetch landing
+    // mid-upsert would see these edits as unprotected and overwrite
+    // them with the pre-edit DB snapshot. Entries are removed after
+    // success, only if unchanged since the batch was taken.
     try {
       // Chunk large batches (e.g. /fill) into 1000-row upserts.
       for (let i = 0; i < batch.length; i += 1000) {
@@ -1729,13 +1776,23 @@ export function createWorld(opts = {}) {
           .upsert(batch.slice(i, i + 1000).map(buildEditRow), { onConflict: 'x,y,z' });
         if (error) throw error;
       }
+      for (const it of batch) {
+        const k = key3(it.x, it.y, it.z);
+        if (pendingDb.get(k)?.b === it.b) pendingDb.delete(k);
+        dirtyDb.delete(k);
+      }
+      if (pendingDb.size && !flushTimer)
+        flushTimer = setTimeout(flushDb, FLUSH_MS); // edited during flush
     } catch (e) {
       if (attempt < 1 && !disposed) {
-        // One retry; re-queue only coordinates not edited again meanwhile.
-        for (const it of batch) if (!pendingDb.has(key3(it.x, it.y, it.z))) pendingDb.set(key3(it.x, it.y, it.z), it);
         flushTimer = setTimeout(() => flushDb(attempt + 1), 2000);
       } else {
         console.info('[VoxWorld] edit upsert failed, kept in localStorage only -', e && e.message);
+        for (const it of batch) {
+          const k = key3(it.x, it.y, it.z);
+          if (pendingDb.get(k)?.b === it.b) pendingDb.delete(k);
+          dirtyDb.add(k); // local-only: resync must not overwrite it
+        }
         saveLocalSoon();
       }
     }
@@ -2371,9 +2428,10 @@ export function createWorld(opts = {}) {
     update, timeOfDay, setTimeOfDay, setAtlasUrl, setDaylightCycle, setWorldBorder,
     loadedRadius, isReadyAtSpawn,
     flushEdits: () => flushDb(),
+    resync,
     stats: () => ({
       chunksLoaded: chunks.size, chunksQueued: buildQueue.length,
-      edits: edits.size, pendingDb: pendingDb.size,
+      edits: edits.size, pendingDb: pendingDb.size, dirtyDb: dirtyDb.size,
       regionsFetched: fetchedRegions.size, renderDistance,
     }),
     dispose,
