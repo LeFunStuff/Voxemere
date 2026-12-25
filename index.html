@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.111</title>
+<title>Voxemere 0.0.0.112</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1502,6 +1502,8 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
  border-radius:50%;background:radial-gradient(circle at 50% 42%,#3a3f47,#22262d 72%);
  border:3px solid #8a8f98;box-shadow:inset 0 0 0 2px #14171c,0 2px 6px rgba(0,0,0,.5)}
 #vox-dial.clock .dial-face{border-color:#c9a227}
+#vox-dial.recovery .dial-face{border-color:#2a9d8f}
+#vox-dial.recovery .dial-needle::before{border-bottom-color:#7ff2e0}
 #vox-dial .dial-needle{position:absolute;left:50%;top:50%;width:6px;height:52px;
  margin:-26px 0 0 -3px;transform-origin:50% 50%}
 #vox-dial .dial-needle::before{content:'';position:absolute;left:0;top:0;
@@ -1535,7 +1537,7 @@ body.menu-open #vox-dial,body.inventory-open #vox-dial{display:none!important}
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.111</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.112</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1607,7 +1609,7 @@ body.menu-open #vox-dial,body.inventory-open #vox-dial{display:none!important}
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.111</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.112</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1702,7 +1704,7 @@ body.menu-open #vox-dial,body.inventory-open #vox-dial{display:none!important}
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.111 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.112 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1738,7 +1740,7 @@ body.menu-open #vox-dial,body.inventory-open #vox-dial{display:none!important}
 <li>Ladders: craft 3 from 7 sticks and place them against a wall — hold W / joystick forward (or Jump) to climb, Crouch to hold on, let go to slide down slowly. Mining the wall pops them off</li>
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>🔮 Enchanting: mine lapis lazuli ore deep underground (stone pickaxe or better, drops 4–8 lapis), make obsidian by pouring water onto a lava source (diamond pickaxe only to harvest it), gather sugar cane from shores (3 cane = 3 paper, 3 paper + leather = a book), then craft an enchanting table from 4 obsidian + 2 diamonds + 1 book. Hold a tool, bow or armour piece and use the table: three offers costing 1/2/3 lapis + 1/2/3 XP levels (Sharpness, Efficiency, Fortune, Power, Protection, Unbreaking — fishing rods take Lure + Luck of the Sea; Fortune on a hoe boosts crop yields). Ring the table with bookshelves (6 planks + 3 books each, 2 blocks away with an air gap): 5 shelves raise offers by 1 level, 15 shelves reach level V. Enchant a plain <strong>book</strong> at the table to make an <strong>enchanted book</strong>, then hold gear and use an <strong>anvil</strong> to apply it — that's how shields, shears and flint &amp; steel get Unbreaking. A grindstone strips a book back to plain for XP. /enchant works too</li>
-<li>🧭 Compass &amp; clock: mine <strong>redstone ore</strong> deep underground (iron pickaxe or better, drops 4–5 redstone dust; a cleric also sells dust). 4 iron + 1 dust = a <strong>compass</strong> — hold it and the needle points at world spawn. 4 gold + 1 dust = a <strong>clock</strong> — hold it and the dial shows the time of day. 9 dust compacts into a block of redstone. (No redstone circuitry yet — dust is a crafting ingredient for now.)</li>
+<li>🧭 Compass &amp; clock: mine <strong>redstone ore</strong> deep underground (iron pickaxe or better, drops 4–5 redstone dust; a cleric also sells dust). 4 iron + 1 dust = a <strong>compass</strong> — hold it and the needle points at world spawn. 4 gold + 1 dust = a <strong>clock</strong> — hold it and the dial shows the time of day. 9 dust compacts into a block of redstone. A compass + 8 lapis lazuli crafts a <strong>recovery compass</strong> — hold it and the needle points at where you last died (it spins if you never have). (No redstone circuitry yet — dust is a crafting ingredient for now.)</li>
 <li>⚒️ Anvil: 9 iron ingots = an iron block; 3 iron blocks + 4 ingots = an anvil. Gold, diamond, emerald, lapis and coal also compact 9-to-1 into storage blocks (and back). Hold damaged/enchanted gear and use it — repair with its material (each unit restores 25%, 1 XP level), combine a duplicate (each candidate is listed with its durability/enchantments — you pick which one is consumed; two enchanted books merge too), or rename it (enchanted books can be renamed as well). Renamed gear keeps its name through saves, chests and death drops</li>
 <li>⚙️ Grindstone: 2 sticks + 1 stone slab + 2 planks. Hold enchanted gear and use it to strip the enchantments (and name) back off for some XP — handy before re-enchanting at the table. Combining a duplicate on the grindstone repairs it (durabilities add + 5% bonus) but strips enchantments from both, also refunding XP. No XP cost, unlike the anvil</li>
 <li>🏖️ Sand &amp; gravel obey gravity: mine the block under a sand/gravel column (or place sand in mid-air) and it falls as a block, stacking up where it lands — it falls through water, and landing on a torch or bottom slab breaks it back into an item (the classic trick). Anvils fall too — and hurt whatever they land on. Don't stand under it: buried heads suffocate</li>
@@ -1746,7 +1748,7 @@ body.menu-open #vox-dial,body.inventory-open #vox-dial{display:none!important}
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.111';
+<script>window.__VOX_VERSION='0.0.0.112';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1769,7 +1771,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.111';
+const VOXEMERE_VERSION = '0.0.0.112';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2578,15 +2580,16 @@ function vmSetHeld(id){
   const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
   tex.repeat.set(1/4,1/5); tex.offset.set((tile%4)/4, 1-(Math.floor(tile/4)+1)/5);
   tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
-  if (id === 201 || id === 202) {
-    // Compass / clock (original geometry): round case facing the
-    // camera with a needle that actually turns — compass needle
-    // points at world spawn, clock needle tracks the sun (0.0.0.110).
+  if (id === 201 || id === 202 || id === 204) {
+    // Compass / clock / recovery compass (original geometry): round
+    // case facing the camera with a needle that actually turns —
+    // compass points at world spawn, recovery compass (teal) at
+    // your last death, clock tracks the sun (0.0.0.110/112).
     const grp = new THREE.Group();
     const caseMat = new THREE.MeshLambertMaterial({
-      color: id === 201 ? 0xb8bec6 : 0xf7d154, depthTest: false });
+      color: id === 201 ? 0xb8bec6 : id === 204 ? 0x2a9d8f : 0xf7d154, depthTest: false });
     const faceMat = new THREE.MeshLambertMaterial({
-      color: id === 201 ? 0x39414d : 0x35405c, depthTest: false });
+      color: id === 201 ? 0x39414d : id === 204 ? 0x12333a : 0x35405c, depthTest: false });
     const disc = new THREE.Mesh(
       new THREE.CylinderGeometry(0.135, 0.135, 0.045, 24),
       [caseMat, faceMat, caseMat]);
@@ -2597,8 +2600,8 @@ function vmSetHeld(id){
     const needle = new THREE.Group();
     const north = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.12, 4),
       new THREE.MeshLambertMaterial({
-        color: id === 201 ? 0xe33333 : 0xffd94d, depthTest: false,
-        emissive: id === 201 ? 0x7a1010 : 0x8a6a10, emissiveIntensity: 0.5 }));
+        color: id === 201 ? 0xe33333 : id === 204 ? 0x7ff2e0 : 0xffd94d, depthTest: false,
+        emissive: id === 201 ? 0x7a1010 : id === 204 ? 0x1a6a5f : 0x8a6a10, emissiveIntensity: 0.5 }));
     north.position.y = 0.06; north.scale.z = 0.35; needle.add(north);
     const south = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.12, 4),
       new THREE.MeshLambertMaterial({
@@ -2825,7 +2828,7 @@ function vmSetHeld(id){
   if (BLOCKS[id]?.armour) { vmBlock.position.set(-0.06,0.02,-0.10); vmBlock.rotation.set(0.08,-0.45,0.04); } // armour piece in hand
   if (id === 80) { vmBlock.position.set(-0.04,0.0,-0.08); vmBlock.rotation.set(0.05,-0.35,0.06); } // shield lowered at side
   if (id === 81) { vmBlock.position.set(0.05,-0.06,-0.10); vmBlock.rotation.set(0.15,-0.25,-0.15); } // rod angled up from fist
-  if (id === 201 || id === 202) { vmBlock.position.set(-0.08,0.06,-0.08); vmBlock.rotation.set(-0.18,-0.28,0); } // dial tilted up toward the eyes
+  if (id === 201 || id === 202 || id === 204) { vmBlock.position.set(-0.08,0.06,-0.08); vmBlock.rotation.set(-0.18,-0.28,0); } // dial tilted up toward the eyes
   vmBlock.renderOrder = 999;
   vmGroup.add(vmBlock);
 }
@@ -2851,9 +2854,9 @@ function setHeldItem(ch, id) {
       ? { color: id === 23 ? 0x9a6b3f : id === 19 ? 0x7fb2e0 : id === 22 ? 0xe08a4c : 0xb8bec6 }
       : id === 190
       ? { color: 0x7c3fc8, emissive: 0x5b2a8a, emissiveIntensity: 0.4 }
-      : id === 201 || id === 202 || id === 200
-      ? { color: id === 201 ? 0xb8bec6 : id === 202 ? 0xf7d154 : 0xd92b2b,
-          emissive: id === 202 ? 0x8a6a10 : 0x400000, emissiveIntensity: 0.35 }
+      : id === 201 || id === 202 || id === 204 || id === 200
+      ? { color: id === 201 ? 0xb8bec6 : id === 202 ? 0xf7d154 : id === 204 ? 0x2a9d8f : 0xd92b2b,
+          emissive: id === 202 ? 0x8a6a10 : id === 204 ? 0x1a6a5f : 0x400000, emissiveIntensity: 0.35 }
       : [87,88,89,133,134,135].includes(id)
       ? { color: ({87:0x6abe30,88:0xe8c84a,89:0xd9a066,133:0xf07d1a,134:0xc8a165,135:0xa9743f})[id],
           emissive: ({87:0x6abe30,88:0xe8c84a,89:0xd9a066,133:0xf07d1a,134:0xc8a165,135:0xa9743f})[id], emissiveIntensity: 0.25 }
@@ -3004,8 +3007,8 @@ function updateViewmodel(dt){
     -0.95 + raiseK * 0.10);
   vmGroup.rotation.set(0.08 + swingRot*0.55, -0.12 + swingRot*0.35 + bowK * 0.10 - shieldK * 0.22, swingRot*0.22 - bowK * 0.08);
   vmArmPivot.rotation.x = -0.42 + swingRot*0.75 + Math.sin(A.phase)*0.05*stride - bowK * 0.35;
-  if(vmBlock && vmHeldId !== 61 && vmHeldId !== 80 && vmHeldId !== 201 && vmHeldId !== 202) vmBlock.rotation.y = -0.5 + Math.sin(performance.now()*0.0012)*0.03;
-  if(vmDialNeedle && (vmHeldId === 201 || vmHeldId === 202))
+  if(vmBlock && vmHeldId !== 61 && vmHeldId !== 80 && vmHeldId !== 201 && vmHeldId !== 202 && vmHeldId !== 204) vmBlock.rotation.y = -0.5 + Math.sin(performance.now()*0.0012)*0.03;
+  if(vmDialNeedle && (vmHeldId === 201 || vmHeldId === 202 || vmHeldId === 204))
     vmDialNeedle.rotation.z = -(window.VoxDial?.angle?.(vmHeldId) ?? 0); // needle turns in the dial plane
   if(vmBlock && vmHeldId === 80) { // square up to the camera as it raises
     const sk = (typeof shieldBlock !== 'undefined' && shieldBlock.active &&
@@ -3131,7 +3134,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13, 161:19, 162:19, 163:19, 164:19, 165:19, 166:19, 167:19, 168:19, 169:3, 170:3, 171:3, 172:11, 173:11, 174:11, 175:11, 176:11, 177:11, 178:11, 179:11, 180:3, 181:10, 182:10, 183:10, 184:10, 185:10, 186:10, 187:10, 188:19, 189:19, 190:14, 191:11, 192:11, 193:11, 194:11, 195:11, 196:14, 197:6, 198:12, 199:3, 200:11, 201:11, 202:11, 203:11 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13, 161:19, 162:19, 163:19, 164:19, 165:19, 166:19, 167:19, 168:19, 169:3, 170:3, 171:3, 172:11, 173:11, 174:11, 175:11, 176:11, 177:11, 178:11, 179:11, 180:3, 181:10, 182:10, 183:10, 184:10, 185:10, 186:10, 187:10, 188:19, 189:19, 190:14, 191:11, 192:11, 193:11, 194:11, 195:11, 196:14, 197:6, 198:12, 199:3, 200:11, 201:11, 202:11, 203:11, 204:11 };
 const isCropId = (id) => (id >= 95 && id <= 97) || (id >= 136 && id <= 141); // wheat/carrot/potato stages (world-only)
 const cropItemId = (id) => id <= 97 ? 87 : id <= 138 ? 133 : 134; // pick-block / immature drop
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113, 149:150, 163:162, 164:162, 165:162, 167:166, 168:166, 170:169, 171:169, 173:172, 174:172, 175:172, 177:176, 178:176, 180:179, 182:181, 183:181, 184:181, 186:185, 187:185, 199:200 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
@@ -3214,6 +3217,7 @@ const RECIPES = [
   { out: 198, outCount: 1, needs: { 151: 8, 160: 1 }, label: 'Ender Chest ← 8 Obsidian + 1 Ender Pearl' },
   { out: 201, outCount: 1, needs: { 41: 4, 200: 1 }, label: 'Compass ← 4 Iron Ingots + 1 Redstone Dust' },
   { out: 202, outCount: 1, needs: { 54: 4, 200: 1 }, label: 'Clock ← 4 Gold Ingots + 1 Redstone Dust' },
+  { out: 204, outCount: 1, needs: { 201: 1, 150: 8 }, label: 'Recovery Compass ← Compass + 8 Lapis Lazuli' },
   { out: 203, outCount: 1, needs: { 200: 9 }, xp: 0, label: 'Block of Redstone ← 9 Redstone Dust' },
   { out: 200, outCount: 9, needs: { 203: 1 }, xp: 0, label: '9× Redstone Dust ← 1 Block of Redstone' },
   { out: 101, outCount: 3, needs: { 5: 6 }, label: '3× Oak Door ← 6 Planks' },
@@ -3788,7 +3792,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'⛏️', 91:'⛏️', 92:'⛏️', 93:'⛏️', 94:'⛏️',
-  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 181:'🪜', 185:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣', 179:'💚', 180:'💚', 188:'🌿', 189:'🧱', 190:'🔮📖', 191:'🟨', 192:'💎', 193:'💚', 194:'🔷', 195:'⬛', 196:'🏷️', 197:'🛢️', 198:'🟪', 199:'🔴', 200:'🔻', 201:'🧭', 202:'🕐', 203:'🟥' };
+  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 181:'🪜', 185:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣', 179:'💚', 180:'💚', 188:'🌿', 189:'🧱', 190:'🔮📖', 191:'🟨', 192:'💎', 193:'💚', 194:'🔷', 195:'⬛', 196:'🏷️', 197:'🛢️', 198:'🟪', 199:'🔴', 200:'🔻', 201:'🧭', 202:'🕐', 203:'🟥', 204:'💀' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { leather: '#c98d54', iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -3858,6 +3862,7 @@ function itemTitle(id) {
   if (id === 201) return 'compass · hold it: the needle points at world spawn';
   if (id === 202) return 'clock · hold it: the dial shows the time of day (sun up = day)';
   if (id === 203) return 'block of redstone · 9 redstone dust compacted · craft it back into 9';
+  if (id === 204) return 'recovery compass · compass + 8 lapis · hold it: the needle points at where you last died';
   if (id === 98) return 'white wool · shear a sheep, or craft from 4 string · bed = 3 wool + 3 planks';
   if (id === 89) return 'bread · food +5 hunger';
   if (id === 87) return 'wheat seeds · plant on farmland';
@@ -4612,7 +4617,7 @@ const FISH_TINT = { 81: 0x8a5a33, 82: 0x9db8c4, 83: 0xd9a066, 84: 0xe07856, 85: 
   117: 0xa9743f, 118: 0xd97b7b, 119: 0x9a5a3a,
   124: 0xf0a0a8, 125: 0xc97a5a, 126: 0xb84a4a, 127: 0x7a4a30, 128: 0xf4f4f4,
   129: 0xf4efe2, 130: 0xe8dcc0, 131: 0xe8a0a8, 132: 0xc98d54, 160: 0x1e8a6b, 179: 0x17b978,
-  133: 0xf07d1a, 134: 0xc8a165, 135: 0xa9743f, 142: 0x8a5a4a, 143: 0xe8e2d4, 144: 0xf4efe2, 145: 0x8a2a2a, 146: 0x6b7280, 147: 0xc22e22, 148: 0x8a8f98, 150: 0x2456c8, 152: 0x7ac74f, 153: 0xf4efe2, 154: 0x8a4a3a, 190: 0x7c3fc8, 200: 0xd92b2b, 201: 0xb8bec6, 202: 0xf7d154 }; // farm + animal-drop tints too
+  133: 0xf07d1a, 134: 0xc8a165, 135: 0xa9743f, 142: 0x8a5a4a, 143: 0xe8e2d4, 144: 0xf4efe2, 145: 0x8a2a2a, 146: 0x6b7280, 147: 0xc22e22, 148: 0x8a8f98, 150: 0x2456c8, 152: 0x7ac74f, 153: 0xf4efe2, 154: 0x8a4a3a, 190: 0x7c3fc8, 200: 0xd92b2b, 201: 0xb8bec6, 202: 0xf7d154, 204: 0x2a9d8f }; // farm + animal-drop tints too
 const drops = [];
 // Shared drops (0.0.0.97): every drop has a uid + owner. The owner
 // simulates it (like mobs) and broadcasts spawn/update/remove; the
@@ -6981,14 +6986,17 @@ const anyPanelOpen = () => Boolean(chestState.open || enchantState.open ||
   anvilState.open || grindState.open || tradeState.open);
 window.VoxPanels = { anyOpen: anyPanelOpen };
 
-// Id-first remote lookup (0.0.0.111): payload id wins; a bare
-// username matches only when exactly one remote carries it, so
-// namesakes never steal each other's death/sleep/emote state.
+// Id-first remote lookup (0.0.0.111, strict 0.0.0.112): when a
+// packet carries an id, ONLY that id matches — the old username
+// fallback let a packet whose id wasn't in remotePlayers (join
+// timing, just-disconnected namesake) mark the unique same-named
+// body, exactly what id-first was meant to prevent. A bare
+// username matches only for genuinely id-less legacy packets, and
+// only when exactly one remote carries it.
 function findRemotePlayer(id, username) {
   if (id) {
-    const byId = [...remotePlayers.values()].find((r) => r.id === id);
-    if (byId) return byId;
     if (id === myNetId()) return null; // that's me, not a remote
+    return [...remotePlayers.values()].find((r) => r.id === id) || null;
   }
   if (!username) return null;
   const named = [...remotePlayers.values()].filter((r) => r.username === username);
@@ -10067,6 +10075,7 @@ async function start() {
       [`vox-villagers-${gid}`, `vox-villagers-${name}`],
       [`vox-named-mobs-${gid}`, `vox-named-mobs-${name}`],
       [`vox-spawnpoint-${gid}`, `vox-spawnpoint-${name}`],
+      [`vox-last-death-${gid}`, `vox-last-death-${name}`],
       [`voxemere-drops-${gid}-v1`, `voxemere-drops-${name}-v1`],
     ]) claimLegacyStore(keyed, legacy);
     try { if (myUsername) localStorage.setItem('vox-last-username', myUsername); } catch {}
@@ -11988,7 +11997,7 @@ async function joinWorld() {
     .on('broadcast', { event: 'damage' }, ({ payload }) => {
       // No creative early-return: game.js already guards self-damage in
       // creative, and other players' hurt flashes should still show.
-      const victim = findRemotePlayer(payload?.target, payload?.target);
+      const victim = findRemotePlayer(payload?.target, null);
       if (victim) triggerHurt(victim.character);
       window.VoxGame?.handleRemoteEvent?.('damage', payload); })
     .on('broadcast', { event: 'death' }, ({ payload }) => {
@@ -11996,13 +12005,18 @@ async function joinWorld() {
       // namesake's, never mine (local death hides via onDeath hook).
       // Id-first lookup (0.0.0.111).
       const who=payload?.who||payload?.username||payload?.target;
-      const victim=findRemotePlayer(payload?.id||who, who);
-      if(victim){ victim.dead=true; victim.deathSeq=Math.max(victim.deathSeq||0, payload?.deathSeq||0); killCharacter(victim.character); }
+      const victim=findRemotePlayer(payload?.id, who);
+      // Seq guard (0.0.0.112 audit): a redelivered stale death
+      // after respawn set dead=true with the newer seq retained,
+      // and state packets could never revive the body.
+      if(victim && !(Number.isFinite(payload?.deathSeq) && payload.deathSeq < (victim.deathSeq||0))){
+        victim.dead=true; victim.deathSeq=Math.max(victim.deathSeq||0, payload?.deathSeq||0); killCharacter(victim.character); }
       window.VoxGame?.handleRemoteEvent?.('death', payload); })
     .on('broadcast', { event: 'respawn' }, ({ payload }) => {
       const who=payload?.who||payload?.username||payload?.target;
-      const victim=findRemotePlayer(payload?.id||who, who);
-      if(victim && payload?.pos){ victim.dead=false; victim.deathSeq=Math.max(victim.deathSeq||0,payload.deathSeq||0);
+      const victim=findRemotePlayer(payload?.id, who);
+      if(victim && payload?.pos && !(Number.isFinite(payload?.deathSeq) && payload.deathSeq < (victim.deathSeq||0))){
+        victim.dead=false; victim.deathSeq=Math.max(victim.deathSeq||0,payload.deathSeq||0);
         victim.character.group.position.set(payload.pos.x,payload.pos.y,payload.pos.z);
         victim.targetPos.set(payload.pos.x,payload.pos.y,payload.pos.z);
         reviveCharacter(victim.character); }
@@ -12011,7 +12025,7 @@ async function joinWorld() {
       window.VoxGame?.handleRemoteEvent?.('respawn', payload); })
     .on('broadcast', { event: 'emote' }, ({ payload }) => {
       const who=payload?.who||payload?.username;
-      const actor=findRemotePlayer(payload?.id||who, who);
+      const actor=findRemotePlayer(payload?.id, who);
       if(actor&&payload?.emote) triggerEmote(actor.character,payload.emote);
       if(actor&&payload?.name) triggerEmote(actor.character,payload.name);
       window.VoxGame?.handleRemoteEvent?.('emote', payload); })
@@ -12630,7 +12644,12 @@ setInterval(() => { renderLocator();
 // Clock needle tracks the sun: up at noon, down at midnight. Angle is
 // radians clockwise from straight ahead/up, shared by the HUD dial
 // and the viewmodel needle so both always agree.
-function compassTarget() {
+function compassTarget(id = 201) {
+  if (id === 204) { // recovery compass: last death (0.0.0.112)
+    const d = window.VoxGame?.lastDeathLocation?.();
+    return d && Number.isFinite(d.x) && Number.isFinite(d.z)
+      ? { x: d.x, z: d.z } : null;
+  }
   const ws = window.VoxGame?.worldSettings?.()?.worldspawn;
   if (ws && Number.isFinite(ws.x) && Number.isFinite(ws.z))
     return { x: ws.x + 0.5, z: ws.z + 0.5 };
@@ -12642,8 +12661,9 @@ function dialAngle(id) {
     const t = world?.timeOfDay?.() ?? 0.25;
     return (t - 0.25) * Math.PI * 2;
   }
-  const target = compassTarget(); // compass (201)
-  if (!target) return 0;
+  const target = compassTarget(id); // compass (201) / recovery (204)
+  if (!target) // never died: needle spins (Minecraft)
+    return id === 204 ? (performance.now() / 1000) * Math.PI * 2 : 0;
   return locatorRel(player.yaw, target.x - player.pos.x,
                     target.z - player.pos.z);
 }
@@ -12653,24 +12673,27 @@ function renderDial() {
   if (!el) return;
   const held = inventory.slots[27 + inventory.selected]?.id || 0; // slots, not the hotbar cache
   const off = inventory.offhand?.id || 0;
-  const id = [201, 202].includes(held) ? held
-           : [201, 202].includes(off) ? off : 0;
+  const id = [201, 202, 204].includes(held) ? held
+           : [201, 202, 204].includes(off) ? off : 0;
   const show = Boolean(id) && started && !inventoryOpen &&
     !window.VoxGame?.isDead?.() &&
     !document.body.classList.contains('menu-open');
   el.style.display = show ? 'block' : 'none';
   if (!show) return;
   el.classList.toggle('clock', id === 202);
+  el.classList.toggle('recovery', id === 204);
   const needle = el.querySelector('.dial-needle');
   if (needle) needle.style.transform =
     `rotate(${(dialAngle(id) * 180 / Math.PI).toFixed(1)}deg)`;
   const label = el.querySelector('.dial-label');
   if (label) {
-    if (id === 201) {
-      const target = compassTarget();
+    if (id === 201 || id === 204) {
+      const target = compassTarget(id);
       const dist = target ? Math.round(Math.hypot(
         target.x - player.pos.x, target.z - player.pos.z)) : null;
-      label.textContent = dist === null ? '🧭 spawn' : `🧭 spawn ${dist}m`;
+      label.textContent = id === 204
+        ? (dist === null ? '💀 no death yet' : `💀 death ${dist}m`)
+        : (dist === null ? '🧭 spawn' : `🧭 spawn ${dist}m`);
     } else {
       const t = world?.timeOfDay?.() ?? 0.25;
       const phase = t < 0.04 || t > 0.96 ? '🌅 dawn'
@@ -12720,7 +12743,7 @@ const SAVE_JSON_KEYS = new Set([
 const saveKeyAllowed = (k) => SAVE_KEYS.has(k) ||
   /^voxemere-(inventory|player)-[A-Za-z0-9._@-]{1,128}$/.test(k) ||
   /^vox-boats-[A-Za-z0-9._@-]{1,128}$/.test(k) ||
-  /^vox-(villagers|named-mobs|spawnpoint)-[A-Za-z0-9._@-]{1,128}$/.test(k) ||
+  /^vox-(villagers|named-mobs|spawnpoint|last-death)-[A-Za-z0-9._@-]{1,128}$/.test(k) ||
   /^vox-meta-[A-Za-z0-9._@-]{1,128}$/.test(k) ||
   /^voxemere-drops-[A-Za-z0-9._@-]{1,128}-v1$/.test(k);
 // Identity-keyed stores (0.0.0.104): export only this identity's
@@ -12728,13 +12751,14 @@ const saveKeyAllowed = (k) => SAVE_KEYS.has(k) ||
 // preserve other identities' stores through the atomic apply —
 // the boat pattern from 0.0.0.103, generalised.
 const identityStoreKeys = () => [boatKey(), villagerKey(), namedMobKey(),
-  `vox-spawnpoint-${identityKey()}`, dropsKey(),
+  `vox-spawnpoint-${identityKey()}`, `vox-last-death-${identityKey()}`,
+  dropsKey(),
   `vox-meta-${identityKey()}`, // tags/team/scores (0.0.0.109)
   playerStateKey(), invKey()]; // player/inventory too (0.0.0.110 audit:
   // export used to carry EVERY identity's player/inventory store,
   // other identities' ids included — impersonation material)
 const isIdentityStoreKey = (k) => /^vox-boats-/.test(k) ||
-  /^vox-(villagers|named-mobs|spawnpoint)-/.test(k) ||
+  /^vox-(villagers|named-mobs|spawnpoint|last-death)-/.test(k) ||
   (k.startsWith('vox-meta-') && k !== 'vox-meta-updated') ||
   /^voxemere-(player|inventory)-/.test(k) ||
   /^voxemere-drops-.+-v1$/.test(k);
@@ -12882,6 +12906,8 @@ window.VoxSave = {
       (list) => remintList(list, 'named'));
     remapStore('vox-spawnpoint-', `vox-spawnpoint-${identityKey()}`,
       'vox-spawnpoint', (v) => v);
+    remapStore('vox-last-death-', `vox-last-death-${identityKey()}`,
+      null, (v) => v);
     { // drops keys carry a -v1 suffix, so they remap separately
       const keys = [...map.keys()].filter((k) =>
         /^voxemere-drops-.+-v1$/.test(k) || k === 'voxemere-drops-v1');
@@ -13064,7 +13090,9 @@ function applySavedState(s) {
   if (Number.isFinite(s.health) && s.health <= 0) {
     // Died before reload: Minecraft respawn, not a 1HP revival at the
     // corpse — at the bed spawn / world spawn like respawn() does
-    // (0.0.0.110 audit: this used to ignore both).
+    // (0.0.0.110 audit: this used to ignore both). The saved pos is
+    // the death spot: record it for the recovery compass (0.0.0.112).
+    if (s.pos) window.VoxGame?.setLastDeathLocation?.(s.pos);
     const bed = window.VoxGame?.spawnpoint?.();
     const ws = window.VoxGame?.worldSettings?.()?.worldspawn;
     const sp = bed || (ws && Number.isFinite(ws.x)
@@ -13126,9 +13154,16 @@ function savePlayerState(force) {
            z: +state.pos.z.toFixed(2) },
     yaw: +state.yaw.toFixed(3), pitch: +state.pitch.toFixed(3) });
   if (force !== true && fingerprint === lastSaveFingerprint) return;
-  lastSaveFingerprint = fingerprint;
-  try { localStorage.setItem(playerStateKey(), JSON.stringify(state)); } catch {}
-  if (supabaseClient && isAccountUser() && !playAsGuest && dbRestoreSettled) {
+  // Record the fingerprint only once the write actually landed
+  // (0.0.0.112 audit): it used to be set before the local write /
+  // DB upsert, so a quota throw, a failed upsert, or a still-
+  // pending DB restore made the 5s timer skip forever while idle.
+  let localOk = false;
+  try { localStorage.setItem(playerStateKey(), JSON.stringify(state)); localOk = true; } catch {}
+  const dbWanted = Boolean(supabaseClient && isAccountUser() && !playAsGuest);
+  if (localOk && (!dbWanted || dbRestoreSettled))
+    lastSaveFingerprint = fingerprint;
+  if (dbWanted && dbRestoreSettled) {
     supabaseClient.from('player_state').upsert({
       id: currentUser.id, position: { ...state.pos, yaw: state.yaw, pitch: state.pitch },
       // hunger/saturation/absorption ride inside the inventory jsonb
@@ -13141,7 +13176,12 @@ function savePlayerState(force) {
         scores: state.scores },
       health: state.health ?? 20, spawn: state.spawn, xp: state.xp ?? 0,
       updated_at: new Date().toISOString()
-    }).then(() => {}, () => {});
+    }).then((res) => { // failed upsert: retry on the next timer tick
+      if (res?.error && lastSaveFingerprint === fingerprint)
+        lastSaveFingerprint = null;
+    }, () => {
+      if (lastSaveFingerprint === fingerprint) lastSaveFingerprint = null;
+    });
   }
 }
 async function restorePlayerState() {
