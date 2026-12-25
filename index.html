@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.47</title>
+<title>Voxemere 0.0.0.48</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1435,8 +1435,14 @@ body.menu-open #vox-hunger,body.inventory-open #vox-hunger{display:none!importan
 #craft-list{padding-bottom:10px;scrollbar-width:thin}
 @media (max-width:700px){#vox-hearts,#vox-hunger{font-size:12px!important;letter-spacing:0!important}}
 #inventory-panel.searching .inv-hint{display:block!important;font-size:11px;color:#333;margin:6px 0 0;font-weight:700}
-/* ---- 0.0.0.47 tools: durability bar (Minecraft green->red) ---- */
+/* ---- 0.0.0.48 tools: durability bar (Minecraft green->red) ---- */
 .dur-bar{position:absolute;left:3px;right:3px;bottom:3px;height:4px;background:rgba(0,0,0,.65);pointer-events:none}
+/* ---- 0.0.0.48 portrait: touch buttons clear of the hotbar ---- */
+@media (max-width:560px) and (orientation:portrait){
+  #jump-btn{bottom:calc(var(--sab) + var(--slot) + 30px)!important}
+  #crouch-btn{bottom:calc(var(--sab) + var(--slot) + 30px)!important}
+  #sprint-btn{bottom:calc(var(--sab) + var(--slot) + var(--btn)*1.25 + 42px)!important}
+}
 .dur-bar i{display:block;height:100%}
 .hot-slot,.inv-slot{position:relative}
 
@@ -1469,7 +1475,7 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.47</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.48</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · V camera · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1538,7 +1544,7 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.47</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.48</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1633,7 +1639,7 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.47 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.48 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1648,7 +1654,7 @@ body #hint{bottom:calc(var(--sab) + var(--slot) + 66px)!important;max-width:min(
 <li>Tools: craft sticks, then wooden/stone pickaxe, axe, shovel and sword — right tool mines much faster, swords hit harder, tools wear out</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.47';
+<script>window.__VOX_VERSION='0.0.0.48';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1671,7 +1677,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.47';
+const VOXEMERE_VERSION = '0.0.0.48';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2671,6 +2677,19 @@ function durBar(s) {
 const inventory = { counts: {}, hotbar: [0,0,0,0,0,0,0,0,0], selected: 0,
   slots: Array.from({ length: 36 }, () => null) }; // 0-26 main, 27-35 hotbar; null = truly empty
 const stackMax = (id) => [18,19,22,23,26,27,28,29,30,31,32,33].includes(id) ? 1 : 64; // tools don't stack
+// Validate a saved/imported slot: real item id, sane count, tool-only
+// durability clamped to the Minecraft max. Garbage becomes empty.
+function cleanSlot(s) {
+  if (!s || !Number.isInteger(s.id) || !BLOCKS[s.id] || s.id <= 0) return null;
+  const count = Math.floor(s.count);
+  if (!Number.isFinite(count) || count <= 0) return null;
+  const out = { id: s.id, count: Math.min(stackMax(s.id), count) };
+  const t = TOOL_INFO[s.id];
+  if (t && Number.isFinite(s.dur))
+    out.dur = Math.max(1, Math.min(TOOL_MAX_DUR[t[1]], Math.floor(s.dur)));
+  return out;
+}
+const cleanSelected = (n) => Number.isFinite(n) ? Math.max(0, Math.min(8, Math.floor(n))) : 0;
 function syncInv() {
   inventory.counts = {};
   inventory.slots.forEach((s, i) => {
@@ -2685,20 +2704,20 @@ function loadInventory() {
     const saved = JSON.parse(localStorage.getItem(invKey()) ||
       localStorage.getItem(`voxemere-inventory-${(myUsername || 'guest').toLowerCase()}`) || 'null');
     if (saved && Array.isArray(saved.slots)) {
-      inventory.slots = saved.slots.slice(0, 36).map((s) =>
-        s && s.id > 0 && s.count > 0 ? { id: s.id, count: Math.min(stackMax(s.id), s.count), ...(Number.isFinite(s.dur) ? { dur: s.dur } : {}) } : null);
+      inventory.slots = saved.slots.slice(0, 36).map(cleanSlot);
       while (inventory.slots.length < 36) inventory.slots.push(null);
-      inventory.selected = saved.selected || 0; syncInv(); return;
+      inventory.selected = cleanSelected(saved.selected); syncInv(); return;
     }
     if (saved && saved.counts) { // migrate counts+hotbar -> free slots
       const hot = saved.hotbar || [];
       hot.slice(0, 9).forEach((id, i) => {
-        if (id > 0 && saved.counts[id] > 0)
+        if (BLOCKS[id] && id > 0 && saved.counts[id] > 0)
           inventory.slots[27 + i] = { id, count: Math.min(stackMax(id), saved.counts[id]) };
       });
       let slot = 0;
       for (const [idS, n] of Object.entries(saved.counts)) {
-        const id = +idS; let left = n - (inventory.slots.slice(27).find((s) => s?.id === id)?.count || 0);
+        const id = +idS; if (!BLOCKS[id] || id <= 0 || !(n > 0)) continue;
+        let left = Math.floor(n) - (inventory.slots.slice(27).find((s) => s?.id === id)?.count || 0);
         while (left > 0 && slot < 27) {
           const take = Math.min(stackMax(id), left);
           inventory.slots[slot++] = { id, count: take }; left -= take;
@@ -2720,9 +2739,21 @@ function saveInventory() {
   try { localStorage.setItem(invKey(), JSON.stringify(inventory)); } catch { /* private mode */ }
 }
 function invCount(id) { syncInv(); return inventory.counts[id] || 0; }
-function invAdd(id, n) {
-  if (!id) return 0;
+function invAdd(id, n, opts = {}) {
+  if (!id || !BLOCKS[id]) return 0;
   if (n > 0) {
+    // A damaged tool keeps its durability: it never merges into a stack.
+    if (Number.isFinite(opts.dur) && TOOL_INFO[id]) {
+      for (let i = 0; i < 36; i++) {
+        const idx = i < 9 ? 27 + i : i - 9;
+        if (!inventory.slots[idx]) {
+          inventory.slots[idx] = cleanSlot({ id, count: 1, dur: opts.dur });
+          syncInv(); saveInventory(); renderHotbar(); renderInventory();
+          return 1;
+        }
+      }
+      return 0;
+    }
     let left = n;
     for (const s of inventory.slots) { // stack onto existing first
       if (!left) break;
@@ -2820,8 +2851,10 @@ function slotEl(s, idx) {
       for (let i = range[0]; i < range[1] && left > 0; i++) { const t = inventory.slots[i];
         if (t?.id === s.id && t.count < stackMax(s.id)) { const take = Math.min(stackMax(s.id)-t.count, left); t.count += take; left -= take; } }
       for (let i = range[0]; i < range[1] && left > 0; i++) if (!inventory.slots[i]) {
-        const take = Math.min(stackMax(s.id), left); inventory.slots[i] = { id: s.id, count: take }; left -= take; }
-      inventory.slots[idx] = left > 0 ? { id: s.id, count: left } : null;
+        const take = Math.min(stackMax(s.id), left);
+        inventory.slots[i] = cleanSlot({ id: s.id, count: take, dur: left === s.count ? s.dur : undefined });
+        left -= take; }
+      inventory.slots[idx] = left > 0 ? cleanSlot({ id: s.id, count: left, dur: s.dur }) : null;
       syncInv(); saveInventory(); renderHotbar(); renderInventory(); voxAudio.play?.('click'); return;
     }
     if (invPicked === null) { if (s) { invPicked = idx; renderInventory(); } return; }
@@ -2845,7 +2878,13 @@ function renderInventory() {
       d.className = 'inv-slot'; d.dataset.blockId = id; d.title = BLOCKS[id].name + ' (∞)';
       d.innerHTML = `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>${itemBadge(id)}<span class="count">∞</span>`;
       d.addEventListener('click', () => {
-        inventory.slots[27 + inventory.selected] = { id, count: stackMax(id) };
+        const sel = 27 + inventory.selected, displaced = inventory.slots[sel];
+        if (displaced && displaced.id !== id) { // keep the old stack (Minecraft creative swap)
+          const empty = inventory.slots.findIndex((sl, i) => !sl && i !== sel);
+          if (empty < 0) { addChatMessage('Voxemere', 'Inventory full — free a slot first.'); return; }
+          inventory.slots[empty] = displaced;
+        }
+        inventory.slots[sel] = { id, count: stackMax(id) };
         syncInv(); saveInventory(); renderHotbar(); renderInventory();
         showBlockName(id); voxAudio.play?.('click');
       });
@@ -3096,7 +3135,7 @@ const drops = [];
 function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   // Merge with nearby same-item drop up to 64 (thrown drops stay separate)
   for (const d of opts.thrown ? [] : drops) {
-    if (d.id === id && d.count < 64 && d.pos.distanceTo(new THREE.Vector3(x, y, z)) < 1.6) {
+    if (d.id === id && (d.dur ?? null) === (opts.dur ?? null) && d.count < 64 && d.pos.distanceTo(new THREE.Vector3(x, y, z)) < 1.6) {
       const take = Math.min(64 - d.count, count); d.count += take; count -= take;
       if (!count) return d;
     }
@@ -3111,7 +3150,7 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   mesh.castShadow = true;
   const pos = new THREE.Vector3(x, y, z);
   mesh.position.copy(pos); scene.add(mesh);
-  const d = { id, count, pos, vel: opts.vel || new THREE.Vector3((Math.random()-.5)*1.6, 3.2, (Math.random()-.5)*1.6),
+  const d = { id, count, dur: Number.isFinite(opts.dur) ? opts.dur : undefined, pos, vel: opts.vel || new THREE.Vector3((Math.random()-.5)*1.6, 3.2, (Math.random()-.5)*1.6),
     mesh, age: 0, life: 300, pickupDelay: opts.pickupDelay ?? 0.4 };
   drops.push(d); return d;
 }
@@ -3121,7 +3160,7 @@ function updateDrops(dt) {
     // merge nearby same item
     for (let j = drops.length - 1; j > i; j--) {
       const o = drops[j];
-      if (o.id === d.id && d.count < 64 && d.age > (d.pickupDelay ?? 0.4) && o.age > (o.pickupDelay ?? 0.4) && d.pos.distanceTo(o.pos) < 1.2) {
+      if (o.id === d.id && (o.dur ?? null) === (d.dur ?? null) && d.count < 64 && d.age > (d.pickupDelay ?? 0.4) && o.age > (o.pickupDelay ?? 0.4) && d.pos.distanceTo(o.pos) < 1.2) {
         const take = Math.min(64 - d.count, o.count); d.count += take; o.count -= take;
         if (o.count <= 0) { scene.remove(o.mesh); drops.splice(j, 1); }
       }
@@ -3152,7 +3191,7 @@ function updateDrops(dt) {
       const k = 1 - Math.exp(-8 * dt);
       d.pos.x += (player.pos.x-d.pos.x)*k; d.pos.y += (player.pos.y+0.8-d.pos.y)*k; d.pos.z += (player.pos.z-d.pos.z)*k;
       if (dist < 1.15) {
-        const got = invAdd(d.id, d.count);
+        const got = invAdd(d.id, d.count, { dur: d.dur });
         if (got > 0) { voxAudio.play?.('click'); showBlockName(d.id); }
         d.count -= got;
         if (d.count <= 0) { scene.remove(d.mesh); drops.splice(i, 1); continue; }
@@ -3161,7 +3200,7 @@ function updateDrops(dt) {
     if (d.life <= 0) { scene.remove(d.mesh); drops.splice(i, 1); }
   }
 }
-window.VoxDrops = { dropHeld: () => dropHeld(false), sprinting: () => doubleWSprint, spawn: spawnDrop, list: () => drops.map((d) => ({ id: d.id, count: d.count })) };
+window.VoxDrops = { dropHeld: () => dropHeld(false), sprinting: () => doubleWSprint, spawn: spawnDrop, list: () => drops.map((d) => ({ id: d.id, count: d.count, dur: d.dur ?? null })) };
 function dropHeld(all = false) { // Minecraft Q / Ctrl+Q
   if (!started || inventoryOpen) return false;
   const idx = 27 + inventory.selected, slot = inventory.slots[idx];
@@ -3170,7 +3209,7 @@ function dropHeld(all = false) { // Minecraft Q / Ctrl+Q
   if (!creativeMode) { slot.count -= n; if (slot.count <= 0) inventory.slots[idx] = null; syncInv(); saveInventory(); renderHotbar(); }
   const d = lookDir(), e = eyePos();
   spawnDrop(e.x + d.x*0.6, e.y - 0.25 + d.y*0.6, e.z + d.z*0.6, id, n,
-    { thrown: true, pickupDelay: 1.2, vel: new THREE.Vector3(d.x*5, d.y*5 + 2.2, d.z*5) });
+    { thrown: true, pickupDelay: 1.2, dur: slot.dur, vel: new THREE.Vector3(d.x*5, d.y*5 + 2.2, d.z*5) });
   swingViewmodel(); voxAudio.play?.('click'); return true;
 }
 function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; swingViewmodel();
@@ -3182,8 +3221,13 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
     const r = Math.random();
     if (r < 0.02) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 24, 1);
     else if (r < 0.04) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 25, 1);
-  } else if (!creativeMode && hit.block !== 8) // glass shatters, drops nothing
-    spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, DROP_BLOCK[hit.block] ?? hit.block, 1);
+  } else if (!creativeMode && hit.block !== 8) { // glass shatters, drops nothing
+    const needsPick = [3, 9, 10, 12].includes(hit.block);
+    const heldTool = TOOL_INFO[inventory.hotbar[inventory.selected]];
+    if (!needsPick || heldTool?.[0] === 'pickaxe')
+      spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, DROP_BLOCK[hit.block] ?? hit.block, 1);
+    else voxAudio.play?.('error'); // broke it, but no drop without a pickaxe
+  }
   voxAudio.play?.('break');
 }
 function pickBlock() {
@@ -4249,10 +4293,9 @@ function step(dt) {
   }
   // Void safety net (proper void respawn is Gold's slice; never fall forever)
   if (flying && player.pos.y < 1) { player.pos.y = 1; player.vel.y = Math.max(player.vel.y, 0); }
-  if (!flying && player.pos.y < -16 && world?.spawnPoint) {
-    const s = world.spawnPoint();
-    player.pos.set(s.x, s.y, s.z);
-    player.vel.set(0, 0, 0);
+  if (!flying && player.pos.y < -16) {
+    // Minecraft void: a real death (drops/XP/keepInventory all apply),
+    // not a free teleport home. Respawn does the teleporting.
     window.VoxGame?.onVoidRespawn?.();
   }
 
@@ -4656,7 +4699,7 @@ const voxGameHooks = {
     document.body.classList.remove('chat-open');
     document.getElementById('chat-suggest')?.classList.add('hidden');
     if (!keepInventory && !creativeMode) { // Minecraft default: death drops everything
-      for (const s of inventory.slots) if (s) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, s.id, s.count, { pickupDelay: 2 });
+      for (const s of inventory.slots) if (s) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, s.id, s.count, { pickupDelay: 2, dur: s.dur });
       inventory.slots = Array.from({ length: 36 }, () => null);
       syncInv(); saveInventory(); renderHotbar(); renderInventory();
       xpTotal = 0; renderXP();
@@ -5490,16 +5533,23 @@ renderXP();
 
 // ---- save export / import (JSON, device-to-device) ----
 window.VoxSave = {
-  exportData() { const data = {};
+  exportData() { try { savePlayerState(); saveInventory(); } catch {} // flush live state first
+    const data = {};
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
       if (/^(vox|voxemere-)/.test(k) && !/auth|email/.test(k)) data[k] = localStorage.getItem(k); }
     return { game: 'voxemere', version: VOXEMERE_VERSION, exportedAt: new Date().toISOString(), data }; },
-  importData(obj) { if (!obj || obj.game !== 'voxemere' || !obj.data) throw new Error('not a Voxemere save');
+  importData(obj) { if (!obj || obj.game !== 'voxemere' || !obj.data || typeof obj.data !== 'object')
+      throw new Error('not a Voxemere save');
+    // Validate BEFORE touching the current save: an empty/garbage file
+    // must never wipe a good save.
+    const entries = Object.entries(obj.data).filter(([k, v]) =>
+      /^(vox|voxemere-)/.test(k) && !/auth|email/.test(k) && typeof v === 'string' && v.length < 4000000);
+    if (!entries.length) throw new Error('save file has no entries — nothing imported');
+    if (entries.length > 200) throw new Error('save file has too many entries');
     window.__voxImporting = true; // reload must not save current state over the import
     for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i);
       if (/^(vox|voxemere-)/.test(k) && !/auth|email/.test(k) && !(k in obj.data)) localStorage.removeItem(k); }
-    let n = 0; for (const [k, v] of Object.entries(obj.data))
-      if (/^(vox|voxemere-)/.test(k) && !/auth|email/.test(k) && typeof v === 'string') { localStorage.setItem(k, v); n++; }
+    let n = 0; for (const [k, v] of entries) { localStorage.setItem(k, v); n++; }
     return n; }
 };
 document.getElementById('save-export')?.addEventListener('click', () => {
@@ -5571,34 +5621,37 @@ function playerStateKey() { return `voxemere-player-${identityKey()}`; }
 let stateRestored = false; // saves blocked until restore settles (no overwrite race)
 function applySavedState(s) {
   if (!s) return;
-  if (Number.isFinite(s.xp)) { xpTotal = s.xp; renderXP(); }
-  const pos = s.pos || s.position;
-  if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.z)) {
-    player.pos.set(pos.x, Math.max(Number.isFinite(pos.y) ? pos.y : 20, 1), pos.z);
+  if (Number.isFinite(s.xp)) { xpTotal = Math.max(0, Math.floor(s.xp)); renderXP(); }
+  let pos = s.pos || s.position;
+  if (Array.isArray(pos)) pos = { x: pos[0], y: pos[1], z: pos[2] };
+  if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.z) &&
+      Math.abs(pos.x) <= 100000 && Math.abs(pos.z) <= 100000) {
+    const y = Number.isFinite(pos.y) ? Math.max(1, Math.min(512, pos.y)) : 20;
+    player.pos.set(pos.x, y, pos.z);
     const yaw = Number.isFinite(s.yaw) ? s.yaw : pos.yaw;
     const pitch = Number.isFinite(s.pitch) ? s.pitch : pos.pitch;
     if (Number.isFinite(yaw)) player.yaw = yaw;
-    if (Number.isFinite(pitch)) player.pitch = pitch;
+    if (Number.isFinite(pitch)) player.pitch = Math.max(-1.55, Math.min(1.55, pitch));
     player.vel.set(0, 0, 0);
   }
   if (s.inventory) {
     if (Array.isArray(s.inventory.slots)) {
-      inventory.slots = s.inventory.slots.slice(0,36).map((sl)=>
-        sl && sl.id>0 && sl.count>0 ? {id:sl.id,count:Math.min(stackMax(sl.id),sl.count),...(Number.isFinite(sl.dur)?{dur:sl.dur}:{})} : null);
+      inventory.slots = s.inventory.slots.slice(0,36).map(cleanSlot);
       while (inventory.slots.length<36) inventory.slots.push(null);
     } else if (s.inventory.counts) {
       inventory.slots = Array.from({length:36},()=>null);
       const hot = Array.isArray(s.inventory.hotbar) ? s.inventory.hotbar : [];
-      hot.slice(0,9).forEach((id,i)=>{ if(id>0 && s.inventory.counts[id]>0)
+      hot.slice(0,9).forEach((id,i)=>{ if(BLOCKS[id] && id>0 && s.inventory.counts[id]>0)
         inventory.slots[27+i]={id,count:Math.min(stackMax(id),s.inventory.counts[id])}; });
       let slot=0;
       for (const [idS,n] of Object.entries(s.inventory.counts)) {
-        const id=+idS; let left=n-(inventory.slots.slice(27).find((sl)=>sl?.id===id)?.count||0);
+        const id=+idS; if(!BLOCKS[id] || id<=0 || !(n>0)) continue;
+        let left=Math.floor(n)-(inventory.slots.slice(27).find((sl)=>sl?.id===id)?.count||0);
         while(left>0 && slot<27){ const take=Math.min(stackMax(id),left);
           inventory.slots[slot++]={id,count:take}; left-=take; }
       }
     }
-    if (Number.isFinite(s.inventory.selected)) inventory.selected = s.inventory.selected;
+    inventory.selected = cleanSelected(s.inventory.selected);
     syncInv(); saveInventory(); renderHotbar(); renderInventory();
   }
   if (Number.isFinite(s.health) || Number.isFinite(s.hunger))
