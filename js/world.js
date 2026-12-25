@@ -178,12 +178,17 @@ export const BLOCKS = {
   73: { name: 'diamond chestplate', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 1, points: 8, maxDur: 528, material: 'diamond' } },
   74: { name: 'diamond leggings',   tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 2, points: 6, maxDur: 495, material: 'diamond' } },
   75: { name: 'diamond boots',      tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, armour: { slot: 3, points: 3, maxDur: 429, material: 'diamond' } },
+  // Ladder (0.0.0.56, Minecraft): placeable non-solid block like the
+  // torch; needs a solid side neighbour, climbable, pops off when its
+  // support is mined. Orientation is derived from the support side at
+  // mesh time (no per-cell metadata in the overlay).
+  76: { name: 'ladder',             tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -591,6 +596,50 @@ export function createWorld(opts = {}) {
           const idx = (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
           const b = data[idx];
           if (!b || BLOCKS[b].item || BLOCKS[b].liquid) continue; // items/fluids never cube-meshed (0.0.0.50: was b>=16, which made coal ore/furnace invisible)
+          if (b === 76) { // ladder: rails + rungs against its support wall
+            // Support side = first solid horizontal neighbour; a floating
+            // ladder (e.g. /setblock) renders against the -z side.
+            let sx = 0, sz = -1;
+            for (const [ax, az] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+              const nb2 = local(lx + ax, y, lz + az);
+              if (nb2 && BLOCKS[nb2].solid) { sx = ax; sz = az; break; }
+            }
+            // Plane sits just off the wall face inside this cell; u runs
+            // along the wall. Quads: [u0, u1, y0, y1, brightness].
+            const quads = [
+              [0.08, 0.22, 0, 1, 0.92], [0.78, 0.92, 0, 1, 0.92], // rails
+              [0.08, 0.92, 0.10, 0.22, 1.05], [0.08, 0.92, 0.35, 0.47, 1.05],
+              [0.08, 0.92, 0.60, 0.72, 1.05], [0.08, 0.92, 0.85, 0.97, 1.05], // rungs
+            ];
+            const tCol = 6 % 4, tRow = Math.floor(6 / 4); // planks tile
+            for (const [u0, u1, y0, y1, bright] of quads) {
+              if (vCount + 4 > cap) grow();
+              const ndx = vCount;
+              const cs = [[u0, y0, 0, 0], [u1, y0, 1, 0], [u1, y1, 1, 1], [u0, y1, 0, 1]];
+              for (const c of cs) {
+                const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                if (sx !== 0) { // wall to +/-x: plane x fixed, u = z
+                  positions[vi] = lx + 0.5 + sx * 0.44;
+                  positions[vi + 2] = lz + c[0];
+                } else {        // wall to +/-z: plane z fixed, u = x
+                  positions[vi] = lx + c[0];
+                  positions[vi + 2] = lz + 0.5 + sz * 0.44;
+                }
+                positions[vi + 1] = y + c[1];
+                normals[vi] = -sx; normals[vi + 1] = 0; normals[vi + 2] = -sz;
+                uvs[ui] = (tCol + inset + c[2] * (1 - 2 * inset)) / 4;
+                uvs[ui + 1] = 1 - (tRow + 1 - (inset + c[3] * (1 - 2 * inset))) / 5;
+                colours[vi] = 1.12 * bright; colours[vi + 1] = 0.94 * bright;
+                colours[vi + 2] = 0.72 * bright;
+                vCount++;
+              }
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 3;
+              indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx;
+              indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2; indices[iCount++] = ndx;
+            }
+            continue;
+          }
           if (b === 38) { // torch: crossed warm quads, no collision (Minecraft)
             for (const [dx, dz] of [[1, 0], [0, 1]]) {
               if (vCount + 4 > cap) grow();
@@ -1260,7 +1309,7 @@ export function createWorld(opts = {}) {
       else                                { z += stepZ; t = tMaxZ; tMaxZ += tDeltaZ; nx = 0; ny = 0; nz = -stepZ; }
       if (t > maxDist) break;
       const b = getBlock(x, y, z);
-      if (b && (BLOCKS[b].solid || b === 38)) return { x, y, z, block: b, nx, ny, nz, dist: t }; // torch targetable (Minecraft)
+      if (b && (BLOCKS[b].solid || b === 38 || b === 76)) return { x, y, z, block: b, nx, ny, nz, dist: t }; // torch/ladder targetable (Minecraft)
     }
     return null;
   }
