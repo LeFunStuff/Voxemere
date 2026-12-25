@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.72**
+**Version 0.0.0.73**
 
 ## Play
 
@@ -11,6 +11,29 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.73
+
+- Zombies (Minecraft): the first hostile mob. They spawn on the
+  surface at night (never on peaceful — peaceful also clears
+  existing ones), chase the nearest survival/adventure player and
+  hit for 3/4/6 damage on easy/normal/hard about once a second;
+  armour, resistance, absorption and a raised shield all work
+  against them, and spawn protection covers their hits. They burn
+  in daylight unless sheltered overhead or raining, groan, and
+  can't be fed, bred, sheared or milked. Killing one drops 0-2
+  rotten flesh (+5 XP) and rarely a carrot, potato or iron ingot —
+  so carrots/potatoes now have a Minecraft source too. Rotten
+  flesh eats for +4 hunger but usually gives the Hunger effect.
+  /summon zombie works (refused on peaceful), and you can't sleep
+  with a zombie within 8 blocks ("monsters nearby", Minecraft).
+  Multiplayer: the spawning client simulates its zombies; a zombie
+  chasing another player sends them the same damage broadcast as
+  PvP melee. Simplifications: no baby zombies, no door-breaking,
+  no light-level spawn suppression (distance only), difficulty is
+  the zombie owner's setting. Audit fixes folded in: remote damage
+  amounts capped, respawning grants spawn protection, natural
+  regeneration no longer fires instantly after a hit.
 
 ## What's new in 0.0.0.72
 
@@ -23,8 +46,8 @@ avatar/profile across devices. Settings has Export/Import save (JSON).
   for a baked potato (+5). /give carrot / potato / baked_potato;
   crop stages are world-only and /setblock + /fill accept them,
   while /give refuses them like wheat crops. Simplifications:
-  with no villages or zombies yet, the first carrot/potato comes
-  from mining grass blocks (rare, alongside wheat seeds); no
+  the first carrot/potato comes
+  from mining grass blocks (rare, alongside wheat seeds) or zombie rare drops; no
   poisonous potatoes, golden carrots or carrot-on-a-stick yet.
 
 ## What's new in 0.0.0.71
