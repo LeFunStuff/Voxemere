@@ -368,6 +368,10 @@ export const BLOCKS = {
   // Ender pearl (0.0.0.86, Minecraft): dropped by endermen; throw it
   // to teleport where it lands (5 HP on arrival, stacks to 16).
   160: { name: 'ender pearl', tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, item: true },
+  // Villager trading (0.0.0.88, Minecraft): emerald is the trade
+  // currency; emerald ore is deep and rare (iron pickaxe or better).
+  179: { name: 'emerald', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  180: { name: 'emerald ore', tiles: { top: 3, side: 3, bottom: 3 }, solid: true, opaque: true },
   // Stone building set (0.0.0.87, Minecraft): stone bricks (4 stone
   // craft 4, using the atlas's spare stone_bricks tile 19) plus stone
   // brick / cobblestone stairs and stone brick / stone / cobblestone
@@ -422,7 +426,7 @@ export const BLOCKS = {
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -552,6 +556,7 @@ function genBlock(x, y, z) {
     if (y <= 5 && hash3(x, y, z, 45) < 0.0016) return 46; // diamond ore, very deep+rare (Minecraft)
     if (y <= 8 && hash3(x, y, z, 46) < 0.003) return 52; // gold ore, deep (Minecraft)
     if (y <= 9 && hash3(x, y, z, 47) < 0.004) return 149; // lapis ore, deep (Minecraft)
+    if (y <= 8 && hash3(x, y, z, 49) < 0.0012) return 180; // emerald ore, deep+rare (Minecraft)
     if (y <= 11 && hash3(x, y, z, 44) < 0.005) return 39; // iron ore, deep only (Minecraft)
     if (hash3(x, y, z, 43) < 0.010) return 34; // coal ore veins (Minecraft)
     return 3; // stone
@@ -682,8 +687,9 @@ export function createWorld(opts = {}) {
               : (y <= 5 && hash3(x, y, z, 45) < 0.0016 ? 46
               : (y <= 8 && hash3(x, y, z, 46) < 0.003 ? 52
               : (y <= 9 && hash3(x, y, z, 47) < 0.004 ? 149
+              : (y <= 8 && hash3(x, y, z, 49) < 0.0012 ? 180
               : (y <= 11 && hash3(x, y, z, 44) < 0.005 ? 39
-              : (hash3(x, y, z, 43) < 0.010 ? 34 : 3)))))));
+              : (hash3(x, y, z, 43) < 0.010 ? 34 : 3))))))));
         }
         data[idx(lx, h, lz)] = surf;
         if (h >= 11 && h <= 13 && (surf === 1 || surf === 7) &&
@@ -1378,6 +1384,8 @@ export function createWorld(opts = {}) {
               const v = 0.85 + hash3(wx, y, wz, 823) * 0.35; tr *= v * 1.25; tg *= v * 0.92; tb *= v * 0.72;
             } else if (b === 149) { // lapis ore: stone toward deep blue flecks
               const v = 0.85 + hash3(wx, y, wz, 829) * 0.35; tr *= v * 0.42; tg *= v * 0.62; tb *= v * 1.85;
+            } else if (b === 180) { // emerald ore: stone toward bright green flecks
+              const v = 0.85 + hash3(wx, y, wz, 833) * 0.35; tr *= v * 0.72; tg *= v * 1.08; tb *= v * 0.85;
             } else if (b === 151) { // obsidian: near-black purple glass
               const v = 0.30 + hash3(wx, y, wz, 831) * 0.14; tr *= v * 0.85; tg *= v * 0.62; tb *= v * 1.35;
             } else if (b === 158) { // iron block: pale steel
