@@ -190,13 +190,33 @@ function isTreeAt(x, z) {
   const h = terrainHeight(x, z);
   return surfaceBlock(x, z, h) === 1; // grass only
 }
-const trunkHeight = (x, z) => 4 + Math.floor(hash2(x, z, 704) * 2); // 4..5
+const trunkHeight = (x, z) => 4 + Math.floor(hash2(x, z, 704) * 3); // 4..6, varied
+const treeKind = (x, z) => { const h = hash2(x, z, 708); return h < 0.22 ? 1 : h > 0.82 ? 2 : 0; }; // 1 pine, 2 wide round
 
 // Is (dx,dz) a leaf at height y for the tree whose trunk column is (tx,tz)?
 function leafAt(tx, tz, x, y, z) {
   const top = terrainHeight(tx, tz) + trunkHeight(tx, tz);
   const dy = y - top, dx = x - tx, dz = z - tz;
   const adx = Math.abs(dx), adz = Math.abs(dz);
+  const kind = treeKind(tx, tz);
+  if (kind === 1) { // pine: narrow cone + spike, darker silhouette
+    if (dy === -3) return adx + adz <= 2 && !(adx === 1 && adz === 1 && hash3(x, y, z, 709) < 0.4);
+    if (dy === -2 || dy === -1) return adx + adz <= 1 || (adx === 1 && adz === 1 && hash3(x, y, z, 710) > 0.6);
+    if (dy === 0) return adx + adz <= 1;
+    if (dy === 1 || dy === 2) return adx === 0 && adz === 0;
+    return false;
+  }
+  if (kind === 2) { // wide round: fuller lower canopy, soft top
+    if (dy === -2 || dy === -1) {
+      if (adx > 2 || adz > 2) return false;
+      if (adx === 2 && adz === 2) return hash3(x, y, z, 711) > 0.55;
+      if (adx + adz >= 3 && hash3(x, y, z, 712) < 0.25) return false;
+      return true;
+    }
+    if (dy === 0) return adx <= 1 && adz <= 1 && !(adx === 1 && adz === 1 && hash3(x, y, z, 713) < 0.25);
+    if (dy === 1) return adx + adz <= 1 && hash3(x, y, z, 714) > 0.2;
+    return false;
+  }
   if (dy === -2 || dy === -1) {
     if (adx > 2 || adz > 2) return false;
     if (adx === 2 && adz === 2) return false; // no square corners
@@ -339,7 +359,7 @@ export function createWorld(opts = {}) {
       for (let tz = z0 - 2; tz < z0 + CHUNK_SIZE + 2; tz++) {
         if (!isTreeAt(tx, tz)) continue;
         const th = terrainHeight(tx, tz), top = th + trunkHeight(tx, tz);
-        for (let y = top - 2; y <= top + 1; y++) {
+        for (let y = top - 3; y <= top + 2; y++) {
           for (let x = tx - 2; x <= tx + 2; x++) {
             for (let z = tz - 2; z <= tz + 2; z++) {
               const lx = x - x0, lz = z - z0;
@@ -492,7 +512,7 @@ export function createWorld(opts = {}) {
               n = local(lx + face.dir[0], y + face.dir[1], lz + face.dir[2]);
             }
             if (n && ((BLOCKS[n].opaque && !(fancyLeaves && n === 6)) || (n === b && !(fancyLeaves && b === 6)))) continue; // hidden face
-            const tile = def.tiles[face.kind];
+            let tile = def.tiles[face.kind];
             // Baked per-vertex ambient occlusion (Minecraft-style corner
             // darkening): neighbours in the face plane occlude the vertex.
             const aoF = [0.52, 0.70, 0.85, 1.0];
@@ -529,6 +549,23 @@ export function createWorld(opts = {}) {
               if (hash2(wx, wz, 819) < 0.16) { tr *= 1.55; tg *= 1.48; tb *= 1.32; }
             } else if (b === 3 || b === 10 || b === 11) {
               const v = 0.92 + hash3(wx, y, wz, 817) * 0.14; tr *= v; tg *= v; tb *= v * 1.02;
+              if (b === 3 && face.kind === 'side' && y % 5 === 0) { tr *= 0.86; tg *= 0.86; tb *= 0.90; } // cliff strata
+            }
+            // 0.0.0.20 terrain variety (visual only, no block/gen change):
+            if (b === 1 && face.kind === 'top') {
+              // Winding worn-dirt paths: a thin noise contour band.
+              const pv = Math.abs(fbm(wx * 0.04 - 500, wz * 0.04 + 500, 2, 855) - 0.5);
+              if (pv < 0.007) { tile = 2; tr = 1.10; tg = 0.94; tb = 0.76; }
+              else if (pv < 0.018) { tr *= 1.28; tg *= 1.06; tb *= 0.68; } // dry worn edge
+            } else if (b === 7 && face.kind === 'top') {
+              // Shore gradient: wet dark sand at water level, pale dry above.
+              if (y <= 12) { tr *= 0.70; tg *= 0.66; tb *= 0.60; }
+              else if (y === 13) { tr *= 0.88; tg *= 0.85; tb *= 0.80; }
+              else { tr *= 1.07; tg *= 1.05; tb *= 0.98; }
+            } else if (b === 13 && face.kind === 'top') {
+              const v = 0.96 + hash3(wx, y, wz, 835) * 0.10; tr *= v * 0.97; tg *= v; tb *= v * 1.08; // snow sparkle tint
+            } else if (b === 6 && fbm(wx * 0.03 - 400, wz * 0.03 + 400, 2, 837) > 0.87) {
+              tr *= 2.1; tg *= 0.95; tb *= 1.55; // rare blossom canopy patch
             }
             if (glowPts.length && b !== 12) {
               let glow = 0;
@@ -577,8 +614,8 @@ export function createWorld(opts = {}) {
         if (vCount + 4 > cap) grow();
         const ndx = vCount, tCol = tile % 4, tRow = Math.floor(tile / 4);
         const corners = [
-          [cx - dx * wHalf, cy, cz - dz * wHalf, 0, 0, 0.72],
-          [cx + dx * wHalf, cy, cz + dz * wHalf, 1, 0, 0.72],
+          [cx - dx * wHalf, cy, cz - dz * wHalf, 0, 0, topMul * 0.66],
+          [cx + dx * wHalf, cy, cz + dz * wHalf, 1, 0, topMul * 0.66],
           [cx + dx * wHalf, cy + hgt, cz + dz * wHalf, 1, 1, topMul],
           [cx - dx * wHalf, cy + hgt, cz - dz * wHalf, 0, 1, topMul]];
         for (const c of corners) {
@@ -596,20 +633,60 @@ export function createWorld(opts = {}) {
         indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx;
         indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2; indices[iCount++] = ndx;
       };
+      const flatQuad = (cx, cy, cz, half, tile, r, g, bcol) => { // pebble / shell slab
+        if (vCount + 4 > cap) grow();
+        const ndx = vCount, tCol = tile % 4, tRow = Math.floor(tile / 4);
+        const cs = [[-1,-1,0,0],[1,-1,1,0],[1,1,1,1],[-1,1,0,1]];
+        for (const c of cs) {
+          const vi = vCount * 3, ui = vCount * 2;
+          positions[vi] = cx + c[0] * half; positions[vi + 1] = cy; positions[vi + 2] = cz + c[1] * half;
+          normals[vi] = 0; normals[vi + 1] = 1; normals[vi + 2] = 0;
+          const inset = 0.5 / 64;
+          uvs[ui] = (tCol + inset + c[2] * (1 - 2 * inset)) / 4;
+          uvs[ui + 1] = 1 - (tRow + 1 - (inset + c[3] * (1 - 2 * inset))) / 5;
+          colours[vi] = r; colours[vi + 1] = g; colours[vi + 2] = bcol;
+          vCount++;
+        }
+        indices[iCount++] = ndx; indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1;
+        indices[iCount++] = ndx; indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2;
+      };
+      let decorCount = 0;
       for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+        if (decorCount >= 110) break; // hard cap: phone triangle budget
         const top = colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)];
         if (top < 0 || top >= WORLD_HEIGHT - 1) continue;
-        if (data[(top * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] !== 1) continue;
+        const topBlock = data[(top * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
+        if (topBlock !== 1 && topBlock !== 7 && topBlock !== 14) continue;
         if (local(lx, top + 1, lz) !== 0) continue;
         const wx = x0 + lx, wz = z0 + lz;
         const h = hash3(wx, top, wz, 821);
         const ox = 0.25 + hash3(wx, top, wz, 823) * 0.5;
         const oz = 0.25 + hash3(wx, top, wz, 825) * 0.5;
-        if (h < 0.17) { // tuft
+        const meadow = fbm(wx * 0.05 - 700, wz * 0.05 + 700, 2, 833);
+        const flowerP = meadow > 0.62 ? 0.14 : 0.035; // flower-meadow patches
+        if (topBlock === 7 && top <= 13 && h < 0.13) { // shore reeds
+          decorCount++;
+          const v = 0.8 + hash3(wx, top, wz, 841) * 0.4;
+          quad(lx + ox, top + 1, lz + oz, 1, 0, 0.09, 0.78, 7, 0.38 * v, 0.95 * v, 0.42 * v, 1.25);
+          quad(lx + ox, top + 1, lz + oz, 0, 1, 0.09, 0.66, 7, 0.38 * v, 0.95 * v, 0.42 * v, 1.25);
+        } else if (h < 0.025 && topBlock !== 1 || (topBlock === 1 && h >= 0.30 && h < 0.325)) { // pebble cluster
+          decorCount++;
+          const v = 0.95 + hash3(wx, top, wz, 843) * 0.40;
+          flatQuad(lx + ox, top + 1.03, lz + oz, 0.12 + hash3(wx, top, wz, 845) * 0.10, 11, v, v, v * 1.04);
+          if (hash3(wx, top, wz, 847) > 0.5)
+            flatQuad(lx + 1 - ox, top + 1.02, lz + 1 - oz, 0.10, 11, v * 0.85, v * 0.85, v * 0.9);
+        } else if (topBlock !== 1) {
+          // sand/gravel: no tufts/flowers
+        } else if (h < 0.17) { // tuft, varied height/width/hue; some tall grass
+          decorCount++;
           const v = 0.85 + hash3(wx, top, wz, 827) * 0.35;
-          quad(lx + ox, top + 1, lz + oz, 1, 0, 0.17, 0.50, 7, 0.50 * v, 1.0 * v, 0.40 * v, 1.3);
-          quad(lx + ox, top + 1, lz + oz, 0, 1, 0.17, 0.50, 7, 0.50 * v, 1.0 * v, 0.40 * v, 1.3);
-        } else if (h < 0.205) { // flower: green stem cross + coloured head
+          const tall = hash3(wx, top, wz, 849) > 0.82;
+          const hh = tall ? 0.82 : 0.38 + hash3(wx, top, wz, 851) * 0.24;
+          const ww = tall ? 0.13 : 0.15 + hash3(wx, top, wz, 853) * 0.07;
+          quad(lx + ox, top + 1, lz + oz, 1, 0, ww, hh, 7, 0.55 * v, 1.05 * v, 0.42 * v, 1.3);
+          quad(lx + ox, top + 1, lz + oz, 0, 1, ww, hh * 0.92, 7, 0.55 * v, 1.05 * v, 0.42 * v, 1.3);
+        } else if (h < 0.17 + flowerP) { // flower: green stem cross + coloured head
+          decorCount++;
           quad(lx + ox, top + 1, lz + oz, 1, 0, 0.07, 0.34, 0, 0.35, 0.85, 0.30, 1.1);
           const cols = [[1.5,0.35,0.35],[1.5,1.25,0.30],[1.45,1.45,1.45],[1.25,0.55,1.35]];
           const c = cols[Math.floor(hash3(wx, top, wz, 829) * 4) % 4];

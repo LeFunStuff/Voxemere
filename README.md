@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.19**
+**Version 0.0.0.20**
 
 ## Play
 
@@ -11,6 +11,15 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.20
+
+- Terrain variety: winding worn-dirt paths with dry edges, wet-to-pale
+  shore sand gradient with reeds at the waterline, pebble clusters on
+  grass/sand/gravel, flower-meadow patches, varied/tall grass tufts,
+  pine and wide-round tree shapes with taller trunks, rare blossom
+  canopies, cliff strata bands and snow sparkle tint. Decoration is
+  capped per chunk for phone performance.
 
 ## What's new in 0.0.0.19
 
