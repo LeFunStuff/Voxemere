@@ -231,7 +231,7 @@ export function damage(n, by = 'the world', opts = {}) {
   // Hurt cooldown / i-frames: at most one hit per 0.5s (fall/void bypass
   // via direct health checks in onLand/onVoidRespawn paths below).
   const now = performance.now();
-  if (!opts.force && by !== 'a fall' && by !== 'the void' && now - state.lastHurtAt < 500) {
+  if (!opts.force && !opts.bypassIframes && by !== 'a fall' && by !== 'the void' && now - state.lastHurtAt < 500) {
     return state.health;
   }
   state.lastHurtAt = now;
@@ -280,7 +280,7 @@ function die(by) {
   const sub = deathEl.querySelector('#vox-death-sub');
   const deathMsg = { 'a fall': 'fell from a high place', 'the void': 'fell out of the world',
     'lava': 'tried to swim in lava', 'fire': 'burned to death', 'drowning': 'drowned',
-    'starved': 'starved to death', 'the /kill command': 'was killed by /kill', 'the /damage command': 'was killed by /damage' }[by]
+    'starved': 'starved to death', 'poison': 'died of poison', 'the /kill command': 'was killed by /kill', 'the /damage command': 'was killed by /damage' }[by]
     || `was slain by ${by}`;
   if (sub) sub.textContent = `You ${deathMsg} · Score ${state.score.kills} kills / ${state.score.deaths} deaths`;
   deathEl.style.display = 'grid';
@@ -358,16 +358,7 @@ export function attack() {
   const mobHit = state.hooks.raycastMob?.();
   const hit = mobHit ? null : state.hooks.raycastPlayer?.();
   state.hooks.onSwing?.(Boolean(hit || mobHit));
-  if (!hit && !mobHit) return false;
-  addExhaustion(0.1); // Minecraft: attacking exhausts
-  // Tool damage: swords hit hardest, axes next; fist stays 2-4.
   const held = state.hooks.heldItem?.() || 0;
-  const TOOL_DMG = { 26: 4, 27: 5, 28: 5, 29: 6, 30: 3, 31: 4, 32: 6, 33: 7, 42: 6, 43: 7, 44: 4, 45: 8, 48: 7, 49: 8, 50: 5, 51: 9, 55: 4, 56: 5, 57: 3, 58: 6, 90: 2, 91: 2, 92: 2, 93: 2, 94: 3 };
-  let dmg = TOOL_DMG[held] ? TOOL_DMG[held] + Math.floor(Math.random() * 2)
-    : 2 + Math.floor(Math.random() * 3); // 1-2 hearts fist
-  // Attack cooldown (Minecraft Java): swinging again before the weapon
-  // has recovered scales damage down (20%..100%), so click-spam no
-  // longer melts mobs/players. Swords recover fastest, axes slowest.
   const COOLDOWN = { 32: 625, 33: 625, 45: 625, 51: 625, 58: 625, // swords 1.6/s
     28: 1250, 29: 1111, 43: 1111, 49: 1000, 56: 1000, // axes ~0.8-1/s
     26: 833, 27: 833, 42: 833, 48: 833, 55: 833, // pickaxes 1.2/s
@@ -375,7 +366,16 @@ export function attack() {
   const cd = COOLDOWN[held] || 250; // fist/hoe 4/s
   const nowA = performance.now();
   const charge = Math.min(1, (nowA - state.lastAttackAt) / cd);
-  state.lastAttackAt = nowA;
+  state.lastAttackAt = nowA; // every swing counts, whiffs too (Minecraft)
+  if (!hit && !mobHit) return false;
+  addExhaustion(0.1); // Minecraft: attacking exhausts
+  // Tool damage: swords hit hardest, axes next; fist stays 2-4.
+  const TOOL_DMG = { 26: 4, 27: 5, 28: 5, 29: 6, 30: 3, 31: 4, 32: 6, 33: 7, 42: 6, 43: 7, 44: 4, 45: 8, 48: 7, 49: 8, 50: 5, 51: 9, 55: 4, 56: 5, 57: 3, 58: 6, 90: 2, 91: 2, 92: 2, 93: 2, 94: 3 };
+  let dmg = TOOL_DMG[held] ? TOOL_DMG[held] + Math.floor(Math.random() * 2)
+    : 2 + Math.floor(Math.random() * 3); // 1-2 hearts fist
+  // Attack cooldown (Minecraft Java): swinging again before the weapon
+  // has recovered scales damage down (20%..100%), so click-spam no
+  // longer melts mobs/players. Swords recover fastest, axes slowest.
   if (charge < 1) dmg = Math.max(1, Math.round(dmg * (0.2 + 0.8 * charge * charge)));
   if (TOOL_DMG[held]) state.hooks.wearHeldTool?.([32, 33, 45, 51, 58].includes(held) ? 1 : 2); // sword 1, other tools 2
   if (mobHit) { state.hooks.damageMob?.(mobHit, dmg); return true; } // sheep etc.
@@ -415,7 +415,7 @@ export function rangedHit(hit, amount, direction) {
 }
 
 // --- Status effects (/effect): real, timed, Minecraft-named ---------------
-export const EFFECTS = ['speed', 'slowness', 'jump_boost', 'regeneration', 'resistance', 'night_vision', 'absorption', 'hunger'];
+export const EFFECTS = ['speed', 'slowness', 'jump_boost', 'regeneration', 'resistance', 'night_vision', 'absorption', 'hunger', 'poison'];
 function activeEffect(name) {
   const e = state.effects[name];
   if (!e) return null;
@@ -449,6 +449,16 @@ function effectTick() {
     if (!e) continue;
     if (name === 'hunger' && !state.dead && !state.creative)
       addExhaustion(0.025 * (e.amplifier + 1)); // MC: 0.005/tick/level, tick=250ms here
+    if (name === 'poison' && !state.dead && !state.creative) {
+      // Minecraft poison: 1 HP every 1.25s (faster per level), bypasses
+      // armour, but never reduces health below 1 — it cannot kill.
+      const every = Math.max(250, 1250 - 250 * e.amplifier);
+      if (now - e.lastTick >= every && (state.health > 1 || state.absorption > 0)) {
+        e.lastTick = now;
+        damage(Math.min(1, Math.max(0, state.health - 1) + state.absorption),
+          'poison', { bypassArmour: true, bypassIframes: true });
+      }
+    }
     if (name === 'regeneration' && !state.dead && state.health < MAX_HEALTH) {
       const every = Math.max(500, 2500 - 500 * e.amplifier);
       if (now - e.lastTick >= every) { e.lastTick = now; heal(1); }
@@ -515,6 +525,7 @@ export function setWeather(mode, seconds) {
 // Remote events arriving from the broadcast channel.
 export function handleRemoteEvent(event, payload = {}) {
   if (event === 'damage' && payload.target === state.hooks.myId?.()) {
+    if (state.hooks.isSpawnProtected?.()) return; // 5s spawn protection covers remote hits too
     // Shield (Minecraft): shell checks facing + raise state, wears the
     // shield, and returns the reduced knockback for a blocked hit.
     const block = state.hooks.shieldBlock?.(payload);
@@ -523,7 +534,8 @@ export function handleRemoteEvent(event, payload = {}) {
       return;
     }
     damage(Math.max(0, Math.min(20, payload.amount || 2)), payload.attacker || payload.by || 'a player');
-    if (payload.knockback) state.hooks.applyKnockback?.(payload.knockback);
+    if (payload.knockback && !state.dead && !state.creative && state.mode !== 'spectator')
+      state.hooks.applyKnockback?.(payload.knockback);
   } else if (event === 'death') {
     killFeed(`☠️ ${payload.username || 'A player'} was slain by ${payload.killer || payload.by || 'the world'}`);
   } else if (event === 'command-effect') {
@@ -711,7 +723,7 @@ const BLOCK_IDS = {
   carrot: 133, carrots: 133, potato: 134, potatoes: 134, 'baked potato': 135,
   'young carrots': 136, 'growing carrots': 137, 'mature carrots': 138,
   'young potatoes': 139, 'growing potatoes': 140, 'mature potatoes': 141,
-  'rotten flesh': 142, bone: 143, 'bone meal': 144,
+  'rotten flesh': 142, bone: 143, 'bone meal': 144, 'spider eye': 145,
   'leather helmet': 120, 'leather chestplate': 121, 'leather leggings': 122,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
@@ -721,7 +733,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 144 ? id : null;
+  return String(id) === n && id >= 0 && id <= 145 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -883,7 +895,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -921,7 +933,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
@@ -1417,9 +1429,9 @@ export function runCommand(raw) {
     }
     case 'summon': {
       const what = (args[0] || '').toLowerCase().replace(/^minecraft:/, '');
-      const icons = { sheep: '🐑', pig: '🐷', cow: '🐄', chicken: '🐔', zombie: '🧟', skeleton: '💀' };
-      if (!icons[what]) { say('Usage: /summon sheep|pig|cow|chicken|zombie|skeleton'); return true; }
-      if ((what === 'zombie' || what === 'skeleton') && state.difficulty === 'peaceful') {
+      const icons = { sheep: '🐑', pig: '🐷', cow: '🐄', chicken: '🐔', zombie: '🧟', skeleton: '💀', spider: '🕷️' };
+      if (!icons[what]) { say('Usage: /summon sheep|pig|cow|chicken|zombie|skeleton|spider'); return true; }
+      if (['zombie', 'skeleton', 'spider'].includes(what) && state.difficulty === 'peaceful') {
         say(`${icons[what]} ${what[0].toUpperCase() + what.slice(1)}s cannot exist on peaceful difficulty.`); return true; }
       const n = state.hooks.summonMob?.(what) ?? state.hooks.summonSheep?.();
       say(n ? `Summoned a ${what} ${icons[what]}` : `Could not summon a ${what} here.`);
@@ -1535,7 +1547,7 @@ export const COMMANDS = [
   ['team', '/team join|leave <name>', 'Manage team'],
   ['worldborder', '/worldborder set <size>', 'World border'],
   ['locate', '/locate spawn|water|lava|tree|glow', 'Locate the nearest feature'],
-  ['summon', '/summon sheep|pig|cow|chicken|zombie|skeleton', 'Summon a mob'],
+  ['summon', '/summon sheep|pig|cow|chicken|zombie|skeleton|spider', 'Summon a mob'],
   ['version', '/version', 'Show Voxemere version']
 ].map(([name, usage, description]) => ({ name, usage, description }));
 
