@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.35</title>
+<title>Voxemere 0.0.0.36</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1385,6 +1385,15 @@ body.menu-open #vox-air{display:none!important}
  radial-gradient(ellipse at 50% 115%,rgba(255,60,0,.8),transparent 60%)}
 #fire-overlay.burning{opacity:1;animation:fireflicker .28s ease-in-out infinite alternate}
 @keyframes fireflicker{from{filter:brightness(.92) saturate(1)}to{filter:brightness(1.18) saturate(1.3)}}
+/* 0.0.0.36 audit fixes */
+.inv-slot.search-dim{opacity:.28;filter:grayscale(.7)}
+.inv-slot.search-hit{outline:3px solid #57c84a;outline-offset:-3px}
+#inv-avatar .pv-name{max-width:76px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;text-align:center;word-break:break-word}
+.cat-name,.cat-grid .cat-label{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15}
+body.chat-open #chat-box{padding-bottom:calc(var(--sab) + var(--slot) + 64px)}
+body.chat-open #chat-log{margin-bottom:6px}
+@media (max-width:700px){#update-banner{top:calc(var(--sat) + 52px)!important;left:10px!important;transform:none!important;max-width:min(78vw,340px)}}
+body:not(.chat-open) #chat-box{max-width:min(360px,calc(100vw - 20px))}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1402,10 +1411,10 @@ body.menu-open #vox-air{display:none!important}
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.35</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.36</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
-<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory · V camera · hold C zoom · Q drop · double-tap W sprint · water bucket = MLG · Chat /tp &lt;player&gt;</div>
+<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory · hold C zoom · Q drop · double-tap W sprint · water bucket = MLG · Chat /tp &lt;player&gt;</div>
 <div class="hud" id="block-name"></div>
 <div class="hud" id="hotbar" aria-label="Hotbar"></div>
 <div id="game-ui-root"></div>
@@ -1471,7 +1480,7 @@ body.menu-open #vox-air{display:none!important}
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.35</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.36</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1566,7 +1575,7 @@ body.menu-open #vox-air{display:none!important}
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.35 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.36 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1574,12 +1583,12 @@ body.menu-open #vox-air{display:none!important}
 <h3>Help</h3><ul>
 <li>Move: WASD / dynamic joystick · Look: mouse / drag</li>
 <li>Mine: hold left-click or tap-and-hold · Place: right-click or tap</li>
-<li>Jump: Space (hold to keep jumping) · Sprint: Ctrl · Crouch: Shift</li>
+<li>Jump: Space (hold to keep jumping) · Sprint: Ctrl or double-tap W · Crouch: Shift · Drop: Q (Ctrl+Q stack)</li>
 <li>Inventory: E · Camera: V · Chat: 💬 or Enter · Help: H</li>
 <li>Creative: double-tap Jump or F to fly, hold Jump up / Crouch down</li>
 <li>Commands: type /help in chat · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.35';
+<script>window.__VOX_VERSION='0.0.0.36';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1602,7 +1611,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.35';
+const VOXEMERE_VERSION = '0.0.0.36';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2627,7 +2636,12 @@ function renderInventory() {
     });
     grid.replaceChildren(...items);
   } else {
-    grid.replaceChildren(...inventory.slots.slice(0, 27).map((s, i) => slotEl(s, i)));
+    grid.replaceChildren(...inventory.slots.slice(0, 27).map((s, i) => {
+      const d = slotEl(s, i);
+      if (q) { const hit = s && BLOCKS[s.id]?.name.toLowerCase().includes(q);
+        d.classList.toggle('search-hit', !!hit); d.classList.toggle('search-dim', !hit); }
+      return d;
+    }));
   }
   const list = document.getElementById('craft-list');
   list.replaceChildren(...RECIPES.map((r) => {
@@ -2644,6 +2658,8 @@ function renderInventory() {
   const hb = document.getElementById('inv-hotbar');
   if (hb) hb.replaceChildren(...inventory.slots.slice(27, 36).map((s, i) => {
     const d = slotEl(s, 27 + i);
+    if (q) { const hit = s && BLOCKS[s.id]?.name.toLowerCase().includes(q);
+      d.classList.toggle('search-hit', !!hit); d.classList.toggle('search-dim', !hit); }
     if (i === inventory.selected) d.classList.add('selected');
     d.addEventListener('dblclick', () => { inventory.selected = i; renderHotbar(); renderInventory(); });
     return d;
@@ -4828,14 +4844,15 @@ let accumulator = 0;
 const STEP = 1 / 60; // physics 60Hz; visuals/camera run per display frame
 function frame(now) {
   requestAnimationFrame(frame);
-  let dt = Math.min(0.1, (now - last) / 1000);
+  let dt = Math.min(0.2, (now - last) / 1000);
   last = now;
   accumulator += dt;
   let guard = 0;
-  while (accumulator >= STEP && guard++ < 24) {
+  while (accumulator >= STEP && guard++ < 12) {
     step(STEP);
     accumulator -= STEP;
   }
+  if (accumulator >= STEP) accumulator = 0; // shed backlog: no death spiral
   updateVisual(dt);
   updateMultiplayer(dt);
   updateBreaking(dt); updateDrops(dt);
