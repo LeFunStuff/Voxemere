@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.58**
+**Version 0.0.0.59**
 
 ## Play
 
@@ -11,6 +11,29 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.59
+
+- Fishing (Minecraft): craft a fishing rod from 3 sticks + 2 string
+  (64 durability). Right-click / R / tap to cast a bobber onto placed
+  water or the ocean; wait for the splash and bobber dip (rain makes
+  fish bite faster), then use the rod again quickly to reel in loot
+  and 1-6 XP. Mostly cod and salmon, sometimes string/stick junk, a
+  rare bow. Reeling early just retrieves the bobber; switching item,
+  opening the inventory or walking too far snaps the line.
+- Fish as food: raw cod/salmon eat for +2 hunger; smelt them beside
+  a furnace into cooked cod (+5) / cooked salmon (+6). /give
+  fishing_rod, cod, cooked_cod, salmon, cooked_salmon all work;
+  /setblock and /fill reject them as items; all are in the creative
+  catalogue.
+- Audit fixes: holding right-click no longer chain-eats food, places
+  boat armies or flaps gates (only plain block placement repeats); a
+  pickaxe breaking on the final hit still drops its block; adventure
+  mode can eat/fish/use items (only placing is blocked); dropped
+  items float on the ocean instead of sinking; touch taps with food
+  or a rod use the item instead of punching; R/F no longer act
+  behind the inventory; dry caves below sea level no longer get the
+  underwater overlay; peaceful hunger refills at the right rate.
 
 ## What's new in 0.0.0.58
 
