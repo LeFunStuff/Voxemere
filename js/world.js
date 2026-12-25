@@ -139,7 +139,19 @@ export const BLOCKS = {
   36: { name: 'furnace',        tiles: { top: 11, side: 10, bottom: 11 }, solid: true,  opaque: true  },
   37: { name: 'charcoal',       tiles: { top: 12, side: 12, bottom: 12 }, solid: false, opaque: false, item: true },
   38: { name: 'torch',          tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false },
+  39: { name: 'iron ore',       tiles: { top: 3,  side: 3,  bottom: 3  }, solid: true,  opaque: true  },
+  40: { name: 'raw iron',       tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  41: { name: 'iron ingot',     tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  42: { name: 'iron pickaxe',   tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'pickaxe', tier: 'iron' },
+  43: { name: 'iron axe',       tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'axe', tier: 'iron' },
+  44: { name: 'iron shovel',    tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'shovel', tier: 'iron' },
+  45: { name: 'iron sword',     tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'sword', tier: 'iron' },
 };
+// Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
+// Items and flowing fluid in the overlay render invisible/unmineable
+// ghost blocks, so every entry path (remote, DB, local, fill, clone)
+// rejects them; flowing cells are derived locally by simulateFluid.
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -266,6 +278,7 @@ function genBlock(x, y, z) {
     if (y >= h - 3) return surfaceBlock(x, z, h) === 7 ? 7 : 2; // dirt (sand under beaches)
     if (hash3(x, y, z, 41) < 0.025) return 14; // gravel pockets underground
     if (hash3(x, y, z, 42) < 0.012) return 10; // occasional cobblestone
+    if (y <= 11 && hash3(x, y, z, 44) < 0.005) return 39; // iron ore, deep only (Minecraft)
     if (hash3(x, y, z, 43) < 0.010) return 34; // coal ore veins (Minecraft)
     return 3; // stone
   }
@@ -346,7 +359,7 @@ export function createWorld(opts = {}) {
       for (const k in obj) {
         const [x, y, z] = k.split(',').map(Number);
         const b = obj[k] | 0;
-        if (b !== 17 && b !== 21 && Number.isFinite(x) && y >= 0 && y < WORLD_HEIGHT && BLOCKS[b]) setOverlay(x, y, z, b);
+        if (isWorldId(b) && [x, y, z].every(Number.isFinite) && y >= 0 && y < WORLD_HEIGHT) setOverlay(x, y, z, b);
       }
     } catch (e) { console.info('[VoxWorld] local edits unavailable:', e && e.message); }
   }
@@ -373,7 +386,8 @@ export function createWorld(opts = {}) {
           data[idx(lx, y, lz)] = y >= h - 3
             ? (surf === 7 ? 7 : 2)
             : (hash3(x, y, z, 41) < 0.025 ? 14 : (hash3(x, y, z, 42) < 0.012 ? 10
-              : (hash3(x, y, z, 43) < 0.010 ? 34 : 3)));
+              : (y <= 11 && hash3(x, y, z, 44) < 0.005 ? 39
+              : (hash3(x, y, z, 43) < 0.010 ? 34 : 3))));
         }
         data[idx(lx, h, lz)] = surf;
         if (h > maxY) maxY = h;
@@ -611,6 +625,8 @@ export function createWorld(opts = {}) {
               if (hash2(wx, wz, 819) < 0.16) { tr *= 1.55; tg *= 1.48; tb *= 1.32; }
             } else if (b === 34) { // coal ore: stone darkened toward black flecks
               const v = 0.38 + hash3(wx, y, wz, 821) * 0.30; tr *= v; tg *= v; tb *= v * 1.05;
+            } else if (b === 39) { // iron ore: stone warmed toward tan flecks
+              const v = 0.85 + hash3(wx, y, wz, 823) * 0.35; tr *= v * 1.25; tg *= v * 0.92; tb *= v * 0.72;
             } else if (b === 36) { // furnace: sooty warm brick
               tr *= 0.72; tg *= 0.58; tb *= 0.50;
             } else if (b === 3 || b === 10 || b === 11) {
@@ -889,8 +905,10 @@ export function createWorld(opts = {}) {
     for (const cb of [...listeners]) { try { cb(e); } catch (err) { /* listener's problem */ } }
   }
   function applyEdit(x, y, z, b, { broadcast, persist, source, by }) {
+    if (![x, y, z].every(Number.isFinite)) return false;
     x = Math.floor(x); y = Math.floor(y); z = Math.floor(z); b = b | 0;
-    if (y < 0 || y >= WORLD_HEIGHT || !BLOCKS[b]) return false;
+    // flowing fluid only from the local fluid sim; items never enter the world
+    if (y < 0 || y >= WORLD_HEIGHT || !(isWorldId(b) || ((b === 17 || b === 21) && source === 'water'))) return false;
     setOverlay(x, y, z, b);
     if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
     else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
@@ -930,7 +948,7 @@ export function createWorld(opts = {}) {
   const FILL_MAX_VOLUME = 32768;
   function fill(x1, y1, z1, x2, y2, z2, b, { broadcast = true, persist = true, by } = {}) {
     b = b | 0;
-    if (!BLOCKS[b]) return { ok: false, reason: 'unknown block', count: 0 };
+    if (!isWorldId(b)) return { ok: false, reason: 'not a placeable block', count: 0 };
     const xa = Math.floor(Math.min(x1, x2)), xb = Math.floor(Math.max(x1, x2));
     const ya = Math.max(0, Math.floor(Math.min(y1, y2)));
     const yb = Math.min(WORLD_HEIGHT - 1, Math.floor(Math.max(y1, y2)));
@@ -1033,7 +1051,7 @@ export function createWorld(opts = {}) {
         const rows = data || [];
         for (const row of rows) {
           const b = row.block_type === 'air' ? 0 : parseInt(row.block_type, 10);
-          if (!BLOCKS[b] || row.y < 0 || row.y >= WORLD_HEIGHT) continue;
+          if (!isWorldId(b) || row.y < 0 || row.y >= WORLD_HEIGHT) continue;
           if (pendingDb.has(key3(row.x, row.y, row.z))) continue; // local edit is newer
           setOverlay(row.x, row.y, row.z, b);
           if (b === 16) { waterSources.add(key3(row.x, row.y, row.z)); waterDirty = true; }
