@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.38**
+**Version 0.0.0.39**
 
 ## Play
 
@@ -11,6 +11,26 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.39
+
+- Audit fixes: void fall broadcasts death+respawn (body no longer stays
+  invisible to others); save import can't be clobbered by the reload it
+  triggers and replaces rather than merges; flowing water/lava is never
+  persisted and /fill + DB-fetched fluid sources flow immediately.
+- Commands: /damage works on other players, @a heal/give/damage/gamemode
+  include the sender, @p/@n include you (Minecraft). Respawn is no
+  longer a free heal/teleport while alive; death drops inventory + XP
+  unless keepInventory is on. Crafting/give overflow drops at your feet
+  instead of vanishing.
+- Multiplayer state broadcast truly capped at 8/sec moving (was every
+  frame) and now carries swimming/sitting/pitch/held item.
+- Boats: mount only when looking at the boat; /tp, respawn and death
+  dismount instead of snapping you back aboard.
+- UI: inventory icons lose the grass-tile border, HUD hides behind the
+  inventory, creative catalogue drops raw water/lava items and shows
+  bucket/boat badges, settings title readable, menu no longer shows
+  setup instructions when the multiplayer service is unreachable.
 
 ## What's new in 0.0.0.38
 
@@ -257,10 +277,11 @@ avatar/profile across devices. Settings has Export/Import save (JSON).
 ## Controls
 
 - **Desktop:** WASD / arrows to move, mouse to look, Space to jump,
-  Shift to sprint, left-click to mine, right-click to place,
-  1–9 / scroll for hotbar, **E** for inventory
-- **Mobile / tablet:** virtual joystick, drag to look, JUMP / SPRINT /
-  CAMERA / MINE / PLACE buttons, tap hotbar slots
+  Ctrl / double-tap W to sprint, Shift to crouch, left-click to mine,
+  right-click to place, 1–9 / scroll for hotbar, **E** inventory,
+  **V** camera, **T** chat, **Q** drop, hold **C** zoom, **F3** debug
+- **Mobile / tablet:** dynamic joystick, drag to look, tap to place,
+  tap-and-hold to mine, on-screen jump/sprint/crouch/camera buttons
 
 ## Multiplayer, accounts and avatars
 
@@ -276,6 +297,7 @@ block edits.
 - [x] Hotbar / inventory / crafting
 - [x] Trees and hills
 - [x] Day / night cycle
-- [ ] Health, combat and fall damage
-- [ ] Water, mobs, weather
+- [x] Health, combat and fall damage
+- [x] Water/lava, swimming, boats
+- [ ] Mobs, weather
 - [ ] Friends list and private worlds
