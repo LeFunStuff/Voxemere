@@ -832,6 +832,14 @@ export function createWorld(opts = {}) {
     for (let y = WORLD_HEIGHT - 1; y >= 0; y--) if (isSolid(x, y, z)) return y;
     return 0;
   }
+  // Highest solid at or below y (the floor you are actually over — under
+  // trees/roofs groundHeight is the canopy, which teleported drops/shadows).
+  function floorHeight(x, y, z) {
+    x = Math.floor(x); z = Math.floor(z);
+    for (let yy = Math.min(WORLD_HEIGHT - 1, Math.floor(y)); yy >= 0; yy--)
+      if (isSolid(x, yy, z)) return yy;
+    return -1;
+  }
 
   // ---- edits ---------------------------------------------------------------
   function fireEdit(e) {
@@ -1107,6 +1115,18 @@ export function createWorld(opts = {}) {
     waterDirty = false;
     simulateFluid(waterSources, waterFlowing, 16, 17, 8); // spreads 7
     simulateFluid(lavaSources, lavaFlowing, 20, 21, 4);   // lava spreads 3, slower feel
+    // Minecraft: water meeting lava makes cobblestone (stone/obsidian in
+    // Java; cobble is our nearest block). Deterministic from shared
+    // sources, so every client derives the same cell; persist+broadcast
+    // is idempotent if several clients report it.
+    if ((lavaSources.size || lavaFlowing.size) && (waterSources.size || waterFlowing.size)) {
+      for (const k of [...lavaSources, ...lavaFlowing]) {
+        const [x, y, z] = k.split(',').map(Number);
+        const wet = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]
+          .some(([dx, dy, dz]) => { const b = getBlock(x + dx, y + dy, z + dz); return b === 16 || b === 17; });
+        if (wet) applyEdit(x, y, z, 10, { broadcast: true, persist: true, source: 'fluid' });
+      }
+    }
   }
   function updateWater(dt = 0) {
     waterTimer -= dt;
@@ -1490,7 +1510,7 @@ export function createWorld(opts = {}) {
     BLOCKS,
     getBlock, setBlock, fill, applyRemoteEdit, applyRemoteFill, isSolid, isWater, isLava, updateWater,
     waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size }),
-    groundHeight, spawnPoint,
+    groundHeight, floorHeight, spawnPoint,
     raycastBlock, resolveMovement,
     collide: resolveMovement, // alias
     playerPos, playerVel,
