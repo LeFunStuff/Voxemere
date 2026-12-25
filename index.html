@@ -1477,11 +1477,12 @@ body.menu-open #vox-air{display:none!important}
         <div id="preview-legs"><i></i><i></i></div>
       </div>
       <button id="play-btn" type="button">Play</button>
-      <button id="guest-btn" class="menu-btn" type="button">Guest (offline)</button>
+      <button id="guest-btn" class="menu-btn" type="button">Play as guest (multiplayer)</button>
       <button id="settings-btn" class="ghost-btn" type="button">Settings</button>
       <div class="btn-row menu-row"><button class="vox-close" id="settings-close" type="button" aria-label="Close settings">✕</button>
         <button id="fullscreen-menu-btn" class="ghost-btn" type="button">Fullscreen</button>
         <select id="pack-select" class="ghost-btn" aria-label="Texture pack">
+          <option value="hyperreal">Textures: Hyperreal (default)</option>
           <option value="cartoon">Textures: Cartoon</option>
           <option value="education">Textures: Education</option>
           <option value="custom">Textures: Custom…</option>
@@ -1489,6 +1490,9 @@ body.menu-open #vox-air{display:none!important}
         <button id="pack-btn" class="ghost-btn" type="button">Load pack…</button>
         <button id="pack-reset" class="ghost-btn hidden" type="button">Reset pack</button>
         <button id="settings-back" class="ghost-btn" type="button">← Back</button>
+        <button id="save-export" class="ghost-btn" type="button">Export save</button>
+        <button id="save-import" class="ghost-btn" type="button">Import save</button>
+        <input id="save-import-input" type="file" accept=".json,application/json" hidden>
         <button id="respawn-btn" class="ghost-btn" type="button">Respawn</button>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center">Locator colour <input id="locator-colour" type="color" value="#4cc9f0" style="width:42px;height:28px;padding:0;border:2px solid #222;background:#888"></label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="creative-toggle" type="checkbox"> Creative mode</label>
@@ -1575,6 +1579,15 @@ body.menu-open #vox-air{display:none!important}
 <li>Creative: double-tap Jump or F to fly, hold Jump up / Crouch down</li>
 <li>Commands: type /help in chat · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
+<script>window.__VOX_VERSION='0.0.0.33';
+/* Update self-heal: stale cached index.html detects newer version.json and
+   reloads once per version with cache-bust (plain URL restored after load). */
+try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+ if(!j||!j.version||j.version===window.__VOX_VERSION)return;
+ const k='vox-autoupdate-'+j.version;
+ if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1');
+ const u=new URL(location.href);u.searchParams.set('v',j.version);location.replace(u.toString());
+}).catch(()=>{})}catch(e){}</script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
@@ -1585,9 +1598,11 @@ const { createWorld, BLOCKS } = await import(`./js/world.js?t=${FRESH}`);
 const { createAudio } = await import(`./js/audio.js?t=${FRESH}`);
 const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
-document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
+const { ATLAS_HYPERREAL_DATA_URL } =
+  await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
+document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.32';
+const VOXEMERE_VERSION = '0.0.0.33';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2132,17 +2147,17 @@ function animateCharacter(ch,st,dt,now){
   const speed=st.speed||0, moving=speed>.25;
   A.crouch+=(((st.crouching)?1:0)-A.crouch)*_lerpK(dt,14);
   A.air+=(((st.grounded)?0:1)-A.air)*_lerpK(dt,10);
-  if(st.grounded&&moving&&!st.flying&&!st.swimming) A.phase+=dt*(2.2+speed*1.35);
-  if(st.swimming) A.phase+=dt*(2.2+speed*1.1);
-  const amp=_clamp(speed/4.3,0,1.3), sw=Math.sin(A.phase)*.62*Math.min(1,amp+.1);
+  if(st.grounded&&moving&&!st.flying&&!st.swimming) A.phase+=dt*speed*1.85; // stride tied to distance
+  if(st.swimming) A.phase+=dt*(1.6+speed*1.2);
+  const amp=_clamp(speed/4.3,0,1.25), sw=Math.sin(A.phase)*.72*Math.min(1,amp);
   // defaults: idle breathing
   let legL=0,legR=0,armL=Math.sin(t*1.7+A.phase)*.05,armR=-armL;
   let armLz=.07+Math.sin(t*1.7)*.02,armRz=-armLz,bodyY=Math.sin(t*1.7)*.012,bodyX=0,bodyZ=0,bodyYaw=0;
   let headX=-(st.pitch||0)*.45,headY=moving?0:Math.sin(t*.45+A.phase)*.14;
   if(moving&&st.grounded&&!st.flying){           // walk / run
-    legL=sw; legR=-sw; armL=-sw*.9; armR=sw*.9;
+    legL=sw; legR=-sw; armL=-sw*.85; armR=sw*.85;
     armLz=.09; armRz=-.09;
-    bodyY=Math.abs(Math.cos(A.phase))*.06*Math.min(1,amp);
+    bodyY=Math.abs(Math.cos(A.phase))*.035*Math.min(1,amp);
     bodyX=_clamp(speed*.014,0,.16); bodyZ=Math.sin(A.phase)*.045*Math.min(1,amp);
     headX+=Math.sin(A.phase*2)*.03;
     if(st.sprinting){ armL*=1.25; armR*=1.25; bodyX+=.10; }
@@ -2173,8 +2188,8 @@ function animateCharacter(ch,st,dt,now){
     armL=armL*(1-c)-.55*c; armR=armR*(1-c)-.55*c; headX-=.28*c;
   }
   if(A.landT<.32){ const k=Math.sin(A.landT/.32*Math.PI); bodyY-=.09*k; armL-=.5*k; armR-=.5*k; }
-  if(A.swingT<.30){                               // punch / mine swing arc
-    const k=A.swingT/.30, arc=Math.sin(k*Math.PI);
+  if(A.swingT<.25){                               // punch / mine swing arc
+    const k=A.swingT/.25, arc=Math.sin(Math.min(1,k*1.15)*Math.PI);
     armR=-2.55*arc+(1-arc)*armR; armRz=-.15*arc; bodyYaw=-.38*arc; bodyX+=.14*arc;
   }
   if(A.hurtT<.38){ const k=Math.sin(A.hurtT/.38*Math.PI); // hurt flinch
@@ -2268,13 +2283,13 @@ function vmSetHeld(id){
     const side = new THREE.MeshLambertMaterial({ color: id === 23 ? 0x9a6b3f : 0xb8bec6, depthTest: false });
     const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : 0x6b7280;
     const top = new THREE.MeshLambertMaterial({ color: topC, depthTest: false });
-    vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.20, id === 23 ? 0.10 : 0.20, id === 23 ? 0.30 : 0.20),
+    vmBlock = new THREE.Mesh(new THREE.CylinderGeometry(id===23?0.16:0.11, id===23?0.13:0.085, id === 23 ? 0.10 : 0.20, id===23?4:12),
       [side, side, top, side, side, side]);
   } else {
     vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.24,0.24),
       new THREE.MeshLambertMaterial({map:tex,depthTest:false}));
   }
-  vmBlock.position.set(-0.04,0.16,-0.06); vmBlock.rotation.set(0.12,-0.5,0.05);
+  vmBlock.position.set(-0.10,0.10,-0.10); vmBlock.rotation.set(0.12,-0.5,0.05); // seated in hand
   vmBlock.renderOrder = 999;
   vmGroup.add(vmBlock);
 }
@@ -2733,7 +2748,7 @@ function particleTexture(block) {
   img.onload = () => { const g = cv.getContext('2d');
     g.drawImage(img, (tile % 4) * 64, Math.floor(tile / 4) * 64, 64, 64, 0, 0, 32, 32);
     tex.needsUpdate = true; };
-  img.src = ATLAS_DATA_URL;
+  img.src = ATLAS_HYPERREAL_DATA_URL;
   particleTexCache.set(block, tex); return tex;
 }
 function spawnParticles(x, y, z, block = 2) {
@@ -3179,6 +3194,7 @@ async function start() {
   // Identity BEFORE any load/restore: keys are per-account, and auth may
   // still be resolving when Play is tapped (the rejoin-reset race).
   myUsername = cleanUsername(usernameInput.value) || myUsername || 'Guest';
+  if (playAsGuest && myUsername === 'Guest') myUsername = 'Guest-' + guestId.slice(-4);
   try { await Promise.race([window.__voxAuthReady, new Promise(r => setTimeout(r, 2500))]); } catch {}
   if (currentUser && !playAsGuest) myUsername = cleanUsername(usernameInput.value) || myUsername;
   loadInventory(); renderHotbar();
@@ -3193,6 +3209,10 @@ async function start() {
 }
 playBtn.addEventListener('click', start);
 let playAsGuest = false;
+let guestId = (() => { try { let g = localStorage.getItem('vox-guest-id');
+  if (!g) { g = 'guest-' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+    localStorage.setItem('vox-guest-id', g); } return g; } catch { return 'guest-' + Math.random().toString(36).slice(2); } })();
+const myNetId = () => (!playAsGuest && currentUser?.id) || guestId;
 document.getElementById('guest-btn')?.addEventListener('click', () => { playAsGuest = true; start(); });
 async function toggleFullscreen() {
   try {
@@ -3267,31 +3287,31 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
     if (name) setStatus(`Texture pack active (this device only): ${name}`);
   }
   const packSelect = document.getElementById('pack-select');
-  const BUILTIN = { cartoon: ATLAS_DATA_URL, education: ATLAS_EDUCATION_DATA_URL };
+  const BUILTIN = { hyperreal: ATLAS_HYPERREAL_DATA_URL, cartoon: ATLAS_DATA_URL, education: ATLAS_EDUCATION_DATA_URL };
   function applyBuiltin(kind) {
-    const url = BUILTIN[kind] || ATLAS_DATA_URL;
+    const url = BUILTIN[kind] || ATLAS_HYPERREAL_DATA_URL;
     window.__voxPackUrl = url;
     document.documentElement.style.setProperty('--atlas', `url("${url}")`);
     window.VoxWorld?.setAtlasUrl?.(url);
     resetBtn?.classList.add('hidden');
     if (packSelect) packSelect.value = kind;
-    setStatus(kind === 'education'
-      ? 'Education-style textures (original art).'
-      : 'Cartoon textures (Dragon Dance-inspired, original art).');
-    try { localStorage.setItem('vox-texture-pack-v4', JSON.stringify({ kind })); } catch (e) {}
+    setStatus(kind === 'education' ? 'Education-style textures (original art).'
+      : kind === 'cartoon' ? 'Cartoon textures (Dragon Dance-inspired, original art).'
+      : 'Hyperreal textures (original art, default).');
+    try { localStorage.setItem('vox-texture-pack-v5', JSON.stringify({ kind })); } catch (e) {}
   }
   packSelect?.addEventListener('change', () => {
     if (packSelect.value === 'custom') { document.getElementById('pack-input')?.click(); return; }
     applyBuiltin(packSelect.value);
   });
   try {
-    const saved = JSON.parse(localStorage.getItem('vox-texture-pack-v4') || 'null');
+    const saved = JSON.parse(localStorage.getItem('vox-texture-pack-v5') || localStorage.getItem('vox-texture-pack-v4') || 'null');
+    if (saved?.kind && saved.kind !== 'custom' && !localStorage.getItem('vox-texture-pack-v5')) saved.kind = 'hyperreal';
     if (saved?.kind && BUILTIN[saved.kind]) {
       window.__voxPackUrl = BUILTIN[saved.kind];
       document.documentElement.style.setProperty('--atlas', `url("${BUILTIN[saved.kind]}")`);
       if (packSelect) packSelect.value = saved.kind;
-      setStatus(saved.kind === 'education' ? 'Education-style textures (original art).'
-                                           : 'Cartoon textures (Dragon Dance-inspired, original art).');
+      setStatus(saved.kind === 'education' ? 'Education-style textures (original art).' : saved.kind === 'cartoon' ? 'Cartoon textures (Dragon Dance-inspired, original art).' : 'Hyperreal textures (original art, default).');
     } else if (saved?.dataUrl) {
       applyPack(saved.dataUrl, saved.name || 'saved pack');
       if (packSelect) packSelect.value = 'custom';
@@ -3300,11 +3320,11 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
   resetBtn?.addEventListener('click', () => {
     try { localStorage.removeItem('vox-texture-pack-v4'); } catch (e) {}
     window.__voxPackUrl = null;
-    document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
-    window.VoxWorld?.setAtlasUrl?.(ATLAS_DATA_URL);
+    document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
+    window.VoxWorld?.setAtlasUrl?.(ATLAS_HYPERREAL_DATA_URL);
     resetBtn.classList.add('hidden');
-    const sel = document.getElementById('pack-select'); if (sel) sel.value = 'cartoon';
-    setStatus('Cartoon textures (Dragon Dance-inspired, original art).');
+    const sel = document.getElementById('pack-select'); if (sel) sel.value = 'hyperreal';
+    setStatus('Hyperreal textures (original art, default).');
   });
   const loadImg = async (blob) => {
     // data: URL rather than blob: URL — blob image loads hang in some
@@ -3422,7 +3442,7 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
     if (!applied) throw new Error('no recognised block textures found');
     const dataUrl = canvas.toDataURL('image/png');
     try {
-      localStorage.setItem('vox-texture-pack-v4', JSON.stringify({ kind: 'custom', name: packName, dataUrl }));
+      localStorage.setItem('vox-texture-pack-v5', JSON.stringify({ kind: 'custom', name: packName, dataUrl }));
     } catch (e) { setStatus('Pack applied for this session (too large to save locally).'); }
     applyPack(dataUrl, `${packName} (${applied}/20 tiles)`);
     const sel = document.getElementById('pack-select'); if (sel) sel.value = 'custom';
@@ -3444,7 +3464,7 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
         const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
         ctx.drawImage(img, 0, 0, 256, 320);
         const dataUrl = canvas.toDataURL('image/png');
-        try { localStorage.setItem('vox-texture-pack-v4', JSON.stringify({ kind: 'custom', name: files[0].name, dataUrl })); } catch (e) {}
+        try { localStorage.setItem('vox-texture-pack-v5', JSON.stringify({ kind: 'custom', name: files[0].name, dataUrl })); } catch (e) {}
         applyPack(dataUrl, files[0].name);
         return;
       }
@@ -4072,7 +4092,7 @@ window.VoxHandles = {
     addChatMessage(myUsername, text);
     if (joinedWorld && worldChannel) {
       worldChannel.send({ type: 'broadcast', event: 'chat',
-        payload: { id: currentUser?.id, username: myUsername, text } });
+        payload: { id: myNetId(), username: myUsername, text } });
     }
   },
   broadcast: (event, payload) => {
@@ -4163,10 +4183,10 @@ const voxGameHooks = {
   clearInventory: () => { inventory.slots = Array.from({length:36},()=>null); saveInventory(); renderHotbar(); renderInventory(); },
   onlineNames: () => [myUsername, ...[...remotePlayers.values()].map((r) => r.username)],
   // Selector support (@s/@p/@a/@r/@e, ~ relative coords — parsing is game.js):
-  self: () => ({ id: currentUser?.id || myUsername, username: myUsername,
+  self: () => ({ id: myNetId(), username: myUsername,
     pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z } }),
   players: () => [
-    { id: currentUser?.id || myUsername, username: myUsername, self: true,
+    { id: myNetId(), username: myUsername, self: true,
       pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z } },
     ...[...remotePlayers.values()].map((r) => ({
       id: r.id, username: r.username, self: false,
@@ -4182,7 +4202,7 @@ const voxGameHooks = {
   sendCommandEffect: (target, effect, data = {}) => {
     if (joinedWorld && worldChannel) {
       worldChannel.send({ type: 'broadcast', event: 'command-effect',
-        payload: { id: currentUser?.id, username: myUsername, by: myUsername,
+        payload: { id: myNetId(), username: myUsername, by: myUsername,
           target, effect, ...data } });
     }
   },
@@ -4192,10 +4212,10 @@ const voxGameHooks = {
       // Payload fields win for attribution (attacker/killer/by on
       // damage/death must survive); shell only fills identity defaults.
       worldChannel.send({ type: 'broadcast', event,
-        payload: { id: currentUser?.id, username: myUsername, by: myUsername, ...payload } });
+        payload: { id: myNetId(), username: myUsername, by: myUsername, ...payload } });
     }
   },
-  myId: () => currentUser?.id || myUsername,
+  myId: () => myNetId(),
   raycastPlayer: () => {
     // Exact ray vs player AABB (0.6 x 1.8, crouch 1.5), entity reach 3.
     const eye = eyePos(), dir = lookDir();
@@ -4357,7 +4377,7 @@ async function loadProfile() {
 async function refreshAuthUI() {
   if (!multiplayerConfigured) {
     setAuthStatus('Multiplayer is not set up yet — add your Supabase URL and anon key in config.js. You can still play as a guest.');
-    playBtn.textContent = 'Play as guest'; document.getElementById('guest-btn')?.classList.add('hidden');
+    playBtn.textContent = 'Play multiplayer'; document.getElementById('guest-btn')?.classList.remove('hidden');
     return;
   }
   let { data } = await supabaseClient.auth.getSession();
@@ -4371,8 +4391,8 @@ async function refreshAuthUI() {
     setAuthStatus(`Logged in as ${myUsername} (${currentUser.email}). Your avatar will be saved.`);
     playBtn.textContent = 'Play multiplayer'; document.getElementById('guest-btn')?.classList.remove('hidden');
   } else {
-    setAuthStatus('Create an account or log in for multiplayer, or play as a guest.');
-    playBtn.textContent = 'Play as guest'; document.getElementById('guest-btn')?.classList.add('hidden');
+    setAuthStatus('Play multiplayer as a guest, or log in to save your avatar.');
+    playBtn.textContent = 'Play multiplayer'; document.getElementById('guest-btn')?.classList.remove('hidden');
   }
 }
 
@@ -4499,14 +4519,21 @@ function removeRemotePlayer(id, quiet) {
 }
 
 async function joinWorld() {
-  if (playAsGuest || !supabaseClient || !currentUser || joinedWorld) return;
-  await saveProfile();
+  if (!supabaseClient || joinedWorld) return;
+  if (playAsGuest && !currentUser) {
+    // Guests join multiplayer too: anonymous auth if the project allows it
+    // (also grants DB edit writes), else plain anon-key Realtime broadcast.
+    try { const { data } = await Promise.race([supabaseClient.auth.signInAnonymously(), new Promise(r=>setTimeout(()=>r({}),4000))]);
+      if (data?.user) { currentUser = data.user; guestId = data.user.id; } } catch (e) {}
+  }
+  if (!playAsGuest && !currentUser) return;
+  if (!playAsGuest) await saveProfile();
   worldChannel = supabaseClient.channel('voxemere-world', {
-    config: { presence: { key: currentUser.id }, broadcast: { self: false } }
+    config: { presence: { key: myNetId() }, broadcast: { self: false } }
   });
   worldChannel
     .on('broadcast', { event: 'state' }, ({ payload }) => {
-      if (!payload || payload.id === currentUser.id) return;
+      if (!payload || payload.id === myNetId()) return;
       const remote = ensureRemotePlayer(payload);
       if (payload.avatar && JSON.stringify(payload.avatar) !== JSON.stringify(remote.avatar)) {
         const pos = remote.character.group.position.clone();
@@ -4591,16 +4618,20 @@ async function joinWorld() {
       window.VoxGame?.handleRemoteEvent?.('emote', payload); })
     .on('broadcast', { event: 'command-effect' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('command-effect', payload))
     .on('broadcast', { event: 'vox-ping' }, ({ payload }) => {
-      if(payload?.from && payload.from!==currentUser.id)
+      if(payload?.from && payload.from!==myNetId())
         worldChannel.send({type:'broadcast',event:'vox-pong',payload:{to:payload.from,t:payload.t}}); })
     .on('broadcast', { event: 'vox-pong' }, ({ payload }) => {
-      if(payload?.to===currentUser.id && payload.t)
+      if(payload?.to===myNetId() && payload.t)
         window.__voxPing = Math.max(1, Math.round((performance.now()-payload.t)/2)); })
     .on('presence', { event: 'leave' }, ({ leftPresences }) => {
       for (const presence of leftPresences || []) removeRemotePlayer(presence.key);
     });
   await new Promise((resolve) => {
     worldChannel.subscribe(async (status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        addChatMessage('Voxemere', 'Multiplayer connection hiccup — retrying…');
+        setTimeout(() => { if (!joinedWorld) { worldChannel = null; joinWorld(); } }, 3000);
+        resolve(); return; }
       if (status === 'SUBSCRIBED') {
         joinedWorld = true;
         document.body.classList.add('multiplayer');
@@ -4609,7 +4640,7 @@ async function joinWorld() {
         updateOnlinePanel();
         window.__voxJoinedAt=performance.now(); addChatMessage('Voxemere', 'You joined the world.');
         window.__voxPingTimer = setInterval(()=>{ if(joinedWorld&&worldChannel)
-          worldChannel.send({type:'broadcast',event:'vox-ping',payload:{from:currentUser.id,t:performance.now()}}); },5000);
+          worldChannel.send({type:'broadcast',event:'vox-ping',payload:{from:myNetId(),t:performance.now()}}); },5000);
         resolve();
       }
     });
@@ -4691,11 +4722,11 @@ chatForm.addEventListener('submit', async (e) => {
     chatInput.blur();
     return;
   }
-  if (!joinedWorld) return;
   addChatMessage(myUsername, text);
+  if (!joinedWorld) { chatInput.blur(); return; }
   await worldChannel.send({
     type: 'broadcast', event: 'chat',
-    payload: { id: currentUser.id, username: myUsername, text }
+    payload: { id: myNetId(), username: myUsername, text }
   });
   chatInput.blur();
 });
@@ -4743,7 +4774,7 @@ function updateMultiplayer(dt) {
     worldChannel.send({
       type: 'broadcast', event: 'state',
       payload: {
-        id: currentUser.id,
+        id: myNetId(),
         username: myUsername,
         avatar: myAvatar, locatorColour: window.VoxLocatorColour?.get(),
         pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z },
@@ -5022,6 +5053,32 @@ renderXP();
   i.value=locatorColourFor(myUsername,myLocatorColour);
   i.addEventListener('input',()=>window.VoxLocatorColour.set(i.value));})();
 
+// ---- save export / import (JSON, device-to-device) ----
+window.VoxSave = {
+  exportData() { const data = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i);
+      if (/^(vox|voxemere-)/.test(k) && !/auth|email/.test(k)) data[k] = localStorage.getItem(k); }
+    return { game: 'voxemere', version: VOXEMERE_VERSION, exportedAt: new Date().toISOString(), data }; },
+  importData(obj) { if (!obj || obj.game !== 'voxemere' || !obj.data) throw new Error('not a Voxemere save');
+    let n = 0; for (const [k, v] of Object.entries(obj.data))
+      if (/^(vox|voxemere-)/.test(k) && !/auth|email/.test(k) && typeof v === 'string') { localStorage.setItem(k, v); n++; }
+    return n; }
+};
+document.getElementById('save-export')?.addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(window.VoxSave.exportData(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `voxemere-save-${new Date().toISOString().slice(0,10)}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  addChatMessage?.('Voxemere', 'Save exported.'); });
+document.getElementById('save-import')?.addEventListener('click', () =>
+  document.getElementById('save-import-input')?.click());
+document.getElementById('save-import-input')?.addEventListener('change', async (e) => {
+  const f = e.target.files?.[0]; if (!f) return;
+  try { const n = window.VoxSave.importData(JSON.parse(await f.text()));
+    addChatMessage?.('Voxemere', `Save imported (${n} entries) — reloading…`);
+    setTimeout(() => location.reload(), 600);
+  } catch (err) { addChatMessage?.('Voxemere', 'Import failed: ' + (err.message || err)); } });
+
 // Clean URL: strip ?v= cache-bust param after load (plain URL always works)
 try { const u = new URL(location.href);
   if (u.searchParams.has('v')) { u.searchParams.delete('v');
@@ -5037,7 +5094,7 @@ async function checkForUpdate() {
     window.__voxLatestVersion = version;
     let dismissed=null; try{ dismissed=localStorage.getItem('vox-update-dismissed'); }catch{}
     if (version && version !== RUNNING_VERSION && dismissed !== version) {
-      document.getElementById('update-banner')?.classList.remove('hidden');
+      const b=document.getElementById('update-banner'); if(b){b.firstChild.textContent=`Update ${version} available — tap to reload`;b.classList.remove('hidden');}
     } else document.getElementById('update-banner')?.classList.add('hidden');
   } catch { /* offline / file:// — ignore */ }
 }
@@ -5057,7 +5114,7 @@ document.getElementById('update-banner')?.addEventListener('click', (e) => {
   e.preventDefault(); forceUpdateReload();
 });
 checkForUpdate();
-setInterval(checkForUpdate, 5 * 60 * 1000);
+setInterval(checkForUpdate, 60 * 1000);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') checkForUpdate();
 });
