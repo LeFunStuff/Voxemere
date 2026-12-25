@@ -160,6 +160,10 @@ export const BLOCKS = {
   57: { name: 'golden shovel',  tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'shovel', tier: 'gold' },
   58: { name: 'golden sword',   tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'sword', tier: 'gold' },
   59: { name: 'golden apple',   tiles: { top: 7,  side: 7,  bottom: 7  }, solid: false, opaque: false, item: true, food: 4 },
+  60: { name: 'string',         tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  61: { name: 'bow',            tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false, item: true, tool: 'bow', tier: 'bow' },
+  62: { name: 'arrow',          tiles: { top: 4,  side: 4,  bottom: 4  }, solid: false, opaque: false, item: true },
+  63: { name: 'flint',          tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
