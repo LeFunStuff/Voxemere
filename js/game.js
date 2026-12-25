@@ -257,6 +257,7 @@ export function damage(n, by = 'the world', opts = {}) {
     n -= absorbed;
   }
   state.health = Math.max(0, state.health - n);
+  state.regenTick = now; // regen timer restarts after damage (no instant +1)
   renderHearts();
   state.hooks.onHurt?.(n + absorbed, by);
   if (state.health <= 0) die(by);
@@ -504,7 +505,7 @@ export function handleRemoteEvent(event, payload = {}) {
       if (block.knockback) state.hooks.applyKnockback?.(block.knockback);
       return;
     }
-    damage(payload.amount || 2, payload.attacker || payload.by || 'a player');
+    damage(Math.max(0, Math.min(20, payload.amount || 2)), payload.attacker || payload.by || 'a player');
     if (payload.knockback) state.hooks.applyKnockback?.(payload.knockback);
   } else if (event === 'death') {
     killFeed(`☠️ ${payload.username || 'A player'} was slain by ${payload.killer || payload.by || 'the world'}`);
@@ -693,6 +694,7 @@ const BLOCK_IDS = {
   carrot: 133, carrots: 133, potato: 134, potatoes: 134, 'baked potato': 135,
   'young carrots': 136, 'growing carrots': 137, 'mature carrots': 138,
   'young potatoes': 139, 'growing potatoes': 140, 'mature potatoes': 141,
+  'rotten flesh': 142,
   'leather helmet': 120, 'leather chestplate': 121, 'leather leggings': 122,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
@@ -702,7 +704,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 141 ? id : null;
+  return String(id) === n && id >= 0 && id <= 142 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -864,7 +866,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false ? `Unknown block: ${block}`
@@ -902,7 +904,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
@@ -1398,8 +1400,10 @@ export function runCommand(raw) {
     }
     case 'summon': {
       const what = (args[0] || '').toLowerCase().replace(/^minecraft:/, '');
-      const icons = { sheep: '🐑', pig: '🐷', cow: '🐄', chicken: '🐔' };
-      if (!icons[what]) { say('Usage: /summon sheep|pig|cow|chicken'); return true; }
+      const icons = { sheep: '🐑', pig: '🐷', cow: '🐄', chicken: '🐔', zombie: '🧟' };
+      if (!icons[what]) { say('Usage: /summon sheep|pig|cow|chicken|zombie'); return true; }
+      if (what === 'zombie' && state.difficulty === 'peaceful') {
+        say('🧟 Zombies cannot exist on peaceful difficulty.'); return true; }
       const n = state.hooks.summonMob?.(what) ?? state.hooks.summonSheep?.();
       say(n ? `Summoned a ${what} ${icons[what]}` : `Could not summon a ${what} here.`);
       return true;
@@ -1466,7 +1470,8 @@ export function initVoxGame(hooks = {}) {
     armourPoints, absorption, renderHud: renderHearts,
     applyEffect, clearEffects, effects: () => window.VoxEffects.list(), setWeather, weather: () => state.weather, showTitle,
     runCommand, handleRemoteEvent, killFeed, score, EMOTES, gamemode, isCreative, setGamemode, onGamemodeChange, resolveTarget,
-    onLand, onVoidRespawn, onChat, exportState, importState, setSpawnpoint, spawnpoint, commands: COMMANDS
+    onLand, onVoidRespawn, onChat, exportState, importState, setSpawnpoint, spawnpoint, commands: COMMANDS,
+    difficulty: () => state.difficulty
   };
   return window.VoxGame;
 }
@@ -1513,7 +1518,7 @@ export const COMMANDS = [
   ['team', '/team join|leave <name>', 'Manage team'],
   ['worldborder', '/worldborder set <size>', 'World border'],
   ['locate', '/locate spawn|water|lava|tree|glow', 'Locate the nearest feature'],
-  ['summon', '/summon sheep|pig|cow|chicken', 'Summon a passive mob'],
+  ['summon', '/summon sheep|pig|cow|chicken|zombie', 'Summon a mob'],
   ['version', '/version', 'Show Voxemere version']
 ].map(([name, usage, description]) => ({ name, usage, description }));
 
