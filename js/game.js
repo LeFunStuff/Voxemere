@@ -636,7 +636,7 @@ export function handleRemoteEvent(event, payload = {}) {
     else if (payload.effect === 'kill') damage(MAX_HEALTH, payload.by || 'a command', { force: true });
     else if (payload.effect === 'enchant')
       window.VoxEnchant?.setHeld?.(String(payload.name || ''), payload.level | 0);
-    else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21, 79, 95, 96, 97, 102, 103, 104, 106, 107, 108, 110, 111, 112, 114, 115, 136, 137, 138, 139, 140, 141].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
+    else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21, 79, 95, 96, 97, 102, 103, 104, 106, 107, 108, 110, 111, 112, 114, 115, 136, 137, 138, 139, 140, 141, 163, 164, 165, 167, 168, 170, 171, 173, 174, 175, 177, 178].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
     else if (payload.effect === 'gamemode' && payload.mode) setGamemode(payload.mode);
     else if (payload.effect === 'tp' && payload.pos) {
       state.hooks.teleport?.(payload.pos.x, payload.pos.y, payload.pos.z);
@@ -808,6 +808,10 @@ const BLOCK_IDS = {
   door: 101, 'oak door': 101, 'open oak door': 102,
   trapdoor: 105, 'oak trapdoor': 105, 'open oak trapdoor': 106,
   stairs: 109, 'oak stairs': 109, slab: 113, 'oak slab': 113,
+  'stone bricks': 161, 'stone brick': 161, 'stone brick stairs': 162,
+  'stone brick slab': 166, 'stone slab': 169, 'smooth stone slab': 169,
+  'cobblestone stairs': 172, 'cobble stairs': 172,
+  'cobblestone slab': 176, 'cobble slab': 176,
   shears: 116, leather: 117, mutton: 118, 'cooked mutton': 119,
   'leather cap': 120, 'leather tunic': 121, 'leather pants': 122, 'leather boots': 123,
   porkchop: 124, 'cooked porkchop': 125, beef: 126, 'cooked beef': 127,
@@ -832,7 +836,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (Object.hasOwn(BLOCK_IDS, n)) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 160 ? id : null;
+  return String(id) === n && id >= 0 && id <= 178 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -994,11 +998,11 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
-        say(done === false ? `Unknown block: ${block}`
-          : `Filled ${volume} blocks with ${block}`);
+        say(done === false || done?.ok === false ? `Could not fill with ${block}`
+          : `Filled ${done?.count ?? volume} blocks with ${block}`);
       } else if (window.VoxWorld?.setBlock) {
         if (volume > 4096) {
           say('Bulk fill hook not ready yet — keep fills under 4096 blocks');
@@ -1032,7 +1036,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
@@ -1116,10 +1120,8 @@ export function runCommand(raw) {
       if ([95, 96, 97, 136, 137, 138, 139, 140, 141].includes(blockId(block))) { say('Cannot give a crop — give wheat_seeds, carrot or potato and plant them on farmland'); return true; }
       if ([102, 103, 104].includes(blockId(block))) { say('Cannot give an open/rotated door — give oak_door'); return true; }
       if ([106, 107, 108].includes(blockId(block))) { say('Cannot give an open/rotated trapdoor — give oak_trapdoor'); return true; }
-      if ([110, 111, 112].includes(blockId(block))) { say('Cannot give a rotated stair — give oak_stairs'); return true; }
-      if ([114, 115].includes(blockId(block))) { say('Cannot give a top/double slab — give oak_slab'); return true; }
-      if ([110, 111, 112].includes(blockId(block))) { say('Cannot give a rotated stair — give oak_stairs'); return true; }
-      if ([114, 115].includes(blockId(block))) { say('Cannot give a top/double slab — give oak_slab'); return true; }
+      if ([110, 111, 112, 163, 164, 165, 173, 174, 175].includes(blockId(block))) { say('Cannot give a rotated stair — give the stairs item'); return true; }
+      if ([114, 115, 167, 168, 170, 171, 177, 178].includes(blockId(block))) { say('Cannot give a top/double slab — give the slab item'); return true; }
       if (target && target.id === 'all') {
         state.hooks.sendCommandEffect?.('all', 'give', { block, count });
         state.hooks.give?.(block, count);
