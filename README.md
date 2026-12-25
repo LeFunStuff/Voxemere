@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.20**
+**Version 0.0.0.21**
 
 ## Play
 
@@ -11,6 +11,17 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 You can always play as a guest. Log in with an account for multiplayer
 and a saved avatar.
+
+## What's new in 0.0.0.21
+
+- Lighting: blue moonlight + brighter hemisphere floor so nights stay
+  readable on a phone, brighter cave/canopy sky-exposure floor, wider
+  and stronger glow-block light pools, tighter shadow frustum with
+  grid-snapped shadow camera (less shimmer, sharper shadows).
+- Performance: chunk mesher no longer allocates per visible face
+  (precomputed tangents, scratch AO/glow/column buffers), no per-frame
+  colour allocations, ambient motes update at half rate and are smaller,
+  underwater overlay only touches the DOM on change.
 
 ## What's new in 0.0.0.20
 

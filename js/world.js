@@ -267,6 +267,8 @@ const FACES = [
   { dir: [0, 0, -1], shade: 0.70, kind: 'side',   corners: [[1, 0, 0], [0, 0, 0], [1, 1, 0], [0, 1, 0]] },
   { dir: [0, 0,  1], shade: 0.70, kind: 'side',   corners: [[0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]] },
 ];
+for (const f of FACES) f.tang = [0, 1, 2].filter(a => f.dir[a] === 0);
+const AO_F = [0.52, 0.70, 0.85, 1.0];
 function tileUV(tile, u, v) {
   const col = tile % 4, row = Math.floor(tile / 4);
   const inset = 0.5 / 64; // half-texel inset against atlas bleeding
@@ -480,12 +482,14 @@ export function createWorld(opts = {}) {
     // Faces far below their column top (caves, under canopy/platforms)
     // darken; exposed terrace risers and beaches stay full-bright. This
     // replaces the old absolute-y depth gradient that darkened lowlands.
-    const glowPts = [];
+    const glowPts = meshChunk.glow || (meshChunk.glow = []);
+    glowPts.length = 0; // flat xyz triples, scratch reused across rebuilds
     for (let y = 0; y <= Math.min(chunk.maxY ?? 0, WORLD_HEIGHT - 1); y++)
       for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++)
-        if (data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] === 12 && glowPts.length < 96)
-          glowPts.push([lx + 0.5, y + 0.5, lz + 0.5]);
-    const colTop = new Int16Array((CHUNK_SIZE + 2) * (CHUNK_SIZE + 2));
+        if (data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] === 12 && glowPts.length < 192)
+          glowPts.push(lx + 0.5, y + 0.5, lz + 0.5);
+    const colTop = meshChunk.colTop || (meshChunk.colTop = new Int16Array((CHUNK_SIZE + 2) * (CHUNK_SIZE + 2)));
+    const ao = meshChunk.ao || (meshChunk.ao = [0, 0, 0, 0]);
     for (let lz = -1; lz <= CHUNK_SIZE; lz++) for (let lx = -1; lx <= CHUNK_SIZE; lx++) {
       let top = -1;
       for (let y = WORLD_HEIGHT - 1; y >= 0; y--) {
@@ -515,24 +519,23 @@ export function createWorld(opts = {}) {
             let tile = def.tiles[face.kind];
             // Baked per-vertex ambient occlusion (Minecraft-style corner
             // darkening): neighbours in the face plane occlude the vertex.
-            const aoF = [0.52, 0.70, 0.85, 1.0];
-            const tang = [0,1,2].filter(a => face.dir[a] === 0);
-            const nb = [lx + face.dir[0], y + face.dir[1], lz + face.dir[2]];
-            const opaqueAt = (c) => { const n = local(c[0], c[1], c[2]);
-              return !!(n && BLOCKS[n] && BLOCKS[n].opaque); };
-            const ao = face.corners.map(c => {
-              const s1 = c[tang[0]] ? 1 : -1, s2 = c[tang[1]] ? 1 : -1;
-              const a = [...nb]; a[tang[0]] += s1;
-              const b2 = [...nb]; b2[tang[1]] += s2;
-              const cc = [...nb]; cc[tang[0]] += s1; cc[tang[1]] += s2;
-              const o1 = opaqueAt(a), o2 = opaqueAt(b2), oc = opaqueAt(cc);
-              return aoF[(o1 && o2) ? 0 : 3 - (o1 + o2 + oc)];
-            });
+            const t0 = face.tang[0], t1 = face.tang[1];
+            const nx = lx + face.dir[0], ny = y + face.dir[1], nz = lz + face.dir[2];
+            for (let ci2 = 0; ci2 < 4; ci2++) {
+              const c = face.corners[ci2];
+              const s1 = c[t0] ? 1 : -1, s2 = c[t1] ? 1 : -1;
+              const a = [nx, ny, nz]; a[t0] += s1;
+              const b2 = [nx, ny, nz]; b2[t1] += s2;
+              const cc = [nx, ny, nz]; cc[t0] += s1; cc[t1] += s2;
+              const na = local(a[0], a[1], a[2]), nb2 = local(b2[0], b2[1], b2[2]), nc = local(cc[0], cc[1], cc[2]);
+              const o1 = !!(na && BLOCKS[na].opaque), o2 = !!(nb2 && BLOCKS[nb2].opaque), oc = !!(nc && BLOCKS[nc].opaque);
+              ao[ci2] = AO_F[(o1 && o2) ? 0 : 3 - (o1 + o2 + oc)];
+            }
             // Depth gradient: underground/cave faces darken with depth;
             // glow blocks stay warm-bright (emissive feel, no extra lights).
             const topHere = colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)];
             const depthBelow = Math.max(0, topHere - y);
-            const skyF = b === 12 ? 1 : Math.max(0.34, 1 - depthBelow * 0.11);
+            const skyF = b === 12 ? 1 : Math.max(0.40, 1 - depthBelow * 0.10);
             const shade = (b === 12 ? 1.4 : face.shade) * skyF;
             // Per-block tint: subtle deterministic jitter kills the flat
             // tiled look; grass/leaves get biome patch hue (yellow-green
@@ -569,12 +572,12 @@ export function createWorld(opts = {}) {
             }
             if (glowPts.length && b !== 12) {
               let glow = 0;
-              for (const gp of glowPts) {
-                const dx = gp[0] - (lx + 0.5), dy = gp[1] - (y + 0.5), dz = gp[2] - (lz + 0.5);
+              for (let gi = 0; gi < glowPts.length; gi += 3) {
+                const dx = glowPts[gi] - (lx + 0.5), dy = glowPts[gi + 1] - (y + 0.5), dz = glowPts[gi + 2] - (lz + 0.5);
                 const d2 = dx * dx + dy * dy + dz * dz;
-                if (d2 < 49) glow = Math.max(glow, 1 - Math.sqrt(d2) / 7);
+                if (d2 < 64) glow = Math.max(glow, 1 - Math.sqrt(d2) / 8);
               }
-              if (glow > 0) { const g = glow * glow * 0.85;
+              if (glow > 0) { const g = glow * glow * 1.0;
                 tr += g; tg += g * 0.72; tb += g * 0.38; }
             }
             if (vCount + 4 > cap) grow();
@@ -1148,7 +1151,7 @@ export function createWorld(opts = {}) {
     } catch (e) { console.info('[VoxWorld] sky extras unavailable:', e && e.message); }
   }
   const SKY = {
-    day: [0.53, 0.78, 0.98], sunset: [0.98, 0.55, 0.30], night: [0.08, 0.11, 0.24],
+    day: [0.53, 0.78, 0.98], sunset: [0.98, 0.55, 0.30], night: [0.10, 0.15, 0.30],
   };
   let daylightCycle = true, frozenTime = null, worldBorder = null;
   function timeOfDay() {
@@ -1194,18 +1197,22 @@ export function createWorld(opts = {}) {
     const sunDir = { x: Math.cos(ang), y: elev, z: 0.35 };
     const dl = Math.hypot(sunDir.x, sunDir.y, sunDir.z);
     sunDir.x /= dl; sunDir.y /= dl; sunDir.z /= dl;
+    // Snap shadow camera anchor to a 0.5 grid: stops shadow-edge shimmer
+    // while walking (texel swimming) at zero cost.
+    const sx = Math.round(p.x * 2) / 2, sy = Math.round(p.y * 2) / 2, sz = Math.round(p.z * 2) / 2;
     if (lights.sun) {
-      lights.sun.intensity = 0.28 + dayF * 1.55;
-      if (lights.sun.color) lights.sun.color.setRGB(1, lerp(0.55, 0.97, dayF), lerp(0.35, 0.9, dayF));
-      lights.sun.position.set(p.x + sunDir.x * 90, p.y + Math.max(sunDir.y, 0.06) * 90, p.z + sunDir.z * 90);
+      lights.sun.intensity = 0.42 + dayF * 1.45; // blue moonlight floor at night
+      if (lights.sun.color) lights.sun.color.setRGB(
+        lerp(0.55, 1, dayF), lerp(0.65, 0.97, dayF), lerp(0.95, 0.9, dayF));
+      lights.sun.position.set(sx + sunDir.x * 90, sy + Math.max(sunDir.y, 0.06) * 90, sz + sunDir.z * 90);
       if (lights.sun.target) {
-        lights.sun.target.position.set(p.x, p.y, p.z);
+        lights.sun.target.position.set(sx, sy, sz);
         if (scene && lights.sun.target.parent !== scene) { try { scene.add(lights.sun.target); } catch (e) {} }
         if (lights.sun.target.updateMatrixWorld) lights.sun.target.updateMatrixWorld();
       }
     }
     if (lights.hemi) {
-      lights.hemi.intensity = 0.34 + dayF * 0.42;
+      lights.hemi.intensity = 0.46 + dayF * 0.34;
       if (lights.hemi.color) lights.hemi.color.setRGB(
         lerp(0.35, 0.75, dayF), lerp(0.42, 0.89, dayF), lerp(0.65, 1.0, dayF));
       if (lights.hemi.groundColor) lights.hemi.groundColor.setRGB(
