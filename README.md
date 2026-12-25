@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.45**
+**Version 0.0.0.46**
 
 ## Play
 
@@ -11,6 +11,24 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.46
+
+- Chat toasts are back on screen: a close-button CSS rule had quietly
+  switched the chat box to relative positioning, so messages rendered
+  off the top of the screen on desktop and floated mid-screen on touch.
+  Toasts now sit bottom-left above the hearts on desktop and top-left
+  under the buttons on touch; the open-chat input sits just above the
+  hearts row and the hint hides while chat is open.
+- Enter opens chat, like Minecraft (the help panel already said so;
+  T and / still work too).
+- Hint bar trimmed (no more duplicated sprint/camera entries), capped
+  in width and raised clear of the hearts/hunger/hotbar row.
+- Inventory search focuses itself when you open the inventory on
+  desktop, so you can just type; reopening never keeps a stale query
+  dimming your slots.
+- Character body bob/lean now eases like the limbs instead of snapping
+  when you start or stop moving.
 
 ## What's new in 0.0.0.45
 
