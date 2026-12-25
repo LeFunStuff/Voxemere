@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.108</title>
+<title>Voxemere 0.0.0.109</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1368,6 +1368,10 @@ body.menu-open .inv-slot.empty,.hot-slot.empty{background-image:none!important;b
 .inv-slot{position:relative}
 #inv-hotbar .inv-slot.selected{outline:3px solid #fff;outline-offset:-3px}
 body.menu-open #vox-hearts{display:none!important}
+body.menu-open #vox-scoreboard{display:none!important}
+.online-score{color:#ffd75e}
+body.menu-open #vox-scoreboard{display:none!important}
+.online-score{color:#ffd75e}
 /* 0.0.0.32 chat toasts above hotbar/hearts/XP, never over them */
 body:not(.chat-open) #chat-box{left:max(10px,var(--sal))!important;right:auto!important;transform:none!important;bottom:calc(var(--sab) + var(--slot) + 58px)!important;width:min(360px,72vw)!important;z-index:33!important;pointer-events:none!important}
 body:not(.chat-open) #chat-log{max-height:118px;overflow:hidden;justify-content:flex-end;margin-bottom:0!important}
@@ -1507,7 +1511,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.108</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.109</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1578,7 +1582,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.108</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.109</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1673,7 +1677,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.108 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.109 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1716,7 +1720,7 @@ body.menu-open #offhand-hud,body.inventory-open #offhand-hud{display:none!import
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.108';
+<script>window.__VOX_VERSION='0.0.0.109';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1739,7 +1743,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
   await import(`./assets/atlas-hyperreal.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.108';
+const VOXEMERE_VERSION = '0.0.0.109';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -8160,14 +8164,17 @@ function flashSheep(sh) {
 // Loot belongs to the player who killed/sheared, not the sheep's
 // owner (audit 0.0.0.67): drops are client-local, so a remote actor
 // gets a 'loot' packet and spawns them on their own client.
-function deliverSheepLoot(sh, drops, xp, msg, actorId) {
+function deliverSheepLoot(sh, drops, xp, msg, actorId, kill = false) {
   const { x, y, z } = sh.pos;
+  // totalKillCount (0.0.0.109): only a credited kill counts — not
+  // shearing, not environmental death (actorId null).
+  if (kill && actorId === myNetId()) window.VoxGame?.recordMobKill?.();
   if (!actorId || actorId === myNetId()) {
     for (const [id, n] of drops) spawnDrop(x, y + 0.5, z, id, n);
     if (actorId) { if (xp) window.VoxXP?.gain?.(xp); if (msg) addChatMessage('Voxemere', msg); }
   } else {
     window.VoxHandles?.broadcast?.('mob', { kind: 'loot', id: sh.id,
-      owner: sh.owner, to: actorId, pos: { x, y, z }, drops, xp, msg });
+      owner: sh.owner, to: actorId, pos: { x, y, z }, drops, xp, msg, kill });
   }
 }
 function killSheep(sh, byArrow = false, actorId = myNetId()) {
@@ -8176,7 +8183,7 @@ function killSheep(sh, byArrow = false, actorId = myNetId()) {
   if (sh.baby) { // babies drop no loot (Minecraft)
     spawnParticles(Math.floor(x), Math.floor(y + 0.5), Math.floor(z), 98);
     deliverSheepLoot(sh, [], 0,
-      `${MOB_TYPES[sh.type].icon} Baby ${sh.type} slain${byArrow ? ' by your arrow' : ''}`, actorId);
+      `${MOB_TYPES[sh.type].icon} Baby ${sh.type} slain${byArrow ? ' by your arrow' : ''}`, actorId, true);
     sheepBroadcast('death', sh); removeSheep(sh); return;
   }
   let meat = 'mutton';
@@ -8219,7 +8226,7 @@ function killSheep(sh, byArrow = false, actorId = myNetId()) {
   const name = sh.type[0].toUpperCase() + sh.type.slice(1);
   deliverSheepLoot(sh, drops.filter(([, n]) => n > 0),
     sh.type === 'villager' ? 0 : MOB_TYPES[sh.type].hostile ? 5 : 1 + Math.floor(Math.random() * 3), // hostile XP 5, villager 0 (Minecraft)
-    `${MOB_TYPES[sh.type].icon} ${name} slain${byArrow ? ' by your arrow' : ''} (+${meat})`, actorId);
+    `${MOB_TYPES[sh.type].icon} ${name} slain${byArrow ? ' by your arrow' : ''} (+${meat})`, actorId, true);
   sheepBroadcast('death', sh);
   removeSheep(sh);
 }
@@ -8372,7 +8379,9 @@ function doExplosion(cx, cy, cz, power = 3, attacker = 'a creeper', opts = {}) {
     if (h) pending.push(() => {
       const block = shieldBlockHit({ amount: h.dmg, knockback: h.kb, weapon: 0 });
       if (block?.blocked) window.VoxHandles?.applyKnockback?.(block.knockback);
-      else { window.VoxGame?.damage?.(h.dmg, attacker);
+      else { window.VoxGame?.damage?.(h.dmg, attacker,
+          opts.actorId ? { cause: 'player', attackerId: opts.actorId,
+            attackerName: attacker } : {});
         window.VoxHandles?.applyKnockback?.(h.kb); }
     });
   }
@@ -8382,13 +8391,15 @@ function doExplosion(cx, cy, cz, power = 3, attacker = 'a creeper', opts = {}) {
       const p = r.character.group.position;
       const h = hit(p.x, p.y, p.z, 1.8);
       if (h) pending.push(() => window.VoxHandles?.sendEvent?.('damage', { target: r.id,
-        amount: Math.min(20, h.dmg), knockback: h.kb, weapon: 0, attacker }));
+        amount: Math.min(20, h.dmg), knockback: h.kb, weapon: 0, attacker,
+        attackerId: opts.actorId || null }));
     }
   for (const m of [...sheepFlock.values()]) { // other mobs caught in the blast
     const mh = (m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper' || m.type === 'villager') ? 1.9
       : m.type === 'spider' ? 0.9 : 1.0;
     const h = hit(m.pos.x, m.pos.y, m.pos.z, m.baby ? mh / 2 : mh);
-    if (h) pending.push(() => damageSheep(m, h.dmg, h.kb, false, null));
+    if (h) pending.push(() => damageSheep(m, h.dmg, h.kb, false,
+      opts.actorId || null));
   }
   // 3) Now tear the crater, prime chained TNT, scatter drops, hurt.
   if (cells.length) world.setBlocks(cells, { broadcast: true });
@@ -8490,7 +8501,8 @@ function updatePrimedTnt(dt) {
       // Primer detonates; if they disconnected mid-fuse, a remaining
       // client takes over so the TNT isn't a silent dud.
       if (t.owner === myNetId() || !ownerHere)
-        doExplosion(t.pos.x, t.pos.y + 0.5, t.pos.z, 4, 'TNT', { alwaysGrief: true });
+        doExplosion(t.pos.x, t.pos.y + 0.5, t.pos.z, 4, 'TNT',
+          { alwaysGrief: true, actorId: t.owner || null });
     }
   }
 }
@@ -9389,6 +9401,7 @@ window.VoxMobs = {
           const [id, n] = Array.isArray(entry) ? entry : [];
           if (BLOCKS[id] && Number.isFinite(n) && n > 0) spawnDrop(p.pos.x, p.pos.y + 0.5, p.pos.z, id, Math.min(64, n)); }
         if (p.xp) window.VoxXP?.gain?.(Math.min(10, p.xp));
+        if (p.kill) window.VoxGame?.recordMobKill?.();
         if (p.msg) addChatMessage('Voxemere', String(p.msg).slice(0, 120));
       }
       return;
@@ -11261,6 +11274,7 @@ const voxGameHooks = {
       pos: { x: r.character.group.position.x, y: r.character.group.position.y,
              z: r.character.group.position.z },
       tags: r.tags || [], team: r.team || null, scores: r.scores || {},
+      health: r.health ?? null, dead: Boolean(r.dead),
       level: r.level || 0, gamemode: r.gamemode || 'survival'
     }))
   ],
@@ -11275,20 +11289,24 @@ const voxGameHooks = {
   // VoxGame.handleRemoteEvent('command-effect', payload), game.js applies
   // it only when payload.target matches its myId (or 'all').
   sendCommandEffect: (target, effect, data = {}) => {
-    if (joinedWorld && worldChannel) {
+    if (!joinedWorld || !worldChannel) return false;
+    try {
       worldChannel.send({ type: 'broadcast', event: 'command-effect',
         payload: { id: myNetId(), username: myUsername, by: myUsername,
           target, effect, ...data } });
-    }
+      return true;
+    } catch { return false; }
   },
   seed: () => 1337,
   sendEvent: (event, payload) => {
-    if (joinedWorld && worldChannel) {
+    if (!joinedWorld || !worldChannel) return false;
+    try {
       // Payload fields win for attribution (attacker/killer/by on
       // damage/death must survive); shell only fills identity defaults.
       worldChannel.send({ type: 'broadcast', event,
         payload: { id: myNetId(), username: myUsername, by: myUsername, ...payload } });
-    }
+      return true;
+    } catch { return false; }
   },
   myId: () => myNetId(),
   raycastPlayer: () => {
@@ -11398,10 +11416,27 @@ const voxUIHooks = {
     document.exitPointerLock?.();
     leaveWorld();
   },
-  players: () => [
-    { username: myUsername, health: window.VoxGame?.health?.() ?? null, ping: window.__voxPing ?? null, gamemode: window.VoxGame?.gamemode?.() || (creativeMode ? 'creative' : 'survival') },
-    ...[...remotePlayers.values()].map((r) => ({ username: r.username, health: r.health ?? null, ping: r.ping ?? null }))
-  ]
+  players: () => {
+    const G = window.VoxGame;
+    const listObj = G?.displayObjective?.('list') || null;
+    const criterion = listObj ? G?.scoreboardInfo?.().objectives?.[listObj] : null;
+    const row = (base, playerLike, team) => ({ ...base,
+      teamColour: G?.teamColour?.(team) || null,
+      listObjective: listObj, listCriterion: criterion,
+      listScore: listObj ? G?.objectiveScore?.(playerLike, listObj) : null });
+    const mine = G?.meta?.() || {};
+    return [
+      row({ username: myUsername, health: G?.health?.() ?? null,
+        dead: Boolean(G?.isDead?.()), ping: window.__voxPing ?? null,
+        gamemode: G?.gamemode?.() || (creativeMode ? 'creative' : 'survival') },
+        { self: true, health: G?.health?.() ?? null, scores: mine.scores || {} },
+        mine.team),
+      ...[...remotePlayers.values()].map((r) => row(
+        { username: r.username, health: r.health ?? null,
+          dead: Boolean(r.dead), ping: r.ping ?? null,
+          gamemode: r.gamemode || null }, r, r.team))
+    ];
+  }
 };
 window.VoxHandles.sendEvent = voxGameHooks.sendEvent;
 import(`./js/game.js?t=${FRESH}`).then((m) => m.initVoxGame?.(voxGameHooks))
@@ -11561,23 +11596,63 @@ logoutBtn.addEventListener('click', async () => {
   await refreshAuthUI();
 });
 
-function makeNameplate(name) {
+function makeNameplate(name, colour = null, subtitle = null) {
   const c = document.createElement('canvas');
-  c.width = 512; c.height = 128;
+  c.width = 512; c.height = subtitle ? 176 : 128;
   const g = c.getContext('2d');
   g.font = '900 54px system-ui, sans-serif';
-  const w = Math.min(500, g.measureText(name).width + 44);
+  let w = g.measureText(name).width + 44;
+  if (subtitle) {
+    g.font = '700 42px system-ui, sans-serif';
+    w = Math.max(w, g.measureText(subtitle).width + 44);
+  }
+  w = Math.min(500, w);
   g.fillStyle = 'rgba(18,38,58,0.62)';
-  g.beginPath(); g.roundRect((512 - w) / 2, 24, w, 80, 6); g.fill();
-  g.fillStyle = '#ffffff';
+  g.beginPath();
+  g.roundRect((512 - w) / 2, subtitle ? 12 : 24, w, subtitle ? 140 : 80, 6);
+  g.fill();
+  g.font = '900 54px system-ui, sans-serif';
+  g.fillStyle = colour || '#ffffff';
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(name, 256, 66, 470);
+  g.fillText(name, 256, subtitle ? 58 : 66, 470);
+  if (subtitle) {
+    g.font = '700 42px system-ui, sans-serif';
+    g.fillStyle = '#ffd75e';
+    g.fillText(subtitle, 256, 118, 470);
+  }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  sprite.scale.set(1.15, 0.29, 1);
+  sprite.scale.set(1.15, subtitle ? 0.4 : 0.29, 1);
+  sprite.userData.hRatio = subtitle ? 0.35 : 0.25;
   sprite.position.y = 2.02;
   return sprite;
+}
+// Redraw a remote player's plate when name/team colour/belowName
+// score changes (0.0.0.109; before this the plate was created once
+// and kept the join-time name forever — audit P2).
+function refreshRemotePlate(remote) {
+  const G = window.VoxGame;
+  const obj = G?.displayObjective?.('belowName') || null;
+  const score = obj ? G?.objectiveScore?.(remote, obj) : null;
+  const criterion = obj ? G?.scoreboardInfo?.().objectives?.[obj] : null;
+  const subtitle = obj && score !== null && score !== undefined
+    ? (criterion === 'health' ? `❤️ ${score}` : `${score} ${obj}`) : null;
+  const colour = G?.teamColour?.(remote.team) || null;
+  const sig = [remote.username || 'Player', colour || '', subtitle || '']
+    .join('|');
+  if (remote.plateSig === sig) return;
+  remote.plateSig = sig;
+  const old = remote.plate;
+  const plate = makeNameplate(remote.username || 'Player', colour, subtitle);
+  if (old) {
+    plate.position.copy(old.position);
+    plate.scale.copy(old.scale);
+    remote.character.group.remove(old);
+    old.material.map?.dispose(); old.material.dispose();
+  }
+  remote.character.group.add(plate);
+  remote.plate = plate;
 }
 
 function addChatMessage(username, text) {
@@ -11590,14 +11665,36 @@ function addChatMessage(username, text) {
   setTimeout(() => div.classList.add('fading'), 9000); // history kept for overlay
 }
 
-function updateOnlinePanel() {
+let onlinePanelAt = 0;
+function updateOnlinePanel(force = false) {
+  const now = performance.now();
+  if (!force && now - onlinePanelAt < 500) return;
+  onlinePanelAt = now;
   const names = [myUsername, ...[...remotePlayers.values()].map((r) => r.username)];
   onlineCount.textContent = joinedWorld ? `Online (${names.length})` : 'Offline';
-  const rows=[{username:myUsername,health:window.VoxGame?.health?.(),ping:window.__voxPing,locatorColour:window.VoxLocatorColour?.get()},
-    ...[...remotePlayers.values()].map(r=>({username:r.username,health:r.health,ping:r.ping,locatorColour:r.locatorColour}))];
+  const G = window.VoxGame;
+  const listObj = G?.displayObjective?.('list') || null;
+  const criterion = listObj ? G?.scoreboardInfo?.().objectives?.[listObj] : null;
+  const mine = G?.meta?.() || {};
+  const rows=[{username:myUsername,health:G?.health?.(),ping:window.__voxPing,
+      locatorColour:window.VoxLocatorColour?.get(), team:mine.team,
+      score:listObj ? G?.objectiveScore?.({self:true,health:G?.health?.(),
+        scores:mine.scores || {}}, listObj) : null},
+    ...[...remotePlayers.values()].map(r=>({username:r.username,health:r.health,
+      ping:r.ping,locatorColour:r.locatorColour,team:r.team,
+      score:listObj ? G?.objectiveScore?.(r, listObj) : null}))];
   onlineList.replaceChildren(...rows.map((r) => {
     const li = document.createElement('li');
-    li.innerHTML=`<span style="display:inline-block;width:9px;height:9px;margin-right:6px;border:1px solid #000;background:${typeof locatorColourFor==='function'?locatorColourFor(r.username,r.locatorColour):'#fff'}"></span>`; li.append(document.createTextNode(r.username + (r.health!=null?` ❤️${Math.ceil(r.health/2)}`:'') + (r.ping!=null?` · ${r.ping}ms`:'') ));
+    li.innerHTML=`<span style="display:inline-block;width:9px;height:9px;margin-right:6px;border:1px solid #000;background:${typeof locatorColourFor==='function'?locatorColourFor(r.username,r.locatorColour):'#fff'}"></span>`;
+    const name = document.createElement('span');
+    const teamColour = G?.teamColour?.(r.team);
+    if (teamColour) name.style.color = teamColour;
+    name.textContent = r.username;
+    li.append(name, document.createTextNode(
+      (r.health!=null?` ❤️${Math.ceil(r.health/2)}`:'') +
+      (listObj && r.score!==null && r.score!==undefined
+        ? ` · ${criterion==='health'?'❤️ ':''}${r.score}` : '') +
+      (r.ping!=null?` · ${r.ping}ms`:'')));
     return li;
   }));
 }
@@ -11622,7 +11719,7 @@ function ensureRemotePlayer(state) {
       lastSeen: performance.now()
     };
     remotePlayers.set(state.id, remote);
-    updateOnlinePanel();
+    updateOnlinePanel(true);
     if(joinedWorld && performance.now()-(window.__voxJoinedAt||0) > 4000)
       addChatMessage('Voxemere', `${remote.username} joined the world.`);
   }
@@ -11709,6 +11806,14 @@ async function joinWorld() {
         sum + ((Number.isInteger(id) && BLOCKS[id]?.armour?.slot === slot)
           ? BLOCKS[id].armour.points : 0), 0);
       remote.locatorColour=payload.locatorColour||remote.locatorColour; remote.health = payload.health ?? remote.health; remote.ping = payload.ping ?? remote.ping;
+      refreshRemotePlate(remote);
+      updateOnlinePanel(); // throttled inside
+      refreshRemotePlate(remote);
+      updateOnlinePanel(); // throttled inside
+      refreshRemotePlate(remote);
+      updateOnlinePanel(); // throttled inside
+      refreshRemotePlate(remote);
+      updateOnlinePanel(); // throttled inside
       if(payload.swingSeq!==undefined&&payload.swingSeq!==remote.swingSeq){remote.swingSeq=payload.swingSeq;triggerSwing(remote.character);}
       if(payload.hurtSeq!==undefined&&payload.hurtSeq!==remote.hurtSeq){remote.hurtSeq=payload.hurtSeq;triggerHurt(remote.character);}
       if(payload.emoteSeq!==undefined&&payload.emoteSeq!==remote.emoteSeq){remote.emoteSeq=payload.emoteSeq;if(payload.emote)triggerEmote(remote.character,payload.emote);}
@@ -11851,7 +11956,7 @@ async function joinWorld() {
         document.body.classList.add('multiplayer');
         onlinePanel.classList.remove('hidden');
         await worldChannel.track({ username: myUsername, avatar: myAvatar, locatorColour: window.VoxLocatorColour?.get() });
-        updateOnlinePanel();
+        updateOnlinePanel(true);
         window.__voxJoinedAt=performance.now();
         addChatMessage('Voxemere', reconnected ? 'Reconnected to the world.' : 'You joined the world.');
         // Ask peers for shared settings/chests (0.0.0.79); retry once
@@ -11990,7 +12095,7 @@ function updateMultiplayer(dt) {
     if (remote.plate) { // nameplate shrinks when close, caps when far
       const d = camera.position.distanceTo(remote.character.group.position);
       const sc = Math.min(1.15, Math.max(0.45, d * 0.16));
-      remote.plate.scale.set(sc, sc * 0.25, 1);
+      remote.plate.scale.set(sc, sc * (remote.plate.userData.hRatio || 0.25), 1);
       remote.plate.material.opacity = d > 40 ? 0 : 1;
     }
   }
@@ -12168,7 +12273,7 @@ window.visualViewport?.addEventListener('resize', onResize);
     return FALLBACK.map(([name, usage]) => ({ name, usage, description: '' }));
   }
   const SELECTORS = ['@s','@p','@a','@r','@n','@e'];
-  function argSuggestions(cmd, argIndex, partial) {
+  function argSuggestions(cmd, argIndex, partial, prev = []) {
     const players = () => { try { return voxGameHooks.onlineNames?.() || []; } catch { return []; } };
     const blocks = (forGive = false) => [...new Set(Object.entries(BLOCKS)
       .filter(([id, b]) => b.name !== 'air' && (forGive
@@ -12194,15 +12299,46 @@ window.visualViewport?.addEventListener('resize', onResize);
     else if (cmd === 'fill') list = argIndex>=6 ? blocks() : ['~'];
     else if (cmd === 'setblock') list = argIndex>=3 ? blocks() : ['~'];
     else if (['tp','teleport'].includes(cmd)) list = argIndex===0 ? [...SELECTORS, ...players()] : argIndex===1 ? [...SELECTORS, ...players(), '~ ~ ~'] : ['~'];
-    else if (cmd === 'scoreboard')
-      list = argIndex===0 ? ['objectives','players']
-        : argIndex===1 ? ['add','remove','list','setdisplay','set','get','reset']
-        : argIndex===2 ? [...SELECTORS, ...players(), 'sidebar'] : [];
+    else if (cmd === 'scoreboard') {
+      const info = window.VoxGame?.scoreboardInfo?.() ||
+        { objectives: {}, teams: [] };
+      const objectiveNames = Object.keys(info.objectives || {});
+      if (argIndex === 0) list = ['objectives','players'];
+      else if (prev[0] === 'objectives') {
+        if (argIndex === 1) list = ['add','remove','list','setdisplay'];
+        else if (argIndex === 2 && prev[1] === 'remove') list = objectiveNames;
+        else if (argIndex === 2 && prev[1] === 'setdisplay')
+          list = ['sidebar','list','belowName'];
+        else if (argIndex === 3 && prev[1] === 'add')
+          list = ['dummy','deathCount','playerKillCount','totalKillCount','health'];
+        else if (argIndex === 3 && prev[1] === 'setdisplay')
+          list = objectiveNames;
+      } else if (prev[0] === 'players') {
+        if (argIndex === 1) list = ['set','add','remove','get','reset','list'];
+        else if (argIndex === 2) list = [...SELECTORS, ...players()];
+        else if (argIndex === 3) list = objectiveNames;
+        else if (argIndex === 4) list = ['0','1','10','100'];
+      }
+    }
     else if (cmd === 'tag')
       list = argIndex===0 ? [...SELECTORS, ...players()]
-        : argIndex===1 ? ['add','remove','list'] : [];
-    else if (cmd === 'team')
-      list = argIndex===0 ? ['add','remove','join','leave','list'] : [];
+        : argIndex===1 ? ['add','remove','list']
+        : (window.VoxGame?.meta?.().tags || []);
+    else if (cmd === 'team') {
+      const teams = window.VoxGame?.scoreboardInfo?.().teams || [];
+      if (argIndex === 0) list = ['add','remove','join','leave','list','modify'];
+      else if (argIndex === 1 && ['remove','join','modify'].includes(prev[0]))
+        list = teams;
+      else if (argIndex === 1 && prev[0] === 'leave')
+        list = [...SELECTORS, ...players()];
+      else if (argIndex === 2 && prev[0] === 'modify') list = ['color','colour'];
+      else if (argIndex === 2 && prev[0] === 'join')
+        list = [...SELECTORS, ...players()];
+      else if (argIndex === 3 && prev[0] === 'modify')
+        list = ['black','dark_blue','dark_green','dark_aqua','dark_red',
+          'dark_purple','gold','gray','dark_gray','blue','green','aqua',
+          'red','light_purple','yellow','white','reset'];
+    }
     else if (cmd === 'playsound' && argIndex===0)
       list = ['click','levelup','hurt','death','respawn','chat','craft','error','pickup','baa','shear','break','place','jump','land'];
     else if (['heal','feed','kill','tell','msg','w','title','damage','spectate','clear','execute'].includes(cmd))
@@ -12225,7 +12361,8 @@ window.visualViewport?.addEventListener('resize', onResize);
       const found = meta().find((c) => c.name === cmd);
       const argIndex = parts.length - 2;
       const partial = v.endsWith(' ') ? '' : parts[parts.length - 1];
-      current = argSuggestions(cmd, argIndex, partial);
+      current = argSuggestions(cmd, argIndex, partial,
+        parts.slice(1, 1 + argIndex));
       if (!current.length && found) {
         box.innerHTML = `<div class="sel"><b>${esc(found.usage || '/' + found.name)}</b><span>${esc(found.description)}</span></div>`;
         box.classList.remove('hidden'); return;
@@ -12260,7 +12397,10 @@ window.visualViewport?.addEventListener('resize', onResize);
     box.classList.add('hidden'); current = [];
     setTimeout(() => document.body.classList.remove('chat-open'), 60);
   });
-  window.VoxAutocomplete = { commands: () => meta(), count: () => meta().length, render: renderSuggest };
+  window.VoxAutocomplete = { commands: () => meta(), count: () => meta().length,
+    render: renderSuggest,
+    suggest: (cmd, argIndex, partial, prev) =>
+      argSuggestions(cmd, argIndex, partial, prev).map((s) => s.name) };
 }
 
 // ---- XP + locator bar (0.0.0.7) ----
@@ -12379,7 +12519,8 @@ const SAVE_KEYS = new Set([
   'vox-texture-pack-v5', 'vox-avatar', 'vox-avatar-preset',
   'vox-custom-avatar', 'vox-custom-avatar-colours',
   'vox-locator-colour', 'vox-ui-settings', 'vox-difficulty',
-  'vox-gamerules', 'vox-world-updated', 'vox-spawnpoint',
+  'vox-gamerules', 'vox-world-updated', 'vox-objectives',
+  'vox-meta-updated', 'vox-spawnpoint',
   'vox-worldspawn', 'vox-worldborder', 'vox-villagers', 'vox-named-mobs',
   'voxemere-chests-v1', 'voxemere-chest-revs-v1',
   'voxemere-chest-slot-revs-v1', 'voxemere-drops-v1',
@@ -12388,7 +12529,8 @@ const SAVE_KEYS = new Set([
 const SAVE_JSON_KEYS = new Set([
   'vox-texture-pack-v4', 'vox-texture-pack-v5', 'vox-avatar',
   'vox-custom-avatar-colours', 'vox-ui-settings', 'vox-gamerules',
-  'vox-spawnpoint', 'vox-worldspawn', 'vox-villagers', 'vox-named-mobs',
+  'vox-objectives', 'vox-spawnpoint', 'vox-worldspawn',
+  'vox-villagers', 'vox-named-mobs',
   'voxemere-chests-v1', 'voxemere-chest-revs-v1',
   'voxemere-chest-slot-revs-v1', 'voxemere-drops-v1',
   'voxemere-edits-v1',
@@ -12397,15 +12539,18 @@ const saveKeyAllowed = (k) => SAVE_KEYS.has(k) ||
   /^voxemere-(inventory|player)-[A-Za-z0-9._@-]{1,128}$/.test(k) ||
   /^vox-boats-[A-Za-z0-9._@-]{1,128}$/.test(k) ||
   /^vox-(villagers|named-mobs|spawnpoint)-[A-Za-z0-9._@-]{1,128}$/.test(k) ||
+  /^vox-meta-[A-Za-z0-9._@-]{1,128}$/.test(k) ||
   /^voxemere-drops-[A-Za-z0-9._@-]{1,128}-v1$/.test(k);
 // Identity-keyed stores (0.0.0.104): export only this identity's
 // villagers/named mobs/drops/bed spawn/fleet, remap on import, and
 // preserve other identities' stores through the atomic apply —
 // the boat pattern from 0.0.0.103, generalised.
 const identityStoreKeys = () => [boatKey(), villagerKey(), namedMobKey(),
-  `vox-spawnpoint-${identityKey()}`, dropsKey()];
+  `vox-spawnpoint-${identityKey()}`, dropsKey(),
+  `vox-meta-${identityKey()}`]; // tags/team/scores (0.0.0.109)
 const isIdentityStoreKey = (k) => /^vox-boats-/.test(k) ||
   /^vox-(villagers|named-mobs|spawnpoint)-/.test(k) ||
+  (k.startsWith('vox-meta-') && k !== 'vox-meta-updated') ||
   /^voxemere-drops-.+-v1$/.test(k);
 window.VoxSave = {
   exportData() { try { savePlayerState(); saveInventory(); saveDropsNow(); saveVillagers(); saveNamedMobs(); saveBoats(); } catch {} // flush live state first
@@ -12461,6 +12606,16 @@ window.VoxSave = {
       const v = Number(map.get('vox-world-updated'));
       if (Number.isFinite(v) && v >= 0) map.set('vox-world-updated', String(Math.min(v, now)));
       else map.delete('vox-world-updated');
+    }
+    if (map.has('vox-meta-updated')) {
+      const v = Number(map.get('vox-meta-updated'));
+      if (Number.isFinite(v) && v >= 0) map.set('vox-meta-updated', String(Math.min(v, now)));
+      else map.delete('vox-meta-updated');
+    }
+    if (map.has('vox-meta-updated')) {
+      const v = Number(map.get('vox-meta-updated'));
+      if (Number.isFinite(v) && v >= 0) map.set('vox-meta-updated', String(Math.min(v, now)));
+      else map.delete('vox-meta-updated');
     }
     if (map.has('vox-worldborder')) {
       const v = Number(map.get('vox-worldborder'));
@@ -12560,6 +12715,32 @@ window.VoxSave = {
         map.set(dropsKey(), JSON.stringify(d));
       }
     }
+    { // tags/team/scores remap like other identity stores; the
+      // registry timestamp key shares the prefix and stays put.
+      const keys = [...map.keys()].filter((k) =>
+        k.startsWith('vox-meta-') && k !== 'vox-meta-updated');
+      if (keys.length) {
+        const ownKey = `vox-meta-${identityKey()}`;
+        const want = chosenSuffix ? `vox-meta-${chosenSuffix}` : null;
+        const pick = (want && map.has(want)) ? want
+          : map.has(ownKey) ? ownKey : keys[0];
+        const value = map.get(pick);
+        for (const k of keys) map.delete(k);
+        map.set(ownKey, value);
+      } }
+    { // tags/team/scores remap like other identity stores; the
+      // registry timestamp key shares the prefix and stays put.
+      const keys = [...map.keys()].filter((k) =>
+        k.startsWith('vox-meta-') && k !== 'vox-meta-updated');
+      if (keys.length) {
+        const ownKey = `vox-meta-${identityKey()}`;
+        const want = chosenSuffix ? `vox-meta-${chosenSuffix}` : null;
+        const pick = (want && map.has(want)) ? want
+          : map.has(ownKey) ? ownKey : keys[0];
+        const value = map.get(pick);
+        for (const k of keys) map.delete(k);
+        map.set(ownKey, value);
+      } }
     { const own = new Set(identityStoreKeys());
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
@@ -12716,7 +12897,11 @@ function applySavedState(s) {
     // Died before reload: Minecraft respawn, not a 1HP revival at the corpse.
     const sp = world.spawnPoint();
     player.pos.set(sp.x, sp.y, sp.z); player.vel.set(0, 0, 0); player.peakY = sp.y;
-    window.VoxGame?.importState?.({ health: 20, hunger: 20, saturation: 5 });
+    window.VoxGame?.importState?.({ health: 20, hunger: 20, saturation: 5,
+      score: s.score ?? s.inventory?.score,
+      tags: s.tags ?? s.inventory?.tags,
+      team: s.team ?? s.inventory?.team,
+      scores: s.scores ?? s.inventory?.scores });
   } else if (Number.isFinite(s.health) || Number.isFinite(s.hunger) ||
              Number.isFinite(s.absorption) ||
              Number.isFinite(s.inventory?.hunger) || s.score || s.inventory?.score)
