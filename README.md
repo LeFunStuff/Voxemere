@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.112**
+**Version 0.0.0.113**
 
 ## Play
 
@@ -11,6 +11,37 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.113
+
+- **Maps (Minecraft).** 8 paper + a compass crafts an **empty
+  map**; use it (right-click / tap, either hand) and it fills with
+  the fixed 128×128 area you are standing in, snapped to the map
+  grid like Minecraft. Hold the filled map and that area shows
+  top-down in the corner — terrain colours, ocean, height shading,
+  north up — with you as a white arrow pointing where you face and
+  your partner as their locator-colour dot. The map remembers its
+  own area through saves, chests, drops and death, can be renamed
+  on an anvil, and `/give map` gives one filled for where you
+  stand. Simplifications, documented: 1 pixel = 2 blocks (64×64
+  samples, re-sampled every 2 seconds while held so new builds
+  appear), no zooming out with paper, no map markers/banners, and
+  the whole area is drawn even where you haven't walked (no
+  exploration fog). Both players should update together: a
+  0.0.0.112 client doesn't know ids 205–206 and will delete those
+  stacks on save.
+- **Audit fixes (0.0.0.112).** Exporting a save from the menu no
+  longer overwrites your inventory with the starter kit (menu
+  export is read-only now); death sequence numbers are
+  session-unique, so dying again after a reload still credits the
+  killer and hides the corpse; a `/fill` or remote edit that
+  matches the current blocks still records them, so a stale
+  database row can't flip them back next session; world-settings
+  timestamps from a fast clock are clamped like the registry's;
+  bare-name commands refuse when two players share the name
+  instead of silently hitting the first, and command effects
+  target by id only; and a full device storage now warns in chat
+  instead of silently dropping saves.
 
 ## What's new in 0.0.0.112
 
