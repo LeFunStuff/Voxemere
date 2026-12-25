@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.64**
+**Version 0.0.0.65**
 
 ## Play
 
@@ -11,6 +11,28 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.65
+
+- Oak stairs + oak slab (Minecraft): 6 planks craft 4 stairs,
+  3 planks craft 6 slabs. Stairs face you when placed (the high
+  half is on the far side) and you walk up them — and onto slabs —
+  without jumping, thanks to real shape collision (each stair/slab
+  collides as its actual half-block boxes) plus a half-block
+  step-up assist. Slabs are half blocks: click an underside, or
+  the top half of a side face, for a top slab; clicking a slab's
+  exposed face with another slab fills the cell into a double slab
+  (mining it drops both). Axes chop stairs/slabs fastest
+  (hardness 2). /give oak_stairs / oak_slab (or stairs / slab),
+  /setblock and /fill work; both are in the creative catalogue.
+  Rotated stair and top/double slab states are world-only, like
+  doors. Known simplification: no corner or upside-down stairs.
+- Audit fix: /clone is now a bulk edit — diff-only, a single
+  multiplayer broadcast instead of up to 32,768 individual ones,
+  support/chest reconciliation runs once on the finished clone,
+  the whole destination region is bounds-checked (no silently
+  missing top layers), flowing fluid clones as air, and the
+  message reports the blocks actually changed.
 
 ## What's new in 0.0.0.64
 
