@@ -442,12 +442,17 @@ export const BLOCKS = {
          shapeTile: 10, shapeTint: [1, 1, 1], shape: [[0,0.5,0,1,1,1]] },
   187: { name: 'double brick slab', tiles: { top: 10, side: 10, bottom: 10 }, solid: true, opaque: true, collisionHeight: 1,
          shapeTile: 10, shapeTint: [1, 1, 1], shape: [[0,0,0,1,1,1]] },
+  // Mossy + cracked stone bricks (0.0.0.91, Minecraft): mossy crafts
+  // from stone bricks + leaves (vine stand-in, documented), cracked
+  // smelts from stone bricks. Stone-bricks tile, original tints.
+  188: { name: 'mossy stone bricks', tiles: { top: 19, side: 19, bottom: 19 }, solid: true, opaque: true },
+  189: { name: 'cracked stone bricks', tiles: { top: 19, side: 19, bottom: 19 }, solid: true, opaque: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -1411,6 +1416,10 @@ export function createWorld(opts = {}) {
               const v = 0.30 + hash3(wx, y, wz, 831) * 0.14; tr *= v * 0.85; tg *= v * 0.62; tb *= v * 1.35;
             } else if (b === 158) { // iron block: pale steel
               tr *= 1.45; tg *= 1.48; tb *= 1.55;
+            } else if (b === 188) { // mossy stone bricks: green creeping tint
+              const v = 0.75 + hash3(wx, y, wz, 839) * 0.45; tr *= v * 0.62; tg *= v * 1.18; tb *= v * 0.55;
+            } else if (b === 189) { // cracked stone bricks: darkened, worn
+              const v = 0.55 + hash3(wx, y, wz, 841) * 0.25; tr *= v; tg *= v; tb *= v * 1.04;
             } else if (b === 36) { // furnace: sooty warm brick
               tr *= 0.72; tg *= 0.58; tb *= 0.50;
             } else if (b === 147) { // TNT: red sides, pale top (original tint)
