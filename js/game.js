@@ -71,7 +71,8 @@ const state = {
   creditedDeaths: [], // victimId:deathSeq already credited (dedupe)
   lastHurtAt: 0,
   lastAttackAt: 0,
-  deathSeq: 0
+  deathSeq: 0,
+  lastDeath: null // {x,y,z,at} for the recovery compass (0.0.0.112)
 };
 
 // World bounds (Minecraft-style): teleports/spawns outside these are
@@ -305,6 +306,10 @@ export function damage(n, by = 'the world', opts = {}) {
 function die(by, opts = {}) {
   if (state.dead) return;
   state.dead = true;
+  // Recovery compass (0.0.0.112, Minecraft): every death records
+  // where it happened, incl. /kill and keepInventory; void deaths
+  // point at the x/z you fell through. Per-identity, device-local.
+  try { setLastDeathLocation(state.hooks.playerPos?.()); } catch {}
   state.absorption = 0;
   state.effects = {}; // Minecraft: effects clear on death
   state.deathSeq += 1;
@@ -521,8 +526,26 @@ export function renderScoreboard() {
   scoreboardEl.style.display = rows.length ? 'block' : 'none';
 }
 let spawnpointKey = 'vox-spawnpoint';
+let lastDeathKey = 'vox-last-death';
+// Recovery compass target (0.0.0.112): last death location,
+// per-identity like the bed spawn.
+export function setLastDeathLocation(pos) {
+  if (!pos || ![pos.x, pos.y, pos.z].every(Number.isFinite)) return false;
+  state.lastDeath = { x: pos.x, y: pos.y, z: pos.z, at: Date.now() };
+  try { localStorage.setItem(lastDeathKey, JSON.stringify(state.lastDeath)); } catch {}
+  return true;
+}
+export function lastDeathLocation() {
+  return state.lastDeath ? { ...state.lastDeath } : null;
+}
 export function bindIdentity(key) {
   spawnpointKey = `vox-spawnpoint-${key}`;
+  lastDeathKey = `vox-last-death-${key}`;
+  try {
+    const d = JSON.parse(localStorage.getItem(lastDeathKey) || 'null');
+    state.lastDeath = (d && [d.x, d.y, d.z].every(Number.isFinite))
+      ? { x: d.x, y: d.y, z: d.z, at: Number(d.at) || 0 } : null;
+  } catch { state.lastDeath = null; }
   metaKey = `vox-meta-${key}`;
   try {
     const m = JSON.parse(localStorage.getItem(metaKey) || 'null');
@@ -1179,7 +1202,7 @@ const BLOCK_IDS = {
   'block of coal': 195, 'name tag': 196, barrel: 197, 'ender chest': 198,
   'redstone ore': 199, 'redstone dust': 200, redstone: 200,
   compass: 201, clock: 202, 'redstone block': 203,
-  'block of redstone': 203,
+  'block of redstone': 203, 'recovery compass': 204,
   'leather helmet': 120, 'leather chestplate': 121, 'leather leggings': 122,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
@@ -1189,7 +1212,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (Object.hasOwn(BLOCK_IDS, n)) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 203 ? id : null;
+  return String(id) === n && id >= 0 && id <= 204 ? id : null;
 }
 
 // Selector engine (0.0.0.108, Minecraft): @s/@p/@n/@r/@a/@e with
@@ -1567,7 +1590,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160, 179, 190, 196, 200, 201, 202].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160, 179, 190, 196, 200, 201, 202, 204].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false || done?.ok === false ? `Could not fill with ${block}`
@@ -1605,7 +1628,7 @@ export function runCommand(raw) {
       }
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
-      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160, 179, 190, 196, 200, 201, 202].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160, 179, 190, 196, 200, 201, 202, 204].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
@@ -2522,6 +2545,7 @@ export function initVoxGame(hooks = {}) {
     applyEffect, clearEffects, effects: () => window.VoxEffects.list(), setWeather, weather: () => state.weather, weatherEndsAt: () => state.weatherEndsAt, showTitle,
     runCommand, handleRemoteEvent, killFeed, score, EMOTES, gamemode, isCreative, setGamemode, onGamemodeChange, resolveTarget, resolveTargets, meta, renderScoreboard,
     onLand, onVoidRespawn, onChat, exportState, importState, setSpawnpoint, spawnpoint, bindIdentity, commands: COMMANDS,
+    lastDeathLocation, setLastDeathLocation,
     recordMobKill, scoreboardInfo, teamColour, displayObjective, objectiveScore,
     difficulty: () => state.difficulty, gamerule: (k) => state.gamerules[k],
     worldSettings, applyWorldSettings
