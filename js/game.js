@@ -32,6 +32,7 @@ const state = {
   effects: {}, // name -> { until, amplifier, lastTick }
   weather: 'clear',
   weatherTimer: null,
+  weatherEndsAt: null, // epoch ms the weather clears (shared, 0.0.0.80)
   gamerules: (() => { const base = { keepInventory: false, doDaylightCycle: true, doWeatherCycle: true,
       fallDamage: true, drowningDamage: true, fireDamage: true, naturalRegeneration: true, mobGriefing: true };
     try { return { ...base, ...JSON.parse(localStorage.getItem('vox-gamerules') || '{}') }; } catch { return base; } })(),
@@ -514,14 +515,22 @@ window.VoxEffects = {
     return j ? 1 + 0.18 * (j.amplifier + 1) : 1; }
 };
 // --- Weather (/weather): shell renders rain/thunder via VoxWeather --------
-export function setWeather(mode, seconds) {
+export function setWeather(mode, seconds, endsAt) {
   const m = String(mode || '').toLowerCase();
   if (!['clear', 'rain', 'thunder'].includes(m)) return false;
   state.weather = m;
   window.VoxWeather?.set?.(m);
   clearTimeout(state.weatherTimer);
+  state.weatherEndsAt = null;
   if (m !== 'clear' && state.gamerules.doWeatherCycle) {
-    const dur = Number.isFinite(seconds) && seconds > 0 ? seconds : 300;
+    // Shared expiry (0.0.0.80): peers/joiners get the same end time
+    // instead of restarting a full 5 minutes. Seconds are capped so
+    // a junk remote payload can't overflow setTimeout.
+    const cap = 86400;
+    let dur = Number.isFinite(endsAt) && endsAt > Date.now()
+      ? Math.min(cap, (endsAt - Date.now()) / 1000)
+      : (Number.isFinite(seconds) && seconds > 0 ? Math.min(cap, seconds) : 300);
+    state.weatherEndsAt = Date.now() + dur * 1000;
     state.weatherTimer = setTimeout(() => setWeather('clear'), dur * 1000);
   }
   return true;
@@ -535,7 +544,8 @@ export function setWeather(mode, seconds) {
 // a snapshot; the copy with the newest updatedAt wins.
 export function worldSettings() {
   return { difficulty: state.difficulty, gamerules: { ...state.gamerules },
-    weather: state.weather, updatedAt: state.worldUpdatedAt,
+    weather: state.weather, weatherEndsAt: state.weatherEndsAt,
+    updatedAt: state.worldUpdatedAt,
     worldspawn: state.worldspawn, worldborder: state.worldborder,
     timeFraction: window.VoxWorld?.timeOfDay?.() ?? null, sentAt: Date.now() };
 }
@@ -568,7 +578,7 @@ export function applyWorldSettings(p, opts = {}) {
   persistWorldSettings();
   window.VoxWorld?.setDaylightCycle?.(state.gamerules.doDaylightCycle);
   if (state.difficulty === 'peaceful') heal();
-  if (p.weather) setWeather(p.weather, p.seconds);
+  if (p.weather) setWeather(p.weather, p.seconds, p.weatherEndsAt);
   if (Number.isFinite(p.timeFraction)) {
     // Advance the sender's fraction by the transit time (day = 1200s)
     // so both clocks agree, unless the daylight cycle is frozen.
@@ -623,7 +633,14 @@ export function handleRemoteEvent(event, payload = {}) {
     }
     else if (payload.effect === 'effect' && payload.name) applyEffect(payload.name, payload.seconds, payload.amplifier);
     else if (payload.effect === 'effect-clear') clearEffects();
-    else if (payload.effect === 'weather' && payload.weather) setWeather(payload.weather, payload.seconds);
+    else if (payload.effect === 'weather' && payload.weather) {
+      setWeather(payload.weather, payload.seconds, payload.weatherEndsAt);
+      // Stamp our copy too, so a later join snapshot from us isn't
+      // stale-stamped behind the weather change (0.0.0.80).
+      if (Number.isFinite(payload.updatedAt))
+        state.worldUpdatedAt = Math.max(state.worldUpdatedAt, payload.updatedAt);
+      persistWorldSettings();
+    }
     else if (payload.effect === 'world-settings') applyWorldSettings(payload, { announce: true });
     else if (payload.effect === 'time' && Number.isFinite(payload.fraction))
       window.VoxWorld?.setTimeOfDay?.(((payload.fraction % 1) + 1) % 1);
@@ -1417,7 +1434,9 @@ export function runCommand(raw) {
       const seconds = Number(args[1]) > 0 ? Math.min(86400, Number(args[1])) : undefined;
       setWeather(mode, seconds);
       state.worldUpdatedAt = Date.now(); persistWorldSettings();
-      state.hooks.sendCommandEffect?.('all', 'weather', { weather: mode, seconds });
+      state.hooks.sendCommandEffect?.('all', 'weather',
+        { weather: mode, seconds, weatherEndsAt: state.weatherEndsAt,
+          updatedAt: state.worldUpdatedAt });
       say(mode === 'clear' ? 'Weather cleared' : `Weather set to ${mode}`);
       return true;
     }
@@ -1572,7 +1591,7 @@ export function initVoxGame(hooks = {}) {
     health, hunger, feed, eat, canSprint: () => state.creative || state.hunger > 6,
     damage, heal, onDeath, respawn, attack, rangedHit, emote, isDead: () => state.dead, deathSeq: () => state.deathSeq,
     armourPoints, absorption, renderHud: renderHearts,
-    applyEffect, clearEffects, effects: () => window.VoxEffects.list(), setWeather, weather: () => state.weather, showTitle,
+    applyEffect, clearEffects, effects: () => window.VoxEffects.list(), setWeather, weather: () => state.weather, weatherEndsAt: () => state.weatherEndsAt, showTitle,
     runCommand, handleRemoteEvent, killFeed, score, EMOTES, gamemode, isCreative, setGamemode, onGamemodeChange, resolveTarget,
     onLand, onVoidRespawn, onChat, exportState, importState, setSpawnpoint, spawnpoint, commands: COMMANDS,
     difficulty: () => state.difficulty, gamerule: (k) => state.gamerules[k],
