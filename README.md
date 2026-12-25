@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.40**
+**Version 0.0.0.41**
 
 ## Play
 
@@ -11,6 +11,29 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.41
+
+- Audit fixes: dropped items land on the floor below them (no longer
+  teleport onto tree canopies/roofs), blob shadow and sneak edge-stop
+  use the real floor, no backwards sprint, glass shatters without a
+  drop, plain mining no longer grants XP, water meeting lava makes
+  cobblestone, held item shows in third person (you and other players),
+  inventory Respawn only works when dead, chat/help buttons hide behind
+  the inventory, touch look sensitivity calmed.
+- Commands, Minecraft-faithful: minecraft: prefixes and Java ids
+  (grass_block, oak_log, glowstone…) work in /give /fill /setblock;
+  /help <command> shows usage; /time query|add and true Minecraft
+  ticks (day 1000, noon 6000, night 13000, midnight 18000);
+  /clear [target] [item]; /xp add|set|query [target] <amount> [levels];
+  /gamerule doDaylightCycle and /worldborder actually take effect;
+  /difficulty validates (peaceful heals); /spawnpoint [x y z] and
+  /setworldspawn are distinct and persist; /give up to 640, no air;
+  item-only ids rejected by /fill and /setblock; chat /gamemode with a
+  target no longer silently applies to yourself.
+- UI/perf: player-list usernames escaped, Tab list is hold-to-view and
+  never hijacks typing, settings (sensitivity/volume/mute) persist,
+  particle/drop meshes disposed instead of leaking.
 
 ## What's new in 0.0.0.40
 
