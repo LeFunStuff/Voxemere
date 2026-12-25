@@ -330,12 +330,25 @@ export const BLOCKS = {
   // caught in a blast primes itself (chain reactions).
   147: { name: 'tnt',            tiles: { top: 6, side: 6, bottom: 6 }, solid: true,  opaque: true },
   148: { name: 'flint and steel', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'flint_and_steel', tier: 'flint' },
+  // Enchanting (0.0.0.82, Minecraft): lapis ore deep underground drops
+  // lapis lazuli; obsidian forms where water meets a lava source and
+  // only a diamond pickaxe harvests it; sugar cane grows on shores,
+  // 3 cane -> 3 paper, 3 paper + leather -> book; the enchanting
+  // table (4 obsidian + 2 diamond + 1 book) enchants held gear for
+  // lapis + XP levels.
+  149: { name: 'lapis lazuli ore', tiles: { top: 3, side: 3, bottom: 3 }, solid: true, opaque: true },
+  150: { name: 'lapis lazuli',     tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  151: { name: 'obsidian',         tiles: { top: 12, side: 12, bottom: 12 }, solid: true, opaque: true },
+  152: { name: 'sugar cane',       tiles: { top: 7, side: 7, bottom: 7 }, solid: false, opaque: false },
+  153: { name: 'paper',            tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
+  154: { name: 'book',             tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
+  155: { name: 'enchanting table', tiles: { top: 12, side: 12, bottom: 12 }, solid: true, opaque: false },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -464,11 +477,16 @@ function genBlock(x, y, z) {
     if (hash3(x, y, z, 42) < 0.012) return 10; // occasional cobblestone
     if (y <= 5 && hash3(x, y, z, 45) < 0.0016) return 46; // diamond ore, very deep+rare (Minecraft)
     if (y <= 8 && hash3(x, y, z, 46) < 0.003) return 52; // gold ore, deep (Minecraft)
+    if (y <= 9 && hash3(x, y, z, 47) < 0.004) return 149; // lapis ore, deep (Minecraft)
     if (y <= 11 && hash3(x, y, z, 44) < 0.005) return 39; // iron ore, deep only (Minecraft)
     if (hash3(x, y, z, 43) < 0.010) return 34; // coal ore veins (Minecraft)
     return 3; // stone
   }
   if (y === h) return surfaceBlock(x, z, h);
+  // Sugar cane on shores (Minecraft): sparse stalks on sand/grass at
+  // water level, deterministic so both gen paths agree.
+  if (y === h + 1 && h >= 11 && h <= 13 && [1, 7].includes(surfaceBlock(x, z, h)) &&
+      hash3(x, y, z, 48) < 0.03 && !isTreeAt(x, z)) return 152;
   // Above ground: this column's trunk, then neighbours' leaves.
   if (isTreeAt(x, z) && y <= h + trunkHeight(x, z)) return 4;
   for (let dx = -2; dx <= 2; dx++) {
@@ -588,10 +606,14 @@ export function createWorld(opts = {}) {
             : (hash3(x, y, z, 41) < 0.025 ? 14 : (hash3(x, y, z, 42) < 0.012 ? 10
               : (y <= 5 && hash3(x, y, z, 45) < 0.0016 ? 46
               : (y <= 8 && hash3(x, y, z, 46) < 0.003 ? 52
+              : (y <= 9 && hash3(x, y, z, 47) < 0.004 ? 149
               : (y <= 11 && hash3(x, y, z, 44) < 0.005 ? 39
-              : (hash3(x, y, z, 43) < 0.010 ? 34 : 3))))));
+              : (hash3(x, y, z, 43) < 0.010 ? 34 : 3)))))));
         }
         data[idx(lx, h, lz)] = surf;
+        if (h >= 11 && h <= 13 && (surf === 1 || surf === 7) &&
+            hash3(x, h + 1, z, 48) < 0.03 && !isTreeAt(x, z) && h + 1 < WORLD_HEIGHT)
+          data[idx(lx, h + 1, lz)] = 152; // sugar cane shore stalk (genBlock agrees)
         if (h > maxY) maxY = h;
       }
     }
@@ -787,6 +809,60 @@ export function createWorld(opts = {}) {
               indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx;
               indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2; indices[iCount++] = ndx;
             }
+            continue;
+          }
+          if (b === 152) { // sugar cane: crossed green stalks, no collision
+            for (const [dx, dz] of [[1, 0], [0, 1]]) {
+              if (vCount + 4 > cap) grow();
+              const ndx = vCount, tCol = 7 % 4, tRow = Math.floor(7 / 4);
+              const cs = [[-dx * 0.20, 0, -dz * 0.20, 0, 0], [dx * 0.20, 0, dz * 0.20, 1, 0],
+                          [dx * 0.20, 0.95, dz * 0.20, 1, 1], [-dx * 0.20, 0.95, -dz * 0.20, 0, 1]];
+              for (const c of cs) {
+                const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                positions[vi] = lx + 0.5 + c[0]; positions[vi + 1] = y + c[1]; positions[vi + 2] = lz + 0.5 + c[2];
+                normals[vi] = 0; normals[vi + 1] = 1; normals[vi + 2] = 0;
+                uvs[ui] = (tCol + inset + c[3] * (1 - 2 * inset)) / 4;
+                uvs[ui + 1] = 1 - (tRow + 1 - (inset + c[4] * (1 - 2 * inset))) / 5;
+                colours[vi] = 0.75; colours[vi + 1] = 1.55; colours[vi + 2] = 0.55;
+                vCount++;
+              }
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 3;
+              indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx;
+              indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2; indices[iCount++] = ndx;
+            }
+            continue;
+          }
+          if (b === 155) { // enchanting table: obsidian base, diamond corners, open book (original)
+            const tableBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
+              const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            tableBox(0, 0, 0, 1, 0.5, 1, 12, 0.42, 0.34, 0.62);            // obsidian base, purple-black
+            tableBox(0, 0.5, 0, 1, 0.75, 1, 10, 1.15, 0.42, 0.42);          // red cloth band
+            for (const [cx, cz] of [[0.02,0.02],[0.82,0.02],[0.02,0.82],[0.82,0.82]])
+              tableBox(cx, 0.75, cz, cx + 0.16, 0.92, cz + 0.16, 11, 0.55, 1.9, 1.8); // diamond corners
+            tableBox(0.24, 0.75, 0.30, 0.49, 0.84, 0.72, 14, 1.45, 1.42, 1.30); // book left page
+            tableBox(0.51, 0.75, 0.30, 0.76, 0.84, 0.72, 14, 1.38, 1.35, 1.24); // book right page
             continue;
           }
           if (b === 99) { // bed: plank frame, white mattress/pillow, red blanket
@@ -1186,6 +1262,10 @@ export function createWorld(opts = {}) {
               const v = 0.85 + hash3(wx, y, wz, 827) * 0.35; tr *= v * 1.55; tg *= v * 1.28; tb *= v * 0.38;
             } else if (b === 39) { // iron ore: stone warmed toward tan flecks
               const v = 0.85 + hash3(wx, y, wz, 823) * 0.35; tr *= v * 1.25; tg *= v * 0.92; tb *= v * 0.72;
+            } else if (b === 149) { // lapis ore: stone toward deep blue flecks
+              const v = 0.85 + hash3(wx, y, wz, 829) * 0.35; tr *= v * 0.42; tg *= v * 0.62; tb *= v * 1.85;
+            } else if (b === 151) { // obsidian: near-black purple glass
+              const v = 0.30 + hash3(wx, y, wz, 831) * 0.14; tr *= v * 0.85; tg *= v * 0.62; tb *= v * 1.35;
             } else if (b === 36) { // furnace: sooty warm brick
               tr *= 0.72; tg *= 0.58; tb *= 0.50;
             } else if (b === 147) { // TNT: red sides, pale top (original tint)
@@ -1850,8 +1930,8 @@ export function createWorld(opts = {}) {
     waterDirty = false;
     simulateFluid(waterSources, waterFlowing, 16, 17, 8); // spreads 7
     simulateFluid(lavaSources, lavaFlowing, 20, 21, 4);   // lava spreads 3, slower feel
-    // Minecraft: water meeting lava makes cobblestone (stone/obsidian in
-    // Java; cobble is our nearest block). Deterministic from shared
+    // Minecraft: water meeting a lava SOURCE makes obsidian; water
+    // meeting flowing lava makes cobblestone. Deterministic from shared
     // sources, so every client derives the same cell; persist+broadcast
     // is idempotent if several clients report it.
     if ((lavaSources.size || lavaFlowing.size) && (waterSources.size || waterFlowing.size)) {
@@ -1859,7 +1939,8 @@ export function createWorld(opts = {}) {
         const [x, y, z] = k.split(',').map(Number);
         const wet = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]
           .some(([dx, dy, dz]) => { const b = getBlock(x + dx, y + dy, z + dz); return b === 16 || b === 17; });
-        if (wet) applyEdit(x, y, z, 10, { broadcast: true, persist: true, source: 'fluid' });
+        if (wet) applyEdit(x, y, z, lavaSources.has(k) ? 151 : 10,
+          { broadcast: true, persist: true, source: 'fluid' });
       }
     }
   }
@@ -1881,6 +1962,7 @@ export function createWorld(opts = {}) {
     136: [[.34,0,.34,.66,.28,.66]], 137: [[.28,0,.28,.72,.46,.72]], 138: [[.22,0,.22,.78,.64,.78]], // carrots
     139: [[.34,0,.34,.66,.30,.66]], 140: [[.28,0,.28,.72,.55,.72]], 141: [[.22,0,.22,.78,.80,.78]], // potatoes
     99: [[0,0,0,1,.5625,1]],                             // bed
+    152: [[.30,0,.30,.70,.95,.70]],                      // sugar cane stalk
     101: [[0,0,.406,1,1,.594]], 103: [[.406,0,0,.594,1,1]],   // closed door
     102: [[0,0,0,.1875,1,1]],   104: [[0,0,0,1,1,.1875]],     // open door
     105: [[0,0,0,1,.1875,1]],   107: [[0,0,0,1,.1875,1]],     // closed trapdoor
@@ -1960,7 +2042,7 @@ export function createWorld(opts = {}) {
     if (!len) return null;
     const d = { x: d0.x / len, y: d0.y / len, z: d0.z / len };
     const targetable = (b) => !!b && (BLOCKS[b].solid || b === 79 || b === 102 || b === 104 ||
-      b === 106 || b === 108 || (!physical && (b === 38 || b === 76 || (b >= 95 && b <= 97) || (b >= 136 && b <= 141))));
+      b === 106 || b === 108 || (!physical && (b === 38 || b === 76 || b === 152 || (b >= 95 && b <= 97) || (b >= 136 && b <= 141))));
     // Slab-test one cell's sub-boxes; returns {t, nx,ny,nz, box} or null.
     const testCell = (cx, cy, cz, b, tMin) => {
       const boxes = pickBoxes(b, cx, cy, cz, physical);
