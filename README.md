@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.61**
+**Version 0.0.0.62**
 
 ## Play
 
@@ -11,6 +11,26 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.62
+
+- Chest + storage (Minecraft): 8 planks crafts a chest with 27
+  storage slots. Use it (right-click / tap, any held item) and tap a
+  stack to move it between the chest and your inventory; stacks merge
+  where they can and damaged tools keep their durability. Contents
+  persist on your device (Export/Import save carries them), sync to
+  the other player whenever they change, and spill as drops when the
+  chest is mined. Axes chop chests fastest. /give chest, /setblock
+  and /fill chest all work; chests are in the creative catalogue.
+  Known simplification: contents live on players' devices, not in
+  the shared database, so a chest filled while you were offline only
+  syncs when its owner next changes it.
+- Audit fixes: remote /fill and block edits are bounded to the
+  ±100,000 world border (a fill at x=10^16 could hang every client);
+  /tell, /msg and /w whispers are actually delivered now (the shell
+  never listened for them); legacy save restoration and remote /give
+  can no longer smuggle fluid sources, open gates, crops or
+  fractional stacks into an inventory.
 
 ## What's new in 0.0.0.61
 
