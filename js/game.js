@@ -821,6 +821,7 @@ const BLOCK_IDS = {
   'lapis lazuli ore': 149, 'lapis ore': 149, 'lapis lazuli': 150, lapis: 150,
   obsidian: 151, 'sugar cane': 152, paper: 153, book: 154,
   'enchanting table': 155, 'enchantment table': 155, bookshelf: 156,
+  anvil: 157, 'iron block': 158, 'block of iron': 158,
   'leather helmet': 120, 'leather chestplate': 121, 'leather leggings': 122,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
@@ -830,7 +831,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (n in BLOCK_IDS) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 156 ? id : null;
+  return String(id) === n && id >= 0 && id <= 158 ? id : null;
 }
 
 function resolveTarget(selector) {
@@ -1447,16 +1448,21 @@ export function runCommand(raw) {
       if (args[2] !== undefined && !/^\d+$/.test(args[2])) {
         say('Enchantment level must be a whole number'); return true;
       }
-      const level = args[2] === undefined ? 1 : parseInt(args[2], 10);
+      const MAXL = { sharpness: 5, efficiency: 5, fortune: 3, power: 5, protection: 4, unbreaking: 3 };
+      const level = Math.min(MAXL[name], args[2] === undefined ? 1 : parseInt(args[2], 10));
       if (target.id === 'all') {
         state.hooks.sendCommandEffect?.('all', 'enchant', { name, level });
         window.VoxEnchant?.setHeld?.(name, level);
+        say(level ? `Sent ${name} ${level} to everyone's held item (applies where it fits)` : `Sent removal of ${name} to everyone`);
       } else if (target.self) {
         if (!window.VoxEnchant?.setHeld?.(name, level)) {
           say(`Your held item cannot take ${name}`); return true;
         }
-      } else state.hooks.sendCommandEffect?.(target.id, 'enchant', { name, level });
-      say(`Enchanted ${target.username}'s held item with ${name} ${level}`);
+        say(level ? `Enchanted your held item with ${name} ${level}` : `Removed ${name} from your held item`);
+      } else {
+        state.hooks.sendCommandEffect?.(target.id, 'enchant', { name, level });
+        say(level ? `Sent ${name} ${level} to ${target.username}'s held item (applies if it fits)` : `Sent removal of ${name} to ${target.username}`);
+      }
       return true;
     }
     case 'weather': {
