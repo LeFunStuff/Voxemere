@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.89**
+**Version 0.0.0.90**
 
 ## Play
 
@@ -11,6 +11,37 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.90
+
+- **Brick stairs + brick slab (Minecraft).** 6 brick blocks craft
+  4 **brick stairs**, 3 craft 6 **brick slabs** — same shape
+  collision, facing, top/double-slab and walk-up behaviour as the
+  oak/stone sets, pickaxe-mined (needed for drops), blast
+  resistance 6. `/give brick_stairs / brick_slab`, `/setblock` and
+  `/fill` work; both are in the creative catalogue. Both players
+  should update together — a 0.0.0.89 client won't know ids
+  181–187.
+- **Save import hardening (audit).** Export/import now use an
+  allowlist: guest id, last username/email, auth and the
+  update-dismissed flag never travel, so importing someone else's
+  save can't impersonate their guest identity or hide update
+  banners. Every value is validated before your current save is
+  touched (a garbage file changes nothing), player/inventory are
+  remapped onto your own identity keys, future chest/world
+  timestamps are clamped so they can't poison shared-state sync,
+  imported villager ids are reminted, and a failed import rolls
+  back to your previous save instead of leaving a partial one.
+- **Chest + villager sync fixes (audit).** Concurrent same-slot
+  chest transfers now resolve deterministically — if both players
+  withdraw the same stack at once, only one keeps it (the other
+  hands it back) instead of duplicating it; per-slot revisions
+  stop stale deltas overwriting newer moves, and a delta for a
+  chest whose block hasn't loaded yet is held instead of dropped.
+  Non-owner villager trades can't be spammed past stock by flock
+  rollback, and losing the last-stock race hands your items/XP
+  back. A villager whose restock deadline passed while you were
+  offline restocks instead of staying out of stock forever.
 
 ## What's new in 0.0.0.89
 
