@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.22</title>
+<title>Voxemere 0.0.0.23</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1270,12 +1270,29 @@
   #underwater{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;
     background:radial-gradient(ellipse at center,rgba(20,90,180,.28),rgba(6,40,110,.55));
     transition:opacity .25s;}
-  /* 0.0.0.22 polish */
-  body.menu-open #crosshair{display:none !important}
-  body:not(.first-person):not(.menu-open) #crosshair{opacity:.55}
-  #viewmodel{width:50px;height:50px;right:calc(var(--sar) + 76px);
-    bottom:calc(var(--sab) + var(--slot) + 38px)}
-  body.touch #viewmodel{right:calc(var(--sar) + var(--btn)*2.15 + 24px)}
+
+  /* ---- 0.0.0.23 animations + menu transitions ---- */
+  #viewmodel{ transform:perspective(240px) rotateY(-26deg) rotateX(8deg) translate(var(--vm-sway,0px),var(--vm-bob,0px)); will-change:transform; }
+  body.first-person #viewmodel{ animation:none; }
+  #viewmodel.swing{ animation:vm-swing2 .30s cubic-bezier(.2,.7,.3,1) !important; }
+  #viewmodel.swing-place{ animation:vm-place .26s cubic-bezier(.2,.7,.3,1) !important; }
+  @keyframes vm-swing2{0%{transform:perspective(240px) rotateY(-26deg) rotateX(8deg)}30%{transform:perspective(240px) rotateY(-52deg) rotateX(58deg) translate(-30px,24px)}55%{transform:perspective(240px) rotateY(-12deg) rotateX(-6deg) translate(6px,-6px)}100%{transform:perspective(240px) rotateY(-26deg) rotateX(8deg)}}
+  @keyframes vm-place{0%{transform:perspective(240px) rotateY(-26deg) rotateX(8deg)}40%{transform:perspective(240px) rotateY(-34deg) rotateX(34deg) translate(-12px,10px) scale(.94)}100%{transform:perspective(240px) rotateY(-26deg) rotateX(8deg)}}
+  @keyframes vox-menu-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes vox-fade-in{from{opacity:0}to{opacity:1}}
+  @keyframes vox-pop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+  #avatar-catalogue.open .cat-panel,body.settings-open .menu-row,#inventory.open,#chat-panel.open,.vox-panel.open{animation:vox-menu-in .22s ease-out}
+  #avatar-catalogue.open{animation:vox-fade-in .18s ease-out}
+  #start-card:not(.hidden){animation:vox-menu-in .35s ease-out}
+  button{transition:transform .08s ease,filter .12s ease,background-color .12s ease}
+  button:hover{filter:brightness(1.12)} button:active{transform:scale(.96)}
+  .cat-card{transition:transform .12s ease,border-color .12s ease}
+  .cat-card:hover{transform:translateY(-2px)} .cat-card.selected{animation:vox-pop .25s ease}
+  .hot-slot{transition:transform .12s ease,border-color .12s ease}
+  .hot-slot.selected{transform:translateY(-3px) scale(1.06)}
+  #online-panel,#hint{transition:opacity .3s ease,transform .3s ease}
+  .cat-card img,.cat-card .mini-avatar{pointer-events:none} .cat-card.selected{outline:3px solid #57c84a;outline-offset:-3px}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1293,7 +1310,7 @@
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.22</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.23</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl sprint · Shift crouch · Creative: double-tap Jump/F fly · V camera · Left-click mine · Right-click place · E inventory</div>
@@ -1362,7 +1379,7 @@
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.22</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.23</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1452,7 +1469,7 @@
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.22 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.23 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1477,7 +1494,7 @@ const { ATLAS_DATA_URL, ATLAS_EDUCATION_DATA_URL } =
   await import(`./assets/atlas-data.js?t=${FRESH}`);
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_DATA_URL}")`);
 
-const VOXEMERE_VERSION = '0.0.0.22';
+const VOXEMERE_VERSION = '0.0.0.23';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1549,7 +1566,7 @@ scene.add(cloudGroup);
 {
   const cloudMat = cloudMatShared = new THREE.MeshStandardMaterial({
     color: 0xffffff, roughness: 1, metalness: 0,
-    emissive: 0xdcefff, emissiveIntensity: 0.35, flatShading: true, transparent: true, opacity: 0.92
+    emissive: 0xdcefff, emissiveIntensity: 0.35, flatShading: true
   });
   const puff = new THREE.BoxGeometry(1, 1, 1);
   let seed = 7;
@@ -1572,18 +1589,17 @@ scene.add(cloudGroup);
 // Visual only (no swimming yet); shores are the sand ring at h<=13.
 const waterMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, fog: false,
-  uniforms: { uTime: { value: 0 }, uDay: { value: 1 }, uCenter: { value: new THREE.Vector2(0, 0) } },
+  uniforms: { uTime: { value: 0 }, uDay: { value: 1 } },
   vertexShader: `varying vec2 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0);
     vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-  fragmentShader: `varying vec2 vW; uniform float uTime; uniform float uDay; uniform vec2 uCenter;
+  fragmentShader: `varying vec2 vW; uniform float uTime; uniform float uDay;
     void main(){
       float w1 = sin(vW.x * 0.9 + uTime * 1.4) * sin(vW.y * 0.8 - uTime * 1.1);
       float w2 = sin((vW.x + vW.y) * 2.3 - uTime * 2.0);
       vec3 deep = mix(vec3(0.02,0.08,0.20), vec3(0.05,0.32,0.72), uDay);
       vec3 lite = mix(vec3(0.10,0.20,0.38), vec3(0.35,0.65,0.95), uDay);
-      vec3 col = mix(deep, lite, 0.5 + 0.22 * w1 + 0.08 * w2);
-      float edge = smoothstep(205.0, 115.0, length(vW - uCenter));
-      gl_FragColor = vec4(col, 0.62 * edge);
+      vec3 col = mix(deep, lite, 0.5 + 0.28 * w1 + 0.14 * w2);
+      gl_FragColor = vec4(col, 0.62);
     }`
 });
 const water = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), waterMat);
@@ -1944,7 +1960,8 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
     head.add(box(9*U,7*U,1.2*U,a.top,0,4.5*U,-4.6*U)); }
   body.add(head);
   group.userData.avatarKey = JSON.stringify(a);
-  return { group, body, legL, legR, armL, armR, head, walkCycle: 0 };
+  return { group, body, legL, legR, armL, armR, head, walkCycle: 0,
+    anim:{phase:Math.random()*6.28,crouch:0,swingT:9,hurtT:9,landT:9,emote:null,emoteT:9,dead:false,deadT:9,air:0} };
 }
 
 function flashHurt(character) {
@@ -1957,6 +1974,141 @@ function flashHurt(character) {
     for (const m of mats) { m.emissiveIntensity = 0; } }, 300);
 }
 window.VoxFlashHurt = flashHurt;
+
+// ---- 0.0.0.23 unified character animation (local + remote + catalogue) ----
+const _clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const _lerpK=(dt,rate)=>1-Math.exp(-rate*dt);
+function triggerSwing(ch){ if(ch){ ch.anim.swingT=0; ch.anim.swingSeq=(ch.anim.swingSeq||0)+1; } }
+function triggerHurt(ch){ if(ch){ ch.anim.hurtT=0; ch.anim.hurtSeq=(ch.anim.hurtSeq||0)+1; flashHurt(ch); } }
+function triggerEmote(ch,name){ if(ch){ ch.anim.emote=name; ch.anim.emoteT=0; } }
+// Death: body disappears IMMEDIATELY (poof particles), never waits for respawn.
+const _poofs=[];
+function deathPoof(pos){
+  const n=26, geo=new THREE.BufferGeometry(), arr=new Float32Array(n*3), vel=[];
+  for(let i=0;i<n;i++){ arr.set([pos.x,pos.y+0.9,pos.z],i*3);
+    vel.push([(Math.random()-.5)*2.4,Math.random()*2.6+.6,(Math.random()-.5)*2.4]); }
+  geo.setAttribute('position',new THREE.BufferAttribute(arr,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xe8f4ff,size:.14,transparent:true,opacity:.95,depthWrite:false}));
+  scene.add(pts); _poofs.push({pts,vel,t:0});
+}
+function updatePoofs(dt){
+  for(let i=_poofs.length-1;i>=0;i--){ const p=_poofs[i]; p.t+=dt;
+    const a=p.pts.geometry.attributes.position;
+    for(let j=0;j<p.vel.length;j++){ p.vel[j][1]-=3.5*dt;
+      a.array[j*3]+=p.vel[j][0]*dt; a.array[j*3+1]+=p.vel[j][1]*dt; a.array[j*3+2]+=p.vel[j][2]*dt; }
+    a.needsUpdate=true; p.pts.material.opacity=Math.max(0,.95-p.t*1.8);
+    if(p.t>.55){ scene.remove(p.pts); p.pts.geometry.dispose(); p.pts.material.dispose(); _poofs.splice(i,1); } }
+}
+function killCharacter(ch){
+  if(!ch||ch.anim.dead) return;
+  ch.anim.dead=true; ch.anim.deadT=0;
+  deathPoof(ch.group.position);
+  ch.group.visible=false;               // gone now, respawn screen or not
+  if(ch===localCharacter&&typeof updateMultiplayer==='function') updateMultiplayer.forceSend=true;
+  if(ch===localCharacter){ const vm=document.getElementById('viewmodel'); if(vm) vm.style.visibility='hidden'; }
+}
+function reviveCharacter(ch){
+  if(!ch) return;
+  ch.anim.dead=false; ch.anim.deadT=9; ch.anim.hurtT=9; ch.anim.swingT=9;
+  ch.group.visible=true; ch.body.rotation.set(0,0,0); ch.body.position.y=0;
+  if(ch===localCharacter){ const vm=document.getElementById('viewmodel'); if(vm) vm.style.visibility=''; }
+}
+// Block break/place pop cubes (pooled)
+const _pops=[];
+function blockPop(x,y,z,placed){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(1.02,1.02,1.02),
+    new THREE.MeshBasicMaterial({color:placed?0xffffff:0xffd9a0,transparent:true,opacity:.55,wireframe:true,depthWrite:false}));
+  m.position.set(x+.5,y+.5,z+.5); scene.add(m); _pops.push({m,t:0,placed});
+}
+function updatePops(dt){
+  for(let i=_pops.length-1;i>=0;i--){ const p=_pops[i]; p.t+=dt;
+    const k=p.t/.28; p.m.scale.setScalar(p.placed? .7+.3*Math.min(1,k*1.6) : 1+k*.35);
+    p.m.material.opacity=.55*Math.max(0,1-k);
+    if(k>=1){ scene.remove(p.m); p.m.geometry.dispose(); p.m.material.dispose(); _pops.splice(i,1); } }
+}
+// state: {speed,grounded,velY,crouching,flying,swimming,sprinting,pitch,idle}
+function animateCharacter(ch,st,dt,now){
+  if(!ch||ch.anim.dead) return;
+  const A=ch.anim, t=now/1000;
+  A.swingT+=dt; A.hurtT+=dt; A.landT+=dt; A.emoteT+=dt;
+  const speed=st.speed||0, moving=speed>.25;
+  A.crouch+=(((st.crouching)?1:0)-A.crouch)*_lerpK(dt,14);
+  A.air+=(((st.grounded)?0:1)-A.air)*_lerpK(dt,10);
+  if(st.grounded&&moving&&!st.flying&&!st.swimming) A.phase+=dt*(3.4+speed*1.55);
+  if(st.swimming) A.phase+=dt*(2.2+speed*1.1);
+  const amp=_clamp(speed/5.6,0,1.55), sw=Math.sin(A.phase)*.78*Math.min(1,amp+.15);
+  // defaults: idle breathing
+  let legL=0,legR=0,armL=Math.sin(t*1.7+A.phase)*.05,armR=-armL;
+  let armLz=.07+Math.sin(t*1.7)*.02,armRz=-armLz,bodyY=Math.sin(t*1.7)*.012,bodyX=0,bodyZ=0,bodyYaw=0;
+  let headX=-(st.pitch||0)*.45,headY=moving?0:Math.sin(t*.45+A.phase)*.14;
+  if(moving&&st.grounded&&!st.flying){           // walk / run
+    legL=sw; legR=-sw; armL=-sw*.9; armR=sw*.9;
+    armLz=.09; armRz=-.09;
+    bodyY=Math.abs(Math.cos(A.phase))*.06*Math.min(1,amp);
+    bodyX=_clamp(speed*.014,0,.16); bodyZ=Math.sin(A.phase)*.045*Math.min(1,amp);
+    headX+=Math.sin(A.phase*2)*.03;
+    if(st.sprinting){ armL*=1.25; armR*=1.25; bodyX+=.10; }
+  }
+  if(A.air>.05&&!st.flying&&!st.swimming){       // jump rise / fall
+    const rise=_clamp((st.velY||0)/7,-1,1);
+    legL=.55-rise*.25; legR=-.38+rise*.18;
+    armL=-2.5+rise*.5+Math.sin(t*9)*.12*(1-Math.abs(rise));
+    armR=-2.15+rise*.4-Math.sin(t*9)*.12*(1-Math.abs(rise));
+    armLz=.45; armRz=-.45; bodyX=-.06-rise*.08; bodyY=.02;
+  }
+  if(st.flying){                                  // creative flight pose
+    const lean=_clamp(speed*.045,0,.55);
+    bodyX=lean; legL=.12+Math.sin(t*2.2)*.05; legR=.12-Math.sin(t*2.2)*.05;
+    armL=-.35-lean*.7; armR=-.35-lean*.7; armLz=.85; armRz=-.85;
+    bodyY=Math.sin(t*2.4)*.035; headX-=lean*.55;
+  }
+  if(st.swimming){                                // breaststroke-ish
+    bodyX=.95; const cyc=Math.sin(A.phase);
+    armL=-1.5+cyc*1.15; armR=-1.5+cyc*1.15; armLz=.25+Math.max(0,cyc)*.8; armRz=-armLz;
+    legL=Math.sin(A.phase+1.2)*.55; legR=-legL; bodyY=Math.sin(t*2)*.03-.25; headX=-.75;
+  }
+  if(A.crouch>.02){                               // crouch / sneak
+    const c=A.crouch;
+    bodyY=bodyY*(1-c)-.26*c; bodyX+=.42*c;
+    legL=legL*(1-c)+.55*c; legR=legR*(1-c)-.35*c;
+    armL=armL*(1-c)-.55*c; armR=armR*(1-c)-.55*c; headX-=.28*c;
+  }
+  if(A.landT<.32){ const k=Math.sin(A.landT/.32*Math.PI); bodyY-=.09*k; armL-=.5*k; armR-=.5*k; }
+  if(A.swingT<.30){                               // punch / mine swing arc
+    const k=A.swingT/.30, arc=Math.sin(k*Math.PI);
+    armR=-2.55*arc+(1-arc)*armR; armRz=-.15*arc; bodyYaw=-.38*arc; bodyX+=.14*arc;
+  }
+  if(A.hurtT<.38){ const k=Math.sin(A.hurtT/.38*Math.PI); // hurt flinch
+    bodyX-=.30*k; bodyZ+=.16*k; headX-=.35*k; armL-=.7*k; armR-=.7*k; }
+  if(A.emote&&A.emoteT<2.4){ const e=A.emote, et=A.emoteT, k=Math.min(1,et*5)*Math.min(1,(2.4-et)*3);
+    if(e==='wave'){ armR=(-2.85+Math.sin(et*11)*.45)*k+armR*(1-k); armRz=-.3*k; }
+    else if(e==='cheer'){ armL=-2.9*k+armL*(1-k); armR=-2.9*k+armR*(1-k); bodyY+=Math.abs(Math.sin(et*7))*.16*k; }
+    else if(e==='dance'){ bodyYaw=Math.sin(et*6)*.55*k; bodyY+=Math.abs(Math.sin(et*6))*.12*k;
+      armL=(-1.6+Math.sin(et*6)*1.1)*k; armR=(-1.6-Math.sin(et*6)*1.1)*k;
+      legL=Math.sin(et*6)*.5*k; legR=-legL; }
+    else if(e==='bow'){ bodyX+=.85*k; headX+=.4*k; armL-=.3*k; armR-=.3*k; }
+    else if(e==='spin'){ bodyYaw=et/1.1*Math.PI*2*Math.min(1,et*3); armLz=.95*k; armRz=-.95*k; }
+    else if(e==='clap'){ armL=-1.35*k; armR=-1.35*k; armLz=(.55-Math.abs(Math.sin(et*9))*.45)*k; armRz=-armLz; }
+    else if(e==='sit'){ bodyY-=.52*k; legL=-1.45*k; legR=-1.45*k; bodyX+=.12*k; }
+  } else if(A.emote) A.emote=null;
+  const kk=_lerpK(dt,20);
+  ch.legL.rotation.x+=(legL-ch.legL.rotation.x)*kk;
+  ch.legR.rotation.x+=(legR-ch.legR.rotation.x)*kk;
+  ch.armL.rotation.x+=(armL-ch.armL.rotation.x)*kk;
+  ch.armR.rotation.x+=(armR-ch.armR.rotation.x)*kk;
+  ch.armL.rotation.z+=(armLz-ch.armL.rotation.z)*kk;
+  ch.armR.rotation.z+=(armRz-ch.armR.rotation.z)*kk;
+  ch.body.position.y=bodyY; ch.body.rotation.x=bodyX; ch.body.rotation.z=bodyZ;
+  ch.body.rotation.y=bodyYaw;
+  ch.head.rotation.x+=(headX-ch.head.rotation.x)*_lerpK(dt,16);
+  ch.head.rotation.y+=(headY-ch.head.rotation.y)*_lerpK(dt,8);
+}
+window.VoxAnim={animateCharacter,triggerSwing,triggerHurt,triggerEmote,
+  die:()=>killCharacter(localCharacter),respawn:()=>reviveCharacter(localCharacter),
+  killCharacter,reviveCharacter,blockPop,character:()=>localCharacter,
+  emote:(n)=>triggerEmote(localCharacter,n),swing:()=>triggerSwing(localCharacter),
+  hurt:()=>triggerHurt(localCharacter)};
+
 function disposeCharacter(character) {
   character.group.traverse((obj) => {
     if (obj.geometry) obj.geometry.dispose();
@@ -2271,31 +2423,21 @@ function particleTexture(block) {
   particleTexCache.set(block, tex); return tex;
 }
 function spawnParticles(x, y, z, block = 2) {
-  if (particleBursts.length >= 14) { // hard cap: rapid mining can't pile up
-    const old = particleBursts.shift();
-    scene.remove(old.pts); old.pts.geometry.dispose(); old.pts.material.dispose();
-  }
-  const n = 30, pos = new Float32Array(n*3), vel = new Float32Array(n*3);
-  for (let i=0;i<n;i++){
-    pos[i*3] = x + 0.2 + Math.random() * 0.6;
-    pos[i*3+1] = y + 0.2 + Math.random() * 0.6;
-    pos[i*3+2] = z + 0.2 + Math.random() * 0.6;
-    vel[i*3] = (Math.random()-.5)*3.4; vel[i*3+1] = Math.random()*3.6; vel[i*3+2] = (Math.random()-.5)*3.4;
-  }
+  const n = 36, pos = new Float32Array(n*3), vel = [];
+  for (let i=0;i<n;i++){ pos.set([x+.5,y+.5,z+.5],i*3);
+    vel.push([(Math.random()-.5)*3.4, Math.random()*3.6, (Math.random()-.5)*3.4]); }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({map:particleTexture(block),size:.19,transparent:true,alphaTest:.4,depthWrite:false}));
-  pts.frustumCulled = false;
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({map:particleTexture(block),size:.21,transparent:true,alphaTest:.4,depthWrite:false}));
   scene.add(pts); particleBursts.push({pts,vel,life:.7});
 }
 function updateBreaking(dt) {
   for (let i=particleBursts.length-1;i>=0;i--){ const b=particleBursts[i]; b.life-=dt;
     const a=b.pts.geometry.attributes.position;
-    for(let j=0;j<b.vel.length;j+=3){ b.vel[j+1]-=9*dt;
-      a.array[j]+=b.vel[j]*dt; a.array[j+1]+=b.vel[j+1]*dt; a.array[j+2]+=b.vel[j+2]*dt; }
+    for(let j=0;j<b.vel.length;j++){ b.vel[j][1]-=9*dt;
+      a.array[j*3]+=b.vel[j][0]*dt; a.array[j*3+1]+=b.vel[j][1]*dt; a.array[j*3+2]+=b.vel[j][2]*dt; }
     a.needsUpdate=true; b.pts.material.opacity=Math.max(0,b.life/.7);
-    if(b.life<=0){ scene.remove(b.pts); b.pts.geometry.dispose(); b.pts.material.dispose();
-      particleBursts.splice(i,1);} }
+    if(b.life<=0){ scene.remove(b.pts); particleBursts.splice(i,1);} }
   if (!breaking.active || !started || inventoryOpen) { if (!breaking.active) crackMesh.visible=false; return; }
   const hit = currentTarget();
   if (!hit || (hit.block === 11 && !creativeMode)) { stopBreaking(); breaking.active = true; return; }
@@ -2317,7 +2459,7 @@ function updateBreaking(dt) {
 // Target highlight
 const highlight = new THREE.LineSegments(
   new THREE.EdgesGeometry(new THREE.BoxGeometry(1.002, 1.002, 1.002)),
-  new THREE.LineBasicMaterial({ color: 0x141414, transparent: true, opacity: 0.6 })
+  new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })
 );
 highlight.visible = false;
 scene.add(highlight);
@@ -2350,13 +2492,15 @@ function currentTarget() {
   const d = lookDir();
   return world.raycastBlock(eyePos(), { x: d.x, y: d.y, z: d.z }, creativeMode ? 5 : BLOCK_REACH);
 }
-function swingViewmodel() { const vm = document.getElementById('viewmodel');
-  if (!vm) return; vm.classList.remove('swing'); void vm.offsetWidth; vm.classList.add('swing');
-  setTimeout(() => vm.classList.remove('swing'), 340); }
+function swingViewmodel(place) { triggerSwing(localCharacter);
+  const vm = document.getElementById('viewmodel');
+  if (!vm) return; vm.classList.remove('swing','swing-place'); void vm.offsetWidth;
+  vm.classList.add(place?'swing-place':'swing');
+  setTimeout(() => vm.classList.remove('swing','swing-place'), 340); }
 function mineBlock() { swingViewmodel();
   const hit = currentTarget();
   if (!hit || (hit.block === 11 && !creativeMode)) { if (hit) voxAudio.play?.('error'); return; } // bedrock: survival only
-  world.setBlock(hit.x, hit.y, hit.z, 0, { broadcast: true });
+  world.setBlock(hit.x, hit.y, hit.z, 0, { broadcast: true }); blockPop(hit.x,hit.y,hit.z,false);
   if (!creativeMode) { invAdd(DROP_BLOCK[hit.block] ?? hit.block, 1); gainXP(2); }
   voxAudio.play?.('break');
 }
@@ -2369,7 +2513,7 @@ function pickBlock() {
   else { showBlockName(id); return; }
   saveInventory(); renderHotbar(); showBlockName(id); voxAudio.play?.('click');
 }
-function placeBlock() { swingViewmodel();
+function placeBlock() { swingViewmodel(true);
   const hit = currentTarget();
   if (!hit) return;
   const id = inventory.hotbar[inventory.selected];
@@ -2379,7 +2523,7 @@ function placeBlock() { swingViewmodel();
   const px = Math.floor(player.pos.x), pz = Math.floor(player.pos.z);
   if (Math.abs(x+.5-player.pos.x)<PLAYER_HALF+.5 && Math.abs(z+.5-player.pos.z)<PLAYER_HALF+.5 && y+1>player.pos.y && y<player.pos.y+PLAYER_HEIGHT) return;
   if (world.getBlock(x, y, z) !== 0) return;
-  world.setBlock(x, y, z, id, { broadcast: true });
+  world.setBlock(x, y, z, id, { broadcast: true }); blockPop(x,y,z,true);
   if (!creativeMode) invAdd(id, -1); // creative: infinite blocks
   voxAudio.play?.('place');
 }
@@ -2471,7 +2615,7 @@ async function start() {
   startCard.classList.add('hidden');
   document.body.classList.remove('menu-open');
   if (!isTouch) canvas.requestPointerLock?.()?.catch?.(() => {});
-  spawnProtectUntil = performance.now() + 5000;
+  reviveCharacter(localCharacter); spawnProtectUntil = performance.now() + 5000;
   joinWorld();
 }
 playBtn.addEventListener('click', start);
@@ -3058,7 +3202,7 @@ function step(dt) {
         }
         player.fallDist = 0;
         if (fallDistance > 1.2 && fallSpeed < -6) {
-          player.squash = Math.min(0.55, -fallSpeed * 0.028);
+          localCharacter.anim.landT=0; player.squash = Math.min(0.55, -fallSpeed * 0.028);
           player.landDip = Math.min(0.22, -fallSpeed * 0.012);
           voxAudio.play?.('land');
         }
@@ -3072,7 +3216,7 @@ function step(dt) {
     const ground = world?.groundHeight ? world.groundHeight(player.pos.x, player.pos.z) : 0;
     if (player.pos.y <= ground) {
       player.pos.y = ground;
-      if (!wasGrounded && fallSpeed < -6) player.squash = Math.min(0.55, -fallSpeed * 0.028);
+      if (!wasGrounded && fallSpeed < -6) localCharacter.anim.landT=0; player.squash = Math.min(0.55, -fallSpeed * 0.028);
       player.vel.y = 0;
       player.grounded = true;
     } else {
@@ -3102,25 +3246,19 @@ function updateVisual(dt) {
     player.facing += shortestAngle(target - player.facing) * (1 - Math.exp(-12 * dt));
   }
 
-  // Walk-cycle animation, scaled by actual speed.
-  const stride = THREE.MathUtils.clamp(hSpeed / WALK_SPEED, 0, 1.7);
-  if (player.grounded && hSpeed > 0.25) player.walkCycle += dt * (4.2 + hSpeed * 1.35);
-  const swing = Math.sin(player.walkCycle) * 0.72 * Math.min(1, stride);
-  const airPose = player.grounded ? 0 : 1;
-  localCharacter.legL.rotation.x += ((airPose ? 0.45 : swing) - localCharacter.legL.rotation.x) * (1 - Math.exp(-16 * dt));
-  localCharacter.legR.rotation.x += ((airPose ? -0.30 : -swing) - localCharacter.legR.rotation.x) * (1 - Math.exp(-16 * dt));
-  localCharacter.armL.rotation.x += ((airPose ? -2.35 : -swing * 0.85) - localCharacter.armL.rotation.x) * (1 - Math.exp(-14 * dt));
-  localCharacter.armR.rotation.x += ((airPose ? -2.05 : swing * 0.85) - localCharacter.armR.rotation.x) * (1 - Math.exp(-14 * dt));
-
-  // Bob + squash-and-stretch.
+  // Unified animation: walk/run/jump/fall/crouch/fly/swim/swing/hurt/emote.
   player.squash += (0 - player.squash) * (1 - Math.exp(-10 * dt));
-  const bob = player.grounded && hSpeed > 0.25
-    ? Math.abs(Math.sin(player.walkCycle)) * 0.055 * Math.min(1, stride) : 0;
-  localCharacter.body.position.y = bob + (hSpeed <= 0.25 && player.grounded ? Math.sin(performance.now() * 0.0016) * 0.012 : 0);
+  const swimming = !flying && player.pos.y < 12.55 && player.pos.y > 9.5 && !player.grounded;
+  animateCharacter(localCharacter,{speed:hSpeed,grounded:player.grounded,velY:player.vel.y,
+    crouching,flying,swimming,sprinting,pitch:player.pitch},dt,performance.now());
   localCharacter.body.scale.set(1 + player.squash * 0.35, 1 - player.squash * 0.45, 1 + player.squash * 0.35);
-  localCharacter.body.rotation.x = THREE.MathUtils.clamp(hSpeed * 0.012, 0, 0.10) * (player.grounded ? 1 : 0.4) + (crouching ? 0.38 : 0);
-  localCharacter.body.position.y += crouching ? -0.24 : 0;
-  localCharacter.head.rotation.x = -player.pitch * 0.45;
+  player.walkCycle = localCharacter.anim.phase;
+  // Viewmodel bob/sway synced to stride + landing dip.
+  const vmEl=document.getElementById('viewmodel');
+  if(vmEl){ const strideK=player.grounded?Math.min(1,hSpeed/WALK_SPEED):0;
+    vmEl.style.setProperty('--vm-bob',(Math.abs(Math.cos(localCharacter.anim.phase))*7*strideK+(player.landDip||0)*36)+'px');
+    vmEl.style.setProperty('--vm-sway',(Math.sin(localCharacter.anim.phase)*5*strideK)+'px'); }
+  updatePoofs(dt); updatePops(dt);
 
   playerModel.position.copy(player.pos);
   playerModel.rotation.y = player.facing;
@@ -3186,11 +3324,28 @@ function updateVisual(dt) {
 // ---------------------------------------------------------------------------
 const voxConfig = window.VOXEMERE_CONFIG || {};
 const multiplayerConfigured = Boolean(voxConfig.supabaseUrl && voxConfig.supabaseAnonKey && window.supabase);
+// Stable session storage across versions: explicit localStorage key that
+// never changes with releases, migrated from supabase-js's default key so
+// existing logins survive. Nothing here clears storage on version change.
+try{ if(!localStorage.getItem('voxemere-auth')){
+  const ref=(voxConfig.supabaseUrl||'').match(/https:\/\/([^.]+)\./)?.[1];
+  const legacy=ref&&localStorage.getItem(`sb-${ref}-auth-token`);
+  if(legacy) localStorage.setItem('voxemere-auth',legacy);
+}}catch{}
 const supabaseClient = multiplayerConfigured
-  ? window.supabase.createClient(voxConfig.supabaseUrl, voxConfig.supabaseAnonKey)
+  ? window.supabase.createClient(voxConfig.supabaseUrl, voxConfig.supabaseAnonKey, {
+      auth: { persistSession: true, autoRefreshToken: true,
+              detectSessionInUrl: true, storage: window.localStorage,
+              storageKey: 'voxemere-auth' } })
   : null;
 
+
 let currentUser = null;
+if(supabaseClient) supabaseClient.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){ currentUser=null; return; }
+  if(session?.user){ currentUser=session.user;
+    try{ localStorage.setItem('vox-last-email',session.user.email||''); }catch{} }
+});
 let worldChannel = null;
 let joinedWorld = false;
 
@@ -3405,17 +3560,15 @@ const voxGameHooks = {
     player.vel.y = Math.max(player.vel.y, Math.min(Math.max(kb.y || 0, 2.5), 7));
     player.grounded = false;
   },
-  onSwing: () => { localCharacter.armR.rotation.x = -2.4; voxAudio.play?.('click'); },
-  onHurt: () => { if (creativeMode) return; voxAudio.play?.('hurt'); flashHurt(localCharacter); player.squash = 0.4;
+  onSwing: () => { swingViewmodel(); voxAudio.play?.('click'); },
+  onHurt: () => { if (creativeMode) return; voxAudio.play?.('hurt'); triggerHurt(localCharacter); player.squash = 0.4;
       const v = document.getElementById('damage-vignette');
       if (v) { v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); }
       document.body.classList.add('hurt'); setTimeout(() => document.body.classList.remove('hurt'), 380); },
-  onEmote: (name) => {
-    voxAudio.play?.('chat');
-    if (name === 'spin') player.facing += Math.PI * 2;
-    if (name === 'dance' || name === 'cheer') player.jumpBuffer = 0.14;
-    if (name === 'bow') player.pitch = Math.min(1.2, player.pitch + 0.5);
-  },
+  onEmote: (name) => { voxAudio.play?.('chat'); triggerEmote(localCharacter,name);
+    localCharacter.anim.emoteSeq=(localCharacter.anim.emoteSeq||0)+1; },
+  onDeath: () => killCharacter(localCharacter),
+  onRespawn: () => reviveCharacter(localCharacter),
   playerPos: () => ({ x: player.pos.x, y: player.pos.y, z: player.pos.z }),
   isGrounded: () => player.grounded
 };
@@ -3482,7 +3635,9 @@ function writeAvatarToForm(avatar) {
   document.getElementById('avatar-accent').value = a.accent;
   document.getElementById('avatar-skin').value = a.skin;
   document.getElementById('avatar-hair').value = a.hair;
-  const _acc=document.getElementById('avatar-accessory'); if([..._acc.options].some(o=>o.value===a.accessory))_acc.value=a.accessory;
+  const _acc=document.getElementById('avatar-accessory');
+  if(![..._acc.options].some(o=>o.value===a.accessory)){const o=document.createElement('option');o.value=a.accessory;o.textContent=a.accessory;_acc.appendChild(o);}
+  _acc.value=a.accessory;
 }
 for (const id of ['avatar-top','avatar-legs','avatar-accent','avatar-skin','avatar-hair','avatar-accessory']) {
   document.getElementById(id).addEventListener('input', () => {
@@ -3498,7 +3653,7 @@ function cleanUsername(value) {
 async function saveProfile() {
   if (!supabaseClient || !currentUser) return;
   myUsername = cleanUsername(usernameInput.value) || myUsername || 'Player';
-  myAvatar = readAvatarFromForm();
+  // keep catalogue-chosen myAvatar exactly (name/kind/accessory included)
   const { error } = await supabaseClient.from('profiles').upsert({
     id: currentUser.id,
     username: myUsername,
@@ -3516,6 +3671,12 @@ async function loadProfile() {
     myUsername = data.username || myUsername;
     usernameInput.value = myUsername;
     myAvatar = { ...DEFAULT_AVATAR, ...(data.avatar || {}) };
+    try{ const chosenName=localStorage.getItem('vox-avatar-preset');
+      const preset=typeof AVATAR_PRESETS!=='undefined'&&AVATAR_PRESETS.find(p=>p.name===chosenName);
+      if(preset) myAvatar={...preset};
+      else if(chosenName==='Custom'){ const c=JSON.parse(localStorage.getItem('vox-custom-avatar-colours')||'{}');
+        myAvatar={name:'Custom',kind:'custom',seed:999,style:0,...c}; }
+    }catch{}
     writeAvatarToForm(myAvatar);
     rebuildLocalCharacter();
   }
@@ -3527,8 +3688,11 @@ async function refreshAuthUI() {
     playBtn.textContent = 'Play as guest'; document.getElementById('guest-btn')?.classList.add('hidden');
     return;
   }
-  const { data } = await supabaseClient.auth.getSession();
-  currentUser = data.session?.user || null;
+  let { data } = await supabaseClient.auth.getSession();
+  if(!data.session){ try{ if(localStorage.getItem('voxemere-auth')){
+    await new Promise(r=>setTimeout(r,700));
+    ({ data } = await supabaseClient.auth.getSession()); } }catch{} }
+  currentUser = data.session?.user || currentUser || null;
   logoutBtn.classList.toggle('hidden', !currentUser);
   if (currentUser) {
     await loadProfile();
@@ -3562,6 +3726,8 @@ document.getElementById('signup-btn').addEventListener('click', async () => {
   }
 });
 
+try{ const le=localStorage.getItem('vox-last-email'); if(le&&!emailInput.value) emailInput.value=le;
+  const lu=localStorage.getItem('vox-last-username'); if(lu&&!usernameInput.value) usernameInput.value=lu; }catch{}
 document.getElementById('login-btn').addEventListener('click', async () => {
   if (!multiplayerConfigured) { setAuthStatus('Add your Supabase details in config.js first — see README.'); return; }
   setAuthStatus('Logging in…');
@@ -3571,6 +3737,8 @@ document.getElementById('login-btn').addEventListener('click', async () => {
   });
   if (error) { setAuthStatus(error.message); return; }
   currentUser = data.user;
+  try{ localStorage.setItem('vox-last-email',emailInput.value.trim());
+       localStorage.setItem('vox-last-username',cleanUsername(usernameInput.value)); }catch{}
   await refreshAuthUI();
 });
 
@@ -3679,6 +3847,12 @@ async function joinWorld() {
       remote.speed = payload.speed || 0;
       remote.grounded = payload.grounded !== false;
       remote.crouching = Boolean(payload.crouching);
+      remote.flying = Boolean(payload.flying); remote.velY = payload.velY||0;
+      if(payload.swingSeq!==undefined&&payload.swingSeq!==remote.swingSeq){remote.swingSeq=payload.swingSeq;triggerSwing(remote.character);}
+      if(payload.hurtSeq!==undefined&&payload.hurtSeq!==remote.hurtSeq){remote.hurtSeq=payload.hurtSeq;triggerHurt(remote.character);}
+      if(payload.emoteSeq!==undefined&&payload.emoteSeq!==remote.emoteSeq){remote.emoteSeq=payload.emoteSeq;if(payload.emote)triggerEmote(remote.character,payload.emote);}
+      if(payload.dead&&!remote.character.anim.dead) killCharacter(remote.character);
+      if(!payload.dead&&remote.character.anim.dead) reviveCharacter(remote.character);
       remote.lastSeen = performance.now();
     })
     .on('broadcast', { event: 'chat' }, ({ payload }) => {
@@ -3689,18 +3863,34 @@ async function joinWorld() {
       }
     })
     .on('broadcast', { event: 'block' }, ({ payload }) => {
-      if (payload && Number.isFinite(payload.x)) world?.applyRemoteEdit?.(payload);
+      if (payload && Number.isFinite(payload.x)){ world?.applyRemoteEdit?.(payload);
+        blockPop(payload.x,payload.y,payload.z,payload.b!==0&&payload.block!==0); }
     })
     .on('broadcast', { event: 'fill' }, ({ payload }) => {
       if (payload) world?.applyRemoteFill?.(payload);
     })
     .on('broadcast', { event: 'damage' }, ({ payload }) => { if (creativeMode) return;
       const victim = [...remotePlayers.values()].find(r => r.username === payload?.target || r.id === payload?.target);
-      if (victim) flashHurt(victim.character);
+      if (victim) triggerHurt(victim.character);
       window.VoxGame?.handleRemoteEvent?.('damage', payload); })
-    .on('broadcast', { event: 'death' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('death', payload))
-    .on('broadcast', { event: 'respawn' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('respawn', payload))
-    .on('broadcast', { event: 'emote' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('emote', payload))
+    .on('broadcast', { event: 'death' }, ({ payload }) => {
+      const who=payload?.who||payload?.username||payload?.target;
+      if(who===myUsername) killCharacter(localCharacter);
+      const victim=[...remotePlayers.values()].find(r=>r.username===who||r.id===who);
+      if(victim) killCharacter(victim.character);
+      window.VoxGame?.handleRemoteEvent?.('death', payload); })
+    .on('broadcast', { event: 'respawn' }, ({ payload }) => {
+      const who=payload?.who||payload?.username||payload?.target;
+      if(who===myUsername) reviveCharacter(localCharacter);
+      const victim=[...remotePlayers.values()].find(r=>r.username===who||r.id===who);
+      if(victim) reviveCharacter(victim.character);
+      window.VoxGame?.handleRemoteEvent?.('respawn', payload); })
+    .on('broadcast', { event: 'emote' }, ({ payload }) => {
+      const who=payload?.who||payload?.username;
+      const actor=[...remotePlayers.values()].find(r=>r.username===who||r.id===who);
+      if(actor&&payload?.emote) triggerEmote(actor.character,payload.emote);
+      if(actor&&payload?.name) triggerEmote(actor.character,payload.name);
+      window.VoxGame?.handleRemoteEvent?.('emote', payload); })
     .on('broadcast', { event: 'command-effect' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('command-effect', payload))
     .on('presence', { event: 'leave' }, ({ leftPresences }) => {
       for (const presence of leftPresences || []) removeRemotePlayer(presence.key);
@@ -3814,35 +4004,30 @@ function updateMultiplayer(dt) {
     const currentYaw = remote.character.group.rotation.y;
     remote.character.group.rotation.y =
       currentYaw + shortestAngle(remote.targetYaw - currentYaw) * k;
-    if (remote.grounded && remote.speed > 0.25) {
-      remote.character.walkCycle += dt * (4.2 + remote.speed * 1.35);
-    }
-    const swing = Math.sin(remote.character.walkCycle) *
-      0.72 * Math.min(1, remote.speed / WALK_SPEED);
-    remote.character.legL.rotation.x = remote.grounded ? swing : 0.45;
-    remote.character.legR.rotation.x = remote.grounded ? -swing : -0.30;
-    remote.character.armL.rotation.x = remote.grounded ? -swing * 0.85 : -2.35;
-    remote.character.armR.rotation.x = remote.grounded ? swing * 0.85 : -2.05;
+    animateCharacter(remote.character,{speed:remote.speed,grounded:remote.grounded,
+      velY:remote.velY||0,crouching:remote.crouching,flying:remote.flying,
+      swimming:false,sprinting:remote.speed>WALK_SPEED,pitch:0},dt,now);
+    remote.character.walkCycle=remote.character.anim.phase;
     if (remote.plate) { // nameplate shrinks when close, caps when far
       const d = camera.position.distanceTo(remote.character.group.position);
       const sc = Math.min(1.15, Math.max(0.45, d * 0.16));
       remote.plate.scale.set(sc, sc * 0.25, 1);
       remote.plate.material.opacity = d > 40 ? 0 : 1;
     }
-    remote.character.body.rotation.x = remote.crouching ? 0.38 : 0;
-    remote.character.body.position.y = remote.crouching ? -0.24 : 0;
   }
 
   if (!joinedWorld || !worldChannel) return;
   // State broadcast throttling (Supabase free Realtime: 2M msgs/month):
   // max 8/sec while moving, 1/sec heartbeat while still, nothing per-frame.
+  if(updateMultiplayer.forceSend) broadcastTimer=Math.min(broadcastTimer,0);
   broadcastTimer -= dt;
   if (broadcastTimer <= 0) {
     const speed = Math.hypot(player.vel.x, player.vel.z);
     const moved = !updateMultiplayer.lastPos ||
       updateMultiplayer.lastPos.distanceToSquared(player.pos) > 0.0004 ||
       Math.abs(shortestAngle(player.facing - (updateMultiplayer.lastFacing || 0))) > 0.02;
-    broadcastTimer = moved || speed > 0.1 ? 1 / 8 : 1;
+    broadcastTimer = (moved || speed > 0.1 || updateMultiplayer.forceSend) ? 0 : 1;
+    updateMultiplayer.forceSend=false;
     if (!moved && speed <= 0.1 && updateMultiplayer.sentOnce &&
         performance.now() - (updateMultiplayer.lastSentAt || 0) < 1000) return;
     updateMultiplayer.lastPos = (updateMultiplayer.lastPos || new THREE.Vector3()).copy(player.pos);
@@ -3859,7 +4044,10 @@ function updateMultiplayer(dt) {
         facing: player.facing,
         speed,
         grounded: player.grounded,
-        crouching, flying, creative: creativeMode, gamemode: creativeMode ? 'creative' : 'survival'
+        crouching, flying, velY: player.vel.y, dead: localCharacter.anim.dead,
+        swingSeq: localCharacter.anim.swingSeq||0, hurtSeq: localCharacter.anim.hurtSeq||0,
+        emote: localCharacter.anim.emote, emoteSeq: localCharacter.anim.emoteSeq||0,
+        creative: creativeMode, gamemode: creativeMode ? 'creative' : 'survival'
       }
     });
   }
@@ -3891,10 +4079,6 @@ function frame(now) {
   // Night readability floor (never pitch black on a phone)
   if (hemi.intensity < 0.46) hemi.intensity = 0.46;
   if (sun.intensity < 0.35) sun.intensity = 0.35;
-  if (!started) { // menu panorama always daytime-lit, even at real midnight
-    if (hemi.intensity < 0.85) hemi.intensity = 0.85;
-    if (sun.intensity < 1.6) sun.intensity = 1.6;
-  }
   // Hold-to-mine/place repeat
   if (started && mousePlace) {
     actionTimer -= dt;
@@ -3922,7 +4106,6 @@ function frame(now) {
     waterMat.uniforms.uTime.value = now * 0.001;
     waterMat.uniforms.uDay.value = day;
     water.position.x = player.pos.x; water.position.z = player.pos.z;
-    waterMat.uniforms.uCenter.value.set(player.pos.x, player.pos.z);
     motes.position.set(player.pos.x, player.pos.y + 0.4, player.pos.z);
     moteMat.opacity = 0.10 + (1 - day) * 0.55;
     moteMat.color.setHex(day > 0.55 ? 0xfff6d8 : 0xffd76a);
@@ -3948,10 +4131,10 @@ function frame(now) {
   if (!started) { // slow panorama orbit behind the main menu
 const a = now * 0.000045;
     const sp = world?.spawnPoint ? world.spawnPoint() : player.pos; // fixed scenic spawn panorama
-    const px = sp.x + Math.sin(a) * 18, pz = sp.z + Math.cos(a) * 18;
+    const px = sp.x + Math.sin(a) * 12, pz = sp.z + Math.cos(a) * 12;
     const ground = world?.groundHeight ? world.groundHeight(Math.floor(px), Math.floor(pz)) : sp.y;
-    camera.position.set(px, Math.max(sp.y + 16, ground + 12), pz); // elevated scenic spawn clearing, above trees
-    camera.lookAt(sp.x, sp.y + 1, sp.z);
+    camera.position.set(px, Math.max(sp.y + 9, ground + 7), pz); // elevated scenic spawn clearing, above trees
+    camera.lookAt(sp.x, sp.y + 2, sp.z);
   }
   renderer.render(scene, camera);
 }
@@ -4102,7 +4285,7 @@ try { const u = new URL(location.href);
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); }
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
-const RUNNING_VERSION = '0.0.0.22';
+const RUNNING_VERSION = '0.0.0.23';
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -4276,6 +4459,11 @@ window.addEventListener('pagehide', savePlayerState);
 })();
 
 
+// Death body disappears immediately: health poll backs up onDeath hook.
+setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
+  if(typeof h==='number'){ if(h<=0&&started) killCharacter(localCharacter);
+    else if(h>0&&localCharacter.anim.dead&&started) reviveCharacter(localCharacter); }
+}catch{} },120);
 // ---- Avatar catalogue: 25 skins, real 3D preview/thumbnails ----
 (() => {
   const grid = document.getElementById('cat-grid');
@@ -4306,9 +4494,11 @@ window.addEventListener('pagehide', savePlayerState);
   function drawPreview(now){
     raf = requestAnimationFrame(drawPreview);
     const dt = Math.min(0.05, (now-lastT)/1000 || 0.016); lastT = now;
-    if (!dragging) previewYaw += dt * 0.7;               // idle spin
+    if (!dragging){ previewYaw += dt * 0.7; }            // idle spin
     if (previewChar){ previewChar.group.rotation.y = previewYaw;
-      previewChar.body.position.y = Math.sin(now/450)*0.02; }
+      // idle life: breathing, sway, wave every ~6s
+      if(!previewChar.anim.emote && (now%6000)<40) triggerEmote(previewChar,'wave');
+      animateCharacter(previewChar,{speed:0,grounded:true,velY:0},dt,now); }
     renderer.render(pScene, pCam);
   }
   canvas.addEventListener('pointerdown', e=>{ dragging=true; lastX=e.clientX;
@@ -4335,6 +4525,7 @@ window.addEventListener('pagehide', savePlayerState);
 
   function applyPreset(p, custom) {
     chosen = p.name; localStorage.setItem('vox-avatar-preset', p.name);
+    try{ localStorage.setItem('vox-avatar',JSON.stringify(p)); }catch{}
     myAvatar = { ...p };
     writeAvatarToForm(myAvatar);
     rebuildLocalCharacter();
@@ -4344,15 +4535,18 @@ window.addEventListener('pagehide', savePlayerState);
     setPreview(myAvatar);
     const mini = document.getElementById('pick-mini');
     if (mini) mini.innerHTML = `<img alt="" src="${custom || thumbnail(p)}">`;
-    if (joinedWorld && worldChannel)
+    if (typeof saveProfile==='function') saveProfile().catch(()=>{});
+    if (joinedWorld && worldChannel){
       worldChannel.track({ username: myUsername, avatar: myAvatar }).catch(()=>{});
+      if(typeof updateMultiplayer==='function') updateMultiplayer.forceSend=true;
+    }
     render();
   }
   function render() {
     const cards = [];
     if (tab !== 'custom') for (const p of AVATAR_PRESETS) {
       const d = document.createElement('button'); d.type='button';
-      d.className='cat-card'+(p.name===chosen?' selected':'');
+      d.className='cat-card'+(p.name===chosen?' selected':''); d.dataset.skin=p.name; d.setAttribute('aria-pressed',p.name===chosen?'true':'false');
       d.innerHTML=`<span class="mini-avatar"><img alt="" loading="lazy" src="${thumbnail(p)}"></span>${p.name}`;
       d.onclick=()=>applyPreset(p); cards.push(d);
     }
@@ -4413,6 +4607,8 @@ window.addEventListener('pagehide', savePlayerState);
     presets: AVATAR_PRESETS.map(p=>p.name),
     total: AVATAR_PRESETS.length,
     chosen: () => chosen,
+    avatar: () => ({...myAvatar}),
+    select: (name) => { const p=AVATAR_PRESETS.find(x=>x.name===name); if(p) applyPreset(p); return chosen; },
     previewYaw: () => previewYaw,
     setPreviewYaw: v => { previewYaw = v; } };
 })();
