@@ -322,6 +322,9 @@ export const BLOCKS = {
   // Spider eye (0.0.0.75, Minecraft): spider drop, eats for +2 hunger
   // but poisons you for 4s (poison never quite kills).
   145: { name: 'spider eye',     tiles: { top: 6,  side: 6,  bottom: 6  }, solid: false, opaque: false, item: true, food: 2 },
+  // Gunpowder (0.0.0.76, Minecraft): creeper drop; TNT crafting is
+  // the obvious next use.
+  146: { name: 'gunpowder',      tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
