@@ -120,6 +120,9 @@ export const BLOCKS = {
   17: { name: 'flowing water',  tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, liquid: true },
   18: { name: 'bucket',         tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
   19: { name: 'water bucket',   tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, item: true },
+  20: { name: 'lava',           tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, liquid: true, source: true, lava: true },
+  21: { name: 'flowing lava',   tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, liquid: true, lava: true },
+  22: { name: 'lava bucket',    tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, item: true },
 };
 
 // ---- deterministic noise ---------------------------------------------------
@@ -407,12 +410,17 @@ export function createWorld(opts = {}) {
   }
   const isSolid = (x, y, z) => !!(BLOCKS[getBlock(x, y, z)] || BLOCKS[0]).solid;
   const isWater = (x, y, z) => { const b = getBlock(x, y, z); return b === 16 || b === 17; };
+  const isLava = (x, y, z) => { const b = getBlock(x, y, z); return b === 20 || b === 21; };
   // Water simulation state: sources are persisted/broadcast block 16;
   // flowing block 17 is recomputed locally on every client from sources
   // (never persisted/broadcast, so flow costs no DB/Realtime traffic).
   const waterSources = new Set(), waterFlowing = new Set();
+  const lavaSources = new Set(), lavaFlowing = new Set();
   let waterTimer = 0, waterDirty = true;
-  for (const [k, b] of edits) if (b === 16) waterSources.add(k);
+  for (const [k, b] of edits) { if (b === 16) waterSources.add(k); if (b === 20) lavaSources.add(k); }
+  const lavaMaterial = scene ? new THREE.MeshLambertMaterial({
+    color: 0xff5a00, transparent: true, opacity: 0.88, depthWrite: false,
+    emissive: 0xff4400, emissiveIntensity: 1.6, side: THREE.DoubleSide }) : null;
   const waterMaterial = scene ? new THREE.MeshLambertMaterial({
     color: 0x1f6fd6, transparent: true, opacity: 0.68, depthWrite: false,
     emissive: 0x0a2c5e, emissiveIntensity: 0.55, side: THREE.DoubleSide }) : null;
@@ -731,12 +739,12 @@ export function createWorld(opts = {}) {
       scene.add(chunk.mesh);
     }
     chunk.dirty = false;
-    meshWater(chunk);
+    meshWater(chunk); meshWater(chunk, 20, 21, lavaMaterial, 'lavaMesh');
   }
 
 
-  function meshWater(chunk) {
-    if (!scene || !waterMaterial) return;
+  function meshWater(chunk, srcId = 16, flowId = 17, mat = waterMaterial, meshKey = 'waterMesh') {
+    if (!scene || !mat) return;
     const { cx, cz, data } = chunk;
     const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE;
     const pos = [], nor = [], idx = [];
@@ -744,11 +752,11 @@ export function createWorld(opts = {}) {
       ? data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] : getBlock(x0 + lx, y, z0 + lz);
     for (let y = 0; y < WORLD_HEIGHT; y++) for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
       const b = data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
-      if (b !== 16 && b !== 17) continue;
-      const topY = at(lx, y + 1, lz) === 16 || at(lx, y + 1, lz) === 17 ? 1 : 0.875; // surface sits below rim
+      if (b !== srcId && b !== flowId) continue;
+      const topY = at(lx, y + 1, lz) === srcId || at(lx, y + 1, lz) === flowId ? 1 : 0.875; // surface sits below rim
       for (const face of FACES) {
         const n = at(lx + face.dir[0], y + face.dir[1], lz + face.dir[2]);
-        if (n === 16 || n === 17 || (n && BLOCKS[n] && BLOCKS[n].opaque)) continue;
+        if (n === srcId || n === flowId || (n && BLOCKS[n] && BLOCKS[n].opaque)) continue;
         const ndx = pos.length / 3;
         for (const c of face.corners) {
           pos.push(lx + c[0], y + (c[1] ? topY : 0), lz + c[2]);
@@ -758,7 +766,7 @@ export function createWorld(opts = {}) {
       }
     }
     if (!idx.length) {
-      if (chunk.waterMesh) { scene.remove(chunk.waterMesh); chunk.waterMesh.geometry.dispose(); chunk.waterMesh = null; }
+      if (chunk[meshKey]) { scene.remove(chunk[meshKey]); chunk[meshKey].geometry.dispose(); chunk[meshKey] = null; }
       return;
     }
     const geo = new THREE.BufferGeometry();
@@ -768,13 +776,13 @@ export function createWorld(opts = {}) {
     geo.boundingSphere = new THREE.Sphere(
       new THREE.Vector3(CHUNK_SIZE / 2, WORLD_HEIGHT / 2, CHUNK_SIZE / 2),
       Math.hypot(CHUNK_SIZE, WORLD_HEIGHT, CHUNK_SIZE) / 2);
-    if (chunk.waterMesh) { chunk.waterMesh.geometry.dispose(); chunk.waterMesh.geometry = geo; }
+    if (chunk[meshKey]) { chunk[meshKey].geometry.dispose(); chunk[meshKey].geometry = geo; }
     else {
-      chunk.waterMesh = new THREE.Mesh(geo, waterMaterial);
-      chunk.waterMesh.position.set(x0, 0, z0);
-      chunk.waterMesh.matrixAutoUpdate = false; chunk.waterMesh.updateMatrix();
-      chunk.waterMesh.renderOrder = 3; chunk.waterMesh.frustumCulled = false;
-      scene.add(chunk.waterMesh);
+      chunk[meshKey] = new THREE.Mesh(geo, waterMaterial);
+      chunk[meshKey].position.set(x0, 0, z0);
+      chunk[meshKey].matrixAutoUpdate = false; chunk[meshKey].updateMatrix();
+      chunk[meshKey].renderOrder = 3; chunk[meshKey].frustumCulled = false;
+      scene.add(chunk[meshKey]);
     }
   }
 
@@ -835,6 +843,9 @@ export function createWorld(opts = {}) {
     if (b === 16) { waterSources.add(key3(x, y, z)); waterDirty = true; }
     else if (waterSources.delete(key3(x, y, z))) waterDirty = true;
     if (b !== 17) waterFlowing.delete(key3(x, y, z));
+    if (b === 20) { lavaSources.add(key3(x, y, z)); waterDirty = true; }
+    else if (lavaSources.delete(key3(x, y, z))) waterDirty = true;
+    if (b !== 21) lavaFlowing.delete(key3(x, y, z));
     const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
     const c = chunks.get(chunkKey(cx, cz));
     if (c) { c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b; if (b && y > c.maxY) c.maxY = y; }
@@ -1032,25 +1043,24 @@ export function createWorld(opts = {}) {
   // Simple Minecraft-like flow: source level 8, falls straight down as a
   // falling column, spreads sideways losing 1 level per block (max 7) when
   // supported. Recomputed from sources; flowing cells are local-only.
-  function simulateWater() {
-    waterDirty = false;
+  function simulateFluid(sources, flowing, srcId, flowId, maxLevel) {
     const p = playerPos();
     const desired = new Map(); // key -> level
     const queue = [];
-    for (const k of waterSources) {
+    for (const k of sources) {
       const [x, y, z] = k.split(',').map(Number);
       if (Math.abs(x - p.x) > 48 || Math.abs(z - p.z) > 48) continue;
-      if (getBlock(x, y, z) !== 16) continue;
-      desired.set(k, 8); queue.push([x, y, z, 8]);
+      if (getBlock(x, y, z) !== srcId) continue;
+      desired.set(k, maxLevel); queue.push([x, y, z, maxLevel]);
     }
-    const passable = (x, y, z) => { const b = getBlock(x, y, z); return b === 0 || b === 17; };
+    const passable = (x, y, z) => { const b = getBlock(x, y, z); return b === 0 || b === flowId; };
     let guard = 0;
     while (queue.length && guard++ < 6000) {
       const [x, y, z, level] = queue.shift();
       if (desired.get(key3(x, y, z)) !== level) continue;
       if (y > 0 && passable(x, y - 1, z)) {
         const k = key3(x, y - 1, z);
-        if ((desired.get(k) || 0) < 8) { desired.set(k, 8); queue.push([x, y - 1, z, 8]); } // falling column
+        if ((desired.get(k) || 0) < maxLevel) { desired.set(k, maxLevel); queue.push([x, y - 1, z, maxLevel]); } // falling column
         continue; // falling water does not spread sideways
       }
       if (level <= 1) continue;
@@ -1061,20 +1071,25 @@ export function createWorld(opts = {}) {
       }
     }
     // Apply diffs (local only: no broadcast, no persistence).
-    for (const k of [...waterFlowing]) {
+    for (const k of [...flowing]) {
       if (!desired.has(k)) {
         const [x, y, z] = k.split(',').map(Number);
-        waterFlowing.delete(k);
-        if (getBlock(x, y, z) === 17) applyEdit(x, y, z, 0, { broadcast: false, persist: false, source: 'water' });
+        flowing.delete(k);
+        if (getBlock(x, y, z) === flowId) applyEdit(x, y, z, 0, { broadcast: false, persist: false, source: 'water' });
       }
     }
     for (const k of desired.keys()) {
       const [x, y, z] = k.split(',').map(Number);
       if (getBlock(x, y, z) === 0) {
-        waterFlowing.add(k);
-        applyEdit(x, y, z, 17, { broadcast: false, persist: false, source: 'water' });
+        flowing.add(k);
+        applyEdit(x, y, z, flowId, { broadcast: false, persist: false, source: 'water' });
       }
     }
+  }
+  function simulateWater() {
+    waterDirty = false;
+    simulateFluid(waterSources, waterFlowing, 16, 17, 8); // spreads 7
+    simulateFluid(lavaSources, lavaFlowing, 20, 21, 4);   // lava spreads 3, slower feel
   }
   function updateWater(dt = 0) {
     waterTimer -= dt;
@@ -1440,8 +1455,8 @@ export function createWorld(opts = {}) {
 
   const world = {
     BLOCKS,
-    getBlock, setBlock, fill, applyRemoteEdit, applyRemoteFill, isSolid, isWater, updateWater,
-    waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size }),
+    getBlock, setBlock, fill, applyRemoteEdit, applyRemoteFill, isSolid, isWater, isLava, updateWater,
+    waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size }),
     groundHeight, spawnPoint,
     raycastBlock, resolveMovement,
     collide: resolveMovement, // alias
