@@ -41,7 +41,7 @@
 //   isUnlocked()        Whether the AudioContext exists and is running.
 //
 // Sounds: break, place, step, jump, land, hurt, death, respawn, chat,
-//         click, craft, error, pickup, levelup.
+//         click, craft, error, pickup, levelup, bowDraw, bowShoot, arrowHit.
 // Aliases: blockBreak -> break, blockPlace -> place, pop -> respawn.
 //
 // Guarantees: never throws. On browsers without AudioContext every
@@ -70,6 +70,9 @@ const THROTTLE_MS = {
   error: 200,
   pickup: 70,
   levelup: 400,
+  bowdraw: 300,
+  bowshoot: 120,
+  arrowhit: 90,
 };
 
 const clamp01 = (v) => {
@@ -320,6 +323,21 @@ export function createAudio() {
       [523, 659, 784, 1046].forEach((f, i) => {
         tone({ freq: f, type: 'triangle', start: i * 0.1, dur: 0.3, gain: 0.26 });
       });
+    },
+    bowdraw() {
+      // Creaking limb/string under tension.
+      tone({ freq: 85, freqEnd: 165, type: 'sawtooth', dur: 0.38, gain: 0.10, filterFreq: 520 });
+      noise({ dur: 0.34, gain: 0.10, filterType: 'bandpass', freq: 700, freqEnd: 1500, q: 2.5 });
+    },
+    bowshoot() {
+      // String twang + arrow whoosh.
+      tone({ freq: 190, freqEnd: 85, type: 'triangle', dur: 0.16, gain: 0.34 });
+      noise({ dur: 0.22, gain: 0.22, filterType: 'bandpass', freq: 2600, freqEnd: 700, q: 1.1 });
+    },
+    arrowhit() {
+      // Solid thunk.
+      tone({ freq: 230, freqEnd: 105, type: 'sine', dur: 0.13, gain: 0.4 });
+      noise({ dur: 0.06, gain: 0.22, filterType: 'lowpass', freq: 900 });
     },
   };
 
