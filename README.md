@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.56**
+**Version 0.0.0.57**
 
 ## Play
 
@@ -11,6 +11,20 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.57
+
+- Oak fence + fence gate (Minecraft): craft 3 fences from 4 planks +
+  2 sticks, and a gate from 2 planks + 4 sticks. Fences render as a
+  post with rails connecting to neighbouring fences, gates and solid
+  blocks, and — like Minecraft — their collision is 1.5 blocks tall,
+  so you can't jump over them (auto-jump won't try either). Right-click
+  / tap a gate to swing it open or closed; an open gate lets you walk
+  through and drops as a closed gate when mined. Axes chop fences and
+  gates fastest. /give oak_fence, /give oak_fence_gate, /setblock and
+  /fill fence/gate all work, and both are in the creative catalogue.
+- Audit: ladders now have a real hardness (they mined at the generic
+  fallback speed before).
 
 ## What's new in 0.0.0.56
 
