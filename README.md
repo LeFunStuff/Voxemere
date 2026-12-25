@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.77**
+**Version 0.0.0.78**
 
 ## Play
 
@@ -11,6 +11,21 @@ Play it in a browser via GitHub Pages, or open `index.html` locally.
 
 Guests join multiplayer too — no account needed. Log in to save your
 avatar/profile across devices. Settings has Export/Import save (JSON).
+
+## What's new in 0.0.0.78
+
+- **Explosions are occluded like Minecraft.** The crater is carved by
+  rays that lose strength to each block's blast resistance (stone 6,
+  wood 3, dirt 0.5, glass 0.3, bedrock unbreakable), so tough blocks
+  shield softer ones behind them instead of a plain sphere deleting
+  everything in radius. Entity damage is scaled by exposure — the
+  fraction of your body with a clear line to the blast — so standing
+  behind a solid wall now genuinely protects you from a creeper/TNT.
+- **Water absorbs blasts:** fluids have blast resistance 100, so TNT
+  lit underwater still hurts nearby players/mobs but does not crater
+  the terrain, as in Minecraft. Chain-priming, ~30% block drops,
+  mobGriefing and the damage cap are unchanged. Creepers also need
+  line of sight to start their fuse, and losing sight defuses them.
 
 ## What's new in 0.0.0.77
 
