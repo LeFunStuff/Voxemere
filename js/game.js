@@ -83,9 +83,9 @@ function buildHud() {
 
 function renderHearts() {
   if (!heartsEl) return;
-  const full = Math.ceil(state.health / 2);
-  heartsEl.textContent = '❤️'.repeat(Math.max(0, full)) +
-    '🖤'.repeat(Math.max(0, 10 - full));
+  const full = Math.floor(state.health / 2), half = state.health % 2 === 1;
+  heartsEl.textContent = '❤️'.repeat(Math.max(0, full)) + (half ? '💔' : '') +
+    '🖤'.repeat(Math.max(0, 10 - full - (half ? 1 : 0)));
   heartsEl.style.display = state.dead ? 'none' : 'block';
 }
 
