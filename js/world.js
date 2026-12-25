@@ -146,12 +146,18 @@ export const BLOCKS = {
   43: { name: 'iron axe',       tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'axe', tier: 'iron' },
   44: { name: 'iron shovel',    tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'shovel', tier: 'iron' },
   45: { name: 'iron sword',     tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'sword', tier: 'iron' },
+  46: { name: 'diamond ore',    tiles: { top: 3,  side: 3,  bottom: 3  }, solid: true,  opaque: true  },
+  47: { name: 'diamond',        tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  48: { name: 'diamond pickaxe',tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'pickaxe', tier: 'diamond' },
+  49: { name: 'diamond axe',    tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'axe', tier: 'diamond' },
+  50: { name: 'diamond shovel', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'shovel', tier: 'diamond' },
+  51: { name: 'diamond sword',  tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true, tool: 'sword', tier: 'diamond' },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -278,6 +284,7 @@ function genBlock(x, y, z) {
     if (y >= h - 3) return surfaceBlock(x, z, h) === 7 ? 7 : 2; // dirt (sand under beaches)
     if (hash3(x, y, z, 41) < 0.025) return 14; // gravel pockets underground
     if (hash3(x, y, z, 42) < 0.012) return 10; // occasional cobblestone
+    if (y <= 5 && hash3(x, y, z, 45) < 0.0016) return 46; // diamond ore, very deep+rare (Minecraft)
     if (y <= 11 && hash3(x, y, z, 44) < 0.005) return 39; // iron ore, deep only (Minecraft)
     if (hash3(x, y, z, 43) < 0.010) return 34; // coal ore veins (Minecraft)
     return 3; // stone
@@ -386,8 +393,9 @@ export function createWorld(opts = {}) {
           data[idx(lx, y, lz)] = y >= h - 3
             ? (surf === 7 ? 7 : 2)
             : (hash3(x, y, z, 41) < 0.025 ? 14 : (hash3(x, y, z, 42) < 0.012 ? 10
+              : (y <= 5 && hash3(x, y, z, 45) < 0.0016 ? 46
               : (y <= 11 && hash3(x, y, z, 44) < 0.005 ? 39
-              : (hash3(x, y, z, 43) < 0.010 ? 34 : 3))));
+              : (hash3(x, y, z, 43) < 0.010 ? 34 : 3)))));
         }
         data[idx(lx, h, lz)] = surf;
         if (h > maxY) maxY = h;
@@ -625,6 +633,8 @@ export function createWorld(opts = {}) {
               if (hash2(wx, wz, 819) < 0.16) { tr *= 1.55; tg *= 1.48; tb *= 1.32; }
             } else if (b === 34) { // coal ore: stone darkened toward black flecks
               const v = 0.38 + hash3(wx, y, wz, 821) * 0.30; tr *= v; tg *= v; tb *= v * 1.05;
+            } else if (b === 46) { // diamond ore: stone cooled toward cyan flecks
+              const v = 0.85 + hash3(wx, y, wz, 825) * 0.35; tr *= v * 0.55; tg *= v * 1.25; tb *= v * 1.35;
             } else if (b === 39) { // iron ore: stone warmed toward tan flecks
               const v = 0.85 + hash3(wx, y, wz, 823) * 0.35; tr *= v * 1.25; tg *= v * 0.92; tb *= v * 0.72;
             } else if (b === 36) { // furnace: sooty warm brick
