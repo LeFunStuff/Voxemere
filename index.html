@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.128</title>
+<title>Voxemere 0.0.0.129</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1817,7 +1817,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.128</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.129</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1891,7 +1891,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.128</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.129</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1986,7 +1986,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.128 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.129 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2032,7 +2032,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.128';
+<script>window.__VOX_VERSION='0.0.0.129';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2057,7 +2057,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.128';
+const VOXEMERE_VERSION = '0.0.0.129';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2073,7 +2073,8 @@ let pixelRatioScale = 1, _prEma = 16, _prAt = 0;
 const currentPixelRatio = () => Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO) * pixelRatioScale;
 renderer.setPixelRatio(currentPixelRatio());
 renderer.setSize(window.innerWidth, window.innerHeight);
-window.VoxPerf = { pixelRatio: () => renderer.getPixelRatio(), scale: () => pixelRatioScale };
+window.VoxPerf = { pixelRatio: () => renderer.getPixelRatio(), scale: () => pixelRatioScale,
+  draws: () => renderer.info.render.calls, tris: () => renderer.info.render.triangles };
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap; // 0.0.0.121 soft shadows on phone too
 renderer.shadowMap.autoUpdate = false; // re-render only when sun cell/time changes (below)
@@ -2189,20 +2190,31 @@ scene.add(cloudGroup);
     color: 0xffffff,
     emissive: 0xdcefff, emissiveIntensity: 0.35, flatShading: true
   });
-  const puff = new THREE.BoxGeometry(1, 1, 1);
   let seed = 7;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pos = [], nor = [];
+  const mtx = new THREE.Matrix4(), q = new THREE.Quaternion();
   for (let i = 0; i < (isTouchDevice ? 14 : 30); i++) {
-    const cloud = new THREE.Group();
+    const cx = (rand() - 0.5) * 340, cy = 46 + rand() * 22, cz = (rand() - 0.5) * 340;
     const slabs = 2 + Math.floor(rand() * 3);
     for (let p = 0; p < slabs; p++) {
-      const m = new THREE.Mesh(puff, cloudMat);
-      m.position.set(p * (3.5 + rand() * 3), (rand() - 0.5) * 0.8, (rand() - 0.5) * 5);
-      m.scale.set(5 + rand() * 7, 1.1, 3.5 + rand() * 4);
-      cloud.add(m);
+      const geo = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
+      mtx.compose(new THREE.Vector3(cx + p * (3.5 + rand() * 3),
+          cy + (rand() - 0.5) * 0.8, cz + (rand() - 0.5) * 5), q,
+        new THREE.Vector3(5 + rand() * 7, 1.1, 3.5 + rand() * 4));
+      geo.applyMatrix4(mtx);
+      const pa = geo.attributes.position, na = geo.attributes.normal;
+      for (let v = 0; v < pa.count; v++) {
+        pos.push(pa.getX(v), pa.getY(v), pa.getZ(v));
+        nor.push(na.getX(v), na.getY(v), na.getZ(v)); }
     }
-    cloud.position.set((rand() - 0.5) * 340, 46 + rand() * 22, (rand() - 0.5) * 340);
-    cloudGroup.add(cloud);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  for (const off of [0, -340]) { // tiled pair: seamless drift wrap
+    const m = new THREE.Mesh(geo, cloudMat);
+    m.position.x = off; m.frustumCulled = false; cloudGroup.add(m);
   }
 }
 
@@ -2297,7 +2309,7 @@ function updateGlowLights(now) {
       else pl.userData.base = 0;
     });
   }
-  const glowCap = glowLights.length;
+  const glowCap = window.__voxCrowdMode ? 1 : glowLights.length; // 129 crowd lights
   glowLights.forEach((pl, gi) => {
     const base = gi < glowCap ? (pl.userData.base || 0) : 0;
     pl.intensity = base ? base * (0.88 + 0.12 * Math.sin(now * 0.011 + (pl.userData.seed || 0))
@@ -2315,7 +2327,7 @@ window.VoxLights = { glow: () => glowLights.map((l) => Math.round(l.intensity)) 
 function box(w, h, d, color, x = 0, y = 0, z = 0, roughness = 0.72) {
   const m = new THREE.Mesh(
     new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.02 })
+    new THREE.MeshLambertMaterial({ color }) // 129: Lambert, not PBR Standard
   );
   m.position.set(x, y, z);
   m.castShadow = true;
@@ -2560,10 +2572,68 @@ function skinMaterials(a){
 function texBox(w,h,d,mats,x=0,y=0,z=0){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);
   m.position.set(x,y,z); m.castShadow=true; return m; }
+// 129 atlas: unique face materials -> 64px cells in one 512 canvas.
+function characterAtlas(mats){
+  const uniq=[]; const seen=new Map();
+  for(const arr of [mats.head,mats.torso,mats.arm,mats.leg])
+    for(const m of arr) if(!seen.has(m)){ seen.set(m,uniq.length); uniq.push(m); }
+  const CELL=64, COLS=8, ROWS=Math.ceil(uniq.length/COLS);
+  const c=document.createElement('canvas'); c.width=COLS*CELL; c.height=ROWS*CELL;
+  const g=c.getContext('2d');
+  uniq.forEach((m,i)=>{ const cx=(i%COLS)*CELL, cy=Math.floor(i/COLS)*CELL;
+    if(m.map?.image) g.drawImage(m.map.image,cx,cy,CELL,CELL);
+    else { g.fillStyle='#'+m.color.getHexString(); g.fillRect(cx,cy,CELL,CELL); } });
+  const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
+  tex.magFilter=THREE.NearestFilter; tex.generateMipmaps=true;
+  const material=new THREE.MeshLambertMaterial({map:tex,emissive:0x2a2a2a,emissiveMap:tex});
+  return { material, cell:(m)=>seen.get(m), cols:COLS, rows:ROWS };
+}
+function atlasBox(w,h,d,mats,atlas,x=0,y=0,z=0){
+  const geo=new THREE.BoxGeometry(w,h,d);
+  const uv=geo.attributes.uv;
+  // BoxGeometry groups: px,nx,py,ny,pz,nz, 4 verts each in order.
+  for(let f=0;f<6;f++){ const cell=atlas.cell(mats[f]);
+    const cx=cell%atlas.cols, cy=Math.floor(cell/atlas.cols);
+    const inset=0.6/64; // bleed guard between cells
+    for(let v=0;v<4;v++){ const i=f*4+v;
+      const u=inset+uv.getX(i)*(1-2*inset), vv=inset+uv.getY(i)*(1-2*inset);
+      uv.setXY(i,(cx+u)/atlas.cols, 1-(cy+1-vv)/atlas.rows); } }
+  geo.clearGroups();
+  const m=new THREE.Mesh(geo,atlas.material);
+  m.position.set(x,y,z); m.castShadow=true; return m;
+}
+// Merge plain-colour accessory boxes under one parent into a single
+// vertex-colour mesh (129): crowns/hats/cloaks were up to ~8 draws.
+function mergeAccessoryBoxes(parent, exclude){
+  const parts=parent.children.filter(o=>o.isMesh && !exclude.has(o) &&
+    o.geometry?.type==='BoxGeometry' && !o.material?.map &&
+    !Array.isArray(o.material));
+  if(parts.length<2) return 0;
+  const pos=[],nor=[],col=[]; const mtx=new THREE.Matrix4();
+  const q=new THREE.Quaternion(), e=new THREE.Euler();
+  for(const part of parts){
+    const geo=part.geometry.toNonIndexed();
+    e.copy(part.rotation); q.setFromEuler(e);
+    mtx.compose(part.position,q,part.scale); geo.applyMatrix4(mtx);
+    const pa=geo.attributes.position, na=geo.attributes.normal;
+    const c=part.material.color;
+    for(let i=0;i<pa.count;i++){ pos.push(pa.getX(i),pa.getY(i),pa.getZ(i));
+      nor.push(na.getX(i),na.getY(i),na.getZ(i)); col.push(c.r,c.g,c.b); }
+    parent.remove(part); part.geometry.dispose(); part.material.dispose();
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  const mesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));
+  mesh.castShadow=true; mesh.userData.accessory=true; parent.add(mesh);
+  return parts.length;
+}
 
 function makeCharacter(avatar = DEFAULT_AVATAR) {
   const a = { ...DEFAULT_AVATAR, ...(avatar || {}) };
   const mats = skinMaterials(a);
+  const atlas = characterAtlas(mats); // 129: 1 draw/limb, not 6
   const group = new THREE.Group();
   const body = new THREE.Group();
   group.add(body);
@@ -2573,21 +2643,21 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
   function makeLeg(side) {
     const hip = new THREE.Group();
     hip.position.set(2*U * side, 12*U, 0);
-    hip.add(texBox(4*U, 12*U, 4*U, mats.leg, 0, -6*U, 0));
+    hip.add(atlasBox(4*U, 12*U, 4*U, mats.leg, atlas, 0, -6*U, 0));
     body.add(hip); return hip;
   }
   const legL = makeLeg(-1), legR = makeLeg(1);
-  body.add(texBox(8*U, 12*U, 4*U, mats.torso, 0, 18*U, 0));
+  body.add(atlasBox(8*U, 12*U, 4*U, mats.torso, atlas, 0, 18*U, 0));
   function makeArm(side) {
     const shoulder = new THREE.Group();
     shoulder.position.set(6*U * side, 24*U, 0);
-    shoulder.add(texBox(4*U, 12*U, 4*U, mats.arm, 0, -6*U, 0));
+    shoulder.add(atlasBox(4*U, 12*U, 4*U, mats.arm, atlas, 0, -6*U, 0));
     body.add(shoulder); return shoulder;
   }
   const armL = makeArm(-1), armR = makeArm(1);
   const head = new THREE.Group();
   head.position.set(0, 24*U, 0);
-  head.add(texBox(8*U, 8*U, 8*U, mats.head, 0, 4*U, 0));
+  head.add(atlasBox(8*U, 8*U, 8*U, mats.head, atlas, 0, 4*U, 0));
   const acc=a.accessory;
   if(acc==='headband') head.add(box(8.4*U,1.6*U,8.4*U,a.accent,0,6.8*U,0));
   else if(acc==='crown'){ head.add(box(8.4*U,2*U,8.4*U,0xffc933,0,8.6*U,0,0.35));
@@ -2622,7 +2692,7 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
         [3,3,2.6,0xf59e0b],[0,3.4,3.2,0x22d3ee],[0,-3.4,2.2,0xf59e0b]])
       head.add(box(1.4*U,h*U,1.4*U,c,x*U,(8.8+h/2)*U,z*U,0.4)); // 0.0.0.121 aligned crown
     const gem=new THREE.Mesh(new THREE.BoxGeometry(2*U,2*U,1*U),
-      new THREE.MeshStandardMaterial({color:0x22d3ee,emissive:0x0891b2,emissiveIntensity:1.4,roughness:0.2}));
+      new THREE.MeshLambertMaterial({color:0x22d3ee,emissive:0x0891b2,emissiveIntensity:1.4}));
     gem.position.set(0,8.4*U,4.4*U); head.add(gem);
     const cloak=box(8.4*U,15*U,1.2*U,0x073b6e,0,16.5*U,-3.2*U,0.9); cloak.rotation.x=0.08; body.add(cloak); // legs visible below
     const trim=box(8.4*U,1.6*U,1.3*U,0x22d3ee,0,9.4*U,-3.9*U,0.6); trim.rotation.x=0.08; body.add(trim);
@@ -2681,6 +2751,12 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
   heldOff.rotation.set(0.2, 0.4, 0);
   heldOff.visible = false; heldOff.castShadow = true;
   armL.add(heldOff);
+  { // 129: collapse accessory boxes (hat/crown/cloak…) per parent.
+    const keep=new Set([held,heldOff,...armourMeshes.flat()]);
+    for(const parent of [head,body,armL,armR,legL,legR])
+      mergeAccessoryBoxes(parent,new Set([...keep,
+        ...parent.children.filter(o=>o.material===atlas.material)]));
+  }
   group.userData.avatarKey = JSON.stringify(a);
   return { group, body, legL, legR, armL, armR, head, held, heldId: 0, heldOff, offhandId: 0, walkCycle: 0,
     armourMeshes, armourMats, armourTrimMats, armourIds: [0, 0, 0, 0],
@@ -5098,7 +5174,7 @@ function particleTexture(block) {
 const particleGeoShared = (() => { const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(24 * 3), 3)); return g; })();
 function spawnParticles(x, y, z, block = 2) {
-  while (particleBursts.length >= 18) { const old = particleBursts.shift();
+  while (particleBursts.length >= (window.__voxCrowdMode ? 8 : 18)) { const old = particleBursts.shift(); // 129 crowd particles
     scene.remove(old.pts); old.pts.material.dispose(); } // cap bursts
   const n = 24, pos = new Float32Array(n * 3), vel = [];
   for (let i = 0; i < n; i++) {
@@ -6549,10 +6625,13 @@ function placeBlock(repeat = false) {
     voxAudio.play?.('error'); return;
   }
   const hit = currentTarget();
-  if (!hit) return;
+  const placeFail = (why) => { const t = performance.now();
+    if (t - (placeBlock._failAt || 0) > 1200) { placeBlock._failAt = t;
+      voxAudio.play?.('error'); showActionBar(why); } };
+  if (!hit) { placeFail('Aim at a block face to place'); return; }
   const x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz;
   // don't place inside the player (torches/ladders non-solid: feet ok)
-  if (id !== 38 && id !== 76 && Math.abs(x+.5-player.pos.x)<PLAYER_HALF+.5 && Math.abs(z+.5-player.pos.z)<PLAYER_HALF+.5 && y+((id===77||id===78)?1.5:1)>player.pos.y && y<player.pos.y+PLAYER_HEIGHT) return;
+  if (id !== 38 && id !== 76 && Math.abs(x+.5-player.pos.x)<PLAYER_HALF+.5 && Math.abs(z+.5-player.pos.z)<PLAYER_HALF+.5 && y+((id===77||id===78)?1.5:1)>player.pos.y && y<player.pos.y+PLAYER_HEIGHT) { placeFail('Too close — step back to place there'); return; }
   if (id === 38) { // Minecraft: torch needs a solid block under or beside it
     const sup = [[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].some(([a,b,c]) => BLOCKS[world.getBlock(x+a,y+b,z+c)]?.solid);
     if (!sup) { voxAudio.play?.('error'); addChatMessage('Voxemere', 'A torch needs a solid block under or beside it.'); return; }
@@ -6562,7 +6641,7 @@ function placeBlock(repeat = false) {
     if (!sup) { voxAudio.play?.('error'); addChatMessage('Voxemere', 'A ladder needs a solid wall beside it.'); return; }
   }
   if (y < 0 || y >= 48) { voxAudio.play?.('error'); return; } // build height: don't eat the item
-  if (![0, 17, 21].includes(world.getBlock(x, y, z))) return; // can replace flowing fluid
+  if (![0, 17, 21].includes(world.getBlock(x, y, z))) { placeFail('That space is occupied'); return; } // can replace flowing fluid
   if ((id === 38 || id === 76) && [17, 21].includes(world.getBlock(x, y, z))) return; // no torches/ladders in a stream
   if (!world.setBlock(x, y, z, id, { broadcast: true })) { voxAudio.play?.('error'); return; }
   blockPop(x,y,z,true);
@@ -11406,7 +11485,10 @@ function updateDebugOverlay() {
     `Voxemere ${VOXEMERE_VERSION}\nXYZ: ${player.pos.x.toFixed(2)} / ${player.pos.y.toFixed(2)} / ${player.pos.z.toFixed(2)}\n` +
     `Block: ${Math.floor(player.pos.x)} ${Math.floor(player.pos.y)} ${Math.floor(player.pos.z)}  Facing: ${facing}\n` +
     `Mode: ${creativeMode ? 'creative' : 'survival'}${flying ? ' (flying)' : ''}${player.inWater ? ' (swimming)' : ''}\n` +
-    (hit ? `Target: ${BLOCKS[hit.block]?.name || hit.block} ${hit.x} ${hit.y} ${hit.z}` : 'Target: —');
+    (hit ? `Target: ${BLOCKS[hit.block]?.name || hit.block} ${hit.x} ${hit.y} ${hit.z}` : 'Target: —') +
+    `\nDraws ${window.__voxPerf?.draws ?? '—'} Tris ${window.__voxPerf?.tris ?? '—'} Meshes ${window.__voxPerf?.meshes ?? '—'}` +
+    `\nFrame ema ${window.__voxPerf?.ema ?? '—'}ms render ${(window.__voxPerf?.render ?? 0).toFixed(1)}ms mp ${(window.__voxPerf?.mp ?? 0).toFixed(1)} world ${(window.__voxPerf?.world ?? 0).toFixed(1)}` +
+    `\nRemotes ${window.__voxPerf?.remotes ?? 0} Mobs ${window.__voxPerf?.mobs ?? 0} Crowd ${window.__voxPerf?.crowd ? 'on' : 'off'} Scale ${window.__voxPerf?.scale ?? 1}`;
 }
 window.addEventListener('keydown', (e) => {
   // Typing in chat/search/fields must never drive the game (E/Q/WASD...).
@@ -11578,6 +11660,7 @@ for (const ev of ['pointerup', 'pointercancel']) {
         || (!mainHandHasUse(hid) && offhandUsableId(inventory.offhand?.id)) // tap uses offhand torch/food, don't punch
         || raycastSheep(4.5)?.sheep?.type === 'villager'; // tap a villager: trade, don't punch
       if (useItem) placeBlock();
+      else if (hid && BLOCKS[hid] && !BLOCKS[hid].item && currentTarget()) placeBlock(); // 129
       else if (!window.VoxGame?.attack?.()) placeBlock(); else swingViewmodel();
     }
   });
@@ -12009,11 +12092,8 @@ function updateVisual(dt) {
 
   // Sky and clouds follow the player; terrain chunks stream in world.update.
   sky.position.copy(player.pos);
-  cloudGroup.position.set(player.pos.x, 0, player.pos.z);
-  for (const cloud of cloudGroup.children) {
-    cloud.position.x += dt * 0.55;
-    if (cloud.position.x > 190) cloud.position.x -= 380;
-  }
+  cloudGroup.position.set(player.pos.x +
+    ((performance.now() * 0.00055) % 340), 0, player.pos.z); // 129 merged drift
   const sunT = world?.timeOfDay ? world.timeOfDay() : 0.25;
   { // Shadow map refresh only when the snapped sun cell / time bucket
     // changes — re-rendering shadows every frame was the p95 killer.
@@ -12379,7 +12459,7 @@ window.VoxHandles = {
     dismountBoat(false);
     const s = world.spawnPoint();
     player.pos.set(s.x, s.y, s.z); player.vel.set(0, 0, 0);
-    spawnProtectUntil = performance.now() + 5000;
+    spawnProtectUntil = performance.now() + 12000; // 129 tower descent
     player.peakY = player.pos.y;
   },
   isSpawnProtected: spawnProtected, placeBlock, currentTarget, mineBlock,
@@ -12687,7 +12767,7 @@ const voxGameHooks = {
     syncInv(); saveInventory(); renderHotbar(); renderInventory();
     window.VoxGame?.renderHud?.(); savePlayerState(); },
   onRespawn: () => { document.body.classList.remove('dead'); reviveCharacter(localCharacter); clearMobAggro(myNetId()); player.burning = 0; player.air = 15; renderHotbar();
-    spawnProtectUntil = performance.now() + 5000; },
+    spawnProtectUntil = performance.now() + 12000; }, // 129 tower descent
   playerPos: () => ({ x: player.pos.x, y: player.pos.y, z: player.pos.z }),
   isGrounded: () => player.grounded
 };
@@ -13609,7 +13689,7 @@ function updateMultiplayer(dt) {
   for (const remote of [...remotePlayers.values()]) { _ri++;
     if (now - remote.lastSeen > REMOTE_LEAVE_GRACE_MS + 25000) { removeRemotePlayer(remote.id); continue; }
     if (now - remote.lastSeen > REMOTE_STALE_MS) scheduleRemoteLeave(remote.id);
-    const k = 1 - Math.exp(-12 * dt);
+    const k = 1 - Math.exp(-16 * dt); // 129: snappier remote follow
     remote.character.group.position.lerp(remote.targetPos, k);
     const currentYaw = remote.character.group.rotation.y;
     remote.character.group.rotation.y =
@@ -13617,20 +13697,36 @@ function updateMultiplayer(dt) {
     const _rd2 = remote.character.group.position.distanceToSquared(camera.position);
     remote.character.group.visible = _rd2 < 4900; // 70 blocks
     if (!remote.character.group.visible) continue;
-    // 124 crowd: distant remotes animate at 1/3 rate (still lerped every frame)
-    const _animDt = _rd2 > 225 ? dt * 2 : dt;
-    if (_rd2 <= 225 || (updateMultiplayer._f + _ri) % 2 === 0) { // 127 crowd anim budget
-    setHeldItem(remote.character, remote.heldId || 0);
-    setOffhandItem(remote.character, remote.offhandId || 0);
-    setCharacterArmour(remote.character, remote.armour || [0, 0, 0, 0]);
-    animateCharacter(remote.character,{speed:remote.speed,grounded:remote.grounded,
-      velY:remote.velY||0,crouching:remote.crouching,flying:remote.flying,
-      swimming:Boolean(remote.swimming),sitting:Boolean(remote.sitting),
-      sprinting:remote.speed>WALK_SPEED,pitch:remote.pitch||0,blocking:Boolean(remote.blocking),blockingHand:remote.blockingHand||'main'},_animDt,now);
+    // 129 LOD: near <15 full; med 15-32 anim 10/s; far >32 anim 5/s
+    // and armour/accessory/held hidden (unreadable at that range).
+    const lod = _rd2 < 225 ? 0 : _rd2 < 1024 ? 1 : 2;
+    if (remote._lod !== lod) { remote._lod = lod;
+      const show = lod < 2;
+      remote.character.held.visible = show && Boolean(remote.heldId);
+      remote.character.heldOff.visible = show && Boolean(remote.offhandId);
+      for (const slot of remote.character.armourMeshes)
+        for (const m of slot) m.visible = show && m.visible;
+      remote.character.group.traverse((o) => {
+        if (o.userData.accessory) o.visible = show; });
+      if (show) { remote.character.armourIds = [-1,-1,-1,-1];
+        setCharacterArmour(remote.character, remote.armour || [0, 0, 0, 0]); }
+    }
+    remote._animAcc = (remote._animAcc || 0) + dt;
+    const animEvery = lod === 0 ? 0 : lod === 1 ? 0.1 : 0.2;
+    if (remote._animAcc >= animEvery) {
+      const _animDt = remote._animAcc; remote._animAcc = 0;
+      if (lod < 2) { setHeldItem(remote.character, remote.heldId || 0);
+        setOffhandItem(remote.character, remote.offhandId || 0);
+        setCharacterArmour(remote.character, remote.armour || [0, 0, 0, 0]); }
+      animateCharacter(remote.character,{speed:remote.speed,grounded:remote.grounded,
+        velY:remote.velY||0,crouching:remote.crouching,flying:remote.flying,
+        swimming:Boolean(remote.swimming),sitting:Boolean(remote.sitting),
+        sprinting:remote.speed>WALK_SPEED,pitch:remote.pitch||0,blocking:Boolean(remote.blocking),blockingHand:remote.blockingHand||'main'},_animDt,now);
     }
     remote.character.walkCycle=remote.character.anim.phase;
-    if (remote.plate) { // nameplate shrinks when close, caps when far
-      const d = camera.position.distanceTo(remote.character.group.position);
+    if (remote.plate && now - (remote._plateAt || 0) > 200) { // 5/s
+      remote._plateAt = now;
+      const d = Math.sqrt(_rd2);
       const sc = Math.min(1.15, Math.max(0.45, d * 0.16));
       remote.plate.scale.set(sc, sc * (remote.plate.userData.hRatio || 0.25), 1);
       remote.plate.material.opacity = d > 40 ? 0 : 1;
@@ -13638,19 +13734,21 @@ function updateMultiplayer(dt) {
   }
 
   if (!joinedWorld || !worldChannel) return;
-  if (updateMultiplayer.forceSend) broadcastTimer = Math.min(broadcastTimer, 0);
-  broadcastTimer -= dt;
-  if (broadcastTimer <= 0) {
+  // 129: wall-clock schedule (capped-dt timer stretched to seconds
+  // at low FPS — the 'ping is seconds' report).
+  { // moved checked every frame: an idle 2s schedule must not delay
+    // the first moving packet (that was seconds of apparent ping).
     const speed = Math.hypot(player.vel.x, player.vel.z);
     const moved = !updateMultiplayer.lastPos ||
       updateMultiplayer.lastPos.distanceToSquared(player.pos) > 0.0004 ||
       Math.abs(shortestAngle(player.facing - (updateMultiplayer.lastFacing || 0))) > 0.02;
-    broadcastTimer = (moved || speed > 0.1 || updateMultiplayer.forceSend)
-      ? (remotePlayers.size >= 6 ? 0.25 : 0.125) : 2;
-    updateMultiplayer.forceSend = false;
-    if (!moved && speed <= 0.1 && updateMultiplayer.sentOnce &&
-        performance.now() - (updateMultiplayer.lastSentAt || 0) < 1900) return;
-    sendState(false, speed);
+    const interval = (moved || speed > 0.1)
+      ? (remotePlayers.size >= 6 ? 150 : 100) : 2000;
+    if (updateMultiplayer.forceSend ||
+        now - (updateMultiplayer.lastSentAt || 0) >= interval) {
+      updateMultiplayer.forceSend = false;
+      sendState(false, speed);
+    }
   }
 }
 
@@ -13700,7 +13798,10 @@ function frame(now) {
   window.__voxPerf = { visual: _pt1 - _pt0, mp: _pt2 - _pt1,
     world: _pt3 - _pt2, remotes: remotePlayers.size,
     mobs: typeof sheepFlock !== 'undefined' ? sheepFlock.size : 0,
-    scale: pixelRatioScale, ema: Math.round(_prEma) };
+    scale: pixelRatioScale, ema: Math.round(_prEma),
+    draws: renderer.info.render.calls, tris: renderer.info.render.triangles,
+    meshes: frame._meshes || 0, render: frame._renderMs || 0,
+    crowd: Boolean(window.__voxCrowdMode) };
   // Night readability floor (never pitch black on a phone)
   if (hemi.intensity < 0.55) hemi.intensity = 0.55;
   updateGlowLights(now);
@@ -13763,9 +13864,29 @@ function frame(now) {
     if (frame._uw !== uw) { frame._uw = uw;
       document.getElementById('underwater').style.opacity = uw ? '1' : '0'; }
     scene.fog.near = uw ? 2 : weatherMode === 'thunder' ? 22 : weatherMode === 'rain' ? 30 : 40;
-    scene.fog.far = uw ? 26 : weatherMode === 'thunder' ? 55 : weatherMode === 'rain' ? 68 : 80;
+    scene.fog.far = uw ? 26 : weatherMode === 'thunder' ? 55 : weatherMode === 'rain' ? 68 : (window.__voxCrowdMode ? 54 : 80); // 129 crowd RD2 fog
     if (uw) scene.fog.color.setHex(0x144a8a);
     if (now - (frame._musicMoodAt || 0) > 2000) { frame._musicMoodAt = now; voxAudio.setDayNight?.(t); }
+  if (now - (frame._crowdAt || 0) > 1000) { frame._crowdAt = now;
+    const crowdMode = isTouchDevice && remotePlayers.size >= 6;
+    if (frame._crowdMode !== crowdMode) { frame._crowdMode = crowdMode;
+      window.__voxCrowdMode = crowdMode;
+      world?.setRenderDistance?.(crowdMode ? 2 : 3); }
+    let meshes = 0; scene.traverse((o) => { if (o.isMesh && o.visible) meshes++; });
+    frame._meshes = meshes;
+  }
+  if (now - (frame._castAt || 0) > 500) { frame._castAt = now;
+    const crowd = remotePlayers.size >= 4 || sheepFlock.size >= 8;
+    const gate = (grp, px, pz, holder) => {
+      const want = !crowd || Math.hypot(px - player.pos.x, pz - player.pos.z) < 14;
+      if (holder._cast === want) return; holder._cast = want;
+      grp.traverse((o) => { if (o.isMesh && o !== holder.mesh?.blob) o.castShadow = want; });
+      renderer.shadowMap.needsUpdate = true; };
+    for (const r of remotePlayers.values())
+      gate(r.character.group, r.character.group.position.x,
+           r.character.group.position.z, r);
+    for (const sh of sheepFlock.values()) gate(sh.mesh.group, sh.pos.x, sh.pos.z, sh);
+  }
   }
   if (!started) { // slow panorama orbit behind the main menu
 const a = now * 0.000045;
@@ -13775,7 +13896,8 @@ const a = now * 0.000045;
     camera.position.set(px, Math.max(sp.y + 9, ground + 7), pz); // elevated scenic spawn clearing, above trees
     camera.lookAt(sp.x, sp.y + 2, sp.z);
   }
-  renderer.render(scene, camera);
+  const _rt0 = performance.now(); renderer.render(scene, camera);
+  frame._renderMs = performance.now() - _rt0; // 129 diagnostics (CPU submit)
 }
 requestAnimationFrame(frame);
 
