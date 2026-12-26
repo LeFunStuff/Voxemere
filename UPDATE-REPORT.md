@@ -1,3 +1,14 @@
+## 0.0.0.208 — quality overhaul XLIII: settings-restore skin
+
+- Probe-confirmed: applySettings restored vox-avatar-preset
+  into storage only — catalogue, pick name, form colours and
+  character kept the old skin until a reload, so a settings
+  sync from the other device looked ignored (and the next
+  catalogue apply overwrote the restored preset). The
+  restored skin now applies through the catalogue door,
+  Custom colours included; same-skin restore is a no-op.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.207 — quality overhaul XLII: avatar colour persistence
 
 - Probe-confirmed: menu avatar colour/accessory tweaks were
