@@ -624,8 +624,8 @@ function leafAt(tx, tz, x, y, z) {
   if (dy === -2 || dy === -1) {
     if (adx > 2 || adz > 2) return false;
     if (adx === 2 && adz === 2) return false; // no square corners
-    if (adx + adz >= 3 && hash3(x, y, z, 705) < 0.55) return false; // ragged edges
-    if (dy === -2 && adx + adz === 2 && hash3(x, y, z, 707) < 0.3) return false;
+    if (adx + adz >= 3 && hash3(x, y, z, 705) < 0.28) return false; // ragged edges, fuller canopy (0.0.0.122)
+    if (dy === -2 && adx + adz === 2 && hash3(x, y, z, 707) < 0.12) return false;
     return true;
   }
   if (dy === 0) {
