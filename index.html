@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.138</title>
+<title>Voxemere 0.0.0.139</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1835,7 +1835,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.138</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.139</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1918,7 +1918,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.138</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.139</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2015,7 +2015,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.138 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.139 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2061,7 +2061,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.138';
+<script>window.__VOX_VERSION='0.0.0.139';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2086,7 +2086,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.138';
+const VOXEMERE_VERSION = '0.0.0.139';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -4187,7 +4187,7 @@ const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,180,199,203,155
 function toolSpeed(id, block) {
   const t = TOOL_INFO[id]; if (!t) return 1;
   if (!TOOL_BLOCKS[t[0]].includes(block)) return 1;
-  const base = t[1] === 'gold' ? 12 : t[1] === 'diamond' ? 8 : t[1] === 'iron' ? 6 : t[1] === 'stone' ? 3.5 : 2; // Minecraft-ish speed multipliers
+  const base = t[1] === 'gold' ? 12 : t[1] === 'diamond' ? 8 : t[1] === 'iron' ? 6 : t[1] === 'stone' ? 4 : 2; // 139 stone 4 (Minecraft) // Minecraft-ish speed multipliers
   const eff = heldEnch('efficiency'); // Efficiency adds level^2+1 (Minecraft)
   return eff ? base + eff * eff + 1 : base;
 }
@@ -4441,7 +4441,22 @@ function enchantOptions(slot, pos) {
     const name = pool[(Math.abs(base) + tier - 1) % pool.length];
     const level = Math.min(ENCHANTS[name].max,
       Math.max(enchLevel(slot, name) + 1, tier + bonus));
-    return { name, level, lapis: tier, levels: tier, shelves };
+    // 139 Minecraft: a strong offer can carry a second, compatible
+    // enchantment (tier 3 always, tier 2 with 15 shelves). Picked
+    // deterministically from the same seed, skipping conflicts and
+    // the primary; books stay single (Minecraft books can multi-roll
+    // too, but one clean book keeps anvil maths readable).
+    let bonusEnch = null;
+    if (slot.id !== 154 && (tier === 3 || (tier === 2 && bonus === 2))) {
+      const cands = pool.filter((n) => n !== name &&
+        !enchConflictsWith(n, { [name]: level }));
+      if (cands.length) {
+        const bn = cands[(Math.abs(base >> 7) + tier) % cands.length];
+        bonusEnch = { name: bn,
+          level: Math.min(ENCHANTS[bn].max, Math.max(1, tier + bonus - 2)) };
+      }
+    }
+    return { name, level, lapis: tier, levels: tier, shelves, bonusEnch };
   });
 }
 // Apply one table option to the held item. Returns a result object;
@@ -4459,7 +4474,8 @@ function enchantHeld(tier, pos) {
     window.VoxXP.spendLevels(opt.levels);
   }
   const wasBook = slot.id === 154;
-  const ench = { ...(slot.ench || {}), [opt.name]: opt.level };
+  const ench = { ...(slot.ench || {}), [opt.name]: opt.level,
+    ...(opt.bonusEnch ? { [opt.bonusEnch.name]: opt.bonusEnch.level } : {}) }; // 139
   if (slot.id === 154) { // book -> enchanted book (0.0.0.94)
     if (slot.count > 1) {
       slot.count -= 1;
@@ -4473,7 +4489,8 @@ function enchantHeld(tier, pos) {
   voxAudio.play?.('craft');
   const roman = ['', 'I', 'II', 'III', 'IV', 'V'][opt.level] || opt.level;
   addChatMessage('Voxemere',
-    `🔮 Enchanted ${wasBook ? 'book' : BLOCKS[slot.id].name} with ${ENCHANTS[opt.name].label} ${roman}!`);
+    `🔮 Enchanted ${wasBook ? 'book' : BLOCKS[slot.id].name} with ${ENCHANTS[opt.name].label} ${roman}` +
+    (opt.bonusEnch ? ` + ${ENCHANTS[opt.bonusEnch.name].label} ${['', 'I', 'II', 'III', 'IV', 'V'][opt.bonusEnch.level]}` : '') + '!');
   return { ok: true, ...opt };
 }
 // /enchant + tests: set an enchantment on the held item directly.
@@ -5871,6 +5888,18 @@ function spawnParticles(x, y, z, block = 2) {
 }
 window.VoxParticles = { count: () => particleBursts.length,
   total: () => particleBursts.reduce((a, b) => a + b.vel.length, 0), spawn: spawnParticles };
+function digSoundFor(b) { // 139 block material -> dig tick
+  if (b === 8 || b === 12) return 'digglass';
+  if (b === 7 || b === 14 || b === 13) return 'digsand';
+  if ([1, 2, 6, 86, 98].includes(b) || isCropId(b)) return 'digdirt';
+  if ([4, 5, 15, 77, 78, 79, 99, 100, 101, 102, 103, 104, 105, 106,
+       107, 108, 109, 110, 111, 112, 113, 114, 115, 156, 197, 207]
+      .includes(b)) return 'digwood';
+  return 'digstone';
+}
+window.VoxMining = { digSoundFor, toolSpeed, start: startBreaking, stop: stopBreaking,
+  breaking: () => ({ active: breaking.active, progress: breaking.progress,
+    penalty: breaking.penalty ?? 1 }) };
 function updateBreaking(dt) {
   for (let i=particleBursts.length-1;i>=0;i--){ const b=particleBursts[i]; b.life-=dt;
     const a=b.pts.geometry.attributes.position;
@@ -5886,11 +5915,17 @@ function updateBreaking(dt) {
   // Minecraft: mining with your head underwater is 5x slower;
   // Aqua Affinity on the helmet removes the penalty.
   const aquaPenalty = headInWater() && !armourEnch('aqua_affinity') ? 0.2 : 1;
+  // 139 Minecraft: mining while airborne (jumping/falling, not
+  // flying/creative/swimming) is 5x slower — pillaring up while
+  // mining the block above no longer works at full speed.
+  const airPenalty = !creativeMode && !flying && !player.grounded &&
+    !player.inWater && !player.onLadder && !player.ridingBoat ? 0.2 : 1;
+  breaking.penalty = aquaPenalty * airPenalty; // test/diagnostic hook
   // 131 creative: instant, but a 0.15s repeat delay (Bedrock-like) so
   // holding mine can't delete a village wall a block per frame.
   breaking.cooldown = Math.max(0, (breaking.cooldown || 0) - dt);
   breaking.progress += creativeMode ? (breaking.cooldown > 0 ? 0 : 10)
-    : dt * aquaPenalty * toolSpeed(inventory.hotbar[inventory.selected], hit.block) / (HARDNESS[hit.block] ?? .8);
+    : dt * aquaPenalty * airPenalty * toolSpeed(inventory.hotbar[inventory.selected], hit.block) / (HARDNESS[hit.block] ?? .8);
   const stage = Math.min(9, Math.floor(breaking.progress * 10));
   if (hit.box) { const b = hit.box;
     crackMesh.position.set((b[0]+b[3])/2, (b[1]+b[4])/2, (b[2]+b[5])/2);
@@ -5901,7 +5936,9 @@ function updateBreaking(dt) {
       fill.style.width = Math.min(100, breaking.progress * 100) + '%'; } }
   crackMesh.material.map = crackTextures[stage];
   crackMesh.visible = true;
-  if (stage !== breaking.stage) { breaking.stage = stage; voxAudio.play?.('click'); }
+  if (stage !== breaking.stage) { breaking.stage = stage;
+    // 139 material dig tick (was the UI click every crack stage).
+    voxAudio.play?.(digSoundFor(hit.block)); }
   if (breaking.progress >= 1) {
     spawnParticles(hit.x, hit.y, hit.z, hit.block);
     mineBlock();
@@ -6377,7 +6414,11 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   const heldToolBeforeWear = TOOL_INFO[inventory.hotbar[inventory.selected]];
   const fortuneBeforeWear = heldEnch('fortune'); // pick may break on this hit
   const silkBeforeWear = heldEnch('silk_touch') > 0; // Silk Touch (Minecraft)
-  if (!creativeMode && ![61, 80, 81].includes(inventory.hotbar[inventory.selected])) wearHeldTool(heldToolBeforeWear?.[0] === 'sword' && hit.block !== 6 ? 2 : 1); // bow only wears shooting
+  // 139 Minecraft: zero-hardness blocks (torch/crop/cane/redstone
+  // dust) cost no durability; bow only wears shooting.
+  if (!creativeMode && ![61, 80, 81].includes(inventory.hotbar[inventory.selected]) &&
+      ![38, 76, 147, 152, 203].includes(hit.block) && !isCropId(hit.block))
+    wearHeldTool(heldToolBeforeWear?.[0] === 'sword' && hit.block !== 6 ? 2 : 1);
   if (!creativeMode && hit.block === 6) { // leaves: apple 2% / stick 2% / string 4%
     if (silkBeforeWear) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 6, 1); // Silk Touch: the leaves themselves
     else { const dropId = leafDropId(Math.random());
@@ -7455,7 +7496,11 @@ function skipNight() {
 function checkAllSleeping() {
   if (!sleepState.sleeping) return;
   if (performance.now() - (sleepState.startedAt || 0) < 1800) return; // falling asleep takes ~2s
-  const others = [...remotePlayers.values()].filter((r) => !r.dead);
+  // 139: creative/spectator players never need to sleep (Minecraft
+  // sleeping percentage counts survival players); they used to
+  // soft-block the skip forever.
+  const others = [...remotePlayers.values()].filter((r) => !r.dead &&
+    r.gamemode !== 'creative' && r.gamemode !== 'spectator');
   if (others.every((r) => r.sleeping)) {
     window.VoxHandles?.broadcast?.('sleep-skip', { id: myNetId(), username: myUsername });
     skipNight();
@@ -7964,7 +8009,7 @@ function renderEnchant() {
           style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px;
           background:${afford ? '#3b2d5c' : '#555'};color:#e9e2ff;border:2px solid #7c5cff;
           cursor:${afford ? 'pointer' : 'not-allowed'};font:700 15px system-ui">
-          🔮 ${ENCHANTS[o.name].label} ${roman[o.level]}
+          🔮 ${ENCHANTS[o.name].label} ${roman[o.level]}${o.bonusEnch ? ` + ${ENCHANTS[o.bonusEnch.name].label} ${roman[o.bonusEnch.level]}` : ''}
           <span style="float:right">${o.lapis} 🔷 · ${o.levels} level${o.levels > 1 ? 's' : ''}</span></button>`;
       }).join('')
     : '<p>Nothing to enchant in your hand. Hold unenchanted gear or a plain book (already-enchanted gear and shields/shears/flint &amp; steel need an enchanted book + anvil).</p>';
@@ -8700,22 +8745,40 @@ function farmTick(force = false) {
   const px = Math.floor(player.pos.x), py = Math.floor(player.pos.y), pz = Math.floor(player.pos.z);
   const raining = typeof weatherMode !== 'undefined' && weatherMode !== 'clear';
   const caneGrow = []; // snapshot: a segment grown this tick must not grow again
-  for (let x = px - 24; x <= px + 24; x++)
+  // 139 perf: the full scan is 49x49x17 = ~41k getBlock every 4s
+  // (plus an 81-cell hydration scan per crop). Now each tick scans
+  // one 17-wide x-slice (rotating, full coverage every ~12s; growth
+  // chance scaled x3 to keep the same rate), and hydration results
+  // are cached per farmland cell for the tick. force (tests) still
+  // scans everything at once.
+  const slice = force ? 0 : (farmTick.slice = ((farmTick.slice || 0) + 1) % 3);
+  const xLo = force ? px - 24 : px - 24 + slice * 17;
+  const xHi = force ? px + 24 : Math.min(px + 24, xLo + 16);
+  const rateK = force ? 1 : 3;
+  const hydroCache = new Map();
+  const hydrated = (x, y, z) => {
+    const k = x + ',' + y + ',' + z;
+    if (!hydroCache.has(k)) hydroCache.set(k, farmHydrated(x, y, z));
+    return hydroCache.get(k);
+  };
+  farmTick.scanned = 0;
+  for (let x = xLo; x <= xHi; x++)
     for (let z = pz - 24; z <= pz + 24; z++)
       for (let y = Math.max(1, py - 8); y <= Math.min(46, py + 8); y++) {
+        farmTick.scanned++;
         const b = world.getBlock(x, y, z);
         if (b === 152) { // sugar cane grows up to 3 tall (Minecraft)
           let height = 1;
           while (world.getBlock(x, y - height, z) === 152) height++;
           if (height < 3 && world.getBlock(x, y + 1, z) === 0 &&
-              (force || Math.random() < 0.08))
+              (force || Math.random() < 0.08 * rateK))
             caneGrow.push([x, y + 1, z]);
           continue;
         }
         if (![95, 96, 136, 137, 139, 140].includes(b)) continue; // young/growing stages grow
         if (world.getBlock(x, y - 1, z) !== 86) continue; // orphan: mine-pop handles it
-        const chance = farmHydrated(x, y - 1, z) ? 0.10 : 0.05;
-        if (force || Math.random() < chance + (raining ? 0.05 : 0)) {
+        const chance = hydrated(x, y - 1, z) ? 0.10 : 0.05;
+        if (force || Math.random() < (chance + (raining ? 0.05 : 0)) * rateK) {
           if (world.setBlock(x, y, z, b + 1, { broadcast: true })) grown++;
         }
       }
@@ -8725,7 +8788,8 @@ function farmTick(force = false) {
   return grown;
 }
 setInterval(() => { try { farmTick(false); } catch {} }, 4000);
-window.VoxFarm = { tick: farmTick, hydrated: farmHydrated, dropCrop };
+window.VoxFarm = { tick: farmTick, hydrated: farmHydrated, dropCrop,
+  scanned: () => farmTick.scanned || 0 }; // 139
 
 // ---- Bow + arrows (0.0.0.54): draw, projectile, stick/pickup, PvP ----
 // Minecraft-faithful: ~1s draw (power curve (f^2+2f)/3), full draw
@@ -10198,8 +10262,11 @@ function doExplosion(cx, cy, cz, power = 3, attacker = 'a creeper', opts = {}) {
   // water absorbs the blast. Nothing is removed yet — entity
   // exposure below must see the world as it was (Minecraft order).
   let cells = [], drops = [], chain = [];
+  let hitCellsRef = null; // 139 chest spill needs the crater map
+  const hitCellsSafe = (x, y, z) => hitCellsRef?.get(`${x},${y},${z}`) ?? 0;
   if (opts.alwaysGrief || window.VoxGame?.gamerule?.('mobGriefing') !== false) {
     const hitCells = new Map(); // "x,y,z" -> block id
+    hitCellsRef = hitCells; // 139
     const N = 16;
     for (let ix = 0; ix < N; ix++) for (let iy = 0; iy < N; iy++) for (let iz = 0; iz < N; iz++) {
       if (ix > 0 && ix < N - 1 && iy > 0 && iy < N - 1 && iz > 0 && iz < N - 1) continue;
@@ -10282,6 +10349,20 @@ function doExplosion(cx, cy, cz, power = 3, attacker = 'a creeper', opts = {}) {
   // 3) Now tear the crater, prime chained TNT, scatter drops, hurt.
   if (cells.length) world.setBlocks(cells, { broadcast: true });
   for (const [x, y, z] of chain) primeTnt(x, y, z, 400 + Math.random() * 900); // short random fuse (Minecraft)
+  // 139: a chest/barrel caught in the blast spills its contents
+  // (mining already did; explosions silently ate everything inside).
+  for (const [x, y, z] of cells) {
+    const b = hitCellsSafe(x, y, z);
+    if (b !== 100 && b !== 197) continue;
+    const k = chestKey(x, y, z);
+    for (const s of chests[k] || [])
+      if (s) spawnDrop(x + .5, y + .5, z + .5, s.id, s.count,
+        { dur: s.dur, ench: s.ench, name: s.name, map: s.map,
+          vel: new THREE.Vector3((Math.random() - .5) * 3, 3 + Math.random() * 2, (Math.random() - .5) * 3) });
+    if (chests[k]) { delete chests[k]; saveChests(); broadcastChest(x, y, z); }
+    if (chestState.open?.x === x && chestState.open?.y === y &&
+        chestState.open?.z === z) closeChest();
+  }
   for (const [x, y, z, id, n] of drops) {
     if (id < 0) { dropCrop(x, y, z, -id); continue; }
     spawnDrop(x + .5, y + .5, z + .5, id, n,
@@ -10812,6 +10893,20 @@ function updateSheep(dt) {
         if (![1, 2, 3, 7, 10, 13, 14].includes(ground)) continue; // solid ground, not water/leaves
         if (world.getBlock(x, Math.floor(gy) + 1, z) !== 0 ||
             world.getBlock(x, Math.floor(gy) + 2, z) !== 0) continue;
+        // 139 light check (Minecraft): no hostile spawn within
+        // torch/glow/lava light of the spawn cell — a lit village
+        // is actually safe at night now.
+        let litSpawn = false;
+        for (let lx = x - 4; lx <= x + 4 && !litSpawn; lx++)
+          for (let lz = z - 4; lz <= z + 4 && !litSpawn; lz++)
+            for (let ly = Math.floor(gy); ly <= Math.floor(gy) + 3; ly++) {
+              const lb = world.getBlock(lx, ly, lz);
+              if (lb === 38 || lb === 12 || lb === 20 || lb === 21) {
+                const dd = Math.hypot(lx - x, ly - (gy + 1), lz - z);
+                if (dd < 7) { litSpawn = true; break; }
+              }
+            }
+        if (litSpawn) continue;
         const hRoll = Math.random();
         const hType = hRoll < 0.25 ? 'skeleton' : hRoll < 0.5 ? 'zombie' : hRoll < 0.65 ? 'spider' : hRoll < 0.85 ? 'creeper' : 'enderman'; // night mix
         if (hType === 'enderman' && world.getBlock(x, Math.floor(gy) + 3, z) !== 0) continue;
@@ -10872,7 +10967,16 @@ function updateSheep(dt) {
       sh.mesh.group.visible = distP < 64;
       continue;
     }
-    if (distP > 72 && !sh.baby && !sh.keep && !sh.customName) { sheepBroadcast('death', sh); removeSheep(sh); continue; } // despawn far wild adults (babies/fed/bred/named stay)
+    // 139 despawn: far from EVERY player (was owner-only, so a mob
+    // standing beside Gold vanished when its owner Azure walked off).
+    let nearestP = distP;
+    if (typeof remotePlayers !== 'undefined')
+      for (const r of remotePlayers.values()) {
+        if (r.dead) continue;
+        const rp = r.character.group.position;
+        nearestP = Math.min(nearestP, Math.hypot(sh.pos.x - rp.x, sh.pos.z - rp.z));
+      }
+    if (nearestP > 72 && !sh.baby && !sh.keep && !sh.customName) { sheepBroadcast('death', sh); removeSheep(sh); continue; } // despawn far wild adults (babies/fed/bred/named stay)
     if (MOB_TYPES[sh.type].hostile) {
       const diff = window.VoxGame?.difficulty?.() || 'normal';
       if (diff === 'peaceful') { sheepBroadcast('death', sh); removeSheep(sh); continue; } // Minecraft: peaceful clears hostiles
@@ -11133,6 +11237,20 @@ function updateSheep(dt) {
         : null;
       if (res) {
         sh.pos.set(res.pos.x, res.pos.y, res.pos.z);
+        // 139 mob fall damage: track the fall, hurt on landing
+        // (was: mobs fell any height unhurt). Water/ladder-like
+        // buoyancy and chicken flap exempt; babies take half.
+        if (mobWet) sh._fall = 0; // water landing = no fall damage
+        else if (!res.onGround && sh.vel.y < 0)
+          sh._fall = (sh._fall || 0) - sh.vel.y * subDt;
+        else if (res.onGround) {
+          const fall = sh._fall || 0; sh._fall = 0;
+          if (fall > 3.5 && sh.type !== 'chicken' && !sh.dying) {
+            const dmg = Math.max(1, Math.ceil(fall - 3)) >> (sh.baby ? 1 : 0) || 1;
+            sh._lastFall = fall; sh._lastFallDmg = dmg;
+            damageSheep(sh, dmg, null, false, null, true);
+          }
+        }
         sh.grounded = Boolean(res.onGround);
         if (res.hitY && sh.vel.y < 0) sh.vel.y = 0;
         if (res.hitHead && sh.vel.y > 0) sh.vel.y = 0;
@@ -11344,6 +11462,7 @@ window.VoxMobs = {
     profession: s.profession, tradeXp: s.tradeXp || 0, bookEnch: s.bookEnch || null, customName: s.customName || null,
     level: s.type === 'villager' ? villagerLevel(s) : undefined,
     amp: +(s._amp || 0).toFixed(3), lookYaw: +(s._lookYaw || 0).toFixed(3),
+    lastFall: +(s._lastFall || 0).toFixed(2), lastFallDmg: s._lastFallDmg || 0,
     legBaseY: s.mesh.legs[0]?.userData?.baseY ?? null,
     legY: +(s.mesh.legs[0]?.rotation.y || 0).toFixed(3),
     tailZ: s.mesh.tail ? +s.mesh.tail.rotation.z.toFixed(3) : null })),
@@ -15282,13 +15401,22 @@ function gainXP(n) {
     const worn = [...(inventory.armour || []), heldSlot(), inventory.offhand]
       .filter((s) => s && enchLevel(s, 'mending') && itemMaxDur(s.id) &&
         (s.dur ?? itemMaxDur(s.id)) < itemMaxDur(s.id));
-    if (worn.length) {
-      const s = worn[Math.floor(Math.random() * worn.length)];
+    // 139: keep mending while XP remains and another damaged
+    // Mending piece is equipped (was: one random piece, the rest
+    // levelled you even with broken Mending gear still worn).
+    let mended = false;
+    while (n > 0) {
+      const damaged = worn.filter((s) =>
+        (s.dur ?? itemMaxDur(s.id)) < itemMaxDur(s.id));
+      if (!damaged.length) break;
+      const s = damaged[Math.floor(Math.random() * damaged.length)];
       const max = itemMaxDur(s.id);
       const use = Math.min(n, Math.ceil((max - (s.dur ?? max)) / 2));
       s.dur = Math.min(max, (s.dur ?? max) + use * 2);
       if (s.dur >= max) delete s.dur;
-      n -= use;
+      n -= use; mended = true;
+    }
+    if (mended) {
       syncInv(); saveInventory(); renderHotbar(); renderInventory();
       if (!n) return;
     }
