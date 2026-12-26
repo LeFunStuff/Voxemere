@@ -3062,9 +3062,14 @@ export function createWorld(opts = {}) {
       if (!Array.isArray(c) || c.length < 4) continue;
       const [x, y, z, b] = [Math.floor(c[0]), Math.floor(c[1]),
         Math.floor(c[2]), c[3]];
-      const rev = Number.isFinite(c[4]) ? c[4] : 0;
+      // 159: clamp like every other remote path — an unclamped
+      // future rev here stamped the cell forever (stored > rev
+      // rejected all legit edits), and unbounded x/z persisted
+      // overlay entries at 1e9 into the local save.
+      const rev = Number.isFinite(c[4]) ? clampRev(Math.max(0, c[4])) : 0;
       if (![x, y, z].every(Number.isFinite) || y < 0 ||
-          y >= WORLD_HEIGHT || !isWorldId(b)) continue;
+          y >= WORLD_HEIGHT || !isWorldId(b) ||
+          Math.abs(x) > 100000 || Math.abs(z) > 100000) continue;
       if (resetEpoch && rev && rev <= Math.min(resetEpoch, Date.now()))
         continue; // pre-reset cell
       const k = key3(x, y, z);
