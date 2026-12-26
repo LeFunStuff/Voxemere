@@ -1,3 +1,19 @@
+## 0.0.0.151 — menu panorama at spawn, roof placement
+
+- Menu panorama now stands at eye height on the validated world
+  spawn (wherever it was reset/created/joined) with a slow pan,
+  instead of orbiting 12 blocks out through terrain.
+- Menu chunk streaming and the ocean placeholder centre on the
+  panorama spawn (were centred on the saved player position, so
+  the menu showed unloaded terrain under a placeholder sheet);
+  placeholder hidden until chunks around spawn load; menu chunk
+  generation gets a bigger frame budget.
+- Roof placement: hardcoded y<48 caps (placement, doors, trees,
+  rain/sky scans) raised to the 64 build height, with a clear
+  "Build height limit" message. Placement into own head/body was
+  already refused (132); added push-out to the nearest legal cell
+  if a player somehow ends up embedded (remote place/piston).
+
 ## 0.0.0.150 — build height, mountains, clouds/fog, culling
 
 - Build height 48 → 64 (roofs were hitting the ceiling).
