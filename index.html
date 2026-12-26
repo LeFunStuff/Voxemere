@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.170</title>
+<title>Voxemere 0.0.0.171</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,7 +1905,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.170</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.171</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1989,7 +1989,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.170</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.171</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2086,7 +2086,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.170</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.171</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2134,7 +2134,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.170';
+<script>window.__VOX_VERSION='0.0.0.171';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2166,7 +2166,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.170';
+const VOXEMERE_VERSION = '0.0.0.171';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -2193,7 +2193,63 @@ window.VoxPlayAt = playAt;
 const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const canvas = document.getElementById('game');
 const MAX_PIXEL_RATIO = isTouchDevice ? 1.25 : 2; // 0.0.0.32 perf: phone fill-rate // phone GPU: fill-rate is the bottleneck
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouchDevice, powerPreference: 'high-performance' });
+// 171: WebGL context loss (GPU reset / tab memory pressure on
+// phones) froze the game on a black canvas with no message and
+// no way back — probe-confirmed via WEBGL_lose_context. Save,
+// explain, and reload once the context is restored (three.js
+// GPU resources do not survive a loss; a reload is the reliable
+// recovery and state is persisted). A session guard stops a
+// reload loop on a GPU that keeps dying.
+function voxGlOverlay(text) {
+  let el = document.getElementById('vox-gl-lost');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'vox-gl-lost';
+    el.setAttribute('role', 'alert');
+    el.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;' +
+      'flex-direction:column;gap:14px;align-items:center;justify-content:center;' +
+      'background:rgba(8,12,20,.92);color:#fff;font:600 16px system-ui,sans-serif;' +
+      'text-align:center;padding:24px';
+    const msg = document.createElement('div'); msg.id = 'vox-gl-lost-msg';
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = 'Reload Voxemere';
+    btn.style.cssText = 'font:700 15px system-ui,sans-serif;padding:10px 18px;' +
+      'border-radius:10px;border:0;background:#3f8f2f;color:#fff;cursor:pointer';
+    btn.addEventListener('click', () => location.reload());
+    el.append(msg, btn);
+    document.body.appendChild(el);
+  }
+  el.querySelector('#vox-gl-lost-msg').textContent = text;
+  el.style.display = 'flex';
+  return el;
+}
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault(); // required or the context never restores
+  try { if (started) { savePlayerState(true); saveInventory();
+    saveDropsNow(); saveBoats(); } } catch {}
+  voxGlOverlay('Graphics context lost (GPU reset or low memory). ' +
+    'Your progress was saved — restoring…');
+});
+canvas.addEventListener('webglcontextrestored', () => {
+  let last = 0;
+  try { last = Number(sessionStorage.getItem('vox-gl-reload-at')) || 0; } catch {}
+  if (Date.now() - last < 60000) {
+    voxGlOverlay('Graphics context was lost again. Your progress ' +
+      'was saved — reload when ready.');
+    return;
+  }
+  try { sessionStorage.setItem('vox-gl-reload-at', String(Date.now())); } catch {}
+  location.reload();
+});
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouchDevice, powerPreference: 'high-performance' });
+} catch (err) {
+  voxGlOverlay('WebGL is unavailable in this browser, so Voxemere ' +
+    'cannot start. Try a recent Chrome/Edge/Firefox with hardware ' +
+    'acceleration on.');
+  throw err;
+}
 let pixelRatioScale = 1, _prEma = 16, _prAt = 0;
 const currentPixelRatio = () => Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO) * pixelRatioScale;
 renderer.setPixelRatio(currentPixelRatio());
