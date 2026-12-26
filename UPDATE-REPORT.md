@@ -1,3 +1,13 @@
+## 0.0.0.223 — quality overhaul LVIII: inventory search truth
+
+- Probe-confirmed: inventory search only matched the base
+  item name in pack/hotbar/offhand — a worn iron helmet, a
+  sword renamed "Bob" and a speed potion all read
+  "No matches". Search now matches base name, anvil name,
+  potion type and enchantments, and armour slots highlight
+  and count like every other slot (held cursor stack too).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.222 — quality overhaul LVII: Ctrl sprint
 
 - Probe-confirmed: Ctrl sprint (advertised in the hint and
