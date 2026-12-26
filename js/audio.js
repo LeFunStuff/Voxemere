@@ -404,7 +404,7 @@ export function createAudio() {
       tone({ freq: 1174, type: 'sine', start: 0.065, dur: 0.1, gain: 0.12 });
     },
     click() {
-      tone({ freq: 1250, freqEnd: 900, type: 'triangle', dur: 0.04, gain: 0.16 });
+      tone({ freq: 1250, freqEnd: 900, type: 'triangle', dur: 0.04, gain: 0.055 }); // UI click: quiet, no clipping
     },
     craft() {
       // Happy two-note chime.
@@ -789,6 +789,12 @@ export function createAudio() {
       } catch (_) {
         /* never throw */
       }
+    },
+
+    duck(on) { // menus: music drops under UI, never cuts out
+      try { if (ctx && musicGain && musicTimer !== null)
+        musicGain.gain.setTargetAtTime(on ? musicVolume * 0.3 : musicVolume, ctx.currentTime, 0.25);
+      } catch (_) {}
     },
 
     isUnlocked() {
