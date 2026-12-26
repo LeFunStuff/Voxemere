@@ -1,3 +1,46 @@
+# Voxemere 0.0.0.138 — world/lighting/audio/menus/combat/perf deep batch
+
+Quality loop after 137. No guests work. index.html/js/world.js/
+js/audio.js/README/UPDATE-REPORT/version; no Jade files touched
+(game.js/ui.js untouched — combat hooks are shell-side).
+- Lighting/world: held torch/glow/lava-bucket dynamic light (either
+  hand, flicker); baked chunk glow now includes lava (stronger,
+  redder) + ender chest (dim purple), torch/glow collected first so
+  a lava lake can't starve the cap; pooled glow scan no longer
+  treats an unlit furnace as a light, ender chest dim purple,
+  vertical scan +-8 (shaft torches); stars/sun/moon fade under
+  rain-grey sky (shell publishes __voxSkyGrey).
+- Weather/audio: rain hidden under an opaque roof (cached shelter
+  check), looping filtered rain noise (muffled indoors, louder in
+  thunder), real thunder synth delayed after a double-strike
+  lightning flash (was the UI error beep); new swing/hit/crit
+  sounds (melee was the UI click); positional play(name,{vol,pan})
+  + playAt() distance/bearing for mob voices, egg cluck, creeper
+  fuse, explosions; iOS 'interrupted' context resume.
+- Combat (shell hooks): falling crit x1.5 + particles/sound,
+  full-charge grounded sword sweep (1 dmg to crowding mobs),
+  sprint-hit knockback boost, mob i-frames 0.4s (weaker/equal hit
+  ignored, stronger lands, env ticks bypass); heldItem hook reads
+  slots not the cached hotbar.
+- Menus: Sound volume + FOV (60-100) sliders in Settings, persisted
+  vox-sfx-vol/vox-fov, included in profile settings sync/restore;
+  FOV offsets sprint/fly/water/bow/zoom behaviour instead of
+  replacing it.
+- Perf: duplicate world sky dome removed (r220 dome drawn first,
+  then fully overdrawn by the shell r420 dome every frame — full-
+  screen fill tax); getBlock chunk-first + last-chunk locality
+  cache (loaded chunk data is authoritative on every edit path;
+  cache invalidated on unload); avatar thumbnail characters
+  disposed instead of leaked (25 skins).
+Tests: loop138/test138.js ALL PASS — new sounds exist, positional
+far silent, rain loop runs, held torch 5.3 / dirt 0, furnace glow
+[0,0] / ender [3,0], shelter true+rain 0.11 vs exposed false+0.52,
+sfx/fov persist+apply, i-frames 10->7->7->2, sweep neighbour 8->7,
+crit 12 dmg, getBlock cache correct, zero page errors. Screenshots
+v138-settings/combat. SwiftShader proxy (ema ~185ms software GL);
+Azure phone verdict needed (held-light cost, rain/thunder feel,
+crit/sweep feel, FPS).
+
 # Voxemere 0.0.0.137 — models/animations/mobs/inventory/crafting/perf deep batch
 
 Quality auto loop after 136. No guests work. index.html/README/
