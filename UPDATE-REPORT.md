@@ -1,4 +1,6 @@
-# Voxemere 0.0.0.125 update report
+# Voxemere 0.0.0.126 update report
+
+126 chat/saving (Azure): chat send queue+retry+history persistence+world-sync history dedupe; player_state health/xp rounded for integer columns (fractional health failed whole upsert silently), errors surfaced; gamemode/flying/settings in local+DB save and restored; guest stores keyed to persistent guest account not tab session; auth-late join retry; inventory changes debounce-save to account.
 
 Wow/UI pass, no menu pause and night stays dark (Azure): Bedrock-close
 GUI (hotbar/hearts/hunger/XP, inventory with always-visible hotbar row,
