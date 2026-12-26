@@ -1,4 +1,4 @@
-# Voxemere 0.0.0.123 update report
+# Voxemere 0.0.0.124 update report
 
 Wow/UI pass, no menu pause and night stays dark (Azure): Bedrock-close
 GUI (hotbar/hearts/hunger/XP, inventory with always-visible hotbar row,
@@ -30,3 +30,7 @@ torch point lights (see UPDATE-REPORT.md history).
 
 Verified: loop122/test122.js headless ALL PASS (version, chat sink, particles cap, inventory/crafting, chest, help fit portrait+landscape, camera boom, arrow speed/damage, respawn hotbar, landscape hotbar, zero page errors). Screenshots v122-*.png (menu, animals hyperreal/education, inventory/crafting/chest/help/chat/settings portrait, HUD/inventory/help landscape, third-person portrait, boom).
 Jade file touches: js/game.js only (death kill-feed duplicate removed, fast regen, addExhaustion/saturation export). js/ui.js untouched. No Mojang assets committed.
+
+
+## 0.0.0.124
+Creative/spectator HUD (no hearts/hunger/armour/air/XP) + crowd perf (remote/mob stagger+cull, avatar 4s, 5/s state, 512 shadow/3 glow touch crowd, adaptive pixel ratio).
