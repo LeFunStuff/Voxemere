@@ -1,3 +1,14 @@
+## 0.0.0.184 — quality overhaul XIX: bfcache restore rejoin
+
+- Probe-confirmed: a back/forward-cache restore (mobile
+  swipe-back, tab freeze) left the player in-world but
+  Offline forever — beforeunload had run leaveWorld and
+  nothing rejoined on pageshow, with no notice. A persisted
+  pageshow while in-world now rejoins explicitly, posts a
+  reconnecting line, and the join path resyncs edits missed
+  while frozen. Normal loads and menu restores untouched.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.183 — quality overhaul XVIII: name impersonation
 
 - Probe-confirmed: a peer named Voxemere (or with padding
