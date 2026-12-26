@@ -1,3 +1,15 @@
+## 0.0.0.182 — quality overhaul XVII: offline notice
+
+- Probe-confirmed: going offline was silent. The online
+  handler resyncs, but nothing said the connection had
+  dropped — multiplayer quietly stopped, chat queued, and
+  the channel hiccup message only arrives when Supabase
+  notices a dead socket. A persistent pill now shows while
+  offline (including loading already-offline), naming that
+  the world still saves on-device; coming back hides it
+  and posts a resyncing line in chat.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.181 — quality overhaul XVI: uncaught-error trap
 
 - Probe-confirmed: an uncaught error and an unhandled
