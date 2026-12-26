@@ -1,3 +1,13 @@
+## 0.0.0.163 — Azure: item icons/models polish
+
+- Rough/white items: feather was a flat snow-tile card, raw and
+  cooked chicken were plank-tile cards, planks a pale cube and
+  white wool a blank white cube. All four now have real models
+  in first person, third person and as drops: feather with
+  shaft + barbs, chicken drumstick with bone, planks as three
+  stacked boards with seams/grain, wool as fluffy puffs.
+  Inventory badges (feather/chicken) already existed.
+
 ## 0.0.0.162 — Azure: placeholder void/water + hand layering
 
 - Ungenerated placeholder: beyond the loaded chunks the world was
