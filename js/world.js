@@ -535,13 +535,35 @@ export const BLOCKS = {
          shapeTile: 3, shapeTint: [1.15, 1.15, 1.15], shape: [[0.31,0,0.31,0.69,0.07,0.69]] },
   215: { name: 'stone pressure plate', tiles: { top: 3, side: 3, bottom: 3 }, solid: false, opaque: false,
          shapeTile: 3, shapeTint: [0.95, 0.95, 0.95], shape: [[0.06,0,0.06,0.94,0.08,0.94]] },
+  // Pistons + repeaters (0.0.0.143, Minecraft): facing in the id
+  // (0=+z, 1=-z, 2=+x, 3=-x, stairs-style). Piston 216-219, sticky
+  // 220-223, head 224 (world-only; presence = extended), repeater
+  // 225-228, powered repeater 229-232, slimeball 233 (item).
+  216: { name: 'piston', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
+  217: { name: 'piston', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
+  218: { name: 'piston', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
+  219: { name: 'piston', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
+  220: { name: 'sticky piston', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
+  221: { name: 'sticky piston', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
+  222: { name: 'sticky piston', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
+  223: { name: 'sticky piston', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
+  224: { name: 'piston head', tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: true },
+  225: { name: 'redstone repeater', tiles: { top: 3, side: 3, bottom: 3 }, solid: false, opaque: false },
+  226: { name: 'redstone repeater', tiles: { top: 3, side: 3, bottom: 3 }, solid: false, opaque: false },
+  227: { name: 'redstone repeater', tiles: { top: 3, side: 3, bottom: 3 }, solid: false, opaque: false },
+  228: { name: 'redstone repeater', tiles: { top: 3, side: 3, bottom: 3 }, solid: false, opaque: false },
+  229: { name: 'redstone repeater', tiles: { top: 3, side: 3, bottom: 3 }, solid: false, opaque: false },
+  230: { name: 'redstone repeater', tiles: { top: 3, side: 3, bottom: 3 }, solid: false, opaque: false },
+  231: { name: 'redstone repeater', tiles: { top: 3, side: 3, bottom: 3 }, solid: false, opaque: false },
+  232: { name: 'redstone repeater', tiles: { top: 3, side: 3, bottom: 3 }, solid: false, opaque: false },
+  233: { name: 'slimeball', tiles: { top: 7, side: 7, bottom: 7 }, solid: false, opaque: false, item: true },
   207: { name: 'cartography table', tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: false },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203, 207, 208, 200, 209, 210, 211, 212, 213, 214, 215].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203, 207, 208, 200, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -1297,7 +1319,8 @@ export function createWorld(opts = {}) {
             };
             quad(0.30, 0.30, 0.70, 0.70); // centre
             const connects = (nb) => [200, 203, 209, 210, 211, 212, 213, 214,
-              215, 78, 79, 101, 102, 103, 104, 105, 106, 107, 108, 147].includes(nb);
+              215, 78, 79, 101, 102, 103, 104, 105, 106, 107, 108, 147].includes(nb) ||
+              (nb >= 216 && nb <= 232);
             for (const [dx, dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
               const nb = local(lx + dx, y, lz + dz);
               const step = local(lx + dx, y + 1, lz + dz) === 200 ||
@@ -1578,6 +1601,86 @@ export function createWorld(opts = {}) {
             tntBox(0, 0, 0, 1, 1, 1, 14, 2.3, 0.34, 0.28);                 // red body
             tntBox(-0.002, 0.36, -0.002, 1.002, 0.64, 1.002, 14, 1.38, 1.36, 1.30); // white band
             tntBox(0.34, 0.99, 0.34, 0.66, 1.03, 0.66, 11, 0.55, 0.55, 0.62);      // fuse cap
+            continue;
+          }
+
+          if (b >= 216 && b <= 232) { // 143 piston / sticky / head / repeater
+            const box = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
+              const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            const DIRS = [[0, 1], [0, -1], [1, 0], [-1, 0]]; // facing index
+            // Box measured along facing: t 0=back..1=front, w across.
+            const boxA = (dx, dz, t0, t1, w0, w1, y0, y1, tile, tr, tg, tb) => {
+              if (dx !== 0) box(dx > 0 ? t0 : 1 - t1, y0, w0,
+                                dx > 0 ? t1 : 1 - t0, y1, w1, tile, tr, tg, tb);
+              else box(w0, y0, dz > 0 ? t0 : 1 - t1,
+                       w1, y1, dz > 0 ? t1 : 1 - t0, tile, tr, tg, tb);
+            };
+            if (b === 224) { // piston head: plate + arm back to the base
+              let dx = 0, dz = 1, sticky = false;
+              for (let i = 0; i < 4; i++) {
+                const [ax, az] = DIRS[i];
+                const nb = local(lx - ax, y, lz - az);
+                if (nb >= 216 && nb <= 223 &&
+                    (nb - (nb >= 220 ? 220 : 216)) === i) {
+                  dx = ax; dz = az; sticky = nb >= 220; break;
+                }
+              }
+              const face = sticky ? [0.55, 1.25, 0.45] : [1.18, 0.92, 0.58];
+              boxA(dx, dz, 0.72, 1, 0, 1, 0, 1, 6, face[0], face[1], face[2]);
+              boxA(dx, dz, 0, 0.72, 0.36, 0.64, 0.36, 0.64, 6, 0.95, 0.78, 0.52);
+            } else if (b <= 223) { // piston / sticky piston base
+              const sticky = b >= 220;
+              const [dx, dz] = DIRS[(b - (sticky ? 220 : 216)) % 4];
+              const extended = local(lx + dx, y, lz + dz) === 224;
+              const face = sticky ? [0.55, 1.25, 0.45] : [1.18, 0.92, 0.58];
+              boxA(dx, dz, 0, extended ? 0.72 : 1, 0, 1, 0, 1,
+                   11, 0.92, 0.88, 0.84); // cobble body
+              boxA(dx, dz, 0.78, 0.88, -0.01, 1.01, -0.01, 1.01,
+                   11, 1.35, 1.35, 1.42); // iron band
+              if (extended)
+                boxA(dx, dz, 0.72, 1, 0.36, 0.64, 0.36, 0.64,
+                     6, 0.95, 0.78, 0.52); // arm into the head cell
+              else
+                boxA(dx, dz, 0.92, 1.005, 0.05, 0.95, 0.05, 0.95,
+                     6, face[0], face[1], face[2]); // wooden / slime face
+            } else { // repeater: stone slab, two torches, direction arrow
+              const [dx, dz] = DIRS[(b - 225) % 4];
+              const powered = b >= 229;
+              box(0.02, 0, 0.02, 0.98, 0.125, 0.98, 3, 1.05, 1.05, 1.05);
+              const torch = powered ? [2.0, 0.45, 0.35] : [0.85, 0.30, 0.28];
+              for (const t of [0.24, 0.74]) { // input + output torches
+                boxA(dx, dz, t - 0.045, t + 0.045, 0.455, 0.545,
+                     0.125, 0.34, 6, 0.80, 0.62, 0.42);
+                boxA(dx, dz, t - 0.07, t + 0.07, 0.43, 0.57,
+                     0.34, 0.48, 13, torch[0], torch[1], torch[2]);
+              }
+              const arrow = powered ? [1.7, 0.35, 0.30] : [0.95, 0.32, 0.30];
+              boxA(dx, dz, 0.36, 0.64, 0.46, 0.54, 0.125, 0.15,
+                   11, arrow[0], arrow[1], arrow[2]); // shaft
+              boxA(dx, dz, 0.60, 0.72, 0.40, 0.60, 0.125, 0.15,
+                   11, arrow[0], arrow[1], arrow[2]); // arrowhead
+            }
             continue;
           }
           if (BLOCKS[b].shape) { // shaped block: render the collision sub-boxes
@@ -2828,7 +2931,7 @@ export function createWorld(opts = {}) {
   // washes away torches, crops and sugar cane. Closed doors/gates/
   // trapdoors and every solid block still dam it.
   const FLOW_THROUGH = new Set([76, 77, 79, 102, 104, 106, 108]);
-  const WASH_AWAY = new Set([38, 95, 96, 97, 136, 137, 138, 139, 140, 141, 152, 208, 200, 209, 210, 213, 214, 215]);
+  const WASH_AWAY = new Set([38, 95, 96, 97, 136, 137, 138, 139, 140, 141, 152, 208, 200, 209, 210, 213, 214, 215, 225, 226, 227, 228, 229, 230, 231, 232]);
   function simulateFluid(sources, flowing, through, levels, srcId, flowId, maxLevel) {
     const p = playerPos();
     const desired = new Map(); // key -> level
@@ -3010,6 +3113,10 @@ export function createWorld(opts = {}) {
     99: [[0,0,0,1,.5625,1]],                             // bed
     152: [[.30,0,.30,.70,.95,.70]],                      // sugar cane stalk
     200: [[0,0,0,1,.12,1]],                             // redstone wire (142)
+    225: [[0,0,0,1,.5,1]], 226: [[0,0,0,1,.5,1]],       // repeater (143)
+    227: [[0,0,0,1,.5,1]], 228: [[0,0,0,1,.5,1]],
+    229: [[0,0,0,1,.5,1]], 230: [[0,0,0,1,.5,1]],
+    231: [[0,0,0,1,.5,1]], 232: [[0,0,0,1,.5,1]],
     101: [[0,0,.406,1,1,.594]], 103: [[.406,0,0,.594,1,1]],   // closed door
     102: [[0,0,0,.1875,1,1]],   104: [[0,0,0,1,1,.1875]],     // open door
     105: [[0,0,0,1,.1875,1]],   107: [[0,0,0,1,.1875,1]],     // closed trapdoor
@@ -3089,7 +3196,7 @@ export function createWorld(opts = {}) {
     if (!len) return null;
     const d = { x: d0.x / len, y: d0.y / len, z: d0.z / len };
     const targetable = (b) => !!b && (BLOCKS[b].solid || b === 79 || b === 102 || b === 104 ||
-      b === 106 || b === 108 || (!physical && (b === 38 || b === 76 || b === 152 || b === 208 || b === 200 || (b >= 209 && b <= 215) || (b >= 95 && b <= 97) || (b >= 136 && b <= 141))));
+      b === 106 || b === 108 || (!physical && (b === 38 || b === 76 || b === 152 || b === 208 || b === 200 || (b >= 209 && b <= 215) || (b >= 225 && b <= 232) || (b >= 95 && b <= 97) || (b >= 136 && b <= 141))));
     // Slab-test one cell's sub-boxes; returns {t, nx,ny,nz, box} or null.
     const testCell = (cx, cy, cz, b, tMin) => {
       const boxes = pickBoxes(b, cx, cy, cz, physical);
