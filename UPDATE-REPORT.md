@@ -1,3 +1,14 @@
+## 0.0.0.227 — quality overhaul LXII: anvil Enter rename
+
+- Probe-confirmed: typing a name at the anvil and pressing
+  Enter did nothing; only clicking the Rename button
+  worked, unlike every other text field in the shell.
+  Enter in the name field now clicks the same Rename
+  button, so distance/block/death revalidation and the
+  1-level cost are identical; when rename is unavailable
+  it says why instead of staying silent.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.226 — quality overhaul LXI: auth username Enter
 
 - Probe-confirmed: Enter in the username field did nothing
