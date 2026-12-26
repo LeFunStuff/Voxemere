@@ -893,15 +893,19 @@ export function createWorld(opts = {}) {
   }
 
   // Block lookup that also works for unloaded chunks (procedural + overlay).
+  let _gbCx = 1e9, _gbCz = 1e9, _gbChunk = null; // 138 locality cache
   function getBlock(x, y, z) {
     x = Math.floor(x); y = Math.floor(y); z = Math.floor(z);
     if (y < 0) return 11;
     if (y >= WORLD_HEIGHT) return 0;
+    const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
+    let c;
+    if (cx === _gbCx && cz === _gbCz) c = _gbChunk;
+    else { c = chunks.get(chunkKey(cx, cz)) || null;
+      _gbCx = cx; _gbCz = cz; _gbChunk = c; }
+    if (c) return c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)];
     const e = edits.get(key3(x, y, z));
     if (e !== undefined) return e;
-    const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
-    const c = chunks.get(chunkKey(cx, cz));
-    if (c) return c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)];
     return genBlock(x, y, z);
   }
   const isSolid = (x, y, z) => !!(BLOCKS[getBlock(x, y, z)] || BLOCKS[0]).solid;
@@ -1152,11 +1156,23 @@ export function createWorld(opts = {}) {
     // Faces far below their column top (caves, under canopy/platforms)
     // darken; exposed terrace risers and beaches stay full-bright. This
     // replaces the old absolute-y depth gradient that darkened lowlands.
-    const glowPts = [];
-    for (let y = 0; y <= Math.min(chunk.maxY ?? 0, WORLD_HEIGHT - 1); y++)
-      for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++)
-        if ((data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] === 12 || data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] === 38) && glowPts.length < 96) // glow + torch light
-          glowPts.push([lx + 0.5, y + 0.5, lz + 0.5]);
+    const glowPts = []; // [x,y,z,strength,r,g,b] 138 lava/ender too
+    const glowY = Math.min(chunk.maxY ?? 0, WORLD_HEIGHT - 1);
+    for (let y = 0; y <= glowY; y++)
+      for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+        const gb = data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
+        if ((gb === 12 || gb === 38) && glowPts.length < 96) // glow + torch
+          glowPts.push([lx + 0.5, y + 0.5, lz + 0.5, 1, 1, 0.72, 0.38]);
+      }
+    for (let y = 0; y <= glowY && glowPts.length < 160; y++)
+      for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+        const gb = data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
+        if (gb === 20 || gb === 21) // lava: stronger, redder
+          glowPts.push([lx + 0.5, y + 0.5, lz + 0.5, 1.25, 1, 0.45, 0.16]);
+        else if (gb === 198) // ender chest: dim purple
+          glowPts.push([lx + 0.5, y + 0.5, lz + 0.5, 0.55, 0.62, 0.3, 1]);
+        if (glowPts.length >= 160) break;
+      }
     // 130: bucket glow points into 8-block cells. The old per-face
     // loop over up to 96 torches/glow blocks made a torch-lit
     // village chunk remesh cost faces x 96 — the streaming spike
@@ -1867,7 +1883,7 @@ export function createWorld(opts = {}) {
               tr *= 2.1; tg *= 0.95; tb *= 1.55; // rare blossom canopy patch
             }
             if (glowPts.length && b !== 12) {
-              let glow = 0;
+              let glow = 0, glowR = 1, glowG = 0.72, glowB = 0.38;
               const gx = Math.floor((lx + 0.5) / 8), gy = Math.floor((y + 0.5) / 8), gz = Math.floor((lz + 0.5) / 8);
               for (let ax = gx - 1; ax <= gx + 1 && glow < 1; ax++)
               for (let ay = gy - 1; ay <= gy + 1 && glow < 1; ay++)
@@ -1877,11 +1893,12 @@ export function createWorld(opts = {}) {
                 for (const gp of bucket) {
                   const dx = gp[0] - (lx + 0.5), dy = gp[1] - (y + 0.5), dz = gp[2] - (lz + 0.5);
                   const d2 = dx * dx + dy * dy + dz * dz;
-                  if (d2 < 81) glow = Math.max(glow, 1 - Math.sqrt(d2) / 9);
+                  if (d2 < 81) { const gv = (1 - Math.sqrt(d2) / 9) * gp[3];
+                    if (gv > glow) { glow = gv; glowR = gp[4]; glowG = gp[5]; glowB = gp[6]; } }
                 }
               }
-              if (glow > 0) { const g = Math.min(1, glow * glow * 1.15);
-                tr += g; tg += g * 0.72; tb += g * 0.38; }
+              if (glow > 0) { const g = Math.min(1.15, glow * glow * 1.15);
+                tr += g * glowR; tg += g * glowG; tb += g * glowB; }
             }
             if (vCount + 4 > cap) grow();
             const ndx = vCount;
@@ -3283,14 +3300,7 @@ export function createWorld(opts = {}) {
 
   // ---- day/night -------------------------------------------------------------
   let stars = null, sunSprite = null, moonSprite = null, skyDome = null;
-  if (scene) { try { // gradient sky dome (horizon->zenith), follows player
-    skyDome = new THREE.Mesh(new THREE.SphereGeometry(220, 24, 12),
-      new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
-        uniforms: { top: { value: new THREE.Color(0x3a7bd5) }, bot: { value: new THREE.Color(0xcfe8ff) } },
-        vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-        fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying vec3 vP; void main(){ float h=clamp(normalize(vP).y*1.6+0.12,0.0,1.0); gl_FragColor=vec4(mix(bot,top,pow(h,0.75)),1.0); }' }));
-    skyDome.frustumCulled = false; skyDome.renderOrder = -10; scene.add(skyDome);
-  } catch (e) {} }
+  // 138: no world sky dome — the shell's dome owns the sky (see above).
   if (scene) {
     try {
       const N = 700, pos = new Float32Array(N * 3);
@@ -3397,23 +3407,25 @@ export function createWorld(opts = {}) {
       if (lights.hemi.groundColor) lights.hemi.groundColor.setRGB(
         lerp(0.10, 0.42, dayF), lerp(0.12, 0.48, dayF), lerp(0.16, 0.30, dayF));
     }
-    if (skyDome) { skyDome.position.set(p.x, p.y, p.z);
-      skyDome.material.uniforms.bot.value.setRGB(r, g, b);
-      skyDome.material.uniforms.top.value.setRGB(r*0.55, g*0.72, Math.min(1, b*1.05)); }
+    // 138: shell dome reads its own colours; scene.background/fog above
+    // still track for anything the dome doesn't cover.
     if (waterMaterial) waterMaterial.opacity = 0.68;
     if (lavaMaterial) lavaMaterial.emissiveIntensity = 1.5 + Math.sin(Date.now()/300)*0.35;
     if (stars) {
       stars.position.set(p.x, p.y, p.z);
-      stars.material.opacity = clamp((-elev - 0.05) / 0.4, 0, 1) * 0.9;
+      const grey = (typeof window !== 'undefined' && window.__voxSkyGrey) || 0; // 138
+      stars.material.opacity = clamp((-elev - 0.05) / 0.4, 0, 1) * 0.9 * (1 - grey);
       stars.visible = stars.material.opacity > 0.01;
     }
     if (sunSprite) {
       sunSprite.position.set(p.x + sunDir.x * 165, p.y + sunDir.y * 165, p.z + sunDir.z * 165);
-      sunSprite.visible = elev > -0.12;
+      sunSprite.visible = elev > -0.12 &&
+        !((typeof window !== 'undefined' && window.__voxSkyGrey) > 0.3); // 138
     }
     if (moonSprite) {
       moonSprite.position.set(p.x - sunDir.x * 165, p.y - sunDir.y * 165, p.z - sunDir.z * 165);
-      moonSprite.visible = elev < 0.12;
+      moonSprite.visible = elev < 0.12 &&
+        !((typeof window !== 'undefined' && window.__voxSkyGrey) > 0.3); // 138
     }
     return t;
   }
@@ -3435,6 +3447,7 @@ export function createWorld(opts = {}) {
     for (const [k, c] of [...chunks]) {
       if (Math.max(Math.abs(c.cx - pcx), Math.abs(c.cz - pcz)) > renderDistance + 1) {
         if (meshJob && meshJob.chunk === c) meshJob = null; // 131
+        if (_gbChunk === c) { _gbChunk = null; _gbCx = _gbCz = 1e9; } // 138
         if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); } if (c.waterMesh) { scene && scene.remove(c.waterMesh); c.waterMesh.geometry.dispose(); } if (c.lavaMesh) { scene && scene.remove(c.lavaMesh); c.lavaMesh.geometry.dispose(); }
         chunks.delete(k);
       }
