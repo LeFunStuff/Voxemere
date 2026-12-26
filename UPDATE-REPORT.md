@@ -1,3 +1,16 @@
+## 0.0.0.173 — quality overhaul VIII: custom skin upload
+
+- Probe-confirmed: uploading a 7.7MB photo stored the full
+  ~10MB dataUrl in localStorage, blew the quota, the throw
+  was swallowed, and the custom skin silently vanished on
+  reload while the catalogue still said Custom. Uploads are
+  capped at 16MB / 8192px, downscaled to a 128px PNG for
+  storage (colours still sampled from the image), and read/
+  decode/quota failures now say so in the catalogue instead
+  of failing silently. The file input resets, so re-picking
+  the same file works.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.172 — quality overhaul VII: texture-pack zip caps
 
 - Probe-confirmed: an 86KB zip carrying 40 junk 2MB pngs plus
