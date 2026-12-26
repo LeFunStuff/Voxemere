@@ -1,3 +1,16 @@
+## 0.0.0.232 — quality overhaul LXVII: auth fields remember on change
+
+- Probe-confirmed: typed username/email were remembered
+  only after a successful login/signup (220), so typing
+  them and reloading blanked the form; a signed-in rename
+  saved only on next join; and Enter in the signed-in
+  username field fired Log in against the hidden empty
+  email/password fields. Valid username/email now
+  remember on change (password never), a signed-in rename
+  saves the profile immediately, and signed-in Enter
+  means save the rename.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.231 — quality overhaul LXVI: craftable-only persists
 
 - Probe-confirmed: the Crafting tab's Craftable only
