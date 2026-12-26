@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.255</title>
+<title>Voxemere 0.0.0.256</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,7 +1905,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.255</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.256</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · 1–9 hotbar · V camera · F swap hands · Q drop · hold C zoom · Enter/T chat (/ command) · H help</div>
@@ -1989,7 +1989,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.255</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.256</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2087,7 +2087,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.255</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.256</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2135,7 +2135,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.255';
+<script>window.__VOX_VERSION='0.0.0.256';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2178,7 +2178,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.255';
+const VOXEMERE_VERSION = '0.0.0.256';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -6823,13 +6823,28 @@ invDropBtn?.addEventListener('click', () => {
 // 231: probe — Craftable only reset on every reload and
 // never travelled in settings sync or save export, unlike
 // every other toggle. Persist + sync + export it.
+// 256: probe — the Settings controls (toggles, sliders,
+// craftable-only, locator colour) wrote localStorage but
+// never prompt-saved, so the account's other device (and
+// the player store) waited for the 5s autosave — unlike
+// the creative category (246), inventory tab (248) and
+// hint dismiss (238). They prompt-save now (sliders
+// debounced); applySettings suppresses the echo so a
+// restore never re-saves what it just applied.
+let _settingsSaveTimer = 0;
+window.__voxSettingsPromptSave = (debounce) => {
+  if (window.__voxApplyingSettings) return;
+  if (debounce) { clearTimeout(_settingsSaveTimer);
+    _settingsSaveTimer = setTimeout(
+      () => window.VoxSave?.save?.(true), 400); return; }
+  window.VoxSave?.save?.(true); };
 { const co = document.getElementById('craftable-only');
   if (co) { try { co.checked =
       localStorage.getItem('vox-craftable-only') === '1'; } catch {}
     co.addEventListener('change', () => {
       try { localStorage.setItem('vox-craftable-only',
         co.checked ? '1' : '0'); } catch {}
-      renderInventory(); }); } }
+      renderInventory(); window.__voxSettingsPromptSave?.(); }); } }
 // Cursor chip follows the pointer while a stack is held.
 inventoryPanel?.addEventListener('pointermove', (e) => {
   const chip = document.getElementById('inv-cursor');
@@ -14307,7 +14322,7 @@ function applyFpsMeter() { if (fpsEl) fpsEl.classList.toggle('hidden', !fpsMeter
   const t = document.getElementById('fps-toggle');
   if (t) { t.checked = fpsMeterOn; applyFpsMeter();
     t.addEventListener('change', () => { fpsMeterOn = t.checked; applyFpsMeter();
-      try { localStorage.setItem('vox-fps', fpsMeterOn ? '1' : '0'); } catch {} }); }
+      try { localStorage.setItem('vox-fps', fpsMeterOn ? '1' : '0'); } catch {} window.__voxSettingsPromptSave?.(); }); }
 }
 const fpsRing = new Float32Array(120); let fpsIdx = 0, fpsCount = 0, fpsLastPaint = 0;
 function updateFpsMeter(now, dt) {
@@ -14330,6 +14345,7 @@ function updateFpsMeter(now, dt) {
     t.addEventListener('change', () => {
       try { localStorage.setItem('vox-fancy', t.checked ? '1' : '0'); } catch {}
       addChatMessage?.('Voxemere', 'Fancy leaves ' + (t.checked ? 'on' : 'off') + ' — reload to apply.');
+      window.__voxSettingsPromptSave?.();
     }); }
 }
 {
@@ -14346,11 +14362,11 @@ function updateFpsMeter(now, dt) {
   voxAudio.setMusicVolume?.(musicVolPref);
   if (mt) { mt.checked = musicOnPref;
     mt.addEventListener('change', () => { voxAudio.setMusic?.(mt.checked);
-      try { localStorage.setItem('vox-music', mt.checked ? '1' : '0'); } catch {} }); }
+      try { localStorage.setItem('vox-music', mt.checked ? '1' : '0'); } catch {} window.__voxSettingsPromptSave?.(); }); }
   if (mv) { mv.value = String(Math.round(musicVolPref * 100));
     mv.addEventListener('input', () => { const v = Number(mv.value) / 100;
       voxAudio.setMusicVolume?.(v);
-      try { localStorage.setItem('vox-music-vol', String(v)); } catch {} }); }
+      try { localStorage.setItem('vox-music-vol', String(v)); } catch {} window.__voxSettingsPromptSave?.(true); }); }
 }
 let fovPref = 72; // 138 settings FOV (60..100)
 {
@@ -14367,20 +14383,20 @@ let fovPref = 72; // 138 settings FOV (60..100)
   if (sv) { sv.value = String(Math.round(sfxVolPref * 100));
     sv.addEventListener('input', () => { const v = Number(sv.value) / 100;
       voxAudio.setSfxVolume?.(v);
-      try { localStorage.setItem('vox-sfx-vol', String(v)); } catch {} }); }
+      try { localStorage.setItem('vox-sfx-vol', String(v)); } catch {} window.__voxSettingsPromptSave?.(true); }); }
   if (fs) { fs.value = String(fovPref);
     const fv = document.getElementById('fov-val');
     if (fv) fv.textContent = String(fovPref);
     fs.addEventListener('input', () => { fovPref = Number(fs.value) || 72;
       if (fv) fv.textContent = String(fovPref);
-      try { localStorage.setItem('vox-fov', String(fovPref)); } catch {} }); }
+      try { localStorage.setItem('vox-fov', String(fovPref)); } catch {} window.__voxSettingsPromptSave?.(true); }); }
   window.VoxSettings138 = { fov: () => fovPref };
 }
 {
   const t = document.getElementById('autojump-toggle');
   if (t) { t.checked = autoJump;
     t.addEventListener('change', () => { autoJump = t.checked;
-      try { localStorage.setItem('vox-autojump', autoJump ? '1' : '0'); } catch {} }); }
+      try { localStorage.setItem('vox-autojump', autoJump ? '1' : '0'); } catch {} window.__voxSettingsPromptSave?.(); }); }
 }
 if (isTouch) {
   document.body.classList.add('touch');
@@ -18916,7 +18932,8 @@ window.VoxMap = { centreFor: mapCentreFor, held: heldMapSlot,
 renderXP();
 (()=>{const i=document.getElementById('locator-colour'); if(!i)return;
   i.value=locatorColourFor(myUsername,myLocatorColour);
-  i.addEventListener('input',()=>window.VoxLocatorColour.set(i.value));})();
+  i.addEventListener('input',()=>{window.VoxLocatorColour.set(i.value);
+    window.__voxSettingsPromptSave?.(true);});})();
 
 // ---- save export / import (JSON, device-to-device) ----
 // 0.0.0.90 (audit): allowlist-only keys (identity/session keys like
@@ -19891,6 +19908,7 @@ function collectSettings() {
 }
 function applySettings(s) {
   if (!s || typeof s !== 'object') return;
+  window.__voxApplyingSettings = true; // 256 no echo-save
   for (const k of SETTING_KEYS) if (typeof s[k] === 'string') {
     try { localStorage.setItem(k, s[k]); } catch {} }
   // refresh shell toggles from restored values
@@ -19963,6 +19981,7 @@ function applySettings(s) {
     else if (ac === '0')
       document.body.classList.remove('account-collapsed'); } catch {}
   if (Number.isInteger(s._cameraMode)) setCameraMode(s._cameraMode);
+  window.__voxApplyingSettings = false; // 256
 }
 window.__voxSettings = { collect: collectSettings, apply: applySettings };
 let lastSaveFingerprint = null;
