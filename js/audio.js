@@ -96,6 +96,11 @@ const THROTTLE_MS = {
   hit: 90,
   crit: 150,
   thunder: 1200,
+  digstone: 160,
+  digwood: 160,
+  digdirt: 160,
+  digsand: 160,
+  digglass: 160,
 };
 
 const clamp01 = (v) => {
@@ -468,6 +473,30 @@ export function createAudio() {
       noise({ dur: 0.1, gain: 0.55, filterType: 'lowpass', freq: 800, freqEnd: 220 });
       tone({ freq: 1568, type: 'triangle', dur: 0.18, gain: 0.14 });
       tone({ freq: 2093, type: 'triangle', start: 0.05, dur: 0.22, gain: 0.11 });
+    },
+    digstone() { // 139 mining tick: stone/brick/ore clink
+      const p = rand(0.85, 1.15);
+      noise({ dur: 0.07, gain: 0.42, filterType: 'bandpass',
+        freq: 1400 * p, freqEnd: 700 * p, q: 1.6 });
+      tone({ freq: 320 * p, freqEnd: 180 * p, type: 'triangle', dur: 0.05, gain: 0.12 });
+    },
+    digwood() { // 139 mining tick: wood thunk
+      const p = rand(0.85, 1.1);
+      tone({ freq: 210 * p, freqEnd: 120 * p, type: 'triangle', dur: 0.08, gain: 0.4 });
+      noise({ dur: 0.05, gain: 0.2, filterType: 'lowpass', freq: 800 * p });
+    },
+    digdirt() { // 139 mining tick: dirt/grass soft scrape
+      noise({ dur: 0.09, gain: 0.34, filterType: 'lowpass',
+        freq: rand(500, 750), freqEnd: 220 });
+    },
+    digsand() { // 139 mining tick: sand/gravel hiss
+      noise({ dur: 0.1, gain: 0.3, filterType: 'highpass', freq: 1800 });
+      noise({ dur: 0.08, gain: 0.16, filterType: 'bandpass', freq: 3200, q: 0.7 });
+    },
+    digglass() { // 139 mining tick: glass/glow crystalline tap
+      const p = rand(0.9, 1.2);
+      tone({ freq: 2400 * p, freqEnd: 1900 * p, type: 'sine', dur: 0.09, gain: 0.16 });
+      noise({ dur: 0.04, gain: 0.14, filterType: 'highpass', freq: 4000 });
     },
     thunder() { // 138 real thunder (was the UI error beep!)
       noise({ dur: 0.25, gain: 0.5, filterType: 'highpass', freq: 900 }); // crack
