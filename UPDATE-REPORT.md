@@ -1,3 +1,14 @@
+## 0.0.0.216 — quality overhaul LI: inventory drag cancel
+
+- Probe-confirmed: an inventory drag interrupted by
+  pointercancel (touch-scroll takeover / browser gesture)
+  or released outside the panel never ended — ghost stuck
+  on screen, drop-target ring lit, and the next pointermove
+  kept dragging with no button held. Drags now cancel
+  cleanly on pointercancel, outside release and window
+  blur; normal in-panel drops are unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.215 — quality overhaul L: craft search hint
 
 - Probe-confirmed: searching "stick" in the Crafting tab
