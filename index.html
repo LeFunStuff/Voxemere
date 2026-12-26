@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.174</title>
+<title>Voxemere 0.0.0.175</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,7 +1905,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.174</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.175</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1978,7 +1978,7 @@ window.VoxLoading = (() => {
   <div id="chat-log"></div>
   <div id="chat-suggest" class="hidden"></div>
   <form id="chat-form">
-    <input id="chat-input" maxlength="180" autocomplete="off" placeholder="Chat… (Enter)">
+    <input id="chat-input" maxlength="512" autocomplete="off" placeholder="Chat… (Enter)">
     <button id="chat-send" type="submit" aria-label="Send">➤</button>
   </form>
 </div>
@@ -1989,7 +1989,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.174</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.175</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2087,7 +2087,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.174</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.175</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2135,7 +2135,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.174';
+<script>window.__VOX_VERSION='0.0.0.175';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2167,7 +2167,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.174';
+const VOXEMERE_VERSION = '0.0.0.175';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -17172,8 +17172,19 @@ async function joinWorldOnce() {
       if (payload.kind === 'egg') window.VoxEggs?.spawnRemote?.(pos, vel);
       else if (payload.kind === 'pearl') window.VoxPearls?.spawnRemote?.(pos, vel);
     })
-    .on('broadcast', { event: 'tell' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('tell', payload))
-    .on('broadcast', { event: 'command-effect' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('command-effect', payload))
+    // 175: tell/title text rode in uncapped (a peer could put a
+    // megabyte on your screen); cap at the shell door to match
+    // the 512 command limit. game.js untouched.
+    .on('broadcast', { event: 'tell' }, ({ payload }) => {
+      if (!payload || typeof payload !== 'object') return;
+      window.VoxGame?.handleRemoteEvent?.('tell', { ...payload,
+        username: String(payload.username || 'Player').slice(0, 32),
+        text: String(payload.text || '').slice(0, 512) }); })
+    .on('broadcast', { event: 'command-effect' }, ({ payload }) => {
+      if (!payload || typeof payload !== 'object') return;
+      window.VoxGame?.handleRemoteEvent?.('command-effect',
+        typeof payload.text === 'string'
+          ? { ...payload, text: payload.text.slice(0, 512) } : payload); })
     .on('broadcast', { event: 'vox-ping' }, ({ payload }) => { if (!live()) return;
       // 159: pong at most 4/s per sender — ping spam otherwise
       // turned every client into a pong amplifier.
@@ -17297,7 +17308,12 @@ async function leaveWorld() {
 
 chatForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const text = chatInput.value.trim().slice(0, 180);
+  // 175: probe — a 257-char /title was silently truncated at
+  // 180 (maxlength + this slice), losing its tail with no sign.
+  // Commands get 512 (selector args, /title, /tell); plain chat
+  // stays 180, matching the broadcast/receive caps.
+  const rawText = chatInput.value.trim();
+  const text = rawText.slice(0, rawText.startsWith('/') ? 512 : 180);
   if (!text) return;
   chatInput.value = '';
   // Slash commands belong to Gold's slice; minimal fallback until it lands.
