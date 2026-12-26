@@ -1,4 +1,40 @@
-# Voxemere 0.0.0.131 update report
+# Voxemere 0.0.0.132 update report
+
+132 water/trapping priority (Azure screenshot: 14/11fps, online
+11, water invisible super broken; guests trapped 1x1 corners).
+Root cause of invisible placed water/lava: since 0.0.0.121 the
+fluid fragment shaders contained the literal text ${noiseGLSL}
+instead of the interpolated noise chunk — both ShaderMaterials
+failed to compile and rendered nothing. Ocean plane has its own
+shader and kept working, masking it. Fixed in js/world.js (Jade
+file, announced). Also: ocean plane DoubleSide (surface visible
+from underwater) + alpha 0.72; fluid sim guaranteed at least
+every 0.6s (crowd mesh budget starved it, placed water never
+flowed at online 11); fluid-only remeshes no longer blocked by
+sliced dirty queue except the actively-slicing chunk; through-
+cell (door/ladder) water not skipped by the dry-chunk early exit.
+Water physics/pose: water never forces crawl (deep=swim,
+shallow=wade, crouch=sneak-wade); buoyancy floats at surface
+(was constant -0.85 sink: idle swimmers submerged, shore escape
+hard); swim pose pitches with body lift so head stays at
+waterline.
+Trapping (Azure: shouldn't be possible without trapdoors/
+moving blocks): entity-aware building — solid placement,
+scaffold, door placement and door/trapdoor/gate closing all
+reject intersecting any player (local+remote) or animal AABB
+(boats/drops don't block; placing under yourself mid-jump still
+works). Collision push-out (depenetrate in resolveMovement):
+entities overlapping solid eject along smallest penetration,
+up-biased, so falling/remote/closed blocks can't wedge guests
+in 1x1 corners.
+Tests: loop132/test132.js ALL PASS — pool source+flow present,
+no shader compile errors, placement-intersect detected, push-out
+ejects (y25->26), crouch shallow = wade not crawl, ocean found,
+zero page errors. Screenshots v132-water-pool-flow.png (pool +
+flow channel visible), v132-ocean-surface.png,
+v132-underwater.png (surface from below + tint),
+v132-swim-pose.png (head at surface). Honest: SwiftShader
+proxy, crowd phone FPS verdict still needed.
 
 131 sliced meshing/poses/creative/quality (Azure away, auto loop;
 no new village reports in Ember — last word was the 130 note).
