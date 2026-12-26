@@ -1,3 +1,14 @@
+## 0.0.0.236 — quality overhaul LXXI: export filename unique
+
+- Probe-confirmed: every save export on a given day
+  shared one filename (voxemere-save-YYYY-MM-DD.json),
+  so a second export became an indistinguishable "(1)"
+  in Downloads — or overwrote the first on some Android
+  browsers. Filenames now carry a local timestamp to the
+  millisecond; the fallback link and chat message use
+  the same unique name.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.235 — quality overhaul LXX: search survives tab switch
 
 - Probe-confirmed: switching Inventory/Crafting/Creative
