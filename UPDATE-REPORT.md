@@ -1,3 +1,18 @@
+## 0.0.0.179 — quality overhaul XIV: auth form truth
+
+- Probe-confirmed: empty email/password were sent to
+  Supabase for a raw error instead of being caught locally;
+  Enter in the password field did nothing (the panel is not
+  a form); a triple-click fired three sign-in requests
+  because the buttons never disabled; a thrown network
+  error would leave the status stuck on "Logging in…"; and
+  the password stayed in the DOM after a successful login.
+  Now: local email/password validation with focus, one busy
+  door disabling login/signup/logout while a request is in
+  flight, Enter logs in, network failures say so, and the
+  password field clears on login, signup and logout.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.178 — quality overhaul XIII: stale-channel packets
 
 - Probe-confirmed: eleven broadcast handlers (sleep,
