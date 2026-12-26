@@ -1,3 +1,15 @@
+## 0.0.0.238 — quality overhaul LXXIII: hint dismiss travels
+
+- Probe-confirmed on 237: the 234 hint dismiss persisted
+  on this device only — it was in neither settings sync
+  nor save export/import, and applySettings ignored it,
+  so a second device (or an imported save) re-taught the
+  controls hint the player had already dismissed, unlike
+  craftable-only (231). It now syncs, exports/imports
+  (0/1 whitelist), applies live on restore, and the
+  dismiss click prompt-saves.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.237 — quality overhaul LXXII: help spawn-protection truth
 
 - Probe-confirmed: Help still promised 20s spawn
