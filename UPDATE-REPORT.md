@@ -1,3 +1,13 @@
+## 0.0.0.226 — quality overhaul LXI: auth username Enter
+
+- Probe-confirmed: Enter in the username field did nothing
+  (179 wired Enter-to-login for email/password only, and
+  the panel is not a <form>), so the first field a player
+  fills was the one dead end. Enter there logs in too;
+  local validation still focuses whatever is missing and
+  no request fires on invalid fields.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.225 — quality overhaul LX: import keeps custom accessory
 
 - Probe-confirmed: importing a save whose Custom skin wore
