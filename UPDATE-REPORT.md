@@ -1,3 +1,59 @@
+# Voxemere 0.0.0.137 — models/animations/mobs/inventory/crafting/perf deep batch
+
+Quality auto loop after 136. No guests work. index.html/README/
+UPDATE-REPORT/version only; no Jade files touched.
+- Inventory cursor stack (Minecraft): left-click pick whole / place /
+  merge / swap, right-click pick half + place one, double-click
+  gather (immediate next click only — pick-half/place-one/merge was
+  misfiring as gather, fixed), shift-click quick-moves kept, Sort
+  button (merge + category/name order, hotbar untouched), cursor
+  chip follows pointer, closing/tab-switch returns the stack, and
+  the cursor rides in the save (restored into the pack) so reload/
+  autosave can't eat it.
+- Crafting: shift-click = craft max that fits the pack, Craftable-
+  only filter, plain ingredients spent before named/enchanted/mapped
+  (recovery-compass craft used to eat a named compass in the
+  selected slot), no crafting XP (was a plank->stick XP farm;
+  Minecraft), overflow drop called out in the action bar.
+- Smelting fuel plan: coal/charcoal first at 8 items each, coal
+  block only for >=24 remainder or as sole fuel (was: 9 items burned
+  a 64-item block), one click smelts everything the fuel covers,
+  XP per item (0.7 avg), fuel shown on the row.
+- Chest/barrel/ender: right-click moves half, Take all / Put all
+  (pack only, hotbar stays), transferStack maxMove + null-slot guard.
+- Mobs/animations: head look-at nearby player (clamped/smoothed),
+  tail wag (cow/pig/sheep/chicken, faster in love/follow), stride
+  amplitude eases + scales with speed (legs snapped straight at
+  stop), body+head bob together + idle breathing, spider splayed
+  leg yaw preserved (animate overwrote it), zombie alternating
+  reach, skeleton draw arm to cheek (was past vertical), villager
+  sway, creeper swell preserves base scale, mob-mob separation,
+  sheep eat grass -> dirt + wool regrow, remote mob leg speed from
+  measured movement (was binary), swing no longer overrides bow/
+  block/eat arms, hurt flash restores exact emissive (armour trim/
+  crown gem glow was zeroed forever after first hit).
+- Drop models: gear/food/torch/dial drops use the real held model
+  (dropped sword was a grass-tile cube), block stacks show 1-3
+  offset copies by size, traverse dispose.
+- Perf: renderInventory one counts snapshot + craftable precomputed
+  (sort comparator re-ran invCount/syncInv per comparison, ~500
+  syncs/render), syncInv no longer re-cleans armour/offhand every
+  call, craft/smelt batched (one save+render per batch, was per
+  ingredient), hotbar DOM built once + updated in place, drop merge
+  scan 4x/s with cheap prechecks (was O(n^2)/frame with JSON
+  compares), settled-drop floor cache 1s, enderman stare raycast
+  120ms throttle, creeper LOS exposure 160ms cache.
+Tests: loop137/test137.js ALL PASS — cursor pick/place/half/one/
+merge, double-click gather 35 + close-returns, sort merge 64+6
+hotbar untouched, shift-craft-max 40 planks/0 logs/XP delta 0,
+named compass kept, craftable filter 111->1, smelt 20 cobble+1 coal
++1 block -> 8 stone block saved / 40 cobble+block -> 40 stone,
+chest put-all/half/take-all, hurt-flash emissive 0.32 restored,
+dropped sword 4 model parts + 40-stack 3 copies, mob separation
+1.02 blocks, spider leg yaw near base, head lookYaw 0.94, zero page
+errors. Screenshots v137-craft/mobs/look. SwiftShader proxy; Azure
+phone verdict needed (cursor feel on touch, mob life, FPS).
+
 # Voxemere 0.0.0.136 — hand/bow/models/physics deep batch
 
 Azure: hand/bow/animations/models/physics suck, make actually good.
