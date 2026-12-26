@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.134**
+**Version 0.0.0.135**
 
 ## Play
 
@@ -15,6 +15,24 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.135
+
+Quality/perf batch (no new content): torch/glow light scan is cached —
+it no longer rescans 4,410 blocks every 600ms while you stand still
+(rescans when you move a few blocks, place/mine a glow block nearby,
+or every 5s as a safety sweep); menu panorama caches its spawn and
+ground-height lookups instead of scanning a terrain column every
+frame, and holds a still framing if your device asks for reduced
+motion; per-frame allocations removed from the animation state,
+armour check, third-person camera boom, sky/cloud/fog colours
+(recomputed only when the time-of-day bucket changes) and the perf
+diagnostics object; compass/clock and held-map overlays cache their
+DOM nodes and only write when something changes, and pause while the
+tab is hidden; the update banner countdown is now a real 10 seconds
+(it used to tick once per 15-second check while claiming 10s), with
+version checks throttled; the account panel fits short landscape
+screens and scrolls internally instead of clipping the Avatar button.
 
 ## What's new in 0.0.0.134
 
