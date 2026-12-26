@@ -1,3 +1,13 @@
+## 0.0.0.234 — quality overhaul LXIX: hint dismiss sticks
+
+- Probe-confirmed: dismissing the controls hint lasted
+  one page load — every reload, auto-update included,
+  brought it back over the HUD. An explicit dismiss now
+  persists; the 12-second auto-fade alone still
+  re-teaches on the next session for anyone who never
+  dismissed it.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.233 — quality overhaul LXVIII: import confirms first
 
 - Probe-confirmed: drag-drop save import confirmed before
