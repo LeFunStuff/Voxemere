@@ -1,3 +1,47 @@
+# Voxemere 0.0.0.139 — mining/mobs/enchanting/sleep/perf deep batch
+
+Quality loop after 138. index.html/js/audio.js/README/UPDATE-REPORT/
+version; no Jade files touched (game.js/ui.js/world.js untouched).
+- Mining: material dig ticks (digstone/digwood/digdirt/digsand/
+  digglass synth in audio.js) replace the UI click on every crack
+  stage; airborne mining penalty x0.2 (Minecraft; flying/creative/
+  swimming/ladder/boat exempt, stacks with the aqua penalty);
+  stone tool speed 3.5 -> 4 (Minecraft); zero-hardness blocks
+  (torch/ladder/TNT/cane/redstone dust/crops) cost no durability.
+  VoxMining hook (digSoundFor/toolSpeed/start/stop/breaking).
+- Enchanting: strong offers carry a second compatible enchantment
+  (tier 3 always, tier 2 at 15 shelves; deterministic from the
+  offer seed, conflicts skipped, books stay single), shown in the
+  panel and the result message.
+- Mending: gainXP loops over all damaged equipped Mending pieces
+  until XP or damage runs out (was one random piece, remainder
+  levelled you with broken Mending gear still worn).
+- Mobs: fall damage on landing (ceil(fall-3), babies half,
+  chickens flap-exempt, water landing resets); despawn checks
+  distance to every player, not just the owner (a mob beside Gold
+  vanished when owner Azure walked off); hostile natural spawns
+  respect torch/glow/lava light within ~7 blocks (lit base safe).
+- Explosion: chest/barrel in the crater spills contents as drops
+  + clears/broadcasts the store (mining already spilled;
+  explosions silently ate everything inside).
+- Sleep: creative/spectator remotes no longer block checkAllSleeping
+  (they never need to sleep; the skip could soft-lock).
+- Perf: farmTick scans one rotating 17-wide x-slice per 4s tick
+  (12,495 vs 40,817 getBlock measured), growth chance x3 to keep
+  the rate, hydration cached per farmland cell per tick; force
+  still scans all. VoxFarm.scanned() diagnostic.
+Tests: loop139/test139.js ALL PASS — dig sounds exist + mapping,
+stone speed 4, grounded penalty 1 / airborne 0.2 (jump while
+mining), tier3 bonus enchant offered + applied (2 enchants on
+item), tier1 no bonus, mending repairs held+offhand (100 XP,
+both full, 0 XP leaked to levels), chest seeded 5 diamonds via
+real transfer then TNT blast spilled all 5 + store cleared, cow
+dropped 10 blocks: fall 9.96, dmg 7, hp 10->3, farm sliced scan
+12,495 < 45% of full 40,817, zero page errors. Screenshot
+v139-game. SwiftShader proxy; Azure phone verdict needed (dig
+sound feel, airborne mining, enchant bonus, mob falls, FPS).
+Ember: Jade announcement covers 135-139 (last announced was 134).
+
 # Voxemere 0.0.0.138 — world/lighting/audio/menus/combat/perf deep batch
 
 Quality loop after 137. No guests work. index.html/js/world.js/
