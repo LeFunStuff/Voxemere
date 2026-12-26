@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.129</title>
+<title>Voxemere 0.0.0.130</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1457,6 +1457,8 @@ body.creative:not(.has-remote) #xp-wrap,body.spectator:not(.has-remote) #xp-wrap
 body.creative.has-remote #xp-bar,body.spectator.has-remote #xp-bar{visibility:hidden!important}
 #vox-air{bottom:calc(var(--sab) + var(--slot) + 34px)!important}
 #craft-list{padding-bottom:10px;scrollbar-width:thin}
+.craft-row{display:flex;gap:5px}.craft-row .craft-btn{flex:1;min-width:0}
+.craft-row .craft-bulk{flex:0 0 52px;justify-content:center;font-weight:900}
 @media (max-width:700px){#vox-hearts,#vox-hunger{font-size:12px!important;letter-spacing:0!important}}
 #inventory-panel.searching .inv-hint{display:block!important;font-size:11px;color:#333;margin:6px 0 0;font-weight:700}
 /* ---- 0.0.0.50 tools: durability bar (Minecraft green->red) ---- */
@@ -1817,7 +1819,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.129</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.130</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1891,7 +1893,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.129</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.130</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1986,7 +1988,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.129 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.130 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2032,7 +2034,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.129';
+<script>window.__VOX_VERSION='0.0.0.130';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2057,7 +2059,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.129';
+const VOXEMERE_VERSION = '0.0.0.130';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -4557,10 +4559,14 @@ function loadInventory() {
       syncInv(); return;
     }
   } catch { /* fresh start */ }
-  // Starter kit in hotbar slots (movable freely from here)
-  [[2,64],[5,32],[3,16],[4,8],[8,16],[12,8],[9,8],[10,8],[19,1]]
+  // Starter kit (0.0.0.130 village/descent): dirt, planks, stairs,
+  // slabs, ladders, torches, wooden pickaxe + axe, apples in hand;
+  // crafting table, chest, door, bed, water bucket, cobble, logs
+  // and glass in the pack. Fresh starts only — saves untouched.
+  [[2,64],[5,32],[109,16],[113,16],[76,12],[38,16],[26,1],[28,1],[24,8]]
     .forEach(([id, count], i) => { inventory.slots[27 + i] = { id, count }; });
-  inventory.slots[0] = { id: 24, count: 3 }; // starter apples (food)
+  [[15,1],[100,1],[101,1],[99,1],[19,1],[10,32],[4,16],[8,16],[12,4]]
+    .forEach(([id, count], i) => { inventory.slots[i] = { id, count }; });
   inventory.armour = [null, null, null, null];
   inventory.offhand = null;
   syncInv();
@@ -4952,7 +4958,26 @@ function renderInventory() {
   const shownRecipes = RECIPES.filter((r) => !q || r.label.toLowerCase().includes(q) ||
       BLOCKS[r.out]?.name.toLowerCase().includes(q))
     .slice().sort((a, b) => (craftable(b) ? 1 : 0) - (craftable(a) ? 1 : 0));
+  const craftTimes = (r, want) => {
+    const maxByMats = Math.min(...Object.entries(r.needs)
+      .map(([id, n]) => Math.floor(invCount(+id) / n)));
+    const times = Math.max(0, Math.min(want, maxByMats));
+    if (!times) { renderInventory(); return 0; }
+    for (const [id, n] of Object.entries(r.needs)) invAdd(+id, -n * times);
+    const total = r.outCount * times;
+    const fitted = invAdd(r.out, total);
+    if (fitted < total) // full inventory: overflow drops at feet
+      spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, r.out,
+        total - fitted, { pickupDelay: 1.2 });
+    if (r.xp !== 0) gainXP(3 * times);
+    voxAudio.play?.('craft');
+    showActionBar(`Crafted ${total}× ${BLOCKS[r.out].name}`);
+    renderInventory(); renderHotbar();
+    return times;
+  };
   list.replaceChildren(...shownRecipes.map((r) => {
+    const row = document.createElement('div');
+    row.className = 'craft-row';
     const b = document.createElement('button');
     b.className = 'craft-btn'; b.type = 'button'; b.dataset.out = r.out;
     b.title = r.label;
@@ -4964,17 +4989,15 @@ function renderInventory() {
       `<span class="craft-main"><span class="craft-name">${BLOCKS[r.out]?.name || r.label}${r.outCount > 1 ? ' ×' + r.outCount : ''}</span>` +
       `<span class="craft-needs">${needsHtml}</span></span>`;
     b.disabled = !craftable(r);
-    b.addEventListener('click', () => {
-      if (!Object.entries(r.needs).every(([id, n]) => invCount(+id) >= n)) { renderInventory(); return; }
-      for (const [id, n] of Object.entries(r.needs)) invAdd(+id, -n);
-      const fitted = invAdd(r.out, r.outCount);
-      if (fitted < r.outCount) // full inventory: overflow drops at feet, never vanishes
-        spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, r.out, r.outCount - fitted, { pickupDelay: 1.2 });
-      if (r.xp !== 0) gainXP(3); // reversible/storage recipes: no XP (no infinite loop)
-      voxAudio.play?.('craft');
-      addChatMessage('Voxemere', `Crafted ${r.outCount}× ${BLOCKS[r.out].name}.`);
-    });
-    return b;
+    b.addEventListener('click', () => craftTimes(r, 1));
+    const bulk = document.createElement('button');
+    bulk.className = 'craft-btn craft-bulk'; bulk.type = 'button';
+    bulk.dataset.out = r.out; bulk.textContent = '×10';
+    bulk.title = `Craft up to 10× (${r.label})`;
+    bulk.disabled = !craftable(r);
+    bulk.addEventListener('click', () => craftTimes(r, 10));
+    row.append(b, bulk);
+    return row;
   }));
   // Furnace smelting rows (fuel: 1 coal/charcoal per batch of up to
   // 8; a coal block smelts up to 64, Minecraft).
@@ -6625,6 +6648,23 @@ function placeBlock(repeat = false) {
     voxAudio.play?.('error'); return;
   }
   const hit = currentTarget();
+  if (crouching && player.grounded && player.pitch < -0.85 && !hit &&
+      BLOCKS[id]?.solid && !STAIR_BASES.includes(id) && !SLAB_BASES.includes(id)) {
+    // Scaffold step (0.0.0.130): no face in reach while sneaking at
+    // an edge looking down — lay the block at feet level ahead.
+    const d = lookDir();
+    const sx = Math.abs(d.x) > Math.abs(d.z) ? Math.sign(d.x) : 0;
+    const sz = sx ? 0 : Math.sign(d.z);
+    const x = Math.floor(player.pos.x) + sx, z = Math.floor(player.pos.z) + sz;
+    const y = Math.floor(player.pos.y) - 1;
+    if (y >= 0 && [0, 17, 21].includes(world.getBlock(x, y, z)) &&
+        world.setBlock(x, y, z, id, { broadcast: true })) {
+      blockPop(x, y, z, true);
+      if (!creativeMode) invAdd(id, -1);
+      voxAudio.play?.('place');
+      return;
+    }
+  }
   const placeFail = (why) => { const t = performance.now();
     if (t - (placeBlock._failAt || 0) > 1200) { placeBlock._failAt = t;
       voxAudio.play?.('error'); showActionBar(why); } };
@@ -12465,6 +12505,8 @@ window.VoxHandles = {
   isSpawnProtected: spawnProtected, placeBlock, currentTarget, mineBlock,
   air: () => player.air ?? 15, burning: () => player.burning || 0,
   onLadder: () => Boolean(player.onLadder), furnaceNear,
+  setCrouch: (on) => { crouchToggle = Boolean(on); crouching = Boolean(on); },
+  isCrouching: () => Boolean(crouching),
 };
 window.VoxShell = window.VoxHandles;
 // Gamemode ownership: js/game.js owns state, exposes current + change
