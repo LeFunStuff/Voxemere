@@ -432,6 +432,12 @@ export function createAudio() {
     pickup() {
       tone({ freq: 740, freqEnd: 1180, type: 'sine', dur: 0.1, gain: 0.2 });
     },
+    piston(pitch = 1) { // 143 piston extend (1) / retract (0.78) thunk
+      const p = Math.max(0.5, Math.min(2, pitch || 1));
+      noise({ dur: 0.16, gain: 0.20, filterType: 'bandpass', freq: 900 * p });
+      tone({ freq: 150 * p, freqEnd: 70 * p, type: 'triangle', dur: 0.14, gain: 0.30 });
+      tone({ freq: 420 * p, freqEnd: 260 * p, type: 'square', dur: 0.05, gain: 0.10, start: 0.02 });
+    },
     leverclick(pitch = 1) { // 142 lever/button/plate mechanical clack
       const p = Math.max(0.5, Math.min(2, pitch || 1));
       tone({ freq: 520 * p, freqEnd: 300 * p, type: 'square', dur: 0.05, gain: 0.14 });
