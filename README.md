@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.124**
+**Version 0.0.0.125**
 
 ## Play
 
@@ -16,7 +16,19 @@ device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
 
-## What's new in 0.0.0.124
+## What's new in 0.0.0.125
+
+Multiplayer churn fix (Azure videos): background tabs no longer
+announce join/leave — heartbeat runs on a timer independent of
+animation frames, presence/state loss gets a 20s grace, reconnects
+of a recently-seen id are silent, reconnect is single-flight with
+the old channel removed (no duplicate presence/broadcasts), and
+signed-in tabs get per-tab net ids. Broadcast storms cut: one
+world-sync responder per join, ping 15s, crowd state 4/s with
+avatar/meta only on change. Crowd render: faster/deeper adaptive
+pixel-ratio on touch.
+
+## Previously in 0.0.0.124
 
 Creative/spectator HUD fixed (Azure screenshot): no hearts/hunger/
 armour/air/XP in creative or spectator (locator bar stays in
