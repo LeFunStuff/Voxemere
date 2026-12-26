@@ -1109,10 +1109,12 @@ export function exportState() {
   return { health: state.health, hunger: state.hunger,
     saturation: state.saturation, score: { ...state.score },
     tags: [...state.tags], team: state.team, scores: { ...state.scores },
+    gamemode: state.mode,
     absorption: state.absorption,
     absorptionFor: abs ? Math.max(0, (abs.until - performance.now()) / 1000) : 0 };
 }
 export function importState(saved = {}) {
+  if (saved.gamemode && saved.gamemode !== state.mode) setGamemode(saved.gamemode);
   if (Number.isFinite(saved.health)) {
     state.health = Math.max(1, Math.min(MAX_HEALTH, saved.health));
   }
