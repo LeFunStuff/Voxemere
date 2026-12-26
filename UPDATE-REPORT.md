@@ -1,3 +1,14 @@
+## 0.0.0.156 — menu/quit state cleanup
+
+- Menu panorama entity hiding completed: thrown eggs/pearls, XP
+  orbs, primed TNT, falling blocks, particle bursts and the
+  fishing bobber/line now hide in the menu too (the 147 list only
+  had mobs/drops/boats/arrows, so quitting mid-action left them
+  frozen in the panorama); rejoining unhides everything.
+- Quit to menu now closes an open inventory and chat and cancels
+  held mine/place/bow-draw/shield-block, so none of it leaks into
+  the menu or fires again on rejoin.
+
 ## 0.0.0.155 — remote payload hardening
 
 - Peer state packets are validated at the door: missing/NaN or
