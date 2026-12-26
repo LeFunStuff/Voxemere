@@ -2078,7 +2078,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.152';
+<script>window.__VOX_VERSION='0.0.0.153';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2103,7 +2103,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.152';
+const VOXEMERE_VERSION = '0.0.0.153';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -15998,6 +15998,7 @@ function runResetWorldCommand(text) {
 function notePeerResetEpoch(peer, nonce) {
   // Returns true if we applied a reset (caller skips old snapshots).
   if (!peer || !Number.isFinite(peer.seed) || !Number.isFinite(peer.epoch)) return false;
+  if (peer.epoch > Date.now() + 300000) return false; // 153 fast-clock poison
   if (peer.epoch > (world.resetEpoch || 0))
     return applyWorldReset(peer.seed | 0, peer.epoch, { by: 'a newer world reset' });
   if ((world.resetEpoch || 0) > peer.epoch && resetPropagatedNonce !== nonce) {
@@ -16319,7 +16320,11 @@ async function joinWorldOnce() {
             chat: chatHistory.slice(-20),
             chests: window.VoxChest?.snapshot?.() || [],
             drops: window.VoxDrops?.snapshot?.() || [],
-            boats: window.VoxBoats?.snapshot?.() || [] } });
+            boats: window.VoxBoats?.snapshot?.() || [],
+            // 153 block edits near the joiner (guest houses sync)
+            edits: world.editsSnapshot?.(
+              payload.pos?.x ?? player.pos.x,
+              payload.pos?.z ?? player.pos.z, 96, 2500) || [] } });
       }, 120 + (h % 900));
       pendingSyncAnswers.set(payload.from, { nonce: payload.nonce, timer });
     })
@@ -16348,6 +16353,7 @@ async function joinWorldOnce() {
           if (m?.username && m?.text)
             addChatMessage(m.username, m.text, { id: m.id || null, at: m.at });
       if (!justReset) {
+        if (payload.edits) world.applyEditsSnapshot?.(payload.edits); // 153
         if (payload.chests) window.VoxChest?.applySnapshot?.(payload.chests);
         if (payload.drops) window.VoxDrops?.applySnapshot?.(payload.drops);
         if (payload.boats) window.VoxBoats?.applySnapshot?.(payload.boats);
@@ -16436,7 +16442,8 @@ async function joinWorldOnce() {
         worldSyncAnsweredAt = 0;
         const askSync = () => { if (joinedWorld && live() && !worldSyncAnsweredAt)
           channel.send({ type: 'broadcast', event: 'world-sync-request',
-            payload: { from: myNetId(), nonce } }); };
+            payload: { from: myNetId(), nonce,
+              pos: { x: player.pos.x, z: player.pos.z } } }); }; // 153
         askSync(); setTimeout(askSync, 3500);
         if (reconnected) world.resync?.();
         sendState(true);
@@ -16457,6 +16464,8 @@ async function joinWorldOnce() {
 // Back online / tab visible again: refetch block edits that may have
 // been missed while asleep or offline (0.0.0.80; resync debounces).
 window.addEventListener('online', () => { if (joinedWorld) world.resync?.(); });
+setInterval(() => { if (joinedWorld && started) world.resync?.(); },
+  60000); // 153 house-cluster heal: refetch regions every minute
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && joinedWorld) world.resync?.();
 });
