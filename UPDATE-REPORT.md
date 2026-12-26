@@ -1,3 +1,16 @@
+## 0.0.0.255 — quality overhaul XC: account panel choice persists
+
+- Probe-confirmed on 253: collapsing the Account panel
+  stored nothing and a reload reopened it, so every
+  auto-update lost the player's menu layout — the same
+  defect 234 fixed for the hint and 248 for the
+  inventory tab. The explicit choice now persists,
+  syncs and exports/imports (0/1 whitelist), applies
+  live on restore, and beats the signed-in collapsed
+  default; logging out clears it so the login form
+  shows again.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.254 — quality overhaul LXXXIX: camera choice travels
 
 - Probe-confirmed on 253: pressing V twice (third →
