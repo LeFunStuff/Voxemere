@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.140**
+**Version 0.0.0.141**
 
 ## Play
 
@@ -15,6 +15,18 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.141
+
+Trees/XP deep batch. Leaves now drop oak saplings (5%): plant one on
+grass or dirt and it grows into a full oak over time, or use bone
+meal on it for a 45% instant grow. Fell a tree and its unsupported
+canopy decays away over a few seconds, dropping saplings/apples/
+sticks/string (leaves you place yourself never decay). Grass spreads
+onto neighbouring dirt. XP from ores, mobs, furnaces, trading and
+breeding now drops as glowing green orbs that drift toward you and
+pop with a rising chime when collected — Mending still repairs your
+gear from them.
 
 ## What's new in 0.0.0.140
 
