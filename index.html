@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.135</title>
+<title>Voxemere 0.0.0.136</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1831,7 +1831,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.135</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.136</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1907,7 +1907,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.135</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.136</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2002,7 +2002,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.135 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.136 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2048,7 +2048,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.135';
+<script>window.__VOX_VERSION='0.0.0.136';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2073,7 +2073,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.135';
+const VOXEMERE_VERSION = '0.0.0.136';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2760,18 +2760,14 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
      aBox(3, legR, 4.45*U, 1.6*U, 6.4*U, 0, -11.4*U, 0.8*U, true)],
   ];
   // Held item in the right hand (third person; first person has viewmodel).
-  const held = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.30, 0.30),
-    new THREE.MeshLambertMaterial({ color: 0xffffff }));
-  held.position.set(0, -13.5 * U, 2.5 * U);
-  held.rotation.set(0.2, -0.4, 0);
-  held.visible = false; held.castShadow = true;
+  const held = new THREE.Group(); // 136 real held model, not a box
+  held.position.set(0, -12.5 * U, 1.5 * U);
+  held.visible = false;
   armR.add(held);
   // Offhand item in the left hand (0.0.0.81; shield board when id 80).
-  const heldOff = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.30, 0.30),
-    new THREE.MeshLambertMaterial({ color: 0xa9743f, emissive: 0x7c5228, emissiveIntensity: 0.25 }));
-  heldOff.position.set(0, -13.5 * U, 2.5 * U);
-  heldOff.rotation.set(0.2, 0.4, 0);
-  heldOff.visible = false; heldOff.castShadow = true;
+  const heldOff = new THREE.Group();
+  heldOff.position.set(0, -12.5 * U, 1.5 * U);
+  heldOff.visible = false;
   armL.add(heldOff);
   { // 129: collapse accessory boxes (hat/crown/cloak…) per parent.
     const keep=new Set([held,heldOff,...armourMeshes.flat()]);
@@ -2906,10 +2902,12 @@ function animateCharacter(ch,st,dt,now){
   if(moving&&st.grounded&&!st.flying){           // walk / run
     legL=sw; legR=-sw; armL=-sw/1.4; armR=sw/1.4; // 131 Education move: arms tcos0, legs tcos0*1.4
     armLz=.09; armRz=-.09;
-    bodyY=Math.abs(Math.cos(A.phase))*.02*Math.min(1,amp);
-    bodyX=_clamp(speed*.008,0,.07); bodyZ=Math.sin(A.phase)*.02*Math.min(1,amp); // MC torso stays upright
-    headX+=Math.sin(A.phase*2)*.03;
-    if(st.sprinting){ armL*=1.3; armR*=1.3; legL*=1.15; legR*=1.15; bodyX+=.06; }
+    bodyY=Math.abs(Math.cos(A.phase))*.028*Math.min(1,amp);
+    bodyX=_clamp(speed*.010,0,.09); bodyZ=Math.sin(A.phase)*.028*Math.min(1,amp);
+    bodyYaw=Math.sin(A.phase)*.07*Math.min(1,amp); // 136 counter-rotation
+    headX+=Math.sin(A.phase*2)*.035; headY+=Math.sin(A.phase)*.04;
+    if(st.sprinting){ armL*=1.45; armR*=1.45; legL*=1.18; legR*=1.18;
+      bodyX+=.11; armLz=.16; armRz=-.16; } // 136 sprint pump + lean
   }
   // 131 Education holding pose: held-item arm raised 18deg, swing halved
   // (humanoid.holding: -this*0.5-18). Was: arms swung full holding gear.
@@ -2917,27 +2915,38 @@ function animateCharacter(ch,st,dt,now){
   if(st.holdingOff&&!st.flying&&!st.swimming){ armL=armL*0.5-0.314; }
   if(false){
   }
-  if(A.air>.05&&!st.flying&&!st.swimming){       // jump rise / fall
+  if(A.air>.05&&!st.flying&&!st.swimming){       // jump rise / fall (136)
     const rise=_clamp((st.velY||0)/7,-1,1);
-    legL=.55-rise*.25; legR=-.38+rise*.18;
-    armL=-1.15+rise*.3+Math.sin(t*7)*.08*(1-Math.abs(rise));
-    armR=-0.95+rise*.25-Math.sin(t*7)*.08*(1-Math.abs(rise));
-    armLz=.45; armRz=-.45; bodyX=-.06-rise*.08; bodyY=.02;
+    const fall=_clamp(-(st.velY||0)/12,0,1);
+    legL=.62-rise*.30-fall*.25; legR=-.42+rise*.20+fall*.35;
+    // rise: arms swept up/out; fall: windmill flail grows with speed
+    armL=-1.35+rise*.35+Math.sin(t*(6+fall*7))*(.06+fall*.30);
+    armR=-1.10+rise*.30-Math.sin(t*(6+fall*7))*(.06+fall*.30);
+    armLz=.50+fall*.35; armRz=-.50-fall*.35;
+    bodyX=-.08-rise*.10+fall*.14; bodyY=.02;
+    headX+=fall*.25; // look toward the landing
   }
-  if(st.flying){ // MC creative flight: upright, slight lean, arms slightly out/down, legs trailing
-    const lean=_clamp(speed*.02,0,.22);
-    bodyX=lean; legL=.18+Math.sin(t*2.2)*.04; legR=.18-Math.sin(t*2.2)*.04;
-    armL=-.12-lean*.5; armR=-.12-lean*.5; armLz=.38; armRz=-.38;
-    bodyY=Math.sin(t*2.4)*.025; headX-=lean*.6;
+  if(st.flying){ // 136 creative flight: lean with speed, arms trail
+    // back at sprint-fly, legs stream, hover bob when slow
+    const lean=_clamp(speed*.028,0,.48);
+    const trail=_clamp((speed-6)/14,0,1);
+    bodyX=lean; legL=.16+trail*.30+Math.sin(t*2.2)*.04;
+    legR=.16+trail*.30-Math.sin(t*2.2)*.04;
+    armL=-.10+trail*.75; armR=-.10+trail*.75;
+    armLz=.34+trail*.30; armRz=-.34-trail*.30;
+    bodyY=Math.sin(t*2.4)*.03*(1-trail); headX-=lean*.65;
   }
   if(st.swimming){ // 132 swim pose: Education root ~90deg but this
     // rig pitches around the feet, so lift the body as it levels
     // (was sinking head-first through the surface) and keep the
     // head up at the waterline; freestyle arms, flutter legs.
-    bodyX=1.22; bodyY=.52+Math.sin(t*2)*.02;
-    armL=-Math.PI+Math.sin(A.phase)*1.25; armR=-Math.PI+Math.sin(A.phase+Math.PI)*1.25;
-    armLz=.18; armRz=-.18;
-    legL=Math.sin(A.phase*2)*.30; legR=-legL; headX=-1.02;
+    // 136 body pitch follows look pitch (dive/climb read), head up
+    bodyX=1.22+_clamp((st.pitch||0)*.55,-.5,.5);
+    bodyY=.52+Math.sin(t*2)*.025;
+    armL=-Math.PI+Math.sin(A.phase)*1.35; armR=-Math.PI+Math.sin(A.phase+Math.PI)*1.35;
+    armLz=.22; armRz=-.22;
+    legL=Math.sin(A.phase*2)*.38; legR=-legL;
+    headX=-1.02-_clamp((st.pitch||0)*.4,-.35,.35);
   }
   if(st.sitting){ bodyY=-.48; legL=-1.257; legR=-1.257; armL=-.628+Math.sin(t*2.4)*.12; armR=-.628-Math.sin(t*2.4)*.12; bodyX+=.08; } // 131 Education riding legs -72deg arms -36deg
   if(st.blocking){ // 131 Education shield_block: arm -20deg, z 25/20deg (was -72deg slab)
@@ -2951,19 +2960,22 @@ function animateCharacter(ch,st,dt,now){
     legL-=.489*c; legR-=.489*c;
     armL-=.39*c; armR-=.39*c; headX-=.489*c;
   }
-  if(st.bow){ const tr=Math.sin(t*1.34)*.03; // 131 Education bow_equipped:
-    // both arms -90deg following pitch (draw arm was -129deg), bow-arm
-    // yaw 27.5deg / draw-arm -5deg approximated on z, body turned less.
-    const bp=-1.571-(st.pitch||0)*.8;
-    armL=bp+tr; armR=bp-tr; armLz=.30; armRz=-.09; bodyYaw=.35;
-    headX=-(st.pitch||0)*.85; headY=-.35; }
+  if(st.bow){ const tr=Math.sin(t*1.34)*.02; // 131/136 Education bow:
+    // bow arm straight forward following pitch, draw arm bent back
+    // toward the cheek as power grows, body bladed, head on target.
+    const bp=-1.571-(st.pitch||0)*.85;
+    const pw=_clamp(st.bowPower??0.7,0,1);
+    armL=bp+tr; armLz=.12;
+    armR=bp+0.25+pw*0.85-tr; armRz=-.55-pw*.35;
+    bodyYaw=.42; bodyX+=.05;
+    headX=-(st.pitch||0)*.9; headY=-.42; }
   if(A.eatT<1.6){ const bob=Math.sin(A.eatT*9)*.196; // 131 Education
     // use_item_progress: arm -60deg startup + 11.25deg interval bob
     // (was -123deg, hand through face), slight head tilt.
     armR=-1.047+bob; armRz=.12; headX-=.12+Math.sin(A.eatT*9)*.05; }
   if(st.rowing){ const r=Math.sin(t*2.6); armL=-.7+r*.55; armR=-.7+r*.55; bodyX+=.18+r*.14; } // boat row
   if(st.sleeping){ bodyX=-Math.PI/2; bodyY=-.55; legL=0; legR=0; armL=-.15; armR=-.15; headX=.5; } // sleep lie -90deg
-  if(A.landT<.32){ const k=Math.sin(A.landT/.32*Math.PI); bodyY-=.09*k; armL-=.5*k; armR-=.5*k; }
+  if(A.landT<.38){ const k=Math.sin(A.landT/.38*Math.PI); bodyY-=.13*k; bodyX+=.16*k; legL-=.35*k; legR+=.25*k; armL-=.65*k; armR-=.65*k; } // 136 land crouch
   if(A.swingT<.28){ // 131 Education player.attack.rotations:
     // rightarm -(sin((1-(1-t)^4)*180)*1.2+sin(t*180))*30deg, left 1/3,
     // torso yaw follows the chop. Peak ~-50deg, no wind-back overhead.
@@ -3039,31 +3051,68 @@ function rebuildLocalCharacter() {
 scene.add(camera);
 const vmGroup = new THREE.Group();
 const vmArmPivot = new THREE.Group();
-let vmArm = null, vmBlock = null, vmAvatarKey = '', vmHeldId = -1, vmEquipT = 9, vmBowParts = null, vmDialNeedle = null;
+let vmArm = null, vmArmL = null, vmBlock = null, vmAvatarKey = '', vmHeldId = -1, vmEquipT = 9, vmBowParts = null, vmDialNeedle = null;
+let vmSnapT = 9, vmBowK = 0; // 136 bow release snap + smoothed raise
 let vmAtlasTex = new THREE.TextureLoader().load(window.__voxPackUrl || ATLAS_HYPERREAL_DATA_URL);
 vmAtlasTex.colorSpace = THREE.SRGBColorSpace; vmAtlasTex.magFilter = THREE.NearestFilter;
+function vmShadeMats(hex) { // per-face shading so flat boxes read 3D
+  const c = new THREE.Color(hex);
+  const mk = (f) => new THREE.MeshLambertMaterial({
+    color: c.clone().multiplyScalar(f), depthTest: false, depthWrite: false,
+    emissive: c.clone().multiplyScalar(f * 0.22) });
+  return [mk(0.72), mk(0.58), mk(1.0), mk(0.45), mk(0.86), mk(0.64)];
+}
+function vmBuildOneArm(side) { // side +1 right, -1 left; fist at origin
+  const g = new THREE.Group();
+  const skin = vmShadeMats(myAvatar.skin || '#f2b98a');
+  const sleeve = vmShadeMats(myAvatar.top || '#d92b2b');
+  const accent = vmShadeMats(myAvatar.accent || '#ffb627');
+  const part = (w, h, d, x, y, z, mats, rz = 0, rx = 0) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats);
+    m.position.set(x, y, z); m.rotation.z = rz; m.rotation.x = rx;
+    m.renderOrder = 998; g.add(m); return m;
+  };
+  // fist gripping at the seat + thumb nub on the inner side
+  part(0.155, 0.16, 0.16, 0, 0.02, 0, skin);
+  part(0.07, 0.13, 0.09, -0.105 * side, 0.03, -0.03, skin, 0.25 * side);
+  // finger wrap over the grip (front of fist)
+  part(0.16, 0.07, 0.06, 0, 0.075, -0.085, skin);
+  // wrist (skin) then long sleeve forearm to the corner
+  part(0.135, 0.16, 0.135, 0.012 * side, -0.13, 0.01, skin);
+  part(0.175, 0.62, 0.175, 0.03 * side, -0.48, 0.03, sleeve);
+  part(0.19, 0.09, 0.19, 0.022 * side, -0.235, 0.02, accent); // cuff band
+  return g;
+}
+function vmBuildFist(side) { // fist only (bow grip/string hands)
+  const g = new THREE.Group();
+  const skin = vmShadeMats(myAvatar.skin || '#f2b98a');
+  const part = (w, h, d, x, y, z, rz = 0) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), skin);
+    m.position.set(x, y, z); m.rotation.z = rz; m.renderOrder = 999;
+    g.add(m); return m;
+  };
+  part(0.145, 0.15, 0.15, 0, 0, 0);
+  part(0.065, 0.12, 0.085, -0.10 * side, 0.01, -0.03, 0.25 * side);
+  part(0.15, 0.065, 0.055, 0, 0.06, -0.08);
+  return g;
+}
 function vmBuildArm(){
   const key = JSON.stringify(myAvatar);
   if(key === vmAvatarKey && vmArm) return;
   vmAvatarKey = key;
-  if(vmArm){ vmArmPivot.remove(vmArm);
-    vmArm.traverse(o=>{o.geometry?.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m?.map?.dispose();m?.dispose();});}); }
-  // 0.0.0.122 slim skin-coloured forearm + sleeve cuff (was a blue/red slab:
-  // the skin-material side faces are the shirt). depthWrite off so the
-  // viewmodel never punches a hole in the world/held item.
-  const skin = new THREE.MeshLambertMaterial({ color: new THREE.Color(myAvatar.skin || '#f2b98a'),
-    depthTest: false, depthWrite: false, emissive: new THREE.Color(myAvatar.skin || '#f2b98a'), emissiveIntensity: 0.18 });
-  const sleeve = new THREE.MeshLambertMaterial({ color: new THREE.Color(myAvatar.top || '#d92b2b'),
-    depthTest: false, depthWrite: false });
-  vmArm = new THREE.Group();
-  const fore = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.40, 0.105), skin);
-  fore.position.y = 0.05; vmArm.add(fore);
-  const fist = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.11, 0.115), skin);
-  fist.position.y = 0.28; vmArm.add(fist);
-  const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.13, 0.125), sleeve);
-  cuff.position.y = -0.18; vmArm.add(cuff);
-  vmArm.traverse((o) => { o.renderOrder = 998; });
+  for (const old of [vmArm, vmArmL]) if (old) {
+    old.parent?.remove(old);
+    old.traverse(o=>{o.geometry?.dispose();
+      (Array.isArray(o.material)?o.material:[o.material])
+        .forEach(m=>{m?.map?.dispose();m?.dispose();});});
+  }
+  vmArm = vmBuildOneArm(1);
   vmArmPivot.add(vmArm);
+  vmArmL = vmBuildOneArm(-1);
+  vmArmL.position.set(-0.86, -0.10, 0.06);
+  vmArmL.rotation.set(0.42, 0, 0.62);
+  vmArmL.visible = false;
+  vmGroup.add(vmArmL);
 }
 function vmSetHeld(id){
   if(id === vmHeldId && vmBlock) return;
@@ -3085,10 +3134,10 @@ function vmSetHeld(id){
     const faceMat = new THREE.MeshLambertMaterial({
       color: id === 201 ? 0x39414d : id === 204 ? 0x12333a : 0x35405c, depthTest: false });
     const disc = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.135, 0.135, 0.045, 24),
+      new THREE.CylinderGeometry(0.175, 0.175, 0.05, 28),
       [caseMat, faceMat, caseMat]);
     disc.rotation.x = Math.PI / 2; grp.add(disc);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.02, 8, 28),
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.024, 8, 32),
       caseMat);
     rim.position.z = 0.02; grp.add(rim);
     const needle = new THREE.Group();
@@ -3113,36 +3162,84 @@ function vmSetHeld(id){
     vmDialNeedle = needle;
     vmBlock = grp;
   } else if (id === 61) {
-    // Bow (original geometry): curved wooden limb, pale string that pulls
-    // back with draw power, nocked arrow shown while drawing.
+    // Bow (136, original geometry): recurve limb in the YZ plane
+    // (grip forward, tips back), flexes as you draw; string is two
+    // real tube segments tip->nock; arrow nocked on the string.
     const grp = new THREE.Group();
-    const limbPts = [[0,0.40,0.03],[0.015,0.27,-0.085],[0,0.12,-0.135],[0,0,-0.145],
-      [0,-0.12,-0.135],[0.015,-0.27,-0.085],[0,-0.40,0.03]]
-      .map((p) => new THREE.Vector3(...p));
+    const wood = new THREE.MeshLambertMaterial({ color: 0x8a5a33, depthTest: false });
+    const woodD = new THREE.MeshLambertMaterial({ color: 0x5d3d22, depthTest: false });
+    const limbPts = (pull) => [
+      [0, 0.54, 0.10 + pull * 0.07], [0, 0.40, 0.015 + pull * 0.02],
+      [0, 0.22, -0.075 - pull * 0.035], [0, 0, -0.095 - pull * 0.04],
+      [0, -0.22, -0.075 - pull * 0.035], [0, -0.40, 0.015 + pull * 0.02],
+      [0, -0.54, 0.10 + pull * 0.07]].map((q) => new THREE.Vector3(...q));
     const limb = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(limbPts), 24, 0.023, 6),
-      new THREE.MeshLambertMaterial({ color: 0x8a5a33, depthTest: false }));
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(limbPts(0)), 28, 0.03, 7), wood);
     grp.add(limb);
-    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.13,6),
-      new THREE.MeshLambertMaterial({ color: 0x5d3d22, depthTest: false }));
-    grip.position.set(0,0,-0.145); grp.add(grip);
-    const stringGeo = new THREE.BufferGeometry().setFromPoints(
-      [new THREE.Vector3(0,0.40,0.03), new THREE.Vector3(0,0,0.03), new THREE.Vector3(0,-0.40,0.03)]);
-    const bowString = new THREE.Line(stringGeo,
-      new THREE.LineBasicMaterial({ color: 0xf2ead8, depthTest: false }));
-    grp.add(bowString);
+    for (const sy of [1, -1]) { // tip caps where the string ties on
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), woodD);
+      cap.position.set(0, 0.54 * sy, 0.10); grp.add(cap);
+      if (sy > 0) grp.userData.capT = cap; else grp.userData.capB = cap;
+    }
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.20, 8), woodD);
+    grip.position.set(0, 0, -0.095); grp.add(grip);
+    for (const gy of [-0.07, 0, 0.07]) { // grip wrap bands
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.009, 6, 14),
+        new THREE.MeshLambertMaterial({ color: 0xd9c9a3, depthTest: false }));
+      band.rotation.x = Math.PI / 2; band.position.set(0, gy, -0.095); grp.add(band);
+    }
+    const stringMat = new THREE.MeshBasicMaterial({ color: 0xf5eeda, depthTest: false });
+    const seg = () => { const m = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.0075, 0.0075, 1, 5), stringMat); grp.add(m); return m; };
+    const segT = seg(), segB = seg();
     const nocked = new THREE.Group();
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.011,0.62,5),
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.82, 6),
       new THREE.MeshLambertMaterial({ color: 0xa9743f, depthTest: false }));
-    shaft.rotation.x = Math.PI/2; nocked.add(shaft);
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.028,0.09,6),
+    shaft.rotation.x = Math.PI / 2; nocked.add(shaft);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.11, 6),
       new THREE.MeshLambertMaterial({ color: 0xd8dde3, depthTest: false }));
-    tip.rotation.x = -Math.PI/2; tip.position.z = -0.35; nocked.add(tip);
-    const fletch = new THREE.Mesh(new THREE.BoxGeometry(0.008,0.09,0.11),
-      new THREE.MeshLambertMaterial({ color: 0xe8e2d4, depthTest: false }));
-    fletch.position.z = 0.27; nocked.add(fletch);
-    nocked.position.set(0,0,-0.10); nocked.visible = false; grp.add(nocked);
-    vmBowParts = { string: bowString, nocked };
+    tip.rotation.x = -Math.PI / 2; tip.position.z = -0.46; nocked.add(tip);
+    for (const rz of [0, Math.PI / 2]) {
+      const fletch = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.11, 0.15),
+        new THREE.MeshLambertMaterial({ color: 0xe8e2d4, depthTest: false }));
+      fletch.rotation.z = rz; fletch.position.z = 0.34; nocked.add(fletch);
+    }
+    nocked.visible = false; grp.add(nocked);
+    // fists: left on the grip, right on the string (draw only)
+    const fistL = vmBuildFist(-1); fistL.scale.setScalar(0.62);
+    fistL.position.set(-0.05, 0, -0.05); fistL.rotation.set(0.3, 0, 0.35);
+    fistL.visible = false; grp.add(fistL);
+    const fistR = vmBuildFist(1); fistR.scale.setScalar(0.62);
+    fistR.rotation.set(0.5, 0, -0.4); fistR.visible = false; grp.add(fistR);
+    let pullBucket = -1;
+    const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
+    const aimSeg = (m, ax, ay, az, bx, by, bz) => {
+      dir.set(bx - ax, by - ay, bz - az);
+      const len = dir.length();
+      m.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
+      m.scale.set(1, len, 1);
+      m.quaternion.setFromUnitVectors(up, dir.normalize());
+    };
+    vmBowParts = { nocked, fistL, fistR,
+      setPull(pull, drawing) {
+        const nockZ = 0.10 + pull * 0.36;
+        const bucket = Math.round(pull * 4);
+        if (bucket !== pullBucket) { pullBucket = bucket;
+          limb.geometry.dispose();
+          limb.geometry = new THREE.TubeGeometry(
+            new THREE.CatmullRomCurve3(limbPts(pull)), 28, 0.03, 7);
+          grp.userData.capT.position.z = 0.10 + pull * 0.07;
+          grp.userData.capB.position.z = 0.10 + pull * 0.07;
+        }
+        const tipZ = 0.10 + pull * 0.07;
+        aimSeg(segT, 0, 0.54, tipZ, 0, 0, nockZ);
+        aimSeg(segB, 0, -0.54, tipZ, 0, 0, nockZ);
+        nocked.visible = drawing;
+        nocked.position.set(0, 0, nockZ - 0.40);
+        fistL.visible = drawing; fistR.visible = drawing;
+        fistR.position.set(0.11, -0.07, nockZ + 0.03);
+      } };
+    vmBowParts.setPull(0, false);
     vmBlock = grp;
   } else if (id === 80) {
     // Shield (original geometry): plank board, darker plank seams,
@@ -3188,23 +3285,78 @@ function vmSetHeld(id){
     grp.rotation.z = -0.42;
     vmBlock = grp;
   } else if (id === 25 || (typeof TOOL_INFO !== 'undefined' && TOOL_INFO[id])) {
-    // Stick/tool in hand: brown handle + head/blade (wood pale, stone grey, iron bright)
+    // Tools (136, original geometry): distinct silhouettes per type —
+    // tapered sword + guard, curved pick prongs, axe wedge, spade,
+    // hoe blade, crossed shears — not one bar on a stick.
+    const kind = id === 25 ? 'stick' : TOOL_INFO[id][0];
     const headC = id === 25 ? 0x8a5a33 : TOOL_INFO[id][1] === 'gold' ? 0xf7d154 : TOOL_INFO[id][1] === 'diamond' ? 0x5ff2e0 : TOOL_INFO[id][1] === 'iron' || TOOL_INFO[id][1] === 'shears' ? 0xd8dde3 : TOOL_INFO[id][1] === 'stone' ? 0x8d9299 : 0xb08954;
+    const headMat = new THREE.MeshLambertMaterial({ color: headC, depthTest: false,
+      emissive: headC, emissiveIntensity: 0.18 });
+    const darkMat = new THREE.MeshLambertMaterial({
+      color: new THREE.Color(headC).multiplyScalar(0.55), depthTest: false });
+    const woodMat = new THREE.MeshLambertMaterial({ color: 0x8a5a33, depthTest: false });
+    const woodD = new THREE.MeshLambertMaterial({ color: 0x5d3d22, depthTest: false });
     const grp = new THREE.Group();
-    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,0.42,6),
-      new THREE.MeshLambertMaterial({ color: 0x8a5a33, depthTest: false }));
-    grp.add(handle);
-    if (id !== 25) {
-      const isSword = TOOL_INFO[id]?.[0] === 'sword';
-      const isHoe = TOOL_INFO[id]?.[0] === 'hoe';
-      const head = new THREE.Mesh(
-        new THREE.BoxGeometry(isSword ? 0.05 : isHoe ? 0.16 : 0.30, isSword ? 0.34 : isHoe ? 0.16 : 0.07, 0.045),
-        new THREE.MeshLambertMaterial({ color: headC, depthTest: false }));
-      head.position.y = isSword ? 0.36 : isHoe ? 0.16 : 0.20;
-      if (isHoe) head.position.x = 0.09; // hoe blade juts to one side
-      grp.add(head);
+    const part = (geo, m, x, y, z, rz = 0, rx = 0) => {
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.position.set(x, y, z); mesh.rotation.z = rz; mesh.rotation.x = rx;
+      grp.add(mesh); return mesh;
+    };
+    const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    if (kind === 'stick') {
+      part(new THREE.CylinderGeometry(0.026, 0.034, 0.72, 7), woodMat, 0, 0.18, 0);
+      part(new THREE.SphereGeometry(0.045, 7, 6), woodD, 0.02, 0.42, 0);
+    } else if (kind === 'sword') {
+      part(new THREE.CylinderGeometry(0.03, 0.034, 0.30, 7), woodD, 0, -0.02, 0);
+      part(new THREE.SphereGeometry(0.05, 8, 6), darkMat, 0, -0.19, 0); // pommel
+      part(box(0.26, 0.05, 0.08), darkMat, 0, 0.15, 0); // guard
+      part(box(0.095, 0.58, 0.03), headMat, 0, 0.47, 0); // blade
+      part(box(0.028, 0.52, 0.036), darkMat, 0, 0.47, 0); // fuller
+      const tip = part(new THREE.ConeGeometry(0.068, 0.16, 4), headMat, 0, 0.84, 0);
+      tip.scale.z = 0.32; tip.rotation.y = Math.PI / 4;
+    } else if (kind === 'pickaxe') {
+      part(new THREE.CylinderGeometry(0.028, 0.034, 0.78, 7), woodMat, 0, 0.16, 0);
+      part(box(0.20, 0.09, 0.07), headMat, 0, 0.52, 0);
+      for (const sd of [1, -1]) {
+        part(box(0.30, 0.075, 0.06), headMat, 0.20 * sd, 0.47, 0, -0.42 * sd);
+        const prong = part(new THREE.ConeGeometry(0.045, 0.24, 5), headMat,
+          0.36 * sd, 0.33, 0, 2.55 * sd);
+        prong.scale.z = 0.7;
+      }
+    } else if (kind === 'axe') {
+      part(new THREE.CylinderGeometry(0.028, 0.034, 0.78, 7), woodMat, 0, 0.16, 0);
+      part(box(0.10, 0.30, 0.07), darkMat, 0.02, 0.42, 0); // eye block
+      part(box(0.30, 0.34, 0.045), headMat, 0.20, 0.42, 0); // blade
+      part(box(0.07, 0.40, 0.05), headMat, 0.36, 0.42, 0); // cutting edge
+      part(box(0.16, 0.12, 0.06), headMat, -0.11, 0.48, 0); // poll
+    } else if (kind === 'shovel') {
+      part(new THREE.CylinderGeometry(0.028, 0.034, 0.72, 7), woodMat, 0, 0.12, 0);
+      part(new THREE.CylinderGeometry(0.045, 0.045, 0.14, 7), darkMat, 0, 0.50, 0);
+      part(box(0.23, 0.32, 0.04), headMat, 0, 0.72, 0); // spade
+      const tip = part(new THREE.ConeGeometry(0.16, 0.16, 4), headMat, 0, 0.95, 0);
+      tip.scale.z = 0.25; tip.rotation.y = Math.PI / 4;
+    } else if (kind === 'hoe') {
+      part(new THREE.CylinderGeometry(0.028, 0.034, 0.78, 7), woodMat, 0, 0.16, 0);
+      part(box(0.34, 0.07, 0.06), headMat, 0.14, 0.54, 0);
+      part(box(0.07, 0.24, 0.05), headMat, 0.30, 0.42, 0); // down lip
+    } else if (kind === 'shears') {
+      for (const sd of [1, -1]) {
+        part(box(0.05, 0.44, 0.025), headMat, 0.05 * sd, 0.34, 0, -0.16 * sd);
+        const ring = part(new THREE.TorusGeometry(0.07, 0.018, 6, 14), darkMat,
+          0.10 * sd, -0.08, 0);
+        ring.rotation.y = 0.4 * sd;
+      }
+      part(new THREE.SphereGeometry(0.04, 8, 6), darkMat, 0, 0.14, 0.02);
+    } else if (kind === 'flint_and_steel') {
+      const arc = part(new THREE.TorusGeometry(0.16, 0.035, 7, 18, Math.PI * 1.25),
+        headMat, 0, 0.18, 0);
+      arc.rotation.z = -0.6;
+      part(box(0.16, 0.20, 0.10), new THREE.MeshLambertMaterial(
+        { color: 0x4a4a52, depthTest: false }), 0.16, -0.02, 0, 0.3);
+    } else { // fallback bar
+      part(new THREE.CylinderGeometry(0.028, 0.034, 0.7, 7), woodMat, 0, 0.16, 0);
+      part(box(0.30, 0.09, 0.06), headMat, 0, 0.50, 0);
     }
-    grp.rotation.z = -0.5;
     vmBlock = grp;
   } else if (BLOCKS[id]?.armour) {
     // Held armour (original geometry): recognisable piece per slot,
@@ -3315,6 +3467,22 @@ function vmSetHeld(id){
       const puff = new THREE.Mesh(new THREE.BoxGeometry(0.24 * sc + 0.08, 0.24 * sc + 0.08, 0.24 * sc + 0.08), leafMat2);
       puff.position.set(x, y, z); puff.rotation.set(0.4, 0.7, 0.2); grp.add(puff); }
     vmBlock = grp;
+  } else if (id === 38) { // torch: stick, coal head, flame (136)
+    const grp = new THREE.Group();
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.04, 0.52, 7),
+      new THREE.MeshLambertMaterial({ color: 0x8a5a33, depthTest: false }));
+    stick.position.y = 0.05; grp.add(stick);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.16, 0.13),
+      new THREE.MeshLambertMaterial({ color: 0x3a2a1a, depthTest: false }));
+    head.position.y = 0.36; grp.add(head);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.24, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffb03a, depthTest: false }));
+    flame.position.y = 0.55; grp.add(flame);
+    const core = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.15, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffe9a8, depthTest: false }));
+    core.position.y = 0.53; grp.add(core);
+    grp.userData.flame = flame; grp.userData.core = core;
+    vmBlock = grp;
   } else if ([18,19,22,23,60,62,63,117,118,119,124,125,126,127,128,129,130,131,132,142,143,144,145,146,148,150,152,153,154,160,179,190,196,200].includes(id)) {
     // Items, not blocks: grey bucket with coloured contents / brown boat /
     // leather hide / mutton, smaller so the hand holds no weird cube.
@@ -3334,96 +3502,165 @@ function vmSetHeld(id){
     } else if (id === 23) { // boat: hull-ish tapered box
       vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.2), [side, top, side, side, side, side]);
     } else { // other items: flat held sprite-card with the item tint, Minecraft-style
-      vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.26, 0.035),
+      vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.37, 0.04),
         new THREE.MeshLambertMaterial({ map: tex, color: topC, depthTest: false, depthWrite: false }));
     }
   } else {
-    vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.21,0.21,0.21),
+    vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.31,0.31,0.31),
       new THREE.MeshLambertMaterial({map:tex,depthTest:false}));
   }
-  vmBlock.position.set(-0.01,0.10,-0.08); // seated on the fist (0.0.0.122: rotation was swallowed by this comment)
-  vmBlock.rotation.set(0.12,-0.5,0.05);
-  if (id === 25 || TOOL_INFO[id]) { vmBlock.position.set(0.04,-0.04,-0.08); vmBlock.rotation.set(0.1,-0.3,-0.35); } // tool grip in fist
-  if (id === 61) { vmBlock.position.set(0.02,0.03,-0.06); vmBlock.rotation.set(0,-0.18,0.10); } // bow upright in fist
-  if (BLOCKS[id]?.armour) { vmBlock.position.set(-0.06,0.02,-0.10); vmBlock.rotation.set(0.08,-0.45,0.04); } // armour piece in hand
-  if (id === 80) { vmBlock.position.set(-0.04,0.0,-0.08); vmBlock.rotation.set(0.05,-0.35,0.06); } // shield lowered at side
-  if (id === 81) { vmBlock.position.set(0.05,-0.06,-0.10); vmBlock.rotation.set(0.15,-0.25,-0.15); } // rod angled up from fist
-  if (id === 201 || id === 202 || id === 204) { vmBlock.position.set(-0.08,0.06,-0.08); vmBlock.rotation.set(-0.18,-0.28,0); } // dial tilted up toward the eyes
+  vmBlock.position.set(-0.02,0.24,-0.06); // 136 seated on the fist
+  vmBlock.rotation.set(0.14,-0.55,0.06);
+  if (id === 25 || TOOL_INFO[id]) { vmBlock.position.set(0.03,0.06,-0.05); vmBlock.rotation.set(0.08,-0.38,-0.52); } // tool diagonal in fist
+  if (id === 61) { vmBlock.position.set(-0.04,0.22,-0.10); vmBlock.rotation.set(-0.06,0.85,-0.38); } // bow profile diagonal (Education wield)
+  if (BLOCKS[id]?.armour) { vmBlock.position.set(-0.06,0.14,-0.08); vmBlock.rotation.set(0.08,-0.45,0.04); }
+  if (id === 80) { vmBlock.position.set(-0.08,0.10,-0.08); vmBlock.rotation.set(0.05,-0.35,0.06); vmBlock.scale.setScalar(1.3); }
+  if (id === 81) { vmBlock.position.set(0.05,0.02,-0.08); vmBlock.rotation.set(0.15,-0.25,-0.15); }
+  if (id === 38) { vmBlock.position.set(0.0,0.08,-0.05); vmBlock.rotation.set(0.1,-0.3,-0.28); }
+  if (id === 201 || id === 202 || id === 204) { vmBlock.position.set(-0.10,0.20,-0.06); vmBlock.rotation.set(-0.20,-0.30,0); }
+  vmBlock.userData.baseRot = vmBlock.rotation.clone();
+  vmBlock.userData.basePos = vmBlock.position.clone();
   vmBlock.traverse((o) => { o.renderOrder = 999;
     (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
       if (m) { m.depthTest = false; m.depthWrite = false; } }); });
   vmGroup.add(vmBlock);
 }
-function setHeldItem(ch, id) {
-  if (!ch?.held || ch.heldId === (id || 0)) return;
-  ch.heldId = id || 0;
-  ch.held.visible = Boolean(id);
-  if (!id) return;
-  const tile = (typeof BLOCK_TILE !== 'undefined' ? BLOCK_TILE[id] : 3) ?? 3;
-  const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
-  tex.repeat.set(1/4, 1/5); tex.offset.set((tile%4)/4, 1-(Math.floor(tile/4)+1)/5);
-  tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
-  const _oldHeldMat = ch.held.material; _oldHeldMat?.map?.dispose(); _oldHeldMat?.dispose(); // 0.0.0.121 leak
-  const heldTool = id === 25 || (typeof TOOL_INFO !== 'undefined' && TOOL_INFO[id]);
-  const heldArmour = Boolean(BLOCKS[id]?.armour);
-  ch.held.material = new THREE.MeshLambertMaterial(
-    heldArmour
-      ? { color: armourColour(id), emissive: armourColour(id),
-          emissiveIntensity: 0.35 }
-      : heldTool
-      ? { color: id === 61 ? 0x8a5a33 : TOOL_INFO[id]?.[1] === 'gold' ? 0xf7d154 : TOOL_INFO[id]?.[1] === 'diamond' ? 0x5ff2e0 : TOOL_INFO[id]?.[1] === 'iron' ? 0xd8dde3 : TOOL_INFO[id]?.[1] === 'stone' ? 0x8d9299 : 0xa9743f }
-      : [18,19,22,23].includes(id)
-      ? { color: id === 23 ? 0x9a6b3f : id === 19 ? 0x7fb2e0 : id === 22 ? 0xe08a4c : 0xb8bec6 }
-      : id === 190
-      ? { color: 0x7c3fc8, emissive: 0x5b2a8a, emissiveIntensity: 0.4 }
-      : id === 201 || id === 202 || id === 204 || id === 200
-      ? { color: id === 201 ? 0xb8bec6 : id === 202 ? 0xf7d154 : id === 204 ? 0x2a9d8f : 0xd92b2b,
-          emissive: id === 202 ? 0x8a6a10 : id === 204 ? 0x1a6a5f : 0x400000, emissiveIntensity: 0.35 }
-      : [87,88,89,133,134,135].includes(id)
-      ? { color: ({87:0x6abe30,88:0xe8c84a,89:0xd9a066,133:0xf07d1a,134:0xc8a165,135:0xa9743f})[id],
-          emissive: ({87:0x6abe30,88:0xe8c84a,89:0xd9a066,133:0xf07d1a,134:0xc8a165,135:0xa9743f})[id], emissiveIntensity: 0.25 }
-      : { map: tex });
-  const s = [18,19,22,23].includes(id) ? 0.75 : 1;
-  if (id === 80) { // shield: wide flat board in the fist
-    ch.held.material?.dispose();
-    ch.held.material = new THREE.MeshLambertMaterial({ color: 0xa9743f,
-      emissive: 0x7c5228, emissiveIntensity: 0.25 });
-    ch.held.scale.set(1.25, 1.85, 0.16);
-  } else if (heldArmour) { // helmet/chest/legs/boots proportions, not a long tool
-    const dims = [[1, 0.75, 1], [1.2, 1.35, 0.65], [1, 1.25, 0.65], [1.1, 0.55, 1]][BLOCKS[id].armour.slot];
-    ch.held.scale.set(dims[0], dims[1], dims[2]);
-  } else if (id === 81) ch.held.scale.set(0.35, 3.4, 0.35); // fishing rod pole
-  else ch.held.scale.set(s, heldTool ? 2.2 : s, s); // tools read long in hand
-}
-window.VoxHeldItem = { set: setHeldItem };
-function setOffhandItem(ch, id) {
-  if (!ch?.heldOff || ch.offhandId === (id || 0)) return;
-  ch.offhandId = id || 0;
-  ch.heldOff.visible = Boolean(id);
-  if (!id) return;
-  if (id === 80) { // shield board in the left fist
-    ch.heldOff.material?.map?.dispose(); ch.heldOff.material?.dispose();
-    ch.heldOff.material = new THREE.MeshLambertMaterial({ color: 0xa9743f,
-      emissive: 0x7c5228, emissiveIntensity: 0.25 });
-    ch.heldOff.scale.set(1.25, 1.85, 0.16);
-  } else {
+function tpBuildHeld(id) { // third-person held model (136, original)
+  const grp = new THREE.Group();
+  const mat = (c, e = 0) => new THREE.MeshLambertMaterial(
+    { color: c, emissive: c, emissiveIntensity: e });
+  const part = (geo, m, x, y, z, rz = 0, rx = 0) => {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.position.set(x, y, z); mesh.rotation.z = rz; mesh.rotation.x = rx;
+    mesh.castShadow = true; grp.add(mesh); return mesh;
+  };
+  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const kind = TOOL_INFO[id]?.[0];
+  const headC = kind === 'gold' || TOOL_INFO[id]?.[1] === 'gold' ? 0xf7d154
+    : TOOL_INFO[id]?.[1] === 'diamond' ? 0x5ff2e0
+    : TOOL_INFO[id]?.[1] === 'iron' || kind === 'shears' ? 0xd8dde3
+    : TOOL_INFO[id]?.[1] === 'stone' ? 0x8d9299 : 0xb08954;
+  if (id === 61) { // bow: limb + string + nocked arrow (draw only)
+    const pts = [[0,0.54,0.10],[0,0.40,0.015],[0,0.22,-0.075],[0,0,-0.095],
+      [0,-0.22,-0.075],[0,-0.40,0.015],[0,-0.54,0.10]]
+      .map((q) => new THREE.Vector3(...q));
+    part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.03, 7),
+      mat(0x8a5a33), 0, 0, 0);
+    part(new THREE.CylinderGeometry(0.042, 0.042, 0.2, 8), mat(0x5d3d22), 0, 0, -0.095);
+    const sMat = new THREE.MeshBasicMaterial({ color: 0xf5eeda });
+    const segT = part(new THREE.CylinderGeometry(0.008, 0.008, 1, 5), sMat, 0, 0, 0);
+    const segB = part(new THREE.CylinderGeometry(0.008, 0.008, 1, 5), sMat, 0, 0, 0);
+    const arrow = new THREE.Group();
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.82, 6), mat(0xa9743f));
+    shaft.rotation.x = Math.PI / 2; arrow.add(shaft);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.11, 6), mat(0xd8dde3));
+    tip.rotation.x = -Math.PI / 2; tip.position.z = -0.46; arrow.add(tip);
+    const fl = new THREE.Mesh(box(0.01, 0.11, 0.15), mat(0xe8e2d4));
+    fl.position.z = 0.34; arrow.add(fl);
+    arrow.visible = false; grp.add(arrow);
+    const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
+    const aim = (m, ay, az, by, bz) => {
+      dir.set(0, by - ay, bz - az); const len = dir.length();
+      m.position.set(0, (ay + by) / 2, (az + bz) / 2);
+      m.scale.set(1, len, 1);
+      m.quaternion.setFromUnitVectors(up, dir.normalize());
+    };
+    grp.userData.setPull = (pull, drawing) => {
+      const nockZ = 0.10 + pull * 0.36;
+      aim(segT, 0.54, 0.10, 0, nockZ); aim(segB, -0.54, 0.10, 0, nockZ);
+      arrow.visible = drawing; arrow.position.set(0, 0, nockZ - 0.40);
+    };
+    grp.userData.setPull(0, false);
+    grp.rotation.set(0, 0, 0.12);
+  } else if (id === 80) { // shield board + rim + boss
+    part(box(0.44, 0.66, 0.045), mat(0xa9743f), 0, 0.05, 0.06);
+    part(box(0.46, 0.06, 0.055), mat(0xd8dde3, 0.2), 0, 0.38, 0.06);
+    part(box(0.46, 0.06, 0.055), mat(0xd8dde3, 0.2), 0, -0.28, 0.06);
+    part(box(0.14, 0.14, 0.07), mat(0xd8dde3, 0.25), 0, 0.07, 0.10);
+    grp.rotation.set(0.1, 0, 0);
+  } else if (kind === 'sword') {
+    part(new THREE.CylinderGeometry(0.03, 0.034, 0.3, 7), mat(0x5d3d22), 0, 0, 0);
+    part(box(0.26, 0.05, 0.08), mat(0x6b7280), 0, 0.17, 0);
+    part(box(0.095, 0.58, 0.03), mat(headC, 0.15), 0, 0.49, 0);
+    const tip = part(new THREE.ConeGeometry(0.068, 0.16, 4), mat(headC, 0.15), 0, 0.86, 0);
+    tip.scale.z = 0.32; tip.rotation.y = Math.PI / 4;
+    grp.rotation.set(1.2, 0, 0.35); // blade forward from the fist
+  } else if (kind === 'pickaxe' || kind === 'axe' || kind === 'shovel' ||
+             kind === 'hoe' || id === 25 || kind === 'shears' ||
+             kind === 'flint_and_steel' || id === 81) {
+    part(new THREE.CylinderGeometry(0.028, 0.034, 0.78, 7), mat(0x8a5a33), 0, 0.16, 0);
+    if (kind === 'pickaxe') {
+      part(box(0.2, 0.09, 0.07), mat(headC, 0.15), 0, 0.52, 0);
+      for (const sd of [1, -1]) part(box(0.32, 0.075, 0.06), mat(headC, 0.15),
+        0.22 * sd, 0.45, 0, -0.45 * sd);
+    } else if (kind === 'axe') {
+      part(box(0.3, 0.34, 0.045), mat(headC, 0.15), 0.2, 0.42, 0);
+      part(box(0.07, 0.4, 0.05), mat(headC, 0.2), 0.36, 0.42, 0);
+    } else if (kind === 'shovel') {
+      part(box(0.23, 0.34, 0.04), mat(headC, 0.15), 0, 0.68, 0);
+    } else if (kind === 'hoe') {
+      part(box(0.34, 0.07, 0.06), mat(headC, 0.15), 0.14, 0.54, 0);
+      part(box(0.07, 0.24, 0.05), mat(headC, 0.15), 0.3, 0.42, 0);
+    } else if (id === 81) {
+      part(new THREE.CylinderGeometry(0.01, 0.02, 0.5, 6), mat(0x5d3d22), 0, 0.72, 0);
+    }
+    grp.rotation.set(1.15, 0, 0.15);
+  } else if (id === 38) { // torch
+    part(new THREE.CylinderGeometry(0.032, 0.04, 0.52, 7), mat(0x8a5a33), 0, 0.1, 0);
+    part(box(0.13, 0.16, 0.13), mat(0x3a2a1a), 0, 0.42, 0);
+    part(new THREE.ConeGeometry(0.075, 0.24, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffb03a }), 0, 0.62, 0);
+    grp.rotation.set(0.5, 0, 0.1);
+  } else if (id === 201 || id === 202 || id === 204) {
+    const disc = part(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 24),
+      mat(id === 202 ? 0xf7d154 : id === 204 ? 0x2a9d8f : 0xb8bec6, 0.3), 0, 0.1, 0.05);
+    disc.rotation.x = Math.PI / 2 - 0.4;
+  } else if (BLOCKS[id]?.armour) {
+    const col = armourColour(id);
+    part(box(0.34, 0.4, 0.22), mat(col, 0.3), 0, 0.12, 0.04);
+    grp.rotation.set(0.3, -0.4, 0);
+  } else if (FOOD_VALUES[id] || id === 59) {
+    const food = part(new THREE.SphereGeometry(0.15, 10, 8),
+      mat(id === 24 || id === 59 ? 0xd92b2b : 0xc98d54, 0.15), 0, 0.12, 0.04);
+    food.scale.set(1, 0.9, 1);
+  } else { // block / generic item: textured cube
     const tile = (typeof BLOCK_TILE !== 'undefined' ? BLOCK_TILE[id] : 3) ?? 3;
     const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
     tex.repeat.set(1/4, 1/5); tex.offset.set((tile%4)/4, 1-(Math.floor(tile/4)+1)/5);
     tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
-    ch.heldOff.material?.map?.dispose(); ch.heldOff.material?.dispose(); // 0.0.0.121 leak
-    ch.heldOff.material = new THREE.MeshLambertMaterial(
-      id === 38 ? { color: 0xf7b733, emissive: 0xf7b733, emissiveIntensity: 0.5 }
-      : (typeof FOOD_VALUES !== 'undefined' && FOOD_VALUES[id]) || id === 59
-        ? { color: id === 24 || id === 59 ? 0xd92b2b : 0xc98d54 }
-        : { map: tex });
-    ch.heldOff.scale.set(0.8, id === 38 ? 1.4 : 0.8, 0.8);
+    part(box(0.34, 0.34, 0.34),
+      new THREE.MeshLambertMaterial({ map: tex }), 0, 0.16, 0.04);
+    grp.rotation.set(0.25, -0.5, 0);
   }
+  grp.scale.setScalar(0.82);
+  return grp;
 }
-vmArmPivot.position.set(0.12,-0.09,0.02);
-vmArmPivot.rotation.set(-0.58,0,-0.34); // forearm reaching in from bottom-right
+function tpSetHeld(ch, id, offhand) {
+  const slot = offhand ? 'heldOff' : 'held';
+  const idKey = offhand ? 'offhandId' : 'heldId';
+  if (!ch?.[slot] || ch[idKey] === (id || 0)) return;
+  ch[idKey] = id || 0;
+  const old = ch[slot];
+  for (let i = old.children.length - 1; i >= 0; i--) {
+    const c = old.children[i]; old.remove(c);
+    c.traverse((o) => { o.geometry?.dispose();
+      (Array.isArray(o.material) ? o.material : [o.material])
+        .forEach((m) => { m?.map?.dispose(); m?.dispose(); }); });
+  }
+  old.visible = Boolean(id);
+  if (!id) { if (!offhand) ch.heldBow = null; return; }
+  const model = tpBuildHeld(id);
+  if (offhand) model.rotation.y += 0.5;
+  old.add(model);
+  if (!offhand) ch.heldBow = id === 61 ? model : null;
+}
+function setHeldItem(ch, id) { tpSetHeld(ch, id, false); }
+window.VoxHeldItem = { set: setHeldItem };
+function setOffhandItem(ch, id) { tpSetHeld(ch, id, true); }
+vmArmPivot.position.set(0.02,0.10,0.02);
+vmArmPivot.rotation.set(0.42,0,-0.62); // 136 sleeve diagonal to corner
 vmGroup.add(vmArmPivot);
-vmGroup.position.set(0.44,-0.36,-1.02); vmGroup.scale.setScalar(0.52);
+vmGroup.position.set(0.42,-0.40,-0.92); vmGroup.scale.setScalar(0.66);
 vmGroup.rotation.set(0.08,-0.12,0);
 vmGroup.visible = false;
 camera.add(vmGroup);
@@ -3473,6 +3710,7 @@ function updateViewmodel(dt){
     inventory.offhand?.id === 80);
   { const oid = (show && typeof inventory !== 'undefined') ? (inventory.offhand?.id || 0) : 0;
     vmOffItem.visible = Boolean(oid && oid !== 80);
+    if (vmArmL) vmArmL.visible = Boolean(show && oid && oid !== 80 && vmHeldId !== 61);
     if (oid && oid !== 80 && oid !== vmOffItemId) {
       vmOffItemId = oid;
       const tile = (typeof BLOCK_TILE !== 'undefined' ? BLOCK_TILE[oid] : 3) ?? 3;
@@ -3490,71 +3728,110 @@ function updateViewmodel(dt){
               ? { color: oid === 24 || oid === 59 ? 0xd92b2b : oid === 89 ? 0xd9a066 : oid === 128 ? 0xf4efe2 : 0xc98d54, depthTest: false }
               : { map: tex, depthTest: false });
       const tall = oid === 38 || TOOL_INFO[oid];
-      vmOffItem.scale.set(oid === 38 ? 0.45 : 1, tall ? 1.7 : 1, oid === 38 ? 0.45 : 1);
+      vmOffItem.scale.set(oid === 38 ? 0.45 : 1.25, tall ? 2.0 : 1.25, oid === 38 ? 0.45 : 1.25);
     }
     if (!oid) vmOffItemId = 0;
   }
   if(!show) return;
   vmBuildArm();
   if(typeof inventory!=='undefined'){ const hid=inventory.hotbar[inventory.selected]; if(vmBlock) vmBlock.visible=Boolean(hid); if(hid) vmSetHeld(hid); else vmHeldId=0; }
-  vmEquipT += dt;
+  vmEquipT += dt; vmSnapT += dt;
   const A = localCharacter.anim, hSpeed = player.hSpeed || 0;
+  const now = performance.now();
   const stride = player.grounded ? Math.min(1,hSpeed/5.6) : 0;
-  const bobY = Math.abs(Math.cos(A.phase))*0.05*stride;
-  const bobX = Math.sin(A.phase)*0.035*stride;
-  // look sway (lag behind camera turns, spring back)
+  const sprintK = player.sprinting ? 1 : 0;
+  // Education walk bob: x sin, y -|cos| (dip at each footfall)
+  const bobX = Math.sin(A.phase)*0.055*stride;
+  const bobY = -Math.abs(Math.cos(A.phase))*0.07*stride;
+  const breathe = Math.sin(now*0.0016)*0.009*(1-stride);
   const dyaw = shortestAngle(player.yaw - vmPrevYaw), dpitch = player.pitch - vmPrevPitch;
   vmPrevYaw = player.yaw; vmPrevPitch = player.pitch;
-  vmSwayX = THREE.MathUtils.clamp(vmSwayX + dyaw*0.35, -0.09, 0.09) * Math.exp(-7*dt);
-  vmSwayY = THREE.MathUtils.clamp(vmSwayY - dpitch*0.30, -0.07, 0.07) * Math.exp(-7*dt);
-  // swing arc (mine/punch) + equip dip + land dip + crouch lower
-  let swingX = 0, swingY = 0, swingRot = 0;
-  if(A.swingT < 0.30){ const k = A.swingT/0.30, arc = Math.sin(k*Math.PI);
-    swingX = -0.22*arc; swingY = -0.14*arc + 0.06*Math.sin(k*Math.PI*2); swingRot = -1.35*arc; }
-  const equip = vmEquipT < 0.28 ? Math.sin(vmEquipT/0.28*Math.PI)*0.16 : 0;
-  const land = (player.landDip||0)*0.55;
-  const bowK = (typeof bowDraw !== 'undefined' && bowDraw.active) ? Math.min(1, bowDraw.power * 1.6) : 0;
+  vmSwayX = THREE.MathUtils.clamp(vmSwayX + dyaw*0.4, -0.10, 0.10) * Math.exp(-6*dt);
+  vmSwayY = THREE.MathUtils.clamp(vmSwayY - dpitch*0.34, -0.08, 0.08) * Math.exp(-6*dt);
+  // swing: sqrt-eased chop across the body (Education attack curve)
+  let swingX = 0, swingY = 0, swingZ = 0, swingRotX = 0, swingRotZ = 0;
+  if(A.swingT < 0.30){ const k = A.swingT/0.30;
+    const arc = Math.sin(Math.pow(k, 0.62)*Math.PI);
+    swingX = -0.20*arc; swingY = -0.13*arc + 0.05*Math.sin(k*Math.PI*2);
+    swingZ = -0.07*arc; swingRotX = -1.15*arc; swingRotZ = 0.5*arc; }
+  const equip = vmEquipT < 0.34 ? Math.pow(1 - vmEquipT/0.34, 2) : 0;
+  const land = (player.landDip||0)*0.6;
+  // bow raise smoothed; pull from power; snap recoil after release
+  const bowTarget = (typeof bowDraw !== 'undefined' && bowDraw.active) ? 1 : 0;
+  vmBowK += (bowTarget - vmBowK) * (1 - Math.exp(-11*dt));
+  if (vmBowK < 0.001) vmBowK = 0;
+  const pull = (typeof bowDraw !== 'undefined' && bowDraw.active) ? bowDraw.power : 0;
+  const snap = vmSnapT < 0.18 ? Math.sin(vmSnapT/0.18*Math.PI) : 0;
   const shieldK = (typeof shieldBlock !== 'undefined' && shieldBlock.active &&
       shieldBlock.hand !== 'off')
-    ? Math.min(1, (performance.now() - shieldBlock.startedAt) / 250) : 0;
-  const raiseK = Math.max(bowK, shieldK);
-  { // offhand shield: lowered at the left, squares up centre-left raised
-    const ok = (typeof shieldBlock !== 'undefined' && shieldBlock.active &&
+    ? Math.min(1, (now - shieldBlock.startedAt) / 250) : 0;
+  const eatK = A.eatT < 1.6
+    ? Math.min(1, A.eatT/0.22) * Math.min(1, (1.6 - A.eatT)/0.25) : 0;
+  const eatBob = eatK * Math.sin(A.eatT*9) * 0.035;
+  { const ok = (typeof shieldBlock !== 'undefined' && shieldBlock.active &&
         shieldBlock.hand === 'off')
-      ? Math.min(1, (performance.now() - shieldBlock.startedAt) / 250) : 0;
+      ? Math.min(1, (now - shieldBlock.startedAt) / 250) : 0;
     vmOffGroup.position.set(-0.52 + 0.24 * ok, -0.46 + 0.20 * ok, -0.95 + 0.10 * ok);
     vmOffGroup.rotation.set(0.08, 0.35 * (1 - ok), 0);
   }
   const portrait = camera.aspect < 1;
-  const vmBaseX = portrait ? 0.17 : 0.44; // consistent hand size both orientations
-  // FOV counter-scale: sprint/zoom FOV changes must not shrink/grow the hand.
+  const baseX = portrait ? 0.18 : 0.36;
   const fovK = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / Math.tan(THREE.MathUtils.degToRad(72) / 2);
-  vmGroup.scale.setScalar((portrait ? 0.40 : 0.52) * THREE.MathUtils.clamp(fovK, 0.55, 1.25));
+  vmGroup.scale.setScalar((portrait ? 0.52 : 0.66) * THREE.MathUtils.clamp(fovK, 0.55, 1.25));
+  // pose targets: idle / bow-drawn (centred) / shield / eating
+  let px = baseX, py = -0.34, pz = -0.92;
+  const mix = (k, tx, ty, tz) => { px += (tx-px)*k; py += (ty-py)*k; pz += (tz-pz)*k; };
+  mix(shieldK, 0.06, -0.20, -0.90);
+  mix(eatK, 0.10, -0.24, -0.76);
+  mix(vmBowK, -0.08, -0.17, -1.05);
+  const swimStroke = player.swimming ? Math.sin(A.phase)*0.06 : 0;
   vmGroup.position.set(
-    (vmBaseX + bobX*0.6 + vmSwayX*0.7 + swingX*0.8) * (1 - raiseK) + 0.03 * raiseK,
-    (-0.36 - bobY + vmSwayY*0.7 + swingY - equip*0.7 - land - (crouching?0.04:0)) * (1 - raiseK) - 0.13 * raiseK,
-    -1.02 + raiseK * 0.10);
-  vmGroup.rotation.set(0.08 + swingRot*0.55, -0.12 + swingRot*0.35 + bowK * 0.10 - shieldK * 0.22, swingRot*0.22 - bowK * 0.08);
-  vmArmPivot.rotation.x = -0.58 + swingRot*0.6 + Math.sin(A.phase)*0.05*stride - bowK * 0.35;
-  if(vmBlock && vmHeldId !== 61 && vmHeldId !== 80 && vmHeldId !== 201 && vmHeldId !== 202 && vmHeldId !== 204) vmBlock.rotation.y = -0.5 + Math.sin(performance.now()*0.0012)*0.03;
+    px + bobX + vmSwayX + swingX + swimStroke,
+    py + bobY + breathe + vmSwayY + swingY - equip*0.24 - land -
+      (crouching?0.045:0) + eatBob - snap*0.03 + (flying?-0.05:0),
+    pz + swingZ + snap*0.06);
+  vmGroup.rotation.set(
+    0.06 + swingRotX*0.55 + equip*0.55 - eatK*0.35 - vmBowK*0.04,
+    -0.10 + swingRotX*0.22 + vmBowK*0.06 - shieldK*0.18,
+    0.02 + swingRotZ*0.6 - vmBowK*0.03 + sprintK*stride*0.04);
+  if (vmHeldId !== 61) vmArmPivot.visible = true;
+  vmArmPivot.rotation.set(
+    0.42 + swingRotX*0.75 + Math.sin(A.phase)*0.06*stride - vmBowK*0.30 - eatK*0.5,
+    0, -0.62 + swingRotZ*0.5 + vmBowK*0.35);
+  if (vmBlock) {
+    const br = vmBlock.userData.baseRot, bp = vmBlock.userData.basePos;
+    if (br) {
+      vmBlock.rotation.set(br.x, br.y + Math.sin(now*0.0011)*0.025, br.z);
+      vmBlock.position.copy(bp);
+    }
+    if (vmHeldId === 61 && vmBowParts) {
+      // idle profile -> drawn facing forward; full-draw shake (Education)
+      const shake = pull >= 1 ? Math.sin(now*0.05)*0.006 : 0;
+      vmBlock.rotation.set(-0.06 + vmBowK*0.10, 0.85 - vmBowK*0.57,
+        -0.38 + vmBowK*0.34 + shake);
+      vmBlock.position.set(-0.04 + vmBowK*0.05 + shake,
+        0.22 - vmBowK*0.04, -0.10 - vmBowK*0.04);
+      vmBowParts.setPull(Math.max(0, pull - snap*0.25), vmBowK > 0.25);
+      if (vmArmL) vmArmL.visible = false; // bow fists are on the bow
+      vmArmPivot.visible = vmBowK < 0.5;
+    }
+    if (vmHeldId === 38 && vmBlock.userData.flame) { // torch flicker
+      const f = 1 + Math.sin(now*0.02)*0.14 + Math.sin(now*0.047)*0.08;
+      vmBlock.userData.flame.scale.set(f, 1 + Math.sin(now*0.031)*0.18, f);
+      vmBlock.userData.core.scale.setScalar(2 - f);
+    }
+    if (vmHeldId === 80) {
+      vmBlock.rotation.y = -0.35 * (1 - shieldK);
+      vmBlock.position.x = -0.08 - 0.10 * shieldK;
+    }
+  }
   if(vmDialNeedle && (vmHeldId === 201 || vmHeldId === 202 || vmHeldId === 204))
-    vmDialNeedle.rotation.z = -(window.VoxDial?.angle?.(vmHeldId) ?? 0); // needle turns in the dial plane
-  if(vmBlock && vmHeldId === 80) { // square up to the camera as it raises
-    const sk = (typeof shieldBlock !== 'undefined' && shieldBlock.active &&
-        shieldBlock.hand !== 'off')
-      ? Math.min(1, (performance.now() - shieldBlock.startedAt) / 250) : 0;
-    vmBlock.rotation.y = -0.35 * (1 - sk);
-    vmBlock.position.x = -0.04 - 0.10 * sk;
-  }
-  if(vmHeldId === 61 && vmBowParts) {
-    const pull = (typeof bowDraw !== 'undefined' && bowDraw.active) ? bowDraw.power : 0;
-    const pos = vmBowParts.string.geometry.attributes.position;
-    pos.setZ(1, 0.03 + pull * 0.24); pos.needsUpdate = true;
-    vmBowParts.nocked.visible = pull > 0;
-    vmBowParts.nocked.position.z = -0.10 + pull * 0.20;
-  }
+    vmDialNeedle.rotation.z = -(window.VoxDial?.angle?.(vmHeldId) ?? 0);
+  window.__voxVm = { bowK: vmBowK, pull, snap, held: vmHeldId,
+    x: vmGroup.position.x, y: vmGroup.position.y, scale: vmGroup.scale.x };
 }
-window.VoxViewmodel = { group: vmGroup, held: () => vmHeldId, equip: () => { vmEquipT = 0; } };
+window.VoxViewmodel = { group: vmGroup, held: () => vmHeldId, equip: () => { vmEquipT = 0; },
+  bowParts: () => vmBowParts, snap: () => vmSnapT };
 
 // Soft blob shadow helper (in addition to the real shadow, keeps grounding
 // readable at glancing angles on small screens)
@@ -3590,7 +3867,7 @@ const EYE_HEIGHT = EYE_HEIGHT_MC; // 1.62 Minecraft
 
 let firstPerson = false;
 let cameraMode = 1; // 0 first, 1 third-back, 2 third-front (V / camera button cycles)
-let zoomHeld = false, pinchZoom = 0, camDistSmooth = 6.4;
+let zoomHeld = false, pinchZoom = 0, camDistSmooth = 4.6; // 136 closer TP
 let lookSensitivity = 1;
 let sprintToggle = false; let doubleWSprint = false, lastWTap = 0;
 let crouchToggle = false;
@@ -8164,8 +8441,17 @@ function fireArrow(power) {
   }
   const d = lookDir(), e = eyePos();
   const pos = new THREE.Vector3(e.x + d.x * 0.6, e.y - 0.08 + d.y * 0.6, e.z + d.z * 0.6);
-  const vel = d.clone().multiplyScalar(4 + 48 * power); // full draw ~52 blocks/s (Minecraft bow)
+  // 136: inherit shooter motion, low-draw spread, full draw laser-true
+  const spread = (1 - power) * 0.035;
+  const vel = d.clone().add(new THREE.Vector3(
+      (Math.random() - 0.5) * spread, (Math.random() - 0.5) * spread,
+      (Math.random() - 0.5) * spread)).normalize()
+    .multiplyScalar(4 + 48 * power); // full draw ~52 blocks/s (Minecraft bow)
+  vel.x += player.vel.x * 0.9; vel.z += player.vel.z * 0.9;
+  if (!player.grounded) vel.y += player.vel.y * 0.35;
+  vmSnapT = 0; // string snap + recoil in the viewmodel
   spawnArrow(pos, vel, power, { pickup: !creativeMode && !infinity, // Infinity arrows can't be picked up (Minecraft)
+    crit: power >= 0.99, // 136 full-draw crit trail
     powerLvl: heldEnch('power'), punchLvl: heldEnch('punch'),
     flame: heldEnch('flame') > 0, looting: heldEnch('looting') });
   if (!creativeMode) wearHeldTool(1); // bow durability 384 (creative free)
@@ -8204,6 +8490,7 @@ function spawnArrow(pos, vel, power = 1, opts = {}) {
     age: 0, stuck: false, stuckAge: 0,
     hostile: Boolean(opts.hostile), hostileDmg: opts.hostileDmg || 4,
     shooterId: opts.shooterId || null,
+    crit: Boolean(opts.crit),
     powerLvl: opts.powerLvl || 0, // Power enchantment on the bow (0.0.0.82)
     punchLvl: opts.punchLvl || 0, flame: Boolean(opts.flame),
     looting: opts.looting || 0,
@@ -8357,6 +8644,11 @@ function updateArrows(dt) {
     if (world?.isLava?.(a.pos.x, a.pos.y, a.pos.z)) { // lava burns arrows
       spawnParticles(Math.floor(a.pos.x), Math.floor(a.pos.y), Math.floor(a.pos.z), 20);
       removeArrowAt(i); continue;
+    }
+    if (a.crit && !a.stuck && (a._critAt || 0) < performance.now() - 40) {
+      a._critAt = performance.now(); // 136 full-draw sparkle trail
+      spawnParticles(Math.floor(a.pos.x), Math.floor(a.pos.y),
+        Math.floor(a.pos.z), 1);
     }
     const inWater = Boolean(world?.isWater?.(a.pos.x, a.pos.y, a.pos.z) ||
       world?.oceanAt?.(a.pos.x, a.pos.y, a.pos.z)); // sea drags arrows too
@@ -11696,7 +11988,7 @@ function setCameraMode(mode) { const _prev=cameraMode;
   firstPerson = cameraMode === 0;
   document.body.classList.toggle('first-person', firstPerson);
   playerModel.visible = !firstPerson;
-  camDistSmooth = 6.4; // reset boom so mode switch never starts inside a wall
+  camDistSmooth = 4.6; // reset boom so mode switch never starts inside a wall
   // 0.0.0.122: no camera-mode chat/action spam at all
 }
 function toggleCamera() { setCameraMode(cameraMode + 1); }
@@ -12018,11 +12310,11 @@ function step(dt) {
     (window.VoxGame?.canSprint?.() ?? true) && // Minecraft: no sprint at <=3 drumsticks
     (keys.has('ControlLeft') || keys.has('ControlRight') ||
     doubleWSprint || sprintToggle || (joy.active && joy.mag > 0.92)); // no backwards sprint
-  const speed = (flying ? (sprinting ? 16 : 10.5)
+  const speed = (flying ? (sprinting ? 21 : 11) // 136 Education fly ~11, sprint-fly ~22
     // Depth Strider (Minecraft): each level closes a third of the
     // gap between swim speed and land speed (lava unaffected).
-    : (player.swimming || player.crawling) ? (sprinting ? 4.0 : 2.6) +
-        ((sprinting ? SPRINT_SPEED : WALK_SPEED) - (sprinting ? 4.0 : 2.6)) *
+    : (player.swimming || player.crawling) ? (sprinting ? 5.2 : 2.8) +
+        ((sprinting ? SPRINT_SPEED : WALK_SPEED) - (sprinting ? 5.2 : 2.8)) *
         Math.min(1, armourEnch('depth_strider') / 3)
     : player.inWater ? (crouching ? 1.31 : WALK_SPEED * 0.72) // wading; sneak = 1.31 b/s
     : player.inLava ? (sprinting ? 4.6 : 3.4)
@@ -12042,10 +12334,39 @@ function step(dt) {
   if (moving) wishDir.normalize();
 
   // Smooth horizontal acceleration / friction (frame-rate independent).
-  const accel = flying ? 7 : player.inWater || player.inLava ? 4.5 : player.grounded ? (moving ? 14 : 18) : 3.2; // MC ground snap, air drift // flight: smooth // snappy start/stop, Bedrock-like
-  const blend = 1 - Math.exp(-accel * dt);
-  player.vel.x += (wishDir.x * speed * (moving ? 1 : 0) - player.vel.x) * blend;
-  player.vel.z += (wishDir.z * speed * (moving ? 1 : 0) - player.vel.z) * blend;
+  // 136 movement feel: ground start/stop ~0.35-block slide, air
+  // steering that preserves knockback & sprint-jump momentum (the
+  // old blend ate impulses), flight with real inertia.
+  const hSpeedNow = Math.hypot(player.vel.x, player.vel.z);
+  if (flying) {
+    const blend = 1 - Math.exp(-5.5 * dt);
+    player.vel.x += (wishDir.x * speed * (moving ? 1 : 0) - player.vel.x) * blend;
+    player.vel.z += (wishDir.z * speed * (moving ? 1 : 0) - player.vel.z) * blend;
+  } else if (player.inWater || player.inLava) {
+    const blend = 1 - Math.exp(-4.2 * dt);
+    player.vel.x += (wishDir.x * speed * (moving ? 1 : 0) - player.vel.x) * blend;
+    player.vel.z += (wishDir.z * speed * (moving ? 1 : 0) - player.vel.z) * blend;
+  } else if (player.grounded) {
+    const blend = 1 - Math.exp(-(moving ? 11 : 13) * dt);
+    player.vel.x += (wishDir.x * speed * (moving ? 1 : 0) - player.vel.x) * blend;
+    player.vel.z += (wishDir.z * speed * (moving ? 1 : 0) - player.vel.z) * blend;
+  } else {
+    // air: steer toward wish at capped accel; excess speed (knockback,
+    // sprint-jump) only bleeds via light drag, never blended away.
+    if (moving) {
+      const steer = (sprinting ? 13 : 10) * dt;
+      const tx = wishDir.x * speed, tz = wishDir.z * speed;
+      const dx = tx - player.vel.x, dz = tz - player.vel.z;
+      const dl = Math.hypot(dx, dz);
+      if (dl > 0.001) {
+        const stepA = Math.min(dl, steer);
+        player.vel.x += dx / dl * stepA;
+        player.vel.z += dz / dl * stepA;
+      }
+    }
+    const drag = Math.exp(-(hSpeedNow > speed ? 0.32 : 0.06) * dt);
+    player.vel.x *= drag; player.vel.z *= drag;
+  }
   // Fluid currents (Minecraft, 0.0.0.102): flowing water pushes you
   // downstream, a waterfall drags you down, lava pushes slower.
   // Still pools/sources and the fake ocean have no gradient, no push.
@@ -12078,17 +12399,21 @@ function step(dt) {
   if (flying) {
     // Creative flight: Space/Jump up, Shift/Crouch down, smooth vertical accel.
     const down = keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle;
-    const targetY = (jumpHeld || keys.has('Space') ? 9 : 0) + (down ? -9 : 0);
-    player.vel.y += (targetY - player.vel.y) * (1 - Math.exp(-8 * dt));
+    const targetY = (jumpHeld || keys.has('Space') ? 10 : 0) + (down ? -10.5 : 0);
+    player.vel.y += (targetY - player.vel.y) * (1 - Math.exp(-9 * dt)); // 136
     player.jumpBuffer = 0;
     player.peakY = player.pos.y; // never accumulate fall distance while flying
   } else {
     if (player.jumpBuffer > 0 && (player.grounded || player.coyote > 0)) {
       player.vel.y = JUMP_VELOCITY * (window.VoxEffects?.jumpMultiplier?.() ?? 1);
+      if (sprinting && moving) { // 136 sprint-jump forward boost (Minecraft)
+        player.vel.x += wishDir.x * 1.7; player.vel.z += wishDir.z * 1.7;
+      }
       player.grounded = false;
       player.coyote = 0;
       player.jumpBuffer = 0;
       player.squash = -0.35; // stretch on take-off
+      voxAudio.play?.('jump');
     }
     if (player.onLadder && !player.inWater && !player.inLava) {
       // Minecraft ladder: forward/Jump climbs at 2.4 b/s, Crouch holds
@@ -12107,12 +12432,34 @@ function step(dt) {
         : (world?.floorHeight ? world.floorHeight(player.pos.x, player.pos.y + 0.5, player.pos.z) + 1 : player.pos.y)
           + (player.waterDepth || 0);
       const floatY = Math.max(-0.85, Math.min(1.6, (surfaceY - 1.35 - player.pos.y) * 2));
-      const targetY = (jumpHeld || keys.has('Space')) ? 3.4 : down ? -2.6 : floatY;
-      player.vel.y += (targetY - player.vel.y) * (1 - Math.exp(-3.2 * dt));
+      // 136 swim toward your look pitch when moving (dive/climb),
+      // jump surfaces, crouch dives, idle floats at the surface.
+      const lookY = moving ? Math.sin(player.pitch) * (sprinting ? 4.6 : 2.6) : 0;
+      const targetY = (jumpHeld || keys.has('Space')) ? 3.6
+        : down ? -2.8 : moving ? Math.max(-3.4, Math.min(3.2, lookY + floatY * 0.35)) : floatY;
+      player.vel.y += (targetY - player.vel.y) * (1 - Math.exp(-3.6 * dt));
       player.vel.y = Math.max(player.vel.y, -4.5);
+      // shore exit: jump while swimming into a 1-block bank boosts
+      // you up+forward onto it instead of bobbing against the wall.
+      if ((jumpHeld || keys.has('Space')) && moving && world?.isSolid) {
+        const ax = Math.floor(player.pos.x + wishDir.x * 0.75);
+        const az = Math.floor(player.pos.z + wishDir.z * 0.75);
+        const fy = Math.floor(player.pos.y + 0.4);
+        if (world.isSolid(ax, fy, az) && !world.isSolid(ax, fy + 1, az) &&
+            !world.isSolid(ax, fy + 2, az) &&
+            (player.shoreBoostAt || 0) < performance.now() - 600) {
+          player.shoreBoostAt = performance.now();
+          player.vel.y = 5.6;
+          player.vel.x += wishDir.x * 2.2; player.vel.z += wishDir.z * 2.2;
+        }
+      }
       player.jumpBuffer = 0;
     } else {
-      player.vel.y -= GRAVITY * dt;
+      // 136 gravity shaping: softer rise, apex hang, snappier fall —
+      // same ~1.25-block jump, less floaty descent.
+      const g = player.vel.y > 1.5 ? GRAVITY * 0.94
+        : player.vel.y < -1.5 ? GRAVITY * 1.14 : GRAVITY * 0.82;
+      player.vel.y -= g * dt;
       player.vel.y = Math.max(player.vel.y, -55); // near Minecraft terminal velocity
     }
   }
@@ -12231,6 +12578,7 @@ function updateVisual(dt) {
     _st.pitch = player.pitch;
     _st.blocking = typeof shieldBlock !== 'undefined' && shieldBlock.active;
     _st.bow = typeof bowDraw !== 'undefined' && bowDraw.active;
+    _st.bowPower = _st.bow ? bowDraw.power : 0;
     _st.sleeping = typeof sleepState !== 'undefined' && sleepState.sleeping;
     _st.rowing = Boolean(player.ridingBoat && Math.abs(player.ridingBoat.speed || 0) > .3);
     _st.holding = Boolean(inventory.hotbar[inventory.selected]);
@@ -12239,6 +12587,8 @@ function updateVisual(dt) {
     animateCharacter(localCharacter, _st, dt, performance.now()); }
   localCharacter.body.scale.set(1 + player.squash * 0.35, 1 - player.squash * 0.45, 1 + player.squash * 0.35);
   setHeldItem(localCharacter, inventory.hotbar[inventory.selected] || 0);
+  localCharacter.heldBow?.userData.setPull?.(
+    bowDraw.active ? bowDraw.power : 0, bowDraw.active); // 136 TP bow draw
   setOffhandItem(localCharacter, inventory.offhand?.id || 0);
   { const _arm = updateVisual._armourIds || (updateVisual._armourIds = [0, 0, 0, 0]); // 135 scratch
     for (let i = 0; i < 4; i++) _arm[i] = inventory.armour[i]?.id || 0;
@@ -12257,8 +12607,8 @@ function updateVisual(dt) {
   blob.position.set(player.pos.x, blobGround + 0.03, player.pos.z);
   blob.visible = blobGround > 0 && (typeof started === 'undefined' || started); // 134 no menu blob
   const blobScale = THREE.MathUtils.clamp(1 - Math.max(0, player.pos.y - blobGround) * 0.09, 0.4, 1);
-  blob.scale.setScalar(blobScale);
-  blob.material.opacity = 0.28 * blobScale;
+  blob.scale.setScalar(blobScale * 0.78); // 136 smaller/softer
+  blob.material.opacity = 0.20 * blobScale;
 
   // Sky and clouds follow the player; terrain chunks stream in world.update.
   sky.position.copy(player.pos);
@@ -12287,7 +12637,21 @@ function updateVisual(dt) {
   // Camera: first / third-back / third-front with collision boom so the
   // camera never clips inside blocks (see-through-walls fix).
   player.landDip = (player.landDip || 0) * Math.exp(-9 * dt);
-  const eye = camTarget.set(player.pos.x, player.pos.y + eyeHeightNow() - player.landDip, player.pos.z);
+  // 136 smooth eye height (crouch/swim transitions glide, not snap),
+  // subtle view bob while grounded, hurt shake decay.
+  const eyeTarget = eyeHeightNow();
+  player.eyeSmooth = player.eyeSmooth === undefined ? eyeTarget
+    : player.eyeSmooth + (eyeTarget - player.eyeSmooth) * (1 - Math.exp(-14 * dt));
+  const bobAmp = player.grounded && !flying && !player.swimming
+    ? Math.min(1, hSpeed / 5.6) : 0;
+  const viewBobY = -Math.abs(Math.cos(localCharacter.anim.phase)) * 0.045 * bobAmp;
+  const viewBobX = Math.sin(localCharacter.anim.phase) * 0.03 * bobAmp;
+  player.hurtShake = (player.hurtShake || 0) * Math.exp(-7 * dt);
+  const shakeY = Math.sin(performance.now() * 0.09) * 0.05 * (player.hurtShake || 0);
+  const eye = camTarget.set(
+    player.pos.x + Math.cos(player.yaw) * viewBobX,
+    player.pos.y + player.eyeSmooth - player.landDip + viewBobY + shakeY,
+    player.pos.z - Math.sin(player.yaw) * viewBobX);
   if (cameraMode === 0) {
     camera.position.copy(eye);
     // If the eye is inside a solid block, pull back along look until free.
@@ -12307,7 +12671,7 @@ function updateVisual(dt) {
     camPos.copy(camera.position);
   } else {
     const front = cameraMode === 2;
-    const dist = 6.4;
+    const dist = 4.6; // 136 Bedrock-close third person
     const sgn = front ? -1 : 1;
     const dir = (updateVisual._boomDir || (updateVisual._boomDir = new THREE.Vector3())) // 135 scratch
       .set(Math.sin(player.yaw) * Math.cos(player.pitch) * sgn,
@@ -12374,7 +12738,9 @@ function updateVisual(dt) {
       } } }
   // Subtle FOV kick while sprinting.
   const zoomAmt = Math.max(zoomHeld ? 1 : 0, pinchZoom || 0);
-  const baseFov = player.inWater ? 68 : flying ? 78 : sprinting && hSpeed > WALK_SPEED ? 77 : 72;
+  const baseFov = player.inWater ? 68 : flying ? (sprinting ? 82 : 77)
+    : sprinting && hSpeed > WALK_SPEED ? 77
+    : (!player.grounded && player.vel.y < -14 ? 75 : 72); // 136 fly/fall FOV
   const targetFov = baseFov + (26 - baseFov) * zoomAmt - (bowDraw.active ? bowDraw.power * 9 * (1 - zoomAmt) : 0); // hold C / pinch zoom; bow draw tightens FOV
   fovKick += (targetFov - fovKick) * (1 - Math.exp(-(zoomAmt ? 10 : 6) * dt));
   if (Math.abs(camera.fov - fovKick) > 0.01) {
@@ -12667,6 +13033,7 @@ window.VoxHandles = {
     player.peakY = player.pos.y;
   },
   isSpawnProtected: spawnProtected, placeBlock, currentTarget, mineBlock,
+  applyKnockback: (kb) => voxGameHooks.applyKnockback(kb), // 136 was missing: mob/arrow KB silently dropped
   air: () => player.air ?? 15, burning: () => player.burning || 0,
   onLadder: () => Boolean(player.onLadder), furnaceNear,
   setCrouch: (on) => { crouchToggle = Boolean(on); crouching = Boolean(on); },
@@ -12896,11 +13263,12 @@ const voxGameHooks = {
     // Minecraft: existing velocity halved-ish, then a fixed impulse.
     // No stacking with sprint speed, modest pop-up, no freaky launches.
     const cap = (v, m) => Math.max(-m, Math.min(m, v || 0));
-    player.vel.x = cap(player.vel.x * 0.4 + cap(kb.x, 9), 10);
-    player.vel.z = cap(player.vel.z * 0.4 + cap(kb.z, 9), 10);
-    if (player.grounded) player.vel.y = Math.max(player.vel.y * 0.4, Math.min(kb.y || 4.4, 4.8));
-    else player.vel.y = Math.min(player.vel.y + 1.0, 4.8);
+    player.vel.x = cap(player.vel.x * 0.45 + cap(kb.x, 9), 10.5);
+    player.vel.z = cap(player.vel.z * 0.45 + cap(kb.z, 9), 10.5);
+    if (player.grounded) player.vel.y = Math.max(player.vel.y * 0.4, Math.min(kb.y || 4.2, 4.6));
+    else player.vel.y = Math.min(player.vel.y + 0.8, 4.6);
     player.grounded = false;
+    player.hurtShake = 1; // 136 camera kick
   },
   onSwing: () => { swingViewmodel(); voxAudio.play?.('click'); },
   heldItem: () => inventory.hotbar[inventory.selected] || 0,
