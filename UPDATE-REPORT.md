@@ -1,3 +1,18 @@
+## 0.0.0.171 — quality overhaul VI: WebGL context-loss recovery
+
+- Probe-confirmed: forcing WEBGL_lose_context froze the game
+  on a black canvas with no message and no recovery (the
+  phone GPU-reset / low-memory case). Context loss now
+  flushes player/inventory/drops/boats saves, shows a clear
+  overlay with a reload button, and auto-reloads once the
+  context is restored (GPU resources do not survive a loss;
+  persisted state does). A 60s session guard stops a reload
+  loop on a GPU that keeps dying — second loss waits for a
+  manual tap.
+- WebGL unavailable at boot now says so on screen instead of
+  dying silently behind a dead menu.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.170 — quality overhaul V: save-import settings/store whitelist
 
 - Probe-confirmed: imported settings rode in verbatim — fov
