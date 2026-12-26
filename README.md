@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.146**
+**Version 0.0.0.147**
 
 ## Play
 
@@ -16,7 +16,30 @@ device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
 
-## What's new in 0.0.0.146
+## What's new in 0.0.0.147
+
+Presence, spawn, bow/hand and PvP polish (Azure playtest feedback).
+You are **not in the world until you press Play / Play as Guest** —
+tapping the menu, pressing Space/Enter or hitting HUD buttons no
+longer joins multiplayer, quitting to the menu removes you (and
+everyone else) immediately, and reconnects can't resurrect you.
+Spawning validates the cell: no more materialising inside blocks,
+on fences/leaves, over lava, at a block corner, or stacked inside
+the other player — the nearest legal cell wins, and /setworldspawn
+is respected by respawn. The first-person fist has knuckles,
+fingers and a thumb; the drawn bow sits lower in profile with a
+readable nocked arrow (dark shaft, steel tip, red/white fletching)
+and smaller hands clear of the crosshair. Particles are round/
+textured crumbs instead of giant squares, dropped pale blocks
+(white wool!) have real faces + outlines instead of reading as a
+blank white cube, arrows spawn clear of walls/mobs, stick by the
+tip, and fall when you mine their block out. PvP: hitmarker on
+landed hits, sprint/falling-crit knockback vs players, knockback
+only when damage actually lands, damage-direction indicator fixed,
+remote bow-draw animation, shorter spawn protection that ends when
+you attack.
+
+## Previously in 0.0.0.146
 
 Account save fix (Azure: "account save failed whenever I log into
 account"). Root cause, verified against the live database: the
