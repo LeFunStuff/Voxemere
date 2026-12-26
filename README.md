@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.133**
+**Version 0.0.0.134**
 
 ## Play
 
@@ -15,6 +15,20 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.134
+
+Quality/perf batch (village reports tail; Azure phone retest of
+fps/water/fullscreen still pending, village finished only when Azure
+says so): fast pixel-ratio governor — severity-scaled cadence/step so
+6-17fps crowd play reaches the quality floor in ~2s instead of ~12s,
+recovery unchanged; crowd-mode entry pre-caps render scale at 0.9
+(governor restores it if the phone has headroom); shadows refresh
+(debounced) when blocks are placed/mined near you instead of waiting
+for the sun-cell bucket, so village building shadows land promptly;
+glow-light scan throttle aligned to the crowd threshold (>=4 remotes);
+mesh-count diagnostic traverse 1s -> 5s; owned-mob animation LOD
+beyond 25 blocks (position still synced every frame). Menu panorama now sits at world spawn with no player entity spawned there: model/blob hidden and physics/survival/entity updates frozen until Play.
 
 ## What's new in 0.0.0.133
 - Frame-by-frame fixes from Azure's two videos (online 5-10, 6-17fps, ping in seconds, half-blue fullscreen, blue tint flickering on land): canvas size watchdog + settle-polling so fullscreen/rotation can never leave half the screen blue; underwater tint follows your head, not the third-person camera boom; ping is now first-pong/EMA (it was literally the slowest peer's round trip plus a random delay — hence seconds); crowd quality mode now engages at 4 remotes (online 5) instead of 6, with 512px shadows and a deeper pixel-ratio floor under sustained severe load. Water invisibility in the videos was the placed-fluid shader bug fixed in 0.0.0.132.
