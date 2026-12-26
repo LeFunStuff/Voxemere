@@ -1,3 +1,16 @@
+## 0.0.0.192 — quality overhaul XXVII: joining feedback
+
+- Probe-confirmed: tapping Play/Guest gave no feedback
+  while start() waited on auth (up to 8s signed-in, 2.5s
+  guest) — both buttons stayed enabled and unchanged, the
+  menu looked dead, and repeat taps were silently swallowed
+  by the started guard. Both buttons now disable and read
+  Joining… (aria-busy) until quit-to-menu restores their
+  labels; a start() failure also restores them and says so,
+  instead of leaving started=true stuck behind a
+  live-looking menu.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.191 — quality overhaul XXVI: update countdown pause
 
 - Probe-confirmed: the auto-update countdown kept ticking
