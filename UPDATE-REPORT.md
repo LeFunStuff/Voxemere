@@ -1,3 +1,13 @@
+## 0.0.0.235 — quality overhaul LXX: search survives tab switch
+
+- Probe-confirmed: switching Inventory/Crafting/Creative
+  tabs wiped the search query, so checking "iron" in the
+  pack and then in recipes meant retyping it. The query
+  now travels between tabs (search already worked on
+  every tab); reopening the panel still clears it so a
+  stale query never dims a fresh open.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.234 — quality overhaul LXIX: hint dismiss sticks
 
 - Probe-confirmed: dismissing the controls hint lasted
