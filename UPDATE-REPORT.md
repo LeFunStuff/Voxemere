@@ -1,3 +1,15 @@
+## 0.0.0.205 — quality overhaul XL: online panel collapse ownership
+
+- Probe-confirmed: every online-panel update re-imposed
+  collapsed/expanded from the player count, so tapping the
+  panel to expand it solo — or collapse it with a partner
+  online — was undone by the next routine update (state
+  packets arrive several times a second). The panel now
+  auto-toggles only when solo<->many actually changes:
+  manual taps stick in between, and a partner joining
+  still expands it.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.204 — quality overhaul XXXIX: music permanently ducked
 
 - Probe-confirmed: the music-duck check tested help-panel
