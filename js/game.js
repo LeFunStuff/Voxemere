@@ -151,7 +151,8 @@ function buildHud() {
 
   deathEl = el('div',
     'position:fixed;inset:0;z-index:40;display:none;place-items:center;text-align:center;' +
-    'background:rgba(120,10,10,.55);color:#fff;font-family:system-ui,sans-serif;');
+    'background:radial-gradient(ellipse at center,rgba(120,10,10,.45),rgba(60,0,0,.78));' +
+    'color:#fff;font-family:system-ui,sans-serif;backdrop-filter:saturate(.4);');
   const card = el('div', '');
   card.appendChild(el('h2', 'margin:0 0 8px;font-size:38px;', 'You died!'));
   const sub = el('p', 'margin:0 0 16px;font-weight:700;', '');
@@ -332,7 +333,11 @@ export function damage(n, by = 'the world', opts = {}) {
     state.lastPlayerDamage = { attackerId: opts.attackerId,
       attackerName: opts.attackerName || by, at: now };
   renderHearts();
-  state.hooks.onHurt?.(n + absorbed, by);
+  // 147 covered touch: pass knockback through — shell onHurt read
+  // info.knockback but only ever received a number, so the PvP
+  // damage-direction indicator pointed at the nearest mob instead.
+  state.hooks.onHurt?.({ amount: n + absorbed, by,
+    knockback: opts.knockback || null, crit: Boolean(opts.crit) }, by);
   renderScoreboard(); // health objective / sidebar follows HP
   if (state.health <= 0) die(by, opts);
   return state.health;
@@ -648,7 +653,12 @@ export function respawn() {
   }
   if (state.spawnpoint || state.worldspawn) {
     const sp = state.spawnpoint || state.worldspawn;
-    state.hooks.teleport?.(sp.x, sp.y, sp.z);
+    // 147 covered touch: centre the floored cell + validate legality
+    // (was teleporting to the block corner, sometimes inside it).
+    const safe = window.VoxWorld?.safeSpawnNear?.(sp.x + 0.5, sp.y, sp.z + 0.5,
+      { radius: 16 });
+    if (safe) state.hooks.teleport?.(safe.x, safe.y, safe.z);
+    else state.hooks.teleport?.(sp.x + 0.5, sp.y, sp.z + 0.5);
   } else {
     state.hooks.teleport?.(0, null, 0);
   }
@@ -698,13 +708,14 @@ export function attack() {
   if (charge < 1) dmg = Math.max(1, Math.round(dmg * (0.2 + 0.8 * charge * charge)));
   if (TOOL_DMG[held]) state.hooks.wearHeldTool?.([32, 33, 45, 51, 58].includes(held) ? 1 : 2); // sword 1, other tools 2
   if (mobHit) { state.hooks.damageMob?.(mobHit, dmg); return true; } // sheep etc.
+  if (hit.crit) dmg = Math.round(dmg * 1.5 * 2) / 2; // 147 falling crit vs players
   // Knockback enchantment (Minecraft): each level launches further.
   const kbLvl = state.hooks.knockbackLvl?.() || 0;
   const dir = hit.direction && kbLvl
     ? { x: hit.direction.x * (1 + 0.55 * kbLvl), y: hit.direction.y,
         z: hit.direction.z * (1 + 0.55 * kbLvl) }
     : hit.direction || null;
-  sendDamage(hit, dmg, dir);
+  sendDamage(hit, dmg, dir, '', { crit: Boolean(hit.crit) });
   return true;
 }
 function sendDamage(hit, dmg, direction, attackerSuffix = '', extra = {}) {
@@ -1011,14 +1022,18 @@ export function handleRemoteEvent(event, payload = {}) {
       if (block.knockback) state.hooks.applyKnockback?.(block.knockback);
       return;
     }
+    const hpBefore = state.health + state.absorption;
     damage(Math.max(0, Math.min(20, payload.amount || 2)),
       payload.attacker || payload.by || 'a player',
       { cause: 'player', attackerId: payload.attackerId || payload.id || null,
         attackerName: payload.attacker || payload.by || 'a player',
+        knockback: payload.knockback || null, crit: Boolean(payload.crit),
         kind: ['explosion', 'projectile', 'thorns', 'fire'].includes(payload.kind)
           ? payload.kind : null,
         ignite: Math.max(0, Math.min(8, payload.ignite || 0)) });
-    if (payload.knockback && !state.dead && !state.creative && state.mode !== 'spectator')
+    // 147: i-frame/armour-negated hits no longer launch you anyway.
+    const landed = state.health + state.absorption < hpBefore || state.dead;
+    if (landed && payload.knockback && !state.dead && !state.creative && state.mode !== 'spectator')
       state.hooks.applyKnockback?.(payload.knockback);
   } else if (event === 'death') {
     killFeed(payload.message
