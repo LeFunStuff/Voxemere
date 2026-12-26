@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.125**
+**Version 0.0.0.126**
 
 ## Play
 
@@ -15,6 +15,10 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.126
+
+Chat + saving fixed: chat queues/retries while reconnecting instead of dropping silently, history persists across reloads and syncs to late joiners (deduped); fractional health no longer breaks the signed-in player_state upsert (integer column); gamemode/flying and settings (sensitivity/volume/camera/toggles) now save locally and sync via your account; guest saves persist across browser restarts; slow auth no longer leaves multiplayer/chat dead.
 
 ## What's new in 0.0.0.125
 
