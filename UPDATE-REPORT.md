@@ -1,3 +1,14 @@
+## 0.0.0.199 — quality overhaul XXXIV: context menu in fields
+
+- Probe-confirmed: the blanket contextmenu block also killed
+  the menu in every text field — username, email, password,
+  chat and inventory search had no right-click paste,
+  spellcheck or select-all — and on links, so the
+  save-export fallback link could not be right-click saved.
+  Fields and links keep their menu now; the game canvas
+  stays blocked and inventory right-click split is unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.198 — quality overhaul XXXIII: Tab ownership
 
 - Probe-confirmed: Tab belonged to the player list
