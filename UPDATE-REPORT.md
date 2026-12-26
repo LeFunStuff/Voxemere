@@ -1,3 +1,14 @@
+## 0.0.0.207 — quality overhaul XLII: avatar colour persistence
+
+- Probe-confirmed: menu avatar colour/accessory tweaks were
+  never persisted — vox-avatar kept the preset colours and
+  boot repainted the form from the preset, so a custom top
+  colour silently reverted on reload. A tweak is a Custom
+  skin now (colours, preset and avatar all store, catalogue
+  selection follows), and boot restores Custom colours even
+  with no uploaded image; the Custom card works colours-only.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.206 — quality overhaul XLI: logged-out Play truth
 
 - Probe-confirmed: logged out, the main button read "Play
