@@ -1,3 +1,15 @@
+## 0.0.0.183 — quality overhaul XVIII: name impersonation
+
+- Probe-confirmed: a peer named Voxemere (or with padding
+  that trims to it) posted chat indistinguishable from
+  system messages — or diverted to the action bar by the
+  system filter — and bidi override characters in names
+  rode through, visually reordering them. Reserved names
+  (Voxemere/system/server/admin/console) are marked
+  "(player)" and bidi/zero-width characters are stripped,
+  for peer names, tell senders and your own username alike.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.182 — quality overhaul XVII: offline notice
 
 - Probe-confirmed: going offline was silent. The online
