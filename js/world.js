@@ -645,6 +645,23 @@ export function terrainHeight(x, z) {
   const continent = remap(fbm(x * 0.008 + 100, z * 0.008 - 100, 4, 11));
   const hills = remap(fbm(x * 0.03 - 50, z * 0.03 + 50, 3, 23));
   let raw = 7 + continent * 19 + hills * 7; // ~7..33, median ~20
+  // 148 rivers + lakes: carve channels/basins down to sea level so
+  // real water bodies thread through land and connect to the ocean
+  // (was: one fake ocean plane, no inland water at all).
+  const river = fbm(x * 0.011 + 900, z * 0.011 - 900, 3, 61);
+  const channel = 1 - Math.abs(river - 0.5) * 2; // 1 = channel centre
+  if (channel > 0.84 && raw > 11.4)
+    raw = lerp(raw, 11.2, smooth(clamp((channel - 0.84) / 0.16, 0, 1)));
+  const lake = remap(fbm(x * 0.02 - 700, z * 0.02 + 700, 3, 67));
+  if (lake > 0.82 && raw > 11.4 && raw < 19)
+    raw = lerp(raw, 11.3, smooth(clamp((lake - 0.82) / 0.18, 0, 1)));
+  // 148b spawn island: guaranteed ocean within ~70 blocks (Azure:
+  // "no ocean randomly generated lightyears away"). Land falls to
+  // sea in a ring around spawn, then continent resumes beyond.
+  const dist0 = Math.hypot(x, z);
+  const island = smooth(clamp((dist0 - 46) / 34, 0, 1)) *
+    (1 - smooth(clamp((dist0 - 130) / 60, 0, 1)));
+  if (island > 0) raw = lerp(raw, 9.2, island * 0.92);
   // Flatten near spawn so players don't start on a cliff.
   const dist = Math.hypot(x, z);
   const t = smooth(clamp((dist - 6) / 18, 0, 1));
@@ -655,12 +672,52 @@ export function terrainHeight(x, z) {
   return h;
 }
 
+const SEA_LEVEL = 12; // 148 water fills h+1..SEA_LEVEL in gen
+function biomeAt(x, z) {
+  const dry = fbm(x * 0.006 - 300, z * 0.006 + 300, 3, 71);
+  if (dry > 0.62) return 'desert';
+  if (dry < 0.38) return 'wetland';
+  return 'plains';
+}
+// 148 volcanic fields: surface lava pools in low hot areas.
+function lavaPoolAt(x, z, h) {
+  if (h > 15 || h < 10 || Math.hypot(x, z) < 30) return false;
+  return fbm(x * 0.03 + 1200, z * 0.03 - 1200, 2, 73) > 0.80;
+}
 function surfaceBlock(x, z, h) {
   if (Math.hypot(x, z) < 14) return 1; // grass spawn clearing
+  if (lavaPoolAt(x, z, h)) return 20; // lava pool surface
+  if (h < SEA_LEVEL) // seabed: sand with gravel patches
+    return fbm(x * 0.08 + 500, z * 0.08 - 500, 2, 37) > 0.68 ? 14 : 7;
+  if (h <= 13) return 7;  // sand shores
+  if (h >= 30) return hash3(x, h, z, 39) < 0.45 ? 3 : 13; // rocky peaks
   if (h >= 27) return 13; // snow on high ground
-  if (h <= 13) return 7;  // sand in low areas
+  if (biomeAt(x, z) === 'desert') return 7; // desert sand (no trees: grass only)
   if (fbm(x * 0.06 + 500, z * 0.06 - 500, 2, 37) > 0.74) return 14; // gravel patches
   return 1; // grass
+}
+// 148 shared underground: caves + lava pockets + ores. genBlock and
+// buildChunkData MUST agree, so both call this.
+function undergroundBlock(x, y, z, h, surf) {
+  if (y >= h - 3) return surf === 7 ? 7 : 2; // dirt (sand under beaches)
+  // Caves: 3D-ish noise tunnels, never breaching the surface skin.
+  if (y >= 3 && y <= h - 5 && Math.hypot(x, z) > 10) {
+    const cave = fbm(x * 0.055 + y * 0.045, z * 0.055 - y * 0.03, 3, 79) +
+      0.35 * fbm(x * 0.16 - y * 0.1, z * 0.16 + y * 0.08, 2, 83);
+    if (cave > 1.02) return 0;
+  }
+  if (y <= 3 && fbm(x * 0.14 + 2000, z * 0.14 - 2000, 2, 89) > 0.78)
+    return 20; // deep lava pockets (mine carefully)
+  if (hash3(x, y, z, 41) < 0.025) return 14;
+  if (hash3(x, y, z, 42) < 0.012) return 10;
+  if (y <= 5 && hash3(x, y, z, 45) < 0.0016) return 46;
+  if (y <= 8 && hash3(x, y, z, 46) < 0.003) return 52;
+  if (y <= 9 && hash3(x, y, z, 47) < 0.004) return 149;
+  if (y <= 8 && hash3(x, y, z, 49) < 0.0012) return 180;
+  if (y <= 10 && hash3(x, y, z, 50) < 0.005) return 199;
+  if (y <= 11 && hash3(x, y, z, 44) < 0.005) return 39;
+  if (hash3(x, y, z, 43) < 0.010) return 34;
+  return 3;
 }
 
 // Trees: one candidate column per 6x6 cell (deterministic, decent spacing).
@@ -717,26 +774,97 @@ function leafAt(tx, tz, x, y, z) {
   return false;
 }
 
+// 148 structures: one candidate per 72x72 cell (hut / ruin / well),
+// deterministic from seed, flat dry land only, clear of spawn.
+// structureBlock returns -1 for "no structure here", else the block
+// id (0 = cleared interior). genBlock and buildChunkData both use it.
+const STRUCTURE_CELL = 72;
+function structureInCell(cx, cz) {
+  if (hash2(cx, cz, 901) > 0.62) return null;
+  const sx = cx * STRUCTURE_CELL + 12 + Math.floor(hash2(cx, cz, 902) * 44);
+  const sz = cz * STRUCTURE_CELL + 12 + Math.floor(hash2(cx, cz, 903) * 44);
+  if (Math.hypot(sx, sz) < 36) return null; // keep spawn wilderness
+  const baseY = terrainHeight(sx, sz);
+  if (baseY < 14 || baseY > 24) return null; // dry, not peaks
+  for (const [dx, dz] of [[-4, -4], [4, -4], [-4, 4], [4, 4], [0, -4], [0, 4]])
+    if (Math.abs(terrainHeight(sx + dx, sz + dz) - baseY) > 2) return null;
+  if (lavaPoolAt(sx, sz, baseY)) return null;
+  const kind = ['hut', 'ruin', 'well'][Math.floor(hash2(cx, cz, 904) * 3)];
+  return { sx, sz, baseY, kind };
+}
+function structureNear(x, z, radius = 24) {
+  const cx = Math.floor(x / STRUCTURE_CELL), cz = Math.floor(z / STRUCTURE_CELL);
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+    const st = structureInCell(cx + dx, cz + dz);
+    if (st && Math.hypot(st.sx - x, st.sz - z) <= radius) return st;
+  }
+  return null;
+}
+function structureBlock(x, y, z) {
+  const st = structureNear(x, z, 8);
+  if (!st) return -1;
+  const dx = x - st.sx, dz = z - st.sz, dy = y - st.baseY;
+  const adx = Math.abs(dx), adz = Math.abs(dz);
+  if (st.kind === 'well') {
+    if (adx > 2 || adz > 2 || dy < -1 || dy > 4) return -1;
+    if (dy === -1) return 10;
+    if (dy === 0) return (adx === 2 || adz === 2) ? 10 : 16; // water centre
+    if (dy === 1) return (adx === 2 && adz === 2) ? 4 : -1;  // posts
+    if (dy === 2) return (adx === 2 && adz === 2) ? 4 : -1;
+    if (dy === 3) return (adx <= 2 && adz <= 2 && (adx === 2 || adz === 2)) ? 113 : -1;
+    return -1;
+  }
+  if (st.kind === 'ruin') {
+    if (adx > 3 || adz > 3 || dy < -1 || dy > 4) return -1;
+    if (dy === -1) return 161;
+    if (dy === 0) return (adx === 3 || adz === 3) ? 161 : -1; // floor ring
+    const wall = adx === 3 || adz === 3;
+    if (wall && dy <= 3) {
+      if (dz === 3 && dx === 0 && dy <= 2) return 0; // doorway gap
+      const hsh = hash3(x, y, z, 907);
+      if (hsh < 0.18 + dy * 0.14) return 0; // crumbled
+      return hsh < 0.45 ? 188 : hsh < 0.62 ? 189 : 161; // mossy/cracked/brick
+    }
+    if (dx === 0 && dz === 0 && dy === 1) return 12; // glow heart
+    if (dx === 2 && dz === -2 && dy === 1) return 100; // chest
+    if (adx <= 2 && adz <= 2 && dy >= 1) return 0; // cleared interior
+    return -1;
+  }
+  // hut 7x5, door on +z
+  if (adx > 3 || adz > 2 || dy < -2 || dy > 5) return -1;
+  if (dy === -2 || dy === -1) return (adx === 3 || adz === 2) ? 10 : -1;
+  if (dy === 0) return 5; // plank floor
+  if (dy >= 1 && dy <= 3) {
+    const wall = adx === 3 || adz === 2;
+    if (!wall) {
+      if (dy === 1 && dx === -2 && dz === -1) return 99;  // bed
+      if (dy === 1 && dx === 2 && dz === -1) return 36;   // furnace
+      if (dy === 1 && dx === 2 && dz === 1) return 100;   // chest
+      if (dy === 1 && dx === -2 && dz === 1) return 15;   // crafting table
+      if (dy === 2 && dx === 0 && dz === -1) return 38;   // torch
+      return 0;
+    }
+    if (dz === 2 && dx === 0 && dy <= 2) return dy === 1 ? 101 : 103; // door
+    if (dy === 2 && ((adz === 2 && adx === 2) || (adx === 3 && dz === 0)))
+      return 8; // glass windows
+    return (adx === 3 && adz === 2) ? 4 : 5; // log corners, plank walls
+  }
+  if (dy === 4) return (adx === 3 || adz === 2) ? 113 : 5; // roof edge slab
+  if (dy === 5) return adz === 0 ? 115 : -1; // ridge
+  return -1;
+}
+
 // Pure procedural block (no edits overlay). Deterministic from SEED.
 function genBlock(x, y, z) {
   if (y < 0) return 11;
   if (y >= WORLD_HEIGHT) return 0;
   if (y === 0) return 11; // bedrock floor
+  const sb = structureBlock(x, y, z);
+  if (sb >= 0) return sb; // 148 structures override terrain/trees
   const h = terrainHeight(x, z);
-  if (y < h) {
-    if (y >= h - 3) return surfaceBlock(x, z, h) === 7 ? 7 : 2; // dirt (sand under beaches)
-    if (hash3(x, y, z, 41) < 0.025) return 14; // gravel pockets underground
-    if (hash3(x, y, z, 42) < 0.012) return 10; // occasional cobblestone
-    if (y <= 5 && hash3(x, y, z, 45) < 0.0016) return 46; // diamond ore, very deep+rare (Minecraft)
-    if (y <= 8 && hash3(x, y, z, 46) < 0.003) return 52; // gold ore, deep (Minecraft)
-    if (y <= 9 && hash3(x, y, z, 47) < 0.004) return 149; // lapis ore, deep (Minecraft)
-    if (y <= 8 && hash3(x, y, z, 49) < 0.0012) return 180; // emerald ore, deep+rare (Minecraft)
-    if (y <= 10 && hash3(x, y, z, 50) < 0.005) return 199; // redstone ore, deep (Minecraft)
-    if (y <= 11 && hash3(x, y, z, 44) < 0.005) return 39; // iron ore, deep only (Minecraft)
-    if (hash3(x, y, z, 43) < 0.010) return 34; // coal ore veins (Minecraft)
-    return 3; // stone
-  }
+  if (y < h) return undergroundBlock(x, y, z, h, surfaceBlock(x, z, h));
   if (y === h) return surfaceBlock(x, z, h);
+  if (y <= SEA_LEVEL) return 16; // 148 real sea/lake/river water
   // Sugar cane on shores (Minecraft): sparse stalks on sand/grass at
   // water level, deterministic so both gen paths agree.
   if (y === h + 1 && h >= 11 && h <= 13 && [1, 7].includes(surfaceBlock(x, z, h)) &&
@@ -918,19 +1046,11 @@ export function createWorld(opts = {}) {
         const h = terrainHeight(x, z);
         const surf = surfaceBlock(x, z, h);
         data[idx(lx, 0, lz)] = 11;
-        for (let y = 1; y < h; y++) {
-          data[idx(lx, y, lz)] = y >= h - 3
-            ? (surf === 7 ? 7 : 2)
-            : (hash3(x, y, z, 41) < 0.025 ? 14 : (hash3(x, y, z, 42) < 0.012 ? 10
-              : (y <= 5 && hash3(x, y, z, 45) < 0.0016 ? 46
-              : (y <= 8 && hash3(x, y, z, 46) < 0.003 ? 52
-              : (y <= 9 && hash3(x, y, z, 47) < 0.004 ? 149
-              : (y <= 8 && hash3(x, y, z, 49) < 0.0012 ? 180
-              : (y <= 10 && hash3(x, y, z, 50) < 0.005 ? 199
-              : (y <= 11 && hash3(x, y, z, 44) < 0.005 ? 39
-              : (hash3(x, y, z, 43) < 0.010 ? 34 : 3)))))))));
-        }
+        for (let y = 1; y < h; y++)
+          data[idx(lx, y, lz)] = undergroundBlock(x, y, z, h, surf);
         data[idx(lx, h, lz)] = surf;
+        for (let y = h + 1; y <= SEA_LEVEL; y++)
+          data[idx(lx, y, lz)] = 16; // 148 sea/lake/river water
         if (h >= 11 && h <= 13 && (surf === 1 || surf === 7) &&
             hash3(x, h + 1, z, 48) < 0.03 && !isTreeAt(x, z) && h + 1 < WORLD_HEIGHT)
           data[idx(lx, h + 1, lz)] = 152; // sugar cane shore stalk (genBlock agrees)
@@ -959,6 +1079,27 @@ export function createWorld(opts = {}) {
           for (let y = th + 1; y <= top && y < WORLD_HEIGHT; y++) data[idx(lx, y, lz)] = 4;
         }
       }
+    }
+    // 148 structures stamped over terrain/trees (edits still win).
+    {
+      const seen = new Set();
+      for (let gx = x0 - 8; gx < x0 + CHUNK_SIZE + 8; gx += 8)
+        for (let gz = z0 - 8; gz < z0 + CHUNK_SIZE + 8; gz += 8) {
+          const st = structureNear(gx, gz, 12);
+          if (!st || seen.has(st.sx + ',' + st.sz)) continue;
+          seen.add(st.sx + ',' + st.sz);
+          for (let x = st.sx - 4; x <= st.sx + 4; x++)
+            for (let z = st.sz - 4; z <= st.sz + 4; z++) {
+              const lx = x - x0, lz = z - z0;
+              if (lx < 0 || lx >= CHUNK_SIZE || lz < 0 || lz >= CHUNK_SIZE) continue;
+              for (let y = st.baseY - 2; y <= st.baseY + 5; y++) {
+                if (y < 1 || y >= WORLD_HEIGHT) continue;
+                const sb = structureBlock(x, y, z);
+                if (sb >= 0) { data[idx(lx, y, lz)] = sb;
+                  if (sb && y > maxY) maxY = y; }
+              }
+            }
+        }
     }
     // Player edits overlay wins over generation.
     const m = editsByChunk.get(chunkKey(cx, cz));
@@ -3923,6 +4064,7 @@ export function createWorld(opts = {}) {
     getBlock, topBlockAt, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater, flowAt, fluidLevel, fluidHeight,
     waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size, waterSims, lavaSims, radius: (renderDistance + 1) * CHUNK_SIZE }),
     groundHeight, floorHeight, spawnPoint, safeSpawnNear, isSpawnSafe,
+    biomeAt, structureNear, SEA_LEVEL,
     oceanAt, oceanTop, OCEAN_SURFACE,
     raycastBlock, pointInShape, pickBoxes, resolveMovement, markDirtyAround,
     collide: resolveMovement, // alias
