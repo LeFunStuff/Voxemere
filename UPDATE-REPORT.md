@@ -1,3 +1,15 @@
+## 0.0.0.229 — quality overhaul LXIV: settings save triggers
+
+- Probe-confirmed: the settings change-to-save trigger
+  list (138/214) omitted music volume, the avatar
+  colour/accessory controls and the pause panel's
+  sensitivity/volume/mute controls — changing them wrote
+  localStorage but did not prompt-save/sync until the 5s
+  periodic save or a tab hide, unlike SFX volume which
+  saved at once. The list now covers every settings
+  control that fires change.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.228 — quality overhaul LXIII: chat sent-history
 
 - Probe-confirmed: ArrowUp in chat recalled nothing (no
