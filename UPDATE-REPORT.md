@@ -1,3 +1,18 @@
+## 0.0.0.198 — quality overhaul XXXIII: Tab ownership
+
+- Probe-confirmed: Tab belonged to the player list
+  everywhere — ui.js preventDefaults it with no menu/panel
+  guard, so in the menu Tab never moved focus (stuck on the
+  Settings button) and behind Settings holding Tab opened
+  the player list over the panel; same behind chat, the
+  inventory and station panels. A shell capture guard now
+  stops Tab reaching ui.js in those states without
+  preventDefault, so focus navigation works again. Plain
+  in-game Tab still opens the list, and editable fields are
+  exempt (chat autocomplete Tab, form navigation).
+- No Jade files touched (index.html shell only; ui.js Tab
+  handler itself unchanged).
+
 ## 0.0.0.197 — quality overhaul XXXII: brew/carto panel ownership
 
 - Probe-confirmed: the brewing stand and cartography table
