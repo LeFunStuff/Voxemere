@@ -1,3 +1,16 @@
+## 0.0.0.228 — quality overhaul LXIII: chat sent-history
+
+- Probe-confirmed: ArrowUp in chat recalled nothing (no
+  sent history — the Minecraft staple for re-running
+  commands), and a whitespace-only submit left the spaces
+  in the box and in the saved draft, so reopening chat
+  restored them. Sent messages/commands now recall with
+  ArrowUp/Down (session-only, cap 50, consecutive dupes
+  skipped, in-progress draft stashed and restored;
+  autocomplete keeps the arrows while suggestions show),
+  and an empty/whitespace submit clears box and draft.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.227 — quality overhaul LXII: anvil Enter rename
 
 - Probe-confirmed: typing a name at the anvil and pressing
