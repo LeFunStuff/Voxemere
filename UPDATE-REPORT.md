@@ -1,3 +1,16 @@
+## 0.0.0.181 — quality overhaul XVI: uncaught-error trap
+
+- Probe-confirmed: an uncaught error and an unhandled
+  rejection were completely silent — no banner, no chat
+  line, no save flush. The frame loop reschedules first,
+  so the game can look frozen or half-broken with unsaved
+  progress at risk and the player none the wiser. Both are
+  trapped now: saves flush once (player/inventory/drops/
+  boats, when in-world) and a dismissible banner names the
+  glitch, counts repeats, and offers Reload. Benign
+  ResizeObserver loop notices are ignored.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.180 — quality overhaul XV: two-tab save warning
 
 - Probe-confirmed: Voxemere open in two tabs warned
