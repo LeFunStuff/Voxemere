@@ -1,3 +1,16 @@
+## 0.0.0.174 — quality overhaul IX: save-import size gate
+
+- Probe-confirmed: a 48MB "save" file was read and
+  JSON.parsed whole before importData's entry/total caps
+  ever ran — seconds of jank in headless, an OOM risk on a
+  phone for anything bigger. Imports over 16MB are refused
+  on file size before a byte is read (a real export fits
+  localStorage quota; importData caps content at 8M chars),
+  with a text-length belt after reading.
+- The import file input resets, so re-picking the same
+  file after a failure actually retries.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.173 — quality overhaul VIII: custom skin upload
 
 - Probe-confirmed: uploading a 7.7MB photo stored the full
