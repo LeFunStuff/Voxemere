@@ -1,3 +1,17 @@
+## 0.0.0.200 — quality overhaul XXXV: panel activation ownership
+
+- Probe-confirmed: activation leaked behind panels two ways
+  194 missed. Hotbar taps: slot 7 selected behind Settings,
+  slot 4 behind chat, and the ··· button could open the
+  inventory behind either. Focused buttons: a HUD button
+  that kept focus after a click (fullscreen) re-activated on
+  Enter behind the inventory and Settings, and on Space
+  behind Settings. Hotbar slot/··· now stand down while a
+  panel, chat or the inventory owns the screen, and
+  Enter/Space on a button outside the owning panel does
+  nothing there; the panel's own buttons keep working.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.199 — quality overhaul XXXIV: context menu in fields
 
 - Probe-confirmed: the blanket contextmenu block also killed
