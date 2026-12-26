@@ -825,6 +825,7 @@ export function createWorld(opts = {}) {
   const queued = new Set();
   let lastPlayerChunk = null;
   let meshMsEma = 0, streamDeferred = 0; // 130 streaming diagnostics
+  let meshJob = null, meshSlices = 0, meshSliceMaxMs = 0; // 131 sliced meshing
 
   function buildChunkData(cx, cz) {
     const data = new Uint8Array(CHUNK_SIZE * CHUNK_SIZE * WORLD_HEIGHT);
@@ -1112,7 +1113,7 @@ export function createWorld(opts = {}) {
     return true;
   }
 
-  function meshChunk(chunk) {
+  function* meshChunk(chunk) { // 131: generator — scheduler slices it
     if (!scene) { chunk.dirty = false; return; }
     const { cx, cz, data } = chunk;
     const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE;
@@ -1193,7 +1194,9 @@ export function createWorld(opts = {}) {
       colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)] = top;
     }
     const yTop = Math.min(chunk.maxY ?? WORLD_HEIGHT - 1, WORLD_HEIGHT - 1);
+    yield; // 131 slice: glow/colTop setup done
     for (let y = 0; y <= yTop; y++) {
+      if (y > 0 && y % 4 === 0) yield; // 131 slice per 4 y-rows
       for (let lz = 0; lz < CHUNK_SIZE; lz++) {
         for (let lx = 0; lx < CHUNK_SIZE; lx++) {
           const idx = (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
@@ -1954,7 +1957,8 @@ export function createWorld(opts = {}) {
         indices[iCount++] = ndx; indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2;
       };
       let decorCount = 0;
-      for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+      yield; // 131 slice before decor
+      for (let lz = 0; lz < CHUNK_SIZE; lz++) { if (lz % 4 === 0) yield; for (let lx = 0; lx < CHUNK_SIZE; lx++) {
         if (decorCount >= 110) break; // hard cap: phone triangle budget
         const top = colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)];
         if (top < 0 || top >= WORLD_HEIGHT - 1) continue;
@@ -1996,8 +2000,9 @@ export function createWorld(opts = {}) {
           quad(lx + ox, top + 1.30, lz + oz, 1, 0, 0.16, 0.20, 13, c[0], c[1], c[2], 1.15);
           quad(lx + ox, top + 1.30, lz + oz, 0, 1, 0.16, 0.20, 13, c[0], c[1], c[2], 1.15);
         }
-      }
+      } }
     }
+    yield; // 131 slice before geometry upload
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(positions.slice(0, vCount * 3), 3));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals.slice(0, vCount * 3), 3));
@@ -2019,9 +2024,13 @@ export function createWorld(opts = {}) {
       chunk.mesh.updateMatrix();
       scene.add(chunk.mesh);
     }
-    chunk.dirty = false;
+    // 131: only clear dirty if no edit landed while we were sliced;
+    // the scheduler captured dirtyGen when the job started.
+    if ((chunk.dirtyGen || 0) === (chunk._meshGen ?? -1)) chunk.dirty = false;
     chunk.fluidDirty = false;
-    meshWater(chunk); meshWater(chunk, 16, 17, waterMaterial, 'waterMesh', waterThrough, waterLevels, 8);
+    yield; // 131 slice before fluid meshes
+    meshWater(chunk, 16, 17, waterMaterial, 'waterMesh', waterThrough, waterLevels, 8);
+    yield;
     meshWater(chunk, 20, 21, lavaMaterial, 'lavaMesh', lavaThrough, lavaLevels, 4);
   }
 
@@ -2035,6 +2044,14 @@ export function createWorld(opts = {}) {
   function meshWater(chunk, srcId, flowId, mat, meshKey, through, levels, maxLevel) {
     if (!scene || !mat) return;
     const { cx, cz, data } = chunk;
+    // 131: dry chunk + no existing fluid mesh = nothing to do; the
+    // full 12k-cell scan ran twice per remesh regardless.
+    if (!chunk[meshKey]) {
+      let any = false;
+      for (let i = 0; i < data.length; i++)
+        if (data[i] === srcId || data[i] === flowId) { any = true; break; }
+      if (!any) return;
+    }
     const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE;
     const pos = [], nor = [], idx = [];
     const at = (lx, y, lz) => (lx >= 0 && lx < CHUNK_SIZE && lz >= 0 && lz < CHUNK_SIZE && y >= 0 && y < WORLD_HEIGHT)
@@ -2129,7 +2146,7 @@ export function createWorld(opts = {}) {
       targets.push([cx + (lx === 0 ? -1 : 1), cz + (lz === 0 ? -1 : 1)]);
     for (const [tx, tz] of targets) {
       const c = chunks.get(chunkKey(tx, tz));
-      if (c) c.dirty = true;
+      if (c) { c.dirty = true; c.dirtyGen = (c.dirtyGen || 0) + 1; }
     }
   }
   // Fluid-only remesh (0.0.0.106): level changes never affect solid
@@ -2422,7 +2439,7 @@ export function createWorld(opts = {}) {
       if (!dirty.has(chunkKey(cx, cz)))
         for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
           const dk = chunkKey(cx + dx, cz + dz);
-          if (!dirty.has(dk)) { dirty.add(dk); const n = chunks.get(dk); if (n) n.dirty = true; }
+          if (!dirty.has(dk)) { dirty.add(dk); const n = chunks.get(dk); if (n) { n.dirty = true; n.dirtyGen = (n.dirtyGen || 0) + 1; } }
         }
       if (queueDbCells) queueDb(x, y, z, b, opRev, opActor); // coalesced batched upsert
       count++;
@@ -2514,7 +2531,7 @@ export function createWorld(opts = {}) {
       if (!dirty.has(chunkKey(cx, cz)))
         for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
           const dk = chunkKey(cx + dx, cz + dz);
-          if (!dirty.has(dk)) { dirty.add(dk); const n = chunks.get(dk); if (n) n.dirty = true; }
+          if (!dirty.has(dk)) { dirty.add(dk); const n = chunks.get(dk); if (n) { n.dirty = true; n.dirtyGen = (n.dirtyGen || 0) + 1; } }
         }
       if (queueDbCells) queueDb(x, y, z, b, opRev, opActor);
       count++;
@@ -3367,6 +3384,7 @@ export function createWorld(opts = {}) {
     // Unload far chunks (edits overlay + procedural gen make this lossless).
     for (const [k, c] of [...chunks]) {
       if (Math.max(Math.abs(c.cx - pcx), Math.abs(c.cz - pcz)) > renderDistance + 1) {
+        if (meshJob && meshJob.chunk === c) meshJob = null; // 131
         if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); } if (c.waterMesh) { scene && scene.remove(c.waterMesh); c.waterMesh.geometry.dispose(); } if (c.lavaMesh) { scene && scene.remove(c.lavaMesh); c.lavaMesh.geometry.dispose(); }
         chunks.delete(k);
       }
@@ -3384,7 +3402,10 @@ export function createWorld(opts = {}) {
       ensureRegionsAround(pcx, pcz);
     }
     const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    const budgetMs = 2.5; // 127/130: streaming budget per frame
+    const budgetMs = Math.max(2.5, Math.min(10, (dt || 0.016) * 250));
+    // 131: budget scales with frame interval (60fps~4ms, 30fps~8ms,
+    // crowd low-FPS up to 10ms) — fixed 2.5ms starved streaming at
+    // low FPS, which is when holes hurt most.
     const elapsed = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
     // 130 scheduler: dirty chunks nearest-first (edited chunks with
     // a live mesh before brand-new terrain at the same distance),
@@ -3399,13 +3420,40 @@ export function createWorld(opts = {}) {
     dirtyList.sort((a, b) =>
       ((a.cx - pcx) ** 2 + (a.cz - pcz) ** 2 + (a.mesh ? 0 : 0.5)) -
       ((b.cx - pcx) ** 2 + (b.cz - pcz) ** 2 + (b.mesh ? 0 : 0.5)));
+    // 131 sliced meshing: drive one generator job per chunk inside
+    // the budget (hole chunks get a bigger slice so terrain appears
+    // fast; remeshes of visible chunks slice thin so edits never
+    // spike a frame). The active job always continues first — its
+    // scratch buffers are the shared ones, so jobs never interleave.
     let rebuilt = 0;
-    for (const c of dirtyList) {
-      if (rebuilt >= 1 && elapsed() > budgetMs) break;
-      const m0 = elapsed();
-      meshChunk(c);
-      meshMsEma = meshMsEma * 0.8 + (elapsed() - m0) * 0.2;
+    if (meshJob && chunks.get(chunkKey(meshJob.chunk.cx, meshJob.chunk.cz)) !== meshJob.chunk)
+      meshJob = null; // chunk unloaded mid-slice: abandon, no orphan mesh
+    // Drive the ACTIVE job first regardless of this frame's sort
+    // order (player movement re-sorts dirtyList; gating the active
+    // job on being first deadlocked streaming — 131 test catch).
+    // Only when no job is active do we pick the nearest dirty chunk.
+    while (true) {
+      if (!meshJob) {
+        const c = dirtyList.find((d) => d.dirty);
+        if (!c) break;
+        c._meshGen = c.dirtyGen || 0;
+        meshJob = { chunk: c, gen: meshChunk(c), t0: elapsed() };
+      }
+      const c = meshJob.chunk;
+      const sliceBudget = c.mesh ? budgetMs : budgetMs * 1.6;
+      let done = false;
+      while (!done) {
+        const s0 = elapsed();
+        done = meshJob.gen.next().done;
+        meshSlices++;
+        meshSliceMaxMs = Math.max(meshSliceMaxMs * 0.98, elapsed() - s0);
+        if (!done && elapsed() > sliceBudget) break;
+      }
+      if (!done) break; // resume next frame, still first in line
+      meshMsEma = meshMsEma * 0.8 + (elapsed() - meshJob.t0) * 0.2;
+      meshJob = null;
       rebuilt++;
+      if (elapsed() > budgetMs) break;
     }
     // Fluid-only remeshes, only inside leftover budget.
     let fluidRebuilt = 0;
@@ -3495,6 +3543,8 @@ export function createWorld(opts = {}) {
       edits: edits.size, pendingDb: pendingDb.size, dirtyDb: dirtyDb.size, localOnly: localOnlyEdits.size,
       regionsFetched: fetchedRegions.size, renderDistance,
       meshMs: Math.round(meshMsEma * 10) / 10, streamDeferred,
+      meshSlices, meshSliceMaxMs: Math.round(meshSliceMaxMs * 10) / 10,
+      meshActive: Boolean(meshJob),
       dirtyChunks: [...chunks.values()].filter((c) => c.dirty).length,
     }),
     dispose,
