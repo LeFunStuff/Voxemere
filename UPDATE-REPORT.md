@@ -1,3 +1,19 @@
+## 0.0.0.149 — layering, ocean placeholder, save/export fixes
+
+- Layering scale fixed: vignette/underwater/damage/fire filters now
+  sit below the HUD (z 3–6; damage was 60, fire 55 — both washed
+  over the GUI). Water filter tints the world only.
+- Ocean placeholder plane now has a hole over loaded chunks (real
+  water blocks own the near field), edge + horizon fade, calmer
+  sparkle; it no longer floods dry low land or doubles block water.
+- Account save (Violet failed on 147, Jade fine): auth/RLS errors
+  (401/403/42501/PGRST301) refresh the session and retry once;
+  profile username-taken (23505) retries with a suffixed name;
+  nested non-finite values sanitised out of the payload.
+- Export save: anchor appended to DOM, blob URL kept 2 minutes,
+  visible fallback download link + Copy save JSON button in
+  Settings (detached-anchor click was ignored on mobile).
+
 # Voxemere 0.0.0.148 — water/lava bodies, terrain/structure gen, entity spawning
 
 Azure: ocean water/lava bodies, terrain/structure generation,
