@@ -1,3 +1,15 @@
+## 0.0.0.250 — quality overhaul LXXXV: clearing auth fields forgets
+
+- Probe-confirmed on 245: typing a username/email
+  remembered them (232/242), but clearing both fields
+  stored nothing — the remembered values resurrected
+  on the next reload, so there was no way to make the
+  form forget on a shared device. Clearing a field now
+  removes its remembered value on input and on change
+  (password still never stored; a signed-in profile
+  name is untouched).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.249 — quality overhaul LXXXIV: catalogue opens on chosen tab
 
 - Probe-confirmed on 245: with a Custom skin chosen,
