@@ -108,7 +108,7 @@ function persistSeed() {
     JSON.stringify({ seed: currentSeed, epoch: resetEpoch })); } catch {}
 }
 export const WORLD_ID = 'main'; // future world/dimension column value (unused in queries yet)
-export const WORLD_HEIGHT = 48;
+export const WORLD_HEIGHT = 64; // 150: was 48 — roofs/builds hit the ceiling
 export const CHUNK_SIZE = 16;
 const REGION_CHUNKS = 8; // 128x128 blocks per DB fetch region
 const DEFAULT_RENDER_DISTANCE = 4;
@@ -645,6 +645,11 @@ export function terrainHeight(x, z) {
   const continent = remap(fbm(x * 0.008 + 100, z * 0.008 - 100, 4, 11));
   const hills = remap(fbm(x * 0.03 - 50, z * 0.03 + 50, 3, 23));
   let raw = 7 + continent * 19 + hills * 7; // ~7..33, median ~20
+  // 150 mountains: high-continent areas rise into the new build
+  // headroom (peaks ~44), fading in beyond 70 blocks so spawn and
+  // the island ring keep their shape.
+  const mtn = smooth(clamp((continent - 0.70) / 0.30, 0, 1));
+  raw += mtn * mtn * 17 * smooth(clamp((Math.hypot(x, z) - 70) / 60, 0, 1));
   // 148 rivers + lakes: carve channels/basins down to sea level so
   // real water bodies thread through land and connect to the ocean
   // (was: one fake ocean plane, no inland water at all).
@@ -690,8 +695,8 @@ function surfaceBlock(x, z, h) {
   if (h < SEA_LEVEL) // seabed: sand with gravel patches
     return fbm(x * 0.08 + 500, z * 0.08 - 500, 2, 37) > 0.68 ? 14 : 7;
   if (h <= 13) return 7;  // sand shores
-  if (h >= 30) return hash3(x, h, z, 39) < 0.45 ? 3 : 13; // rocky peaks
-  if (h >= 27) return 13; // snow on high ground
+  if (h >= 38) return hash3(x, h, z, 39) < 0.45 ? 3 : 13; // 150 rocky peaks
+  if (h >= 33) return 13; // 150 snow line raised with mountains
   if (biomeAt(x, z) === 'desert') return 7; // desert sand (no trees: grass only)
   if (fbm(x * 0.06 + 500, z * 0.06 - 500, 2, 37) > 0.74) return 14; // gravel patches
   return 1; // grass
@@ -2371,9 +2376,12 @@ export function createWorld(opts = {}) {
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs.slice(0, vCount * 2), 2));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(colours.slice(0, vCount * 3), 3));
     geo.setIndex(new THREE.BufferAttribute(indices.slice(0, iCount), 1));
+    // 150 tighter sphere (chunk maxY, not full world height) so
+    // frustum culling actually rejects off-screen chunks.
+    const bsTop = Math.max(8, (chunk.maxY ?? 24) + 2);
     geo.boundingSphere = new THREE.Sphere(
-      new THREE.Vector3(CHUNK_SIZE / 2, WORLD_HEIGHT / 2, CHUNK_SIZE / 2),
-      Math.hypot(CHUNK_SIZE, WORLD_HEIGHT, CHUNK_SIZE) / 2);
+      new THREE.Vector3(CHUNK_SIZE / 2, bsTop / 2, CHUNK_SIZE / 2),
+      Math.hypot(CHUNK_SIZE, bsTop, CHUNK_SIZE) / 2);
     if (chunk.mesh) {
       chunk.mesh.geometry.dispose();
       chunk.mesh.geometry = geo;
@@ -2481,15 +2489,16 @@ export function createWorld(opts = {}) {
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
     geo.setIndex(idx);
+    const bsTop2 = Math.max(8, (chunk.maxY ?? 24) + 2); // 150 culling
     geo.boundingSphere = new THREE.Sphere(
-      new THREE.Vector3(CHUNK_SIZE / 2, WORLD_HEIGHT / 2, CHUNK_SIZE / 2),
-      Math.hypot(CHUNK_SIZE, WORLD_HEIGHT, CHUNK_SIZE) / 2);
+      new THREE.Vector3(CHUNK_SIZE / 2, bsTop2 / 2, CHUNK_SIZE / 2),
+      Math.hypot(CHUNK_SIZE, bsTop2, CHUNK_SIZE) / 2);
     if (chunk[meshKey]) { chunk[meshKey].geometry.dispose(); chunk[meshKey].geometry = geo; chunk[meshKey].material = mat; }
     else {
       chunk[meshKey] = new THREE.Mesh(geo, mat);
       chunk[meshKey].position.set(x0, 0, z0);
       chunk[meshKey].matrixAutoUpdate = false; chunk[meshKey].updateMatrix();
-      chunk[meshKey].renderOrder = 3; chunk[meshKey].frustumCulled = false;
+      chunk[meshKey].renderOrder = 3; // 150: frustumCulled stays true (was false)
       scene.add(chunk[meshKey]);
     }
   }
