@@ -1,3 +1,22 @@
+## 0.0.0.155 — remote payload hardening
+
+- Peer state packets are validated at the door: missing/NaN or
+  absurd positions are dropped (last good remote kept) instead of
+  throwing in the broadcast handler or poisoning the remote with
+  NaN (lerp/locator/map) forever.
+- Remote username (24 chars, control chars stripped), version,
+  gamemode (allowlist), facing/speed/velY/pitch, held item id,
+  locator colour (hex only), health and ping are all cleaned or
+  clamped; respawn positions and block-pop cells must be finite.
+- Received chat now matches the sender's own 180-char cap (peer
+  text was unbounded and persisted x50 into localStorage), and
+  addChatMessage bounds name/text on every path.
+- Online panel repaints when a locator colour or the list
+  objective changes (its change signature ignored both).
+- Displayed version was stuck at 0.0.0.148 (title, menu, footer,
+  version-tag — batch bumps only touched the JS constants); all
+  displays now sync from __VOX_VERSION at boot.
+
 ## 0.0.0.154 — spawn criteria + worldspawn commands
 
 - Spawn criteria tightened (Azure): support must be a solid FULL
