@@ -1,3 +1,14 @@
+## 0.0.0.231 — quality overhaul LXVI: craftable-only persists
+
+- Probe-confirmed: the Crafting tab's Craftable only
+  toggle reset on every reload and travelled in neither
+  account settings sync nor save export/import, unlike
+  every other toggle. It persists locally now, rides
+  collect/apply settings, exports/imports with the same
+  0/1 whitelist as the other toggles, and prompt-saves
+  on change like the 229 list.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.230 — quality overhaul LXV: chat sent-history survives reload
 
 - Probe-confirmed: 228 ArrowUp recall was memory-only, so
