@@ -918,6 +918,7 @@ export function createWorld(opts = {}) {
 
   // ---- edits overlay -------------------------------------------------------
   const edits = new Map();        // "x,y,z" -> blockId
+  const groundCache = new Map();  // 157 "x,z" -> groundHeight (edit-invalidated)
   const editsByChunk = new Map(); // "cx,cz" -> Map("x,y,z" -> blockId)
   const editsByColumn = new Map(); // "x,z" -> Map(y -> blockId): map sampling
   // (0.0.0.114 audit) topBlockAt used to scan every edit in the chunk
@@ -987,6 +988,7 @@ export function createWorld(opts = {}) {
   function setOverlay(x, y, z, b) {
     const k = key3(x, y, z);
     edits.set(k, b);
+    groundCache.delete(x + ',' + z); // 157 column top may have moved
     const ck = chunkKey(Math.floor(x / CHUNK_SIZE), Math.floor(z / CHUNK_SIZE));
     let m = editsByChunk.get(ck);
     if (!m) { m = new Map(); editsByChunk.set(ck, m); }
@@ -2610,8 +2612,14 @@ export function createWorld(opts = {}) {
           const cx = px + dx, cz = pz + dz;
           // Same level first (bed/cave spawns stay underground), then
           // the floor under the preferred level, then the surface.
-          const ys = [py, Math.floor(floorHeight(cx, py + 1, cz)) + 1,
-            Math.floor(groundHeight(cx, cz)) + 1];
+          // 157 open-water columns (terrain under sea, no edits)
+          // cannot host a surface spawn: skip their column scans
+          // (the full ocean radius scan measured ~0.5s+).
+          const openWater = terrainHeight(cx, cz) < SEA_LEVEL &&
+            !editsByColumn.has(cx + ',' + cz);
+          const ys = openWater && py > SEA_LEVEL ? [py]
+            : [py, Math.floor(floorHeight(cx, py + 1, cz)) + 1,
+               Math.floor(groundHeight(cx, cz)) + 1];
           for (const cy of [...new Set(ys)]) {
             const fy = spawnCellFeet(cx, cy, cz);
             if (fy === null) continue;
@@ -2625,8 +2633,33 @@ export function createWorld(opts = {}) {
       }
       if (best) return { x: best.x, y: best.y, z: best.z };
     }
-    // Nothing legal in radius: above the surface, never inside terrain.
-    return { x: px + 0.5, y: groundHeight(px, pz) + 1.01, z: pz + 0.5 };
+    // 157 nothing legal in radius (open ocean / flooded build):
+    // widen coarsely to 128 before giving up — the old fallback
+    // returned seabed+1, i.e. spawning underwater and drowning,
+    // which breaks the strict spawn criteria.
+    // Coarse rings, nearest first, early exit (full-square scan
+    // measured 0.6-1.7s headless — a respawn hitch).
+    for (const R of [32, 48, 64, 96, 128]) {
+      if (R <= radius) continue;
+      let wide = null;
+      for (let d = -R; d <= R; d += 4)
+        for (const [dx, dz] of [[d, -R], [d, R], [-R, d], [R, d]]) {
+          const cx = px + dx, cz = pz + dz;
+          if (terrainHeight(cx, cz) < SEA_LEVEL &&
+              !editsByColumn.has(cx + ',' + cz)) continue; // open water
+          const cy = Math.floor(groundHeight(cx, cz)) + 1;
+          const fy = spawnCellFeet(cx, cy, cz);
+          if (fy === null || occupied(cx, fy, cz)) continue;
+          const score = dx * dx + dz * dz;
+          if (!wide || score < wide.score)
+            wide = { x: cx + 0.5, y: fy, z: cz + 0.5, score };
+        }
+      if (wide) return { x: wide.x, y: wide.y, z: wide.z };
+    }
+    // Still nothing (mid-ocean): surface, never the seabed — worst
+    // case you drop in and swim, you do not spawn drowning.
+    return { x: px + 0.5,
+      y: Math.max(groundHeight(px, pz), SEA_LEVEL) + 1.01, z: pz + 0.5 };
   }
   function spawnPoint(opts) {
     // 154: closest valid cell to 0,0,0's surface column.
@@ -2635,9 +2668,20 @@ export function createWorld(opts = {}) {
   }
   function groundHeight(x, z) {
     x = Math.floor(x); z = Math.floor(z);
-    for (let y = WORLD_HEIGHT - 1; y >= 0; y--) if (isSolid(x, y, z))
-      return y + ((BLOCKS[getBlock(x, y, z)]?.collisionHeight || 1) - 1); // fence top
-    return 0;
+    // 157 cached per column (invalidated in setOverlay/reset):
+    // the uncached 64-block scan ran per column in spawn search,
+    // mob/drop/shadow checks, and genBlock for unloaded columns.
+    const ck = x + ',' + z;
+    const hit = groundCache.get(ck);
+    if (hit !== undefined) return hit;
+    let out = 0;
+    for (let y = WORLD_HEIGHT - 1; y >= 0; y--) if (isSolid(x, y, z)) {
+      out = y + ((BLOCKS[getBlock(x, y, z)]?.collisionHeight || 1) - 1); // fence top
+      break;
+    }
+    if (groundCache.size > 20000) groundCache.clear();
+    groundCache.set(ck, out);
+    return out;
   }
   // Highest solid at or below y (the floor you are actually over — under
   // trees/roofs groundHeight is the canopy, which teleported drops/shadows).
@@ -4094,6 +4138,7 @@ export function createWorld(opts = {}) {
     resetEpoch = Math.max(resetEpoch, Number.isFinite(epoch) ? epoch : Date.now());
     persistSeed();
     edits.clear(); editsByChunk.clear(); editsByColumn.clear();
+    groundCache.clear(); // 157 new seed, new column tops
     editAt.clear(); editRev.clear(); dirtyDb.clear();
     localOnlyEdits.clear(); pendingDb.clear();
     if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
