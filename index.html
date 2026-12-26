@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.134</title>
+<title>Voxemere 0.0.0.135</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1759,6 +1759,12 @@ body.map-open #vox-dial{right:182px}
   body:not(.chat-open) #chat-box{background:transparent!important}
   #vox-ui-buttons{left:calc(var(--sal) + 60px)!important;right:auto!important;top:calc(var(--sat) + 8px)!important;transform:none!important}
   #vox-ui-buttons button{width:44px!important;height:44px!important}
+  /* 135 short-landscape menu: account panel fits the viewport and
+     scrolls internally (Avatar button was clipped at the edge) */
+  @media (orientation:landscape) and (max-height:520px){
+    .menu-account{max-height:calc(100dvh - 52px) !important;bottom:34px !important;
+      overscroll-behavior:contain}
+  }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1825,7 +1831,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.134</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.135</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1901,7 +1907,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.134</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.135</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1996,7 +2002,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.134 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.135 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2042,7 +2048,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.134';
+<script>window.__VOX_VERSION='0.0.0.135';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2067,7 +2073,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.134';
+const VOXEMERE_VERSION = '0.0.0.135';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2295,13 +2301,17 @@ for (let i = 0; i < (isTouchDevice ? 2 : 6); i++) { // 127: point lights tax eve
   const pl = new THREE.PointLight(0xffa845, 0, 15, 1.8);
   scene.add(pl); glowLights.push(pl);
 }
-let glowScanAt = 0;
+let glowScanAt = 0, glowScanCell = [1e9, 0, 1e9], glowScans = 0; // 135 scan cache
 function updateGlowLights(now) {
   if (!started || !world?.getBlock) return;
-  if (now - glowScanAt > ((typeof remotePlayers !== 'undefined' && remotePlayers.size >= 4) ? 1500 : 600)) { // 134 crowd-aligned
-    glowScanAt = now;
+  const _gx = Math.floor(player.pos.x), _gy = Math.floor(player.pos.y), _gz = Math.floor(player.pos.z);
+  const _moved = Math.abs(_gx - glowScanCell[0]) >= 3 ||
+    Math.abs(_gz - glowScanCell[2]) >= 3 || Math.abs(_gy - glowScanCell[1]) >= 4;
+  const _cadence = (typeof remotePlayers !== 'undefined' && remotePlayers.size >= 4) ? 1500 : 600; // 134
+  if ((_moved && now - glowScanAt > _cadence) || now - glowScanAt > 5000) { // 135
+    glowScanAt = now; glowScanCell = [_gx, _gy, _gz]; glowScans++;
     const found = [];
-    const px = Math.floor(player.pos.x), py = Math.floor(player.pos.y), pz = Math.floor(player.pos.z);
+    const px = _gx, py = _gy, pz = _gz;
     for (let x = px - 10; x <= px + 10; x++) for (let z = pz - 10; z <= pz + 10; z++)
       for (let y = py - 4; y <= py + 5; y++) {
         const b = world.getBlock(x, y, z);
@@ -2327,7 +2337,8 @@ function updateGlowLights(now) {
       + 0.05 * Math.sin(now * 0.047 + (pl.userData.seed || 0) * 2)) : 0; // flicker
   });
 }
-window.VoxLights = { glow: () => glowLights.map((l) => Math.round(l.intensity)) };
+window.VoxLights = { glow: () => glowLights.map((l) => Math.round(l.intensity)),
+  scans: () => glowScans }; // 135
 
 // Voxel terrain replaces the old flat baseplate (js/world.js, created below
 // once the player + multiplayer hooks exist).
@@ -2781,6 +2792,10 @@ const ARMOUR_TRIM_COLOURS = { leather: 0x6e4a28, iron: 0x8b939c, gold: 0xb57f14,
 const armourColour = (id) => ARMOUR_COLOURS[BLOCKS[id]?.armour?.material] ?? 0xd8dde3;
 function setCharacterArmour(ch, ids) {
   if (!ch?.armourMeshes) return;
+  // 135 fast path: unchanged ids (the per-frame case) allocate nothing
+  if (Array.isArray(ids) && ids.length === 4 && ch.armourIds &&
+      ids[0] === ch.armourIds[0] && ids[1] === ch.armourIds[1] &&
+      ids[2] === ch.armourIds[2] && ids[3] === ch.armourIds[3]) return;
   const clean = [0, 1, 2, 3].map((slot) => {
     const id = Array.isArray(ids) ? ids[slot] : 0;
     return (Number.isInteger(id) && BLOCKS[id]?.armour?.slot === slot) ? id : 0;
@@ -12209,19 +12224,25 @@ function updateVisual(dt) {
   // Unified animation: walk/run/jump/fall/crouch/fly/swim/swing/hurt/emote.
   player.squash += (0 - player.squash) * (1 - Math.exp(-10 * dt));
   const swimming = Boolean(player.swimming || player.crawling); // wading walks (0.0.0.121)
-  animateCharacter(localCharacter,{speed:hSpeed,grounded:player.grounded,velY:player.vel.y,
-    crouching,flying,swimming,sprinting,sitting:Boolean(player.ridingBoat),pitch:player.pitch,
-    blocking:typeof shieldBlock!=='undefined'&&shieldBlock.active,
-    bow:typeof bowDraw!=='undefined'&&bowDraw.active,
-    sleeping:typeof sleepState!=='undefined'&&sleepState.sleeping,
-    rowing:Boolean(player.ridingBoat&&Math.abs(player.ridingBoat.speed||0)>.3),
-    holding:Boolean(inventory.hotbar[inventory.selected]),
-    holdingOff:Boolean(inventory.offhand?.id),
-    blockingHand:typeof shieldBlock!=='undefined'?shieldBlock.hand:'main'},dt,performance.now());
+  { const _st = updateVisual._animState || (updateVisual._animState = {}); // 135 scratch
+    _st.speed = hSpeed; _st.grounded = player.grounded; _st.velY = player.vel.y;
+    _st.crouching = crouching; _st.flying = flying; _st.swimming = swimming;
+    _st.sprinting = sprinting; _st.sitting = Boolean(player.ridingBoat);
+    _st.pitch = player.pitch;
+    _st.blocking = typeof shieldBlock !== 'undefined' && shieldBlock.active;
+    _st.bow = typeof bowDraw !== 'undefined' && bowDraw.active;
+    _st.sleeping = typeof sleepState !== 'undefined' && sleepState.sleeping;
+    _st.rowing = Boolean(player.ridingBoat && Math.abs(player.ridingBoat.speed || 0) > .3);
+    _st.holding = Boolean(inventory.hotbar[inventory.selected]);
+    _st.holdingOff = Boolean(inventory.offhand?.id);
+    _st.blockingHand = typeof shieldBlock !== 'undefined' ? shieldBlock.hand : 'main';
+    animateCharacter(localCharacter, _st, dt, performance.now()); }
   localCharacter.body.scale.set(1 + player.squash * 0.35, 1 - player.squash * 0.45, 1 + player.squash * 0.35);
   setHeldItem(localCharacter, inventory.hotbar[inventory.selected] || 0);
   setOffhandItem(localCharacter, inventory.offhand?.id || 0);
-  setCharacterArmour(localCharacter, inventory.armour.map((s) => s?.id || 0));
+  { const _arm = updateVisual._armourIds || (updateVisual._armourIds = [0, 0, 0, 0]); // 135 scratch
+    for (let i = 0; i < 4; i++) _arm[i] = inventory.armour[i]?.id || 0;
+    setCharacterArmour(localCharacter, _arm); }
   player.walkCycle = localCharacter.anim.phase;
   updateViewmodel(dt);
   updatePoofs(dt); updatePops(dt);
@@ -12249,12 +12270,13 @@ function updateVisual(dt) {
     const sx = Math.round(player.pos.x / 4) * 4, sz = Math.round(player.pos.z / 4) * 4;
     const tb = Math.round(sunT * 240);
     const crowdShadow = remotePlayers.size >= 4 && isTouchDevice; // 133
-    const key = sx + ',' + sz + ',' + tb + ',' + (crowdShadow ? 'c' : 'n');
-    if (updateVisual._shadowKey !== key) {
+    if (updateVisual._shX !== sx || updateVisual._shZ !== sz ||
+        updateVisual._shT !== tb || updateVisual._shC !== crowdShadow) { // 135 numeric key
       const wantShadow = crowdShadow ? 512 : (isTouchDevice ? 1024 : 2048);
       if (sun.shadow.mapSize.x !== wantShadow) { sun.shadow.mapSize.set(wantShadow, wantShadow);
         if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
-      updateVisual._shadowKey = key;
+      updateVisual._shX = sx; updateVisual._shZ = sz;
+      updateVisual._shT = tb; updateVisual._shC = crowdShadow;
       sun.position.set(sx + Math.cos(sunT * Math.PI * 2) * 60,
         player.pos.y + Math.max(Math.sin(sunT * Math.PI * 2), 0.08) * 70 + 8, sz + 26);
       sun.target.position.set(sx, player.pos.y, sz);
@@ -12287,18 +12309,26 @@ function updateVisual(dt) {
     const front = cameraMode === 2;
     const dist = 6.4;
     const sgn = front ? -1 : 1;
-    const dir = new THREE.Vector3(
-      Math.sin(player.yaw) * Math.cos(player.pitch) * sgn,
-      -Math.sin(player.pitch) * sgn + 0.11,
-      Math.cos(player.yaw) * Math.cos(player.pitch) * sgn).normalize();
+    const dir = (updateVisual._boomDir || (updateVisual._boomDir = new THREE.Vector3())) // 135 scratch
+      .set(Math.sin(player.yaw) * Math.cos(player.pitch) * sgn,
+        -Math.sin(player.pitch) * sgn + 0.11,
+        Math.cos(player.yaw) * Math.cos(player.pitch) * sgn).normalize();
     // Collision: sphere-ish boom (centre + 4 offset rays), floor 0.15 so
     // the camera pulls right in instead of clipping inside trunk/canopy/dirt.
     let allowed = dist;
     if (world?.raycastBlock) {
-      const right = new THREE.Vector3(dir.z, 0, -dir.x).normalize();
-      for (const [ox, oy, oz] of [[0,0,0],[right.x*.18,.1,right.z*.18],[-right.x*.18,.1,-right.z*.18],[right.x*.18,-.14,right.z*.18],[-right.x*.18,-.14,-right.z*.18]]) {
-        const hit = world.raycastBlock({ x: eye.x + ox, y: eye.y + oy, z: eye.z + oz },
-          { x: dir.x, y: dir.y, z: dir.z }, dist, { mode: 'physical' });
+      const _rl = Math.hypot(dir.z, dir.x) || 1;
+      const rx = dir.z / _rl * .18, rz = -dir.x / _rl * .18;
+      const _org = updateVisual._boomOrg || (updateVisual._boomOrg = { x: 0, y: 0, z: 0 });
+      const _dir = updateVisual._boomRay || (updateVisual._boomRay = { x: 0, y: 0, z: 0 });
+      const _opts = updateVisual._boomOpts || (updateVisual._boomOpts = { mode: 'physical' });
+      _dir.x = dir.x; _dir.y = dir.y; _dir.z = dir.z;
+      for (let i = 0; i < 5; i++) {
+        const ox = i === 0 ? 0 : (i % 2 ? rx : -rx);
+        const oy = i === 0 ? 0 : (i < 3 ? .1 : -.14);
+        const oz = i === 0 ? 0 : (i % 2 ? rz : -rz);
+        _org.x = eye.x + ox; _org.y = eye.y + oy; _org.z = eye.z + oz;
+        const hit = world.raycastBlock(_org, _dir, dist, _opts);
         if (hit) allowed = Math.min(allowed, Math.max(0.15, hit.dist - 0.32));
       }
     }
@@ -12315,9 +12345,12 @@ function updateVisual(dt) {
     // No teleport/smoothing through a wall: if the smoothed path crosses
     // solid, snap to the allowed boom point. Hide own model when very close.
     if (world?.raycastBlock) {
-      const toCam = camPos.clone().sub(eye); const len = toCam.length();
-      if (len > 0.2) { const hit = world.raycastBlock({ x: eye.x, y: eye.y, z: eye.z },
-        { x: toCam.x / len, y: toCam.y / len, z: toCam.z / len }, len, { mode: 'physical' });
+      const toCam = (updateVisual._toCam || (updateVisual._toCam = new THREE.Vector3()))
+        .copy(camPos).sub(eye); const len = toCam.length(); // 135 scratch
+      if (len > 0.2) { const _org = updateVisual._boomOrg, _dir = updateVisual._boomRay;
+        _org.x = eye.x; _org.y = eye.y; _org.z = eye.z;
+        _dir.x = toCam.x / len; _dir.y = toCam.y / len; _dir.z = toCam.z / len;
+        const hit = world.raycastBlock(_org, _dir, len, updateVisual._boomOpts);
         if (hit && hit.dist < len - 0.08) camPos.copy(eye).addScaledVector(dir, Math.max(0.15, allowed)); }
     }
     if (world?.pointInShape?.(camPos.x, camPos.y, camPos.z))
@@ -12330,9 +12363,11 @@ function updateVisual(dt) {
   { // camera near-entity push: never sit inside a cow/chicken
     for (const sh of sheepFlock.values()) {
       const dx = camera.position.x - sh.pos.x, dz = camera.position.z - sh.pos.z;
+      if (dx > 0.72 || dx < -0.72 || dz > 0.72 || dz < -0.72) continue; // 135 precheck
       const dy = camera.position.y - (sh.pos.y + 0.7);
-      const d = Math.hypot(dx, dz);
-      if (d > 0.001 && d < 0.72 && Math.abs(dy) < 1.1) {
+      const d2 = dx * dx + dz * dz;
+      const d = d2 > 0.000001 && d2 < 0.5184 ? Math.sqrt(d2) : 0;
+      if (d && Math.abs(dy) < 1.1) {
         const nx = sh.pos.x + dx / d * 0.72, nz = sh.pos.z + dz / d * 0.72;
         if (!world?.pointInShape?.(nx, camera.position.y, nz)) {
           camera.position.x = nx; camera.position.z = nz; camPos.x = nx; camPos.z = nz; }
@@ -12525,6 +12560,11 @@ try {
           renderer.shadowMap.needsUpdate = true;
           window.__voxShadowEdits = (window.__voxShadowEdits || 0) + 1;
         }, 250);
+      }
+      // 135: a near edit can add/remove a glow source — rescan next frame
+      if (cells.some(([x, y, z]) => Math.abs(x - player.pos.x) < 13 &&
+          Math.abs(z - player.pos.z) < 13 && Math.abs(y - player.pos.y) < 8)) {
+        glowScanAt = 0; glowScanCell = [1e9, 0, 1e9];
       }
     }
     if (reconciling) return; // pops below fire their own edits
@@ -13985,13 +14025,16 @@ function frame(now) {
   updateFpsMeter(now, rawDt);
   world?.update?.(dt);
   const _pt3 = performance.now();
-  window.__voxPerf = { visual: _pt1 - _pt0, mp: _pt2 - _pt1,
-    world: _pt3 - _pt2, remotes: remotePlayers.size,
-    mobs: typeof sheepFlock !== 'undefined' ? sheepFlock.size : 0,
-    scale: pixelRatioScale, ema: Math.round(_prEma),
-    draws: renderer.info.render.calls, tris: renderer.info.render.triangles,
-    meshes: frame._meshes || 0, render: frame._renderMs || 0,
-    crowd: Boolean(window.__voxCrowdMode) };
+  { const _perf = window.__voxPerf || (window.__voxPerf = {}); // 135 reused
+    _perf.visual = _pt1 - _pt0; _perf.mp = _pt2 - _pt1; _perf.world = _pt3 - _pt2;
+    _perf.remotes = remotePlayers.size;
+    _perf.mobs = typeof sheepFlock !== 'undefined' ? sheepFlock.size : 0;
+    _perf.scale = pixelRatioScale; _perf.ema = Math.round(_prEma);
+    _perf.draws = renderer.info.render.calls;
+    _perf.tris = renderer.info.render.triangles;
+    _perf.meshes = frame._meshes || 0; _perf.render = frame._renderMs || 0;
+    _perf.crowd = Boolean(window.__voxCrowdMode);
+    _perf.glowScans = glowScans; }
   // Night readability floor (never pitch black on a phone)
   if (hemi.intensity < 0.55) hemi.intensity = 0.55;
   updateGlowLights(now);
@@ -14017,19 +14060,36 @@ function frame(now) {
     const sunH = Math.sin(t * Math.PI * 2);
     const day = started ? THREE.MathUtils.clamp(sunH * 1.6 + 0.25, 0, 1) : 1; // menu panorama always day
     const dusk = started ? Math.max(0, 1 - Math.abs(sunH) * 3.2) : 0;
-    sky.material.uniforms.top.value.copy(SKY_TOP_NIGHT).lerp(SKY_TOP_DAY, day);
-    sky.material.uniforms.horizon.value.copy(SKY_HOR_NIGHT).lerp(SKY_HOR_DAY, day)
-      .lerp(SKY_DUSK, dusk * 0.55);
     sky.material.uniforms.sunDir.value.set(Math.cos(t * Math.PI * 2), Math.max(sunH, -0.25), 0.35).normalize();
-    cloudMatShared.emissiveIntensity = 0.05 + day * 0.3;
-    cloudMatShared.color.setRGB(0.32 + day * 0.68, 0.36 + day * 0.62, 0.48 + day * 0.52)
-      .lerp(CLOUD_DUSK, dusk * 0.45);
     waterMat.uniforms.uTime.value = now * 0.001;
     waterMat.uniforms.uDay.value = day;
     water.position.x = player.pos.x; water.position.z = player.pos.z;
     motes.position.set(player.pos.x, player.pos.y + 0.4, player.pos.z);
-    moteMat.opacity = 0.10 + (1 - day) * 0.55;
-    moteMat.color.setHex(day > 0.55 ? 0xfff6d8 : 0xffd76a);
+    // 135 colour bucket: day/dusk move ~0.006/s, so 1/64 steps update
+    // every ~3s at fastest — colours identical, per-frame lerps gone.
+    const _skyKey = ((day * 64) | 0) + ((dusk * 64) | 0) * 128 +
+      (weatherMode === 'thunder' ? 16384 : weatherMode === 'rain' ? 8192 : 0) +
+      (started ? 32768 : 0) +
+      (window.VoxEffects?.active?.('night_vision') ? 65536 : 0);
+    if (frame._skyKey !== _skyKey) { frame._skyKey = _skyKey;
+      sky.material.uniforms.top.value.copy(SKY_TOP_NIGHT).lerp(SKY_TOP_DAY, day);
+      sky.material.uniforms.horizon.value.copy(SKY_HOR_NIGHT).lerp(SKY_HOR_DAY, day)
+        .lerp(SKY_DUSK, dusk * 0.55);
+      cloudMatShared.emissiveIntensity = 0.05 + day * 0.3;
+      cloudMatShared.color.setRGB(0.32 + day * 0.68, 0.36 + day * 0.62, 0.48 + day * 0.52)
+        .lerp(CLOUD_DUSK, dusk * 0.45);
+      moteMat.opacity = 0.10 + (1 - day) * 0.55;
+      moteMat.color.setHex(day > 0.55 ? 0xfff6d8 : 0xffd76a);
+      if (weatherMode !== 'clear') { // rain/thunder greys the sky (Minecraft)
+        const grey = weatherMode === 'thunder' ? 0.55 : 0.36;
+        sky.material.uniforms.top.value.lerp(WEATHER_GREY_TOP, grey);
+        sky.material.uniforms.horizon.value.lerp(WEATHER_GREY_HOR, grey);
+        cloudMatShared.color.lerp(WEATHER_GREY_HOR, 0.55);
+      }
+      renderer.toneMappingExposure = window.VoxEffects?.active?.('night_vision') ? 1.7 : 1.04 + day * 0.24; // 0.0.0.120 bright noon
+      if (!frame._fogUw) scene.fog.color.copy(sky.material.uniforms.horizon.value); // sky-matched fog
+      sky.material.uniforms.sunCol.value.setHex(0xfff2c4).lerp(SUN_DUSK, dusk * 0.8);
+    }
     if ((frame._n = (frame._n || 0) + 1) % 2 === 0) { const a = moteGeo.attributes.position; // motes at half rate
       for (let i = 0; i < moteCount; i++) {
         a.array[i * 3] += Math.sin(now * 0.0004 + moteSeed[i]) * 0.004;
@@ -14040,15 +14100,6 @@ function frame(now) {
         if (a.array[i * 3 + 1] < -1) a.array[i * 3 + 1] = 10;
       }
       a.needsUpdate = true; }
-    if (weatherMode !== 'clear') { // rain/thunder greys the sky (Minecraft)
-      const grey = weatherMode === 'thunder' ? 0.55 : 0.36;
-      sky.material.uniforms.top.value.lerp(WEATHER_GREY_TOP, grey);
-      sky.material.uniforms.horizon.value.lerp(WEATHER_GREY_HOR, grey);
-      cloudMatShared.color.lerp(WEATHER_GREY_HOR, 0.55);
-    }
-    renderer.toneMappingExposure = window.VoxEffects?.active?.('night_vision') ? 1.7 : 1.04 + day * 0.24; // 0.0.0.120 bright noon
-    scene.fog.color.copy(sky.material.uniforms.horizon.value); // sky-matched fog
-    sky.material.uniforms.sunCol.value.setHex(0xfff2c4).lerp(SUN_DUSK, dusk * 0.8);
     // 133: tint follows the PLAYER'S HEAD, not the camera. The
     // third-person boom dipping below sea level / into an ocean
     // column while Azure stood/flew on land flickered the whole
@@ -14061,7 +14112,9 @@ function frame(now) {
       document.getElementById('underwater').style.opacity = uw ? '1' : '0'; }
     scene.fog.near = uw ? 2 : weatherMode === 'thunder' ? 22 : weatherMode === 'rain' ? 30 : 40;
     scene.fog.far = uw ? 26 : weatherMode === 'thunder' ? 55 : weatherMode === 'rain' ? 68 : (window.__voxCrowdMode ? 54 : 80); // 129 crowd RD2 fog
-    if (uw) scene.fog.color.setHex(0x144a8a);
+    if (uw) { scene.fog.color.setHex(0x144a8a); frame._fogUw = true; }
+    else if (frame._fogUw) { frame._fogUw = false; // 135 restore sky fog
+      scene.fog.color.copy(sky.material.uniforms.horizon.value); }
     if (now - (frame._musicMoodAt || 0) > 2000) { frame._musicMoodAt = now; voxAudio.setDayNight?.(t); }
   if (now - (frame._sizeAt || 0) > 500) { frame._sizeAt = now;
     window.__voxResizeCheck?.(); }
@@ -14091,19 +14144,36 @@ function frame(now) {
   }
   }
   if (!started) { // 134 menu panorama at WORLD SPAWN, no player entity
-    const a = now * 0.000045;
-    const ws = window.VoxGame?.worldSettings?.()?.worldspawn;
-    const sp = (ws && Number.isFinite(ws.x) && Number.isFinite(ws.z))
-      ? { x: ws.x + 0.5, y: Number.isFinite(ws.y) ? ws.y : (world?.groundHeight?.(ws.x, ws.z) ?? 20) + 1, z: ws.z + 0.5 }
-      : (world?.spawnPoint ? world.spawnPoint() : { x: 0.5, y: 20, z: 0.5 });
+    if (frame._reducedMotion === undefined) // 135 cache the media query
+      frame._reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    const a = frame._reducedMotion ? 0.8 : now * 0.000045;
+    if (!frame._panoSpawn || now - (frame._panoAt || 0) > 1000) { // 135 1s cache
+      frame._panoAt = now;
+      frame._panoScans = (frame._panoScans || 0) + 1;
+      const ws = window.VoxGame?.worldSettings?.()?.worldspawn;
+      frame._panoSpawn = (ws && Number.isFinite(ws.x) && Number.isFinite(ws.z))
+        ? { x: ws.x + 0.5, y: Number.isFinite(ws.y) ? ws.y : (world?.groundHeight?.(ws.x, ws.z) ?? 20) + 1, z: ws.z + 0.5 }
+        : (world?.spawnPoint ? world.spawnPoint() : { x: 0.5, y: 20, z: 0.5 });
+      frame._panoCell = null;
+    }
+    const sp = frame._panoSpawn;
     const px = sp.x + Math.sin(a) * 12, pz = sp.z + Math.cos(a) * 12;
-    const ground = world?.groundHeight ? world.groundHeight(Math.floor(px), Math.floor(pz)) : sp.y;
-    camera.position.set(px, Math.max(sp.y + 9, ground + 7), pz);
+    const cell = Math.floor(px) + ',' + Math.floor(pz);
+    if (frame._panoCell !== cell) { frame._panoCell = cell; // 135 per-cell ground cache
+      frame._panoGroundScans = (frame._panoGroundScans || 0) + 1;
+      frame._panoGround = world?.groundHeight
+        ? world.groundHeight(Math.floor(px), Math.floor(pz)) : sp.y;
+    }
+    camera.position.set(px, Math.max(sp.y + 9, frame._panoGround + 7), pz);
     camera.lookAt(sp.x, sp.y + 2, sp.z);
     playerModel.visible = false; blob.visible = false;
-    window.__voxMenuPanorama = { x: sp.x, y: sp.y, z: sp.z,
-      camX: camera.position.x, camY: camera.position.y, camZ: camera.position.z,
-      playerVisible: playerModel.visible, blobVisible: blob.visible };
+    const _pano = window.__voxMenuPanorama || (window.__voxMenuPanorama = {}); // 135 reused
+    _pano.x = sp.x; _pano.y = sp.y; _pano.z = sp.z;
+    _pano.camX = camera.position.x; _pano.camY = camera.position.y;
+    _pano.camZ = camera.position.z;
+    _pano.playerVisible = playerModel.visible; _pano.blobVisible = blob.visible;
+    _pano.scans = frame._panoScans; _pano.groundScans = frame._panoGroundScans;
+    _pano.reducedMotion = frame._reducedMotion;
   } else if (window.__voxMenuPanorama) window.__voxMenuPanorama = null;
   const _rt0 = performance.now(); renderer.render(scene, camera);
   frame._renderMs = performance.now() - _rt0; // 129 diagnostics (CPU submit)
@@ -14445,7 +14515,8 @@ function dialAngle(id) {
 }
 window.VoxDial = { angle: dialAngle, target: compassTarget };
 function renderDial() {
-  const el = document.getElementById('vox-dial');
+  if (document.hidden) return; // 135
+  const el = renderDial._el || (renderDial._el = document.getElementById('vox-dial'));
   if (!el) return;
   const held = inventory.slots[27 + inventory.selected]?.id || 0; // slots, not the hotbar cache
   const off = inventory.offhand?.id || 0;
@@ -14454,27 +14525,33 @@ function renderDial() {
   const show = Boolean(id) && started && !inventoryOpen &&
     !window.VoxGame?.isDead?.() &&
     !document.body.classList.contains('menu-open');
-  el.style.display = show ? 'block' : 'none';
-  if (!show) return;
-  el.classList.toggle('clock', id === 202);
-  el.classList.toggle('recovery', id === 204);
-  const needle = el.querySelector('.dial-needle');
+  const _disp = show ? 'block' : 'none';
+  if (el.style.display !== _disp) el.style.display = _disp; // 135 write-on-change
+  if (!show) { renderDial._id = 0; return; }
+  if (renderDial._id !== id) { renderDial._id = id;
+    el.classList.toggle('clock', id === 202);
+    el.classList.toggle('recovery', id === 204); }
+  const needle = renderDial._needle ||
+    (renderDial._needle = el.querySelector('.dial-needle'));
   if (needle) needle.style.transform =
     `rotate(${(dialAngle(id) * 180 / Math.PI).toFixed(1)}deg)`;
-  const label = el.querySelector('.dial-label');
+  const label = renderDial._label ||
+    (renderDial._label = el.querySelector('.dial-label'));
   if (label) {
     if (id === 201 || id === 204) {
       const target = compassTarget(id);
       const dist = target ? Math.round(Math.hypot(
         target.x - player.pos.x, target.z - player.pos.z)) : null;
-      label.textContent = id === 204
+      const _lt = id === 204
         ? (dist === null ? '💀 no death yet' : `💀 death ${dist}m`)
         : (dist === null ? '🧭 spawn' : `🧭 spawn ${dist}m`);
+      if (label.textContent !== _lt) label.textContent = _lt; // 135
     } else {
       const t = world?.timeOfDay?.() ?? 0.25;
       const phase = t < 0.04 || t > 0.96 ? '🌅 dawn'
         : t < 0.46 ? '☀️ day' : t < 0.54 ? '🌇 dusk' : '🌙 night';
-      label.textContent = `🕐 ${phase}`;
+      const _lt = `🕐 ${phase}`;
+      if (label.textContent !== _lt) label.textContent = _lt; // 135
     }
   }
 }
@@ -14559,14 +14636,17 @@ function sampleMapTerrain(centre) {
   return c;
 }
 function renderMap() {
-  const el = document.getElementById('vox-map');
+  if (document.hidden) return; // 135
+  const el = renderMap._el || (renderMap._el = document.getElementById('vox-map'));
   if (!el) return;
   const slot = heldMapSlot();
   const show = Boolean(slot) && started && !inventoryOpen &&
     !window.VoxGame?.isDead?.() &&
     !document.body.classList.contains('menu-open');
-  el.style.display = show ? 'block' : 'none';
-  document.body.classList.toggle('map-open', show); // dial shifts left
+  const _disp = show ? 'block' : 'none';
+  if (el.style.display !== _disp) el.style.display = _disp; // 135 write-on-change
+  if (renderMap._show !== show) { renderMap._show = show;
+    document.body.classList.toggle('map-open', show); } // dial shifts left
   if (!show) { mapLastRender = null; return; }
   const centre = slot.map, now = performance.now();
   const scale = centre.scale || 0, size = mapSize(scale);
@@ -14578,7 +14658,8 @@ function renderMap() {
       canvas: sampleMapTerrain(centre), ms: performance.now() - t0 };
     mapTerrainAt = now;
   }
-  const cv = el.querySelector('canvas'), g = cv.getContext('2d');
+  const cv = renderMap._cv || (renderMap._cv = el.querySelector('canvas'));
+  const g = renderMap._g || (renderMap._g = cv.getContext('2d')); // 135 cached
   g.imageSmoothingEnabled = false;
   g.drawImage(mapTerrainCache.canvas, 0, 0, 128, 128);
   const toPx = (x, z) => [(x - (centre.cx - size / 2)) / size * 128,
@@ -14603,10 +14684,12 @@ function renderMap() {
     g.beginPath(); g.moveTo(0, -6); g.lineTo(4, 5); g.lineTo(0, 2.5);
     g.lineTo(-4, 5); g.closePath(); g.fill(); g.stroke(); g.restore();
   }
-  const label = el.querySelector('.map-label');
-  if (label) label.textContent = inside
+  const label = renderMap._label ||
+    (renderMap._label = el.querySelector('.map-label'));
+  if (label) { const _lt = inside
     ? `🗺️ ${size}×${size} · ${centre.cx}, ${centre.cz}`
     : `🗺️ ${size}×${size} · ${centre.cx}, ${centre.cz} · off map`;
+    if (label.textContent !== _lt) label.textContent = _lt; } // 135
   mapLastRender = { cx: centre.cx, cz: centre.cz, scale, size, inside,
     sampleMs: mapTerrainCache.ms, marker: [mx, mz] };
 }
@@ -14916,8 +14999,21 @@ try { const u = new URL(location.href);
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
 const RUNNING_VERSION = VOXEMERE_VERSION;
-let _updateCountdown = 0, _updateTarget = null;
+let _updateCountdown = 0, _updateTarget = null, _updateTimer = null, _updateCheckedAt = 0;
+function _updateBannerText() {
+  const b = document.getElementById('update-banner');
+  if (b && _updateTarget) { b.firstChild.textContent =
+    `Update ${_updateTarget} — auto-reloading in ${_updateCountdown}s (tap now, ✕ snooze)`;
+    b.classList.remove('hidden'); }
+  window.__voxUpdate = { target: _updateTarget, countdown: _updateCountdown }; // 135
+}
+function _stopUpdateCountdown() {
+  if (_updateTimer) { clearInterval(_updateTimer); _updateTimer = null; }
+}
+window.__voxStopUpdateCountdown = _stopUpdateCountdown; // 135 shell-extras scope
 async function checkForUpdate() {
+  if (Date.now() - _updateCheckedAt < 8000) return; // 135 fetch throttle
+  _updateCheckedAt = Date.now();
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) return;
@@ -14926,20 +15022,25 @@ async function checkForUpdate() {
     const newer = version && (() => { const a=version.split('.').map(Number), b=RUNNING_VERSION.split('.').map(Number);
       for (let i=0;i<Math.max(a.length,b.length);i++){ if((a[i]||0)>(b[i]||0))return true; if((a[i]||0)<(b[i]||0))return false; } return false; })();
     const b = document.getElementById('update-banner');
-    if (!newer) { b?.classList.add('hidden'); _updateTarget = null; return; }
+    if (!newer) { b?.classList.add('hidden'); _updateTarget = null;
+      _stopUpdateCountdown(); return; }
     let snoozeUntil = 0;
     try { snoozeUntil = Number(localStorage.getItem('vox-update-snooze-' + version) || 0); } catch {}
-    if (Date.now() < snoozeUntil) { b?.classList.add('hidden'); return; }
+    if (Date.now() < snoozeUntil) { b?.classList.add('hidden');
+      _stopUpdateCountdown(); return; }
     // Auto-update safely: save, then reload in 10s (tap = now, x = snooze 10min).
     // Guest instance + signed-in session survive a same-tab reload.
+    // 135: real 1s countdown (was one decrement per 15s check).
     if (_updateTarget !== version) { _updateTarget = version; _updateCountdown = 10; }
-    if (b) { b.firstChild.textContent =
-      `Update ${version} — auto-reloading in ${_updateCountdown}s (tap now, ✕ snooze)`;
-      b.classList.remove('hidden'); }
-    if (_updateCountdown-- <= 0) {
-      try { if (started) { savePlayerState(true); saveInventory(); saveDropsNow(); saveBoats(); } } catch {}
-      forceUpdateReload();
-    }
+    _updateBannerText();
+    if (!_updateTimer) _updateTimer = setInterval(() => {
+      _updateCountdown--;
+      if (_updateCountdown <= 0) {
+        _stopUpdateCountdown();
+        try { if (started) { savePlayerState(true); saveInventory(); saveDropsNow(); saveBoats(); } } catch {}
+        forceUpdateReload();
+      } else _updateBannerText();
+    }, 1000);
   } catch { /* offline / file:// — ignore */ }
 }
 async function forceUpdateReload() {
@@ -14956,6 +15057,7 @@ document.getElementById('update-banner')?.addEventListener('click', (e) => {
     try { if (_updateTarget) localStorage.setItem(
       'vox-update-snooze-' + _updateTarget, String(Date.now() + 10 * 60 * 1000)); } catch {}
     document.getElementById('update-banner')?.classList.add('hidden');
+    _stopUpdateCountdown(); // 135 snooze stops the countdown too
     return;
   }
   e.preventDefault();
@@ -15492,7 +15594,10 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
   $('online-close')?.addEventListener('click',e=>{e.stopPropagation();$('online-panel')?.classList.add('hidden');});
   $('hint-close')?.addEventListener('click',()=>$('hint')?.classList.add('faded'));
   $('update-close')?.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();
-    try{ if(window.__voxLatestVersion) localStorage.setItem('vox-update-dismissed',window.__voxLatestVersion); }catch{}
+    try{ if(window.__voxLatestVersion){ localStorage.setItem('vox-update-dismissed',window.__voxLatestVersion);
+      localStorage.setItem('vox-update-snooze-' + window.__voxLatestVersion,
+        String(Date.now() + 10 * 60 * 1000)); } }catch{} // 135 real snooze
+    window.__voxStopUpdateCountdown?.(); // 135
     $('update-banner')?.classList.add('hidden');});
   const help=$('help-panel');
   const toggleHelp=force=>help?.classList.toggle('open',force!==undefined?force:!help.classList.contains('open'));
