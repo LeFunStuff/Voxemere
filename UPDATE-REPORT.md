@@ -1,3 +1,15 @@
+## 0.0.0.204 — quality overhaul XXXIX: music permanently ducked
+
+- Probe-confirmed: the music-duck check tested help-panel
+  for a 'hidden' class it never carries (help shows via
+  'open', display:none otherwise), so the term was always
+  true and music sat permanently ducked to 30% — menu and
+  game alike, whatever the volume slider said. Help now
+  ducks only while open; station panels and the pause
+  panel duck like the inventory/chat already did, and
+  plain play/menu is full volume again.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.203 — quality overhaul XXXVIII: settings-restore defaults
 
 - Probe-confirmed: applySettings dispatched 'change' on every
