@@ -1,3 +1,15 @@
+## 0.0.0.189 — quality overhaul XXIV: chat-open input leak
+
+- Probe-confirmed: with chat open but its input blurred
+  (tapping outside it, an autocomplete tap), WASD/E leaked
+  into the game — you walked and opened the inventory behind
+  the chat overlay, because only a focused editable field
+  blocked game keys and readInput never checked chat. Chat
+  now owns the keyboard while open, focused or not, and
+  movement/joystick input reads zero behind it. Esc still
+  closes chat via the capture-phase stack.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.188 — quality overhaul XXIII: chat draft survives reload
 
 - Probe-confirmed: a half-typed chat/command draft vanished
