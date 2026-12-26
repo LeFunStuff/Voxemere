@@ -1,3 +1,13 @@
+## 0.0.0.215 — quality overhaul L: craft search hint
+
+- Probe-confirmed: searching "stick" in the Crafting tab
+  showed 37 recipes under a hint reading 'No matches for
+  "stick"' — the match count always counted inventory
+  stacks, never the visible rows. The hint now counts the
+  recipe + smelting rows the Crafting tab actually shows
+  (craftable-only filter included).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.214 — quality overhaul XLIX: locator colour sync
 
 - Probe-confirmed: locator colour was the one Settings
