@@ -1,3 +1,12 @@
+## 0.0.0.240 — quality overhaul LXXV: help controls truth
+
+- Probe-confirmed on 237: Digit3 selected hotbar slot 3,
+  T opened chat and hold-C set zoomHeld (FOV to 26), yet
+  Help advertised none of 1–9 hotbar, T// chat or
+  hold-C/pinch zoom — three working controls were
+  undiscoverable. The Help controls line now lists them.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.239 — quality overhaul LXXIV: respawn protection truth
 
 - Probe-confirmed on 237: dying and using the Settings
