@@ -1,3 +1,12 @@
+## 0.0.0.237 — quality overhaul LXXII: help spawn-protection truth
+
+- Probe-confirmed: Help still promised 20s spawn
+  protection on joining — that was cut to 8s in 147
+  (6s on respawn, attacking ends it early), so the help
+  overstated the safe window by 12 seconds. Help now
+  states the real numbers and the attack rule.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.236 — quality overhaul LXXI: export filename unique
 
 - Probe-confirmed: every save export on a given day
