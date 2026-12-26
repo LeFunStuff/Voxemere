@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.172</title>
+<title>Voxemere 0.0.0.173</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,7 +1905,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.172</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.173</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1989,7 +1989,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.172</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.173</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2079,6 +2079,7 @@ window.VoxLoading = (() => {
       </div>
       <div class="cat-foot">
         <button id="cat-upload-btn" type="button">Upload custom skin…</button>
+        <span id="cat-status" role="status" style="font-size:12px;color:#fca5a5"></span>
         <button id="cat-done-btn" type="button">Done</button>
       </div>
       <input id="cat-upload" class="file-input-hidden" type="file" accept="image/png,image/jpeg,image/webp">
@@ -2086,7 +2087,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.172</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.173</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2134,7 +2135,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.172';
+<script>window.__VOX_VERSION='0.0.0.173';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2166,7 +2167,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.172';
+const VOXEMERE_VERSION = '0.0.0.173';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -19521,22 +19522,41 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
   document.getElementById('cat-upload-btn').onclick=()=>
     document.getElementById('cat-upload').click();
   document.getElementById('cat-upload').onchange=(e)=>{
-    const f=e.target.files?.[0]; if(!f) return;
+    const f=e.target.files?.[0]; e.target.value=''; if(!f) return;
+    const status=document.getElementById('cat-status');
+    const fail=(m)=>{ if(status) status.textContent=m; };
+    if(status) status.textContent='';
+    // 173: probe — a 7.7MB photo stored its full ~10MB dataUrl,
+    // blew the localStorage quota, the throw was swallowed, and
+    // the custom skin silently vanished on reload. Cap the file,
+    // downscale to a 128px PNG for storage, and say so on error.
+    if(f.size>16*1024*1024) return fail('Image too large (16MB max).');
     const rd=new FileReader();
+    rd.onerror=()=>fail('Could not read that image.');
     rd.onload=()=>{ const url=rd.result; const img=new Image();
-      img.onload=()=>{ const cv=document.createElement('canvas'); cv.width=cv.height=32;
+      img.onerror=()=>fail('That file is not a readable image.');
+      img.onload=()=>{ if(img.width>8192||img.height>8192)
+          return fail('Image dimensions too large.');
+        const cv=document.createElement('canvas'); cv.width=cv.height=32;
         const g=cv.getContext('2d'); g.drawImage(img,0,0,32,32);
         const avg=(y0,y1)=>{const d=g.getImageData(0,y0,32,y1-y0).data;let r=0,gg=0,b=0,n=0;
           for(let i=0;i<d.length;i+=4){r+=d[i];gg+=d[i+1];b+=d[i+2];n++;}
           return '#'+[r/n,gg/n,b/n].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');};
         const colours={top:avg(12,22),legs:avg(22,32),accent:'#facc15',
           skin:avg(4,12),hair:avg(0,5),accessory:'none'};
-        try{ localStorage.setItem('vox-custom-avatar',url);
-             localStorage.setItem('vox-custom-avatar-colours',JSON.stringify(colours)); }catch{}
+        const small=document.createElement('canvas');
+        const sc=Math.min(1,128/Math.max(img.width,img.height));
+        small.width=Math.max(1,Math.round(img.width*sc));
+        small.height=Math.max(1,Math.round(img.height*sc));
+        small.getContext('2d').drawImage(img,0,0,small.width,small.height);
+        const stored=small.toDataURL('image/png');
+        try{ localStorage.setItem('vox-custom-avatar',stored);
+             localStorage.setItem('vox-custom-avatar-colours',JSON.stringify(colours)); }
+        catch{ return fail('Storage full — custom skin not saved.'); }
         tab='custom';
         document.querySelectorAll('.cat-tab').forEach(x=>
           x.classList.toggle('active',x.dataset.cat==='custom'));
-        applyPreset({name:'Custom',pack:'custom',seed:999,style:0,...colours}, url);
+        applyPreset({name:'Custom',pack:'custom',seed:999,style:0,...colours}, stored);
       }; img.src=url; };
     rd.readAsDataURL(f);
   };
