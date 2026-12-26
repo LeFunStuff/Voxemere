@@ -1,3 +1,44 @@
+# Voxemere 0.0.0.140 — lightning/fire/anvil/effects deep batch
+
+Quality loop after 139. index.html/js/audio.js/README/UPDATE-REPORT/
+version; no Jade files touched (game.js/ui.js/world.js untouched).
+- Lightning: was a full-screen flash with no strike anywhere. Now a
+  strike lands at a real point near the player (mostly 10-36 blocks,
+  16% close), jagged bolt mesh, distance-delayed thunder + close
+  strike crack (new audio), 5 HP + ignition inside 3 blocks, roof
+  shelters, ignites flammables, primes TNT, damages mobs. Originator
+  broadcasts 'lightning' so both see the same bolt; each client
+  applies own player damage, originator damages mobs (no doubles).
+- Block fire: flint & steel ignites flammables (leaves/wool/crops/
+  cane 2-4s, wood 8-15s burn times); spread 4 ticks/s (up fastest,
+  leaves 2.2x), cap 96 cells, rain on exposed cells + adjacent water
+  extinguish, standing in fire ignites player/own mobs, fire lights
+  TNT. Igniter simulates spread/burn-out (block consumed, broadcast
+  setBlock); peers get 'fire' visual + own ignition. Flame planes
+  envelop the cell, shared geometry/material, crackle positional.
+- Anvil prior-work penalty (Minecraft): uses count per item, penalty
+  2^uses-1 added to repair/combine costs (both items on combine),
+  >=40 refused Too Expensive (creative exempt), rename doesn't raise
+  it, grindstone disenchant/combine resets it (and grindstone now
+  offers the reset even with no enchantments). uses plumbed through
+  cleanSlot/armour/invAdd/transferStack/drops (payload, save/restore,
+  merge equality, grant, pickup)/chest+death+explosion spills.
+  Panel shows penalty + true costs, buttons disable at 40+.
+- Effects HUD: active effects were invisible. Bedrock-style chips
+  top-right, 4x/s poll, DOM rebuilt only when the set changes.
+Tests: loop140/test140.js ALL PASS — strike/crackle sounds exist,
+leaves ignite/spread/burn out consuming blocks (9->5 leaves, centre
+gone), rain extinguishes exposed planks (block survives), close
+strike 20->15 HP, roof strike no damage (landed y38), strike primes
+TNT + ignites planks, anvil penalty 0->1 costs 1 then 2 levels
+(60->59->57, uses 2), penalty 63 Too Expensive + grindstone resets
+uses/ench, uses=3 survives drop+pickup, effects HUD speed+regen
+chips show then clear, zero page errors. Screenshot v140-game (fire
+spreading along leaves wall). SwiftShader proxy; Azure phone verdict
+needed (strike frequency/damage feel, fire spread vs builds, HUD
+placement portrait, FPS).
+Ember: Jade announcement covers 140 (135-139 announced at 139).
+
 # Voxemere 0.0.0.139 — mining/mobs/enchanting/sleep/perf deep batch
 
 Quality loop after 138. index.html/js/audio.js/README/UPDATE-REPORT/
