@@ -1075,13 +1075,20 @@ export function createWorld(opts = {}) {
   let lastPlayerChunk = null;
   let meshMsEma = 0, streamDeferred = 0; // 130 streaming diagnostics
   let meshJob = null, meshSlices = 0, meshSliceMaxMs = 0; // 131 sliced meshing
+  let buildJob = null, buildSlices = 0, buildSliceMaxMs = 0; // 167 sliced data build
 
-  function buildChunkData(cx, cz) {
+  // 167: generator form — chunk-data generation (256 columns of
+  // terrain/underground/trees/structures) ran unsliced in one
+  // frame and was the streaming spike meshing slices could not
+  // prevent. Yields between column bands; the edit overlay is
+  // applied in the final slice, so edits landing mid-build win.
+  function* buildChunkDataGen(cx, cz) {
     const data = new Uint8Array(CHUNK_SIZE * CHUNK_SIZE * WORLD_HEIGHT);
     let maxY = 0;
     const idx = (lx, y, lz) => (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
     const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE;
     for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+      if (lx && lx % 4 === 0) yield; // 167 slice per 4 column bands
       for (let lz = 0; lz < CHUNK_SIZE; lz++) {
         const x = x0 + lx, z = z0 + lz;
         const h = terrainHeight(x, z);
@@ -1098,8 +1105,10 @@ export function createWorld(opts = {}) {
         if (h > maxY) maxY = h;
       }
     }
+    yield; // 167 slice before trees
     // Trees whose canopy/trunk may reach into this chunk.
     for (let tx = x0 - 2; tx < x0 + CHUNK_SIZE + 2; tx++) {
+      if ((tx - x0) % 6 === 0 && tx > x0 - 2) yield; // 167
       for (let tz = z0 - 2; tz < z0 + CHUNK_SIZE + 2; tz++) {
         if (!isTreeAt(tx, tz)) continue;
         const th = terrainHeight(tx, tz), top = th + trunkHeight(tx, tz);
@@ -1121,6 +1130,7 @@ export function createWorld(opts = {}) {
         }
       }
     }
+    yield; // 167 slice before structures
     // 148 structures stamped over terrain/trees (edits still win).
     {
       const seen = new Set();
@@ -1474,7 +1484,7 @@ export function createWorld(opts = {}) {
     const yTop = Math.min(chunk.maxY ?? WORLD_HEIGHT - 1, WORLD_HEIGHT - 1);
     yield; // 131 slice: glow/colTop setup done
     for (let y = 0; y <= yTop; y++) {
-      if (y > 0 && y % 4 === 0) yield; // 131 slice per 4 y-rows
+      if (y > 0 && y % 2 === 0) yield; // 167 slice per 2 y-rows (was 4: still a spike)
       for (let lz = 0; lz < CHUNK_SIZE; lz++) {
         for (let lx = 0; lx < CHUNK_SIZE; lx++) {
           const idx = (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
@@ -2362,7 +2372,7 @@ export function createWorld(opts = {}) {
       };
       let decorCount = 0;
       yield; // 131 slice before decor
-      for (let lz = 0; lz < CHUNK_SIZE; lz++) { if (lz % 4 === 0) yield; for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+      for (let lz = 0; lz < CHUNK_SIZE; lz++) { if (lz % 2 === 0) yield; for (let lx = 0; lx < CHUNK_SIZE; lx++) { // 167
         if (decorCount >= 110) break; // hard cap: phone triangle budget
         const top = colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)];
         if (top < 0 || top >= WORLD_HEIGHT - 1) continue;
@@ -4122,13 +4132,39 @@ export function createWorld(opts = {}) {
     // meshing left budget (127 separated them unconditionally,
     // halving streaming throughput at low FPS). A heavy mesh frame
     // still defers data-build to the next frame.
-    if (buildQueue.length && elapsed() <= budgetMs) {
+    // 167: the build itself is sliced (buildChunkDataGen) inside
+    // the same budget — it used to run whole and spike the frame
+    // no matter how thin meshing sliced. At least one slice runs
+    // when meshing left any budget, so streaming never stalls.
+    if (buildJob && (Math.abs(buildJob.cx - pcx) > renderDistance + 1 ||
+        Math.abs(buildJob.cz - pcz) > renderDistance + 1 ||
+        chunks.has(chunkKey(buildJob.cx, buildJob.cz)))) {
+      queued.delete(chunkKey(buildJob.cx, buildJob.cz));
+      buildJob = null; // walked away / chunk appeared: abandon
+    }
+    if (!buildJob && buildQueue.length && elapsed() <= budgetMs) {
       const [cx, cz] = buildQueue.shift();
-      queued.delete(chunkKey(cx, cz));
-      if (!chunks.has(chunkKey(cx, cz))) {
-        const builtData = buildChunkData(cx, cz);
-        chunks.set(chunkKey(cx, cz),
-          { cx, cz, data: builtData.data, maxY: builtData.maxY, mesh: null, dirty: true });
+      if (!chunks.has(chunkKey(cx, cz)))
+        buildJob = { cx, cz, gen: buildChunkDataGen(cx, cz) };
+      else queued.delete(chunkKey(cx, cz));
+    }
+    if (buildJob && elapsed() <= budgetMs + 2) {
+      let done = false, builtData = null;
+      while (!done) {
+        const s0 = elapsed();
+        const step = buildJob.gen.next();
+        done = step.done; builtData = step.value;
+        buildSlices++;
+        buildSliceMaxMs = Math.max(buildSliceMaxMs * 0.98, elapsed() - s0);
+        if (!done && elapsed() > budgetMs) break;
+      }
+      if (done) {
+        const { cx, cz } = buildJob;
+        buildJob = null;
+        queued.delete(chunkKey(cx, cz));
+        if (builtData && !chunks.has(chunkKey(cx, cz)))
+          chunks.set(chunkKey(cx, cz),
+            { cx, cz, data: builtData.data, maxY: builtData.maxY, mesh: null, dirty: true });
       }
     }
     updateSky();
@@ -4263,6 +4299,8 @@ export function createWorld(opts = {}) {
       meshMs: Math.round(meshMsEma * 10) / 10, streamDeferred,
       meshSlices, meshSliceMaxMs: Math.round(meshSliceMaxMs * 10) / 10,
       meshActive: Boolean(meshJob),
+      buildSlices, buildSliceMaxMs: Math.round(buildSliceMaxMs * 10) / 10,
+      buildActive: Boolean(buildJob), // 167
       dirtyChunks: [...chunks.values()].filter((c) => c.dirty).length,
     }),
     dispose,
