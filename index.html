@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.227</title>
+<title>Voxemere 0.0.0.228</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,7 +1905,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.227</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.228</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1989,7 +1989,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.227</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.228</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2087,7 +2087,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.227</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.228</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2135,7 +2135,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.227';
+<script>window.__VOX_VERSION='0.0.0.228';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2178,7 +2178,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.227';
+const VOXEMERE_VERSION = '0.0.0.228';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -16929,6 +16929,7 @@ for (const m of chatHistory.slice(-30))
 // 126 reliable chat send: queue while reconnecting, check send
 // result (ack-less broadcast used to drop silently), retry once.
 const chatOutbox = [];
+const sentHistory = []; // 228: ArrowUp/Down recall (session-only)
 function flushChatOutbox() {
   if (!joinedWorld || !worldChannel) return;
   while (chatOutbox.length) {
@@ -17101,7 +17102,8 @@ function voxSendChat(text) {
   return true;
 }
 window.__voxChat = { send: voxSendChat, outbox: chatOutbox,
-  history: () => chatHistory.slice() };
+  history: () => chatHistory.slice(),
+  sent: () => sentHistory.slice() }; // 228
 
 let onlinePanelAt = 0;
 function updateOnlinePanel(force = false) {
@@ -17697,7 +17699,15 @@ chatForm.addEventListener('submit', async (e) => {
     return;
   }
   const text = rawText.slice(0, rawText.startsWith('/') ? 512 : 180);
-  if (!text) return;
+  if (!text) { // 228: whitespace submit clears box + draft
+    chatInput.value = '';
+    try { sessionStorage.removeItem('vox-chat-draft'); } catch {}
+    return;
+  }
+  if (sentHistory[sentHistory.length - 1] !== text) {
+    sentHistory.push(text);
+    if (sentHistory.length > 50) sentHistory.shift();
+  }
   chatInput.value = '';
   try { sessionStorage.removeItem('vox-chat-draft'); } catch {} // 188
   // Slash commands belong to Gold's slice; minimal fallback until it lands.
@@ -17787,6 +17797,46 @@ chatInput.addEventListener('input', () => {
     if (chatInput.value) sessionStorage.setItem('vox-chat-draft', chatInput.value);
     else sessionStorage.removeItem('vox-chat-draft');
   } catch {}
+});
+// 228: ArrowUp/Down recall sent messages/commands. The
+// in-progress draft is stashed on the first ArrowUp and
+// restored when ArrowDown moves past the newest entry.
+// While autocomplete suggestions show, the arrows stay
+// with autocomplete (its handler is registered later).
+let _histIdx = null, _histStash = '', _histApplying = false;
+chatInput.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  if (_histIdx === null &&
+      !document.getElementById('chat-suggest')?.classList.contains('hidden'))
+    return; // autocomplete owns the arrows until recall starts;
+            // a recalled command shows suggestions too, and
+            // must not trap ArrowUp/Down there (228)
+  if (!sentHistory.length) return;
+  e.preventDefault();
+  if (e.key === 'ArrowUp') {
+    if (_histIdx === null) {
+      _histStash = chatInput.value;
+      _histIdx = sentHistory.length - 1;
+    } else if (_histIdx > 0) _histIdx--;
+    chatInput.value = sentHistory[_histIdx];
+  } else {
+    if (_histIdx === null) return;
+    if (_histIdx < sentHistory.length - 1) {
+      _histIdx++;
+      chatInput.value = sentHistory[_histIdx];
+    } else {
+      _histIdx = null;
+      chatInput.value = _histStash;
+    }
+  }
+  _histApplying = true;
+  chatInput.dispatchEvent(new Event('input', { bubbles: true }));
+  _histApplying = false;
+  try { chatInput.setSelectionRange(chatInput.value.length,
+    chatInput.value.length); } catch {}
+});
+chatInput.addEventListener('input', () => {
+  if (!_histApplying) _histIdx = null; // typing starts recall afresh
 });
 
 // State send extracted so a timer heartbeat can run it even when rAF
