@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.141**
+**Version 0.0.0.142**
 
 ## Play
 
@@ -15,6 +15,18 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.142
+
+Redstone circuitry deep batch. Redstone dust is finally wire: place it
+on a solid block and power it with a block of redstone, a lever
+(stick + cobblestone, use to flip), a stone button (1 stone, a
+1-second pulse) or a stone pressure plate (2 stone, live while anyone
+stands on it). Power starts at 15 and fades 1 per wire step, stepping
+up and down blocks. Wire lights redstone lamps (4 dust + a glow
+block — a real light source), opens and closes doors, trapdoors and
+fence gates, and primes TNT. Levers, buttons and plates mount on
+floors for now, and there are no repeaters or pistons yet.
 
 ## What's new in 0.0.0.141
 
