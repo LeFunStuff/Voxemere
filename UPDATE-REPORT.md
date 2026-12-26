@@ -1,3 +1,16 @@
+## 0.0.0.248 — quality overhaul LXXXIII: inventory tab persists
+
+- Probe-confirmed on 245: switching to the Crafting tab
+  stored nothing and a reload reopened the panel on
+  Inventory, so every auto-update lost the player's
+  place — the same defect 245 fixed for the creative
+  category. The tab now persists, syncs and exports/
+  imports (tab whitelist), applies live on restore, and
+  picking a tab prompt-saves. A stored Creative tab in
+  survival falls back to Inventory for that open without
+  overwriting the stored tab.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.247 — quality overhaul LXXXII: debug mode truth
 
 - Probe-confirmed on 245: /gamemode adventure, then F3 —
