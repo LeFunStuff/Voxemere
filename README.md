@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.147**
+**Version 0.0.0.148**
 
 ## Play
 
@@ -16,7 +16,25 @@ device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
 
-## What's new in 0.0.0.147
+## What's new in 0.0.0.148
+
+World generation + entity spawning. The ocean is real water now:
+seas, lakes and carved rivers fill to sea level with actual water
+blocks over sand/gravel seabeds, shores are sand, and sugar cane
+lines the banks. Volcanic fields have surface lava pools and deep
+caves hide lava pockets — mine carefully. Terrain has biomes
+(desert sand, wetland, rocky snow peaks), underground cave tunnels
+with ores, and generated structures: plank huts (bed, furnace,
+chest, crafting table, torch), crumbling mossy ruins with a glow
+heart and chest, and cobble wells — one candidate per large region,
+deterministic from the world seed, never at spawn. Spawn is an island: ocean is guaranteed within ~70 blocks, not
+lightyears away. The bow/hand viewmodel is smaller with calmer
+placement, rotation and swing/bob/sway animation. Entity spawning
+is biome/structure-aware: animals arrive in packs, villagers live
+at huts, desert is sparse, squid swim the open water (drop cod,
+suffocate ashore), and hostiles spawn in dark caves even by day.
+
+## Previously in 0.0.0.147
 
 Presence, spawn, bow/hand and PvP polish (Azure playtest feedback).
 You are **not in the world until you press Play / Play as Guest** —
