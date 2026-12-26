@@ -1,3 +1,24 @@
+## 0.0.0.161 — Gold: sync/persistence + scattering too-close
+
+- Persistence: local block edits saved on a 500ms debounce and DB
+  edits on a 1.5s timer, with no flush on close — placing a block
+  and closing/reloading at once lost it (probe-confirmed). Local
+  edits now flush synchronously on pagehide/beforeunload/hide and
+  the DB flush is kicked at the same time. Persisted edit coords
+  are world-bounded on load like every other path.
+- Sync: join-snapshot block edits are nearest-first within radius
+  128 (was newest-first within 96 — a big house's older foundation
+  fell off the 2500 cap, and a house past 96 from the joiner's
+  spawn never synced). Guest edits remain local-only by design;
+  they sync live + via this snapshot, account edits persist to DB.
+- Scattering placement too-close: tree candidates at neighbouring
+  6x6 cell edges could land 1-2 blocks apart (fused canopies,
+  trunk in leaves). A deterministic priority rule now enforces
+  >=3-block tree spacing on every client identically. Mob pack
+  spawns no longer stack on the same cell or inside an existing
+  mob. Note: tree spacing changes generated trees where no edit
+  overlay covers them — update together.
+
 ## 0.0.0.160 — stuck input after alt-tab / app-switch
 
 - Blur only cleared keyboard state. Holding right-mouse, the
