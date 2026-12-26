@@ -1,3 +1,22 @@
+## 0.0.0.158 — corrupt-storage boot brick + imported-save XSS
+
+- Probe found it: one corrupt `voxemere-placed-leaves` value threw
+  at top level and the whole shell died (no VoxWorld/VoxSave, dead
+  menu). It is now guarded + validated like every other store.
+  Same class: chest revs stored as a non-object silently never
+  persisted; the drops pagehide handler referenced `started`
+  ~7k lines before its `let` initialised (TDZ throw on mid-boot
+  close/reload); avatar catalogue storage reads were unguarded.
+- Imported-save stored XSS: `vox-custom-avatar` from a crafted
+  save was interpolated into `<img src="…">` innerHTML. Custom
+  avatar + texture-pack data URLs must now be image data URLs
+  (checked at import and at render), and avatar thumbnails use
+  DOM `img.src`, not string interpolation.
+- Save completeness: placed leaves, FOV and SFX volume persisted
+  but never travelled in exports — imports lost leaf persistence
+  (player leaves decayed) and those settings. They export now;
+  imported leaf entries are sanitised/capped.
+
 ## 0.0.0.157 — ocean spawn fallback + ground-height cache
 
 - Probe found it: safeSpawnNear with no legal cell in radius
