@@ -1,3 +1,15 @@
+## 0.0.0.175 — quality overhaul X: command length
+
+- Probe-confirmed: a 257-char /title command was silently
+  truncated at 180 by the chat input maxlength plus the
+  submit slice — its tail simply vanished. Commands now get
+  512 chars (selector arguments, /title, /tell); plain chat
+  stays 180, matching the broadcast/receive caps, so /say
+  still truncates like chat.
+- Remote tell/title text rode in uncapped at the shell
+  routing door; both cap at 512 there (tell username 32).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.174 — quality overhaul IX: save-import size gate
 
 - Probe-confirmed: a 48MB "save" file was read and
