@@ -1,3 +1,13 @@
+## 0.0.0.221 — quality overhaul LVI: update snooze fuse
+
+- Probe-confirmed: snoozing the update banner at 1s left
+  the countdown at 1, so when the 10-minute snooze expired
+  the banner returned with a 1-second reload fuse.
+  Stopping the countdown now resets it to a fresh 6s. The
+  banner also kept saying "auto-reloading in Xs" while
+  paused behind a panel; it says paused now.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.220 — quality overhaul LV: auth remember-me
 
 - Probe-confirmed: signup never remembered the
