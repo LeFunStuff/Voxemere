@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.148</title>
+<title>Voxemere 0.0.0.155</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1849,7 +1849,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.148</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.155</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1933,7 +1933,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.148</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.155</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2030,7 +2030,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.148 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.155</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2078,7 +2078,14 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.154';
+<script>window.__VOX_VERSION='0.0.0.155';
+/* 155: one source of truth for the displayed version (title/menu/
+   footer/version-tag were stuck at 148 while batches bumped only
+   the JS constants). */
+try{document.title='Voxemere '+window.__VOX_VERSION;
+for(const id of ['version-tag','menu-version','footer-version']){
+  const el=document.getElementById(id); if(el)el.textContent=window.__VOX_VERSION;}
+}catch(e){}
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2103,7 +2110,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.154';
+const VOXEMERE_VERSION = '0.0.0.155';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -15828,7 +15835,9 @@ function addChatMessage(username, text, opts = {}) {
   // 0.0.0.122: chat log = player chat + real errors + player death/join/leave.
   // Routine Voxemere info (craft/eat/milk/baby/level/camera/...) goes to the
   // action bar instead of spamming chat notifications.
-  const t = String(text ?? '');
+  const t = String(text ?? '').slice(0, 2000); // 155 peer text is capped at 180 on receipt; this bounds every other path
+  if (username !== 'Voxemere')
+    username = String(username ?? 'Player').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 32) || 'Player';
   if (username === 'Voxemere') {
     const keepInChat = /joined the world|left the world|☠️|died|was slain|fell out|storage is full|connection hiccup|missing or obstructed|⚠|World reset/i.test(t); // 144: reset warning/confirm must stay readable in chat, not flash on the action bar
     if (!keepInChat) { showActionBar(t); return; }
@@ -16046,7 +16055,7 @@ function updateOnlinePanel(force = false) {
     ...[...remotePlayers.values()].map(r=>({username:r.username,health:r.health,
       ping:r.ping,locatorColour:r.locatorColour,team:r.team,
       score:listObj ? G?.objectiveScore?.(r, listObj) : null}))];
-  const _sig = rows.map((r) => [r.username, r.health, r.ping, r.team, r.score].join(':')).join('|');
+  const _sig = listObj + '|' + rows.map((r) => [r.username, r.health, r.ping, r.team, r.score, r.locatorColour].join(':')).join('|'); // 155 colour/objective changes repaint too
   if (!force && updateOnlinePanel._sig === _sig) return;
   updateOnlinePanel._sig = _sig;
   onlineList.replaceChildren(...rows.map((r) => {
@@ -16065,7 +16074,23 @@ function updateOnlinePanel(force = false) {
   }));
 }
 
+// 155 remote payload hardening: a malformed/hostile peer packet
+// (missing or NaN pos, megabyte username, absurd health/ping)
+// used to throw inside the broadcast handler or poison the remote
+// with NaN forever (lerp/locator/map all NaN). Validate at the door.
+const cleanRemoteName = (n) => String(n ?? '')
+  .replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24) || 'Player';
+const validRemotePos = (p) => p && [p.x, p.y, p.z].every(Number.isFinite) &&
+  Math.abs(p.x) <= 100000 && Math.abs(p.z) <= 100000 &&
+  p.y >= -64 && p.y <= 512;
+const clampRemoteNum = (v, lo, hi, keep) =>
+  Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : keep;
 function ensureRemotePlayer(state) {
+  if (!state || state.id === undefined || state.id === null) return null;
+  state = { ...state, id: String(state.id).slice(0, 128),
+    username: cleanRemoteName(state.username) };
+  if (!validRemotePos(state.pos))
+    return remotePlayers.get(state.id) || null; // keep last good remote
   cancelPendingRemoteLeave(state.id);
   let remote = remotePlayers.get(state.id);
   if (!remote) {
@@ -16144,6 +16169,7 @@ async function joinWorldOnce() {
     .on('broadcast', { event: 'state' }, ({ payload }) => { if (!live()) return;
       if (!payload || payload.id === myNetId()) return;
       const remote = ensureRemotePlayer(payload);
+      if (!remote) return; // 155 malformed state packet: drop, don't throw
       if (payload.avatar && payload.avatarSig !== remote.avatarSig) {
         const pos = remote.character.group.position.clone();
         const plate = remote.plate;
@@ -16156,13 +16182,16 @@ async function joinWorldOnce() {
         scene.add(remote.character.group);
         remote.avatar = payload.avatar; remote.avatarSig = payload.avatarSig;
       }
-      remote.username = payload.username || remote.username;
+      if (typeof payload.username === 'string')
+        remote.username = cleanRemoteName(payload.username);
+      if (typeof payload.ver === 'string') payload.ver = payload.ver.slice(0, 24);
       if (payload.ver && payload.ver !== VOXEMERE_VERSION && remote._verWarned !== payload.ver) {
         remote._verWarned = payload.ver;
         addChatMessage('Voxemere', `${remote.username} is on ${payload.ver} (you: ${VOXEMERE_VERSION}) — they will auto-update.`);
       }
       remote.ver = payload.ver || remote.ver;
-      if (payload.gamemode) remote.gamemode = payload.gamemode;
+      if (['survival', 'creative', 'adventure', 'spectator'].includes(payload.gamemode))
+        remote.gamemode = payload.gamemode;
       // Selector meta (0.0.0.108): tags/team/scores/level for
       // @a[tag=…], @a[team=…], @a[scores={…}], @a[level=…].
       remote.tags = Array.isArray(payload.tags)
@@ -16175,13 +16204,17 @@ async function joinWorldOnce() {
           if (/^[\w-]{1,32}$/.test(k) && Number.isFinite(v)) remote.scores[k] = Math.trunc(v);
       }
       remote.targetPos.set(payload.pos.x, payload.pos.y, payload.pos.z);
-      remote.targetYaw = payload.facing || 0;
-      remote.speed = payload.speed || 0;
+      remote.targetYaw = clampRemoteNum(payload.facing, -1e4, 1e4, remote.targetYaw || 0);
+      remote.speed = clampRemoteNum(payload.speed, 0, 60, 0);
       remote.grounded = payload.grounded !== false;
       remote.crouching = Boolean(payload.crouching);
-      remote.flying = Boolean(payload.flying); remote.velY = payload.velY||0;
+      remote.flying = Boolean(payload.flying);
+      remote.velY = clampRemoteNum(payload.velY, -80, 80, 0);
       remote.swimming = Boolean(payload.swimming); remote.sitting = Boolean(payload.sitting);
-      remote.pitch = payload.pitch || 0; remote.heldId = payload.heldId || 0;
+      remote.pitch = clampRemoteNum(payload.pitch, -1.7, 1.7, 0);
+      remote.heldId = payload.heldId === 0 ? 0
+        : (Number.isInteger(payload.heldId) && BLOCKS[payload.heldId])
+          ? payload.heldId : (remote.heldId || 0);
       remote.blocking = Boolean(payload.blocking); remote.sleeping = Boolean(payload.sleeping);
       remote.bow = Boolean(payload.bow);
       remote.bowPower = Math.max(0, Math.min(1, payload.bowPower || 0));
@@ -16192,7 +16225,11 @@ async function joinWorldOnce() {
       remote.armourPoints = remote.armour.reduce((sum, id, slot) =>
         sum + ((Number.isInteger(id) && BLOCKS[id]?.armour?.slot === slot)
           ? BLOCKS[id].armour.points : 0), 0);
-      remote.locatorColour=payload.locatorColour||remote.locatorColour; remote.health = payload.health ?? remote.health; remote.ping = payload.ping ?? remote.ping;
+      remote.locatorColour = /^#[0-9a-f]{6}$/i.test(payload.locatorColour || '')
+        ? payload.locatorColour : remote.locatorColour;
+      remote.health = clampRemoteNum(payload.health, 0, 60, remote.health);
+      remote.ping = Number.isFinite(payload.ping)
+        ? Math.round(clampRemoteNum(payload.ping, 0, 10000, 0)) : remote.ping;
       const _plateKey = [remote.username, remote.team, remote.health].join('|');
       if (remote._plateKey !== _plateKey) { remote._plateKey = _plateKey; refreshRemotePlate(remote); }
       updateOnlinePanel(); // throttled inside
@@ -16218,14 +16255,18 @@ async function joinWorldOnce() {
     })
     .on('broadcast', { event: 'chat' }, ({ payload }) => { if (!live()) return;
       if (payload?.username && payload?.text) {
-        addChatMessage(payload.username, payload.text,
-          { id: payload.msgId || null, at: payload.at });
+        // 155 sender caps at 180; receiver now does too (unbounded
+        // peer text was persisted x50 into localStorage).
+        addChatMessage(cleanRemoteName(payload.username),
+          String(payload.text).slice(0, 180),
+          { id: typeof payload.msgId === 'string'
+              ? payload.msgId.slice(0, 128) : null, at: payload.at });
         voxAudio.play?.('chat');
         window.VoxGame?.onChat?.(payload);
       }
     })
     .on('broadcast', { event: 'block' }, ({ payload }) => { if (!live()) return;
-      if (payload && Number.isFinite(payload.x)){ world?.applyRemoteEdit?.(payload);
+      if (payload && [payload.x, payload.y, payload.z].every(Number.isFinite)){ world?.applyRemoteEdit?.(payload);
         blockPop(payload.x,payload.y,payload.z,payload.b!==0&&payload.block!==0); }
     })
     .on('broadcast', { event: 'fill' }, ({ payload }) => { if (!live()) return;
@@ -16265,7 +16306,7 @@ async function joinWorldOnce() {
     .on('broadcast', { event: 'respawn' }, ({ payload }) => { if (!live()) return;
       const who=payload?.who||payload?.username||payload?.target;
       const victim=findRemotePlayer(payload?.id, who);
-      if(victim && payload?.pos && !(Number.isFinite(payload?.deathSeq) && payload.deathSeq < (victim.deathSeq||0))){
+      if(victim && validRemotePos(payload?.pos) && !(Number.isFinite(payload?.deathSeq) && payload.deathSeq < (victim.deathSeq||0))){
         victim.dead=false; victim.deathSeq=Math.max(victim.deathSeq||0,payload.deathSeq||0);
         victim.character.group.position.set(payload.pos.x,payload.pos.y,payload.pos.z);
         victim.targetPos.set(payload.pos.x,payload.pos.y,payload.pos.z);
