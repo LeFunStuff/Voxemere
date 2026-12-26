@@ -1,3 +1,12 @@
+## 0.0.0.188 — quality overhaul XXIII: chat draft survives reload
+
+- Probe-confirmed: a half-typed chat/command draft vanished
+  on any reload — including the auto-update reload, which
+  can land mid-typing. The draft now lives in sessionStorage
+  (this tab only, never localStorage), is restored on load,
+  and clears when the message is sent or emptied.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.187 — quality overhaul XXII: pagehide save + leave
 
 - Probe-confirmed: pagehide — the unload path phones actually
