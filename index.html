@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.185</title>
+<title>Voxemere 0.0.0.186</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,7 +1905,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.185</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.186</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1989,7 +1989,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.185</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.186</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2087,7 +2087,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.185</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.186</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2135,7 +2135,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.185';
+<script>window.__VOX_VERSION='0.0.0.186';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2178,7 +2178,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.185';
+const VOXEMERE_VERSION = '0.0.0.186';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -15008,9 +15008,33 @@ window.__voxInputState = () => ({ keys: keys.size, jumpHeld, zoomHeld,
   doubleWSprint, mouseMine, mousePlace, joyActive: joy.active,
   joyMag: joy.mag, lookId: look.id, lookHolding: look.holding,
   pinch: pinchPts.size }); // 160 diagnostics/test hook
+// 186: probe — every wheel event cycled a slot, so a trackpad
+// flick (20 tiny deltas) spun the hotbar 20 slots, scrolling
+// chat history changed the held item, and ctrl+wheel (pinch
+// zoom) cycled too. Accumulate to a notch-sized threshold
+// (one mouse notch = one slot), ignore chat/editable focus,
+// pinch, and horizontal-dominant scrolls.
+let _wheelAcc = 0, _wheelAt = 0;
 window.addEventListener('wheel', (e) => {
   if (!started || inventoryOpen || anyPanelOpen()) return;
-  selectSlot(inventory.selected + (e.deltaY > 0 ? 1 : -1));
+  if (e.ctrlKey || e.metaKey) return;
+  if (document.body.classList.contains('chat-open')) return;
+  const ae = document.activeElement;
+  if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' ||
+      ae.tagName === 'SELECT' || ae.isContentEditable)) return;
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+  const d = e.deltaY * unit;
+  if (!d) return;
+  const now = performance.now();
+  if (now - _wheelAt > 250 || Math.sign(d) !== Math.sign(_wheelAcc))
+    _wheelAcc = 0;
+  _wheelAt = now;
+  _wheelAcc += d;
+  if (Math.abs(_wheelAcc) >= 50) {
+    selectSlot(inventory.selected + (_wheelAcc > 0 ? 1 : -1));
+    _wheelAcc = 0;
+  }
 }, { passive: true });
 // Touch mine/place is tap/hold on the world (above); no MINE/PLACE buttons.
 
