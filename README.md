@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.137**
+**Version 0.0.0.138**
 
 ## Play
 
@@ -15,6 +15,23 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.138
+
+World/lighting/audio/menus/combat/perf deep batch. Holding a torch,
+glow block or lava bucket now lights the cave around you, lava and
+ender chests bake warm/purple light into nearby rock (an unlit
+furnace no longer glows), and rain stops at your roof — with a real
+rain loop that muffles indoors, proper thunder after the lightning
+flash (it used to beep), and distance/pan on mob voices, creeper
+fuses and explosions. Melee swings whoosh and thud instead of
+clicking like a UI button; falling crits hit 1.5x, a full-charge
+grounded sword swing sweeps neighbours, sprint hits launch, and
+mobs get Minecraft i-frames. Settings gained Sound volume and FOV
+sliders (both saved with your profile). Perf: a duplicate full-
+screen sky dome that was drawn then covered every frame is gone,
+block lookups use a chunk cache, and avatar thumbnails no longer
+leak a character's geometry per skin.
 
 ## What's new in 0.0.0.137
 
