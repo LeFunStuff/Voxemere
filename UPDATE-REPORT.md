@@ -1,3 +1,13 @@
+## 0.0.0.202 — quality overhaul XXXVII: guest flag sticky
+
+- Probe-confirmed: the guest button set playAsGuest and
+  nothing ever cleared it, so guest -> quit to menu -> Play
+  rejoined as Guest-xxxxxx on the guest stores — even after
+  logging in, the account identity/save never engaged until
+  a page reload. Each join button now states its identity
+  explicitly (Play clears the guest flag, Guest sets it).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.201 — quality overhaul XXXVI: copy-save truth
 
 - Probe-confirmed: when the clipboard API failed and the
