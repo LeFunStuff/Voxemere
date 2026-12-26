@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.175</title>
+<title>Voxemere 0.0.0.176</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,7 +1905,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.175</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.176</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1989,7 +1989,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.175</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.176</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2087,7 +2087,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.175</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.176</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2135,7 +2135,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.175';
+<script>window.__VOX_VERSION='0.0.0.176';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2167,7 +2167,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.175';
+const VOXEMERE_VERSION = '0.0.0.176';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -14412,11 +14412,22 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
   const statusEl = document.getElementById('pack-status');
   const resetBtn = document.getElementById('pack-reset');
   const setStatus = (t) => { if (statusEl) statusEl.textContent = t; };
+  // 176: every pack switch replaced vmAtlasTex without disposing
+  // the old GPU texture (and Reset never replaced it at all, so
+  // the held-item viewmodel kept the custom pack). One swap door.
+  function swapVmAtlas(url) {
+    const old = vmAtlasTex;
+    vmAtlasTex = new THREE.TextureLoader().load(url);
+    vmAtlasTex.colorSpace = THREE.SRGBColorSpace;
+    vmAtlasTex.magFilter = THREE.NearestFilter;
+    vmHeldId = -1;
+    old?.dispose?.();
+  }
   function applyPack(dataUrl, name) {
     window.__voxPackKind = 'custom'; window.VoxMobs?.refreshPack?.();
     window.__voxPackUrl = dataUrl;
     document.documentElement.style.setProperty('--atlas', `url("${dataUrl}")`);
-    window.VoxWorld?.setAtlasUrl?.(dataUrl); vmAtlasTex = new THREE.TextureLoader().load(dataUrl); vmAtlasTex.colorSpace=THREE.SRGBColorSpace; vmAtlasTex.magFilter=THREE.NearestFilter; vmHeldId=-1;
+    window.VoxWorld?.setAtlasUrl?.(dataUrl); swapVmAtlas(dataUrl);
     resetBtn?.classList.toggle('hidden', !dataUrl);
     if (name) setStatus(`Texture pack active (this device only): ${name}`);
   }
@@ -14427,7 +14438,7 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
     const url = BUILTIN[kind] || ATLAS_HYPERREAL_DATA_URL;
     window.__voxPackUrl = url;
     document.documentElement.style.setProperty('--atlas', `url("${url}")`);
-    window.VoxWorld?.setAtlasUrl?.(url); vmAtlasTex = new THREE.TextureLoader().load(url); vmAtlasTex.colorSpace=THREE.SRGBColorSpace; vmAtlasTex.magFilter=THREE.NearestFilter; vmHeldId=-1;
+    window.VoxWorld?.setAtlasUrl?.(url); swapVmAtlas(url);
     resetBtn?.classList.add('hidden');
     if (packSelect) packSelect.value = kind;
     setStatus(kind === 'education' ? 'Education-style textures (original art).'
@@ -14443,6 +14454,7 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
     const saved = JSON.parse(localStorage.getItem('vox-texture-pack-v5') || localStorage.getItem('vox-texture-pack-v4') || 'null');
     if (saved?.kind && saved.kind !== 'custom' && !localStorage.getItem('vox-texture-pack-v5')) saved.kind = 'hyperreal';
     if (saved?.kind && BUILTIN[saved.kind]) {
+      window.__voxPackKind = saved.kind; // 176: mob/icon pack reads this
       window.__voxPackUrl = BUILTIN[saved.kind];
       document.documentElement.style.setProperty('--atlas', `url("${BUILTIN[saved.kind]}")`);
       if (packSelect) packSelect.value = saved.kind;
@@ -14458,9 +14470,14 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
   } catch (e) { /* private mode etc: default pack */ }
   resetBtn?.addEventListener('click', () => {
     try { localStorage.removeItem('vox-texture-pack-v4'); localStorage.removeItem('vox-texture-pack-v5'); } catch (e) {} // 0.0.0.121
-    window.__voxPackUrl = null;
+    // 176: reset only repainted CSS/world — __voxPackKind stayed
+    // 'custom' (mobs/icons kept custom styling), the viewmodel
+    // atlas stayed custom, and mobs never refreshed.
+    window.__voxPackKind = 'hyperreal'; window.VoxMobs?.refreshPack?.();
+    window.__voxPackUrl = ATLAS_HYPERREAL_DATA_URL;
     document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
     window.VoxWorld?.setAtlasUrl?.(ATLAS_HYPERREAL_DATA_URL);
+    swapVmAtlas(ATLAS_HYPERREAL_DATA_URL);
     resetBtn.classList.add('hidden');
     const sel = document.getElementById('pack-select'); if (sel) sel.value = 'hyperreal';
     setStatus('Hyperreal textures (original art, default).');
@@ -14621,7 +14638,10 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
     if (!files.length) return;
     setStatus('Loading texture pack…');
     try {
-      const zip = files.find((f) => /\.zip$/i.test(f.name));
+      // 176: probe — a real .mcpack (advertised in accept) fell
+      // through to the loose-image path and failed with "no
+      // recognised block textures found". It is a zip; treat it so.
+      const zip = files.find((f) => /\.(zip|mcpack)$/i.test(f.name));
       if (zip) { await composePack(await unzipImages(zip), zip.name); return; }
       // 172: loose/atlas images get the same door caps as the zip.
       if (files.some((f) => f.size > 16 * 1024 * 1024))
@@ -14635,14 +14655,24 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
         const dataUrl = canvas.toDataURL('image/png');
         try { localStorage.setItem('vox-texture-pack-v5', JSON.stringify({ kind: 'custom', name: files[0].name, dataUrl })); } catch (e) {}
         applyPack(dataUrl, files[0].name);
+        if (packSelect) packSelect.value = 'custom'; // 176
         return;
       }
       const images = new Map(files.map((f) => [
         f.name.toLowerCase().replace(/\.[^.]+$/, ''), f]));
       await composePack(images, `${files.length} image(s)`);
     } catch (e) {
-      setStatus(`Could not load pack: ${e.message || e}. Default textures kept.`);
+      // 176: probe — a failed/cancelled pick left the select on
+      // Custom while the old pack was active; re-choosing Custom
+      // then fires no change, so the picker could not reopen.
+      if (packSelect) packSelect.value = window.__voxPackKind || 'hyperreal';
+      setStatus(`Could not load pack: ${e.message || e}. Previous textures kept.`);
     }
+  });
+  input?.addEventListener('cancel', () => {
+    if (packSelect && packSelect.value === 'custom' &&
+        window.__voxPackKind !== 'custom')
+      packSelect.value = window.__voxPackKind || 'hyperreal';
   });
 }
 canvas.addEventListener('click', () => {
