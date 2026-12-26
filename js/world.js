@@ -1334,8 +1334,8 @@ export function createWorld(opts = {}) {
         float n1 = noise(p*1.3 + flow), n2 = noise(p*3.4 - flow*2.0);
         float crack = pow(max(0.0, 1.0-abs(n1-0.5)*3.2), 2.0);
         float crust = smoothstep(0.62, 0.78, noise(p*2.2 + 7.0 - flow));
-        vec3 molten = mix(vec3(0.72,0.16,0.0), vec3(1.0,0.48,0.05), n2);
-        vec3 col = molten + crack*vec3(1.0,0.75,0.25)*1.4; // bright cracks / glow
+        vec3 molten = mix(vec3(0.58,0.13,0.0), vec3(0.88,0.38,0.04), n2);
+        vec3 col = molten + crack*vec3(1.0,0.72,0.24)*0.85; // 162 toned-down glow
         col = mix(col, vec3(0.16,0.07,0.05), crust*0.85); // crust patches
         float pulse = 0.92 + 0.08*sin(uTime*1.7 + n1*9.0);
         gl_FragColor = vec4(col*pulse, 0.94);
@@ -2254,10 +2254,11 @@ export function createWorld(opts = {}) {
             }
             // 0.0.0.20 terrain variety (visual only, no block/gen change):
             if (b === 1 && face.kind === 'top') {
-              // Winding worn-dirt paths: a thin noise contour band.
-              const pv = Math.abs(patchAt(wx, wz, 855, 0.04, -500, 500) - 0.5); // 130 cached
-              if (pv < 0.007) { tile = 2; tr = 1.10; tg = 0.94; tb = 0.76; }
-              else if (pv < 0.018) { tr *= 1.28; tg *= 1.06; tb *= 0.68; } // dry worn edge
+              // 162 Azure: random dirt fix — the worn-dirt path
+              // contour read as scattered dirt blocks in grass.
+              // Gentle grass tint variation only, never dirt tile.
+              const pv = patchAt(wx, wz, 855, 0.04, -500, 500); // 130 cached
+              const gv = 0.94 + pv * 0.12; tr *= gv; tg *= 0.97 + pv * 0.08; tb *= gv;
             } else if (b === 7 && face.kind === 'top') {
               // Shore gradient: wet dark sand at water level, pale dry above.
               if (y <= 12) { tr *= 0.70; tg *= 0.66; tb *= 0.60; }
@@ -3468,7 +3469,15 @@ export function createWorld(opts = {}) {
           return b === 16 || b === 17 || waterThrough.has(key3(x + dx, y + dy, z + dz)) ||
             oceanAt(x + dx + 0.5, y + dy + 0.5, z + dz + 0.5); });
       if (wet) {
-        applyEdit(x, y, z, lavaSources.has(k) ? 151 : 10,
+        // 162 Minecraft stone rule: FLOWING lava dropping into
+        // water below makes stone; water meeting flowing lava
+        // side/top makes cobblestone; lava source makes obsidian.
+        const belowB = getBlock(x, y - 1, z);
+        const belowWet = belowB === 16 || belowB === 17 ||
+          waterThrough.has(key3(x, y - 1, z)) ||
+          oceanAt(x + 0.5, y - 0.5, z + 0.5);
+        const rock = lavaSources.has(k) ? 151 : belowWet ? 3 : 10;
+        applyEdit(x, y, z, rock,
           { broadcast: true, persist: true, source: 'fluid' });
         // The cell is rock now: drop stale derived state immediately
         // instead of waiting for the next lava tick (up to 1.5s of
@@ -4219,6 +4228,21 @@ export function createWorld(opts = {}) {
     groundHeight, floorHeight, spawnPoint, safeSpawnNear, isSpawnSafe,
     editsSnapshot, applyEditsSnapshot, // 153 join sync
     biomeAt, structureNear, SEA_LEVEL,
+    // 162 distant placeholder: sample the same deterministic
+    // generation the chunks will use, so ungenerated land reads
+    // as land (height/biome/surface) and only true sea reads as
+    // water — was a flat water sheet over everything / void.
+    distantSample: (x, z) => { const h = terrainHeight(x, z);
+      // Colour-grade surface only (exact height/sea boundary):
+      // full surfaceBlock costs several extra fbm per cell and
+      // gravel/lava-pool speckle is invisible at placeholder range.
+      const surf = h < SEA_LEVEL ? 7 : h <= 13 ? 7 : h >= 38 ? 3
+        : h >= 33 ? 13 : 1;
+      return { h, surf, biome: surf === 1 ? biomeAt(x, z) : 'plains' }; },
+    renderDistanceValue: () => renderDistance,
+    // 162 placeholder fills only where no real chunk is loaded
+    isChunkLoaded: (x, z) => chunks.has(chunkKey(
+      Math.floor(x / CHUNK_SIZE), Math.floor(z / CHUNK_SIZE))),
     oceanAt, oceanTop, OCEAN_SURFACE,
     raycastBlock, pointInShape, pickBoxes, resolveMovement, markDirtyAround,
     collide: resolveMovement, // alias
