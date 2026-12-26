@@ -96,6 +96,8 @@ const THROTTLE_MS = {
   hit: 90,
   crit: 150,
   thunder: 1200,
+  strike: 900,
+  firecrackle: 320,
   digstone: 160,
   digwood: 160,
   digdirt: 160,
@@ -497,6 +499,17 @@ export function createAudio() {
       const p = rand(0.9, 1.2);
       tone({ freq: 2400 * p, freqEnd: 1900 * p, type: 'sine', dur: 0.09, gain: 0.16 });
       noise({ dur: 0.04, gain: 0.14, filterType: 'highpass', freq: 4000 });
+    },
+    strike() { // 140 close lightning crack (before the rumble)
+      noise({ dur: 0.12, gain: 0.9, filterType: 'highpass', freq: 1600 });
+      noise({ dur: 0.4, gain: 0.55, filterType: 'bandpass', freq: 900, freqEnd: 220, q: 0.8 });
+      tone({ freq: 140, freqEnd: 48, type: 'sine', dur: 0.5, gain: 0.5 });
+    },
+    firecrackle() { // 140 burning block: random pops over a low hiss
+      noise({ dur: 0.3, gain: 0.10, filterType: 'bandpass', freq: 700, q: 0.6 });
+      for (let i = 0; i < 4; i++)
+        noise({ dur: 0.03, gain: 0.22, filterType: 'highpass',
+          freq: rand(1800, 3600), start: rand(0, 0.26) });
     },
     thunder() { // 138 real thunder (was the UI error beep!)
       noise({ dur: 0.25, gain: 0.5, filterType: 'highpass', freq: 900 }); // crack
