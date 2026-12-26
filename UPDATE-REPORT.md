@@ -1,3 +1,14 @@
+## 0.0.0.230 — quality overhaul LXV: chat sent-history survives reload
+
+- Probe-confirmed: 228 ArrowUp recall was memory-only, so
+  any reload — including the auto-update reload — wiped
+  sent-message/command history while the half-typed draft
+  (188) survived in sessionStorage. Sent history now lives
+  beside the draft in sessionStorage (this tab/session
+  only, never localStorage), capped at 50 and sanitised
+  on restore.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.229 — quality overhaul LXIV: settings save triggers
 
 - Probe-confirmed: the settings change-to-save trigger
