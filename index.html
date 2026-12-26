@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.168</title>
+<title>Voxemere 0.0.0.169</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,7 +1905,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.168</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.169</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1989,7 +1989,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.168</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.169</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2086,7 +2086,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.168</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.169</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2134,7 +2134,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.168';
+<script>window.__VOX_VERSION='0.0.0.169';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2166,7 +2166,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.168';
+const VOXEMERE_VERSION = '0.0.0.169';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -7268,7 +7268,9 @@ function onRemoteDrop(p) {
         { dur, ench: p.ench || undefined, name: p.name || undefined, map: p.map || undefined, uses: p.uses, potion: p.potion || undefined, pickupDelay: 1.2 });
     return;
   }
-  if (!p.uid || !p.owner || isMineId(p.owner)) return;
+  if (typeof p.uid !== 'string' || !p.uid || p.uid.length > 128 ||
+      typeof p.owner !== 'string' || !p.owner || p.owner.length > 128 ||
+      isMineId(p.owner)) return; // 169 ids are strings, capped
   const existing = drops.find((x) => x.uid === p.uid);
   if (p.kind === 'remove') {
     if (existing && existing.owner === p.owner) removeDrop(existing, false);
@@ -7829,7 +7831,8 @@ function applyBoatState(p) {
   return true;
 }
 function onRemoteBoat(p) {
-  if (!p || typeof p.kind !== 'string' || typeof p.id !== 'string') return;
+  if (!p || typeof p.kind !== 'string' || typeof p.id !== 'string' ||
+      p.id.length > 128) return; // 169 tombstone keys are capped too
   const boat = boats.find((b) => b.id === p.id);
   if (p.kind === 'spawn' || p.kind === 'state') { applyBoatState(p); return; }
   if (p.kind === 'remove') {
@@ -7866,7 +7869,9 @@ function onRemoteBoat(p) {
     return;
   }
   if (p.kind === 'break-grant' && p.to === myNetId() &&
-      [p.x, p.y, p.z].every(Number.isFinite)) {
+      [p.x, p.y, p.z].every(Number.isFinite) &&
+      Math.abs(p.x) <= 100000 && Math.abs(p.z) <= 100000 &&
+      p.y >= -32 && p.y <= 512) { // 169 bounded, like boat state
     spawnDrop(p.x, p.y + 0.4, p.z, 23, 1, { pickupDelay: 0.4 });
     voxAudio.play?.('place');
     addChatMessage('Voxemere', '⛵ Boat picked back up.');
@@ -8928,6 +8933,13 @@ window.VoxChest = { open: openChest, close: closeChest,
     // rode every join snapshot; same world border as block edits.
     if (Math.abs(x) > 100000 || Math.abs(z) > 100000 ||
         y < 0 || y >= 64) return false;
+    // 169: distinct-coord spam grew chests/revs/slot-revs without
+    // bound and every packet re-stringified the whole store into
+    // localStorage (quadratic). Existing chests always update;
+    // new remote keys stop at a generous ceiling.
+    if (!chests[chestKey(x, y, z)] &&
+        (Object.keys(chests).length >= 1024 ||
+         Object.keys(chestRevs).length >= 2048)) return false;
     if (Array.isArray(payload.changes)) {
       // Delta form (0.0.0.86): apply each slot change only where our
       // copy still equals the sender's before value (or already equals
@@ -16712,6 +16724,17 @@ function ensureRemotePlayer(state) {
     return remotePlayers.get(state.id) || null; // keep last good remote
   cancelPendingRemoteLeave(state.id);
   let remote = remotePlayers.get(state.id);
+  if (!remote && remotePlayers.size >= 32) {
+    // 169: distinct-id spam built a full character per packet id
+    // (probe: 60 fakes = Online 61). Real groups are far smaller;
+    // make room only by evicting a remote already past stale.
+    let stalest = null;
+    for (const r of remotePlayers.values())
+      if (!stalest || r.lastSeen < stalest.lastSeen) stalest = r;
+    if (stalest && performance.now() - stalest.lastSeen > REMOTE_STALE_MS)
+      removeRemotePlayer(stalest.id, true);
+    else return null;
+  }
   if (!remote) {
     const character = makeCharacter(state.avatar);
     const plate = makeNameplate(state.username || 'Player');
@@ -16734,6 +16757,8 @@ function ensureRemotePlayer(state) {
     const _recent = recentRemoteSeen.get(state.id);
     const _reconnect = _recent && performance.now() - _recent.at < REMOTE_RECENT_MS;
     recentRemoteSeen.set(state.id, { username: remote.username, at: performance.now() });
+    if (recentRemoteSeen.size > 128) // 169 bound churn memory
+      recentRemoteSeen.delete(recentRemoteSeen.keys().next().value);
     if (joinedWorld && !_reconnect &&
         performance.now() - (window.__voxJoinedAt || 0) > 8000)
       addChatMessage('Voxemere', `${remote.username} joined the world.`);
@@ -17029,7 +17054,12 @@ async function joinWorldOnce() {
       if (Array.isArray(payload.chat))
         for (const m of payload.chat.slice(-20))
           if (m?.username && m?.text)
-            addChatMessage(m.username, m.text, { id: m.id || null, at: m.at });
+            // 169: same caps as direct chat — sync chat rode in at
+            // addChatMessage's 2000-char bound and persisted x20.
+            addChatMessage(cleanRemoteName(m.username),
+              String(m.text).slice(0, 180),
+              { id: typeof m.id === 'string' ? m.id.slice(0, 128) : null,
+                at: Number.isFinite(m.at) ? m.at : null });
       if (!justReset) {
         if (payload.edits) world.applyEditsSnapshot?.(payload.edits); // 153
         if (payload.chests) window.VoxChest?.applySnapshot?.(payload.chests);
