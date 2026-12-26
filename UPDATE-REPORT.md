@@ -1,3 +1,14 @@
+## 0.0.0.253 — quality overhaul LXXXVIII: hint controls truth
+
+- Probe-confirmed on 245: Help learned the full control
+  list in 240, but the in-game hint and the menu
+  controls line still advertised none of 1–9 hotbar,
+  V camera (hint), F swap hands, Q drop, hold-C zoom
+  or T// chat — and the touch menu line named no
+  buttons at all. All three lines now list the working
+  controls, matching Help.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.252 — quality overhaul LXXXVII: sort title truth
 
 - Probe-confirmed on 245: the Sort button promised
