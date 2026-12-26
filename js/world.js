@@ -726,15 +726,35 @@ function undergroundBlock(x, y, z, h, surf) {
 }
 
 // Trees: one candidate column per 6x6 cell (deterministic, decent spacing).
+// 161 scattering too-close: candidates at neighbouring cell edges
+// could land 1-2 blocks apart (probe: pair at 2.24, canopies fused,
+// trunk inside the neighbour's leaves). A candidate is now
+// suppressed when a higher-priority candidate in a neighbouring
+// cell sits within 3 blocks — deterministic on every client, so
+// genBlock/buildChunkData still agree and sync is unaffected.
+function treeCandidate(cellX, cellZ) {
+  const x = cellX * 6 + Math.floor(hash2(cellX, cellZ, 701) * 6);
+  const z = cellZ * 6 + Math.floor(hash2(cellX, cellZ, 702) * 6);
+  if (Math.hypot(x, z) < 9) return null; // keep spawn clear
+  if (hash2(cellX, cellZ, 703) > 0.24) return null; // sparser woods
+  return { x, z, prio: hash2(cellX, cellZ, 715) };
+}
 function isTreeAt(x, z) {
-  if (Math.hypot(x, z) < 9) return false; // keep spawn clear
   const cellX = Math.floor(x / 6), cellZ = Math.floor(z / 6);
-  const candX = cellX * 6 + Math.floor(hash2(cellX, cellZ, 701) * 6);
-  const candZ = cellZ * 6 + Math.floor(hash2(cellX, cellZ, 702) * 6);
-  if (x !== candX || z !== candZ) return false;
-  if (hash2(cellX, cellZ, 703) > 0.24) return false; // sparser woods, not leaf walls
+  const me = treeCandidate(cellX, cellZ);
+  if (!me || x !== me.x || z !== me.z) return false;
   const h = terrainHeight(x, z);
-  return surfaceBlock(x, z, h) === 1; // grass only
+  if (surfaceBlock(x, z, h) !== 1) return false; // grass only
+  for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+    if (!dx && !dz) continue;
+    const other = treeCandidate(cellX + dx, cellZ + dz);
+    if (!other || other.prio <= me.prio) continue;
+    if (Math.hypot(other.x - x, other.z - z) >= 3) continue;
+    // Only a tree that would actually grow suppresses this one.
+    if (surfaceBlock(other.x, other.z,
+        terrainHeight(other.x, other.z)) === 1) return false;
+  }
+  return true;
 }
 const trunkHeight = (x, z) => 4 + Math.floor(hash2(x, z, 704) * 3); // 4..6, varied
 const treeKind = (x, z) => { const h = hash2(x, z, 708); return h < 0.22 ? 1 : h > 0.82 ? 2 : 0; }; // 1 pine, 2 wide round
@@ -998,24 +1018,36 @@ export function createWorld(opts = {}) {
     if (!col) { col = new Map(); editsByColumn.set(colKey, col); }
     col.set(y, b);
   }
+  function saveLocalNow() {
+    if (typeof window !== 'undefined' && window.__voxImporting) return;
+    try {
+      const obj = {};
+      for (const [k, b] of edits) if (b !== 17 && b !== 21) obj[k] = b; // flowing fluid is derived, never saved
+      localStorage.setItem(LS_KEY, JSON.stringify(obj));
+      // Guest-origin marks persist too, so an account receiver
+      // still won't DB-repair a guest edit after a reload.
+      localStorage.setItem('voxemere-local-only-edits-v1',
+        JSON.stringify([...localOnlyEdits]));
+    } catch (e) { // quota / unavailable: warn once, don't lose edits silently (audit)
+      if (!saveLocalSoon.warned) { saveLocalSoon.warned = true;
+        try { opts.onStorageFull?.(); } catch {} }
+    }
+  }
   function saveLocalSoon() {
     if (lsTimer) return;
-    lsTimer = setTimeout(() => {
-      lsTimer = null;
-      if (window.__voxImporting) return; // imported edits win over pending timers
-      try {
-        const obj = {};
-        for (const [k, b] of edits) if (b !== 17 && b !== 21) obj[k] = b; // flowing fluid is derived, never saved
-        localStorage.setItem(LS_KEY, JSON.stringify(obj));
-        // Guest-origin marks persist too, so an account receiver
-        // still won't DB-repair a guest edit after a reload.
-        localStorage.setItem('voxemere-local-only-edits-v1',
-          JSON.stringify([...localOnlyEdits]));
-      } catch (e) { // quota / unavailable: warn once, don't lose edits silently (audit)
-        if (!saveLocalSoon.warned) { saveLocalSoon.warned = true;
-          try { opts.onStorageFull?.(); } catch {} }
-      }
-    }, 500);
+    lsTimer = setTimeout(() => { lsTimer = null; saveLocalNow(); }, 500);
+  }
+  // 161 sync/persistence: the 500ms debounce (and 1.5s DB flush)
+  // lost the last edits when the tab/app closed immediately after
+  // placing — probe: place, reload at once, block gone. Flush
+  // local edits synchronously on hide/pagehide and kick the DB
+  // flush so account edits at least start their upsert.
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    const flushOnHide = () => { saveLocalNow(); flushDb(); };
+    window.addEventListener('pagehide', flushOnHide);
+    window.addEventListener('beforeunload', flushOnHide);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) flushOnHide(); });
   }
   function loadLocal() {
     try {
@@ -1025,7 +1057,9 @@ export function createWorld(opts = {}) {
       for (const k in obj) {
         const [x, y, z] = k.split(',').map(Number);
         const b = obj[k] | 0;
-        if (isWorldId(b) && [x, y, z].every(Number.isFinite) && y >= 0 && y < WORLD_HEIGHT) setOverlay(x, y, z, b);
+        if (isWorldId(b) && [x, y, z].every(Number.isFinite) &&
+            Math.abs(x) <= 100000 && Math.abs(z) <= 100000 &&
+            y >= 0 && y < WORLD_HEIGHT) setOverlay(x, y, z, b); // 161 bounded
       }
       const marks = JSON.parse(localStorage.getItem('voxemere-local-only-edits-v1') || '[]');
       if (Array.isArray(marks)) for (const k of marks)
@@ -3043,16 +3077,21 @@ export function createWorld(opts = {}) {
     return { ok: true, count, skipped };
   }
   // 153 join-sync block snapshot: overlay edits near a point with
-  // per-cell revs, newest first, capped for broadcast size.
-  function editsSnapshot(x, z, radius = 96, limit = 2500) {
+  // per-cell revs, capped for broadcast size. 161: nearest-first
+  // (was newest-first, so a big house's older foundation/walls fell
+  // off the 2500 cap while recent far edits rode along) and the
+  // caller now asks radius 128 (was 96 — a house just past 96 from
+  // the joiner's spawn never synced at all).
+  function editsSnapshot(x, z, radius = 128, limit = 2500) {
     const out = [];
     for (const [k, b] of edits) {
       const [ex, ey, ez] = k.split(',').map(Number);
-      if (Math.abs(ex - x) > radius || Math.abs(ez - z) > radius) continue;
-      out.push([ex, ey, ez, b, editRev.get(k)?.[0] || 0]);
+      const dx = ex - x, dz = ez - z;
+      if (Math.abs(dx) > radius || Math.abs(dz) > radius) continue;
+      out.push([ex, ey, ez, b, editRev.get(k)?.[0] || 0, dx * dx + dz * dz]);
     }
-    out.sort((a, b2) => b2[4] - a[4]);
-    return out.slice(0, limit);
+    out.sort((a, b2) => (a[5] - b2[5]) || (b2[4] - a[4]));
+    return out.slice(0, limit).map((c) => c.slice(0, 5));
   }
   function applyEditsSnapshot(cells) {
     if (!Array.isArray(cells)) return 0;
