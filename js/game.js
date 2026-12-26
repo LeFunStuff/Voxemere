@@ -42,9 +42,19 @@ const state = {
   creative: false,
   mode: 'survival', // survival | creative | adventure | spectator
   effects: {}, // name -> { until, amplifier, lastTick }
-  weather: 'clear',
+  // Weather + time anchor persist locally (0.0.0.128): before, neither
+  // was saved, so a reload lost the weather and a frozen daylight
+  // cycle re-froze at whatever the epoch clock said (often night).
+  weather: (() => { try { const w = JSON.parse(localStorage.getItem('vox-weather') || 'null');
+    return w && ['clear', 'rain', 'thunder'].includes(w.mode) ? w.mode : 'clear'; }
+    catch { return 'clear'; } })(),
   weatherTimer: null,
-  weatherEndsAt: null, // epoch ms the weather clears (shared, 0.0.0.80)
+  weatherEndsAt: (() => { try { const w = JSON.parse(localStorage.getItem('vox-weather') || 'null');
+    return w && Number.isFinite(w.endsAt) ? w.endsAt : null; } catch { return null; } })(),
+  timeAnchor: (() => { try { const a = JSON.parse(localStorage.getItem('vox-time-anchor') || 'null');
+    return a && Number.isFinite(a.fraction) && Number.isFinite(a.at)
+      ? { fraction: ((a.fraction % 1) + 1) % 1, at: a.at } : null; }
+    catch { return null; } })(),
   gamerules: (() => { const base = { keepInventory: false, doDaylightCycle: true, doWeatherCycle: true,
       fallDamage: true, drowningDamage: true, fireDamage: true, naturalRegeneration: true, mobGriefing: true };
     try { return { ...base, ...JSON.parse(localStorage.getItem('vox-gamerules') || '{}') }; } catch { return base; } })(),
@@ -818,9 +828,29 @@ window.VoxEffects = {
     return j ? 1 + 0.18 * (j.amplifier + 1) : 1; }
 };
 // --- Weather (/weather): shell renders rain/thunder via VoxWeather --------
+// Advance a day fraction by real elapsed time (0.0.0.120 rates: day
+// half 1200s, night half 600s, full cycle 1800s — mirrors world.js).
+function advanceFraction(fraction, elapsedMs) {
+  const f = ((fraction % 1) + 1) % 1;
+  const cycle = f < 0.5 ? f * 2400 : 1200 + (f - 0.5) * 1200;
+  const c = (((cycle + elapsedMs / 1000) % 1800) + 1800) % 1800;
+  return c < 1200 ? c / 2400 : 0.5 + (c - 1200) / 1200;
+}
+function currentFraction() {
+  const live = window.VoxWorld?.timeOfDay?.();
+  if (Number.isFinite(live)) return live;
+  if (!state.timeAnchor) return null;
+  return state.gamerules.doDaylightCycle
+    ? advanceFraction(state.timeAnchor.fraction, Date.now() - state.timeAnchor.at)
+    : state.timeAnchor.fraction;
+}
 export function setWeather(mode, seconds, endsAt) {
-  const m = String(mode || '').toLowerCase();
+  let m = String(mode || '').toLowerCase();
   if (!['clear', 'rain', 'thunder'].includes(m)) return false;
+  // An already-expired shared end time means clear (0.0.0.128): a late
+  // joiner/reload after expiry used to restart a fresh 5 minutes.
+  if (m !== 'clear' && Number.isFinite(endsAt) && endsAt <= Date.now()
+      && !(Number.isFinite(seconds) && seconds > 0)) m = 'clear';
   state.weather = m;
   window.VoxWeather?.set?.(m);
   clearTimeout(state.weatherTimer);
@@ -834,8 +864,14 @@ export function setWeather(mode, seconds, endsAt) {
       ? Math.min(cap, (endsAt - Date.now()) / 1000)
       : (Number.isFinite(seconds) && seconds > 0 ? Math.min(cap, seconds) : 300);
     state.weatherEndsAt = Date.now() + dur * 1000;
-    state.weatherTimer = setTimeout(() => setWeather('clear'), dur * 1000);
+    // Expiry is a world change too (0.0.0.128): broadcast it so a peer
+    // whose timer was throttled/asleep clears, and the newer stamp
+    // stops a stale rain snapshot resurrecting the weather.
+    state.weatherTimer = setTimeout(() => {
+      setWeather('clear'); broadcastWorldSettings();
+    }, dur * 1000);
   }
+  persistWorldSettings();
   return true;
 }
 
@@ -855,13 +891,21 @@ export function worldSettings() {
     displayObjective: state.displayObjectives.sidebar,
     displayObjectives: { ...state.displayObjectives },
     metaUpdatedAt: state.metaUpdatedAt,
-    timeFraction: window.VoxWorld?.timeOfDay?.() ?? null, sentAt: Date.now() };
+    alwaysDay: !state.gamerules.doDaylightCycle,
+    timeFraction: currentFraction(), sentAt: Date.now() };
 }
 function persistWorldSettings() {
   try {
     localStorage.setItem('vox-difficulty', state.difficulty);
     localStorage.setItem('vox-gamerules', JSON.stringify(state.gamerules));
     localStorage.setItem('vox-world-updated', String(state.worldUpdatedAt));
+    localStorage.setItem('vox-weather', JSON.stringify(
+      { mode: state.weather, endsAt: state.weatherEndsAt }));
+    const f = currentFraction();
+    if (Number.isFinite(f)) {
+      state.timeAnchor = { fraction: f, at: Date.now() };
+      localStorage.setItem('vox-time-anchor', JSON.stringify(state.timeAnchor));
+    }
   } catch {}
 }
 export function applyWorldSettings(p, opts = {}) {
@@ -897,7 +941,11 @@ export function applyWorldSettings(p, opts = {}) {
     persistObjectives();
   }
   const at = Math.min(Number(p.updatedAt) || 0, Date.now()); // fast-clock clamp, like meta (audit)
-  if (!opts.force && at <= state.worldUpdatedAt) return false; // stale copy
+  // Stale copy loses. Equal stamp: normally the same change echoing
+  // back, but a join-sync answer with our stamp still applies
+  // (0.0.0.128) — it is idempotent and fills anything a reload lost.
+  if (!opts.force && (at < state.worldUpdatedAt ||
+      (at === state.worldUpdatedAt && at !== 0 && !opts.joinSync))) return false;
   if (['peaceful', 'easy', 'normal', 'hard'].includes(p.difficulty))
     state.difficulty = p.difficulty;
   if (p.gamerules && typeof p.gamerules === 'object')
@@ -913,18 +961,30 @@ export function applyWorldSettings(p, opts = {}) {
     window.VoxWorld?.setWorldBorder?.(p.worldborder);
   }
   state.worldUpdatedAt = Math.max(at, state.worldUpdatedAt);
-  persistWorldSettings();
-  window.VoxWorld?.setDaylightCycle?.(state.gamerules.doDaylightCycle);
   if (state.difficulty === 'peaceful') heal();
   if (p.weather) setWeather(p.weather, p.seconds, p.weatherEndsAt);
-  if (Number.isFinite(p.timeFraction)) {
-    // Advance the sender's fraction by the transit time so both clocks
-    // agree, unless frozen. 0.0.0.120: day half runs 1200s (fraction
-    // rate 1/2400 per s), night half 600s (1/1200 per s).
-    const drift = state.gamerules.doDaylightCycle && Number.isFinite(p.sentAt)
-      ? Math.max(0, Date.now() - p.sentAt) / (p.timeFraction < 0.5 ? 2400000 : 1200000) : 0;
-    window.VoxWorld?.setTimeOfDay?.(((p.timeFraction + drift) % 1 + 1) % 1);
+  // Time + freeze as one step (0.0.0.128): freezing first pinned the
+  // OLD local fraction until the time packet landed, and a settings
+  // packet without a fraction froze at local epoch-now. Frozen target:
+  // set the fraction, then freeze on it. Running target: unfreeze,
+  // then set the (drift-advanced) fraction.
+  const targetFraction = Number.isFinite(p.timeFraction)
+    ? (state.gamerules.doDaylightCycle && Number.isFinite(p.sentAt)
+        ? advanceFraction(p.timeFraction, Math.max(0, Date.now() - p.sentAt))
+        : ((p.timeFraction % 1) + 1) % 1)
+    : null;
+  if (!state.gamerules.doDaylightCycle) {
+    if (targetFraction !== null) window.VoxWorld?.setTimeOfDay?.(targetFraction);
+    window.VoxWorld?.setDaylightCycle?.(false);
+    // No fraction in the packet and we just froze: if that pinned a
+    // night fraction from a stale local clock, alwaysday intent is day.
+    if (targetFraction === null && p.alwaysDay)
+      window.VoxWorld?.setTimeOfDay?.(3000 / 24000); // bright morning
+  } else {
+    window.VoxWorld?.setDaylightCycle?.(true);
+    if (targetFraction !== null) window.VoxWorld?.setTimeOfDay?.(targetFraction);
   }
+  persistWorldSettings();
   if (opts.announce) killFeed(`🌍 World settings synced: ${state.difficulty}`);
   return true;
 }
@@ -1019,8 +1079,13 @@ export function handleRemoteEvent(event, payload = {}) {
       persistWorldSettings();
     }
     else if (payload.effect === 'world-settings') applyWorldSettings(payload, { announce: true });
-    else if (payload.effect === 'time' && Number.isFinite(payload.fraction))
+    else if (payload.effect === 'time' && Number.isFinite(payload.fraction)) {
       window.VoxWorld?.setTimeOfDay?.(((payload.fraction % 1) + 1) % 1);
+      if (Number.isFinite(payload.updatedAt))
+        state.worldUpdatedAt = Math.max(state.worldUpdatedAt,
+          Math.min(payload.updatedAt, Date.now()));
+      persistWorldSettings(); // anchor survives reload (0.0.0.128)
+    }
     else if (payload.effect === 'title' && payload.text) showTitle(payload.text);
     else if (payload.effect === 'tag' && /^[\w-]{1,32}$/.test(payload.name || '')) {
       if (payload.op === 'add' && state.tags.size < 64) state.tags.add(payload.name);
@@ -1758,14 +1823,20 @@ export function runCommand(raw) {
       return true;
     }
     case 'alwaysday': {
-      const on = !['off','false','0'].includes((args[0]||'on').toLowerCase());
+      const arg = (args[0] || 'on').toLowerCase();
+      if (!['on', 'off', 'true', 'false', '1', '0'].includes(arg)) {
+        say('Usage: /alwaysday on|off'); return true; }
+      const on = ['on', 'true', '1'].includes(arg);
       state.gamerules.doDaylightCycle = !on;
-      window.VoxWorld?.setDaylightCycle?.(!on);
-      if (on) { window.VoxWorld?.setTimeOfDay?.(1000/24000);
-        state.hooks.sendCommandEffect?.('all','time',{fraction:1000/24000}); }
-      state.worldUpdatedAt = Date.now(); persistWorldSettings();
-      state.hooks.sendCommandEffect?.('all','world-settings',{});
-      say(on ? 'Always day ON — daylight cycle frozen at day' : 'Always day OFF — daylight cycle resumed');
+      if (on) { window.VoxWorld?.setTimeOfDay?.(3000 / 24000); // 0.125: sun well up (1000 ticks looked like dawn/dusk in Vox sky mapping)
+        window.VoxWorld?.setDaylightCycle?.(false); }
+      else window.VoxWorld?.setDaylightCycle?.(true);
+      // Atomic full broadcast (0.0.0.128): this used to send an EMPTY
+      // world-settings payload, so peers rejected it as stale, never
+      // froze, and night returned minutes after the time jump.
+      broadcastWorldSettings();
+      say(on ? 'Always day ON — daylight cycle frozen at day for everyone'
+             : 'Always day OFF — daylight cycle resumed for everyone');
       return true; }
     case 'time':
     case 'timeset': {
@@ -1780,8 +1851,7 @@ export function runCommand(raw) {
         if (!Number.isFinite(add)) { say('Usage: /time add <ticks>'); return true; }
         const t = window.VoxWorld?.timeOfDay?.() ?? 0;
         window.VoxWorld?.setTimeOfDay?.(t + add / 24000);
-        state.worldUpdatedAt = Date.now(); persistWorldSettings();
-        state.hooks.sendCommandEffect?.('all', 'time', { fraction: t + add / 24000 });
+        broadcastWorldSettings(); // atomic + stamped (0.0.0.128)
         say(`Added ${add} ticks — daytime is now ${Math.round(((t + add / 24000) % 1) * 24000)}`);
         return true;
       }
@@ -1803,8 +1873,7 @@ export function runCommand(raw) {
       }
       if (window.VoxWorld?.setTimeOfDay) window.VoxWorld.setTimeOfDay(fraction);
       else state.hooks.setTime?.(fraction >= 0.6 || fraction < 0.1 ? 'night' : 'day');
-      state.worldUpdatedAt = Date.now(); persistWorldSettings();
-      state.hooks.sendCommandEffect?.('all', 'time', { fraction });
+      broadcastWorldSettings(); // atomic + stamped (0.0.0.128)
       say(`Time set to ${when}`);
       return true;
     }
@@ -2171,10 +2240,10 @@ export function runCommand(raw) {
       }
       const seconds = Number(args[1]) > 0 ? Math.min(86400, Number(args[1])) : undefined;
       setWeather(mode, seconds);
-      state.worldUpdatedAt = Date.now(); persistWorldSettings();
-      state.hooks.sendCommandEffect?.('all', 'weather',
-        { weather: mode, seconds, weatherEndsAt: state.weatherEndsAt,
-          updatedAt: state.worldUpdatedAt });
+      // Full world-settings broadcast (0.0.0.128), not weather-only:
+      // every peer stamps + persists it, so /weather clear survives
+      // their reload and a late joiner hears it from anyone.
+      broadcastWorldSettings();
       say(mode === 'clear' ? 'Weather cleared' : `Weather set to ${mode}`);
       return true;
     }
@@ -2575,7 +2644,20 @@ export function initVoxGame(hooks = {}) {
   // (it double-counted spawn falls). Void is handled by onVoidRespawn.
   setInterval(effectTick, 250);
   setInterval(renderScoreboard, 1000); // sidebar follows remote scores
-  if (!state.gamerules.doDaylightCycle) window.VoxWorld?.setDaylightCycle?.(false);
+  { // Restore world time/weather (0.0.0.128): anchored, not epoch-now.
+    if (state.timeAnchor) {
+      const f = state.gamerules.doDaylightCycle
+        ? advanceFraction(state.timeAnchor.fraction, Date.now() - state.timeAnchor.at)
+        : state.timeAnchor.fraction;
+      window.VoxWorld?.setTimeOfDay?.(f);
+    } else if (!state.gamerules.doDaylightCycle) {
+      window.VoxWorld?.setTimeOfDay?.(3000 / 24000); // pre-128 alwaysday save
+    }
+    if (!state.gamerules.doDaylightCycle) window.VoxWorld?.setDaylightCycle?.(false);
+    if (state.weather !== 'clear')
+      setWeather(state.weather, undefined, state.weatherEndsAt);
+    else window.VoxWeather?.set?.('clear');
+  }
   if (state.worldborder) window.VoxWorld?.setWorldBorder?.(state.worldborder);
   window.VoxGame = {
     health, hunger, feed, eat, addExhaustion, saturation: () => state.saturation, canSprint: () => state.creative || state.hunger > 6,
@@ -2587,7 +2669,9 @@ export function initVoxGame(hooks = {}) {
     lastDeathLocation, setLastDeathLocation,
     recordMobKill, scoreboardInfo, teamColour, displayObjective, objectiveScore,
     difficulty: () => state.difficulty, gamerule: (k) => state.gamerules[k],
-    worldSettings, applyWorldSettings
+    worldSettings, applyWorldSettings, syncWorldSettings: broadcastWorldSettings,
+    alwaysDay: () => !state.gamerules.doDaylightCycle,
+    timeFraction: () => currentFraction()
   };
   return window.VoxGame;
 }
