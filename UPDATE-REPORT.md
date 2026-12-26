@@ -1,3 +1,16 @@
+## 0.0.0.193 — quality overhaul XXVIII: panel keyboard ownership
+
+- Probe-confirmed: the shell panels owned nothing. Behind
+  Settings, Help and the pause/settings panel, WASD walked
+  (2.55 blocks in 1.5s of flight), E opened the inventory
+  behind Settings, V cycled the camera — and holding W while
+  opening Settings kept you walking behind it. Station
+  panels and chat already owned the keyboard (189); Settings,
+  Help and pause now do too, and input held into a panel
+  releases instead of resuming behind it. The Tab player
+  list still lets you move, like Minecraft.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.192 — quality overhaul XXVII: joining feedback
 
 - Probe-confirmed: tapping Play/Guest gave no feedback
