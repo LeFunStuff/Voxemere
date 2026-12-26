@@ -1,3 +1,13 @@
+## 0.0.0.225 — quality overhaul LX: import keeps custom accessory
+
+- Probe-confirmed: importing a save whose Custom skin wore
+  a crown/hat lost the accessory — the 168 import sanitiser
+  rebuilt vox-custom-avatar-colours from the five colour
+  fields only, dropping the accessory cleanAvatar had
+  already validated. It travels now; invalid values still
+  sanitise to 'none'.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.224 — quality overhaul LIX: settings-restore Custom colours
 
 - Probe-confirmed: restoring account settings whose skin
