@@ -1,3 +1,14 @@
+## 0.0.0.154 — spawn criteria + worldspawn commands
+
+- Spawn criteria tightened (Azure): support must be a solid FULL
+  block, feet+head cells completely unobstructed air, no water.
+- /setworldspawn snaps to the closest valid cell and reports it.
+- New /resetworldspawn: world spawn = closest valid cell to
+  0, 0, 0, broadcast to everyone.
+- /resetworld: clearSpawnpoint now actually exists in game.js —
+  the old worldspawn no longer lingers in memory after a reset;
+  everyone respawns at the closest valid cell to 0, 0, 0.
+
 ## 0.0.0.153 — house-cluster sync fix
 
 - Join snapshot now carries block edits near the joiner (per-cell
