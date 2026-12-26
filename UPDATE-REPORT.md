@@ -1,3 +1,14 @@
+## 0.0.0.160 — stuck input after alt-tab / app-switch
+
+- Blur only cleared keyboard state. Holding right-mouse, the
+  touch joystick, or touch hold-mine across an alt-tab/app-switch
+  left mousePlace/joy/look.holding set (the up event fired in the
+  other app), so on return the game kept placing blocks, walking
+  or mining with nothing held.
+- One releaseAllInput now runs on blur and on visibility-hidden:
+  keys, jump/zoom/sprint, mouse mine/place, drag-look, breaking,
+  bow/shield, joystick, touch look/hold-mine and pinch all reset.
+
 ## 0.0.0.159 — peer rev/coordinate poisoning
 
 - Join-snapshot block cells (153) had no coordinate bound and an
