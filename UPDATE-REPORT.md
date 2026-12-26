@@ -1,3 +1,12 @@
+## 0.0.0.239 — quality overhaul LXXIV: respawn protection truth
+
+- Probe-confirmed on 237: dying and using the Settings
+  Respawn button said "Respawned at spawn (5s
+  protection)" while onRespawn grants 6s (147) — still
+  protected at 5.86s elapsed in the probe. The message
+  now states the real 6s, matching Help (237).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.238 — quality overhaul LXXIII: hint dismiss travels
 
 - Probe-confirmed on 237: the 234 hint dismiss persisted
