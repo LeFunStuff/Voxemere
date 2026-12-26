@@ -824,6 +824,7 @@ export function createWorld(opts = {}) {
   const buildQueue = [];    // chunk keys, nearest first
   const queued = new Set();
   let lastPlayerChunk = null;
+  let meshMsEma = 0, streamDeferred = 0; // 130 streaming diagnostics
 
   function buildChunkData(cx, cz) {
     const data = new Uint8Array(CHUNK_SIZE * CHUNK_SIZE * WORLD_HEIGHT);
@@ -1155,12 +1156,39 @@ export function createWorld(opts = {}) {
       for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++)
         if ((data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] === 12 || data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] === 38) && glowPts.length < 96) // glow + torch light
           glowPts.push([lx + 0.5, y + 0.5, lz + 0.5]);
+    // 130: bucket glow points into 8-block cells. The old per-face
+    // loop over up to 96 torches/glow blocks made a torch-lit
+    // village chunk remesh cost faces x 96 — the streaming spike
+    // when crossing into the built-up spawn area. Query touches
+    // only the 27 neighbouring buckets; result identical.
+    const glowGrid = new Map();
+    for (const gp of glowPts) {
+      const k = Math.floor(gp[0] / 8) + ',' + Math.floor(gp[1] / 8) + ',' + Math.floor(gp[2] / 8);
+      const arr = glowGrid.get(k); if (arr) arr.push(gp); else glowGrid.set(k, [gp]);
+    }
+    // 130: per-column noise cache — grass/leaves faces recomputed
+    // the same fbm patch value for every face of a column.
+    const colNoise = new Map();
+    const patchAt = (wx, wz, salt, scale, ox, oz) => {
+      const k = salt + ':' + wx + ',' + wz;
+      let v = colNoise.get(k);
+      if (v === undefined) { v = fbm(wx * scale + ox, wz * scale + oz, 2, salt); colNoise.set(k, v); }
+      return v;
+    };
     const colTop = new Int16Array((CHUNK_SIZE + 2) * (CHUNK_SIZE + 2));
     for (let lz = -1; lz <= CHUNK_SIZE; lz++) for (let lx = -1; lx <= CHUNK_SIZE; lx++) {
       let top = -1;
-      for (let y = WORLD_HEIGHT - 1; y >= 0; y--) {
-        const n = local(lx, y, lz);
-        if (n && BLOCKS[n].opaque) { top = y; break; }
+      if (lx >= 0 && lx < CHUNK_SIZE && lz >= 0 && lz < CHUNK_SIZE) {
+        // 130: interior scan straight from data, capped at maxY.
+        for (let y = Math.min(chunk.maxY ?? 0, WORLD_HEIGHT - 1); y >= 0; y--) {
+          const n = data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
+          if (n && BLOCKS[n].opaque) { top = y; break; }
+        }
+      } else {
+        for (let y = WORLD_HEIGHT - 1; y >= 0; y--) {
+          const n = local(lx, y, lz);
+          if (n && BLOCKS[n].opaque) { top = y; break; }
+        }
       }
       colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)] = top;
     }
@@ -1766,7 +1794,7 @@ export function createWorld(opts = {}) {
             const jit = 0.985 + hash3(wx, y, wz, 811) * 0.03; // 0.0.0.121 no checkerboard
             let tr = jit, tg = jit, tb = jit;
             if (b === 1 || b === 6) {
-              const patch = fbm(wx * 0.045 + 300, wz * 0.045 - 300, 2, 813);
+              const patch = patchAt(wx, wz, 813, 0.045, 300, -300); // 130 cached
               tr *= 0.90 + patch * 0.22; tg *= 0.97 + patch * 0.06; tb *= 0.88 + patch * 0.16;
               if (b === 6) { const v = 0.94 + hash3(wx, y, wz, 815) * 0.12; tr *= v; tg *= v; tb *= v;
                 if (patch > 0.80) { tr *= 1.9; tg *= 0.95; tb *= 0.45; } } // autumn canopy patches
@@ -1822,7 +1850,7 @@ export function createWorld(opts = {}) {
             // 0.0.0.20 terrain variety (visual only, no block/gen change):
             if (b === 1 && face.kind === 'top') {
               // Winding worn-dirt paths: a thin noise contour band.
-              const pv = Math.abs(fbm(wx * 0.04 - 500, wz * 0.04 + 500, 2, 855) - 0.5);
+              const pv = Math.abs(patchAt(wx, wz, 855, 0.04, -500, 500) - 0.5); // 130 cached
               if (pv < 0.007) { tile = 2; tr = 1.10; tg = 0.94; tb = 0.76; }
               else if (pv < 0.018) { tr *= 1.28; tg *= 1.06; tb *= 0.68; } // dry worn edge
             } else if (b === 7 && face.kind === 'top') {
@@ -1832,15 +1860,22 @@ export function createWorld(opts = {}) {
               else { tr *= 1.07; tg *= 1.05; tb *= 0.98; }
             } else if (b === 13 && face.kind === 'top') {
               const v = 0.96 + hash3(wx, y, wz, 835) * 0.10; tr *= v * 0.97; tg *= v; tb *= v * 1.08; // snow sparkle tint
-            } else if (b === 6 && fbm(wx * 0.03 - 400, wz * 0.03 + 400, 2, 837) > 0.87) {
+            } else if (b === 6 && patchAt(wx, wz, 837, 0.03, -400, 400) > 0.87) { // 130 cached
               tr *= 2.1; tg *= 0.95; tb *= 1.55; // rare blossom canopy patch
             }
             if (glowPts.length && b !== 12) {
               let glow = 0;
-              for (const gp of glowPts) {
-                const dx = gp[0] - (lx + 0.5), dy = gp[1] - (y + 0.5), dz = gp[2] - (lz + 0.5);
-                const d2 = dx * dx + dy * dy + dz * dz;
-                if (d2 < 81) glow = Math.max(glow, 1 - Math.sqrt(d2) / 9);
+              const gx = Math.floor((lx + 0.5) / 8), gy = Math.floor((y + 0.5) / 8), gz = Math.floor((lz + 0.5) / 8);
+              for (let ax = gx - 1; ax <= gx + 1 && glow < 1; ax++)
+              for (let ay = gy - 1; ay <= gy + 1 && glow < 1; ay++)
+              for (let az = gz - 1; az <= gz + 1 && glow < 1; az++) {
+                const bucket = glowGrid.get(ax + ',' + ay + ',' + az);
+                if (!bucket) continue;
+                for (const gp of bucket) {
+                  const dx = gp[0] - (lx + 0.5), dy = gp[1] - (y + 0.5), dz = gp[2] - (lz + 0.5);
+                  const d2 = dx * dx + dy * dy + dz * dz;
+                  if (d2 < 81) glow = Math.max(glow, 1 - Math.sqrt(d2) / 9);
+                }
               }
               if (glow > 0) { const g = Math.min(1, glow * glow * 1.15);
                 tr += g; tg += g * 0.72; tb += g * 0.38; }
@@ -3349,20 +3384,32 @@ export function createWorld(opts = {}) {
       ensureRegionsAround(pcx, pcz);
     }
     const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    const budgetMs = 2; // 127: mesh budget per frame (phone p95)
+    const budgetMs = 2.5; // 127/130: streaming budget per frame
     const elapsed = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
-    // Edited chunks first (player is looking at them), then new terrain.
-    // Always rebuild at least one dirty chunk so edits feel instant.
+    // 130 scheduler: dirty chunks nearest-first (edited chunks with
+    // a live mesh before brand-new terrain at the same distance),
+    // as many as fit the budget instead of a flat one-per-frame —
+    // at crowd FPS one/frame starved streaming into visible holes,
+    // then the catch-up burst spiked. At least one always runs so
+    // edits feel instant; a single dense village chunk can still
+    // exceed the budget on its own (meshing is not sliced), but it
+    // no longer queues behind far chunks or stacks with fluid sim.
+    const dirtyList = [];
+    for (const c of chunks.values()) if (c.dirty) dirtyList.push(c);
+    dirtyList.sort((a, b) =>
+      ((a.cx - pcx) ** 2 + (a.cz - pcz) ** 2 + (a.mesh ? 0 : 0.5)) -
+      ((b.cx - pcx) ** 2 + (b.cz - pcz) ** 2 + (b.mesh ? 0 : 0.5)));
     let rebuilt = 0;
-    for (const c of chunks.values()) {
-      if (!c.dirty) continue;
+    for (const c of dirtyList) {
       if (rebuilt >= 1 && elapsed() > budgetMs) break;
+      const m0 = elapsed();
       meshChunk(c);
-      if (++rebuilt >= 1) break; // 127: one chunk remesh/frame max
+      meshMsEma = meshMsEma * 0.8 + (elapsed() - m0) * 0.2;
+      rebuilt++;
     }
-    // Fluid-only remeshes (level changes re-sloping streams).
+    // Fluid-only remeshes, only inside leftover budget.
     let fluidRebuilt = 0;
-    for (const c of chunks.values()) {
+    if (elapsed() <= budgetMs) for (const c of chunks.values()) {
       if (!c.fluidDirty || c.dirty) continue;
       if (fluidRebuilt >= 1 && elapsed() > budgetMs) break;
       c.fluidDirty = false;
@@ -3370,9 +3417,11 @@ export function createWorld(opts = {}) {
       meshWater(c, 20, 21, lavaMaterial, 'lavaMesh', lavaThrough, lavaLevels, 4);
       if (++fluidRebuilt >= 2) break;
     }
-    // 127: build data and mesh on separate frames — doing both in
-    // one frame was an 80ms+ spike (p95 killer on phone).
-    if (buildQueue.length && rebuilt === 0 && elapsed() <= budgetMs) {
+    // 130 pipeline: build next chunk's data in the same frame when
+    // meshing left budget (127 separated them unconditionally,
+    // halving streaming throughput at low FPS). A heavy mesh frame
+    // still defers data-build to the next frame.
+    if (buildQueue.length && elapsed() <= budgetMs) {
       const [cx, cz] = buildQueue.shift();
       queued.delete(chunkKey(cx, cz));
       if (!chunks.has(chunkKey(cx, cz))) {
@@ -3382,7 +3431,10 @@ export function createWorld(opts = {}) {
       }
     }
     updateSky();
-    updateWater(dt);
+    // 130: never stack the fluid BFS sim on a heavy mesh frame;
+    // timers stay due and it runs next frame instead.
+    if (elapsed() <= budgetMs + 2) updateWater(dt);
+    else streamDeferred++;
   }
 
   function loadedRadius() {
@@ -3442,6 +3494,8 @@ export function createWorld(opts = {}) {
       chunksLoaded: chunks.size, chunksQueued: buildQueue.length,
       edits: edits.size, pendingDb: pendingDb.size, dirtyDb: dirtyDb.size, localOnly: localOnlyEdits.size,
       regionsFetched: fetchedRegions.size, renderDistance,
+      meshMs: Math.round(meshMsEma * 10) / 10, streamDeferred,
+      dirtyChunks: [...chunks.values()].filter((c) => c.dirty).length,
     }),
     dispose,
   };
