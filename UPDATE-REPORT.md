@@ -1,3 +1,40 @@
+# Voxemere 0.0.0.136 — hand/bow/models/physics deep batch
+
+Azure: hand/bow/animations/models/physics suck, make actually good.
+Code only (guests stopped), Education reference local only (animation
+values, no assets). index.html/README/UPDATE-REPORT/version only.
+- FP arm rebuilt: sleeve forearm diagonal to corner, per-face
+  shading, wrist, fist+thumb+finger wrap at the item seat; left arm
+  for offhand. Was bare plank + wristband, fist invisible.
+- Held models bigger/distinct: sword taper+guard+fuller, pick curved
+  prongs, axe wedge+edge+poll, shovel spade, hoe lip, shears, flint
+  arc, torch stick/head/flame flicker, dial r.135->.175, block
+  .21->.30, shield x1.3.
+- Bow: recurve flexes at pull buckets, tube string tip->nock, arrow
+  meets string, grip wrap/tip caps, both fists while drawing, idle
+  diagonal -> drawn forward, full-draw shake, release snap/recoil,
+  smoothed raise. Arrow inherits shooter velocity, low-draw spread,
+  full-draw crit trail.
+- Viewmodel anim: Education walk bob (x sin, y -|cos|), breathing,
+  sqrt swing chop, equip dip, eat-to-mouth, swim stroke, fly trail.
+- TP: held/offhand are real models (tpBuildHeld; bow string+arrow
+  track draw), camera 6.4->4.6, blob shadow smaller/softer, poses:
+  walk counter-rotation, sprint pump/lean, rise/fall flail, fly
+  trail-back, swim pitch-follow, bow draw-arm-to-cheek, land crouch.
+- Physics: ground accel 11/stop 13 (~0.35 slide), air steering
+  capped-accel + light drag (knockback/sprint momentum preserved),
+  sprint-jump +1.7 boost, gravity 0.94 rise/0.82 apex/1.14 fall,
+  swim look-pitch depth + shore-exit boost, sprint-swim 5.2,
+  fly 11/21 + vertical 10, knockback pop/shake, smooth eye height,
+  view bob, hurt shake, fly/fall FOV.
+Tests: loop136/test136.js ALL PASS — jump height 1.238 blocks,
+walk 4.32 b/s, stop slide 0.297, knockback travel 1.8 blocks
+(VoxHandles.applyKnockback was missing — mob/arrow KB silently
+dropped, now exposed), sword viewmodel scale 0.66, bow raise
+bowK~1 pull 1, arrow fired + snap, TP camera 5.04, zero page
+errors. Screenshots base-* vs v136b-* + v136-test-*. SwiftShader
+proxy (airtime dilated); Azure phone verdict needed.
+
 # Voxemere 0.0.0.135 — quality/perf (no guests/village)
 
 Azure stopped guests/village work; this batch is quality/perf only,
