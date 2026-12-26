@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.143**
+**Version 0.0.0.144**
 
 ## Play
 
@@ -15,6 +15,18 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.144
+
+- **`/resetworld [seed]`** — reset the whole world for everyone.
+  `/resetworld` = same seed, fresh terrain; `/resetworld 12345`,
+  `/resetworld anyword` or `/resetworld random` = a new world from
+  that seed. It always asks first: retype with `confirm` within
+  30 seconds (`/resetworld 12345 confirm`) or nothing happens.
+  Clears every edit, chest, drop, mob and boat on all clients,
+  respawns everyone at spawn, and keeps inventories/XP/ender chest.
+  The seed persists across reloads and syncs to players who were
+  offline when it happened; `/seed` shows the current seed.
 
 ## What's new in 0.0.0.143
 
