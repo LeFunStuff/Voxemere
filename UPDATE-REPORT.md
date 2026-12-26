@@ -1,3 +1,14 @@
+## 0.0.0.217 — quality overhaul LII: hotbar metadata cache
+
+- Probe-confirmed: swapping the offhand water bottle for a
+  speed potion (same id/count) kept the "Water Bottle"
+  title — the hotbar/offhand render-cache keys ignored
+  ench/potion/map/uses (and offhand name), so a
+  metadata-only change never repainted. Keys carry the
+  metadata now, and the held-item name uses slotName so a
+  held potion reads as its type.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.216 — quality overhaul LI: inventory drag cancel
 
 - Probe-confirmed: an inventory drag interrupted by
