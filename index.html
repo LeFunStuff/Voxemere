@@ -1279,10 +1279,13 @@
     #auth-status{bottom:calc(44dvh + 66px) !important;left:50% !important;max-width:92vw !important;
       text-align:center;background:rgba(0,0,0,.45);padding:4px 8px}
   }
-  /* 0.0.0.19 post feel: soft vignette + underwater tint */
-  #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
+  /* 149 layering scale: canvas 0 < world filters 3-6 (vignette,
+     underwater, damage, fire — they tint the WORLD only, never the
+     GUI) < HUD 10-40 < panels 45-95 < catalogue/help 120-130 <
+     loading 200. Azure: water filter was washing over the GUI. */
+  #vignette{position:fixed;inset:0;pointer-events:none;z-index:3;
     background:radial-gradient(ellipse at center,transparent 62%,rgba(8,14,24,.26) 100%);}
-  #underwater{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;
+  #underwater{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;
     background:radial-gradient(ellipse at 50% 38%,rgba(90,190,255,.20),rgba(16,80,170,.42) 55%,rgba(4,34,96,.68));
     transition:opacity .25s;}
 
@@ -1391,7 +1394,7 @@ body.menu-open #vox-scoreboard{display:none!important}
 body:not(.chat-open) #chat-box{left:max(10px,var(--sal))!important;right:auto!important;transform:none!important;bottom:calc(var(--sab) + var(--slot) + 58px)!important;width:min(360px,72vw)!important;z-index:33!important;pointer-events:none!important}
 body:not(.chat-open) #chat-log{max-height:118px;overflow:hidden;justify-content:flex-end;margin-bottom:0!important}
 body:not(.chat-open) #chat-log div{max-width:100%}
-#damage-vignette{z-index:60!important;background:radial-gradient(ellipse at center,rgba(220,0,0,.18) 0%,rgba(220,0,0,.28) 55%,rgba(200,0,0,.72) 100%)!important}
+#damage-vignette{z-index:5!important; /* 149: was 60, over GUI */background:radial-gradient(ellipse at center,rgba(220,0,0,.18) 0%,rgba(220,0,0,.28) 55%,rgba(200,0,0,.72) 100%)!important}
 #damage-vignette.flash{animation:dmg .5s ease-out both!important}
 body.hurt #vox-hearts{animation:heart-shake .35s ease}
 body.low-health #vox-hearts{animation:heart-shake .8s ease infinite}
@@ -1399,7 +1402,7 @@ body.low-health #vox-hearts{animation:heart-shake .8s ease infinite}
  bottom:calc(var(--sab) + var(--slot) + 14px);font-size:15px;letter-spacing:1px;
  white-space:nowrap;pointer-events:none;text-shadow:1px 1px 0 rgba(0,0,0,.8);display:none}
 body.menu-open #vox-air{display:none!important}
-#fire-overlay{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;transition:opacity .25s;
+#fire-overlay{position:fixed;inset:0;z-index:6; /* 149: was 55, over GUI */pointer-events:none;opacity:0;transition:opacity .25s;
  background:linear-gradient(0deg,rgba(255,90,0,.85) 0%,rgba(255,140,0,.45) 18%,transparent 42%),
  radial-gradient(ellipse at 50% 115%,rgba(255,60,0,.8),transparent 60%)}
 #fire-overlay.burning{opacity:1;animation:fireflicker .28s ease-in-out infinite alternate}
@@ -2074,7 +2077,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.148';
+<script>window.__VOX_VERSION='0.0.0.149';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2099,7 +2102,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.148';
+const VOXEMERE_VERSION = '0.0.0.149';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -2518,28 +2521,37 @@ scene.add(cloudGroup);
 // Visual only (no swimming yet); shores are the sand ring at h<=13.
 const waterMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, // 132 visible from below
-  uniforms: { uTime: { value: 0 }, uDay: { value: 1 } },
+  uniforms: { uTime: { value: 0 }, uDay: { value: 1 },
+    uCenter: { value: new THREE.Vector2(0, 0) },
+    uHole: { value: 40 } },
   vertexShader: `varying vec2 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0);
     vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragmentShader: `varying vec2 vW; uniform float uTime; uniform float uDay;
+    uniform vec2 uCenter; uniform float uHole;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
     float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
       return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
-    void main(){ // 0.0.0.121 animated flow + caustic sparkle (procedural, original)
+    void main(){ // 149: placeholder sea only BEYOND loaded chunks —
+      // real water blocks own the near field; the old full plane
+      // flooded dry low land/caves and doubled over block water.
+      float dc = distance(vW, uCenter);
+      if (dc < uHole) discard;
+      float edge = smoothstep(uHole, uHole + 26.0, dc) *
+        (1.0 - smoothstep(150.0, 208.0, dc)); // fade in + horizon fade
       vec2 flow = vec2(uTime*0.55, uTime*0.32);
       float n1 = noise(vW*0.9 + flow);
       float n2 = noise(vW*2.6 - flow*1.7);
       float caustic = pow(max(0.0, 1.0 - abs(n1-n2)*2.4), 3.0);
-      float sparkle = step(0.985, hash(floor(vW*7.0)+floor(uTime*2.0))) * uDay;
+      float sparkle = step(0.996, hash(floor(vW*7.0)+floor(uTime*2.0))) * uDay; // 149 calmer
       vec3 deep = mix(vec3(0.01,0.06,0.18), vec3(0.03,0.26,0.66), uDay);
       vec3 lite = mix(vec3(0.08,0.18,0.36), vec3(0.30,0.62,0.94), uDay);
       vec3 col = mix(deep, lite, 0.35 + 0.4*n1 + 0.25*n2) + caustic*vec3(0.25,0.45,0.55)*uDay + sparkle*0.7;
-      gl_FragColor = vec4(col, 0.72); // 132 clearer surface read
+      gl_FragColor = vec4(col, 0.66 * edge); // 149 edge/horizon fade
     }`
 });
 const water = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), waterMat);
 water.rotation.x = -Math.PI / 2;
-water.position.y = 12.82;
+water.position.y = 12.80; // 149 just under block-water surface
 water.renderOrder = 2;
 scene.add(water);
 
@@ -15581,6 +15593,21 @@ async function saveProfile() {
     avatar: myAvatar,
     updated_at: new Date().toISOString()
   });
+  if (error && String(error.code || '') === '23505') {
+    // 149: username already owned by another profile row — only
+    // this account fails. Retry with a suffixed display name so
+    // avatar/profile still sync, and say what happened.
+    const alt = `${myUsername.slice(0, 14)}-${String(currentUser.id).slice(0, 4)}`;
+    const retry = await supabaseClient.from('profiles').upsert({
+      id: currentUser.id, username: alt, avatar: myAvatar,
+      updated_at: new Date().toISOString() });
+    if (!retry.error) {
+      try { addChatMessage('Voxemere',
+        `ℹ️ Username "${myUsername}" is taken — profile saved as "${alt}".`); } catch {}
+      myUsername = alt; usernameInput.value = alt;
+      return true;
+    }
+  }
   if (error) { // 146: never silent — Azure's account-save report
     console.warn('Could not save profile:', error.code || '', error.message,
       error.details || '', error.hint || '');
@@ -16730,6 +16757,9 @@ function frame(now) {
     waterMat.uniforms.uTime.value = now * 0.001;
     waterMat.uniforms.uDay.value = day;
     water.position.x = player.pos.x; water.position.z = player.pos.z;
+    waterMat.uniforms.uCenter.value.set(player.pos.x, player.pos.z);
+    waterMat.uniforms.uHole.value =
+      Math.max(24, (world?.renderDistance?.() ?? 3) * 16 - 10); // 149
     motes.position.set(player.pos.x, player.pos.y + 0.4, player.pos.z);
     // 135 colour bucket: day/dusk move ~0.006/s, so 1/64 steps update
     // every ~3s at fastest — colours identical, per-frame lerps gone.
@@ -17666,11 +17696,47 @@ window.VoxSave = {
   }
 };
 document.getElementById('save-export')?.addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(window.VoxSave.exportData(), null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `voxemere-save-${new Date().toISOString().slice(0,10)}.json`; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  addChatMessage?.('Voxemere', `Save exported as ${a.download} (JSON).`); });
+  // 149 export fallback: Violet's download never started twice —
+  // a detached anchor click is ignored by some mobile browsers and
+  // the blob URL was revoked after 4s. Append the anchor, keep the
+  // URL alive 2min, and leave a visible fallback link + copy
+  // button in Settings so a real tap always works.
+  const text = JSON.stringify(window.VoxSave.exportData(), null, 2);
+  const blob = new Blob([text], { type: 'application/json' });
+  const name = `voxemere-save-${new Date().toISOString().slice(0,10)}.json`;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 120000);
+  let box = document.getElementById('save-export-fallback');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'save-export-fallback';
+    box.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center';
+    document.getElementById('save-export')?.parentElement?.appendChild(box);
+  }
+  box.innerHTML = '';
+  const link = document.createElement('a');
+  link.href = url; link.download = name;
+  link.textContent = `⬇ ${name} (tap if no download started)`;
+  link.style.cssText = 'color:#7fd4ff;font-size:13px;word-break:break-all';
+  const copy = document.createElement('button');
+  copy.type = 'button'; copy.className = 'ghost-btn';
+  copy.textContent = 'Copy save JSON';
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(text);
+      copy.textContent = 'Copied ✓'; }
+    catch { const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta);
+      ta.select(); try { document.execCommand('copy');
+        copy.textContent = 'Copied ✓'; } catch { copy.textContent = 'Copy failed'; }
+      ta.remove(); }
+    setTimeout(() => { copy.textContent = 'Copy save JSON'; }, 2500);
+  });
+  box.append(link, copy);
+  addChatMessage?.('Voxemere',
+    `Save export ready (${name}). If no download started, use the link under Export save in Settings.`); });
 document.getElementById('save-import')?.addEventListener('click', () => {
   addChatMessage?.('Voxemere', 'Choose a Voxemere save (.json) — importing replaces your current save.');
   document.getElementById('save-import-input')?.click(); });
@@ -17937,6 +18003,10 @@ const dbSave = { inFlight: false, pending: null, failures: 0,
   lastError: null, warnedKey: '', stripped: new Set() };
 const dbFinite = (v, fallback) => Number.isFinite(v) ? v : fallback;
 function dbSavePayload(state) {
+  // 149: nested non-finite/circular values in one account's
+  // inventory must not poison its whole upsert.
+  try { state = JSON.parse(JSON.stringify(state, (k, v) =>
+    (typeof v === 'number' && !Number.isFinite(v)) ? null : v)); } catch {}
   const pos = { x: dbFinite(state.pos.x, 0), y: dbFinite(state.pos.y, 20),
     z: dbFinite(state.pos.z, 0), yaw: dbFinite(state.yaw, 0),
     pitch: dbFinite(state.pitch, 0) };
@@ -17986,6 +18056,20 @@ async function flushDbSave(payload, fingerprint) {
     // Schema-drift self-heal: an unknown column (42703 / PGRST204)
     // is stripped and the save retried once, then remembered for
     // the session. pos also rides in inventory, so nothing is lost.
+    // 149 account-specific failure (Violet 147, Jade fine): a stale
+    // session token makes RLS reject only that account (401/403/
+    // 42501/PGRST301) while others save. Refresh the session once
+    // and retry with the (possibly re-bound) user id.
+    if (error && ['401', '403', '42501', 'PGRST301'].includes(
+        String(error.code || '')) && supabaseClient.auth?.refreshSession) {
+      try {
+        const { data } = await supabaseClient.auth.refreshSession();
+        if (data?.user?.id) { currentUser = data.user;
+          payload = { ...payload, id: data.user.id }; }
+        res = await supabaseClient.from('player_state').upsert(payload);
+        error = res?.error || null;
+      } catch (e) { error = e; }
+    }
     const col = error && String(error.message || '').match(
       /column (?:player_state\.)?(\w+) does not exist|Could not find the '(\w+)' column/);
     const badCol = col && (col[1] || col[2]);
@@ -18073,7 +18157,8 @@ function savePlayerState(force) {
   if (force !== true && Date.now() < dbSave.nextRetryAt) return;
   flushDbSave(dbSavePayload(state), fingerprint);
 }
-window.VoxSave = { save: savePlayerState,
+window.VoxSave = { ...window.VoxSave, // 149: was clobbering exportData/importData — export threw, no download
+  save: savePlayerState,
   status: () => ({ dbRestoreSettled, inFlight: dbSave.inFlight,
     pending: Boolean(dbSave.pending), failures: dbSave.failures,
     lastError: dbSave.lastError, stripped: [...dbSave.stripped],
