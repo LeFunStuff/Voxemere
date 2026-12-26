@@ -2411,8 +2411,75 @@ export function createWorld(opts = {}) {
     try { return typeof opts.username === 'function' ? opts.username() : (opts.username || null); }
     catch (e) { return null; }
   }
-  function spawnPoint() {
-    return { x: 0.5, y: terrainHeight(0, 0) + 1.01, z: 0.5 };
+  // 147 safe spawn (Azure: "world spawn weird between players,
+  // sometimes illegal places"): the old fixed (0.5, terrain+1.01, 0.5)
+  // ignored builds/edits at spawn, so players materialised inside
+  // blocks, on fences/leaves, over lava, or stacked on each other.
+  // A legal spawn cell: solid non-hazard support under the feet,
+  // the full 0.6x1.8 player box clear of shaped blocks, feet/head
+  // not in water or lava. safeSpawnNear searches rings around the
+  // preferred cell, preferring close + similar height + unoccupied.
+  const SPAWN_BAD_SUPPORT = new Set([6, 77, 78, 79, 99, 100, 101, 102,
+    103, 104, 105, 106, 107, 108, 147, 16, 17, 20, 21]);
+  function spawnCellFeet(cx, cy, cz) {
+    // Returns feet Y if standing in cell (cx,cy,cz) is legal, else null.
+    if (cy < 1 || cy > WORLD_HEIGHT - 2) return null;
+    const sup = getBlock(cx, cy - 1, cz);
+    if (!sup || SPAWN_BAD_SUPPORT.has(sup) || !BLOCKS[sup]?.solid) return null;
+    const top = (cy - 1) + (BLOCKS[sup].collisionHeight || 1);
+    const feetY = Math.max(cy, top);
+    if (feetY > cy + 0.51) return null; // fence-height support pokes into feet
+    for (const yy of [cy, cy + 1]) {
+      const b = getBlock(cx, yy, cz);
+      if (b === 16 || b === 17 || b === 20 || b === 21) return null;
+    }
+    for (const ox of [-0.29, 0, 0.29]) for (const oz of [-0.29, 0, 0.29])
+      for (const oy of [0.05, 0.9, 1.75])
+        if (pointInShape(cx + 0.5 + ox, feetY + oy, cz + 0.5 + oz)) return null;
+    return feetY + 0.01;
+  }
+  function isSpawnSafe(x, y, z) {
+    if (![x, y, z].every(Number.isFinite)) return false;
+    const fy = spawnCellFeet(Math.floor(x), Math.floor(y), Math.floor(z));
+    return fy !== null && Math.abs(fy - y) < 0.6;
+  }
+  function safeSpawnNear(x, y, z, opts = {}) {
+    const radius = opts.radius ?? 16;
+    const avoid = (opts.avoid || []).filter((a) => a && Number.isFinite(a.x));
+    const px = Math.floor(x), pz = Math.floor(z);
+    const py = Number.isFinite(y) ? Math.floor(y) : groundHeight(px, pz) + 1;
+    const occupied = (cx, cy, cz) => avoid.some((a) =>
+      Math.abs(a.y - cy) < 2.2 &&
+      (a.x - (cx + 0.5)) ** 2 + (a.z - (cz + 0.5)) ** 2 < 1.69);
+    for (const respectAvoid of [true, false]) {
+      let best = null;
+      for (let r = 0; r <= radius; r++) {
+        for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+          if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+          const cx = px + dx, cz = pz + dz;
+          // Same level first (bed/cave spawns stay underground), then
+          // the floor under the preferred level, then the surface.
+          const ys = [py, Math.floor(floorHeight(cx, py + 1, cz)) + 1,
+            Math.floor(groundHeight(cx, cz)) + 1];
+          for (const cy of [...new Set(ys)]) {
+            const fy = spawnCellFeet(cx, cy, cz);
+            if (fy === null) continue;
+            if (respectAvoid && occupied(cx, fy, cz)) continue;
+            const score = dx * dx + dz * dz + Math.abs(cy - py) * 6;
+            if (!best || score < best.score)
+              best = { x: cx + 0.5, y: fy, z: cz + 0.5, score };
+          }
+        }
+        if (best && r >= 2) return { x: best.x, y: best.y, z: best.z };
+      }
+      if (best) return { x: best.x, y: best.y, z: best.z };
+    }
+    // Nothing legal in radius: above the surface, never inside terrain.
+    return { x: px + 0.5, y: groundHeight(px, pz) + 1.01, z: pz + 0.5 };
+  }
+  function spawnPoint(opts) {
+    return safeSpawnNear(0, terrainHeight(0, 0) + 1, 0,
+      { radius: 20, avoid: opts?.avoid });
   }
   function groundHeight(x, z) {
     x = Math.floor(x); z = Math.floor(z);
@@ -3855,7 +3922,8 @@ export function createWorld(opts = {}) {
     resetWorld,
     getBlock, topBlockAt, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater, flowAt, fluidLevel, fluidHeight,
     waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size, waterSims, lavaSims, radius: (renderDistance + 1) * CHUNK_SIZE }),
-    groundHeight, floorHeight, spawnPoint, oceanAt, oceanTop, OCEAN_SURFACE,
+    groundHeight, floorHeight, spawnPoint, safeSpawnNear, isSpawnSafe,
+    oceanAt, oceanTop, OCEAN_SURFACE,
     raycastBlock, pointInShape, pickBoxes, resolveMovement, markDirtyAround,
     collide: resolveMovement, // alias
     playerPos, playerVel,
