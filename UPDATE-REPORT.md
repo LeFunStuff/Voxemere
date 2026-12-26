@@ -1,3 +1,15 @@
+## 0.0.0.191 — quality overhaul XXVI: update countdown pause
+
+- Probe-confirmed: the auto-update countdown kept ticking
+  while chat was open — where CSS hides the banner — so the
+  reload landed mid-typing with no visible warning and no
+  snooze route (countdown 1, banner display:none, then the
+  page reloaded). Same behind the inventory, and in a hidden
+  tab it reloaded unseen back to the menu. The countdown now
+  pauses while chat/inventory is open or the tab is hidden,
+  and resumes where it left off once they clear.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.190 — quality overhaul XXV: modifier shortcuts
 
 - Probe-confirmed: browser/OS modifier chords drove the
