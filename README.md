@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.131**
+**Version 0.0.0.132**
 
 ## Play
 
@@ -15,6 +15,24 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.132
+
+Water visible again + no 1x1 trapping: placed water/lava had
+been invisible since 0.0.0.121 — the fluid shader inserted the
+literal text of its noise chunk instead of the chunk itself, so
+both materials failed to compile (the ocean plane, a separate
+shader, still worked). Fixed, plus ocean surface visible from
+underwater, fluid simulation guaranteed every 0.6s even under
+crowd mesh load, and fluid remeshes no longer starved by the
+sliced-meshing queue. Water never forces crawl: deep water
+swims, shallow wades, crouch is sneak-wading; swimmers float
+at the surface instead of constantly sinking. Building is
+entity-aware: solid blocks, doors, trapdoors and gates cannot
+be placed/closed intersecting any player or animal, and
+collision push-out ejects entities from solid blocks that fall,
+close or are placed into them — 1x1 trapping should now need
+trapdoors/moving blocks, as in Minecraft.
 
 ## What's new in 0.0.0.131
 
