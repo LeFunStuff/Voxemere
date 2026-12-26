@@ -1,3 +1,15 @@
+## 0.0.0.157 — ocean spawn fallback + ground-height cache
+
+- Probe found it: safeSpawnNear with no legal cell in radius
+  (open ocean, flooded build) fell back to seabed+1 — spawning
+  underwater and drowning, against the strict spawn criteria.
+  It now widens coarsely to 128 blocks looking for a legal cell,
+  and the last-resort fallback is the water surface, never the
+  seabed.
+- groundHeight is cached per column (invalidated on any edit in
+  that column and on world reset): the uncached 64-block scan ran
+  per column in spawn search and mob/drop/shadow checks.
+
 ## 0.0.0.156 — menu/quit state cleanup
 
 - Menu panorama entity hiding completed: thrown eggs/pearls, XP
