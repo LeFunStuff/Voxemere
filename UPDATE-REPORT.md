@@ -1,4 +1,6 @@
-# Voxemere 0.0.0.126 update report
+# Voxemere 0.0.0.127 update report
+
+127 perf/anim (Azure 3fps screenshots): governor floor/step/recover, point lights 5->2 touch, world mesh budget 2ms/1 chunk, DOM intervals, crowd anim; pose redo walk/run/swim/fly/bow/eat/sneak/attack + skeleton. Honest: headless proxy only, phone verdict needed.
 
 126 chat/saving (Azure): chat send queue+retry+history persistence+world-sync history dedupe; player_state health/xp rounded for integer columns (fractional health failed whole upsert silently), errors surfaced; gamemode/flying/settings in local+DB save and restored; guest stores keyed to persistent guest account not tab session; auth-late join retry; inventory changes debounce-save to account.
 
