@@ -1,3 +1,14 @@
+## 0.0.0.224 — quality overhaul LIX: settings-restore Custom colours
+
+- Probe-confirmed: restoring account settings whose skin
+  was Custom with different colours did nothing live when
+  this device already had Custom chosen — the 208 guard
+  compared preset names only, so restored colours sat in
+  localStorage while the form, avatar and preview kept the
+  old ones until reload. Custom always re-applies now;
+  named presets still skip when unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.223 — quality overhaul LVIII: inventory search truth
 
 - Probe-confirmed: inventory search only matched the base
