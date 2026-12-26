@@ -154,13 +154,13 @@ function openSettings(hooks) {
     saveSettings(); hooks.onSettings?.({ ...settings });
   });
   panel.querySelector('#vox-cam-third').addEventListener('click', () => {
-    settings.camera = 'third'; hooks.setCamera?.('third');
+    settings.camera = 'third'; saveSettings(); hooks.setCamera?.('third');
   });
   panel.querySelector('#vox-cam-first').addEventListener('click', () => {
-    settings.camera = 'first'; hooks.setCamera?.('first');
+    settings.camera = 'first'; saveSettings(); hooks.setCamera?.('first');
   });
   panel.querySelector('#vox-cam-front')?.addEventListener('click', () => {
-    settings.camera = 'front'; hooks.setCamera?.('front');
+    settings.camera = 'front'; saveSettings(); hooks.setCamera?.('front');
   });
   panel.querySelector('#vox-fullscreen').addEventListener('click', () => {
     if (window.VoxShell?.toggleFullscreen) window.VoxShell.toggleFullscreen();
@@ -254,6 +254,9 @@ export function initVoxUI(hooks = {}) {
 
   window.VoxUI = {
     settings: () => ({ ...settings }),
+    setSettings: (s) => { if (s && typeof s === 'object') {
+      Object.assign(settings, s); saveSettings(); hooks.onSettings?.({ ...settings });
+      if (settings.camera) hooks.setCamera?.(settings.camera); } },
     openSettings: () => openSettings(hooks),
     openPlayerList: () => openPlayerList(hooks),
     PRESET_AVATARS
