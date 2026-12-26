@@ -1,3 +1,13 @@
+## 0.0.0.218 — quality overhaul LIII: chat length truth
+
+- Probe-confirmed: a 200-char plain chat message was
+  silently truncated to 180 and sent, losing its tail with
+  no sign (175 fixed this for commands only). Plain chat
+  over the 180 broadcast cap is now refused with the
+  count, the draft stays in the box, and chat stays open
+  so it can be trimmed and resent.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.217 — quality overhaul LII: hotbar metadata cache
 
 - Probe-confirmed: swapping the offhand water bottle for a
