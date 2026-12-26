@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.178</title>
+<title>Voxemere 0.0.0.179</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,7 +1905,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.178</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.179</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1989,7 +1989,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.178</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.179</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2087,7 +2087,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.178</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.179</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2135,7 +2135,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.178';
+<script>window.__VOX_VERSION='0.0.0.179';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2167,7 +2167,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.178';
+const VOXEMERE_VERSION = '0.0.0.179';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -16455,50 +16455,100 @@ async function refreshAuthUI() {
   }
 }
 
+// 179: probe — the auth form sent empty fields to Supabase for a
+// raw error, Enter in the password field did nothing (not a
+// <form>), a triple-click fired three sign-in requests (buttons
+// never disabled), a thrown network error left the status stuck
+// on "Logging in…" (unhandled rejection), and the password stayed
+// in the DOM after a successful login. One busy door, local
+// validation first, Enter logs in, password cleared on success.
+let authBusy = false;
+function setAuthBusy(on) {
+  authBusy = on;
+  for (const id of ['signup-btn', 'login-btn', 'logout-btn']) {
+    const b = document.getElementById(id); if (b) b.disabled = on;
+  }
+}
+function validAuthFields() {
+  const email = emailInput.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setAuthStatus('Enter a valid email address.'); emailInput.focus(); return null;
+  }
+  if (passwordInput.value.length < 6) {
+    setAuthStatus('Password needs at least 6 characters.');
+    passwordInput.focus(); return null;
+  }
+  return { email, password: passwordInput.value };
+}
 document.getElementById('signup-btn').addEventListener('click', async () => {
+  if (authBusy) return;
   if (!multiplayerConfigured) { setAuthStatus('Multiplayer service unreachable right now — guest play still works.'); return; }
   const username = cleanUsername(usernameInput.value);
-  if (username.length < 3) { setAuthStatus('Pick a username with at least 3 characters.'); return; }
-  setAuthStatus('Creating your account…');
-  const { data, error } = await supabaseClient.auth.signUp({
-    email: emailInput.value.trim(),
-    password: passwordInput.value,
-    options: { data: { username } }
-  });
-  if (error) { setAuthStatus(error.message); return; }
-  myUsername = username;
-  currentUser = data.user;
-  if (data.session) {
-    await saveProfile();
-    await refreshAuthUI();
-    setAuthStatus('Account created — you are logged in. Press Play multiplayer.');
-  } else {
-    setAuthStatus('Account created. Check your email to confirm it, then log in.');
-  }
+  if (username.length < 3) { setAuthStatus('Pick a username with at least 3 characters.'); usernameInput.focus(); return; }
+  const fields = validAuthFields(); if (!fields) return;
+  setAuthBusy(true); setAuthStatus('Creating your account…');
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: fields.email, password: fields.password,
+      options: { data: { username } }
+    });
+    if (error) { setAuthStatus(error.message); return; }
+    passwordInput.value = ''; // 179: never linger in the DOM
+    myUsername = username;
+    currentUser = data.user;
+    if (data.session) {
+      await saveProfile();
+      await refreshAuthUI();
+      setAuthStatus('Account created — you are logged in. Press Play multiplayer.');
+    } else {
+      setAuthStatus('Account created. Check your email to confirm it, then log in.');
+    }
+  } catch (e) {
+    setAuthStatus('Could not reach the account service — check your connection and try again.');
+  } finally { setAuthBusy(false); }
 });
 
 try{ const le=localStorage.getItem('vox-last-email'); if(le&&!emailInput.value) emailInput.value=le;
   const lu=localStorage.getItem('vox-last-username'); if(lu&&!usernameInput.value) usernameInput.value=lu; }catch{}
 document.getElementById('login-btn').addEventListener('click', async () => {
+  if (authBusy) return;
   if (!multiplayerConfigured) { setAuthStatus('Multiplayer service unreachable right now — guest play still works.'); return; }
-  setAuthStatus('Logging in…');
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: emailInput.value.trim(),
-    password: passwordInput.value
-  });
-  if (error) { setAuthStatus(error.message); return; }
-  currentUser = data.user;
-  try{ localStorage.setItem('vox-last-email',emailInput.value.trim());
-       localStorage.setItem('vox-last-username',cleanUsername(usernameInput.value)); }catch{}
-  await refreshAuthUI();
+  const fields = validAuthFields(); if (!fields) return;
+  setAuthBusy(true); setAuthStatus('Logging in…');
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: fields.email, password: fields.password
+    });
+    if (error) { setAuthStatus(error.message); return; }
+    passwordInput.value = ''; // 179
+    currentUser = data.user;
+    try{ localStorage.setItem('vox-last-email', fields.email);
+         localStorage.setItem('vox-last-username', cleanUsername(usernameInput.value)); }catch{}
+    await refreshAuthUI();
+  } catch (e) {
+    setAuthStatus('Could not reach the account service — check your connection and try again.');
+  } finally { setAuthBusy(false); }
 });
+// 179: Enter in email/password logs in (the panel is not a <form>).
+for (const el of [emailInput, passwordInput])
+  el?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault();
+      document.getElementById('login-btn')?.click(); }
+  });
 
 logoutBtn.addEventListener('click', async () => {
-  await leaveWorld();
-  await supabaseClient?.auth.signOut();
-  currentUser = null;
-  document.body.classList.remove('account-collapsed');
-  await refreshAuthUI();
+  if (authBusy) return;
+  setAuthBusy(true);
+  try {
+    await leaveWorld();
+    await supabaseClient?.auth.signOut();
+    currentUser = null;
+    passwordInput.value = ''; // 179
+    document.body.classList.remove('account-collapsed');
+    await refreshAuthUI();
+  } catch (e) {
+    setAuthStatus('Log out hit a snag — you are out of the world; try again if still signed in.');
+  } finally { setAuthBusy(false); }
 });
 
 function makeNameplate(name, colour = null, subtitle = null) {
