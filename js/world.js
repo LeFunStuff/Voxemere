@@ -577,13 +577,30 @@ export const BLOCKS = {
   231: { name: 'redstone repeater', tiles: { top: 3, side: 3, bottom: 3 }, solid: false, opaque: false },
   232: { name: 'redstone repeater', tiles: { top: 3, side: 3, bottom: 3 }, solid: false, opaque: false },
   233: { name: 'slimeball', tiles: { top: 7, side: 7, bottom: 7 }, solid: false, opaque: false, item: true },
+  // Brewing + potions (0.0.0.145, Minecraft): brewing stand (234,
+  // shaped base/pole/arms like the anvil), glass bottle (235), potion
+  // (236 — type/level/duration ride in slot metadata `potion`, so one
+  // id covers water/awkward/every effect), sugar (237), nether wart
+  // (238), blaze powder (239), fermented spider eye (240). No Nether
+  // yet: powder crafts from a glow block, wart comes from clerics and
+  // fishing treasure (documented substitutes, shell-side).
+  234: { name: 'brewing stand', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: false,
+         collisionHeight: 1, shapeTile: 11, shapeTint: [0.72, 0.62, 0.5],
+         shape: [[0.12,0,0.12,0.88,0.14,0.88],[0.43,0.14,0.43,0.57,0.86,0.57],
+                 [0.08,0.74,0.42,0.92,0.88,0.58],[0.42,0.74,0.08,0.58,0.88,0.92]] },
+  235: { name: 'glass bottle', tiles: { top: 9, side: 9, bottom: 9 }, solid: false, opaque: false, item: true },
+  236: { name: 'potion', tiles: { top: 9, side: 9, bottom: 9 }, solid: false, opaque: false, item: true },
+  237: { name: 'sugar', tiles: { top: 14, side: 14, bottom: 14 }, solid: false, opaque: false, item: true },
+  238: { name: 'nether wart', tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true },
+  239: { name: 'blaze powder', tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, item: true },
+  240: { name: 'fermented spider eye', tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true },
   207: { name: 'cartography table', tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: false },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203, 207, 208, 200, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203, 207, 208, 200, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 234].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
