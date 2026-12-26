@@ -1,3 +1,13 @@
+## 0.0.0.245 — quality overhaul LXXX: creative category persists
+
+- Probe-confirmed on 237: picking the Food creative
+  category stored nothing and a reload reset the palette
+  to All (window.__voxCreativeCat was memory-only), so
+  every auto-update lost the player's place in the
+  catalogue. The category now persists (whitelisted on
+  restore) and reopens where it was left.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.244 — quality overhaul LXXIX: chat history restore full
 
 - Probe-confirmed on 237: seeding 50 stored chat
