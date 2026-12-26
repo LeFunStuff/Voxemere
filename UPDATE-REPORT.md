@@ -1,3 +1,14 @@
+## 0.0.0.197 — quality overhaul XXXII: brew/carto panel ownership
+
+- Probe-confirmed: the brewing stand and cartography table
+  were missing from anyPanelOpen (both added after it), so
+  behind those two panels WASD walked (0.25 blocks in 1.2s),
+  digits swapped the held item, and pointer, wheel and H
+  leaked the same way 193/194 fixed for every other station.
+  All seven stations own keyboard/pointer now, and the
+  desktop mousedown panel list names both panels too.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.196 — quality overhaul XXXI: fullscreen truth
 
 - Probe-confirmed: fullscreen failure was silent. Where
