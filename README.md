@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.132**
+**Version 0.0.0.133**
 
 ## Play
 
@@ -15,6 +15,9 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.133
+- Frame-by-frame fixes from Azure's two videos (online 5-10, 6-17fps, ping in seconds, half-blue fullscreen, blue tint flickering on land): canvas size watchdog + settle-polling so fullscreen/rotation can never leave half the screen blue; underwater tint follows your head, not the third-person camera boom; ping is now first-pong/EMA (it was literally the slowest peer's round trip plus a random delay — hence seconds); crowd quality mode now engages at 4 remotes (online 5) instead of 6, with 512px shadows and a deeper pixel-ratio floor under sustained severe load. Water invisibility in the videos was the placed-fluid shader bug fixed in 0.0.0.132.
 
 ## What's new in 0.0.0.132
 
