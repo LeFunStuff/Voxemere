@@ -1,3 +1,18 @@
+## 0.0.0.164 — Azure: item models, the rest of the cards/cubes
+
+- Continuing 163: every remaining flat atlas card and generic
+  cobble-tile cube item now has a real model from one shared
+  builder used in first person, third person and as drops, so
+  the three cannot drift: apple/golden apple, coal/charcoal,
+  raw iron/gold, iron/gold ingots, diamond/emerald/lapis,
+  string coil, arrow, flint shard, cod/salmon raw+cooked,
+  leather hide, mutton/pork/beef/rotten flesh, bone, bone
+  meal/sugar/gunpowder/blaze powder/redstone dust piles,
+  spider eye/fermented eye, sugar cane, paper, empty map/map,
+  book/enchanted book, ender pearl, name tag, boat hull,
+  slimeball, glass bottle/potion and nether wart.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.163 — Azure: item icons/models polish
 
 - Rough/white items: feather was a flat snow-tile card, raw and
