@@ -1,4 +1,4 @@
-# Voxemere 0.0.0.122 update report
+# Voxemere 0.0.0.123 update report
 
 Wow/UI pass, no menu pause and night stays dark (Azure): Bedrock-close
 GUI (hotbar/hearts/hunger/XP, inventory with always-visible hotbar row,
