@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.125</title>
+<title>Voxemere 0.0.0.126</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1817,7 +1817,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.125</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.126</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1891,7 +1891,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.125</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.126</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1986,7 +1986,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.125 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.126 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2032,7 +2032,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.125';
+<script>window.__VOX_VERSION='0.0.0.126';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2057,7 +2057,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.125';
+const VOXEMERE_VERSION = '0.0.0.126';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -4496,7 +4496,9 @@ function saveInventory() {
   // TDZ during boot means proceed as before.
   try { if (!started) return; } catch {}
   syncInv();
-  try { localStorage.setItem(invKey(), JSON.stringify(inventory)); }
+  try { localStorage.setItem(invKey(), JSON.stringify(inventory));
+    clearTimeout(saveInventory._dbT);
+    saveInventory._dbT = setTimeout(() => { try { savePlayerState(); } catch {} }, 800); }
   catch { if (!saveInventory.warned) { saveInventory.warned = true;
     try { addChatMessage('Voxemere', '⚠️ Device storage is full — inventory could not be saved on this device. Export a save or free space.'); } catch {} } }
 }
@@ -11036,7 +11038,8 @@ async function start() {
   // though the signed-in session stays untouched in storage.
   if (playAsGuest) myUsername = guestName;
   else myUsername = cleanUsername(usernameInput.value) || myUsername || 'Guest';
-  try { await Promise.race([window.__voxAuthReady, new Promise(r => setTimeout(r, 2500))]); } catch {}
+  try { const _hasTok = !!localStorage.getItem('voxemere-auth');
+    await Promise.race([window.__voxAuthReady, new Promise(r => setTimeout(r, _hasTok && !playAsGuest ? 8000 : 2500))]); } catch {}
   if (playAsGuest) myUsername = guestName;
   else if (isAccountUser()) myUsername = cleanUsername(usernameInput.value) || myUsername;
   if (!playAsGuest && !isAccountUser()) {
@@ -11097,7 +11100,7 @@ let guestInstanceId = (() => { try {
 } catch { return _randId(); } })();
 let guestId = guestAccountId + ':' + guestInstanceId;
 const guestName = 'Guest-' + guestInstanceId.replace(/[^a-z0-9]/gi, '').slice(-6);
-const guestStoreId = guestId; // per-instance stores: inventory/score never shared
+const guestStoreId = guestAccountId; // 126: persistent guest stores (per-instance session id lost inventory/state on browser restart); net id stays per-tab
 // 0.0.0.125 per-tab net id even when signed in: two Crimson tabs
 // shared one presence key/state id and kept evicting each other.
 const myNetId = () => (!playAsGuest && currentUser?.id)
@@ -12141,7 +12144,10 @@ let currentUser = null;
 if(supabaseClient) supabaseClient.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT'){ currentUser=null; return; }
   if(session?.user){ currentUser=session.user;
-    try{ localStorage.setItem('vox-last-email',session.user.email||''); }catch{} }
+    try{ localStorage.setItem('vox-last-email',session.user.email||''); }catch{}
+    // 126: auth resolving after Play used to leave joinWorld() a
+    // permanent no-op (chat/multiplayer silently dead). Join now.
+    try { if (started && !playAsGuest && !joinedWorld) joinWorld(); } catch {} }
 });
 let worldChannel = null;
 let joinedWorld = false;
@@ -12337,13 +12343,7 @@ window.VoxHandles = {
   inventory, invAdd, invCount, selectSlot, toggleInventory, swapHands, placeBlock, currentTarget,
   armourPoints, equipHeldArmour, cleanArmour,
   addChatMessage: (...a) => addChatMessage(...a),
-  sendChat: (text) => {
-    addChatMessage(myUsername, text);
-    if (joinedWorld && worldChannel) {
-      worldChannel.send({ type: 'broadcast', event: 'chat',
-        payload: { id: myNetId(), username: myUsername, text } });
-    }
-  },
+  sendChat: (text) => voxSendChat(text),
   broadcast: (event, payload) => {
     if (joinedWorld && worldChannel) worldChannel.send({ type: 'broadcast', event, payload });
   },
@@ -12493,13 +12493,7 @@ const voxGameHooks = {
     return cleared;
   },
   onlineNames: () => [myUsername, ...[...remotePlayers.values()].map((r) => r.username)],
-  sendChat: (text) => {
-    if (!joinedWorld || !worldChannel) return false;
-    worldChannel.send({ type: 'broadcast', event: 'chat',
-      payload: { id: myNetId(), username: myUsername, text } });
-    addChatMessage(myUsername, text);
-    return true;
-  },
+  sendChat: (text) => voxSendChat(text),
   // Selector support (@s/@p/@a/@r/@e, ~ relative coords — parsing is game.js):
   self: () => ({ id: myNetId(), username: myUsername,
     pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z } }),
@@ -12967,7 +12961,17 @@ setInterval(() => { const open = document.body.classList.contains('inventory-ope
   !document.getElementById('help-panel')?.classList.contains('hidden') ||
   document.body.classList.contains('chat-open') || document.body.classList.contains('dead');
   if (open !== window.__voxDucked) { window.__voxDucked = open; voxAudio.duck?.(open); } }, 600);
-function addChatMessage(username, text) {
+const CHAT_HISTORY_KEY = 'vox-chat-history-v1';
+const chatSeenIds = new Set();
+let chatHistory = (() => { try { const h = JSON.parse(localStorage.getItem(CHAT_HISTORY_KEY) || '[]');
+  return Array.isArray(h) ? h.slice(-50) : []; } catch { return []; } })();
+for (const m of chatHistory) if (m.id) chatSeenIds.add(m.id);
+function persistChat(m) {
+  if (m.id && chatHistory.some((x) => x.id === m.id)) return;
+  chatHistory.push(m); chatHistory = chatHistory.slice(-50);
+  try { localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(chatHistory)); } catch {}
+}
+function addChatMessage(username, text, opts = {}) {
   // 0.0.0.122: chat log = player chat + real errors + player death/join/leave.
   // Routine Voxemere info (craft/eat/milk/baby/level/camera/...) goes to the
   // action bar instead of spamming chat notifications.
@@ -12976,14 +12980,50 @@ function addChatMessage(username, text) {
     const keepInChat = /joined the world|left the world|☠️|died|was slain|fell out|storage is full|connection hiccup|missing or obstructed|⚠️/i.test(t);
     if (!keepInChat) { showActionBar(t); return; }
   }
+  if (opts.id) { if (chatSeenIds.has(opts.id) && !opts.force) return;
+    chatSeenIds.add(opts.id); if (chatSeenIds.size > 400)
+      chatSeenIds.delete(chatSeenIds.values().next().value); }
   const div = document.createElement('div');
   const strong = document.createElement('strong');
   strong.textContent = `${username}: `;
   div.append(strong, document.createTextNode(t));
   chatLog.appendChild(div);
   while (chatLog.children.length > 50) chatLog.firstChild.remove();
+  if (!opts.noPersist && username !== 'Voxemere')
+    persistChat({ id: opts.id || null, username, text: t, at: opts.at || Date.now() });
   setTimeout(() => div.classList.add('fading'), 4000);
 }
+// 126: restore chat history across reloads (was lost every refresh)
+for (const m of chatHistory.slice(-30))
+  if (m && m.username && m.text)
+    addChatMessage(m.username, m.text, { id: m.id, at: m.at, noPersist: true, force: true });
+// 126 reliable chat send: queue while reconnecting, check send
+// result (ack-less broadcast used to drop silently), retry once.
+const chatOutbox = [];
+function flushChatOutbox() {
+  if (!joinedWorld || !worldChannel) return;
+  while (chatOutbox.length) {
+    const payload = chatOutbox.shift();
+    Promise.resolve(worldChannel.send({ type: 'broadcast', event: 'chat', payload }))
+      .then((st) => { if (st && st !== 'ok' && !payload._retried) {
+        payload._retried = true; chatOutbox.unshift(payload);
+        setTimeout(flushChatOutbox, 1200); } })
+      .catch(() => { if (!payload._retried) { payload._retried = true;
+        chatOutbox.unshift(payload); setTimeout(flushChatOutbox, 1200); } });
+  }
+}
+function voxSendChat(text) {
+  const clean = String(text || '').slice(0, 180); if (!clean) return false;
+  const payload = { id: myNetId(), username: myUsername, text: clean,
+    msgId: myNetId() + ':' + Date.now().toString(36) + ':' +
+      Math.random().toString(36).slice(2, 8), at: Date.now() };
+  addChatMessage(myUsername, clean, { id: payload.msgId, at: payload.at });
+  chatOutbox.push(payload); flushChatOutbox();
+  if (!joinedWorld) addChatMessage('Voxemere', '⚠️ Chat queued — reconnecting…');
+  return true;
+}
+window.__voxChat = { send: voxSendChat, outbox: chatOutbox,
+  history: () => chatHistory.slice() };
 
 let onlinePanelAt = 0;
 function updateOnlinePanel(force = false) {
@@ -13173,7 +13213,8 @@ async function joinWorldOnce() {
     })
     .on('broadcast', { event: 'chat' }, ({ payload }) => { if (!live()) return;
       if (payload?.username && payload?.text) {
-        addChatMessage(payload.username, payload.text);
+        addChatMessage(payload.username, payload.text,
+          { id: payload.msgId || null, at: payload.at });
         voxAudio.play?.('chat');
         window.VoxGame?.onChat?.(payload);
       }
@@ -13252,6 +13293,7 @@ async function joinWorldOnce() {
         channel.send({ type: 'broadcast', event: 'world-sync',
           payload: { to: payload.from, nonce: payload.nonce,
             settings: window.VoxGame?.worldSettings?.() || null,
+            chat: chatHistory.slice(-20),
             chests: window.VoxChest?.snapshot?.() || [],
             drops: window.VoxDrops?.snapshot?.() || [],
             boats: window.VoxBoats?.snapshot?.() || [] } });
@@ -13266,6 +13308,10 @@ async function joinWorldOnce() {
       if (payload.to !== myNetId()) return;
       worldSyncAnsweredAt = performance.now();
       if (payload.settings) window.VoxGame?.applyWorldSettings?.(payload.settings);
+      if (Array.isArray(payload.chat))
+        for (const m of payload.chat.slice(-20))
+          if (m?.username && m?.text)
+            addChatMessage(m.username, m.text, { id: m.id || null, at: m.at });
       if (payload.chests) window.VoxChest?.applySnapshot?.(payload.chests);
       if (payload.drops) window.VoxDrops?.applySnapshot?.(payload.drops);
       if (payload.boats) window.VoxBoats?.applySnapshot?.(payload.boats);
@@ -13336,6 +13382,7 @@ async function joinWorldOnce() {
         updateOnlinePanel(true);
         if (!window.__voxJoinedAt || !reconnected) window.__voxJoinedAt = performance.now();
         if (!reconnected) addChatMessage('Voxemere', 'You joined the world.');
+        flushChatOutbox();
         const nonce = ++worldSyncNonce;
         worldSyncAnsweredAt = 0;
         const askSync = () => { if (joinedWorld && live() && !worldSyncAnsweredAt)
@@ -13446,12 +13493,7 @@ chatForm.addEventListener('submit', async (e) => {
     chatInput.blur();
     return;
   }
-  addChatMessage(myUsername, text);
-  if (!joinedWorld) { chatInput.blur(); return; }
-  await worldChannel.send({
-    type: 'broadcast', event: 'chat',
-    payload: { id: myNetId(), username: myUsername, text }
-  });
+  voxSendChat(text);
   chatInput.blur();
 });
 chatInput.addEventListener('keydown', (e) => e.stopPropagation());
@@ -14528,6 +14570,20 @@ let stateRestored = false; // saves blocked until restore settles (no overwrite 
 let dbRestoreSettled = false; // DB upsert blocked until the read actually settles
 function applySavedState(s) {
   if (!s) return;
+  { const gm = s.gamemode || s.inventory?.gamemode;
+    const fl = s.flying ?? s.inventory?.flying;
+    const st = s.settings || s.inventory?.settings;
+    if (st) applySettings(st);
+    if (gm && ['survival','creative','adventure','spectator'].includes(gm)) {
+      const applyGm = () => { window.VoxGame?.setGamemode?.(gm);
+        setCreative(gm === 'creative', true);
+        if (fl && (gm === 'creative' || gm === 'spectator')) setFlying(true, true); };
+      applyGm();
+      if (!window.VoxGame?.setGamemode) { // game.js loads async
+        let n = 0; const t = setInterval(() => {
+          if (window.VoxGame?.setGamemode || ++n > 20) { clearInterval(t); applyGm(); }
+        }, 500); }
+    } }
   if (Number.isFinite(s.xp)) { xpTotal = Math.max(0, Math.floor(s.xp)); renderXP(); }
   let pos = s.pos || s.position;
   if (Array.isArray(pos)) pos = { x: pos[0], y: pos[1], z: pos[2] };
@@ -14604,6 +14660,36 @@ function applySavedState(s) {
          scores: s.scores ?? s.inventory?.scores })
                                  : window.VoxGame?.setHealth?.(s.health));
 }
+const SETTING_KEYS = ['vox-ui-settings','vox-autojump','vox-fps','vox-fancy',
+  'vox-music','vox-music-vol','vox-avatar-preset','vox-custom-avatar-colours'];
+function collectSettings() {
+  const out = {};
+  for (const k of SETTING_KEYS) { try { const v = localStorage.getItem(k);
+    if (v != null) out[k] = v; } catch {} }
+  out._cameraMode = cameraMode; out._at = Date.now();
+  return out;
+}
+function applySettings(s) {
+  if (!s || typeof s !== 'object') return;
+  for (const k of SETTING_KEYS) if (typeof s[k] === 'string') {
+    try { localStorage.setItem(k, s[k]); } catch {} }
+  // refresh shell toggles from restored values
+  const setT = (id, key, inv) => { const t = document.getElementById(id);
+    if (!t) return; const v = localStorage.getItem(key);
+    t.checked = inv ? v !== '0' : v === '1';
+    t.dispatchEvent(new Event('change')); };
+  setT('autojump-toggle','vox-autojump'); setT('fps-toggle','vox-fps');
+  setT('fancy-toggle','vox-fancy',true); setT('music-toggle','vox-music',true);
+  const mv = document.getElementById('music-volume');
+  const vol = parseFloat(localStorage.getItem('vox-music-vol'));
+  if (mv && Number.isFinite(vol)) { mv.value = String(Math.round(vol * 100));
+    mv.dispatchEvent(new Event('input')); }
+  try { const ui = JSON.parse(localStorage.getItem('vox-ui-settings') || '{}');
+    if (ui.sensitivity) lookSensitivity = ui.sensitivity;
+    window.VoxUI?.setSettings?.(ui); } catch {}
+  if (Number.isInteger(s._cameraMode)) setCameraMode(s._cameraMode);
+}
+window.__voxSettings = { collect: collectSettings, apply: applySettings };
 let lastSaveFingerprint = null;
 function savePlayerState(force) {
   if (window.__voxImporting) return; // imported save wins over unload-save
@@ -14626,6 +14712,9 @@ function savePlayerState(force) {
     team: exp.team ?? null,
     scores: exp.scores ?? null,
     xp: xpTotal,
+    gamemode: window.VoxGame?.gamemode?.() || (creativeMode ? 'creative' : 'survival'),
+    flying: Boolean(flying),
+    settings: collectSettings(),
     ender: enderSlots,
     spawn: world?.spawnPoint?.() || null,
     savedAt: Date.now()
@@ -14659,12 +14748,17 @@ function savePlayerState(force) {
         saturation: state.saturation, absorption: state.absorption,
         absorptionFor: state.absorptionFor, ender: state.ender,
         score: state.score, tags: state.tags, team: state.team,
-        scores: state.scores },
-      health: state.health ?? 20, spawn: state.spawn, xp: state.xp ?? 0,
+        scores: state.scores, gamemode: state.gamemode,
+        flying: state.flying, settings: state.settings },
+      health: Math.round(state.health ?? 20), spawn: state.spawn, xp: Math.round(state.xp ?? 0),
       updated_at: new Date().toISOString()
-    }).then((res) => { // failed upsert: retry on the next timer tick
-      if (res?.error && lastSaveFingerprint === fingerprint)
-        lastSaveFingerprint = null;
+    }).then((res) => { // failed upsert: retry + surface once (was silent)
+      if (res?.error) { if (lastSaveFingerprint === fingerprint)
+          lastSaveFingerprint = null;
+        console.warn('player_state save failed:', res.error.message);
+        if (!savePlayerState._warned) { savePlayerState._warned = true;
+          try { addChatMessage('Voxemere', '⚠️ Account save failed — progress is saved on this device, retrying…'); } catch {} } }
+      else savePlayerState._warned = false;
     }, () => {
       if (lastSaveFingerprint === fingerprint) lastSaveFingerprint = null;
     });
@@ -14730,6 +14824,11 @@ async function restorePlayerState() {
   savePlayerState(); // persist merged state under the correct key
 }
 setInterval(() => savePlayerState(), 5000);
+document.addEventListener('change', (e) => {
+  if (['autojump-toggle','fps-toggle','fancy-toggle','music-toggle',
+       'creative-toggle','pack-select'].includes(e.target?.id))
+    setTimeout(() => savePlayerState(true), 50);
+});
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') savePlayerState(true);
 });
