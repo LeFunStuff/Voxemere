@@ -1,3 +1,13 @@
+## 0.0.0.244 — quality overhaul LXXIX: chat history restore full
+
+- Probe-confirmed on 237: seeding 50 stored chat
+  messages and reloading restored only 30 log lines —
+  persistChat keeps 50 and the log holds 50, but the
+  126 restore sliced to the last 30, silently dropping
+  the oldest 20 on every reload. Restore now replays
+  the full stored history.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.243 — quality overhaul LXXVIII: sort special stacks in place
 
 - Probe-confirmed on 237: Sort appended every special
