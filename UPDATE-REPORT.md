@@ -1,3 +1,13 @@
+## 0.0.0.243 — quality overhaul LXXVIII: sort special stacks in place
+
+- Probe-confirmed on 237: Sort appended every special
+  stack (enchanted/named/worn) after all plain stacks —
+  bread, enchanted stone sword and dirt sorted to dirt,
+  bread, sword, the sword last despite tools sorting
+  before food. Special stacks still never merge (165);
+  they now take their sorted place among the plain ones.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.242 — quality overhaul LXXVII: auth fields remember on input
 
 - Probe-confirmed on 237: 232 remembered username/email
