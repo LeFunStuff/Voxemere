@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.138**
+**Version 0.0.0.139**
 
 ## Play
 
@@ -15,6 +15,26 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.139
+
+Mining/mobs/enchanting/sleep/perf deep batch. Mining now ticks with
+material dig sounds (stone clink, wood thunk, dirt scrape, sand hiss,
+glass tap) instead of the UI click, mining while airborne is 5x
+slower like Minecraft (pillaring while mining overhead no longer
+works at full speed), stone tools mine at proper speed 4, and
+torches/crops/cane cost no tool durability. Strong enchanting-table
+offers can carry a second compatible enchantment (tier 3, or tier 2
+with 15 bookshelves), shown in the panel before you pay. Mending now
+keeps repairing every damaged Mending piece you have equipped until
+the XP runs out. Mobs take fall damage (chickens flap, babies take
+half, water landings are safe), wild mobs only despawn when far from
+every player (not just their owner), and hostile mobs no longer
+spawn inside torch/glow light — a lit base is safe at night. A
+chest or barrel caught in an explosion spills its contents instead
+of silently eating them. Creative/spectator players no longer block
+the night-skip sleep vote. Perf: the farm growth scan is sliced
+(~12.5k block checks per tick instead of ~41k, same growth rate).
 
 ## What's new in 0.0.0.138
 
