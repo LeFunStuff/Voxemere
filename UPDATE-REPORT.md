@@ -1,3 +1,23 @@
+## 0.0.0.170 — quality overhaul V: save-import settings/store whitelist
+
+- Probe-confirmed: imported settings rode in verbatim — fov
+  9999, music volume 99, autojump 'evil', locator colour
+  'red;}evil', a 5000-char avatar-preset name, worldborder
+  1e18, ui-settings sensitivity 'evil' (throws in the
+  settings panel's toFixed) and gamerule doDaylightCycle
+  'false' (a string, so !== false and the cycle stayed on).
+  All whitelisted/clamped now: fov 60–100, volumes 0–1,
+  toggles 0/1 only, hex locator colour, known ui-settings
+  keys with clamped sensitivity/volume, known boolean
+  gamerules only, bounded worldspawn/spawnpoint.
+- Chest/edit stores: 3001 imported chests (one at
+  x=999999999) and junk edit keys persisted verbatim and
+  rode every save stringify. Valid bounded cell keys only,
+  chest slots cleaned via cleanSlot, chests capped at 1024,
+  edits/local-only marks filtered and capped.
+- No Jade files touched (index.html shell only; the ui.js
+  sensitivity crash is prevented at the import door).
+
 ## 0.0.0.169 — quality overhaul IV: remote entity/store caps
 
 - Probe-confirmed: 60 distinct fake state-packet ids built 60
