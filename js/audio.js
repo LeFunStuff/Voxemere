@@ -432,6 +432,17 @@ export function createAudio() {
     pickup() {
       tone({ freq: 740, freqEnd: 1180, type: 'sine', dur: 0.1, gain: 0.2 });
     },
+    brew() { // 145 brewing stand: rising bubbles + soft fizz
+      [0, 0.09, 0.18, 0.3].forEach((start, i) =>
+        tone({ freq: 420 + i * 160, freqEnd: 760 + i * 220, type: 'sine',
+          dur: 0.14, gain: 0.14, start }));
+      noise({ dur: 0.5, gain: 0.05, filterType: 'bandpass', freq: 2400 });
+    },
+    drink() { // 145 potion gulp: three descending blips
+      [0, 0.16, 0.32].forEach((start, i) =>
+        tone({ freq: 640 - i * 90, freqEnd: 380 - i * 60, type: 'sine',
+          dur: 0.13, gain: 0.2, start }));
+    },
     piston(pitch = 1) { // 143 piston extend (1) / retract (0.78) thunk
       const p = Math.max(0.5, Math.min(2, pitch || 1));
       noise({ dur: 0.16, gain: 0.20, filterType: 'bandpass', freq: 900 * p });
