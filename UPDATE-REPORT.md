@@ -1,3 +1,17 @@
+## 0.0.0.177 — quality overhaul XII: drag-drop files
+
+- Probe-confirmed: dropping a texture pack or save file on
+  the window was not handled at all — dragover/drop were not
+  prevented, so the browser navigated away from the game to
+  display the file and the session was lost. That is the
+  natural way to try a .mcpack, so it now works: an overlay
+  names the routes while dragging, pack zip/.mcpack/images
+  load through the same door (and caps) as the picker, and
+  a lone .json imports as a save behind a confirm, since
+  import replaces the save and reloads. Anything else says
+  what it can use instead of leaving the game.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.176 — quality overhaul XI: texture-pack loader truth
 
 - Probe-confirmed: a real .mcpack — advertised in the file
