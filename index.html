@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.144</title>
+<title>Voxemere 0.0.0.145</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1835,7 +1835,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.144</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.145</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1918,7 +1918,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.144</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.145</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2015,7 +2015,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.144 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.145 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2060,9 +2060,10 @@ window.VoxLoading = (() => {
 <li>🏖️ Sand &amp; gravel obey gravity: mine the block under a sand/gravel column (or place sand in mid-air) and it falls as a block, stacking up where it lands — it falls through water, and landing on a torch or bottom slab breaks it back into an item (the classic trick). Anvils fall too — and hurt whatever they land on. Don't stand under it: buried heads suffocate</li>
 <li>💧 Water: buckets pour where you aim (pouring into a source just empties the bucket; only a falling MLG pours at your feet), and an empty bucket scoops the sea only when you aim at its surface or swim in it — caves under the seabed are dry. Two water sources side by side make an infinite source — a flowing block touching two sources (with a solid block or source underneath) becomes a source itself, so a 2×2 pool never runs dry (lava never does this). Water and lava flow through open doors, gates and trapdoors, ladders and fences, and wash away torches, crops and sugar cane; closed doors and solid blocks dam them. <strong>Currents push you</strong> — flowing water carries players, animals, dropped items, boats and fishing bobbers downstream, and a waterfall drags you down (lava currents are slower); still pools and the sea don't push. Streams also <strong>slope downhill</strong> — the surface drops with the flow level, thinnest at the far end, like Minecraft</li>
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
+<li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.144';
+<script>window.__VOX_VERSION='0.0.0.145';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2087,7 +2088,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.144';
+const VOXEMERE_VERSION = '0.0.0.145';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -4243,7 +4244,7 @@ function jumpTap() {
 // (Gold's Muse's slice) and hook in via window.VoxGame / window.VoxShell.
 // ---------------------------------------------------------------------------
 let world = null;               // created after Supabase client exists
-const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13, 161:19, 162:19, 163:19, 164:19, 165:19, 166:19, 167:19, 168:19, 169:3, 170:3, 171:3, 172:11, 173:11, 174:11, 175:11, 176:11, 177:11, 178:11, 179:11, 180:3, 181:10, 182:10, 183:10, 184:10, 185:10, 186:10, 187:10, 188:19, 189:19, 190:14, 191:11, 192:11, 193:11, 194:11, 195:11, 196:14, 197:6, 198:12, 199:3, 200:11, 201:11, 202:11, 203:11, 204:11, 205:14, 206:14, 207:6, 208:7, 209:11, 210:11, 211:12, 212:13, 213:3, 214:3, 215:3, 216:11, 220:11, 224:6, 225:3, 233:7 };
+const BLOCK_TILE = { 1:0, 2:2, 3:3, 4:4, 5:6, 6:7, 7:8, 8:9, 9:10, 10:11, 11:12, 12:13, 13:14, 14:15, 15:16, 16:13, 17:13, 18:11, 19:13, 20:13, 21:13, 22:13, 23:6, 24:7, 25:4, 26:6, 27:11, 28:6, 29:11, 30:6, 31:11, 32:6, 33:11, 34:3, 35:12, 36:10, 37:12, 38:13, 39:3, 40:11, 41:11, 42:11, 43:11, 44:11, 45:11, 46:3, 47:11, 48:11, 49:11, 50:11, 51:11, 52:3, 53:11, 54:11, 55:11, 56:11, 57:11, 58:11, 59:7, 60:11, 61:6, 62:4, 63:11, 64:11, 65:11, 66:11, 67:11, 68:11, 69:11, 70:11, 71:11, 72:11, 73:11, 74:11, 75:11, 76:6, 77:6, 78:6, 79:6, 80:6, 81:6, 82:11, 83:11, 84:11, 85:11, 86:2, 87:7, 88:13, 89:6, 90:6, 91:11, 92:11, 93:11, 94:11, 95:7, 96:7, 97:13, 98:14, 99:6, 100:6, 101:6, 102:6, 103:6, 104:6, 105:6, 106:6, 107:6, 108:6, 109:6, 110:6, 111:6, 112:6, 113:6, 114:6, 115:6, 116:11, 117:6, 118:6, 119:6, 120:6, 121:6, 122:6, 123:6, 124:6, 125:6, 126:6, 127:6, 128:11, 129:14, 130:14, 131:6, 132:6, 133:13, 134:2, 135:2, 136:7, 137:7, 138:13, 139:7, 140:7, 141:7, 142:6, 143:14, 144:14, 145:6, 146:11, 147:6, 148:11, 149:3, 150:11, 151:12, 152:7, 153:14, 154:14, 155:12, 156:6, 157:11, 158:11, 159:3, 160:13, 161:19, 162:19, 163:19, 164:19, 165:19, 166:19, 167:19, 168:19, 169:3, 170:3, 171:3, 172:11, 173:11, 174:11, 175:11, 176:11, 177:11, 178:11, 179:11, 180:3, 181:10, 182:10, 183:10, 184:10, 185:10, 186:10, 187:10, 188:19, 189:19, 190:14, 191:11, 192:11, 193:11, 194:11, 195:11, 196:14, 197:6, 198:12, 199:3, 200:11, 201:11, 202:11, 203:11, 204:11, 205:14, 206:14, 207:6, 208:7, 209:11, 210:11, 211:12, 212:13, 213:3, 214:3, 215:3, 216:11, 220:11, 224:6, 225:3, 233:7, 234:11, 235:9, 236:9, 237:14, 238:6, 239:13, 240:6 };
 const isCropId = (id) => (id >= 95 && id <= 97) || (id >= 136 && id <= 141); // wheat/carrot/potato stages (world-only)
 const cropItemId = (id) => id <= 97 ? 87 : id <= 138 ? 133 : 134; // pick-block / immature drop
 const DROP_BLOCK = { 1:2, 13:2, 3:10, 34:35, 39:40, 46:47, 52:53, 79:78, 86:2, 102:101, 103:101, 104:101, 106:105, 107:105, 108:105, 110:109, 111:109, 112:109, 114:113, 115:113, 149:150, 163:162, 164:162, 165:162, 167:166, 168:166, 170:169, 171:169, 173:172, 174:172, 175:172, 177:176, 178:176, 180:179, 182:181, 183:181, 184:181, 186:185, 187:185, 199:200, 210:209, 212:211, 214:213, 217:216, 218:216, 219:216, 221:220, 222:220, 223:220, 224:216, 226:225, 227:225, 228:225, 229:225, 230:225, 231:225, 232:225 }; // farmland drops dirt // open gate drops as closed gate // grass/snow->dirt, stone->cobble, coal ore->coal, iron ore->raw iron (Minecraft)
@@ -4336,6 +4337,14 @@ const RECIPES = [
   { out: 216, outCount: 1, needs: { 5: 3, 10: 4, 41: 1, 200: 1 }, label: 'Piston ← 3 Planks + 4 Cobblestone + 1 Iron Ingot + 1 Redstone Dust' },
   { out: 220, outCount: 1, needs: { 216: 1, 233: 1 }, label: 'Sticky Piston ← 1 Piston + 1 Slimeball' },
   { out: 225, outCount: 1, needs: { 3: 3, 38: 2, 200: 1 }, label: 'Redstone Repeater ← 3 Stone + 2 Torches + 1 Redstone Dust' },
+  // Brewing (0.0.0.145, Minecraft shapes; blaze powder from a glow
+  // block and wheat in the fermented eye are documented substitutes
+  // until there's a Nether / mushrooms).
+  { out: 235, outCount: 3, needs: { 8: 3 }, label: '3× Glass Bottle ← 3 Glass' },
+  { out: 237, outCount: 1, needs: { 152: 1 }, label: 'Sugar ← 1 Sugar Cane' },
+  { out: 239, outCount: 2, needs: { 12: 1 }, label: '2× Blaze Powder ← 1 Glow Block (no Nether yet)' },
+  { out: 234, outCount: 1, needs: { 10: 3, 239: 1 }, label: 'Brewing Stand ← 3 Cobblestone + 1 Blaze Powder' },
+  { out: 240, outCount: 1, needs: { 145: 1, 237: 1, 88: 1 }, label: 'Fermented Spider Eye ← Spider Eye + Sugar + Wheat' },
   { out: 203, outCount: 1, needs: { 200: 9 }, xp: 0, label: 'Block of Redstone ← 9 Redstone Dust' },
   { out: 200, outCount: 9, needs: { 203: 1 }, xp: 0, label: '9× Redstone Dust ← 1 Block of Redstone' },
   { out: 101, outCount: 3, needs: { 5: 6 }, label: '3× Oak Door ← 6 Planks' },
@@ -4405,7 +4414,7 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   61:['bow','bow'], 80:['shield','shield'], 81:['fishing_rod','rod'], 116:['shears','shears'], 148:['flint_and_steel','flint'],
   90:['hoe','wood'], 91:['hoe','stone'], 92:['hoe','iron'], 93:['hoe','diamond'], 94:['hoe','gold'] };
 const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64, shears: 238, flint: 64 }; // Minecraft durability
-const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,180,199,203,155,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,181,182,183,184,185,186,187,188,189,191,192,193,194,195,198,216,217,218,219,220,221,222,223,224], axe: [4,5,15,77,78,79,99,100,197,207,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,156],
+const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,180,199,203,155,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,181,182,183,184,185,186,187,188,189,191,192,193,194,195,198,216,217,218,219,220,221,222,223,224,234], axe: [4,5,15,77,78,79,99,100,197,207,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,156],
   shovel: [1,2,7,13,14,86], sword: [6,98], bow: [], shield: [], fishing_rod: [],
   hoe: [6,95,96,97,136,137,138,139,140,141], shears: [6,98], flint_and_steel: [] }; // shears cut leaves/wool fast (Minecraft) // hoes clear leaves/crops fast (Minecraft)
 function toolSpeed(id, block) {
@@ -4563,10 +4572,11 @@ function cleanName(id, name) {
     .replace(/\s+/g, ' ').trim().slice(0, 40);
   return clean || undefined;
 }
-const slotName = (slot) => slot?.name || (slot ? BLOCKS[slot.id].name : '');
+const slotName = (slot) => slot?.name || (slot?.potion ? potionName(slot.potion) : (slot ? BLOCKS[slot.id].name : ''));
 function slotTitle(s) {
   if (!s) return '';
-  const base = (s.name ? `“${s.name}” (${itemTitle(s.id)})` : itemTitle(s.id)) +
+  const base = (s.potion ? `${potionName(s.potion)} · drink with use, keep the bottle`
+    : s.name ? `“${s.name}” (${itemTitle(s.id)})` : itemTitle(s.id)) +
     (s.map ? ` · ${mapSize(s.map.scale)}×${mapSize(s.map.scale)} centred ${s.map.cx}, ${s.map.cz}` : '');
   return base + (enchText(s) ? ` · 🔮 ${enchText(s)}` : '');
 }
@@ -4822,7 +4832,7 @@ function anvilInfo(slot = heldSlot()) {
   const perUnit = Math.max(1, Math.ceil(max / 4)); // 4 units always fill (floor needed a 5th)
   const unitsNeeded = dur >= max ? 0 : Math.ceil((max - dur) / perUnit);
   return { slot, max, dur, missing: max - dur, material, perUnit,
-    penalty: anvilPenalty(slot), uses: slot.uses || 0,
+    penalty: anvilPenalty(slot), uses: slot.uses, potion: slot.potion || 0,
     unitsNeeded, materialHave: material ? invCount(material) : 0, isBook: slot.id === 190,
     isTag: slot.id === 196, isMap: slot.id === 206,
     duplicate: anvilDuplicate(slot), duplicates: anvilDuplicates(slot), level: window.VoxXP?.level?.() || 0 };
@@ -4957,7 +4967,7 @@ function grindInfo(slot = heldSlot()) {
   if (!slot || (!itemMaxDur(slot.id) && slot.id !== 190)) return null;
   const max = itemMaxDur(slot.id) || 1;
   return { slot, max, dur: slot.dur ?? max, xp: grindXP(slot),
-    hasEnch: enchLevels(slot) > 0, hasName: Boolean(slot.name), uses: slot.uses || 0,
+    hasEnch: enchLevels(slot) > 0, hasName: Boolean(slot.name), uses: slot.uses, potion: slot.potion || 0,
     duplicate: grindDuplicate(slot), duplicates: grindDuplicates(slot) };
 }
 function grindDone(msg) {
@@ -5015,7 +5025,7 @@ const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎
   60:'🧵', 61:'🏹', 62:'➹', 63:'🪨', 76:'🪜', 77:'🚧', 78:'🚪', 80:'🛡️',
   81:'🎣', 82:'🐟', 83:'🍳🐟', 84:'🐠', 85:'🍳🐠',
   86:'🟫', 87:'🌱', 88:'🌾', 89:'🍞', 90:'🪏', 91:'🪏', 92:'🪏', 93:'🪏', 94:'🪏',
-  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 181:'🪜', 185:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣', 179:'💚', 180:'💚', 188:'🌿', 189:'🧱', 190:'🔮📖', 191:'🟨', 192:'💎', 193:'💚', 194:'🔷', 195:'⬛', 196:'🏷️', 197:'🛢️', 198:'🟪', 199:'🔴', 200:'🔻', 201:'🧭', 202:'🕐', 203:'🟥', 204:'💀', 205:'📜', 206:'🗺️', 207:'📐', 208:'🌱', 209:'🕹️', 211:'🏮', 213:'🔘', 215:'⏺️', 216:'🔩', 220:'🟩', 225:'➡️', 233:'🟢' };
+  98:'⬜', 99:'🛏️', 100:'🧰', 101:'🚪', 105:'🪟', 109:'🪜', 113:'▬', 161:'🧱', 162:'🪜', 166:'▬', 169:'▬', 172:'🪜', 176:'▬', 181:'🪜', 185:'▬', 116:'✂️', 117:'🟫', 118:'🍖', 119:'🍗', 124:'🥩', 125:'🍖', 126:'🥩', 127:'🍖', 128:'🥛', 129:'🪶', 130:'🥚', 131:'🍗', 132:'🍗', 133:'🥕', 134:'🥔', 135:'🔥🥔', 142:'🍖', 143:'🦴', 144:'✨', 145:'👁️', 146:'💥', 147:'🧨', 148:'🔥', 149:'🔵', 150:'🔷', 151:'⬛', 152:'🎋', 153:'📄', 154:'📖', 155:'🔮', 156:'📚', 157:'⚒️', 158:'⬜', 159:'⚙️', 160:'🟣', 179:'💚', 180:'💚', 188:'🌿', 189:'🧱', 190:'🔮📖', 191:'🟨', 192:'💎', 193:'💚', 194:'🔷', 195:'⬛', 196:'🏷️', 197:'🛢️', 198:'🟪', 199:'🔴', 200:'🔻', 201:'🧭', 202:'🕐', 203:'🟥', 204:'💀', 205:'📜', 206:'🗺️', 207:'📐', 208:'🌱', 209:'🕹️', 211:'🏮', 213:'🔘', 215:'⏺️', 216:'🔩', 220:'🟩', 225:'➡️', 233:'🟢', 234:'🧪', 235:'🍶', 236:'🧪', 237:'🍬', 238:'🍄', 239:'🔥', 240:'👁️' };
 const ARMOUR_BADGE = ['⛑️', '🦺', '👖', '🥾']; // helmet/chest/legs/boots
 const ARMOUR_BADGE_COLOUR = { leather: '#c98d54', iron: '#e8edf2', gold: '#ffd94d', diamond: '#5ff2e0' };
 function itemBadge(id) {
@@ -5076,6 +5086,13 @@ function itemTitle(id) {
   if (id === 220) return 'sticky piston · pushes blocks and pulls one back when power stops';
   if (id === 225) return 'redstone repeater · place on a floor · refreshes a fading signal to full, one way only';
   if (id === 233) return 'slimeball · fishes up as junk · piston + slimeball = sticky piston';
+  if (id === 234) return 'brewing stand · use it to brew potions (1 ingredient + 1 blaze powder, up to 3 bottles)';
+  if (id === 235) return 'glass bottle · use on water to fill it, then brew it at a brewing stand';
+  if (id === 236) return 'potion · drink with use · brew water + nether wart + an ingredient';
+  if (id === 237) return 'sugar · from sugar cane · brew into a Potion of Speed';
+  if (id === 238) return 'nether wart · clerics sell it, fishing treasure too · water bottle + wart = awkward potion';
+  if (id === 239) return 'blaze powder · from a glow block (no Nether yet) · brewing fuel + brewing stand';
+  if (id === 240) return 'fermented spider eye · corrupts potions: Speed→Slowness, Healing/Poison→Harming';
   if (id === 153) return 'paper · 3 + leather crafts a book';
   if (id === 154) return 'book · enchant it at a table, or 4 obsidian + 2 diamonds + book = enchanting table';
   if (id === 190) return 'enchanted book · hold gear, use an anvil to apply it';
@@ -5119,7 +5136,7 @@ const inventory = { counts: {}, hotbar: [0,0,0,0,0,0,0,0,0], selected: 0,
   slots: Array.from({ length: 36 }, () => null), // 0-26 main, 27-35 hotbar; null = truly empty
   armour: [null, null, null, null], // helmet, chestplate, leggings, boots
   offhand: null }; // 0.0.0.81: offhand stack (shield works from here)
-const stackMax = (id) => (id === 130 || id === 160) ? 16 : (armourInfo(id) || [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58,61,80,81,90,91,92,93,94,116,128,148,190,206].includes(id)) ? 1 : 64; // tools/armour/shield/rod don't stack
+const stackMax = (id) => (id === 130 || id === 160) ? 16 : (armourInfo(id) || [18,19,22,23,26,27,28,29,30,31,32,33,42,43,44,45,48,49,50,51,55,56,57,58,61,80,81,90,91,92,93,94,116,128,148,190,206,236].includes(id)) ? 1 : 64; // tools/armour/shield/rod don't stack
 // Filled-map metadata (0.0.0.113): `map:{cx,cz}` is the centre of
 // the 128x128 area the map shows, snapped to the map grid when the
 // empty map was used. Rides beside dur/ench/name everywhere a stack
@@ -5137,6 +5154,40 @@ function cleanMap(id, map) {
 }
 const mapEqual = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
 const mapSize = (scale) => 128 << Math.max(0, Math.min(4, Math.floor(scale) || 0));
+// Potions (0.0.0.145, Minecraft): one item id (236), the kind rides in
+// slot metadata `potion: {type, lvl, secs}` beside dur/ench/name/map/
+// uses everywhere a stack travels. lvl 0 = I, 1 = II; secs is the
+// drink duration (0 for water/awkward/instant). A 236 with no valid
+// metadata is just a glass bottle — no dead item, same rule as maps.
+const POTION_TYPES = {
+  water:        { label: 'Water Bottle',        icon: '💧' },
+  awkward:      { label: 'Awkward Potion',      icon: '🧪' },
+  speed:        { label: 'Potion of Speed',     icon: '💨', effect: 'speed',        secs: 180, ext: 480, ii: 90 },
+  jump_boost:   { label: 'Potion of Leaping',   icon: '🦘', effect: 'jump_boost',   secs: 180, ext: 480, ii: 90 },
+  night_vision: { label: 'Potion of Night Vision', icon: '🦉', effect: 'night_vision', secs: 180, ext: 480 },
+  poison:       { label: 'Potion of Poison',    icon: '☠️', effect: 'poison',       secs: 45,  ext: 120, ii: 22 },
+  regeneration: { label: 'Potion of Regeneration', icon: '💗', effect: 'regeneration', secs: 45, ext: 120, ii: 22 },
+  absorption:   { label: 'Potion of Absorption', icon: '💛', effect: 'absorption',  secs: 120, ext: 300 },
+  slowness:     { label: 'Potion of Slowness',  icon: '🐌', effect: 'slowness',     secs: 90,  ext: 240, ii: 45 },
+  healing:      { label: 'Potion of Healing',   icon: '❤️', instant: 'heal', amount: 4, iiAmount: 8 },
+  harming:      { label: 'Potion of Harming',   icon: '💀', instant: 'harm', amount: 6, iiAmount: 12 },
+};
+function cleanPotion(id, p) {
+  if (id !== 236 || !p || typeof p !== 'object' || !POTION_TYPES[p.type])
+    return undefined;
+  const def = POTION_TYPES[p.type];
+  const lvl = def.ii || def.iiAmount ? Math.max(0, Math.min(1, Math.floor(p.lvl) || 0)) : 0;
+  const secs = def.effect
+    ? Math.max(1, Math.min(960, Math.floor(p.secs) || def.secs)) : 0;
+  return { type: p.type, lvl, secs };
+}
+const potionEqual = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
+function potionName(p) {
+  const def = p && POTION_TYPES[p.type];
+  if (!def) return 'potion';
+  return def.label + (p.lvl ? ' II' : '') +
+    (def.effect && p.secs ? ` (${Math.floor(p.secs / 60)}:${String(p.secs % 60).padStart(2, '0')})` : '');
+}
 // Minecraft map grid: areas of 128<<scale, centres snapped so a
 // zoomed-out map still contains the area it was zoomed from.
 const mapCentreFor = (x, z, scale = 0) => {
@@ -5161,6 +5212,9 @@ function cleanSlot(s) {
   if (ench) { out.ench = ench; out.count = 1; } // enchanted gear never stacks
   if (s.id === 154 && ench) out.id = 190; // a book carrying ench is an enchanted book
   if (s.id === 190 && !ench) out.id = 154; // plain 190 is just a book (no dead item)
+  const potion = cleanPotion(out.id, s.potion); // potion kind (0.0.0.145)
+  if (potion) { out.potion = potion; out.count = 1; } // potions never stack
+  else if (out.id === 236) out.id = 235; // a potion with no kind is a bottle
   const map = cleanMap(s.id, s.map); // filled maps remember their area (0.0.0.113)
   if (map) { out.map = map; out.id = 206; out.count = 1; }
   else if (out.id === 206) out.id = 205; // a map with no area is just empty
@@ -5275,16 +5329,17 @@ function invAdd(id, n, opts = {}) {
   if (id === 154 && cleanEnch(190, opts.ench)) id = 190;
   if (id === 206 && !cleanMap(206, opts.map)) id = 205; // no mapless filled maps (audit)
   if (id === 205 && cleanMap(205, opts.map)) id = 206;
+  if (id === 236 && !cleanPotion(236, opts.potion)) id = 235; // 145 no kindless potions
   if (!id || !BLOCKS[id] || [16,17,20,21,79,95,96,97,102,103,104,106,107,108,110,111,112,114,115,136,137,138,139,140,141,163,164,165,167,168,170,171,173,174,175,177,178,182,183,184,186,187,210,212,214,217,218,219,221,222,223,224,226,227,228,229,230,231,232].includes(id)) return 0; // fluids/gate/crops aren't items
   if (!Number.isFinite(n)) return 0;
   n = Math.trunc(n); if (!n) return 0; // no fractional stacks from remote give
   if (n > 0) {
     // A damaged tool keeps its durability: it never merges into a stack.
-    if ((Number.isFinite(opts.dur) || opts.ench || opts.name || opts.map || opts.uses) && (itemMaxDur(id) || id === 154 || id === 190 || id === 196 || id === 205 || id === 206)) {
+    if ((Number.isFinite(opts.dur) || opts.ench || opts.name || opts.map || opts.uses || opts.potion) && (itemMaxDur(id) || id === 154 || id === 190 || id === 196 || id === 205 || id === 206 || id === 236)) {
       for (let i = 0; i < 36; i++) {
         const idx = i < 9 ? 27 + i : i - 9;
         if (!inventory.slots[idx]) {
-          const cleaned = cleanSlot({ id, count: 1, dur: opts.dur, ench: opts.ench, name: opts.name, map: opts.map, uses: opts.uses });
+          const cleaned = cleanSlot({ id, count: 1, dur: opts.dur, ench: opts.ench, name: opts.name, map: opts.map, uses: opts.uses, potion: opts.potion });
           if (!cleaned) return 0; // broken/invalid gear isn't consumed into an empty slot (audit)
           inventory.slots[idx] = cleaned;
           invChanged();
@@ -5296,7 +5351,7 @@ function invAdd(id, n, opts = {}) {
     let left = n;
     for (const s of inventory.slots) { // stack onto existing first
       if (!left) break;
-      if (s && s.id === id && !s.name && !s.ench && !s.map && !s.uses && s.count < stackMax(id)) { // never stack onto named/enchanted/mapped
+      if (s && s.id === id && !s.name && !s.ench && !s.map && !s.uses && !s.potion && s.count < stackMax(id)) { // never stack onto named/enchanted/mapped
         const take = Math.min(stackMax(id) - s.count, left); s.count += take; left -= take;
       }
     }
@@ -5320,7 +5375,7 @@ function invAdd(id, n, opts = {}) {
       if (!left) break;
       const s = inventory.slots[idx];
       if (!s || s.id !== id) continue;
-      const special = Boolean(s.ench || s.name || s.map || s.uses || s.dur !== undefined);
+      const special = Boolean(s.ench || s.name || s.map || s.uses || s.potion || s.dur !== undefined);
       if (special !== specialPass) continue;
       const take = Math.min(s.count, left); s.count -= take; left -= take;
       if (s.count <= 0) inventory.slots[idx] = null;
@@ -5333,7 +5388,7 @@ function invAdd(id, n, opts = {}) {
 function swapSlots(a, b) {
   if (a === b) return;
   const A = inventory.slots[a], B = inventory.slots[b];
-  if (A && B && A.id === B.id && !A.ench && !B.ench && !A.name && !B.name && !A.map && !B.map && A.count < stackMax(A.id)) { // merge stacks (never enchanted)
+  if (A && B && A.id === B.id && !A.ench && !B.ench && !A.name && !B.name && !A.map && !B.map && !A.potion && !B.potion && A.count < stackMax(A.id)) { // merge stacks (never enchanted)
     const take = Math.min(stackMax(A.id) - A.count, B.count);
     A.count += take; B.count -= take;
     if (B.count <= 0) inventory.slots[b] = null;
@@ -5377,7 +5432,7 @@ function swapRefs(a, b) {
     return false;
   }
   if (typeof a === 'number' && typeof b === 'number' && A && B && A.id === B.id &&
-      !A.ench && !B.ench && !A.name && !B.name && !A.map && !B.map && A.count < stackMax(A.id)) { // merge stacks (inventory only, never enchanted)
+      !A.ench && !B.ench && !A.name && !B.name && !A.map && !B.map && !A.potion && !B.potion && A.count < stackMax(A.id)) { // merge stacks (inventory only, never enchanted)
     const take = Math.min(stackMax(A.id) - A.count, B.count);
     A.count += take; B.count -= take;
     if (B.count <= 0) inventory.slots[b] = null;
@@ -5521,11 +5576,11 @@ function invSlotClick(ref, ev, right = false) {
       for (let i = range[0]; i < range[1] && left > 0; i++) if (!inventory.slots[i]) {
         const take = Math.min(stackMax(s.id), left);
         const placed = cleanSlot({ id: s.id, count: take,
-          dur: left === s.count ? s.dur : undefined, ench: s.ench, name: s.name, map: s.map });
+          dur: left === s.count ? s.dur : undefined, ench: s.ench, name: s.name, map: s.map, uses: s.uses, potion: s.potion });
         if (!placed) break;
         inventory.slots[i] = placed; left -= take; }
       inventory.slots[ref] = left > 0
-        ? cleanSlot({ id: s.id, count: left, dur: s.dur, ench: s.ench, name: s.name, map: s.map, uses: s.uses })
+        ? cleanSlot({ id: s.id, count: left, dur: s.dur, ench: s.ench, name: s.name, map: s.map, uses: s.uses, potion: s.potion })
         : null;
       afterArmourChange(); voxAudio.play?.('click'); return; }
   }
@@ -5581,7 +5636,7 @@ function invSlotClick(ref, ev, right = false) {
 // 137 cursor stack (Minecraft): left-click picks the whole stack,
 // right-click picks half / places one, double-click gathers.
 const invMergeable = (a, b) => a && b && a.id === b.id && !a.ench && !b.ench &&
-  !a.name && !b.name && !a.map && !b.map;
+  !a.name && !b.name && !a.map && !b.map && !a.potion && !b.potion;
 function invForSave() {
   if (!invCursor) return inventory;
   return { ...inventory, cursor: invCursor.slot };
@@ -5611,7 +5666,7 @@ function returnCursor() {
   if (invCursor) { // still nowhere: drop at feet, never vanish
     const s = invCursor.slot; invCursor = null;
     spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, s.id, s.count,
-      { dur: s.dur, ench: s.ench, name: s.name, map: s.map, uses: s.uses, pickupDelay: 1.2 });
+      { dur: s.dur, ench: s.ench, name: s.name, map: s.map, uses: s.uses, potion: s.potion, pickupDelay: 1.2 });
   }
   afterArmourChange();
 }
@@ -5767,6 +5822,8 @@ function renderInventory() {
           ? { id, count: 1, ench: randomBookEnch() }
           : id === 206
           ? { id, count: 1, map: mapCentreFor(player.pos.x, player.pos.z) }
+          : id === 236
+          ? { id, count: 1, potion: { type: 'water', lvl: 0, secs: 0 } }
           : { id, count: stackMax(id) };
         syncInv(); saveInventory(); renderHotbar(); renderInventory();
         showBlockName(id); voxAudio.play?.('click');
@@ -6076,7 +6133,7 @@ loadInventory(); renderHotbar();
 
 
 // ---- Block breaking: crack stages + hardness + particles ----
-const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,197:2.5,207:2.5,198:22.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,208:.01,200:.01,209:.5,210:.5,211:.3,212:.3,213:.5,214:.5,215:.5,216:1.5,217:1.5,218:1.5,219:1.5,220:1.5,221:1.5,222:1.5,223:1.5,224:1.5,225:.01,226:.01,227:.01,228:.01,229:.01,230:.01,231:.01,232:.01,155:2.2,156:1.5,157:5,158:5,159:2,161:1.5,162:2,163:2,164:2,165:2,166:2,167:2,168:2,169:2,170:2,171:2,172:2,173:2,174:2,175:2,176:2,177:2,178:2,180:2.2,181:2,182:2,183:2,184:2,185:2,186:2,187:2,188:1.5,189:1.5,191:3,192:5,193:5,194:3,195:5,199:1.4,203:5}; // obsidian is slow even with diamond (Minecraft 50 hardness)
+const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:Infinity,12:1,13:.3,14:.35,15:.9,34:1.4,36:1.4,38:.05,39:2,46:2.2,52:2,76:.4,77:.8,78:.8,79:.8,86:.35,95:.01,96:.01,97:.01,136:.01,137:.01,138:.01,139:.01,140:.01,141:.01,98:.8,99:.2,100:2.5,197:2.5,207:2.5,198:22.5,101:3,102:3,103:3,104:3,105:3,106:3,107:3,108:3,109:2,110:2,111:2,112:2,113:2,114:2,115:2,147:.01,149:1.4,151:18,152:.01,208:.01,200:.01,209:.5,210:.5,211:.3,212:.3,213:.5,214:.5,215:.5,216:1.5,217:1.5,218:1.5,219:1.5,220:1.5,221:1.5,222:1.5,223:1.5,224:1.5,225:.01,226:.01,227:.01,228:.01,229:.01,230:.01,231:.01,232:.01,234:.5,155:2.2,156:1.5,157:5,158:5,159:2,161:1.5,162:2,163:2,164:2,165:2,166:2,167:2,168:2,169:2,170:2,171:2,172:2,173:2,174:2,175:2,176:2,177:2,178:2,180:2.2,181:2,182:2,183:2,184:2,185:2,186:2,187:2,188:1.5,189:1.5,191:3,192:5,193:5,194:3,195:5,199:1.4,203:5}; // obsidian is slow even with diamond (Minecraft 50 hardness)
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
@@ -6247,7 +6304,7 @@ const FISH_TINT = { 81: 0x8a5a33, 82: 0x9db8c4, 83: 0xd9a066, 84: 0xe07856, 85: 
   117: 0xa9743f, 118: 0xd97b7b, 119: 0x9a5a3a,
   124: 0xf0a0a8, 125: 0xc97a5a, 126: 0xb84a4a, 127: 0x7a4a30, 128: 0xf4f4f4,
   129: 0xf4efe2, 130: 0xe8dcc0, 131: 0xe8a0a8, 132: 0xc98d54, 160: 0x1e8a6b, 179: 0x17b978,
-  133: 0xf07d1a, 134: 0xc8a165, 135: 0xa9743f, 142: 0x8a5a4a, 143: 0xe8e2d4, 144: 0xf4efe2, 145: 0x8a2a2a, 146: 0x6b7280, 147: 0xc22e22, 148: 0x8a8f98, 150: 0x2456c8, 152: 0x7ac74f, 153: 0xf4efe2, 154: 0x8a4a3a, 190: 0x7c3fc8, 200: 0xd92b2b, 201: 0xb8bec6, 202: 0xf7d154, 204: 0x2a9d8f, 205: 0xe8dcc0, 206: 0xcbb87a, 207: 0xb08a4f, 208: 0x4a9a3a, 209: 0x8a6a4a, 211: 0x9a7a5a, 212: 0xffc46a, 213: 0x9a9a9a, 215: 0x8f8f8f, 216: 0x9a8a72, 220: 0x6fae4e, 225: 0xa84a3a, 233: 0x62c462 }; // farm + animal-drop tints too
+  133: 0xf07d1a, 134: 0xc8a165, 135: 0xa9743f, 142: 0x8a5a4a, 143: 0xe8e2d4, 144: 0xf4efe2, 145: 0x8a2a2a, 146: 0x6b7280, 147: 0xc22e22, 148: 0x8a8f98, 150: 0x2456c8, 152: 0x7ac74f, 153: 0xf4efe2, 154: 0x8a4a3a, 190: 0x7c3fc8, 200: 0xd92b2b, 201: 0xb8bec6, 202: 0xf7d154, 204: 0x2a9d8f, 205: 0xe8dcc0, 206: 0xcbb87a, 207: 0xb08a4f, 208: 0x4a9a3a, 209: 0x8a6a4a, 211: 0x9a7a5a, 212: 0xffc46a, 213: 0x9a9a9a, 215: 0x8f8f8f, 216: 0x9a8a72, 220: 0x6fae4e, 225: 0xa84a3a, 233: 0x62c462, 234: 0x8a6a4a, 235: 0xbfe3ea, 236: 0x7c5cff, 237: 0xffffff, 238: 0xa83232, 239: 0xffa028, 240: 0x6a4a7a }; // farm + animal-drop tints too
 const drops = [];
 // Shared drops (0.0.0.97): every drop has a uid + owner. The owner
 // simulates it (like mobs) and broadcasts spawn/update/remove; the
@@ -6259,7 +6316,7 @@ const dropIsMine = (d) => isMineId(d.owner);
 function dropPayload(d) {
   return { uid: d.uid, owner: d.owner, id: d.id, count: d.count,
     dur: d.dur ?? null, ench: d.ench || null, name: d.name || null,
-    map: d.map || null, uses: d.uses || null,
+    map: d.map || null, uses: d.uses, potion: d.potion || null,
     important: Boolean(d.important),
     x: d.pos.x, y: d.pos.y, z: d.pos.z,
     vx: d.vel.x, vy: d.vel.y, vz: d.vel.z,
@@ -6315,7 +6372,7 @@ function saveDropsNow() {
   // erased last session's death drops, fleet and villagers.
   if (window.__voxImporting || !started) return;
   try { localStorage.setItem(dropsKey(), JSON.stringify({ savedAt: Date.now(),
-    drops: drops.filter(dropIsMine).map((d) => ({ id: d.id, count: d.count, dur: d.dur ?? null, uses: d.uses || null,
+    drops: drops.filter(dropIsMine).map((d) => ({ id: d.id, count: d.count, dur: d.dur ?? null, uses: d.uses, potion: d.potion || null,
       ench: d.ench || null, name: d.name || null, map: d.map || null, important: Boolean(d.important),
       x: d.pos.x, y: d.pos.y, z: d.pos.z, life: Math.max(0, d.life) })) })); } catch {}
 }
@@ -6342,7 +6399,7 @@ function restoreDrops() {
       const dur = maxDur && Number.isFinite(d.dur)
         ? Math.max(1, Math.min(maxDur, Math.floor(d.dur))) : undefined;
       const made = spawnDrop(d.x, d.y, d.z, d.id, count,
-        { dur, ench: d.ench || undefined, name: d.name || undefined, map: d.map || undefined, uses: d.uses || undefined,
+        { dur, ench: d.ench || undefined, name: d.name || undefined, map: d.map || undefined, uses: d.uses, potion: d.potion || undefined,
           important: d.important, pickupDelay: 0.4, vel: new THREE.Vector3(0, 0, 0) });
       if (made) made.life = life;
     }
@@ -6371,12 +6428,13 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   if (id === 154 && cleanEnch(190, opts.ench)) id = 190;
   if (id === 206 && !cleanMap(206, opts.map)) id = 205; // no mapless filled maps (audit)
   if (id === 205 && cleanMap(205, opts.map)) id = 206;
+  if (id === 236 && !cleanPotion(236, opts.potion)) id = 235; // 145 no kindless potions
   const owner = opts.owner || myNetId();
   // Merge with nearby same-item drop up to 64 (thrown drops stay
   // separate; only same-owner drops merge — the owner is the one
   // who can grant pickup, so merging across owners would dupe).
   for (const d of opts.thrown ? [] : drops) {
-    if (d.owner === owner && d.id === id && (d.dur ?? null) === (opts.dur ?? null) && enchEqual(d.ench, opts.ench) && (d.name || null) === (cleanName(id, opts.name) || null) && mapEqual(d.map, cleanMap(id, opts.map)) && (d.uses || 0) === (opts.uses || 0) && d.count < stackMax(id) && d.pos.distanceTo(new THREE.Vector3(x, y, z)) < 1.6) {
+    if (d.owner === owner && d.id === id && (d.dur ?? null) === (opts.dur ?? null) && enchEqual(d.ench, opts.ench) && (d.name || null) === (cleanName(id, opts.name) || null) && mapEqual(d.map, cleanMap(id, opts.map)) && (d.uses || 0) === (opts.uses || 0) && potionEqual(d.potion, cleanPotion(id, opts.potion)) && d.count < stackMax(id) && d.pos.distanceTo(new THREE.Vector3(x, y, z)) < 1.6) {
       const take = Math.min(stackMax(id) - d.count, count); d.count += take; count -= take;
       if (opts.important) d.important = true;
       d.life = Math.max(d.life, 300);
@@ -6420,6 +6478,7 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   const d = { uid: opts.uid || `${owner}:drop${++dropSeq}-${Date.now().toString(36)}`,
     owner, id, count, dur: Number.isFinite(opts.dur) ? opts.dur : undefined,
     uses: Number.isFinite(opts.uses) && opts.uses > 0 ? Math.min(6, Math.floor(opts.uses)) : undefined,
+    potion: cleanPotion(id, opts.potion),
     ench: cleanEnch(id, opts.ench), name: cleanName(id, opts.name), map: cleanMap(id, opts.map), pos, vel: opts.vel || new THREE.Vector3((Math.random()-.5)*1.6, 3.2, (Math.random()-.5)*1.6),
     mesh, age: 0, life: Number.isFinite(opts.life) ? Math.max(0, Math.min(300, opts.life)) : 300,
     important: Boolean(opts.important), pickupDelay: opts.pickupDelay ?? 0.4,
@@ -6450,7 +6509,7 @@ function updateDrops(dt) {
           d.age <= (d.pickupDelay ?? 0.4) || o.age <= (o.pickupDelay ?? 0.4)) continue;
       const mdx = o.pos.x - d.pos.x, mdy = o.pos.y - d.pos.y, mdz = o.pos.z - d.pos.z;
       if (mdx * mdx + mdy * mdy + mdz * mdz >= 1.44) continue;
-      if ((o.dur ?? null) === (d.dur ?? null) && enchEqual(o.ench, d.ench) && (o.name || null) === (d.name || null) && mapEqual(o.map, d.map) && (o.uses || 0) === (d.uses || 0)) {
+      if ((o.dur ?? null) === (d.dur ?? null) && enchEqual(o.ench, d.ench) && (o.name || null) === (d.name || null) && mapEqual(o.map, d.map) && (o.uses || 0) === (d.uses || 0) && potionEqual(o.potion, d.potion)) {
         const take = Math.min(stackMax(d.id) - d.count, o.count); d.count += take; o.count -= take;
         if (o.important) d.important = true;
         d.life = Math.max(d.life, o.life);
@@ -6509,7 +6568,7 @@ function updateDrops(dt) {
       d.pos.x += (player.pos.x-d.pos.x)*k; d.pos.y += (player.pos.y+0.8-d.pos.y)*k; d.pos.z += (player.pos.z-d.pos.z)*k;
       if (dist < 1.15) {
         if (dropIsMine(d)) {
-          const got = invAdd(d.id, d.count, { dur: d.dur, ench: d.ench, name: d.name, map: d.map, uses: d.uses });
+          const got = invAdd(d.id, d.count, { dur: d.dur, ench: d.ench, name: d.name, map: d.map, uses: d.uses, potion: d.potion });
           if (got > 0) { voxAudio.play?.('click'); showActionBar(`+${got} ${BLOCKS[d.id]?.name || ''}`); }
           d.count -= got;
           if (d.count <= 0) { removeDrop(d); continue; }
@@ -6551,11 +6610,11 @@ function onRemoteDrop(p) {
     const count = Math.max(1, Math.min(stackMax(p.id), Math.floor(p.count) || 1));
     const maxDur = itemMaxDur(p.id);
     const dur = maxDur && Number.isFinite(p.dur) ? Math.max(1, Math.min(maxDur, Math.floor(p.dur))) : undefined;
-    const got = invAdd(p.id, count, { dur, ench: p.ench || undefined, name: p.name || undefined, map: p.map || undefined, uses: p.uses || undefined });
+    const got = invAdd(p.id, count, { dur, ench: p.ench || undefined, name: p.name || undefined, map: p.map || undefined, uses: p.uses, potion: p.potion || undefined });
     if (got > 0) { voxAudio.play?.('click'); showActionBar(`+${got} ${BLOCKS[p.id]?.name || ''}`); }
     if (got < count) // inventory full: remainder drops at my feet, now mine
       spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, p.id, count - got,
-        { dur, ench: p.ench || undefined, name: p.name || undefined, map: p.map || undefined, uses: p.uses || undefined, pickupDelay: 1.2 });
+        { dur, ench: p.ench || undefined, name: p.name || undefined, map: p.map || undefined, uses: p.uses, potion: p.potion || undefined, pickupDelay: 1.2 });
     return;
   }
   if (!p.uid || !p.owner || isMineId(p.owner)) return;
@@ -6585,7 +6644,7 @@ function onRemoteDrop(p) {
     ? new THREE.Vector3(Math.max(-20, Math.min(20, p.vx)), Math.max(-20, Math.min(20, p.vy)), Math.max(-20, Math.min(20, p.vz)))
     : new THREE.Vector3(0, 0, 0);
   spawnDrop(p.x, p.y, p.z, p.id, count, { uid: String(p.uid).slice(0, 120),
-    owner: p.owner, dur, ench: p.ench || undefined, name: p.name || undefined, map: p.map || undefined, uses: p.uses || undefined,
+    owner: p.owner, dur, ench: p.ench || undefined, name: p.name || undefined, map: p.map || undefined, uses: p.uses, potion: p.potion || undefined,
     important: p.important, life: p.life, silent: true, thrown: true,
     pickupDelay: Number.isFinite(p.pickupDelay) ? Math.max(0, Math.min(10, p.pickupDelay)) : 0.4, vel });
 }
@@ -6594,7 +6653,7 @@ window.VoxDrops = { dropHeld: () => dropHeld(false), sprinting: () => doubleWSpr
   snapshot: () => drops.filter(dropIsMine).slice(0, 128).map(dropPayload),
   applySnapshot: (list) => { for (const it of (Array.isArray(list) ? list.slice(0, 128) : []))
     onRemoteDrop({ kind: 'spawn', ...it }); },
-  list: () => drops.map((d) => ({ uid: d.uid, owner: d.owner, id: d.id, count: d.count, dur: d.dur ?? null, ench: d.ench || null, name: d.name || null, map: d.map || null, uses: d.uses || null,
+  list: () => drops.map((d) => ({ uid: d.uid, owner: d.owner, id: d.id, count: d.count, dur: d.dur ?? null, ench: d.ench || null, name: d.name || null, map: d.map || null, uses: d.uses, potion: d.potion || null,
     parts: (() => { let n = 0; d.mesh.traverse((o) => { if (o.isMesh) n++; }); return n; })() })) };
 function dropHeld(all = false) { // Minecraft Q / Ctrl+Q
   if (!started || inventoryOpen) return false;
@@ -6604,7 +6663,7 @@ function dropHeld(all = false) { // Minecraft Q / Ctrl+Q
   if (!creativeMode) { slot.count -= n; if (slot.count <= 0) inventory.slots[idx] = null; syncInv(); saveInventory(); renderHotbar(); }
   const d = lookDir(), e = eyePos();
   spawnDrop(e.x + d.x*0.6, e.y - 0.25 + d.y*0.6, e.z + d.z*0.6, id, n,
-    { thrown: true, pickupDelay: 1.2, dur: slot.dur, ench: slot.ench, name: slot.name, map: slot.map, uses: slot.uses, uses: slot.uses, vel: new THREE.Vector3(d.x*5, d.y*5 + 2.2, d.z*5) });
+    { thrown: true, pickupDelay: 1.2, dur: slot.dur, ench: slot.ench, name: slot.name, map: slot.map, uses: slot.uses, potion: slot.potion, uses: slot.uses, potion: slot.potion, vel: new THREE.Vector3(d.x*5, d.y*5 + 2.2, d.z*5) });
   swingViewmodel(); voxAudio.play?.('click'); return true;
 }
 function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; swingViewmodel();
@@ -6628,7 +6687,7 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
     const k = chestKey(hit.x, hit.y, hit.z);
     if (!creativeMode) {
       for (const s of chests[k] || [])
-        if (s) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, s.id, s.count, { dur: s.dur, ench: s.ench, name: s.name, map: s.map, uses: s.uses });
+        if (s) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, s.id, s.count, { dur: s.dur, ench: s.ench, name: s.name, map: s.map, uses: s.uses, potion: s.potion });
       delete chests[k]; saveChests(); broadcastChest(hit.x, hit.y, hit.z);
     }
     if (chestState.open?.x === hit.x && chestState.open?.y === hit.y &&
@@ -6703,7 +6762,7 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
   } else if (!creativeMode && isCropId(hit.block)) {
     dropCrop(hit.x, hit.y, hit.z, hit.block, fortuneBeforeWear); // harvest; Fortune boosts yields (Minecraft)
   } else if (!creativeMode && hit.block !== 224 && (hit.block !== 8 || silkBeforeWear)) { // glass shatters unless Silk Touch (Minecraft); head handled above
-    const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52, 149, 151, 180, 199, 203, 155, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 198, 216, 217, 218, 219, 220, 221, 222, 223, 224].includes(hit.block);
+    const needsPick = [3, 9, 10, 12, 34, 36, 39, 46, 52, 149, 151, 180, 199, 203, 155, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 198, 216, 217, 218, 219, 220, 221, 222, 223, 224, 234].includes(hit.block);
     const heldTool = heldToolBeforeWear; // a pick breaking on this hit still drops
     // Minecraft tier gates: iron ore needs stone+, gold/diamond ore iron+
     // (a golden pickaxe is fast but cannot harvest any of the three)
@@ -7255,12 +7314,12 @@ let offhandUseInProgress = false;
 function offhandUsableId(id) {
   if (!id || id === 80 || id === 61 || id === 81 || armourInfo(id)) return false;
   return Boolean(FOOD_VALUES[id] ||
-    [18, 19, 22, 23, 59, 87, 88, 116, 128, 130, 133, 134, 144, 148, 160, 196, 205].includes(id) ||
+    [18, 19, 22, 23, 59, 87, 88, 116, 128, 130, 133, 134, 144, 148, 160, 196, 205, 235, 236].includes(id) ||
     (id >= 90 && id <= 94) || (BLOCKS[id] && !BLOCKS[id].item));
 }
 function mainHandHasUse(id) {
   return Boolean(id && (FOOD_VALUES[id] ||
-    [18, 19, 22, 23, 59, 61, 80, 81, 87, 88, 116, 128, 130, 133, 134, 144, 148, 160, 196, 205].includes(id) ||
+    [18, 19, 22, 23, 59, 61, 80, 81, 87, 88, 116, 128, 130, 133, 134, 144, 148, 160, 196, 205, 235, 236].includes(id) ||
     (id >= 90 && id <= 94) || armourInfo(id) || (BLOCKS[id] && !BLOCKS[id].item)));
 }
 function useOffhand(repeat = false) {
@@ -7319,7 +7378,7 @@ function placeBlock(repeat = false) {
       return;
     }
     const hit = currentTarget();
-    if (!crouching && hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100 || hit.block === 197 || hit.block === 198 || hit.block === 155 || hit.block === 157 || hit.block === 159 || hit.block === 207 || (hit.block >= 101 && hit.block <= 108) || [209, 210, 213, 214].includes(hit.block) || (hit.block >= 225 && hit.block <= 232))) return; // no gate/bed/chest/door/trapdoor/table/anvil/lever/repeater flapping (sneak-place repeats, Minecraft)
+    if (!crouching && hit && (hit.block === 78 || hit.block === 79 || hit.block === 99 || hit.block === 100 || hit.block === 197 || hit.block === 198 || hit.block === 155 || hit.block === 157 || hit.block === 159 || hit.block === 207 || hit.block === 234 || (hit.block >= 101 && hit.block <= 108) || [209, 210, 213, 214].includes(hit.block) || (hit.block >= 225 && hit.block <= 232))) return; // no gate/bed/chest/door/trapdoor/table/anvil/lever/repeater flapping (sneak-place repeats, Minecraft)
   }
   if (!repeat && inventory.hotbar[inventory.selected] === 196) {
     if (useNameTag()) return; // naming wins over trading (Minecraft)
@@ -7344,6 +7403,7 @@ function placeBlock(repeat = false) {
     if (hit && hit.block === 157) { swingViewmodel(true); openAnvil(hit); return; }
     if (hit && hit.block === 159) { swingViewmodel(true); openGrindstone(hit); return; }
     if (hit && hit.block === 207) { swingViewmodel(true); openCartography(hit); return; }
+    if (hit && hit.block === 234) { swingViewmodel(true); openBrew(hit); return; }
     if (hit && hit.block >= 105 && hit.block <= 108) { // trapdoor: swing open/closed
       const next = { 105: 106, 106: 105, 107: 108, 108: 107 }[hit.block];
       const closing = next === 105 || next === 107;
@@ -7511,6 +7571,8 @@ function placeBlock(repeat = false) {
     addChatMessage('Voxemere', `🗺️ Map filled — centred ${centre.cx}, ${centre.cz}. Hold it to view the area.`);
     return;
   }
+  if (id === 235) { fillBottle(); return; } // 145 glass bottle on water
+  if (id === 236) { drinkPotion(); return; } // 145 drink, keep the bottle
   if (BLOCKS[id]?.item && ![18,19,22,23,24,59,82,83,84,85,89,118,119,124,125,126,127,128,130,131,132,133,134,135,142,145,160].includes(id)) return; // items swing only; blocks (incl. ores/furnace/torch) place
   if (id === 130) { throwEgg(); return; } // egg: use to throw (Minecraft)
   if (id === 160) { throwPearl(); return; } // ender pearl: throw to teleport (Minecraft)
@@ -7988,7 +8050,7 @@ function reverseChestTransfer(entry) {
       const moved = transferStack([{ ...slot }], 0, inventory.slots);
       if (moved < slot.count)
         spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z,
-          slot.id, slot.count - moved, { dur: slot.dur, ench: slot.ench, name: slot.name, map: slot.map, uses: slot.uses });
+          slot.id, slot.count - moved, { dur: slot.dur, ench: slot.ench, name: slot.name, map: slot.map, uses: slot.uses, potion: slot.potion });
     };
     const removeExact = (slot) => {
       if (!slot) return;
@@ -8058,7 +8120,7 @@ function transferStack(from, fi, to, maxMove = Infinity) {
   for (let i = 0; i < to.length && left > 0; i++) {
     if (!to[i]) {
       const take = Math.min(stackMax(s.id), left);
-      const placed = cleanSlot({ id: s.id, count: take, dur: s.dur, ench: s.ench, name: s.name, map: s.map, uses: s.uses, uses: s.uses });
+      const placed = cleanSlot({ id: s.id, count: take, dur: s.dur, ench: s.ench, name: s.name, map: s.map, uses: s.uses, potion: s.potion, uses: s.uses, potion: s.potion });
       if (!placed) break; // never vanish a stack into a null slot
       to[i] = placed;
       left -= take;
@@ -8599,6 +8661,206 @@ window.VoxGrindstone.open = openGrindstone;
 window.VoxGrindstone.close = closeGrindstone;
 window.VoxGrindstone.isOpen = () => Boolean(grindState.open);
 
+// ---- Brewing stand + potions (0.0.0.145, Minecraft) ------------------------
+// Use the stand: every brew you can afford right now is a button —
+// 1 ingredient + 1 blaze powder fuel transforms up to 3 matching
+// bottles in your inventory (the stand's 3 slots, Minecraft). Instant
+// like this game's furnace; the ingredient chain is Minecraft's:
+// water --wart--> awkward --ingredient--> effect potion, redstone
+// extends, glow enhances to II, fermented eye corrupts. Substitutes
+// (no Nether/mushrooms yet) are documented in help/README.
+const BREW_BASE = [ // [ingredient, from, to]
+  [238, 'water', 'awkward'],
+  [237, 'awkward', 'speed'],        // sugar
+  [129, 'awkward', 'jump_boost'],   // feather for rabbit foot
+  [133, 'awkward', 'night_vision'], // carrot for golden carrot
+  [145, 'awkward', 'poison'],       // spider eye
+  [24,  'awkward', 'healing'],      // apple for glistering melon
+  [59,  'awkward', 'regeneration'], // golden apple for ghast tear
+  [12,  'awkward', 'absorption'],   // glow block (Voxemere)
+  [240, 'speed', 'slowness'],       // fermented eye corrupts
+  [240, 'healing', 'harming'],
+  [240, 'poison', 'harming'],
+];
+function brewOptions() {
+  const out = [];
+  const bottles = {};
+  for (const s of inventory.slots)
+    if (s?.id === 236 && s.potion) bottles[s.potion.type] =
+      (bottles[s.potion.type] || 0) + 1;
+  const fuel = creativeMode ? 99 : invCount(239);
+  for (const [ing, from, to] of BREW_BASE) {
+    if (!bottles[from]) continue;
+    out.push({ ing, from, to, lvl: 0, secs: POTION_TYPES[to].secs || 0,
+      n: Math.min(3, bottles[from]),
+      afford: creativeMode || (invCount(ing) >= 1 && fuel >= 1) });
+  }
+  // Extend (redstone) / enhance (glow) — never both, Minecraft.
+  for (const s of inventory.slots) {
+    if (s?.id !== 236 || !s.potion) continue;
+    const def = POTION_TYPES[s.potion.type];
+    if (def.ext && !s.potion.lvl && s.potion.secs < def.ext &&
+        !out.some((o) => o.ing === 200 && o.from === s.potion.type))
+      out.push({ ing: 200, from: s.potion.type, to: s.potion.type, lvl: 0,
+        secs: def.ext, n: Math.min(3, inventory.slots.filter((t) =>
+          t?.id === 236 && t.potion?.type === s.potion.type &&
+          !t.potion.lvl && t.potion.secs < def.ext).length),
+        afford: creativeMode || (invCount(200) >= 1 && fuel >= 1) });
+    if ((def.ii || def.iiAmount) && !s.potion.lvl &&
+        s.potion.secs <= (def.secs || 0) &&
+        !out.some((o) => o.ing === 12 && o.from === s.potion.type && o.lvl === 1))
+      out.push({ ing: 12, from: s.potion.type, to: s.potion.type, lvl: 1,
+        secs: def.ii || 0, n: Math.min(3, inventory.slots.filter((t) =>
+          t?.id === 236 && t.potion?.type === s.potion.type &&
+          !t.potion.lvl && t.potion.secs <= (def.secs || 0)).length),
+        afford: creativeMode || (invCount(12) >= 1 && fuel >= 1) });
+  }
+  return out;
+}
+function brewPotion(ing, from) {
+  const opt = brewOptions().find((o) => o.ing === ing && o.from === from);
+  if (!opt) return { ok: false, why: 'Nothing to brew with that here.' };
+  if (!opt.afford)
+    return { ok: false, why: invCount(ing) < 1
+      ? `Need 1× ${BLOCKS[ing].name}.` : 'Need 1× blaze powder for fuel.' };
+  let made = 0;
+  for (const s of inventory.slots) {
+    if (made >= 3) break;
+    if (s?.id !== 236 || !s.potion || s.potion.type !== from) continue;
+    if (ing === 200 && (s.potion.lvl || s.potion.secs >= POTION_TYPES[from].ext)) continue;
+    if (ing === 12 && opt.lvl === 1 &&
+        (s.potion.lvl || s.potion.secs > (POTION_TYPES[from].secs || 0))) continue;
+    s.potion = { type: opt.to, lvl: opt.lvl, secs: opt.secs };
+    made++;
+  }
+  if (!made) return { ok: false, why: 'No matching bottles.' };
+  if (!creativeMode) { invAdd(ing, -1); invAdd(239, -1); }
+  syncInv(); saveInventory(); renderHotbar(); renderInventory();
+  voxAudio.play?.('brew');
+  addChatMessage('Voxemere',
+    `🧪 Brewed ${made}× ${potionName({ type: opt.to, lvl: opt.lvl, secs: opt.secs })}`);
+  return { ok: true, made, to: opt.to, lvl: opt.lvl, secs: opt.secs };
+}
+function fillBottle() {
+  // Glass bottle on water (Minecraft): source block or the sea.
+  const src = rayWaterSource();
+  if ((!src || src.block !== 16) && !scoopOcean()) {
+    voxAudio.play?.('error');
+    addChatMessage('Voxemere', '🍶 Use a glass bottle on water to fill it.');
+    return false;
+  }
+  const handIdx = 27 + inventory.selected;
+  if (!creativeMode) invAdd(235, -1);
+  const water = { id: 236, count: 1, potion: { type: 'water', lvl: 0, secs: 0 } };
+  if (!inventory.slots[handIdx]) inventory.slots[handIdx] = water;
+  else if (!invAdd(236, 1, { potion: water.potion }))
+    spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, 236, 1,
+      { potion: water.potion, pickupDelay: 1.2 });
+  syncInv(); saveInventory(); renderHotbar(); renderInventory();
+  voxAudio.play?.('splash'); showBlockName(236);
+  addChatMessage('Voxemere', '💧 Filled a water bottle — brew it with nether wart.');
+  return true;
+}
+function drinkPotion() {
+  const slot = heldSlot();
+  if (!slot || slot.id !== 236 || !slot.potion) return false;
+  const def = POTION_TYPES[slot.potion.type];
+  triggerEat(localCharacter);
+  if (def.effect)
+    window.VoxGame?.applyEffect?.(def.effect, slot.potion.secs, slot.potion.lvl);
+  else if (def.instant === 'heal')
+    window.VoxGame?.heal?.(slot.potion.lvl ? def.iiAmount : def.amount);
+  else if (def.instant === 'harm')
+    window.VoxGame?.damage?.(slot.potion.lvl ? def.iiAmount : def.amount, 'magic',
+      { bypassIframes: true, bypassArmour: true }); // magic ignores armour (Minecraft)
+  const label = potionName(slot.potion);
+  if (!creativeMode) {
+    inventory.slots[27 + inventory.selected] = { id: 235, count: 1 };
+    syncInv(); saveInventory(); renderHotbar(); renderInventory();
+  }
+  voxAudio.play?.('drink');
+  addChatMessage('Voxemere', `${def.icon} Drank ${label}`);
+  return true;
+}
+const brewState = { open: null, panel: null };
+function renderBrew() {
+  if (!brewState.open || !brewState.panel) return;
+  const counts = {};
+  for (const s of inventory.slots)
+    if (s?.id === 236 && s.potion) counts[s.potion.type] =
+      (counts[s.potion.type] || 0) + 1;
+  const have = Object.entries(counts)
+    .map(([t, n]) => `${n}× ${POTION_TYPES[t].label}`).join(' · ');
+  brewState.panel.querySelector('#brew-have').textContent =
+    (have ? `Bottles: ${have}. ` : 'No filled bottles — use a glass bottle on water first. ') +
+    `Blaze powder (fuel): ${creativeMode ? '∞' : invCount(239)}`;
+  const opts = brewOptions();
+  brewState.panel.querySelector('#brew-opts').innerHTML = opts.length
+    ? opts.map((o) => `<button class="brew-opt" data-ing="${o.ing}" data-from="${o.from}"
+        ${o.afford ? '' : 'disabled'}
+        style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px;
+        background:${o.afford ? '#4a2d3b' : '#555'};color:#ffe9f2;border:2px solid #c86a9a;
+        cursor:${o.afford ? 'pointer' : 'not-allowed'};font:700 15px system-ui">
+        🧪 ${o.n}× ${potionName({ type: o.from, lvl: 0, secs: POTION_TYPES[o.from].secs || 0 })}
+        + ${BLOCKS[o.ing].name} → ${potionName({ type: o.to, lvl: o.lvl, secs: o.secs })}
+        <span style="float:right">have ${creativeMode ? '∞' : invCount(o.ing)}</span></button>`).join('')
+    : '<p>Nothing brewable yet. Chain: water bottle + nether wart = awkward, ' +
+      'then sugar/feather/carrot/spider eye/apple/golden apple/glow. ' +
+      'Redstone extends, glow enhances to II, fermented spider eye corrupts.</p>';
+}
+function openBrew(hit) {
+  if (!hit || hit.block !== 234) return false;
+  if (!brewState.panel) {
+    const d = document.createElement('div');
+    d.id = 'brew-panel';
+    d.innerHTML = `<style>
+      #brew-panel{position:fixed;inset:0;z-index:86;display:none;place-items:center;background:rgba(24,8,18,.55)}
+      #brew-panel .brew-card{background:#c6c6c6;border:3px solid #555;box-shadow:inset 0 0 0 2px #fff;
+        padding:14px;width:min(94vw,460px);max-height:92dvh;box-sizing:border-box;overflow:auto;color:#222;font:600 14px system-ui}
+      #brew-panel h3{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+      </style>
+      <div class="brew-card"><h3>🧪 Brewing Stand
+      <button id="brew-close" aria-label="Close brewing stand">✕</button></h3>
+      <p id="brew-have"></p><div id="brew-opts"></div>
+      <p style="opacity:.75">Each brew: 1 ingredient + 1 blaze powder fuel, up to 3 bottles at once. Drink with use — you keep the bottle.</p></div>`;
+    document.body.appendChild(d);
+    brewState.panel = d;
+    d.addEventListener('click', (e) => {
+      if (e.target.id === 'brew-close' || e.target === d) { closeBrew(); return; }
+      const b = e.target.closest?.('.brew-opt');
+      if (!b || !brewState.open) return;
+      const { x, y, z } = brewState.open;
+      if (window.VoxGame?.isDead?.() || world.getBlock(x, y, z) !== 234 ||
+          Math.hypot(x + .5 - player.pos.x, y + .5 - player.pos.y, z + .5 - player.pos.z) > 6) {
+        closeBrew(); return;
+      }
+      const r = brewPotion(+b.dataset.ing, b.dataset.from);
+      if (!r.ok) { voxAudio.play?.('error'); addChatMessage('Voxemere', r.why); }
+      renderBrew();
+    });
+  }
+  brewState.open = { x: hit.x, y: hit.y, z: hit.z };
+  brewState.panel.style.display = 'grid';
+  document.exitPointerLock?.();
+  renderBrew();
+  voxAudio.play?.('place');
+  return true;
+}
+function closeBrew() {
+  brewState.open = null;
+  if (brewState.panel) brewState.panel.style.display = 'none';
+}
+document.addEventListener('keydown', (e) => {
+  if (brewState.open && (e.code === 'Escape' || e.code === 'KeyE')) {
+    e.preventDefault(); e.stopPropagation(); closeBrew();
+  }
+}, true);
+window.VoxBrew = { open: openBrew, close: closeBrew,
+  isOpen: () => Boolean(brewState.open), options: brewOptions,
+  brew: brewPotion, fill: fillBottle, drink: drinkPotion,
+  types: POTION_TYPES, clean: cleanPotion, name: potionName };
+
+
 // ---- Cartography table panel (0.0.0.114, Minecraft) -----------------------
 // Hold a filled map (either hand) and use the table: zoom out with
 // 1 paper (128 -> 256 -> 512 -> 1024 -> 2048, centre re-snapped to
@@ -8794,6 +9056,7 @@ const VILLAGER_PROFESSIONS = {
     { lvl: 4, give: 179, giveN: 3, get: 59, getN: 1, max: 4, xp: 8 },     // emeralds -> golden apple
     { lvl: 5, give: 179, giveN: 5, get: 160, getN: 1, max: 4, xp: 10 },   // master ender pearl
     { lvl: 3, give: 179, giveN: 1, get: 200, getN: 2, max: 12, xp: 5 },   // emerald -> redstone dust (Minecraft cleric; appended so stock indices don't shift)
+    { lvl: 2, give: 179, giveN: 1, get: 238, getN: 1, max: 12, xp: 5 },   // 145 emerald -> nether wart (cleric; appended)
   ] },
 };
 const VILLAGER_PROFESSION_KEYS = Object.keys(VILLAGER_PROFESSIONS);
@@ -10884,7 +11147,7 @@ function doExplosion(cx, cy, cz, power = 3, attacker = 'a creeper', opts = {}) {
     const k = chestKey(x, y, z);
     for (const s of chests[k] || [])
       if (s) spawnDrop(x + .5, y + .5, z + .5, s.id, s.count,
-        { dur: s.dur, ench: s.ench, name: s.name, map: s.map, uses: s.uses,
+        { dur: s.dur, ench: s.ench, name: s.name, map: s.map, uses: s.uses, potion: s.potion,
           vel: new THREE.Vector3((Math.random() - .5) * 3, 3 + Math.random() * 2, (Math.random() - .5) * 3) });
     if (chests[k]) { delete chests[k]; saveChests(); broadcastChest(x, y, z); }
     if (chestState.open?.x === x && chestState.open?.y === y &&
@@ -11114,7 +11377,7 @@ const RS_FRAGILE = new Set([38, 76, 95, 96, 97, 136, 137, 138, 139, 140,
   141, 152, 200, 208, 209, 210, 213, 214, 215,
   225, 226, 227, 228, 229, 230, 231, 232]);
 const RS_IMMOVABLE = new Set([11, 36, 78, 79, 99, 100, 101, 102, 103, 104,
-  105, 106, 107, 108, 151, 155, 157, 159, 197, 198, 207, 224]);
+  105, 106, 107, 108, 151, 155, 157, 159, 197, 198, 207, 224, 234]);
 function rsBaseId(b) { // any facing/state id -> its inventory item
   if (b >= 216 && b <= 219) return 216;
   if (b >= 220 && b <= 224) return 220;
@@ -12833,8 +13096,10 @@ function fishLoot(r, luck = 0) {
   const cod = fish * (52 / 82);
   return r < cod ? 82 : r < fish ? 84 : r < fish + junk / 3 ? 60
     : r < fish + junk * 2 / 3 ? 25 : r < fish + junk ? 233
-    : r < 1 - treasure * 2 / 3 ? 61 : r < 1 - treasure / 3 ? 190 : 196;
-    // cod, salmon, string, stick, slimeball (143), then treasure
+    : r < 1 - treasure * 3 / 4 ? 61 : r < 1 - treasure / 2 ? 190
+    : r < 1 - treasure / 4 ? 238 : 196;
+    // cod, salmon, string, stick, slimeball (143), then treasure:
+    // bow / enchanted book / nether wart (145) / name tag
 }
 const lureWait = (baseS, lure) => Math.max(1, baseS - 3 * lure);
 window.VoxFishing = { loot: fishLoot }; // 143 test hook
@@ -14421,7 +14686,7 @@ try {
       if (drop) broadcastChest(x, y, z); // or their copy resurrects (audit 0.0.0.76)
       return; }
     if (drop) for (const s of chests[k])
-      if (s) spawnDrop(x + .5, y + .5, z + .5, s.id, s.count, { dur: s.dur, ench: s.ench, name: s.name, map: s.map, uses: s.uses });
+      if (s) spawnDrop(x + .5, y + .5, z + .5, s.id, s.count, { dur: s.dur, ench: s.ench, name: s.name, map: s.map, uses: s.uses, potion: s.potion });
     delete chests[k]; saveChests();
     if (drop) broadcastChest(x, y, z);
     if (chestState.open?.x === x && chestState.open?.y === y &&
@@ -14913,7 +15178,7 @@ const voxGameHooks = {
   onDeath: (by, keepInventory) => { killCharacter(localCharacter); dismountBoat(false); clearMobAggro(myNetId());
     document.body.classList.add('dead');
     toggleInventory(false); player.burning = 0; player.air = 15;
-    closeChest(); closeEnchant(); closeAnvil(); closeGrindstone(); closeCartography(); closeTrade();
+    closeChest(); closeEnchant(); closeAnvil(); closeGrindstone(); closeCartography(); closeTrade(); closeBrew();
     document.body.classList.remove('chat-open');
     document.getElementById('chat-suggest')?.classList.add('hidden');
     // 0.0.0.122 two-player keep-inventory: respawn must never come back
@@ -14935,7 +15200,7 @@ const voxUIHooks = {
   setCamera: (mode) => setCameraMode(mode === 'first' ? 0 : mode === 'front' ? 2 : 1),
   quitToMenu: () => {
     savePlayerState(true); saveDropsNow(); saveBoats(); // flush before started=false blocks saves
-    closeChest(); closeEnchant(); closeAnvil(); closeGrindstone(); closeCartography(); closeTrade();
+    closeChest(); closeEnchant(); closeAnvil(); closeGrindstone(); closeCartography(); closeTrade(); closeBrew();
     started = false;
     document.body.classList.add('menu-open');
     startCard.classList.remove('hidden');
