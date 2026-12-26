@@ -1,3 +1,40 @@
+# Voxemere 0.0.0.142 — redstone circuitry deep batch
+
+Quality loop after 141. index.html/js/world.js/js/audio.js/README/
+UPDATE-REPORT/version; no Jade files touched (game.js/ui.js untouched).
+- Wire: redstone dust (200) is now placeable on a solid floor as wire
+  (flat dust mesh, arms toward neighbours, brightness by power level,
+  pops/washes away without support, zero hardness, /fill//give/map/
+  tooltip). Power BFS: source-adjacent wire = 15, -1 per step, steps
+  one block up/down; registry = edit listener + 6s rescan, circuits
+  tick within ~26 blocks of a player, computed from blocks on every
+  client so both players agree with no extra sync.
+- Sources: block of redstone (203), lever 209/210 (stick+cobble, use
+  to flip, clack sound), stone button 213/214 (1 stone, 1s pulse,
+  stale-press safety revert), stone pressure plate 215 (2 stone,
+  powered while player/partner/animal stands on it, edge clicks).
+- Consumers: redstone lamp 211/212 (4 dust + glow block; lit lamp is
+  a real light in chunk bake + point-light scan), doors/trapdoors/
+  fence gates open/close on power edges (manual toggle still works
+  between edges; closing never into an entity, retries), TNT primes
+  on the rising edge. State ids are world-only, drop base items,
+  pick-block maps back.
+- Simplifications, documented in help/README: lever/button/plate
+  floor-mount only (no wall orientation), no repeaters/comparators/
+  pistons/dispensers yet, wire steps ignore cut rules.
+Tests: loop142/test142.js ALL PASS — leverclick sound, lever off/on/
+off (wire 15 decaying to 8, lamp lit/dark, door open/shut both
+halves), decay 15->1->0 at the limit, button 1s pulse, pressure
+plate stand/step-off, wire step-up (level 14), unsupported wire
+pops, powered wire primes TNT, zero page errors. Also fixed a
+pre-existing door bug found by the test: toggling one door half
+popped the other half in support reconciliation (duping a door drop
+in survival) — partner half may now be any door state id.
+Screenshot v142-game (powered wire, lit lamp, open door, lever).
+SwiftShader proxy; Azure phone verdict needed (wire look/brightness,
+lever/button/plate feel, lamp light, FPS with a big circuit).
+Ember: Jade announcement covers 142 (141 announced at 141).
+
 # Voxemere 0.0.0.141 — trees/XP deep batch
 
 Quality loop after 140. index.html/js/world.js/js/audio.js/README/
