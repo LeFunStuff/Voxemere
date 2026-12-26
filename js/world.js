@@ -2575,14 +2575,15 @@ export function createWorld(opts = {}) {
     // Returns feet Y if standing in cell (cx,cy,cz) is legal, else null.
     if (cy < 1 || cy > WORLD_HEIGHT - 2) return null;
     const sup = getBlock(cx, cy - 1, cz);
-    if (!sup || SPAWN_BAD_SUPPORT.has(sup) || !BLOCKS[sup]?.solid) return null;
-    const top = (cy - 1) + (BLOCKS[sup].collisionHeight || 1);
-    const feetY = Math.max(cy, top);
-    if (feetY > cy + 0.51) return null; // fence-height support pokes into feet
-    for (const yy of [cy, cy + 1]) {
-      const b = getBlock(cx, yy, cz);
-      if (b === 16 || b === 17 || b === 20 || b === 21) return null;
-    }
+    // 154 Azure criteria: support is a SOLID FULL block (no slabs,
+    // stairs, fences, beds, leaves…), feet+head cells completely
+    // unobstructed (air only — no water, plants, torches, shapes).
+    if (!sup || SPAWN_BAD_SUPPORT.has(sup) || !BLOCKS[sup]?.solid ||
+        BLOCKS[sup].shape || (BLOCKS[sup].collisionHeight || 1) !== 1)
+      return null;
+    const feetY = cy;
+    for (const yy of [cy, cy + 1])
+      if (getBlock(cx, yy, cz) !== 0) return null;
     for (const ox of [-0.29, 0, 0.29]) for (const oz of [-0.29, 0, 0.29])
       for (const oy of [0.05, 0.9, 1.75])
         if (pointInShape(cx + 0.5 + ox, feetY + oy, cz + 0.5 + oz)) return null;
@@ -2628,8 +2629,9 @@ export function createWorld(opts = {}) {
     return { x: px + 0.5, y: groundHeight(px, pz) + 1.01, z: pz + 0.5 };
   }
   function spawnPoint(opts) {
+    // 154: closest valid cell to 0,0,0's surface column.
     return safeSpawnNear(0, terrainHeight(0, 0) + 1, 0,
-      { radius: 20, avoid: opts?.avoid });
+      { radius: 24, avoid: opts?.avoid });
   }
   function groundHeight(x, z) {
     x = Math.floor(x); z = Math.floor(z);
