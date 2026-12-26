@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.157</title>
+<title>Voxemere 0.0.0.158</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1849,7 +1849,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.157</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.158</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1933,7 +1933,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.157</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.158</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2030,7 +2030,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.157</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.158</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2078,7 +2078,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.157';
+<script>window.__VOX_VERSION='0.0.0.158';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2110,7 +2110,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.157';
+const VOXEMERE_VERSION = '0.0.0.158';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -6476,7 +6476,7 @@ function saveDropsNow() {
   // Menu-close guard (0.0.0.104, audit P1): pagehide fires from the
   // menu too, where drops/boats/flock are still empty — saving then
   // erased last session's death drops, fleet and villagers.
-  if (window.__voxImporting || !started) return;
+  try { if (window.__voxImporting || !started) return; } catch { return; } // 158 TDZ: guards register before `let started` initialises
   try { localStorage.setItem(dropsKey(), JSON.stringify({ savedAt: Date.now(),
     drops: drops.filter(dropIsMine).map((d) => ({ id: d.id, count: d.count, dur: d.dur ?? null, uses: d.uses, potion: d.potion || null,
       ench: d.ench || null, name: d.name || null, map: d.map || null, important: Boolean(d.important),
@@ -7008,7 +7008,7 @@ function broadcastBoat(kind, b, extra = {}) {
   window.VoxHandles?.broadcast?.('boat', boatPayload(kind, b, extra));
 }
 function saveBoats() {
-  if (window.__voxImporting || !started) return; // menu-close guard (0.0.0.104)
+  try { if (window.__voxImporting || !started) return; } catch { return; } // 158 TDZ: guards register before `let started` initialises // menu-close guard (0.0.0.104)
   try {
     localStorage.setItem(boatKey(), JSON.stringify(boats.filter(boatIsMine)
       .slice(0, BOAT_CAP).map((b) => ({ id: b.id,
@@ -8062,7 +8062,10 @@ let chests = {};
 // carried in broadcasts/snapshots, so a late joiner can tell a filled
 // chest from a stale empty copy instead of wiping it.
 let chestRevs = {};
-try { chestRevs = JSON.parse(localStorage.getItem(CHEST_REV_KEY) || '{}') || {}; }
+try { const _cr = JSON.parse(localStorage.getItem(CHEST_REV_KEY) || '{}');
+  // 158: a stored "5"/"[]" parsed fine but is not a rev map —
+  // chestRevs[k]=… then silently never persisted.
+  chestRevs = (_cr && typeof _cr === 'object' && !Array.isArray(_cr)) ? _cr : {}; }
 catch { chestRevs = {}; }
 // Per-slot revisions (0.0.0.90, audit): a whole-chest rev can't tell
 // "this slot changed after your base" from "another slot did", so a
@@ -9549,8 +9552,16 @@ window.VoxFarm = { tick: farmTick, hydrated: farmHydrated, dropCrop,
 // that drift to you and pop with a rising chime (Mending still
 // applies on collect). Orb entities are local to the earner — the
 // other player sees the drops, not your orbs (documented).
-const placedLeaves = new Set(JSON.parse(
-  localStorage.getItem('voxemere-placed-leaves') || '[]'));
+// 158: this parse was unguarded at top level — one corrupt value
+// (truncated write, hand-edited/imported save) threw here and the
+// whole shell died: no VoxWorld, no menu handlers, bricked game.
+// Validate like every other store and start clean instead.
+const placedLeaves = (() => { try {
+  const raw = JSON.parse(localStorage.getItem('voxemere-placed-leaves') || '[]');
+  return new Set((Array.isArray(raw) ? raw : [])
+    .filter((k) => typeof k === 'string' &&
+      /^-?\d+,-?\d+,-?\d+$/.test(k)).slice(-4000));
+} catch { return new Set(); } })();
 function markPlacedLeaf(x, y, z) {
   placedLeaves.add(`${x},${y},${z}`);
   if (placedLeaves.size > 4000) placedLeaves.delete(placedLeaves.values().next().value);
@@ -10831,7 +10842,7 @@ const VILLAGER_KEY = 'vox-villagers'; // legacy; live key is villagerKey() (0.0.
 const pendingVillagers = [];
 const pendingNamedMobs = [];
 function saveVillagers() {
-  if (window.__voxImporting || !started) return; // menu-close guard (0.0.0.104)
+  try { if (window.__voxImporting || !started) return; } catch { return; } // 158 TDZ: guards register before `let started` initialises // menu-close guard (0.0.0.104)
   try {
     const mine = [...sheepFlock.values()]
       .filter((sh) => sh.type === 'villager' && sh.keep && isMineId(sh.owner))
@@ -10879,7 +10890,7 @@ function restoreVillagers() {
 // if the owner is offline, their named mobs wait with them.
 const NAMED_MOB_KEY = 'vox-named-mobs'; // legacy; live key is namedMobKey() (0.0.0.104)
 function saveNamedMobs() {
-  if (window.__voxImporting || !started) return; // menu-close guard (0.0.0.104)
+  try { if (window.__voxImporting || !started) return; } catch { return; } // 158 TDZ: guards register before `let started` initialises // menu-close guard (0.0.0.104)
   try {
     const mine = [...sheepFlock.values()]
       .filter((sh) => sh.customName && sh.type !== 'villager' && isMineId(sh.owner))
@@ -13810,7 +13821,10 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
       document.documentElement.style.setProperty('--atlas', `url("${BUILTIN[saved.kind]}")`);
       if (packSelect) packSelect.value = saved.kind;
       setStatus(saved.kind === 'education' ? 'Education-style textures (original art).' : saved.kind === 'cartoon' ? 'Cartoon textures (Dragon Dance-inspired, original art).' : 'Hyperreal textures (original art, default).');
-    } else if (saved?.dataUrl) {
+    } else if (saved?.dataUrl && /^data:image\/(png|jpeg|webp);base64,/.test(saved.dataUrl)) {
+      // 158: imported saves carry this key — a non-image value went
+      // straight into a CSS url("…") and TextureLoader (external
+      // fetch / CSS break-out). Only our own canvas PNGs are valid.
       applyPack(saved.dataUrl, saved.name || 'saved pack');
       if (packSelect) packSelect.value = 'custom';
     }
@@ -17573,6 +17587,9 @@ const SAVE_KEYS = new Set([
   'voxemere-chest-slot-revs-v1', 'voxemere-drops-v1',
   'voxemere-edits-v1', 'voxemere-local-only-edits-v1',
   'voxemere-seed-v1',
+  // 158: these persisted but never travelled — imported saves lost
+  // player-placed-leaf persistence (leaves decayed) and FOV/SFX.
+  'voxemere-placed-leaves', 'vox-fov', 'vox-sfx-vol',
 ]);
 const SAVE_JSON_KEYS = new Set([
   'vox-texture-pack-v4', 'vox-texture-pack-v5', 'vox-avatar',
@@ -17583,7 +17600,7 @@ const SAVE_JSON_KEYS = new Set([
   'voxemere-chests-v1', 'voxemere-chest-revs-v1',
   'voxemere-chest-slot-revs-v1', 'voxemere-drops-v1',
   'voxemere-edits-v1', 'voxemere-local-only-edits-v1',
-  'voxemere-seed-v1',
+  'voxemere-seed-v1', 'voxemere-placed-leaves',
 ]);
 const saveKeyAllowed = (k) => SAVE_KEYS.has(k) ||
   /^voxemere-(inventory|player)-[A-Za-z0-9._@-]{1,128}$/.test(k) ||
@@ -17646,6 +17663,7 @@ window.VoxSave = {
         const v = parse(k);
         if ((k === 'voxemere-local-only-edits-v1' ||
              k === 'vox-villagers' || k === 'vox-named-mobs' ||
+             k === 'voxemere-placed-leaves' ||
              /^vox-(villagers|named-mobs)-/.test(k) ||
              k.startsWith('vox-boats-')) ? !Array.isArray(v)
             : (!v || typeof v !== 'object' || Array.isArray(v)) &&
@@ -17653,6 +17671,19 @@ window.VoxSave = {
                 k.startsWith('vox-spawnpoint-') || k === 'vox-worldspawn')))
           throw new Error(`save entry ${k} is corrupt — nothing imported`);
       }
+    // 158: sanitise placed leaves (cap + cell-key shape) and drop a
+    // non-image custom avatar — it is rendered as <img src>, so a
+    // crafted save could break out of the attribute (stored XSS in
+    // the game origin, auth token in localStorage).
+    if (map.has('voxemere-placed-leaves')) {
+      const list = parse('voxemere-placed-leaves');
+      map.set('voxemere-placed-leaves', JSON.stringify(
+        list.filter((k) => typeof k === 'string' &&
+          /^-?\d+,-?\d+,-?\d+$/.test(k)).slice(-4000)));
+    }
+    if (map.has('vox-custom-avatar') &&
+        !/^data:image\/(png|jpeg|webp);base64,/.test(map.get('vox-custom-avatar')))
+      map.delete('vox-custom-avatar');
     if (map.has('vox-difficulty') &&
         !['peaceful', 'easy', 'normal', 'hard'].includes(map.get('vox-difficulty')))
       map.delete('vox-difficulty');
@@ -18492,9 +18523,19 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
 (() => {
   const grid = document.getElementById('cat-grid');
   if (!grid) return;
-  let chosen = localStorage.getItem('vox-avatar-preset') || 'Crimson';
+  let chosen = 'Crimson';
+  try { chosen = localStorage.getItem('vox-avatar-preset') || 'Crimson'; } catch {}
   let tab = 'all';
-  const customImg = () => localStorage.getItem('vox-custom-avatar');
+  // 158: only image data URLs are a custom avatar (see import guard);
+  // anything else (corrupt/crafted save) is ignored, never rendered.
+  const customImg = () => { try {
+    const v = localStorage.getItem('vox-custom-avatar');
+    return /^data:image\/(png|jpeg|webp);base64,/.test(v || '') ? v : null;
+  } catch { return null; } };
+  const customColours = () => { try {
+    const c = JSON.parse(localStorage.getItem('vox-custom-avatar-colours') || '{}');
+    return (c && typeof c === 'object' && !Array.isArray(c)) ? c : {};
+  } catch { return {}; } };
 
   // Separate small renderer: preview (drag rotate + idle spin) and thumbnails.
   const canvas = document.getElementById('cat-preview-canvas');
@@ -18562,7 +18603,9 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
       p.name;
     setPreview(myAvatar);
     const mini = document.getElementById('pick-mini');
-    if (mini) mini.innerHTML = `<img alt="" src="${custom || thumbnail(p)}">`;
+    if (mini) { // 158 DOM src, not innerHTML interpolation
+      const im = document.createElement('img'); im.alt = '';
+      im.src = custom || thumbnail(p); mini.replaceChildren(im); }
     if (typeof saveProfile==='function') saveProfile().catch(()=>{});
     if (joinedWorld && worldChannel){
       worldChannel.track({ username: myUsername, avatar: myAvatar, locatorColour: window.VoxLocatorColour?.get() }).catch(()=>{});
@@ -18581,12 +18624,15 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
     if (tab === 'custom') {
       const d=document.createElement('button'); d.type='button';
       d.className='cat-card'+(chosen==='Custom'?' selected':'');
-      d.innerHTML = customImg()
-        ? `<span class="mini-avatar"><img alt="" src="${customImg()}"></span>Custom`
+      const ci = customImg();
+      d.innerHTML = ci
+        ? `<span class="mini-avatar"></span>Custom`
         : `<span class="mini-avatar"></span>Upload below`;
+      if (ci) { const im = document.createElement('img'); im.alt = '';
+        im.src = ci; d.querySelector('.mini-avatar').appendChild(im); }
       d.onclick=()=>{ if(customImg())
         applyPreset({name:'Custom',pack:'custom',seed:999,style:0,
-          ...JSON.parse(localStorage.getItem('vox-custom-avatar-colours')||'{}')}, customImg()); };
+          ...customColours()}, customImg()); };
       cards.push(d);
     }
     grid.replaceChildren(...cards);
@@ -18629,7 +18675,7 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
   const start = AVATAR_PRESETS.find(p=>p.name===chosen) || AVATAR_PRESETS[0];
   if (chosen==='Custom' && customImg())
     applyPreset({name:'Custom',pack:'custom',seed:999,style:0,
-      ...JSON.parse(localStorage.getItem('vox-custom-avatar-colours')||'{}')}, customImg());
+      ...customColours()}, customImg());
   else applyPreset(start);
   window.VoxAvatarCatalogue = {
     presets: AVATAR_PRESETS.map(p=>p.name),
