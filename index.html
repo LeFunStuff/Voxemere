@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.132</title>
+<title>Voxemere 0.0.0.133</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1825,7 +1825,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.132</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.133</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1901,7 +1901,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.132</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.133</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1996,7 +1996,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.132 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.133 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2042,7 +2042,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.132';
+<script>window.__VOX_VERSION='0.0.0.133';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2067,7 +2067,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.132';
+const VOXEMERE_VERSION = '0.0.0.133';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -12240,7 +12240,7 @@ function updateVisual(dt) {
     // changes — re-rendering shadows every frame was the p95 killer.
     const sx = Math.round(player.pos.x / 4) * 4, sz = Math.round(player.pos.z / 4) * 4;
     const tb = Math.round(sunT * 240);
-    const crowdShadow = remotePlayers.size >= 6 && isTouchDevice;
+    const crowdShadow = remotePlayers.size >= 4 && isTouchDevice; // 133
     const key = sx + ',' + sz + ',' + tb + ',' + (crowdShadow ? 'c' : 'n');
     if (updateVisual._shadowKey !== key) {
       const wantShadow = crowdShadow ? 512 : (isTouchDevice ? 1024 : 2048);
@@ -13604,10 +13604,20 @@ async function joinWorldOnce() {
     .on('broadcast', { event: 'command-effect' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('command-effect', payload))
     .on('broadcast', { event: 'vox-ping' }, ({ payload }) => { if (!live()) return;
       if(payload?.from && payload.from!==myNetId())
-        setTimeout(() => { if (live()) channel.send({type:'broadcast',event:'vox-pong',payload:{to:payload.from,t:payload.t}}); }, Math.random() * 250); })
+        channel.send({type:'broadcast',event:'vox-pong',payload:{to:payload.from,t:payload.t,seq:payload.seq}}); })
     .on('broadcast', { event: 'vox-pong' }, ({ payload }) => { if (!live()) return;
-      if(payload?.to===myNetId() && payload.t)
-        window.__voxPing = Math.max(1, Math.round((performance.now()-payload.t)/2)); })
+      // 133: ping was the SLOWEST peer's round trip — every client
+      // pongs, each overwrote __voxPing, so a 3fps guest's delayed
+      // pong (plus a deliberate random 0-250ms delay) became your
+      // displayed ping: seconds. Now first pong of the round wins
+      // (nearest/fastest peer ~= your connection), EMA-smoothed,
+      // later pongs of the same round ignored via seq.
+      if(payload?.to===myNetId() && payload.t &&
+         payload.seq === window.__voxPingSeq && !window.__voxPingAnswered) {
+        window.__voxPingAnswered = true;
+        const sample = Math.max(1, Math.round((performance.now()-payload.t)/2));
+        window.__voxPing = window.__voxPing == null ? sample
+          : Math.round(window.__voxPing * 0.6 + sample * 0.4); } })
     .on('presence', { event: 'leave' }, ({ leftPresences }) => { if (!live()) return;
       for (const presence of leftPresences || []) scheduleRemoteLeave(presence.key);
     })
@@ -13661,8 +13671,13 @@ async function joinWorldOnce() {
         if (reconnected) world.resync?.();
         sendState(true);
         clearInterval(window.__voxPingTimer);
-        window.__voxPingTimer = setInterval(()=>{ if(joinedWorld&&live())
-          channel.send({type:'broadcast',event:'vox-ping',payload:{from:myNetId(),t:performance.now()}}); }, 15000 + Math.random() * 3000);
+        const sendPing = () => { if(joinedWorld&&live()) {
+          window.__voxPingSeq = (window.__voxPingSeq || 0) + 1;
+          window.__voxPingAnswered = false;
+          channel.send({type:'broadcast',event:'vox-ping',
+            payload:{from:myNetId(),t:performance.now(),seq:window.__voxPingSeq}}); } };
+        sendPing();
+        window.__voxPingTimer = setInterval(sendPing, 10000 + Math.random() * 3000);
         done();
       }
     });
@@ -13887,7 +13902,7 @@ function updateMultiplayer(dt) {
       updateMultiplayer.lastPos.distanceToSquared(player.pos) > 0.0004 ||
       Math.abs(shortestAngle(player.facing - (updateMultiplayer.lastFacing || 0))) > 0.02;
     const interval = (moved || speed > 0.1)
-      ? (remotePlayers.size >= 6 ? 150 : 100) : 2000;
+      ? (remotePlayers.size >= 4 ? 150 : 100) : 2000;
     if (updateMultiplayer.forceSend ||
         now - (updateMultiplayer.lastSentAt || 0) >= interval) {
       updateMultiplayer.forceSend = false;
@@ -13920,7 +13935,7 @@ function frame(now) {
     // only on sustained >40ms (was symmetric 4s / >34ms, so one crowd
     // spike cost ~12s of blurred render after it passed).
     if (now - _prAt > (_prEma < 14 && pixelRatioScale < 1 ? 2000 : 4000)) { _prAt = now;
-      const next = _prEma > 40 ? Math.max(0.8, pixelRatioScale - 0.1)
+      const next = _prEma > 40 ? Math.max(_prEma > 65 ? 0.65 : 0.8, pixelRatioScale - 0.1) // 133: 6-17fps videos need the deeper floor; recovery unchanged
         : _prEma < 14 ? Math.min(1, pixelRatioScale + 0.1) : pixelRatioScale;
       if (next !== pixelRatioScale) { pixelRatioScale = next;
         renderer.setPixelRatio(currentPixelRatio());
@@ -14006,16 +14021,24 @@ function frame(now) {
     renderer.toneMappingExposure = window.VoxEffects?.active?.('night_vision') ? 1.7 : 1.04 + day * 0.24; // 0.0.0.120 bright noon
     scene.fog.color.copy(sky.material.uniforms.horizon.value); // sky-matched fog
     sky.material.uniforms.sunCol.value.setHex(0xfff2c4).lerp(SUN_DUSK, dusk * 0.8);
-    const uw = started && (world?.oceanAt?.(camera.position.x, camera.position.y, camera.position.z) ||
-      world?.isWater?.(camera.position.x, camera.position.y, camera.position.z));
+    // 133: tint follows the PLAYER'S HEAD, not the camera. The
+    // third-person boom dipping below sea level / into an ocean
+    // column while Azure stood/flew on land flickered the whole
+    // screen blue (both videos). First-person camera == head, so
+    // head-based is correct there too.
+    const _eyeY = player.pos.y + eyeHeightNow();
+    const uw = started && (world?.oceanAt?.(player.pos.x, _eyeY, player.pos.z) ||
+      world?.isWater?.(player.pos.x, _eyeY, player.pos.z));
     if (frame._uw !== uw) { frame._uw = uw;
       document.getElementById('underwater').style.opacity = uw ? '1' : '0'; }
     scene.fog.near = uw ? 2 : weatherMode === 'thunder' ? 22 : weatherMode === 'rain' ? 30 : 40;
     scene.fog.far = uw ? 26 : weatherMode === 'thunder' ? 55 : weatherMode === 'rain' ? 68 : (window.__voxCrowdMode ? 54 : 80); // 129 crowd RD2 fog
     if (uw) scene.fog.color.setHex(0x144a8a);
     if (now - (frame._musicMoodAt || 0) > 2000) { frame._musicMoodAt = now; voxAudio.setDayNight?.(t); }
+  if (now - (frame._sizeAt || 0) > 500) { frame._sizeAt = now;
+    window.__voxResizeCheck?.(); }
   if (now - (frame._crowdAt || 0) > 1000) { frame._crowdAt = now;
-    const crowdMode = isTouchDevice && remotePlayers.size >= 6;
+    const crowdMode = isTouchDevice && remotePlayers.size >= 4; // 133: was >=6; videos at online 5-6 (4-5 remotes) ran 6-17fps unprotected
     if (frame._crowdMode !== crowdMode) { frame._crowdMode = crowdMode;
       window.__voxCrowdMode = crowdMode;
       world?.setRenderDistance?.(crowdMode ? 2 : 3); }
@@ -14067,6 +14090,27 @@ function onResize() {
 window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', () => setTimeout(onResize, 60));
 window.visualViewport?.addEventListener('resize', onResize);
+// 133: fullscreen half-blue fix. On Azure's phone the first resize
+// after fullscreen+landscape-lock reported the old portrait size,
+// the 260ms second pass still saw stale dims (main thread busy at
+// crowd FPS), and no further event ever fired — canvas stayed
+// portrait-width with solid blue filling the rest for seconds.
+// Now: settle-poll for 2.5s after any fullscreen/orientation change
+// AND a cheap watchdog in the frame loop that resizes whenever the
+// canvas CSS size disagrees with the window. Recovery is guaranteed
+// within ~0.5s regardless of which events the browser fires.
+window.__voxResizeCheck = () => {
+  const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+  if (Math.abs(canvas.clientWidth - w) > 1 || Math.abs(canvas.clientHeight - h) > 1)
+    onResize();
+};
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange', 'orientationchange']) {
+  document.addEventListener(ev, () => {
+    let n = 0;
+    const iv = setInterval(() => { window.__voxResizeCheck();
+      if (++n >= 10) clearInterval(iv); }, 250);
+  });
+}
 
 
 
