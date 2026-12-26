@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.136</title>
+<title>Voxemere 0.0.0.137</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1441,6 +1441,10 @@ body.chat-open #update-banner,body.inventory-open #update-banner{display:none!im
 /* Autocomplete must never outlive the chat box */
 body:not(.chat-open) #chat-suggest{display:none!important}
 /* Inventory search: hit must beat the white selected outline, dim harder */
+#inv-cursor{position:fixed;z-index:96;pointer-events:none;background:#222;color:#fff;
+  border:2px solid #fff;border-radius:4px;padding:3px 8px;font:700 13px system-ui;
+  box-shadow:0 2px 8px rgba(0,0,0,.45)}
+#inv-cursor.hidden{display:none}
 #inventory-panel .inv-slot.search-hit{outline:3px solid #2e9e2e;outline-offset:-3px;
   box-shadow:inset 0 0 0 2px #b6ffb0}
 #inventory-panel .inv-slot.search-dim{opacity:.16;filter:grayscale(.85)}
@@ -1831,7 +1835,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.136</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.137</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1874,7 +1878,13 @@ window.VoxLoading = (() => {
         <button class="inv-tab" id="inv-tab-craft" type="button">Crafting</button>
         <button class="inv-tab hidden" id="inv-tab-creative" type="button">Creative</button>
       </div>
-      <input id="inv-search" type="search" placeholder="Search items…" autocomplete="off">
+      <div style="display:flex;gap:6px;align-items:stretch">
+        <input id="inv-search" type="search" placeholder="Search items…" autocomplete="off" style="flex:1;min-width:0">
+        <button class="secondary-btn" id="inv-sort" type="button" title="Merge and sort the pack (hotbar untouched)">Sort</button>
+      </div>
+      <label id="craftable-wrap" class="hidden" style="display:flex;gap:6px;align-items:center;font-weight:700;color:#333;margin:4px 0">
+        <input id="craftable-only" type="checkbox"> Craftable only
+        <span style="font-weight:600;color:#555">(shift-click a recipe = craft max)</span></label>
       <div id="creative-cats" class="hidden" role="tablist" aria-label="Creative categories"></div>
       <div id="inventory-grid"></div>
       <div id="craft-list" class="hidden"></div>
@@ -1885,6 +1895,7 @@ window.VoxLoading = (() => {
   <div class="btn-row" style="margin-top:10px">
     <button class="secondary-btn" id="inventory-close" type="button">Close (E)</button>
   </div>
+  <div id="inv-cursor" class="hidden" aria-hidden="true"></div>
 </div>
 
 <div class="hud hidden" id="online-panel"><button class="vox-close" id="online-close" type="button" aria-label="Close player list">✕</button>
@@ -1907,7 +1918,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.136</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.137</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2002,7 +2013,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.136 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.137 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2048,7 +2059,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.136';
+<script>window.__VOX_VERSION='0.0.0.137';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2073,7 +2084,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.136';
+const VOXEMERE_VERSION = '0.0.0.137';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2812,12 +2823,25 @@ function setCharacterArmour(ch, ids) {
 window.VoxCharacterArmour = { set: setCharacterArmour };
 function flashHurt(character) {
   if (!character?.group) return;
-  const mats = [];
-  character.group.traverse((o) => { if (o.material?.emissive) mats.push(o.material); });
+  // 137: cache materials once per character and restore the exact
+  // emissive colour/intensity afterwards — the old version zeroed
+  // armour trim + crown gem glow permanently after the first hit.
+  if (!character._hurtMats) {
+    const seen = new Set(), mats = [];
+    character.group.traverse((o) => {
+      for (const m of (Array.isArray(o.material) ? o.material : [o.material]))
+        if (m?.emissive && !seen.has(m)) { seen.add(m); mats.push(m); } });
+    character._hurtMats = mats;
+  }
+  const mats = character._hurtMats;
+  if (!character._hurtSaved)
+    character._hurtSaved = mats.map((m) => [m.emissive.getHex(), m.emissiveIntensity]);
   for (const m of mats) { m.emissive.setHex(0xff1a1a); m.emissiveIntensity = 0.85; }
   clearTimeout(character._hurtTimer);
   character._hurtTimer = setTimeout(() => {
-    for (const m of mats) { m.emissiveIntensity = 0; } }, 300);
+    mats.forEach((m, i) => { const sv = character._hurtSaved?.[i];
+      if (sv) { m.emissive.setHex(sv[0]); m.emissiveIntensity = sv[1]; } });
+    character._hurtSaved = null; }, 300);
 }
 window.VoxFlashHurt = flashHurt;
 
@@ -2976,7 +3000,8 @@ function animateCharacter(ch,st,dt,now){
   if(st.rowing){ const r=Math.sin(t*2.6); armL=-.7+r*.55; armR=-.7+r*.55; bodyX+=.18+r*.14; } // boat row
   if(st.sleeping){ bodyX=-Math.PI/2; bodyY=-.55; legL=0; legR=0; armL=-.15; armR=-.15; headX=.5; } // sleep lie -90deg
   if(A.landT<.38){ const k=Math.sin(A.landT/.38*Math.PI); bodyY-=.13*k; bodyX+=.16*k; legL-=.35*k; legR+=.25*k; armL-=.65*k; armR-=.65*k; } // 136 land crouch
-  if(A.swingT<.28){ // 131 Education player.attack.rotations:
+  if(A.swingT<.28&&!st.bow&&!st.blocking&&A.eatT>=1.6){ // 137 swing never overrides bow/block/eat
+    // 131 Education player.attack.rotations:
     // rightarm -(sin((1-(1-t)^4)*180)*1.2+sin(t*180))*30deg, left 1/3,
     // torso yaw follows the chop. Peak ~-50deg, no wind-back overhead.
     const k=A.swingT/.28;
@@ -4766,6 +4791,7 @@ function durBar(s) {
   const col = frac > 0.5 ? '#3f3' : frac > 0.25 ? '#fc3' : '#f33';
   return `<span class="dur-bar"><i style="width:${Math.round(frac*100)}%;background:${col}"></i></span>`;
 }
+let invCursor = null; // 137 cursor stack {slot, from, at} (declared early for save paths)
 const inventory = { counts: {}, hotbar: [0,0,0,0,0,0,0,0,0], selected: 0,
   slots: Array.from({ length: 36 }, () => null), // 0-26 main, 27-35 hotbar; null = truly empty
   armour: [null, null, null, null], // helmet, chestplate, leggings, boots
@@ -4841,8 +4867,10 @@ function syncInv() {
     else inventory.slots[i] = null;
   });
   inventory.hotbar = inventory.slots.slice(27, 36).map((s) => s ? s.id : 0);
-  inventory.armour = cleanArmour(inventory.armour);
-  inventory.offhand = cleanOffhand(inventory.offhand);
+  // 137: armour/offhand are cleaned at their mutation boundaries
+  // (load, swap, wear, afterArmourChange), not on every syncInv —
+  // invCount() calls this, and a craft render called invCount
+  // hundreds of times.
 }
 function invKey() { return `voxemere-inventory-${typeof identityKey === 'function' ? identityKey() : (myUsername || 'guest').toLowerCase()}`; }
 function loadInventory() {
@@ -4854,7 +4882,9 @@ function loadInventory() {
       while (inventory.slots.length < 36) inventory.slots.push(null);
       inventory.armour = cleanArmour(saved.armour);
       inventory.offhand = cleanOffhand(saved.offhand);
-      inventory.selected = cleanSelected(saved.selected); syncInv(); return;
+      inventory.selected = cleanSelected(saved.selected);
+      if (saved.cursor) restoreCursorStack(saved.cursor);
+      syncInv(); return;
     }
     if (saved && saved.counts) { // migrate counts+hotbar -> free slots
       const hot = saved.hotbar || [];
@@ -4901,13 +4931,18 @@ function saveInventory() {
   // TDZ during boot means proceed as before.
   try { if (!started) return; } catch {}
   syncInv();
-  try { localStorage.setItem(invKey(), JSON.stringify(inventory));
+  try { localStorage.setItem(invKey(), JSON.stringify(invForSave()));
     clearTimeout(saveInventory._dbT);
     saveInventory._dbT = setTimeout(() => { try { savePlayerState(); } catch {} }, 800); }
   catch { if (!saveInventory.warned) { saveInventory.warned = true;
     try { addChatMessage('Voxemere', '⚠️ Device storage is full — inventory could not be saved on this device. Export a save or free space.'); } catch {} } }
 }
 function invCount(id) { syncInv(); return inventory.counts[id] || 0; }
+// 137 batching: crafting/smelting used to save + rebuild the hotbar
+// DOM once per ingredient. Inside a batch only counts sync.
+let invBatchDepth = 0;
+function invFlush() { syncInv(); saveInventory(); renderHotbar(); renderInventory(); }
+function invChanged() { if (invBatchDepth) syncInv(); else invFlush(); }
 function invAdd(id, n, opts = {}) {
   if (id === 190 && !cleanEnch(190, opts.ench)) id = 154; // no dead plain enchanted books
   if (id === 154 && cleanEnch(190, opts.ench)) id = 190;
@@ -4925,7 +4960,7 @@ function invAdd(id, n, opts = {}) {
           const cleaned = cleanSlot({ id, count: 1, dur: opts.dur, ench: opts.ench, name: opts.name, map: opts.map });
           if (!cleaned) return 0; // broken/invalid gear isn't consumed into an empty slot (audit)
           inventory.slots[idx] = cleaned;
-          syncInv(); saveInventory(); renderHotbar(); renderInventory();
+          invChanged();
           return 1;
         }
       }
@@ -4945,18 +4980,27 @@ function invAdd(id, n, opts = {}) {
         inventory.slots[idx] = { id, count: take }; left -= take;
       }
     }
-    syncInv(); saveInventory(); renderHotbar(); renderInventory();
+    invChanged();
     return n - left;
   }
   let left = -n;
+  // 137: consume plain stacks first — crafting a recovery compass
+  // used to eat your named/enchanted compass if it sat in the
+  // selected slot. Special stacks are spent only as a last resort.
   const order = [27 + inventory.selected, ...inventory.slots.keys()];
-  for (const idx of order) {
+  for (const specialPass of [false, true]) {
+    for (const idx of order) {
+      if (!left) break;
+      const s = inventory.slots[idx];
+      if (!s || s.id !== id) continue;
+      const special = Boolean(s.ench || s.name || s.map || s.dur !== undefined);
+      if (special !== specialPass) continue;
+      const take = Math.min(s.count, left); s.count -= take; left -= take;
+      if (s.count <= 0) inventory.slots[idx] = null;
+    }
     if (!left) break;
-    const s = inventory.slots[idx];
-    if (s && s.id === id) { const take = Math.min(s.count, left); s.count -= take; left -= take;
-      if (s.count <= 0) inventory.slots[idx] = null; }
   }
-  syncInv(); saveInventory(); renderHotbar(); renderInventory();
+  invChanged();
   return n + left;
 }
 function swapSlots(a, b) {
@@ -4989,6 +5033,8 @@ function refAccepts(ref, s) {
   return !isArmourRef(ref) || armourInfo(s.id)?.slot === armourRefSlot(ref);
 }
 function afterArmourChange() {
+  inventory.armour = cleanArmour(inventory.armour);
+  inventory.offhand = cleanOffhand(inventory.offhand);
   syncInv(); saveInventory(); renderHotbar(); renderInventory();
   window.VoxGame?.renderHud?.();
   if (typeof updateMultiplayer === 'function') updateMultiplayer.forceSend = true;
@@ -5079,71 +5125,210 @@ function selectSlot(i) {
   showBlockName(inventory.hotbar[inventory.selected], heldSlot());
   voxAudio.play?.('click');
 }
+const _hotEls = [], _hotKeys = [];
 function renderHotbar() {
   syncInv();
-  hotbarEl.replaceChildren(...inventory.hotbar.map((id, i) => {
-    const s = inventory.slots[27 + i];
-    const d = document.createElement('div');
+  if (!_hotEls.length) { // build once, update in place (137)
+    for (let i = 0; i < 9; i++) {
+      const d = document.createElement('div');
+      d.addEventListener('pointerdown', (e) => { e.preventDefault(); selectSlot(i); });
+      hotbarEl.appendChild(d); _hotEls.push(d); _hotKeys.push('');
+    }
+    const more = document.createElement('button');
+    more.className = 'hot-more'; more.type = 'button'; more.textContent = '···';
+    more.title = 'Inventory (E)';
+    more.addEventListener('pointerdown', (e) => { e.preventDefault(); toggleInventory(); });
+    hotbarEl.appendChild(more);
+  }
+  for (let i = 0; i < 9; i++) {
+    const id = inventory.hotbar[i], s = inventory.slots[27 + i];
+    const key = s ? `${id}|${s.count}|${s.dur ?? ''}|${s.name || ''}|${i === inventory.selected}|${creativeMode}` : `empty|${i === inventory.selected}`;
+    if (key === _hotKeys[i]) continue;
+    _hotKeys[i] = key;
+    const d = _hotEls[i];
     d.className = 'hot-slot' + (i === inventory.selected ? ' selected' : '') + (s ? '' : ' empty');
     d.style.backgroundPosition = s ? tileBg(BLOCK_TILE[id] ?? 3) : '0 0';
-    if (!s || armourInfo(id) || ITEM_BADGE[id]) d.classList.add('badge-only'); // 0.0.0.121: class beats !important atlas
+    if (!s || armourInfo(id) || ITEM_BADGE[id]) d.classList.add('badge-only');
     d.title = s ? slotTitle(s) : '';
     d.innerHTML = s ? `${itemBadge(id)}${durBar(s)}${armourInfo(id) && !creativeMode ? '' : `<span class="count">${creativeMode ? '∞' : s.count}</span>`}` : '';
-    d.addEventListener('pointerdown', (e) => { e.preventDefault(); selectSlot(i); });
-    return d;
-  }));
-  const more = document.createElement('button');
-  more.className = 'hot-more'; more.type = 'button'; more.textContent = '···';
-  more.title = 'Inventory (E)';
-  more.addEventListener('pointerdown', (e) => { e.preventDefault(); toggleInventory(); });
-  hotbarEl.appendChild(more);
+  }
   { const oh = document.getElementById('offhand-hud');
     if (oh) { const s = inventory.offhand;
-      oh.className = s ? '' : 'empty';
-      oh.title = s ? `${slotTitle(s)} — offhand (F swaps hands${s.id === 80 ? '; hold to block' : ''})`
-                   : 'Offhand — F swaps hands; put a shield here to block with a sword out';
-      oh.innerHTML = s ? `${itemBadge(s.id) || '▦'}${durBar(s)}${s.count > 1 ? `<span class="count">${s.count}</span>` : ''}` : '🛡️';
-    } }
+      const key = s ? `${s.id}|${s.count}|${s.dur ?? ''}` : 'empty';
+      if (oh.dataset.k !== key) { oh.dataset.k = key;
+        oh.className = s ? '' : 'empty';
+        oh.title = s ? `${slotTitle(s)} — offhand (F swaps hands${s.id === 80 ? '; hold to block' : ''})`
+                     : 'Offhand — F swaps hands; put a shield here to block with a sword out';
+        oh.innerHTML = s ? `${itemBadge(s.id) || '▦'}${durBar(s)}${s.count > 1 ? `<span class="count">${s.count}</span>` : ''}` : '🛡️';
+      } } }
   const vm = document.getElementById('viewmodel');
-  if (vm) { const bp = tileBg(BLOCK_TILE[inventory.hotbar[inventory.selected]] ?? 3); vm.style.backgroundPosition = bp; vm.style.setProperty('--vm-pos', bp); }
+  if (vm) { const bp = tileBg(BLOCK_TILE[inventory.hotbar[inventory.selected]] ?? 3);
+    if (vm.dataset.bp !== bp) { vm.dataset.bp = bp;
+      vm.style.backgroundPosition = bp; vm.style.setProperty('--vm-pos', bp); } }
   { const heldName = heldSlot()?.name || BLOCKS[inventory.hotbar[inventory.selected]]?.name || '';
     if (blockNameEl.style.opacity === '1' && blockNameEl.textContent !== heldName) {
       blockNameEl.style.opacity = 0; blockNameEl.textContent = ''; } }
 }
 const inventoryPanel = document.getElementById('inventory-panel');
+function invSlotClick(ref, ev, right = false) {
+  if (performance.now() < (window.__voxSuppressInvClickUntil || 0)) return;
+  const s = getRef(ref);
+  if (ev?.shiftKey && !invCursor && s) { // shift-click quick moves
+    if (typeof ref === 'number' && armourInfo(s.id)) {
+      swapRefs(ref, 'a' + armourInfo(s.id).slot); voxAudio.play?.('click'); return; }
+    if (typeof ref === 'number' && s.id === 80) {
+      swapRefs(ref, 'off'); voxAudio.play?.('click'); return; }
+    if (isArmourRef(ref)) { window.VoxArmour.unequip(armourRefSlot(ref));
+      voxAudio.play?.('click'); return; }
+    if (ref === 'off') {
+      const empty = inventory.slots.findIndex((sl) => !sl);
+      if (empty < 0) { addChatMessage('Voxemere', 'Inventory full — free a slot first.'); return; }
+      swapRefs('off', empty); voxAudio.play?.('click'); return; }
+    if (typeof ref === 'number') { // hotbar <-> main
+      const range = ref >= 27 ? [0, 27] : [27, 36];
+      let left = s.count;
+      for (let i = range[0]; i < range[1] && left > 0; i++) { const t = inventory.slots[i];
+        if (invMergeable(t, s) && t.count < stackMax(s.id)) {
+          const take = Math.min(stackMax(s.id) - t.count, left);
+          t.count += take; left -= take; } }
+      for (let i = range[0]; i < range[1] && left > 0; i++) if (!inventory.slots[i]) {
+        const take = Math.min(stackMax(s.id), left);
+        const placed = cleanSlot({ id: s.id, count: take,
+          dur: left === s.count ? s.dur : undefined, ench: s.ench, name: s.name, map: s.map });
+        if (!placed) break;
+        inventory.slots[i] = placed; left -= take; }
+      inventory.slots[ref] = left > 0
+        ? cleanSlot({ id: s.id, count: left, dur: s.dur, ench: s.ench, name: s.name, map: s.map })
+        : null;
+      afterArmourChange(); voxAudio.play?.('click'); return; }
+  }
+  if (!invCursor) {
+    if (!s) return;
+    if (right && s.count > 1 && !s.ench && !s.name && !s.map) {
+      const take = Math.ceil(s.count / 2);
+      invCursor = { slot: { ...s, count: take }, from: ref, at: performance.now() };
+      s.count -= take; if (s.count <= 0) setRef(ref, null);
+    } else {
+      invCursor = { slot: s, from: ref, at: performance.now() };
+      setRef(ref, null);
+    }
+    afterArmourChange(); voxAudio.play?.('click'); return;
+  }
+  // Double-click the source slot: gather every matching plain stack.
+  // Only as the immediate next click — pick-half, place-one, then
+  // clicking the source is a merge, not a gather (137 test find).
+  if (!right && ref === invCursor.from && !invCursor.acted &&
+      performance.now() - invCursor.at < 450 &&
+      !invCursor.slot.ench && !invCursor.slot.name && !invCursor.slot.map) {
+    let room = stackMax(invCursor.slot.id) - invCursor.slot.count;
+    for (let i = 0; i < 36 && room > 0; i++) {
+      const t = inventory.slots[i];
+      if (invMergeable(t, invCursor.slot)) {
+        const take = Math.min(room, t.count);
+        invCursor.slot.count += take; t.count -= take; room -= take;
+        if (t.count <= 0) inventory.slots[i] = null; } }
+    invCursor.at = 0; afterArmourChange(); voxAudio.play?.('click'); return;
+  }
+  if (!refAccepts(ref, invCursor.slot)) {
+    addChatMessage('Voxemere',
+      `${BLOCKS[invCursor.slot.id].name} doesn't go in that armour slot.`);
+    voxAudio.play?.('error'); return;
+  }
+  invCursor.acted = true;
+  const t = getRef(ref);
+  if (right) { // place exactly one
+    if (!t) { setRef(ref, { ...invCursor.slot, count: 1 }); invCursor.slot.count--; }
+    else if (invMergeable(t, invCursor.slot) && t.count < stackMax(t.id)) {
+      t.count++; invCursor.slot.count--; }
+    else { voxAudio.play?.('error'); return; }
+    if (invCursor.slot.count <= 0) invCursor = null;
+  } else if (!t) { setRef(ref, invCursor.slot); invCursor = null; }
+  else if (invMergeable(t, invCursor.slot) && t.count < stackMax(t.id)) {
+    const take = Math.min(stackMax(t.id) - t.count, invCursor.slot.count);
+    t.count += take; invCursor.slot.count -= take;
+    if (invCursor.slot.count <= 0) invCursor = null;
+  } else { setRef(ref, invCursor.slot);
+    invCursor = { slot: t, from: ref, at: performance.now() }; }
+  afterArmourChange(); voxAudio.play?.('click');
+}
+// 137 cursor stack (Minecraft): left-click picks the whole stack,
+// right-click picks half / places one, double-click gathers.
+const invMergeable = (a, b) => a && b && a.id === b.id && !a.ench && !b.ench &&
+  !a.name && !b.name && !a.map && !b.map;
+function invForSave() {
+  if (!invCursor) return inventory;
+  return { ...inventory, cursor: invCursor.slot };
+}
+function restoreCursorStack(saved) {
+  const c = cleanSlot(saved);
+  if (!c) return;
+  for (const s of inventory.slots)
+    if (invMergeable(s, c) && s.count < stackMax(c.id)) {
+      const take = Math.min(stackMax(c.id) - s.count, c.count);
+      s.count += take; c.count -= take; if (!c.count) return; }
+  const empty = inventory.slots.findIndex((s) => !s);
+  if (empty >= 0) inventory.slots[empty] = c;
+  // Pack completely full: keep it on the cursor rather than lose it.
+  else invCursor = { slot: c, from: 0, at: 0 };
+}
+function returnCursor() {
+  if (!invCursor) return;
+  const c = invCursor; invCursor = null;
+  const from = getRef(c.from);
+  if (!from && refAccepts(c.from, c.slot)) setRef(c.from, c.slot);
+  else if (invMergeable(from, c.slot) && from.count < stackMax(c.slot.id)) {
+    const take = Math.min(stackMax(c.slot.id) - from.count, c.slot.count);
+    from.count += take; c.slot.count -= take;
+    if (c.slot.count > 0) restoreCursorStack(c.slot);
+  } else restoreCursorStack(c.slot);
+  if (invCursor) { // still nowhere: drop at feet, never vanish
+    const s = invCursor.slot; invCursor = null;
+    spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, s.id, s.count,
+      { dur: s.dur, ench: s.ench, name: s.name, map: s.map, pickupDelay: 1.2 });
+  }
+  afterArmourChange();
+}
+function sortInventory() {
+  returnCursor();
+  const cat = (s) => armourInfo(s.id) ? 2 : TOOL_INFO[s.id] ? 1
+    : FOOD_VALUES[s.id] ? 3 : BLOCKS[s.id]?.item ? 4 : 0;
+  const plain = [], special = [];
+  for (const s of inventory.slots.slice(0, 27)) {
+    if (!s) continue;
+    (s.ench || s.name || s.map || s.dur !== undefined ? special : plain).push(s);
+  }
+  const merged = [];
+  for (const s of plain) {
+    let left = s.count;
+    for (const t of merged) {
+      if (!left) break;
+      if (t.id === s.id && t.count < stackMax(s.id)) {
+        const take = Math.min(stackMax(s.id) - t.count, left);
+        t.count += take; left -= take; } }
+    while (left > 0) { const take = Math.min(stackMax(s.id), left);
+      merged.push({ id: s.id, count: take }); left -= take; }
+  }
+  const byName = (a, b) => cat(a) - cat(b) ||
+    (BLOCKS[a.id]?.name || '').localeCompare(BLOCKS[b.id]?.name || '') ||
+    b.count - a.count;
+  merged.sort(byName); special.sort(byName);
+  const out = [...merged, ...special].slice(0, 27);
+  while (out.length < 27) out.push(null);
+  inventory.slots.splice(0, 27, ...out);
+  afterArmourChange(); voxAudio.play?.('click');
+  showActionBar('Inventory sorted');
+}
+window.VoxInventory = { cursor: () => invCursor ? { ...invCursor.slot } : null,
+  returnCursor, sort: sortInventory,
+  counts: () => { syncInv(); return { ...inventory.counts }; } };
 function slotEl(s, idx) {
   const d = document.createElement('div');
   d.className = 'inv-slot' + (s ? '' : ' empty');
   d.dataset.slot = idx; d.dataset.blockId = s ? s.id : 0;
   d.title = s ? slotTitle(s) : '';
   d.innerHTML = s ? `${armourInfo(s.id) || ITEM_BADGE[s.id] ? '' : `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[s.id] ?? 3)}"></span>`}${itemBadge(s.id)}${durBar(s)}${armourInfo(s.id) && !creativeMode ? '' : `<span class="count">${creativeMode ? '∞' : s.count}</span>`}` : '';
-  if (invPicked === idx) d.classList.add('picked');
-  d.addEventListener('click', (ev) => {
-    if (ev.shiftKey && s && armourInfo(s.id)) { // shift-click: equip/swap
-      invPicked = null; swapRefs(idx, 'a' + armourInfo(s.id).slot);
-      voxAudio.play?.('click'); return;
-    }
-    if (ev.shiftKey && s && s.id === 80) { // shift-click shield: offhand
-      invPicked = null; swapRefs(idx, 'off');
-      voxAudio.play?.('click'); return;
-    }
-    if (ev.shiftKey && s) { // Minecraft shift-click: hotbar <-> inventory
-      invPicked = null;
-      const range = idx >= 27 ? [0,27] : [27,36];
-      let left = s.count;
-      for (let i = range[0]; i < range[1] && left > 0; i++) { const t = inventory.slots[i];
-        if (t?.id === s.id && !t.ench && !s.ench && !t.name && !s.name && !t.map && !s.map && t.count < stackMax(s.id)) { const take = Math.min(stackMax(s.id)-t.count, left); t.count += take; left -= take; } }
-      for (let i = range[0]; i < range[1] && left > 0; i++) if (!inventory.slots[i]) {
-        const take = Math.min(stackMax(s.id), left);
-        inventory.slots[i] = cleanSlot({ id: s.id, count: take, dur: left === s.count ? s.dur : undefined, ench: s.ench, name: s.name, map: s.map });
-        left -= take; }
-      inventory.slots[idx] = left > 0 ? cleanSlot({ id: s.id, count: left, dur: s.dur, ench: s.ench, name: s.name, map: s.map }) : null;
-      syncInv(); saveInventory(); renderHotbar(); renderInventory(); voxAudio.play?.('click'); return;
-    }
-    if (invPicked === null) { if (s) { invPicked = idx; renderInventory(); } return; }
-    const from = invPicked; invPicked = null;
-    if (swapRefs(from, idx)) voxAudio.play?.('click'); else renderInventory();
-  });
+  d.addEventListener('click', (ev) => invSlotClick(idx, ev, false));
+  d.addEventListener('contextmenu', (ev) => { ev.preventDefault(); invSlotClick(idx, ev, true); });
   return d;
 }
 function armourSlotEl(slot) {
@@ -5155,20 +5340,8 @@ function armourSlotEl(slot) {
   d.innerHTML = s
     ? `${itemBadge(s.id)}${durBar(s)}`
     : `<span class="armour-ghost">${ARMOUR_BADGE[slot]}</span>`;
-  if (invPicked === 'a' + slot) d.classList.add('picked');
-  d.addEventListener('click', (ev) => {
-    if (ev.shiftKey && s) { // shift-click: unequip to inventory
-      invPicked = null; window.VoxArmour.unequip(slot);
-      voxAudio.play?.('click'); return;
-    }
-    if (invPicked === null) {
-      if (s) { invPicked = 'a' + slot; renderInventory(); }
-      return;
-    }
-    const from = invPicked; invPicked = null;
-    if (swapRefs(from, 'a' + slot)) voxAudio.play?.('click');
-    else renderInventory();
-  });
+  d.addEventListener('click', (ev) => invSlotClick('a' + slot, ev, false));
+  d.addEventListener('contextmenu', (ev) => { ev.preventDefault(); invSlotClick('a' + slot, ev, true); });
   return d;
 }
 function offhandSlotEl() {
@@ -5181,22 +5354,8 @@ function offhandSlotEl() {
   d.innerHTML = s
     ? `${itemBadge(s.id)}${durBar(s)}${s.count > 1 ? `<span class="count">${s.count}</span>` : ''}`
     : '<span class="armour-ghost">🛡️</span>';
-  if (invPicked === 'off') d.classList.add('picked');
-  d.addEventListener('click', (ev) => {
-    if (ev.shiftKey && s) { // shift-click: back to inventory
-      invPicked = null;
-      const empty = inventory.slots.findIndex((sl) => !sl);
-      if (empty < 0) { addChatMessage('Voxemere', 'Inventory full — free a slot first.'); return; }
-      swapRefs('off', empty); voxAudio.play?.('click'); return;
-    }
-    if (invPicked === null) {
-      if (s) { invPicked = 'off'; renderInventory(); }
-      return;
-    }
-    const from = invPicked; invPicked = null;
-    if (swapRefs(from, 'off')) voxAudio.play?.('click');
-    else renderInventory();
-  });
+  d.addEventListener('click', (ev) => invSlotClick('off', ev, false));
+  d.addEventListener('contextmenu', (ev) => { ev.preventDefault(); invSlotClick('off', ev, true); });
   return d;
 }
 function renderArmourSlots() {
@@ -5308,47 +5467,78 @@ function renderInventory() {
     }));
   }
   const list = document.getElementById('craft-list');
-  const craftable = (r) => Object.entries(r.needs).every(([id, n]) => invCount(+id) >= n);
-  const shownRecipes = RECIPES.filter((r) => !q || r.label.toLowerCase().includes(q) ||
-      BLOCKS[r.out]?.name.toLowerCase().includes(q))
-    .slice().sort((a, b) => (craftable(b) ? 1 : 0) - (craftable(a) ? 1 : 0));
+  // 137 counts snapshot: invCount() re-synced the whole inventory
+  // per call, and this render called it ~500 times (sort comparator
+  // + every need chip + every smelt row).
+  syncInv();
+  const counts = inventory.counts;
+  const have = (id) => counts[id] || 0;
+  const craftableOnly = document.getElementById('craftable-only')?.checked;
+  const recipeInfo = RECIPES.map((r) => ({
+    r, ok: Object.entries(r.needs).every(([id, n]) => have(+id) >= n),
+    max: Math.min(...Object.entries(r.needs).map(([id, n]) => Math.floor(have(+id) / n))) }));
+  const shownRecipes = recipeInfo.filter(({ r, ok }) =>
+      (!craftableOnly || ok) &&
+      (!q || r.label.toLowerCase().includes(q) ||
+       BLOCKS[r.out]?.name.toLowerCase().includes(q)))
+    .sort((a, b) => (b.ok ? 1 : 0) - (a.ok ? 1 : 0));
   const craftTimes = (r, want) => {
+    syncInv();
     const maxByMats = Math.min(...Object.entries(r.needs)
-      .map(([id, n]) => Math.floor(invCount(+id) / n)));
-    const times = Math.max(0, Math.min(want, maxByMats));
+      .map(([id, n]) => Math.floor((inventory.counts[+id] || 0) / n)));
+    let times = Math.max(0, Math.min(want, maxByMats));
+    if (want === Infinity) { // shift-click: max that fits the pack
+      let space = 0;
+      for (const s of inventory.slots) {
+        if (!s) space += stackMax(r.out);
+        else if (s.id === r.out && !s.ench && !s.name && !s.map)
+          space += Math.max(0, stackMax(r.out) - s.count);
+      }
+      // Ingredients leaving the pack free their own slots too.
+      times = Math.min(maxByMats, Math.max(1, Math.floor(space / r.outCount)));
+    }
     if (!times) { renderInventory(); return 0; }
-    for (const [id, n] of Object.entries(r.needs)) invAdd(+id, -n * times);
+    invBatchDepth++;
+    try {
+      for (const [id, n] of Object.entries(r.needs)) invAdd(+id, -n * times);
+    } finally { invBatchDepth--; }
     const total = r.outCount * times;
-    const fitted = invAdd(r.out, total);
+    invBatchDepth++;
+    let fitted;
+    try { fitted = invAdd(r.out, total); } finally { invBatchDepth--; }
     if (fitted < total) // full inventory: overflow drops at feet
       spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, r.out,
         total - fitted, { pickupDelay: 1.2 });
-    if (r.xp !== 0) gainXP(3 * times);
+    // 137 Minecraft: crafting grants no XP (smelting does). The old
+    // flat 3 XP/craft made plank->stick bulk-crafting an XP farm.
     voxAudio.play?.('craft');
-    showActionBar(`Crafted ${total}× ${BLOCKS[r.out].name}`);
-    renderInventory(); renderHotbar();
+    showActionBar(fitted < total
+      ? `Crafted ${total}× ${BLOCKS[r.out].name} (${total - fitted} dropped — pack full)`
+      : `Crafted ${total}× ${BLOCKS[r.out].name}`);
+    invFlush();
     return times;
   };
-  list.replaceChildren(...shownRecipes.map((r) => {
+  list.replaceChildren(...shownRecipes.map(({ r, ok, max }) => {
     const row = document.createElement('div');
     row.className = 'craft-row';
     const b = document.createElement('button');
     b.className = 'craft-btn'; b.type = 'button'; b.dataset.out = r.out;
     b.title = r.label;
     const needsHtml = Object.entries(r.needs).map(([id, n]) => {
-      const have = invCount(+id);
-      return `<span class="need${have >= n ? '' : ' missing'}">${BLOCKS[id]?.name || id} ${have}/${n}</span>`;
+      const h = have(+id);
+      return `<span class="need${h >= n ? '' : ' missing'}">${BLOCKS[id]?.name || id} ${h}/${n}</span>`;
     }).join('');
     b.innerHTML = `<span class="craft-ico" style="background-position:${armourInfo(r.out) || ITEM_BADGE[r.out] ? '0 0' : tileBg(BLOCK_TILE[r.out] ?? 3)};${armourInfo(r.out) || ITEM_BADGE[r.out] ? 'background-image:none' : ''}">${itemBadge(r.out)}<span class="count">${r.outCount > 1 ? r.outCount : ''}</span></span>` +
       `<span class="craft-main"><span class="craft-name">${BLOCKS[r.out]?.name || r.label}${r.outCount > 1 ? ' ×' + r.outCount : ''}</span>` +
       `<span class="craft-needs">${needsHtml}</span></span>`;
-    b.disabled = !craftable(r);
-    b.addEventListener('click', () => craftTimes(r, 1));
+    b.disabled = !ok;
+    b.title = `${r.label} — shift-click crafts max (${max})`;
+    b.addEventListener('click', (ev) => craftTimes(r, ev.shiftKey ? Infinity : 1));
     const bulk = document.createElement('button');
     bulk.className = 'craft-btn craft-bulk'; bulk.type = 'button';
     bulk.dataset.out = r.out; bulk.textContent = '×10';
     bulk.title = `Craft up to 10× (${r.label})`;
-    bulk.disabled = !craftable(r);
+    bulk.disabled = !ok;
     bulk.addEventListener('click', () => craftTimes(r, 10));
     row.append(b, bulk);
     return row;
@@ -5358,29 +5548,69 @@ function renderInventory() {
   // Minecraft: smelting needs a placed furnace — stand beside one
   // (within reach) or the rows stay disabled with the reason shown.
   const nearFurnace = furnaceNear();
+  // 137 fuel plan: coal/charcoal first (8 items each), a coal block
+  // only when the remainder is big enough to justify it (was: 9
+  // items burned a whole 64-item coal block), smelt everything the
+  // fuel covers in one click, XP scales per item like Minecraft.
+  const fuelPlan = (input) => {
+    let left = input; const use = [];
+    for (const [fid, per] of [[35, 8], [37, 8]]) {
+      if (left <= 0) break;
+      const n = Math.min(have(fid), Math.ceil(left / per));
+      if (n > 0) { use.push([fid, n]); left -= n * per; }
+    }
+    if (left >= 24 && have(195) > 0) {
+      const n = Math.min(have(195), Math.ceil(left / 64));
+      use.push([195, n]); left -= n * 64;
+    } else if (left > 0 && !use.length && have(195) > 0) {
+      use.push([195, 1]); left -= 64; // only fuel available
+    }
+    return { use, smelt: Math.min(input, input - Math.max(0, left)) };
+  };
   for (const r of [...SMELT].reverse().filter((r) => !q || r.label.toLowerCase().includes(q))) {
-    const fuelId = (invCount(r.in) > 8 && invCount(195) > 0) ? 195
-      : invCount(35) > 0 ? 35 : (invCount(37) > 0 ? 37 : (invCount(195) > 0 ? 195 : 0));
+    const plan = fuelPlan(have(r.in));
     const b = document.createElement('button');
     b.className = 'craft-btn'; b.type = 'button';
+    const fuelText = plan.use.length
+      ? plan.use.map(([fid, n]) => `${n}× ${BLOCKS[fid]?.name}`).join(' + ')
+      : 'needs coal/charcoal';
     b.innerHTML = `<span class="craft-ico" style="background-position:${tileBg(BLOCK_TILE[r.out] ?? 3)}"></span>` +
       `<span class="craft-main"><span class="craft-name">🔥 ${BLOCKS[r.out]?.name || r.label}</span>` +
-      `<span class="craft-needs"><span class="need${invCount(r.in) > 0 ? '' : ' missing'}">${BLOCKS[r.in]?.name || ''} ${invCount(r.in)}</span>` +
+      `<span class="craft-needs"><span class="need${have(r.in) > 0 ? '' : ' missing'}">${BLOCKS[r.in]?.name || ''} ${have(r.in)}</span>` +
+      `<span class="need${plan.use.length ? '' : ' missing'}">${fuelText}</span>` +
       `<span class="need${nearFurnace ? '' : ' missing'}">${nearFurnace ? 'furnace nearby' : 'stand beside a furnace'}</span></span></span>`;
-    b.disabled = !(nearFurnace && invCount(r.in) > 0 && fuelId);
+    b.disabled = !(nearFurnace && plan.smelt > 0);
     b.addEventListener('click', () => {
       if (!furnaceNear()) { addChatMessage('Voxemere', 'You need to stand beside a placed furnace to smelt.'); renderInventory(); return; }
-      const f = (invCount(r.in) > 8 && invCount(195) > 0) ? 195
-        : invCount(35) > 0 ? 35 : (invCount(37) > 0 ? 37 : 195);
-      const n = Math.min(f === 195 ? 64 : 8, invCount(r.in));
-      if (!n || invCount(f) < 1) return;
-      invAdd(r.in, -n); invAdd(f, -1);
-      const fitted = invAdd(r.out, n);
+      syncInv();
+      const live = fuelPlan(inventory.counts[r.in] || 0);
+      // fuelPlan reads the render snapshot; recompute against live counts
+      const liveHave = (id) => inventory.counts[id] || 0;
+      let left = liveHave(r.in); const use = [];
+      for (const [fid, per] of [[35, 8], [37, 8]]) {
+        if (left <= 0) break;
+        const n = Math.min(liveHave(fid), Math.ceil(left / per));
+        if (n > 0) { use.push([fid, n]); left -= n * per; } }
+      if (left >= 24 && liveHave(195) > 0) {
+        const n = Math.min(liveHave(195), Math.ceil(left / 64));
+        use.push([195, n]); left -= n * 64;
+      } else if (left > 0 && !use.length && liveHave(195) > 0) {
+        use.push([195, 1]); left -= 64; }
+      const n = Math.min(liveHave(r.in), liveHave(r.in) - Math.max(0, left));
+      if (!n || !use.length) { renderInventory(); return; }
+      invBatchDepth++;
+      let fitted;
+      try {
+        invAdd(r.in, -n);
+        for (const [fid, fn] of use) invAdd(fid, -fn);
+        fitted = invAdd(r.out, n);
+      } finally { invBatchDepth--; }
       if (fitted < n)
         spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, r.out, n - fitted, { pickupDelay: 1.2 });
-      gainXP(5); voxAudio.play?.('craft');
+      gainXP(Math.max(1, Math.round(n * 0.7))); // per-item smelt XP
+      voxAudio.play?.('craft');
       addChatMessage('Voxemere', `Smelted ${n}× ${BLOCKS[r.out].name}.`);
-      renderInventory(); renderHotbar();
+      invFlush();
     });
     list.append(b); // smelting after recipes (0.0.0.122: was burying crafting)
   }
@@ -5400,10 +5630,16 @@ function renderInventory() {
   inventoryPanel.classList.toggle('searching', !!q);
   const invHint = document.getElementById('inv-hint');
   if (invHint) invHint.textContent = !q
-    ? 'Tap a block, then tap a hotbar slot to move it there. Armour: tap a piece, then its armour slot. Offhand: tap a shield, then the OFFHAND slot (or press F in game to swap hands).'
+    ? 'Tap a stack to pick it up, tap again to place it. Right-click / long-press: pick half, place one. Double-click: gather all. Shift-click: quick-move. Armour/offhand: tap a piece, then its slot (F swaps hands in game).'
     : searchMatches
       ? `${searchMatches} match${searchMatches === 1 ? '' : 'es'} for “${q}”`
       : `No matches for “${q}”`;
+  { const chip = document.getElementById('inv-cursor');
+    if (chip) {
+      chip.classList.toggle('hidden', !invCursor);
+      if (invCursor) chip.textContent =
+        `${itemBadge(invCursor.slot.id) || '▦'} ${slotName(invCursor.slot)} ×${invCursor.slot.count}`;
+    } }
   const nm = document.getElementById('inv-avatar-name');
   if (nm) nm.textContent = myUsername || 'Player';
   const av = document.getElementById('inv-avatar');
@@ -5428,6 +5664,8 @@ function setInvTab(tab) {
   document.getElementById('inventory-grid')?.classList.toggle('hidden', tab === 'craft');
   document.getElementById('craft-list')?.classList.toggle('hidden', tab !== 'craft');
   document.getElementById('inv-search')?.classList.toggle('hidden', false); // search works in crafting too
+  document.getElementById('craftable-wrap')?.classList.toggle('hidden', tab !== 'craft');
+  if (tab !== 'items' && invCursor) returnCursor();
   renderInventory();
 }
 for (const t of ['items','craft','creative'])
@@ -5448,9 +5686,18 @@ function toggleInventory(force) {
     renderInventory(); document.exitPointerLock?.();
     // deferred so the opening E keystroke doesn't type into the search
     if (!isTouchDevice) setTimeout(() => si?.focus(), 0); }
-  else document.getElementById('inv-search')?.blur(); // hidden input must not eat E
+  else { document.getElementById('inv-search')?.blur(); // hidden input must not eat E
+    if (invCursor) returnCursor(); } // 137 never strand a held stack
 }
 document.getElementById('inventory-close').addEventListener('click', () => toggleInventory(false));
+document.getElementById('inv-sort')?.addEventListener('click', () => sortInventory());
+document.getElementById('craftable-only')?.addEventListener('change', () => renderInventory());
+// Cursor chip follows the pointer while a stack is held.
+inventoryPanel?.addEventListener('pointermove', (e) => {
+  const chip = document.getElementById('inv-cursor');
+  if (chip && invCursor) { chip.style.left = (e.clientX + 14) + 'px';
+    chip.style.top = (e.clientY + 10) + 'px'; }
+});
 
 // Inventory drag-and-drop (pointer) alongside tap-to-pick.
 {
@@ -5484,10 +5731,11 @@ document.getElementById('inventory-close').addEventListener('click', () => toggl
     if(!wasDrag) return; // tap handled by click
     const under = document.elementFromPoint(e.clientX,e.clientY)
       ?.closest?.('.inv-slot[data-slot],.inv-slot[data-armour-slot],.inv-slot[data-offhand]');
+    window.__voxSuppressInvClickUntil = performance.now() + 350; // 137
     if(under && from!==-1){
       const i = under.dataset.slot!==undefined ? +under.dataset.slot
         : under.dataset.armourSlot!==undefined ? 'a' + under.dataset.armourSlot : 'off';
-      invPicked=null;
+      if (invCursor) returnCursor();
       if (swapRefs(from, i)) {
         if (typeof i === 'number' && i >= 27) inventory.selected = i - 27;
         renderHotbar(); renderInventory(); voxAudio.play?.('click');
@@ -5796,18 +6044,30 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
     if (idx < 0) idx = 0;
     removeDrop(drops[idx]);
   }
-  const tile = BLOCK_TILE[id] ?? 3;
-  const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
-  tex.repeat.set(1/4, 1/5); tex.offset.set((tile%4)/4, 1-(Math.floor(tile/4)+1)/5);
-  tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.28,0.28,0.28),
-    new THREE.MeshLambertMaterial(armourInfo(id)
-      ? { color: armourColour(id), emissive: armourColour(id),
-          emissiveIntensity: 0.35 }
-      : FISH_TINT[id]
-      ? { color: FISH_TINT[id], emissive: FISH_TINT[id], emissiveIntensity: 0.22 }
-      : { map: tex, emissive: id===20||id===22 ? 0xff4400 : 0x000000, emissiveIntensity: 0.8 }));
-  mesh.castShadow = true;
+  // 137: gear/food drops use the real held model (a dropped sword
+  // used to be a grass-tile cube); blocks stay mini cubes, with
+  // extra offset copies for bigger stacks like Minecraft.
+  let mesh;
+  if (TOOL_INFO[id] || id === 38 || id === 80 || id === 201 || id === 202 ||
+      id === 204 || armourInfo(id) || FOOD_VALUES[id] || id === 59) {
+    mesh = tpBuildHeld(id);
+    mesh.scale.multiplyScalar(0.62);
+    mesh.rotation.set(0, 0, 0);
+  } else {
+    mesh = new THREE.Group();
+    const tile = BLOCK_TILE[id] ?? 3;
+    const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
+    tex.repeat.set(1/4, 1/5); tex.offset.set((tile%4)/4, 1-(Math.floor(tile/4)+1)/5);
+    tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshLambertMaterial({ map: tex,
+      emissive: id === 20 || id === 22 ? 0xff4400 : 0x000000, emissiveIntensity: 0.8 });
+    const copies = count >= 33 ? 3 : count >= 9 ? 2 : 1;
+    for (let ci = 0; ci < copies; ci++) {
+      const cube = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), mat);
+      cube.position.set((ci - (copies - 1) / 2) * 0.16, ci * 0.05, (ci % 2) * 0.1 - 0.05);
+      cube.castShadow = true; mesh.add(cube);
+    }
+  }
   const pos = new THREE.Vector3(x, y, z);
   mesh.position.copy(pos); scene.add(mesh);
   const d = { uid: opts.uid || `${owner}:drop${++dropSeq}-${Date.now().toString(36)}`,
@@ -5821,17 +6081,28 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   return d;
 }
 function removeDropMesh(d) {
-  scene.remove(d.mesh); d.mesh.geometry.dispose();
-  d.mesh.material.map?.dispose(); d.mesh.material.dispose();
+  scene.remove(d.mesh);
+  d.mesh.traverse((o) => { o.geometry?.dispose();
+    for (const m of (Array.isArray(o.material) ? o.material : [o.material]))
+      { m?.map?.dispose(); m?.dispose(); } });
 }
+let dropMergeAt = 0;
 function updateDrops(dt) {
   const dropTotalBefore = drops.reduce((a, d) => a + d.count, 0);
+  // 137: the pairwise merge scan was O(n^2) every frame with two
+  // JSON.stringify compares per pair (128 drops = ~8k pairs/frame).
+  // Merge checks now run 4x/s with cheap prechecks first.
+  const mergeTick = performance.now() >= dropMergeAt;
+  if (mergeTick) dropMergeAt = performance.now() + 250;
   for (let i = drops.length - 1; i >= 0; i--) {
     const d = drops[i]; d.age += dt; d.life -= dt;
-    // merge nearby same item
-    for (let j = drops.length - 1; j > i; j--) {
+    for (let j = mergeTick ? drops.length - 1 : i; j > i; j--) {
       const o = drops[j];
-      if (o.owner === d.owner && o.id === d.id && (o.dur ?? null) === (d.dur ?? null) && enchEqual(o.ench, d.ench) && (o.name || null) === (d.name || null) && mapEqual(o.map, d.map) && d.count < stackMax(d.id) && d.age > (d.pickupDelay ?? 0.4) && o.age > (o.pickupDelay ?? 0.4) && d.pos.distanceTo(o.pos) < 1.2) {
+      if (o.id !== d.id || o.owner !== d.owner || d.count >= stackMax(d.id) ||
+          d.age <= (d.pickupDelay ?? 0.4) || o.age <= (o.pickupDelay ?? 0.4)) continue;
+      const mdx = o.pos.x - d.pos.x, mdy = o.pos.y - d.pos.y, mdz = o.pos.z - d.pos.z;
+      if (mdx * mdx + mdy * mdy + mdz * mdz >= 1.44) continue;
+      if ((o.dur ?? null) === (d.dur ?? null) && enchEqual(o.ench, d.ench) && (o.name || null) === (d.name || null) && mapEqual(o.map, d.map)) {
         const take = Math.min(stackMax(d.id) - d.count, o.count); d.count += take; o.count -= take;
         if (o.important) d.important = true;
         d.life = Math.max(d.life, o.life);
@@ -5852,8 +6123,17 @@ function updateDrops(dt) {
     const dropInWater = oceanDrop || Boolean(world?.isWater?.(d.pos.x, d.pos.y, d.pos.z));
     // Floor BELOW the drop (groundHeight is the canopy/roof top and
     // teleported drops under trees onto the leaves).
-    const ground = world?.floorHeight
-      ? world.floorHeight(d.pos.x, d.pos.y - 0.2, d.pos.z) + 1.22 : 0.22;
+    // 137 settled drops reuse their floor for 1s (column scan was
+    // per-drop per-frame); a mined support still drops them within 1s.
+    let ground;
+    if (d.settledSynced && d._groundY !== undefined &&
+        performance.now() - (d._groundAt || 0) < 1000 && !dropInWater)
+      ground = d._groundY;
+    else {
+      ground = world?.floorHeight
+        ? world.floorHeight(d.pos.x, d.pos.y - 0.2, d.pos.z) + 1.22 : 0.22;
+      d._groundY = ground; d._groundAt = performance.now();
+    }
     if (dropInWater) {
       d.vel.y += (1.6 - d.vel.y) * (1 - Math.exp(-3 * dt)); // float up
       d.vel.x *= 1 - 2.2*dt; d.vel.z *= 1 - 2.2*dt;
@@ -5966,7 +6246,8 @@ window.VoxDrops = { dropHeld: () => dropHeld(false), sprinting: () => doubleWSpr
   snapshot: () => drops.filter(dropIsMine).slice(0, 128).map(dropPayload),
   applySnapshot: (list) => { for (const it of (Array.isArray(list) ? list.slice(0, 128) : []))
     onRemoteDrop({ kind: 'spawn', ...it }); },
-  list: () => drops.map((d) => ({ uid: d.uid, owner: d.owner, id: d.id, count: d.count, dur: d.dur ?? null, ench: d.ench || null, name: d.name || null, map: d.map || null })) };
+  list: () => drops.map((d) => ({ uid: d.uid, owner: d.owner, id: d.id, count: d.count, dur: d.dur ?? null, ench: d.ench || null, name: d.name || null, map: d.map || null,
+    parts: (() => { let n = 0; d.mesh.traverse((o) => { if (o.isMesh) n++; }); return n; })() })) };
 function dropHeld(all = false) { // Minecraft Q / Ctrl+Q
   if (!started || inventoryOpen) return false;
   const idx = 27 + inventory.selected, slot = inventory.slots[idx];
@@ -7353,9 +7634,9 @@ function renderChest() {
 }
 // Move a stack between two slot arrays, merging onto same-id stacks
 // first; damaged tools/armour never merge. Returns items moved.
-function transferStack(from, fi, to) {
+function transferStack(from, fi, to, maxMove = Infinity) {
   const s = from[fi]; if (!s) return 0;
-  let left = s.count;
+  let left = Math.min(s.count, maxMove); // 137 right-click = half
   if (!itemMaxDur(s.id) && !s.ench && !s.name && !s.map) {
     for (const t of to) {
       if (!left) break;
@@ -7368,12 +7649,15 @@ function transferStack(from, fi, to) {
   for (let i = 0; i < to.length && left > 0; i++) {
     if (!to[i]) {
       const take = Math.min(stackMax(s.id), left);
-      to[i] = cleanSlot({ id: s.id, count: take, dur: s.dur, ench: s.ench, name: s.name, map: s.map });
+      const placed = cleanSlot({ id: s.id, count: take, dur: s.dur, ench: s.ench, name: s.name, map: s.map });
+      if (!placed) break; // never vanish a stack into a null slot
+      to[i] = placed;
       left -= take;
     }
   }
-  const moved = s.count - left;
-  from[fi] = left > 0 ? { ...s, count: left } : null;
+  const moved = Math.min(s.count, maxMove) - left;
+  const remain = s.count - moved;
+  from[fi] = remain > 0 ? { ...s, count: remain } : null;
   return moved;
 }
 function openChest(hit) {
@@ -7407,46 +7691,63 @@ function openChest(hit) {
       #chest-panel p{margin:8px 0 4px}
       </style>
       <div class="chest-card"><h3><span id="chest-title">🧰 Chest</span> <button id="chest-close" aria-label="Close chest">✕</button></h3>
+      <div style="display:flex;gap:6px;margin:0 0 8px">
+        <button id="chest-take-all" type="button">Take all</button>
+        <button id="chest-put-all" type="button">Put all (pack)</button></div>
       <div class="chest-grid" id="chest-grid"></div>
-      <p>Inventory — tap a stack to move it</p>
+      <p>Inventory — tap a stack to move it, right-click moves half</p>
       <div class="chest-grid" id="chest-inv-grid"></div></div>`;
     document.body.appendChild(d);
     chestState.panel = d;
-    d.addEventListener('click', (e) => {
-      if (e.target.id === 'chest-close' || e.target === d) { closeChest(); return; }
-      const btn = e.target.closest?.('.chest-slot'); if (!btn || !chestState.open) return;
+    const chestAct = (act, kind, i, half) => {
+      if (!chestState.open) return;
       const { x, y, z } = chestState.open;
       if (window.VoxGame?.isDead?.() || world.getBlock(x, y, z) !== chestState.open.block ||
           Math.hypot(x + .5 - player.pos.x, y + .5 - player.pos.y, z + .5 - player.pos.z) > 6) {
         closeChest(); return; // walked away / died / chest gone: no ghost looting
       }
-      if (chestState.open.ender) {
-        // Personal store: transfer + flush player state, no broadcast.
-        const movedE = btn.dataset.kind === 'chest'
-          ? transferStack(enderSlots, +btn.dataset.i, inventory.slots)
-          : transferStack(inventory.slots, +btn.dataset.i, enderSlots);
-        if (!movedE) { voxAudio.play?.('error'); return; }
-        voxAudio.play?.('click');
+      const ender = chestState.open.ender;
+      const slots = ender ? enderSlots : getChest(x, y, z);
+      const before = slots.map((s) => (s ? { ...s } : null));
+      const baseRev = Number(chestRevs[chestKey(x, y, z)]) || 0;
+      let moved = 0;
+      if (act === 'take-all') {
+        for (let ci = 0; ci < 27; ci++) moved += transferStack(slots, ci, inventory.slots);
+      } else if (act === 'put-all') { // main pack only, hotbar stays
+        for (let ci = 0; ci < 27; ci++) moved += transferStack(inventory.slots, ci, slots);
+      } else {
+        const src = kind === 'chest' ? slots : inventory.slots;
+        const dst = kind === 'chest' ? inventory.slots : slots;
+        const maxMove = half && src[i] ? Math.ceil(src[i].count / 2) : Infinity;
+        moved = transferStack(src, i, dst, maxMove);
+      }
+      if (!moved) { voxAudio.play?.('error'); return; }
+      voxAudio.play?.('click');
+      if (ender) {
         syncInv(); saveInventory(); savePlayerState();
         renderHotbar(); renderInventory(); renderChest();
         return;
       }
-      const slots = getChest(x, y, z);
-      const before = slots.map((s) => (s ? { ...s } : null));
-      const baseRev = Number(chestRevs[chestKey(x, y, z)]) || 0;
-      const moved = btn.dataset.kind === 'chest'
-        ? transferStack(slots, +btn.dataset.i, inventory.slots)
-        : transferStack(inventory.slots, +btn.dataset.i, slots);
-      if (!moved) { voxAudio.play?.('error'); return; }
-      voxAudio.play?.('click');
       const changes = [];
-      for (let i = 0; i < 27; i++)
-        if (!slotEq(before[i], slots[i]))
-          changes.push({ i, before: before[i], after: slots[i] ? { ...slots[i] } : null });
+      for (let ci = 0; ci < 27; ci++)
+        if (!slotEq(before[ci], slots[ci]))
+          changes.push({ i: ci, before: before[ci], after: slots[ci] ? { ...slots[ci] } : null });
       if (!slots.some(Boolean)) delete chests[chestKey(x, y, z)];
       saveChests(); broadcastChest(x, y, z, { baseRev, changes });
-      syncInv(); saveInventory(); savePlayerState(); // flush: quick restart must not revert the transfer
+      syncInv(); saveInventory(); savePlayerState();
       renderHotbar(); renderInventory(); renderChest();
+    };
+    d.addEventListener('click', (e) => {
+      if (e.target.id === 'chest-close' || e.target === d) { closeChest(); return; }
+      if (e.target.id === 'chest-take-all') { chestAct('take-all'); return; }
+      if (e.target.id === 'chest-put-all') { chestAct('put-all'); return; }
+      const btn = e.target.closest?.('.chest-slot'); if (!btn) return;
+      chestAct('one', btn.dataset.kind, +btn.dataset.i, false);
+    });
+    d.addEventListener('contextmenu', (e) => {
+      const btn = e.target.closest?.('.chest-slot'); if (!btn) return;
+      e.preventDefault();
+      chestAct('one', btn.dataset.kind, +btn.dataset.i, true);
     });
   }
   chestState.open = { x: hit.x, y: hit.y, z: hit.z, block: hit.block,
@@ -8858,8 +9159,9 @@ function makeMobMeshBase(type, profession) {
     const dark = new THREE.MeshLambertMaterial({ color: 0x2b2320 });
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.4, 0.55), white);
     body.position.y = 0.42; body.rotation.x = -0.25; body.castShadow = true; g.add(body);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.34, 0.1), white);
-    tail.position.set(0, 0.62, -0.3); tail.rotation.x = -0.7; g.add(tail);
+    const tail = new THREE.Group(); tail.position.set(0, 0.52, -0.26);
+    const tailM = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.34, 0.1), white);
+    tailM.position.y = 0.14; tail.add(tailM); tail.rotation.x = -0.7; g.add(tail);
     const wings = [];
     for (const sx of [-1, 1]) {
       const wing = new THREE.Group(); wing.position.set(sx * 0.21, 0.52, 0.02);
@@ -8886,7 +9188,7 @@ function makeMobMeshBase(type, profession) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.24, 0.06), orange);
       m.position.y = -0.12; leg.add(m); g.add(leg); legs.push(leg);
     }
-    return { group: g, body, head, cap: null, legs, wings, woolMat: white, bodyY: 0.42 };
+    return { group: g, body, head, cap: null, legs, wings, tail, woolMat: white, bodyY: 0.42, headY: head.position.y };
   }
   if (type === 'pig' || type === 'cow') {
     const cow = type === 'cow';
@@ -8919,19 +9221,22 @@ function makeMobMeshBase(type, profession) {
         horn.position.set(sx * 0.26, 0.32, 0); horn.rotation.z = sx * -0.35; head.add(horn); }
     }
     g.add(head);
-    if (cow) { const tail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.62, 0.07), mainMat);
-      tail.position.set(0, bodyY + 0.05, -0.62); tail.rotation.x = 0.25; g.add(tail);
+    let tail = null;
+    if (cow) { tail = new THREE.Group(); tail.position.set(0, bodyY + 0.3, -0.6);
+      const tailM = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.62, 0.07), mainMat);
+      tailM.position.y = -0.28; tail.add(tailM); tail.rotation.x = 0.25; g.add(tail);
       const tuft = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.18, 0.13), darkMat);
-      tuft.position.set(0, bodyY - 0.3, -0.7); g.add(tuft); }
-    if (!cow) { const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.06), paleMat);
-      tail.position.set(0, bodyY + 0.18, -0.52); tail.rotation.x = 0.7; g.add(tail); }
+      tuft.position.set(0, -0.58, -0.06); tail.add(tuft); }
+    if (!cow) { tail = new THREE.Group(); tail.position.set(0, bodyY + 0.2, -0.5);
+      const tailM = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.06), paleMat);
+      tailM.position.y = 0.08; tail.add(tailM); tail.rotation.x = 0.7; g.add(tail); }
     const legs = [], legH = cow ? 0.62 : 0.4;
     for (const [lx, lz] of [[-0.26, 0.38], [0.26, 0.38], [-0.26, -0.38], [0.26, -0.38]]) {
       const leg = new THREE.Group(); leg.position.set(lx, legH, lz);
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.18, legH, 0.18), cow ? paleMat : mainMat);
       m.position.y = -legH / 2; m.castShadow = true; leg.add(m); g.add(leg); legs.push(leg);
     }
-    return { group: g, body, head, cap: null, legs, woolMat: mainMat, bodyY };
+    return { group: g, body, head, cap: null, legs, tail, woolMat: mainMat, bodyY, headY: head.position.y };
   }
   if (type === 'skeleton') { // original box skeleton: skull, ribs, bow
     const g = new THREE.Group();
@@ -8984,7 +9289,7 @@ function makeMobMeshBase(type, profession) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.82, 0.13), bone);
       m.position.y = -0.41; m.castShadow = true; leg.add(m); g.add(leg); legs.push(leg);
     }
-    return { group: g, body, head, cap: null, legs, arms, woolMat: bone, bodyY: 1.12 };
+    return { group: g, body, head, cap: null, legs, arms, woolMat: bone, bodyY: 1.12, headY: head.position.y };
   }
   if (type === 'spider') { // original box spider: two body segments, red eyes, 8 legs
     const g = new THREE.Group();
@@ -9020,9 +9325,10 @@ function makeMobMeshBase(type, profession) {
       lower.position.set(sx * 0.62, -0.22, 0); lower.rotation.z = sx * -0.35;
       leg.add(lower);
       leg.rotation.y = sx * (0.55 - i * 0.36); // splayed front-to-back
+      leg.userData.baseY = leg.rotation.y; leg.userData.side = sx;
       g.add(leg); legs.push(leg);
     }
-    return { group: g, body, head, cap: null, legs, woolMat: dark, bodyY: 0.55 };
+    return { group: g, body, head, cap: null, legs, woolMat: dark, bodyY: 0.55, headY: head.position.y };
   }
   if (type === 'creeper') { // original box creeper: mottled green, sad face, no arms
     const g = new THREE.Group();
@@ -9057,7 +9363,7 @@ function makeMobMeshBase(type, profession) {
       m.position.y = -0.22; m.castShadow = true; leg.add(m); g.add(leg); legs.push(leg);
     }
     return { group: g, body, head, cap: null, legs, woolMat: green,
-      mats: [green, darkGreen, pale], bodyY: 0.82 };
+      mats: [green, darkGreen, pale], bodyY: 0.82, headY: head.position.y };
   }
   if (type === 'enderman') { // original box enderman: tall black, long limbs, purple eyes
     const g = new THREE.Group();
@@ -9092,7 +9398,7 @@ function makeMobMeshBase(type, profession) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.48, 0.15), black);
       m.position.y = -0.74; m.castShadow = true; leg.add(m); g.add(leg); legs.push(leg);
     }
-    return { group: g, body, head, cap: null, legs, arms, woolMat: black, bodyY: 1.95 };
+    return { group: g, body, head, cap: null, legs, arms, woolMat: black, bodyY: 1.95, headY: head.position.y };
   }
   if (type === 'villager') { // original box villager: profession robe, big nose, crossed arms
     const g = new THREE.Group();
@@ -9150,7 +9456,7 @@ function makeMobMeshBase(type, profession) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.52, 0.19), robeDark);
       m.position.y = -0.26; m.castShadow = true; leg.add(m); g.add(leg); legs.push(leg);
     }
-    return { group: g, body, head, cap: null, legs, arms, woolMat: robe, bodyY: 0.98 };
+    return { group: g, body, head, cap: null, legs, arms, woolMat: robe, bodyY: 0.98, headY: head.position.y };
   }
   if (type === 'zombie') { // original box zombie: green skin, teal shirt, arms out
     const g = new THREE.Group();
@@ -9183,7 +9489,7 @@ function makeMobMeshBase(type, profession) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.72, 0.2), pants);
       m.position.y = -0.36; m.castShadow = true; leg.add(m); g.add(leg); legs.push(leg);
     }
-    return { group: g, body, head, cap: null, legs, arms, woolMat: skin, bodyY: 1.08 };
+    return { group: g, body, head, cap: null, legs, arms, woolMat: skin, bodyY: 1.08, headY: head.position.y };
   }
   return makeSheepMesh();
 }
@@ -9216,11 +9522,14 @@ function makeSheepMesh() {
     const m = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.52, 0.17), skinMat);
     m.position.y = -0.26; m.castShadow = true; leg.add(m); g.add(leg); legs.push(leg);
   }
+  const tail = new THREE.Group(); tail.position.set(0, 0.95, -0.55);
+  const tailM = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.16), woolMat);
+  tailM.position.y = -0.14; tail.add(tailM); tail.rotation.x = 0.35; g.add(tail);
   const woolPuffs = [];
   for (const [x, y, z, sc] of [[0, 1.14, 0.1, 0.62], [-0.3, 0.95, -0.25, 0.45], [0.3, 0.95, 0.3, 0.45], [0, 0.9, -0.52, 0.5]]) {
     const puff = new THREE.Mesh(new THREE.BoxGeometry(sc, sc * 0.7, sc), woolMat);
     puff.position.set(x, y, z); puff.castShadow = true; g.add(puff); woolPuffs.push(puff); }
-  return { group: g, body, head, cap, legs, woolMat, bodyY: 0.78, woolPuffs };
+  return { group: g, body, head, cap, legs, tail, woolMat, bodyY: 0.78, headY: head.position.y, woolPuffs };
 }
 function spawnSheep(x, y, z, opts = {}) {
   const type = MOB_TYPES[opts.type] ? opts.type : 'sheep';
@@ -9649,8 +9958,13 @@ function teleportEnderman(sh, near = null) {
   return false;
 }
 function flashSheep(sh) {
-  sh.mesh.woolMat.emissive?.setHex(0xaa2222);
-  setTimeout(() => sh.mesh.woolMat.emissive?.setHex(0x000000), 180);
+  const m = sh.mesh.woolMat;
+  if (!m?.emissive) return;
+  if (sh._flashPrev === undefined) sh._flashPrev = m.emissive.getHex();
+  m.emissive.setHex(0xaa2222);
+  clearTimeout(sh._flashTimer);
+  sh._flashTimer = setTimeout(() => {
+    m.emissive.setHex(sh._flashPrev ?? 0x000000); sh._flashPrev = undefined; }, 180);
 }
 // Loot belongs to the player who killed/sheared, not the sheep's
 // owner (audit 0.0.0.67): drops are client-local, so a remote actor
@@ -10453,7 +10767,26 @@ function updateSheep(dt) {
     updateSheep.villagerSaveAt = now; retryPendingMobs();
     saveVillagers(); saveNamedMobs(); saveBoats(); // keep positions fresh
   }
-  for (const sh of [...sheepFlock.values()]) {
+  // 137 mob-mob separation: owned mobs ease apart instead of
+  // stacking inside each other (pairwise, flock is capped ~18).
+  { const owned = [];
+    for (const sh of sheepFlock.values())
+      if (isMineId(sh.owner) && !sh.dying) owned.push(sh);
+    for (let i = 0; i < owned.length; i++) for (let j = i + 1; j < owned.length; j++) {
+      const a = owned[i], b = owned[j];
+      if (Math.abs(a.pos.y - b.pos.y) > 1.6) continue;
+      const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z;
+      const minD = ((MOB_TYPES[a.type].hw || 0.3) + (MOB_TYPES[b.type].hw || 0.3)) *
+        (a.baby || b.baby ? 0.75 : 1) + 0.12;
+      const d2 = dx * dx + dz * dz;
+      if (d2 > 0.0001 && d2 < minD * minD) {
+        const d = Math.sqrt(d2), push = (minD - d) / d * Math.min(1, dt * 5) * 0.5;
+        a.pos.x -= dx * push; a.pos.z -= dz * push;
+        b.pos.x += dx * push; b.pos.z += dz * push;
+      } else if (d2 <= 0.0001) { a.pos.x -= dt * 0.4; b.pos.x += dt * 0.4; }
+    } }
+  const flockSnapshot = [...sheepFlock.values()];
+  for (const sh of flockSnapshot) {
     if (sh.dying) { const k = Math.min(1, (now - sh.dying) / 650);
       sh.mesh.group.rotation.z = k * k * Math.PI / 2;
       sh.mesh.group.position.set(sh.pos.x, sh.pos.y + Math.sin(k * Math.PI) * 0.12 - k * 0.08, sh.pos.z);
@@ -10463,9 +10796,15 @@ function updateSheep(dt) {
     if (!isMineId(sh.owner)) { // remote: interpolate, expire if owner vanished
       if (now - sh.lastSeen > 8000) { removeSheep(sh); continue; }
       const k = 1 - Math.exp(-8 * dt);
+      const px = sh.pos.x, pz = sh.pos.z;
       sh.pos.lerp(sh.targetPos, k);
       sh.yaw += (((sh.targetYaw - sh.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * k;
-      if (distP < 48 && (distP < 25 || (now / 50 | 0) % 3 === 0)) animateSheep(sh, dt, now, sh.moving ? 1 : 0);
+      // 137: leg speed from measured movement (was binary 1/0, so
+      // remote mobs legged at one speed then snapped still).
+      const rSpeed = dt > 0 ? Math.hypot(sh.pos.x - px, sh.pos.z - pz) / dt : 0;
+      sh._rSpeed = (sh._rSpeed || 0) + (Math.min(4, rSpeed) - (sh._rSpeed || 0)) * Math.min(1, dt * 6);
+      if (distP < 48 && (distP < 25 || (now / 50 | 0) % 3 === 0)) animateSheep(sh, dt, now, sh._rSpeed);
+      else sh.mesh.group.position.copy(sh.pos);
       sh.mesh.group.visible = distP < 64;
       continue;
     }
@@ -10592,11 +10931,12 @@ function updateSheep(dt) {
         }
         if (now > (sh.aggroUntil || 0)) {
           enderCalm = true;
-          if (started && !creativeMode && !window.VoxGame?.isDead?.() &&
+          if (started && now > (sh._stareAt || 0) && !creativeMode && !window.VoxGame?.isDead?.() &&
               window.VoxGame?.gamemode?.() !== 'spectator') {
             const eye = eyePos(), dir = lookDir();
             const dx = sh.pos.x - eye.x, dy = (sh.pos.y + 2.68) - eye.y, dz = sh.pos.z - eye.z;
             const d = Math.hypot(dx, dy, dz);
+            sh._stareAt = now + 120; // 137 throttle the stare raycast
             if (d > 0.1 && d < 64 &&
                 (dir.x * dx + dir.y * dy + dir.z * dz) / d > 0.985) {
               const wall = world?.raycastBlock?.(eye,
@@ -10634,8 +10974,10 @@ function updateSheep(dt) {
           const dyC = Math.abs(zombieTgt.pos.y - sh.pos.y);
           // No fusing through walls (Minecraft): it needs line of
           // sight to start, and losing sight defuses it.
-          const seesTarget = zombieTgt.d < 1.7 || explosionExposure(sh.pos.x, sh.pos.y + 0.9, sh.pos.z,
-            zombieTgt.pos.x, zombieTgt.pos.y, zombieTgt.pos.z, 1.8) > 0; // point-blank always fuses
+          if (now > (sh._losAt || 0)) { sh._losAt = now + 160; // 137 cached LOS
+            sh._los = explosionExposure(sh.pos.x, sh.pos.y + 0.9, sh.pos.z,
+              zombieTgt.pos.x, zombieTgt.pos.y, zombieTgt.pos.z, 1.8) > 0; }
+          const seesTarget = zombieTgt.d < 1.7 || sh._los; // point-blank always fuses
           if (!sh.fuse && zombieTgt.d < 3 && dyC < 2.2 && seesTarget) {
             sh.fuse = now + 1500;
             if (distP < 28) voxAudio.play?.('creeperfuse');
@@ -10663,6 +11005,17 @@ function updateSheep(dt) {
         if (sh.state === 'chase') { sh.state = 'idle'; sh.stateUntil = now; } }
     }
     if (now > sh.stateUntil && sh.state !== 'love' && sh.state !== 'follow' && sh.state !== 'chase') {
+      if (sh.state === 'graze' && sh.type === 'sheep' && !sh.baby) {
+        // 137 Minecraft: grazing sheep eat the grass block under
+        // them (turns to dirt) and regrow their wool.
+        const gx = Math.floor(sh.pos.x), gy = Math.floor(sh.pos.y) - 1, gz = Math.floor(sh.pos.z);
+        if (world?.getBlock?.(gx, gy, gz) === 1 && Math.random() < 0.65) {
+          world.setBlock(gx, gy, gz, 2, { broadcast: true });
+          if (sh.sheared) { sh.sheared = false; sh.regrowAt = 0;
+            applyShearedVisual(sh); sheepBroadcast('state', sh); }
+          spawnParticles(gx, gy + 1, gz, 6);
+        }
+      }
       const roll = Math.random();
       sh.state = roll < 0.45 ? 'walk' : roll < 0.75 && !MOB_TYPES[sh.type].hostile && sh.type !== 'villager' ? 'graze' : 'idle';
       if (sh.state === 'walk') sh.yaw = Math.random() * Math.PI * 2;
@@ -10811,31 +11164,40 @@ function updateSheep(dt) {
     window.VoxHandles?.broadcast?.('mob', { kind: 'flock', sheep: flockSync });
 }
 function animateSheep(sh, dt, now, speed) {
-  sh.phase += dt * speed * (sh.type === 'chicken' ? 7.5 : 4.4); // stride tied to distance travelled
-  const swing = speed > 0 ? Math.sin(sh.phase) * 0.7 : 0; // 0.7 rad leg swing
-  if (sh.type === 'spider') { // 8 legs: phase-offset pairs, 22.92deg lift (Education spider.walk)
-    sh.mesh.legs.forEach((leg, i) => { const pair=Math.floor(i/2), side=i%2?1:-1;
-      leg.rotation.y = side*-Math.abs(Math.cos(sh.phase*2+pair*Math.PI/2))*.4*(speed>0?1:0);
-      leg.rotation.z = side*Math.abs(Math.sin(sh.phase+pair*Math.PI/2))*.4*(speed>0?1:0);
+  // 137: stride amplitude eases in/out (legs used to snap straight
+  // the frame speed hit 0) and scales with actual speed.
+  const targetAmp = speed > 0 ? Math.min(1, 0.35 + speed / 3.2) : 0;
+  sh._amp = (sh._amp || 0) + (targetAmp - (sh._amp || 0)) * Math.min(1, dt * 7);
+  sh.phase += dt * Math.max(speed, sh._amp * 1.4) * (sh.type === 'chicken' ? 7.5 : 4.4);
+  const swing = Math.sin(sh.phase) * 0.7 * sh._amp;
+  if (sh.type === 'spider') { // 8 legs: splayed base yaw + phase-offset gait
+    sh.mesh.legs.forEach((leg, i) => { const pair = Math.floor(i / 2), side = leg.userData.side || 1;
+      leg.rotation.y = (leg.userData.baseY || 0) +
+        side * -Math.abs(Math.cos(sh.phase * 2 + pair * Math.PI / 2)) * .28 * sh._amp;
+      leg.rotation.z = side * Math.abs(Math.sin(sh.phase + pair * Math.PI / 2)) * .35 * sh._amp;
       leg.rotation.x = (i % 2 ? -swing : swing) * 0.35; });
     sh.mesh.head.rotation.x = Math.sin(now * 0.002 + sh.phase) * 0.06;
   } else if (sh.type === 'zombie' || sh.type === 'skeleton' || sh.type === 'enderman' || sh.type === 'villager') {
-    const legAmp = 0.7; sh.mesh.legs[0].rotation.x = Math.sin(sh.phase)*legAmp*(speed>0?1:0); sh.mesh.legs[1].rotation.x = -Math.sin(sh.phase)*legAmp*(speed>0?1:0);
+    sh.mesh.legs[0].rotation.x = swing; sh.mesh.legs[1].rotation.x = -swing;
     const sw = sh.swingAt && now - sh.swingAt < 350
       ? Math.sin((now - sh.swingAt) / 350 * Math.PI) * 0.7 : 0;
     if (sh.mesh.arms && sh.type === 'skeleton') {
-      // Bow arm extended, draw arm pulls back just before a shot.
-      sh.mesh.arms[0].rotation.x = -1.57; // bow arm straight
-      sh.mesh.arms[1].rotation.x = -2.2 - sw * 0.3; // draw to cheek
+      // Bow arm straight at the target; draw arm pulled back to the
+      // cheek (was rotated up past vertical, reading as a wave).
+      sh.mesh.arms[0].rotation.set(-1.57, 0, 0.08);
+      sh.mesh.arms[1].rotation.set(-1.05 - sw * 0.25, 0, 0.55);
     } else if (sh.type === 'enderman' && sh.mesh.arms) {
-      // Arms hang and swing; raised + shaking while aggro (Minecraft).
       const aggro = sh.state === 'chase';
-      sh.mesh.arms[0].rotation.x = aggro ? -0.7 - sw + Math.sin(now * 0.09) * 0.18 : swing * 0.5; sh.mesh.head.rotation.z = aggro ? Math.sin(now*0.11)*0.08 : 0; // aggro shake
+      sh.mesh.arms[0].rotation.x = aggro ? -0.7 - sw + Math.sin(now * 0.09) * 0.18 : swing * 0.5;
+      sh.mesh.head.rotation.z = aggro ? Math.sin(now * 0.11) * 0.08 : 0;
       sh.mesh.arms[1].rotation.x = aggro ? -0.7 - sw - Math.sin(now * 0.05) * 0.12 : -swing * 0.7;
     } else if (sh.type === 'villager') {
-      // arms are static folded meshes (Minecraft); nothing to swing
-    } else if (sh.mesh.arms) for (const arm of sh.mesh.arms)
-      arm.rotation.x = -1.45 - sw + (speed > 0 ? Math.sin(sh.phase) * 0.08 : 0);
+      // folded arms are static meshes; body sway below gives life
+      sh.mesh.body.rotation.z = Math.sin(now * 0.0016 + sh.phase) * 0.03;
+    } else if (sh.mesh.arms) { // zombie: alternating reach, not a plank
+      sh.mesh.arms[0].rotation.x = -1.45 - sw + Math.sin(sh.phase) * 0.16 * sh._amp;
+      sh.mesh.arms[1].rotation.x = -1.45 - sw - Math.sin(sh.phase) * 0.16 * sh._amp;
+    }
   } else if (sh.mesh.legs.length === 2) { // chicken
     sh.mesh.legs[0].rotation.x = swing; sh.mesh.legs[1].rotation.x = -swing;
   } else {
@@ -10846,23 +11208,55 @@ function animateSheep(sh, dt, now, speed) {
     const flap = sh.vel.y < -0.5 ? Math.sin(now * 0.03) * 0.9 : 0.08;
     sh.mesh.wings[0].rotation.z = flap; sh.mesh.wings[1].rotation.z = -flap;
   }
-  if (sh.type === 'creeper' && sh.mesh.mats) { // fuse flash + swell (Minecraft)
+  if (sh.mesh.tail) { // tail wag: faster in love mode / when tempted
+    const excited = sh.loveUntil > now || sh.state === 'follow';
+    sh.mesh.tail.rotation.z = Math.sin(now * (excited ? 0.02 : 0.006) + sh.phase) *
+      (excited ? 0.55 : 0.22);
+  }
+  if (sh.type === 'creeper' && sh.mesh.mats) { // fuse flash + swell
     const fusing = isMineId(sh.owner) ? Boolean(sh.fuse) : Boolean(sh.fuseRemote);
     const blink = fusing && Math.floor(now / 130) % 2 === 0;
     for (const m of sh.mesh.mats) m.emissive?.setHex(blink ? 0xdddddd : 0x000000);
     const swell = fusing ? Math.min(0.28, (now - (sh.fuseSeenAt || now)) / 1500 * 0.28) : 0;
-    sh.mesh.group.scale.set(1+swell, 1+swell*0.55, 1+swell); // swelling xz>y
+    const base = sh.baby ? 0.5 : 1; // never stomp the baby scale
+    sh.mesh.group.scale.set(base * (1 + swell), base * (1 + swell * 0.55), base * (1 + swell));
   }
   const grazing = isMineId(sh.owner) && sh.state === 'graze';
   sh.graze += ((grazing ? 1 : 0) - sh.graze) * Math.min(1, dt * 4);
-  if (sh.type !== 'spider')
-    sh.mesh.head.rotation.x = sh.graze * (sh.type === 'chicken' ? 1.05 : 0.85) + Math.sin(now * 0.001 + sh.phase) * 0.04
-      + (sh.type==='chicken'&&speed>0 ? Math.sin(sh.phase*2)*0.22 : 0) // chicken head bob
-      + (sh.type==='villager' ? Math.sin(now*0.0016+sh.phase)*0.07 : 0); // villager bob/tilt
-  sh.mesh.body.position.y = (sh.mesh.bodyY || 0.78) + (speed > 0 ? Math.abs(Math.sin(sh.phase)) * 0.04 : 0);
+  // Head life (137): idle/walking mobs look at a nearby player
+  // (Minecraft), clamped + smoothed; grazing/chase keep their pose.
+  let lookYaw = 0, lookPitch = 0;
+  if (started && sh.graze < 0.4 && sh.state !== 'chase' && sh.state !== 'flee') {
+    const dx = player.pos.x - sh.pos.x, dz = player.pos.z - sh.pos.z;
+    const d2 = dx * dx + dz * dz;
+    if (d2 < 64 && d2 > 0.04) {
+      let rel = Math.atan2(dx, dz) - sh.mesh.group.rotation.y;
+      rel = ((rel + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      if (Math.abs(rel) < 1.15) {
+        lookYaw = rel;
+        lookPitch = Math.max(-0.45, Math.min(0.45,
+          Math.atan2((sh.pos.y + (sh.mesh.headY || 1)) - (player.pos.y + 1.62),
+            Math.sqrt(d2))));
+      }
+    }
+  }
+  sh._lookYaw = (sh._lookYaw || 0) + (lookYaw - (sh._lookYaw || 0)) * Math.min(1, dt * 5);
+  sh._lookPitch = (sh._lookPitch || 0) + (lookPitch - (sh._lookPitch || 0)) * Math.min(1, dt * 5);
+  if (sh.type !== 'spider') {
+    sh.mesh.head.rotation.y = sh._lookYaw;
+    sh.mesh.head.rotation.x = sh.graze * (sh.type === 'chicken' ? 1.05 : 0.85) +
+      sh._lookPitch + Math.sin(now * 0.001 + sh.phase) * 0.04
+      + (sh.type === 'chicken' && speed > 0 ? Math.sin(sh.phase * 2) * 0.22 * sh._amp : 0)
+      + (sh.type === 'villager' ? Math.sin(now * 0.0016 + sh.phase) * 0.07 : 0);
+  }
+  // Body AND head bob together (head used to stay glued while the
+  // torso bounced underneath it); idle breathing for passives.
+  const bob = Math.abs(Math.sin(sh.phase)) * 0.04 * sh._amp +
+    (speed > 0 ? 0 : Math.sin(now * 0.0022 + sh.phase) * 0.012);
+  sh.mesh.body.position.y = (sh.mesh.bodyY || 0.78) + bob;
+  if (sh.mesh.headY !== undefined) sh.mesh.head.position.y = sh.mesh.headY + bob;
   sh.mesh.group.position.copy(sh.pos);
-  { // visual yaw eases (turn rate ~4 rad/s): no snap/slide, movement yaw unchanged
-    const cur = sh.mesh.group.rotation.y;
+  { const cur = sh.mesh.group.rotation.y;
     let dyaw = ((sh.yaw - cur + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
     const maxTurn = 4.2 * dt;
     sh.mesh.group.rotation.y = cur + Math.max(-maxTurn, Math.min(maxTurn, dyaw)); }
@@ -10884,7 +11278,11 @@ window.VoxMobs = {
     x: s.pos.x, y: s.pos.y, z: s.pos.z, vx: s.vel.x, vy: s.vel.y, vz: s.vel.z, grounded: s.grounded, hp: s.hp, sheared: s.sheared, state: s.state,
     baby: s.baby, love: s.loveUntil > performance.now(), fuse: Boolean(s.fuse || s.fuseRemote),
     profession: s.profession, tradeXp: s.tradeXp || 0, bookEnch: s.bookEnch || null, customName: s.customName || null,
-    level: s.type === 'villager' ? villagerLevel(s) : undefined })),
+    level: s.type === 'villager' ? villagerLevel(s) : undefined,
+    amp: +(s._amp || 0).toFixed(3), lookYaw: +(s._lookYaw || 0).toFixed(3),
+    legBaseY: s.mesh.legs[0]?.userData?.baseY ?? null,
+    legY: +(s.mesh.legs[0]?.rotation.y || 0).toFixed(3),
+    tailZ: s.mesh.tail ? +s.mesh.tail.rotation.z.toFixed(3) : null })),
   summon: summonMob,
   spawnAt: (x, y, z, type = 'sheep', yaw, profession) => { const sh = spawnSheep(x, y, z, { type, yaw, profession }); if (sh) sheepBroadcast('spawn', sh); return sh?.id || null; },
   milk: milkCow,
@@ -15503,6 +15901,7 @@ function applySavedState(s) {
       }
     }
     inventory.selected = cleanSelected(s.inventory.selected);
+    if (s.inventory.cursor) restoreCursorStack(s.inventory.cursor);
     if (!Array.isArray(s.inventory.slots)) {
       inventory.armour = cleanArmour(s.inventory.armour);
       inventory.offhand = cleanOffhand(s.inventory.offhand);
@@ -15584,7 +15983,7 @@ function savePlayerState(force) {
   const state = {
     pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z },
     yaw: player.yaw, pitch: player.pitch,
-    inventory,
+    inventory: invForSave(),
     health: window.VoxGame?.health?.() ?? null,
     hunger: window.VoxGame?.hunger?.() ?? null,
     // Saturation + kill/death score actually saved (0.0.0.107 audit:
