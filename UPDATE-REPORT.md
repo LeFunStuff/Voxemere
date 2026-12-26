@@ -1,3 +1,27 @@
+## 0.0.0.166 — quality overhaul I: HUD/menu measured overlaps
+
+- Probe-measured (390x844 portrait + 844x390 landscape): the
+  camera button overlapped the settings button by 8px and the
+  Online panel sat under the camera button in portrait. One
+  clean right-hand stack now: settings row, camera, Online.
+- Hunger row was flush to the right screen edge in portrait
+  (the centred-hotbar formula gave right:0) while hearts kept
+  a margin; both rows now keep a 6px edge margin and stay in
+  their half of the hotbar.
+- Inventory open no longer leaves chat/fullscreen/settings/
+  help/camera buttons floating over the panel backdrop.
+- Portrait inventory: Sort/Drop squeezed the search box to
+  "Sear"; the row is named (.inv-tools), buttons slimmed and
+  search keeps a usable width. Badge glyphs (bed/door/chest)
+  were tiny in 36px portrait slots — bigger now.
+- Portrait menu footer overlapped the account panel; dropped
+  in portrait (version is already in the subtitle).
+- Visible keyboard focus outlines everywhere, and
+  prefers-reduced-motion is honoured.
+- No Jade files touched (index.html shell only). Note for
+  Jade: the pause/players buttons in js/ui.js still have no
+  aria-label/title (icon-only) — left for her slice.
+
 ## 0.0.0.165 — Azure: dropping / sorting inventory help
 
 - Sort no longer strips data: potion and anvil-uses stacks were
