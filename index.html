@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.131</title>
+<title>Voxemere 0.0.0.132</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1825,7 +1825,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.131</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.132</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1901,7 +1901,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.131</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.132</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1996,7 +1996,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.131 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.132 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2042,7 +2042,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.131';
+<script>window.__VOX_VERSION='0.0.0.132';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2067,7 +2067,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.131';
+const VOXEMERE_VERSION = '0.0.0.132';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2231,7 +2231,7 @@ scene.add(cloudGroup);
 // Water: translucent animated plane at lowland level, follows the player.
 // Visual only (no swimming yet); shores are the sand ring at h<=13.
 const waterMat = new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, fog: false,
+  transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, // 132 visible from below
   uniforms: { uTime: { value: 0 }, uDay: { value: 1 } },
   vertexShader: `varying vec2 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0);
     vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
@@ -2248,7 +2248,7 @@ const waterMat = new THREE.ShaderMaterial({
       vec3 deep = mix(vec3(0.01,0.06,0.18), vec3(0.03,0.26,0.66), uDay);
       vec3 lite = mix(vec3(0.08,0.18,0.36), vec3(0.30,0.62,0.94), uDay);
       vec3 col = mix(deep, lite, 0.35 + 0.4*n1 + 0.25*n2) + caustic*vec3(0.25,0.45,0.55)*uDay + sparkle*0.7;
-      gl_FragColor = vec4(col, 0.66);
+      gl_FragColor = vec4(col, 0.72); // 132 clearer surface read
     }`
 });
 const water = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), waterMat);
@@ -2914,11 +2914,14 @@ function animateCharacter(ch,st,dt,now){
     armL=-.12-lean*.5; armR=-.12-lean*.5; armLz=.38; armRz=-.38;
     bodyY=Math.sin(t*2.4)*.025; headX-=lean*.6;
   }
-  if(st.swimming){ // MC swim crawl: body horizontal, alternating freestyle arms, flutter kick
-    bodyX=1.35; bodyY=-.35+Math.sin(t*2)*.02;
-    armL=-Math.PI+Math.sin(A.phase)*1.5; armR=-Math.PI+Math.sin(A.phase+Math.PI)*1.5;
+  if(st.swimming){ // 132 swim pose: Education root ~90deg but this
+    // rig pitches around the feet, so lift the body as it levels
+    // (was sinking head-first through the surface) and keep the
+    // head up at the waterline; freestyle arms, flutter legs.
+    bodyX=1.22; bodyY=.52+Math.sin(t*2)*.02;
+    armL=-Math.PI+Math.sin(A.phase)*1.25; armR=-Math.PI+Math.sin(A.phase+Math.PI)*1.25;
     armLz=.18; armRz=-.18;
-    legL=Math.sin(A.phase*2)*.30; legR=-legL; headX=-1.15; // 131 Education swim legs +-17.2deg
+    legL=Math.sin(A.phase*2)*.30; legR=-legL; headX=-1.02;
   }
   if(st.sitting){ bodyY=-.48; legL=-1.257; legR=-1.257; armL=-.628+Math.sin(t*2.4)*.12; armR=-.628-Math.sin(t*2.4)*.12; bodyX+=.08; } // 131 Education riding legs -72deg arms -36deg
   if(st.blocking){ // 131 Education shield_block: arm -20deg, z 25/20deg (was -72deg slab)
@@ -6322,6 +6325,34 @@ function useOffhand(repeat = false) {
   return true;
 }
 window.VoxOffhandUse = { usable: offhandUsableId, mainHasUse: mainHandHasUse, use: useOffhand };
+// 132 entity-aware building: a solid block may not be placed
+// intersecting any player or mob AABB (local, remotes, animals).
+// That is what made 1x1 trapping possible — blocks inside feet/
+// head. Boats/drops don't block placement. Placing under yourself
+// mid-jump still works: feet above the cell = no intersection.
+function cellIntersectsEntity(x, y, z, hgt = 1) {
+  const hit = (px, py, pz, half, ph) =>
+    Math.abs(x + .5 - px) < half + .5 && Math.abs(z + .5 - pz) < half + .5 &&
+    y + hgt > py + 0.02 && y < py + ph - 0.02;
+  if (hit(player.pos.x, player.pos.y, player.pos.z, PLAYER_HALF, playerHeightNow()))
+    return 'you';
+  if (typeof remotePlayers !== 'undefined')
+    for (const r of remotePlayers.values()) {
+      if (r.dead) continue;
+      const p = r.character.group.position;
+      if (hit(p.x, p.y, p.z, PLAYER_HALF, r.crouching ? CROUCH_HEIGHT : PLAYER_HEIGHT))
+        return r.username || 'a player';
+    }
+  if (typeof sheepFlock !== 'undefined')
+    for (const sh of sheepFlock.values()) {
+      const mt = (typeof MOB_TYPES !== 'undefined' && MOB_TYPES[sh.type]) || {};
+      const half = (mt.hw || 0.3) * (sh.baby ? 0.55 : 1);
+      const ph = (mt.hh || 1) * (sh.baby ? 0.55 : 1);
+      if (hit(sh.pos.x, sh.pos.y, sh.pos.z, half, ph)) return 'an animal';
+    }
+  return null;
+}
+window.VoxBuild = { cellIntersectsEntity };
 function placeBlock(repeat = false) {
   if (window.VoxGame?.isDead?.() || inventoryOpen) return;
   const mode = window.VoxGame?.gamemode?.();
@@ -6365,10 +6396,8 @@ function placeBlock(repeat = false) {
     if (hit && hit.block >= 105 && hit.block <= 108) { // trapdoor: swing open/closed
       const next = { 105: 106, 106: 105, 107: 108, 108: 107 }[hit.block];
       const closing = next === 105 || next === 107;
-      if (closing && // don't close it into the player standing in the hole
-          Math.abs(hit.x + .5 - player.pos.x) < PLAYER_HALF + .5 &&
-          Math.abs(hit.z + .5 - player.pos.z) < PLAYER_HALF + .5 &&
-          player.pos.y < hit.y + 0.2 && player.pos.y + PLAYER_HEIGHT > hit.y) {
+      if (closing && cellIntersectsEntity(hit.x, hit.y, hit.z, 0.2)) {
+        // 132 don't close it into any entity standing in the hole
         voxAudio.play?.('error'); return;
       }
       swingViewmodel(true);
@@ -6381,11 +6410,8 @@ function placeBlock(repeat = false) {
         : world.getBlock(hit.x, hit.y - 1, hit.z) === hit.block ? hit.y - 1 : null;
       const next = { 101: 102, 102: 101, 103: 104, 104: 103 }[hit.block];
       const closing = next === 101 || next === 103;
-      if (closing && // don't close it into the player (either half)
-          Math.abs(hit.x + .5 - player.pos.x) < PLAYER_HALF + .5 &&
-          Math.abs(hit.z + .5 - player.pos.z) < PLAYER_HALF + .5 &&
-          Math.min(hit.y, partnerY ?? hit.y) + 2 > player.pos.y &&
-          Math.min(hit.y, partnerY ?? hit.y) < player.pos.y + PLAYER_HEIGHT) {
+      if (closing && cellIntersectsEntity(hit.x,
+          Math.min(hit.y, partnerY ?? hit.y), hit.z, 2)) { // 132 any entity
         voxAudio.play?.('error'); return;
       }
       swingViewmodel(true);
@@ -6395,10 +6421,8 @@ function placeBlock(repeat = false) {
       return;
     }
     if (hit && (hit.block === 78 || hit.block === 79)) {
-      if (hit.block === 79 && // don't close it into the player
-          Math.abs(hit.x + .5 - player.pos.x) < PLAYER_HALF + .5 &&
-          Math.abs(hit.z + .5 - player.pos.z) < PLAYER_HALF + .5 &&
-          hit.y + 1.5 > player.pos.y && hit.y < player.pos.y + PLAYER_HEIGHT) {
+      if (hit.block === 79 && cellIntersectsEntity(hit.x, hit.y, hit.z, 1.5)) {
+        // 132 don't close gate into any entity
         voxAudio.play?.('error'); return;
       }
       swingViewmodel(true);
@@ -6632,9 +6656,7 @@ function placeBlock(repeat = false) {
         ![0, 17, 21].includes(world.getBlock(x, y + 1, z))) {
       voxAudio.play?.('error');
       addChatMessage('Voxemere', '🚪 Clear both blocks of the doorway first.'); return; }
-    if (Math.abs(x + .5 - player.pos.x) < PLAYER_HALF + .5 &&
-        Math.abs(z + .5 - player.pos.z) < PLAYER_HALF + .5 &&
-        y + 2 > player.pos.y && y < player.pos.y + PLAYER_HEIGHT) return; // not inside the player
+    if (cellIntersectsEntity(x, y, z, 2)) return; // 132 not inside any entity
     const look = lookDir();
     const doorId = Math.abs(look.x) > Math.abs(look.z) ? 103 : 101; // slab faces you
     if (!world.setBlock(x, y, z, doorId, { broadcast: true })) { voxAudio.play?.('error'); return; }
@@ -6721,6 +6743,7 @@ function placeBlock(repeat = false) {
     const x = Math.floor(player.pos.x) + sx, z = Math.floor(player.pos.z) + sz;
     const y = Math.floor(player.pos.y) - 1;
     if (y >= 0 && [0, 17, 21].includes(world.getBlock(x, y, z)) &&
+        !cellIntersectsEntity(x, y, z) &&
         world.setBlock(x, y, z, id, { broadcast: true })) {
       blockPop(x, y, z, true);
       if (!creativeMode) invAdd(id, -1);
@@ -6733,8 +6756,13 @@ function placeBlock(repeat = false) {
       voxAudio.play?.('error'); showActionBar(why); } };
   if (!hit) { placeFail('Aim at a block face to place'); return; }
   const x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz;
-  // don't place inside the player (torches/ladders non-solid: feet ok)
-  if (id !== 38 && id !== 76 && Math.abs(x+.5-player.pos.x)<PLAYER_HALF+.5 && Math.abs(z+.5-player.pos.z)<PLAYER_HALF+.5 && y+((id===77||id===78)?1.5:1)>player.pos.y && y<player.pos.y+PLAYER_HEIGHT) { placeFail('Too close — step back to place there'); return; }
+  // 132 don't place a solid block intersecting any entity
+  // (torches/ladders non-solid: feet ok)
+  if (id !== 38 && id !== 76 && BLOCKS[id]?.solid) {
+    const who = cellIntersectsEntity(x, y, z, (id===77||id===78) ? 1.5 : 1);
+    if (who) { placeFail(who === 'you' ? 'Too close — step back to place there'
+      : `Can't place inside ${who}`); return; }
+  }
   if (id === 38) { // Minecraft: torch needs a solid block under or beside it
     const sup = [[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].some(([a,b,c]) => BLOCKS[world.getBlock(x+a,y+b,z+c)]?.solid);
     if (!sup) { voxAudio.play?.('error'); addChatMessage('Voxemere', 'A torch needs a solid block under or beside it.'); return; }
@@ -11951,12 +11979,10 @@ function step(dt) {
     // while crouched) stays crawl until deep water or leaving water.
     player.waterDepth = player.inWater ? waterDepthNow() : 0;
     const deep = player.waterDepth > 1.5;
-    if (!player.inWater) { player.swimming = false; player.crawling = false; }
-    else if (deep) { player.swimming = true; player.crawling = false; }
-    else if (player.crawling && crouching) { player.swimming = false; }
-    else if (crouching && player.waterDepth >= 1) { player.crawling = true; player.swimming = false; }
-    else { player.swimming = false; player.crawling = false; }
-    if (player.crawling && !crouching) player.crawling = false;
+    // 132 (Azure): water never forces crawl. Deep water swims;
+    // shallow water wades standing, crouch is just sneak-wading.
+    player.crawling = false;
+    player.swimming = Boolean(player.inWater && deep);
   }
   // Ladder (Minecraft): intersecting a ladder cell — sampled at the feet
   // and just below, so holding forward at the top carries you up over
@@ -12050,9 +12076,16 @@ function step(dt) {
       player.vel.y += (targetY - player.vel.y) * (1 - Math.exp(-14 * dt));
       player.jumpBuffer = 0;
     } else if (player.swimming || player.crawling || player.inLava) {
-      // Buoyancy + drag: sink slowly, Jump swims up, Crouch dives. Wading (shallow) falls through to gravity.
+      // 132 buoyancy: float at the surface by default (was constant
+      // sink -0.85, so idle swimmers submerged/drowned and couldn't
+      // get out at shores). Jump swims up, Crouch dives.
       const down = keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle;
-      const targetY = (jumpHeld || keys.has('Space')) ? 3.4 : down ? -2.6 : -0.85;
+      const surfaceY = world?.oceanAt?.(player.pos.x, player.pos.y + 0.35, player.pos.z)
+        ? 12.82
+        : (world?.floorHeight ? world.floorHeight(player.pos.x, player.pos.y + 0.5, player.pos.z) + 1 : player.pos.y)
+          + (player.waterDepth || 0);
+      const floatY = Math.max(-0.85, Math.min(1.6, (surfaceY - 1.35 - player.pos.y) * 2));
+      const targetY = (jumpHeld || keys.has('Space')) ? 3.4 : down ? -2.6 : floatY;
       player.vel.y += (targetY - player.vel.y) * (1 - Math.exp(-3.2 * dt));
       player.vel.y = Math.max(player.vel.y, -4.5);
       player.jumpBuffer = 0;
