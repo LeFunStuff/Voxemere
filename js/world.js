@@ -86,7 +86,27 @@
 import * as THREE from 'three';
 
 // ---- constants -------------------------------------------------------------
-export const SEED = 1337;
+export const SEED = 1337; // default seed (pre-reset worlds)
+// 0.0.0.144: /resetworld. The live seed + reset epoch persist in
+// localStorage and are read at module load, BEFORE any terrain is
+// generated, so a reload regenerates the reset world, not seed 1337.
+// resetEpoch (ms) is the guard that makes the reset stick: DB rows
+// and remote edits stamped at/before it belong to the old world and
+// are ignored, so a client that was offline during the reset cannot
+// resurrect old edits when it rejoins (join sync hands it the epoch).
+const SEED_KEY = 'voxemere-seed-v1';
+let currentSeed = SEED, resetEpoch = 0;
+try {
+  const rec = JSON.parse(localStorage.getItem(SEED_KEY) || 'null');
+  if (rec && Number.isFinite(rec.seed)) currentSeed = rec.seed | 0;
+  if (rec && Number.isFinite(rec.epoch)) resetEpoch = Math.max(0, rec.epoch);
+} catch { /* private mode: default seed */ }
+export const getSeed = () => currentSeed;
+export const getResetEpoch = () => resetEpoch;
+function persistSeed() {
+  try { localStorage.setItem(SEED_KEY,
+    JSON.stringify({ seed: currentSeed, epoch: resetEpoch })); } catch {}
+}
 export const WORLD_ID = 'main'; // future world/dimension column value (unused in queries yet)
 export const WORLD_HEIGHT = 48;
 export const CHUNK_SIZE = 16;
@@ -567,12 +587,12 @@ export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
-  let h = (SEED ^ Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(salt | 0, 974711)) | 0;
+  let h = (currentSeed ^ Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(salt | 0, 974711)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 function hash3(x, y, z, salt = 0) {
-  let h = (SEED ^ Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 2246822519) ^ Math.imul(z | 0, 668265263) ^ Math.imul(salt | 0, 974711)) | 0;
+  let h = (currentSeed ^ Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 2246822519) ^ Math.imul(z | 0, 668265263) ^ Math.imul(salt | 0, 974711)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
@@ -2429,6 +2449,8 @@ export function createWorld(opts = {}) {
     if (!fluidDerived) {
       const k = key3(x, y, z);
       if (source === 'remote' && Number.isFinite(inRev)) {
+        // Pre-reset edit from a stale client: the old world is gone.
+        if (resetEpoch && inRev <= resetEpoch) return false;
         rev = clampRev(inRev); actor = String(inActor || by || '');
         if (!revBeats(rev, actor, editRev.get(k))) return false; // loser: drop whole
         // Winner replaces any pending write for this cell.
@@ -2576,6 +2598,9 @@ export function createWorld(opts = {}) {
     // edit inside a concurrent older fill volume survives; the rest
     // of the fill still applies and count stays honest.
     const remoteOrdered = source === 'remote' && Number.isFinite(inRev);
+    // Pre-reset bulk op from a stale client (0.0.0.144): drop whole.
+    if (source === 'remote' && resetEpoch && Number.isFinite(inRev) && inRev <= resetEpoch)
+      return { ok: false, reason: 'pre-reset edit', count: 0, skipped: 0 };
     const opRev = remoteOrdered ? clampRev(inRev)
       : source === 'remote' ? null
       : Math.max(Date.now(), maxStored + 1);
@@ -2652,6 +2677,9 @@ export function createWorld(opts = {}) {
     let count = 0, skipped = 0;
     const changed = [], prevCells = [], dirty = new Set();
     const remoteOrdered = source === 'remote' && Number.isFinite(inRev);
+    // Pre-reset bulk op from a stale client (0.0.0.144): drop whole.
+    if (source === 'remote' && resetEpoch && Number.isFinite(inRev) && inRev <= resetEpoch)
+      return { ok: false, reason: 'pre-reset edit', count: 0, skipped: 0 };
     const opActor = source === 'remote' ? String(inActor || by || '') : actorId();
     // Dedupe by cell (last wins): duplicates double-counted and gave
     // wrong prev values to chest/support reconciliation (audit 0.0.0.66).
@@ -2803,6 +2831,10 @@ export function createWorld(opts = {}) {
           // Row rev (0.0.0.111): a DB row older than the rev we hold
           // lost the race — keep our value and repair the row.
           const rowRev = Date.parse(row.updated_at);
+          // Pre-reset row (0.0.0.144): old-world edit, never apply
+          // it onto the new terrain (a signed-in client also
+          // deletes these rows; this covers guest-only resets).
+          if (resetEpoch && Number.isFinite(rowRev) && rowRev <= resetEpoch) continue;
           const stored = editRev.get(k);
           if (stored && Number.isFinite(rowRev) && rowRev < stored[0]) {
             if (dbPersisted() && edits.has(k) && !localOnlyEdits.has(k))
@@ -3760,8 +3792,50 @@ export function createWorld(opts = {}) {
     if (atlasTexture) atlasTexture.dispose();
   }
 
+  // ---- /resetworld (0.0.0.144) -------------------------------------------
+  // Switch seed (or keep it), drop EVERY edit (overlay, localStorage,
+  // pending/dirty DB queues, revs), dispose all chunk meshes so the
+  // streamer regenerates fresh terrain, and forget fetched DB
+  // regions so post-epoch rows refetch. The shell clears entities /
+  // chests / drops and respawns the player; DB row deletion is the
+  // shell's job too (it owns auth state). Returns the new spawn.
+  function resetWorld(seed, epoch) {
+    const clearedEdits = edits.size;
+    currentSeed = (Number.isFinite(seed) ? seed : currentSeed) | 0;
+    resetEpoch = Math.max(resetEpoch, Number.isFinite(epoch) ? epoch : Date.now());
+    persistSeed();
+    edits.clear(); editsByChunk.clear(); editsByColumn.clear();
+    editAt.clear(); editRev.clear(); dirtyDb.clear();
+    localOnlyEdits.clear(); pendingDb.clear();
+    if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
+    if (lsTimer) { clearTimeout(lsTimer); lsTimer = null; }
+    try { localStorage.setItem(LS_KEY, '{}');
+      localStorage.setItem('voxemere-local-only-edits-v1', '[]'); } catch {}
+    waterSources.clear(); waterFlowing.clear();
+    lavaSources.clear(); lavaFlowing.clear(); fluidDirty();
+    heightCache.clear();
+    for (const c of chunks.values()) {
+      if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); }
+      if (c.waterMesh) { scene && scene.remove(c.waterMesh); c.waterMesh.geometry.dispose(); }
+      if (c.lavaMesh) { scene && scene.remove(c.lavaMesh); c.lavaMesh.geometry.dispose(); }
+    }
+    chunks.clear(); buildQueue.length = 0; queued.clear();
+    meshJob = null; lastPlayerChunk = null;
+    _gbCx = 1e9; _gbCz = 1e9; _gbChunk = null;
+    fetchedRegions.clear(); fetchingRegions.clear(); regionRetryAt.clear();
+    fireEdit({ reset: true, seed: currentSeed, epoch: resetEpoch, source: 'reset' });
+    // Refetch any post-epoch DB edits around spawn (join-sync race:
+    // rows written after the reset but before we heard about it).
+    const sp = spawnPoint();
+    ensureRegionsAround(Math.floor(sp.x / CHUNK_SIZE), Math.floor(sp.z / CHUNK_SIZE));
+    return { seed: currentSeed, epoch: resetEpoch, clearedEdits, spawn: sp };
+  }
+
   const world = {
     BLOCKS,
+    get seed() { return currentSeed; },
+    get resetEpoch() { return resetEpoch; },
+    resetWorld,
     getBlock, topBlockAt, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater, flowAt, fluidLevel, fluidHeight,
     waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size, waterSims, lavaSims, radius: (renderDistance + 1) * CHUNK_SIZE }),
     groundHeight, floorHeight, spawnPoint, oceanAt, oceanTop, OCEAN_SURFACE,
