@@ -1,3 +1,12 @@
+## 0.0.0.220 — quality overhaul LV: auth remember-me
+
+- Probe-confirmed: signup never remembered the
+  email/username (confirm by email, reload, blank form),
+  and logging in with the username field blank overwrote
+  the remembered username with ''. Signup remembers like
+  login does; a blank field never erases the name.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.219 — quality overhaul LIV: autocomplete draft
 
 - Probe-confirmed: picking an autocomplete suggestion
