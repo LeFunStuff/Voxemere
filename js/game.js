@@ -1753,6 +1753,16 @@ export function runCommand(raw) {
       else say(`Unknown block: ${block}`);
       return true;
     }
+    case 'alwaysday': {
+      const on = !['off','false','0'].includes((args[0]||'on').toLowerCase());
+      state.gamerules.doDaylightCycle = !on;
+      window.VoxWorld?.setDaylightCycle?.(!on);
+      if (on) { window.VoxWorld?.setTimeOfDay?.(1000/24000);
+        state.hooks.sendCommandEffect?.('all','time',{fraction:1000/24000}); }
+      state.worldUpdatedAt = Date.now(); persistWorldSettings();
+      state.hooks.sendCommandEffect?.('all','world-settings',{});
+      say(on ? 'Always day ON — daylight cycle frozen at day' : 'Always day OFF — daylight cycle resumed');
+      return true; }
     case 'time':
     case 'timeset': {
       const sub = (args[0] || '').toLowerCase();
@@ -2588,6 +2598,7 @@ export const COMMANDS = [
   ['kill', '/kill [@target]', 'Kill a player'],
   ['give', '/give [@target] <block> [count]', 'Give blocks'],
   ['time', '/time set|add|query day|night|noon|midnight|<ticks>', 'Set/query time of day'],
+  ['alwaysday', '/alwaysday on|off', 'Freeze at day / resume daylight cycle'],
   ['timeset', '/timeset day|night|noon|midnight|<ticks>', 'Set time of day'],
   ['clear', '/clear [target] [item] [maxCount]', 'Clear inventory'],
   ['experience', '/experience add [target] <amount> [levels]', 'Give XP'],
