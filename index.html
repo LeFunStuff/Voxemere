@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.147</title>
+<title>Voxemere 0.0.0.148</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1846,7 +1846,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.147</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.148</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1929,7 +1929,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.147</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.148</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2026,7 +2026,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.147 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.148 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2074,7 +2074,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.147';
+<script>window.__VOX_VERSION='0.0.0.148';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2099,7 +2099,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.147';
+const VOXEMERE_VERSION = '0.0.0.148';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -3582,6 +3582,7 @@ function vmSetHeld(id){
         fistR.position.set(0.09, -0.11, nockZ + 0.02); // low/right, off the arrow line
       } };
     vmBowParts.setPull(0, false);
+    grp.scale.setScalar(0.95); // 148b bow was huge on phone
     vmBlock = grp;
   } else if (id === 80) {
     // Shield (original geometry): plank board, darker plank seams,
@@ -3999,10 +4000,10 @@ function tpSetHeld(ch, id, offhand) {
 function setHeldItem(ch, id) { tpSetHeld(ch, id, false); }
 window.VoxHeldItem = { set: setHeldItem };
 function setOffhandItem(ch, id) { tpSetHeld(ch, id, true); }
-vmArmPivot.position.set(0.02,0.10,0.02);
-vmArmPivot.rotation.set(0.42,0,-0.62); // 136 sleeve diagonal to corner
+vmArmPivot.position.set(0.05,0.05,0.0);
+vmArmPivot.rotation.set(0.30,0,-0.46); // 148b gentler diagonal, fist visible
 vmGroup.add(vmArmPivot);
-vmGroup.position.set(0.42,-0.40,-0.92); vmGroup.scale.setScalar(0.66);
+vmGroup.position.set(0.40,-0.30,-0.98); vmGroup.scale.setScalar(0.56);
 vmGroup.rotation.set(0.08,-0.12,0);
 vmGroup.visible = false;
 camera.add(vmGroup);
@@ -4083,20 +4084,21 @@ function updateViewmodel(dt){
   const stride = player.grounded ? Math.min(1,hSpeed/5.6) : 0;
   const sprintK = player.sprinting ? 1 : 0;
   // Education walk bob: x sin, y -|cos| (dip at each footfall)
-  const bobX = Math.sin(A.phase)*0.055*stride;
-  const bobY = -Math.abs(Math.cos(A.phase))*0.07*stride;
-  const breathe = Math.sin(now*0.0016)*0.009*(1-stride);
+  const bobX = Math.sin(A.phase)*0.038*stride;
+  const bobY = -Math.abs(Math.cos(A.phase))*0.045*stride;
+  const breathe = Math.sin(now*0.0016)*0.006*(1-stride);
   const dyaw = shortestAngle(player.yaw - vmPrevYaw), dpitch = player.pitch - vmPrevPitch;
   vmPrevYaw = player.yaw; vmPrevPitch = player.pitch;
-  vmSwayX = THREE.MathUtils.clamp(vmSwayX + dyaw*0.4, -0.10, 0.10) * Math.exp(-6*dt);
-  vmSwayY = THREE.MathUtils.clamp(vmSwayY - dpitch*0.34, -0.08, 0.08) * Math.exp(-6*dt);
+  // 148b sway lags less and settles faster (was drifting off-placement)
+  vmSwayX = THREE.MathUtils.clamp(vmSwayX + dyaw*0.28, -0.07, 0.07) * Math.exp(-9*dt);
+  vmSwayY = THREE.MathUtils.clamp(vmSwayY - dpitch*0.24, -0.055, 0.055) * Math.exp(-9*dt);
   // swing: sqrt-eased chop across the body (Education attack curve)
   let swingX = 0, swingY = 0, swingZ = 0, swingRotX = 0, swingRotZ = 0;
   if(A.swingT < 0.30){ const k = A.swingT/0.30;
     const arc = Math.sin(Math.pow(k, 0.62)*Math.PI);
-    swingX = -0.20*arc; swingY = -0.13*arc + 0.05*Math.sin(k*Math.PI*2);
-    swingZ = -0.07*arc; swingRotX = -1.15*arc; swingRotZ = 0.5*arc; }
-  const equip = vmEquipT < 0.34 ? Math.pow(1 - vmEquipT/0.34, 2) : 0;
+    swingX = -0.14*arc; swingY = -0.09*arc + 0.03*Math.sin(k*Math.PI*2);
+    swingZ = -0.05*arc; swingRotX = -0.85*arc; swingRotZ = 0.38*arc; }
+  const equip = vmEquipT < 0.30 ? Math.pow(1 - vmEquipT/0.30, 2) : 0;
   const land = (player.landDip||0)*0.6;
   // bow raise smoothed; pull from power; snap recoil after release
   const bowTarget = (typeof bowDraw !== 'undefined' && bowDraw.active) ? 1 : 0;
@@ -4117,29 +4119,30 @@ function updateViewmodel(dt){
     vmOffGroup.rotation.set(0.08, 0.35 * (1 - ok), 0);
   }
   const portrait = camera.aspect < 1;
-  const baseX = portrait ? 0.18 : 0.36;
+  const baseX = portrait ? 0.20 : 0.40;
   const fovK = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / Math.tan(THREE.MathUtils.degToRad(72) / 2);
-  vmGroup.scale.setScalar((portrait ? 0.52 : 0.66) * THREE.MathUtils.clamp(fovK, 0.55, 1.25));
-  // pose targets: idle / bow-drawn (centred) / shield / eating
-  let px = baseX, py = -0.34, pz = -0.92;
+  vmGroup.scale.setScalar((portrait ? 0.46 : 0.56) * THREE.MathUtils.clamp(fovK, 0.55, 1.15));
+  // pose targets: idle / bow-drawn / shield / eating (148b smaller,
+  // lower-right, fist clear of hotbar and crosshair)
+  let px = baseX, py = -0.30, pz = -0.98;
   const mix = (k, tx, ty, tz) => { px += (tx-px)*k; py += (ty-py)*k; pz += (tz-pz)*k; };
-  mix(shieldK, 0.06, -0.20, -0.90);
-  mix(eatK, 0.10, -0.24, -0.76);
-  mix(vmBowK, -0.02, -0.25, -1.14); // 147 drawn bow low + profile, crosshair clear
+  mix(shieldK, 0.06, -0.20, -0.94);
+  mix(eatK, 0.12, -0.22, -0.82);
+  mix(vmBowK, 0.0, -0.26, -1.10); // drawn bow low, further, crosshair clear
   const swimStroke = player.swimming ? Math.sin(A.phase)*0.06 : 0;
   vmGroup.position.set(
     px + bobX + vmSwayX + swingX + swimStroke,
-    py + bobY + breathe + vmSwayY + swingY - equip*0.24 - land -
+    py + bobY + breathe + vmSwayY + swingY - equip*0.17 - land -
       (crouching?0.045:0) + eatBob - snap*0.03 + (flying?-0.05:0),
     pz + swingZ + snap*0.06);
   vmGroup.rotation.set(
-    0.06 + swingRotX*0.55 + equip*0.55 - eatK*0.35 - vmBowK*0.04,
-    -0.10 + swingRotX*0.22 + vmBowK*0.06 - shieldK*0.18,
-    0.02 + swingRotZ*0.6 - vmBowK*0.03 + sprintK*stride*0.04);
+    0.04 + swingRotX*0.5 + equip*0.4 - eatK*0.32 - vmBowK*0.04,
+    -0.08 + swingRotX*0.18 + vmBowK*0.06 - shieldK*0.16,
+    0.01 + swingRotZ*0.5 - vmBowK*0.03 + sprintK*stride*0.03);
   if (vmHeldId !== 61) vmArmPivot.visible = true;
   vmArmPivot.rotation.set(
-    0.42 + swingRotX*0.75 + Math.sin(A.phase)*0.06*stride - vmBowK*0.30 - eatK*0.5,
-    0, -0.62 + swingRotZ*0.5 + vmBowK*0.35);
+    0.30 + swingRotX*0.7 + Math.sin(A.phase)*0.045*stride - vmBowK*0.24 - eatK*0.45,
+    0, -0.46 + swingRotZ*0.45 + vmBowK*0.30);
   if (vmBlock) {
     const br = vmBlock.userData.baseRot, bp = vmBlock.userData.basePos;
     if (br) {
@@ -10128,7 +10131,9 @@ const MOB_TYPES = { // Minecraft HP + voice + hitbox half-extents + breeding foo
   enderman: { hp: 40, voice: 'enderman', icon: '👁️', hw: 0.3, hh: 2.9, hd: 0.3, breedFoods: [], hostile: true, neutral: true },
   // Villager (0.0.0.88, Minecraft): neutral trader, 20 HP, wanders by
   // day, flees when hurt, drops nothing. Use one to trade emeralds.
-  villager: { hp: 20, voice: 'villager', icon: '🧑‍🌾', hw: 0.3, hh: 1.95, hd: 0.3, breedFoods: [] } };
+  villager: { hp: 20, voice: 'villager', icon: '🧑‍🌾', hw: 0.3, hh: 1.95, hd: 0.3, breedFoods: [] },
+  // Squid (148): ocean/lake swimmer, drops cod, suffocates on land.
+  squid: { hp: 10, voice: 'splash', icon: '🦑', hw: 0.4, hh: 0.8, hd: 0.4, breedFoods: [], aquatic: true } };
 const mobBox = (sh) => { const t = MOB_TYPES[sh.type], k = sh.baby ? 0.5 : 1;
   return [[sh.pos.x - t.hw * k, sh.pos.y, sh.pos.z - t.hd * k],
           [sh.pos.x + t.hw * k, sh.pos.y + t.hh * k, sh.pos.z + t.hd * k]]; };
@@ -10163,6 +10168,30 @@ function makeMobMesh(type, profession) {
   return mesh;
 }
 function makeMobMeshBase(type, profession) {
+  if (type === 'squid') { // original box squid: mantle, eyes, tentacles
+    const g = new THREE.Group();
+    const bodyMat = new THREE.MeshLambertMaterial({ color: 0x3a4a8c });
+    const pale = new THREE.MeshLambertMaterial({ color: 0x8fa3d9 });
+    const dark = new THREE.MeshLambertMaterial({ color: 0x141824 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.7, 0.55), bodyMat);
+    body.position.y = 0.55; body.castShadow = true; g.add(body);
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.18, 0.3), pale);
+    fin.position.y = 0.85; g.add(fin);
+    for (const sx of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.03), dark);
+      eye.position.set(sx * 0.16, 0.42, 0.29); g.add(eye);
+    }
+    const legs = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const leg = new THREE.Group();
+      leg.position.set(Math.cos(a) * 0.18, 0.22, Math.sin(a) * 0.18);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.42, 0.09), pale);
+      m.position.y = -0.2; leg.add(m); g.add(leg); legs.push(leg);
+    }
+    return { group: g, body, head: body, cap: null, legs, woolMat: bodyMat,
+      bodyY: 0.55, headY: 0.55 };
+  }
   if (type === 'chicken') { // original box chicken: white body, comb, beak, wings, tail
     const g = new THREE.Group();
     const white = new THREE.MeshLambertMaterial({ color: 0xf4f1e8 });
@@ -11044,6 +11073,8 @@ function killSheep(sh, byArrow = false, actorId = myNetId(), looting = 0) {
     else if (rare < 0.05 + 0.01 * looting) drops.push([134, 1]);
     else if (rare < 0.075 + 0.01 * looting) drops.push([41, 1]);
     meat = 'rotten flesh';
+  } else if (sh.type === 'squid') {
+    drops.push([82, 1 + Math.floor(Math.random() * 2) + lootBonus()]); meat = 'cod';
   } else if (sh.type === 'chicken') {
     drops.push([129, Math.floor(Math.random() * 3) + lootBonus()]); // feathers (Minecraft)
     drops.push([cooked ? 132 : 131, 1]); meat = cooked ? 'cooked chicken' : 'raw chicken';
@@ -12161,21 +12192,64 @@ function updateSheep(dt) {
     const owned = [...sheepFlock.values()].filter((s) => isMineId(s.owner)).length;
     const t = world?.timeOfDay?.() ?? 0.25;
     const daytime = t > 0.02 && t < 0.48;
-    if (daytime && owned < 6 && sheepFlock.size < SHEEP_CAP) {
-      for (let tries = 0; tries < 8; tries++) {
+    if (daytime && owned < 8 && sheepFlock.size < SHEEP_CAP + 4) {
+      for (let tries = 0; tries < 10; tries++) {
         const a = Math.random() * Math.PI * 2, r = 14 + Math.random() * 18;
         const x = Math.floor(player.pos.x + Math.cos(a) * r);
         const z = Math.floor(player.pos.z + Math.sin(a) * r);
         const gy = world?.groundHeight?.(x, z);
         if (gy === undefined || gy === null) continue;
-        if (world.getBlock(x, Math.floor(gy), z) !== 1) continue; // grass only
+        const ground = world.getBlock(x, Math.floor(gy), z);
+        if (ground !== 1 && ground !== 7) continue; // grass or sand shore
         if (world.getBlock(x, Math.floor(gy) + 1, z) !== 0 ||
-            world.getBlock(x, Math.floor(gy) + 2, z) !== 0) continue; // headroom (villagers are 1.95 tall)
+            world.getBlock(x, Math.floor(gy) + 2, z) !== 0) continue;
+        if (typeof remotePlayers !== 'undefined' &&
+            [...remotePlayers.values()].some((rp) =>
+              Math.hypot(x - rp.character.group.position.x,
+                z - rp.character.group.position.z) < 10)) continue;
+        // 148 biome/structure-aware: villagers live at huts, desert
+        // is sparse, wetland favours chickens/pigs.
+        const biome = world.biomeAt?.(x, z) || 'plains';
+        if (biome === 'desert' && Math.random() < 0.65) break;
+        const hut = world.structureNear?.(x, z, 18);
         const roll = Math.random();
-        const sh = spawnSheep(x + 0.5, gy + 1.01, z + 0.5,
-          { type: roll < 0.35 ? 'sheep' : roll < 0.55 ? 'pig' : roll < 0.75 ? 'cow' : roll < 0.9 ? 'chicken' : 'villager' });
-        if (sh) sheepBroadcast('spawn', sh);
+        let type;
+        if (hut?.kind === 'hut' && roll < 0.5) type = 'villager';
+        else if (biome === 'wetland')
+          type = roll < 0.3 ? 'chicken' : roll < 0.6 ? 'pig' : roll < 0.85 ? 'cow' : 'sheep';
+        else if (ground === 7) type = roll < 0.6 ? 'chicken' : 'sheep';
+        else type = roll < 0.35 ? 'sheep' : roll < 0.55 ? 'pig' :
+          roll < 0.8 ? 'cow' : 'chicken';
+        // 148 pack spawns: 2-4 of a kind, Minecraft-style.
+        const pack = type === 'villager' ? 1 : 2 + Math.floor(Math.random() * 3);
+        for (let pi = 0; pi < pack; pi++) {
+          const px = x + (pi ? Math.floor(Math.random() * 5) - 2 : 0);
+          const pz = z + (pi ? Math.floor(Math.random() * 5) - 2 : 0);
+          const pgy = world?.groundHeight?.(px, pz);
+          if (pgy === undefined || pgy === null) continue;
+          const pg = world.getBlock(px, Math.floor(pgy), pz);
+          if (pg !== 1 && pg !== 7) continue;
+          if (world.getBlock(px, Math.floor(pgy) + 1, pz) !== 0) continue;
+          const sh = spawnSheep(px + 0.5, pgy + 1.01, pz + 0.5,
+            { type, keep: type === 'villager' });
+          if (sh) sheepBroadcast('spawn', sh);
+        }
         break;
+      }
+      // 148 squid in open water near the player.
+      const squidOwned = [...sheepFlock.values()]
+        .filter((s) => isMineId(s.owner) && s.type === 'squid').length;
+      if (squidOwned < 3 && sheepFlock.size < SHEEP_CAP + 6) {
+        for (let tries = 0; tries < 8; tries++) {
+          const a = Math.random() * Math.PI * 2, r = 12 + Math.random() * 16;
+          const x = Math.floor(player.pos.x + Math.cos(a) * r);
+          const z = Math.floor(player.pos.z + Math.sin(a) * r);
+          if (!world?.oceanAt?.(x + 0.5, 11.5, z + 0.5)) continue;
+          if (world.getBlock(x, 11, z) !== 16) continue;
+          const sh = spawnSheep(x + 0.5, 10.2, z + 0.5, { type: 'squid' });
+          if (sh) sheepBroadcast('spawn', sh);
+          break;
+        }
       }
     }
   }
@@ -12188,7 +12262,10 @@ function updateSheep(dt) {
     const diff = window.VoxGame?.difficulty?.() || 'normal';
     const ownedZ = [...sheepFlock.values()]
       .filter((s) => isMineId(s.owner) && MOB_TYPES[s.type].hostile).length;
-    if (night && diff !== 'peaceful' && ownedZ < 4 && sheepFlock.size < SHEEP_CAP + 6) {
+    // 148 cave hostiles: dark underground spawns even by day.
+    const inCave = player.pos.y <
+      (world?.groundHeight?.(Math.floor(player.pos.x), Math.floor(player.pos.z)) ?? 99) - 4;
+    if ((night || inCave) && diff !== 'peaceful' && ownedZ < 5 && sheepFlock.size < SHEEP_CAP + 6) {
       for (let tries = 0; tries < 8; tries++) {
         const a = Math.random() * Math.PI * 2, r = 18 + Math.random() * 14;
         const x = Math.floor(player.pos.x + Math.cos(a) * r);
@@ -12519,7 +12596,20 @@ function updateSheep(dt) {
     sh.vel.x += (wantX - sh.vel.x) * Math.min(1, dt * 6);
     sh.vel.z += (wantZ - sh.vel.z) * Math.min(1, dt * 6);
     if (mobFlow?.down) sh.vel.y -= 8 * dt;
-    if (mobWet && sh.type !== 'zombie' && sh.type !== 'skeleton' && sh.type !== 'enderman')
+    if (sh.type === 'squid') {
+      // 148 squid hold depth mid-water, pulse-swim, suffocate ashore.
+      if (mobWet) {
+        const targetY = 10.4 + Math.sin(now * 0.001 + sh.phase) * 0.7;
+        sh.vel.y += ((targetY - sh.pos.y) * 1.4 - sh.vel.y) * Math.min(1, dt * 3);
+        sh._dryAt = 0;
+      } else {
+        sh._gravity = true;
+        if (!sh._dryAt) sh._dryAt = now;
+        else if (now - sh._dryAt > 4000 && now - (sh._suffAt || 0) > 1000) {
+          sh._suffAt = now; damageSheep(sh, 1, null, false, null, true);
+        }
+      }
+    } else if (mobWet && sh.type !== 'zombie' && sh.type !== 'skeleton' && sh.type !== 'enderman')
       sh.vel.y += (0.9 - sh.vel.y) * Math.min(1, dt * 3); // swim/bob up
     else sh._gravity = true; // applied per substep below
     if (sh.type === 'chicken' && sh.vel.y < -2.2) sh.vel.y = -2.2; // flap-fall, no fall damage (Minecraft)
