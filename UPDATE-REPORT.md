@@ -1,3 +1,21 @@
+## 0.0.0.165 — Azure: dropping / sorting inventory help
+
+- Sort no longer strips data: potion and anvil-uses stacks were
+  treated as plain, so the merge rebuilt them as {id,count} and
+  lost the potion type / uses. They are special stacks now,
+  like enchanted/named/mapped/damaged ones.
+- Sort also tops up hotbar stacks already in place from the
+  pack (layout untouched, counts only) and reports slots freed
+  and hotbar items topped up instead of a bare "sorted".
+- Drop button: long-press drops the whole selected hotbar
+  stack (mobile Ctrl+Q); tap still drops one, or the held
+  cursor stack.
+- Drag ghost: badge items show their badge while dragging,
+  not the atlas tile behind it — the bow's tile is planks,
+  which is why dragging looked like it turned a bow into
+  planks in Azure's video.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.164 — Azure: item models, the rest of the cards/cubes
 
 - Continuing 163: every remaining flat atlas card and generic
