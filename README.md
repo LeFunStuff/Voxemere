@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.142**
+**Version 0.0.0.143**
 
 ## Play
 
@@ -15,6 +15,21 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.143
+
+Pistons + repeaters deep batch. Pistons (3 planks + 4 cobblestone +
+1 iron + 1 redstone dust) face you when placed and push up to 12
+blocks when powered — fragile redstone and crops break and drop,
+bedrock, obsidian, chests and doors refuse to move, and anyone
+standing in the way gets shoved. Sticky pistons (piston + slimeball;
+slimeballs fish up as junk for now) pull one block back when the
+power stops, unless the pulse was very short. Repeaters (3 stone +
+2 torches + 1 dust) sit on a floor and only read the signal behind
+them: after a short delay they refresh it to full strength in the
+direction their arrow points, so chained repeaters carry a signal
+further than 15 wire. Pistons face sideways only for now, and the
+repeater delay is fixed.
 
 ## What's new in 0.0.0.142
 
