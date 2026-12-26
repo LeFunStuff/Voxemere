@@ -1,3 +1,13 @@
+## 0.0.0.247 — quality overhaul LXXXII: debug mode truth
+
+- Probe-confirmed on 245: /gamemode adventure, then F3 —
+  the debug overlay read "Mode: survival", because it
+  derived the mode from creativeMode alone (false in
+  adventure and spectator alike). The overlay now reads
+  the real gamemode (whitelisted, creative/survival
+  fallback when the gameplay slice is absent).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.246 — quality overhaul LXXXI: creative category travels
 
 - Probe-confirmed on 245: the 245 creative category
