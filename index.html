@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.126</title>
+<title>Voxemere 0.0.0.127</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1817,7 +1817,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.126</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.127</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1891,7 +1891,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.126</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.127</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1986,7 +1986,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.126 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.127 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2032,7 +2032,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.126';
+<script>window.__VOX_VERSION='0.0.0.127';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2057,7 +2057,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.126';
+const VOXEMERE_VERSION = '0.0.0.127';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2268,7 +2268,7 @@ scene.add(new THREE.AmbientLight(0xffffff, 0.22)); // lifts flat-dark canopy/sha
 // 0.0.0.121 multiple point lights: pooled torch/lava/glow lights with
 // smooth falloff + flicker, nearest 6 emissive blocks to the player.
 const glowLights = [];
-for (let i = 0; i < (isTouchDevice ? 5 : 8); i++) {
+for (let i = 0; i < (isTouchDevice ? 2 : 6); i++) { // 127: point lights tax every fragment
   const pl = new THREE.PointLight(0xffa845, 0, 15, 1.8);
   scene.add(pl); glowLights.push(pl);
 }
@@ -2297,7 +2297,7 @@ function updateGlowLights(now) {
       else pl.userData.base = 0;
     });
   }
-  const glowCap = (typeof remotePlayers !== 'undefined' && remotePlayers.size >= 6) ? 3 : glowLights.length;
+  const glowCap = glowLights.length;
   glowLights.forEach((pl, gi) => {
     const base = gi < glowCap ? (pl.userData.base || 0) : 0;
     pl.intensity = base ? base * (0.88 + 0.12 * Math.sin(now * 0.011 + (pl.userData.seed || 0))
@@ -2796,18 +2796,18 @@ function animateCharacter(ch,st,dt,now){
   A.air+=(((st.grounded)?0:1)-A.air)*_lerpK(dt,10);
   if(st.grounded&&moving&&!st.flying&&!st.swimming) A.phase+=dt*speed*1.85; // stride tied to distance
   if(st.swimming) A.phase+=dt*(Math.PI*2/1.3)*(0.7+Math.min(1,speed/4)*0.6); // 1.3s swim cycle
-  const amp=_clamp(speed/4.3,0,1.25), sw=Math.sin(A.phase)*1.02*Math.min(1,amp); // 0.0.0.121 legs ~58deg walk, arms /1.4
+  const amp=_clamp(speed/4.3,0,1.25), sw=Math.sin(A.phase)*0.82*Math.min(1,amp); // 127 MC walk: legs ~47deg max, arms opposite ~0.65x, straight limbs
   // defaults: idle breathing
   let legL=0,legR=0,armL=Math.sin(t*1.7+A.phase)*.05,armR=-armL;
   let armLz=.05+Math.cos(t*1.8)*.05,armRz=-armLz,bodyY=Math.sin(t*1.7)*.012,bodyX=0,bodyZ=0,bodyYaw=0; // bob sway ~2.9deg
   let headX=-(st.pitch||0)*.45,headY=moving?0:Math.sin(t*.45+A.phase)*.14;
   if(moving&&st.grounded&&!st.flying){           // walk / run
-    legL=sw; legR=-sw; armL=-sw/1.4; armR=sw/1.4;
+    legL=sw; legR=-sw; armL=-sw*0.65; armR=sw*0.65;
     armLz=.09; armRz=-.09;
-    bodyY=Math.abs(Math.cos(A.phase))*.035*Math.min(1,amp);
-    bodyX=_clamp(speed*.014,0,.16); bodyZ=Math.sin(A.phase)*.045*Math.min(1,amp);
+    bodyY=Math.abs(Math.cos(A.phase))*.02*Math.min(1,amp);
+    bodyX=_clamp(speed*.008,0,.07); bodyZ=Math.sin(A.phase)*.02*Math.min(1,amp); // MC torso stays upright
     headX+=Math.sin(A.phase*2)*.03;
-    if(st.sprinting){ armL*=1.25; armR*=1.25; bodyX+=.10; }
+    if(st.sprinting){ armL*=1.3; armR*=1.3; legL*=1.15; legR*=1.15; bodyX+=.06; }
   }
   if(A.air>.05&&!st.flying&&!st.swimming){       // jump rise / fall
     const rise=_clamp((st.velY||0)/7,-1,1);
@@ -2816,16 +2816,17 @@ function animateCharacter(ch,st,dt,now){
     armR=-0.95+rise*.25-Math.sin(t*7)*.08*(1-Math.abs(rise));
     armLz=.45; armRz=-.45; bodyX=-.06-rise*.08; bodyY=.02;
   }
-  if(st.flying){                                  // creative flight pose
-    const lean=_clamp(speed*.045,0,.55);
-    bodyX=lean; legL=.12+Math.sin(t*2.2)*.05; legR=.12-Math.sin(t*2.2)*.05;
-    armL=-.35-lean*.7; armR=-.35-lean*.7; armLz=.85; armRz=-.85;
-    bodyY=Math.sin(t*2.4)*.035; headX-=lean*.55;
+  if(st.flying){ // MC creative flight: upright, slight lean, arms slightly out/down, legs trailing
+    const lean=_clamp(speed*.02,0,.22);
+    bodyX=lean; legL=.18+Math.sin(t*2.2)*.04; legR=.18-Math.sin(t*2.2)*.04;
+    armL=-.12-lean*.5; armR=-.12-lean*.5; armLz=.38; armRz=-.38;
+    bodyY=Math.sin(t*2.4)*.025; headX-=lean*.6;
   }
-  if(st.swimming){                                // breaststroke-ish
-    bodyX=.95; const cyc=Math.sin(A.phase);
-    armL=-1.5+cyc*1.15; armR=-1.5+cyc*1.15; armLz=.25+Math.max(0,cyc)*.8; armRz=-armLz;
-    legL=Math.sin(A.phase+1.2)*.55; legR=-legL; bodyY=Math.sin(t*2)*.03-.25; headX=-.75;
+  if(st.swimming){ // MC swim crawl: body horizontal, alternating freestyle arms, flutter kick
+    bodyX=1.35; bodyY=-.35+Math.sin(t*2)*.02;
+    armL=-Math.PI+Math.sin(A.phase)*1.5; armR=-Math.PI+Math.sin(A.phase+Math.PI)*1.5;
+    armLz=.18; armRz=-.18;
+    legL=Math.sin(A.phase*2)*.45; legR=-legL; headX=-1.15;
   }
   if(st.sitting){ bodyY=-.48; legL=-1.35; legR=-1.35; armL=-.45+Math.sin(t*2.4)*.12; armR=-.45-Math.sin(t*2.4)*.12; bodyX+=.08; }
   if(st.blocking){ // shield raised (Minecraft pose), arm follows the hand
@@ -2833,20 +2834,21 @@ function animateCharacter(ch,st,dt,now){
     else { armR=-1.25; armRz=.55; bodyYaw=.18; } }
   if(A.crouch>.02){                               // crouch / sneak
     const c=A.crouch;
-    bodyY=bodyY*(1-c)-.26*c; bodyX+=.50*c;
-    legL=legL*(1-c)+.55*c; legR=legR*(1-c)-.35*c;
-    armL=armL*(1-c)-1.26*c; armR=armR*(1-c)-1.26*c; headX-=.28*c; // sneak arms 72deg
+    bodyY=bodyY*(1-c)-.22*c; bodyX+=.32*c; // MC sneak: torso pitched, head up, arms hang
+    legL=legL*(1-c)+.38*c; legR=legR*(1-c)-.28*c;
+    armL=armL*(1-c)-.28*c; armR=armR*(1-c)-.28*c; headX-=.30*c;
   }
-  if(st.bow){ const tr=Math.sin(t*1.34)*.05; // bow arms -90deg + tremor (Education bow_and_arrow)
-    armL=-1.57+tr; armR=-1.57-tr; armLz=.5; armRz=-.1; bodyYaw=.35; headX=-(st.pitch||0)*.8; }
-  if(A.eatT<1.6){ const k=A.eatT/1.6, bob=Math.abs(Math.sin(A.eatT*9))*.2; // use-item -60deg + bob
-    armR=-1.05-bob; armRz=.4; headX+=.18+Math.sin(A.eatT*9)*.05; }
+  if(st.bow){ const tr=Math.sin(t*1.34)*.03; // MC bow: bow arm straight forward, draw arm back to cheek
+    armL=-1.57+tr; armR=-2.25-tr; armLz=.12; armRz=-.55; bodyYaw=.5; headX=-(st.pitch||0)*.85; headY=-.45; }
+  if(A.eatT<1.6){ const bob=Math.abs(Math.sin(A.eatT*9))*.16; // MC eat: hand to mouth, head tilts back slightly
+    armR=-2.15-bob; armRz=.25; headX-=.22+Math.sin(A.eatT*9)*.06; }
   if(st.rowing){ const r=Math.sin(t*2.6); armL=-.7+r*.55; armR=-.7+r*.55; bodyX+=.18+r*.14; } // boat row
   if(st.sleeping){ bodyX=-Math.PI/2; bodyY=-.55; legL=0; legR=0; armL=-.15; armR=-.15; headX=.5; } // sleep lie -90deg
   if(A.landT<.32){ const k=Math.sin(A.landT/.32*Math.PI); bodyY-=.09*k; armL-=.5*k; armR-=.5*k; }
-  if(A.swingT<.25){                               // punch / mine swing arc
-    const k=A.swingT/.25, arc=Math.sin(Math.min(1,k*1.15)*Math.PI);
-    armR=-2.55*arc+(1-arc)*armR; armRz=-.15*arc; bodyYaw=-Math.sin(Math.sqrt(k)*Math.PI)*.2; bodyX+=.14*arc; // attack yaw ~11.5deg
+  if(A.swingT<.28){ // MC attack: wind back then chop down-forward, torso twists
+    const k=A.swingT/.28;
+    const arc=k<.3 ? -0.7*(k/.3) : -0.7+2.6*Math.sin((k-.3)/.7*Math.PI*.62);
+    armR=arc; armRz=-.1; bodyYaw=-Math.sin(k*Math.PI)*.32; bodyX+=.10*Math.sin(k*Math.PI);
   }
   if(A.hurtT<.38){ const k=Math.sin(A.hurtT/.38*Math.PI); // hurt flinch
     bodyX-=.30*k; bodyZ+=.16*k; headX-=.35*k; armL-=.7*k; armR-=.7*k; }
@@ -10297,8 +10299,8 @@ function animateSheep(sh, dt, now, speed) {
       ? Math.sin((now - sh.swingAt) / 350 * Math.PI) * 0.7 : 0;
     if (sh.mesh.arms && sh.type === 'skeleton') {
       // Bow arm extended, draw arm pulls back just before a shot.
-      sh.mesh.arms[0].rotation.x = -1.35;
-      sh.mesh.arms[1].rotation.x = -1.1 - sw * 0.5;
+      sh.mesh.arms[0].rotation.x = -1.57; // bow arm straight
+      sh.mesh.arms[1].rotation.x = -2.2 - sw * 0.3; // draw to cheek
     } else if (sh.type === 'enderman' && sh.mesh.arms) {
       // Arms hang and swing; raised + shaking while aggro (Minecraft).
       const aggro = sh.state === 'chase';
@@ -13572,8 +13574,8 @@ function updateMultiplayer(dt) {
     remote.character.group.visible = _rd2 < 4900; // 70 blocks
     if (!remote.character.group.visible) continue;
     // 124 crowd: distant remotes animate at 1/3 rate (still lerped every frame)
-    const _animDt = _rd2 > 625 ? dt * 3 : dt;
-    if (_rd2 <= 625 || (updateMultiplayer._f + _ri) % 3 === 0) {
+    const _animDt = _rd2 > 225 ? dt * 2 : dt;
+    if (_rd2 <= 225 || (updateMultiplayer._f + _ri) % 2 === 0) { // 127 crowd anim budget
     setHeldItem(remote.character, remote.heldId || 0);
     setOffhandItem(remote.character, remote.offhandId || 0);
     setCharacterArmour(remote.character, remote.armour || [0, 0, 0, 0]);
@@ -13623,24 +13625,17 @@ function frame(now) {
   last = now;
   { // 0.0.0.122 adaptive pixel-ratio safety only (recorder FPS was not a game regression)
     if (rawDt > 0 && rawDt < 1) _prEma = _prEma * 0.95 + rawDt * 1000 * 0.05;
-    if (now - _prAt > 500) { _prAt = now; // 125 crowd: react fast, deeper floor
-      const crowd = typeof remotePlayers !== 'undefined' && remotePlayers.size >= 6;
-      const cap = crowd && isTouchDevice ? 0.65 : 1;
-      const floor = crowd && isTouchDevice ? 0.4 : 0.5;
-      const next = _prEma > 28 ? Math.max(floor, pixelRatioScale - 0.25)
-        : _prEma > 20 ? Math.max(floor, pixelRatioScale - 0.12)
-        : _prEma < 12.5 ? Math.min(cap, pixelRatioScale + 0.05) : Math.min(pixelRatioScale, cap);
+    // 127 governor: 3fps was CPU/mesh-bound, not fill-bound — slashing
+    // pixel ratio to 0.4 destroyed visuals for ~no gain, and setSize
+    // every 500ms reallocating the canvas caused the p95 spikes.
+    // Now: quality floor 0.8, step 0.1, at most one change per 4s,
+    // recover upward when headroom returns. Shadows/clouds stay.
+    if (now - _prAt > 4000) { _prAt = now;
+      const next = _prEma > 34 ? Math.max(0.8, pixelRatioScale - 0.1)
+        : _prEma < 15 ? Math.min(1, pixelRatioScale + 0.1) : pixelRatioScale;
       if (next !== pixelRatioScale) { pixelRatioScale = next;
         renderer.setPixelRatio(currentPixelRatio());
-        renderer.setSize(window.innerWidth, window.innerHeight); }
-      // 125 crowd governor: 15 players / slow frame -> shed shadows,
-      // motes, clouds, glow lights (hysteresis via crowd size).
-      const heavy = isTouchDevice && (remotePlayers.size >= 10 || (crowd && _prEma > 26));
-      if (heavy !== frame._heavy) { frame._heavy = heavy;
-        sun.castShadow = !heavy;
-        motes.visible = !heavy; cloudGroup.visible = !heavy;
-        glowLights.forEach((pl, i) => { if (heavy && i >= 2) pl.intensity = 0; });
-        renderer.shadowMap.needsUpdate = true; } } }
+        renderer.setSize(window.innerWidth, window.innerHeight); } } }
   accumulator += dt;
   let guard = 0;
   while (accumulator >= STEP && guard++ < 4) { // 125: no low-FPS death spiral
@@ -13648,12 +13643,20 @@ function frame(now) {
     accumulator -= STEP;
   }
   if (accumulator >= STEP) accumulator = 0; // shed backlog: no death spiral
+  const _pt0 = performance.now();
   updateVisual(dt);
+  const _pt1 = performance.now();
   updateMultiplayer(dt);
+  const _pt2 = performance.now();
   updateBreaking(dt); updateDrops(dt); updateBow(dt); updateArrows(dt); updateEggs(dt); updatePearls(dt); updatePrimedTnt(dt); updateFallingBlocks(dt); updateShield(); updateFishing(dt); updateSheep(dt);
   debugTimer -= dt; if (debugTimer <= 0) { debugTimer = 0.25; updateDebugOverlay(); }
   updateFpsMeter(now, rawDt);
   world?.update?.(dt);
+  const _pt3 = performance.now();
+  window.__voxPerf = { visual: _pt1 - _pt0, mp: _pt2 - _pt1,
+    world: _pt3 - _pt2, remotes: remotePlayers.size,
+    mobs: typeof sheepFlock !== 'undefined' ? sheepFlock.size : 0,
+    scale: pixelRatioScale, ema: Math.round(_prEma) };
   // Night readability floor (never pitch black on a phone)
   if (hemi.intensity < 0.55) hemi.intensity = 0.55;
   updateGlowLights(now);
@@ -14079,7 +14082,7 @@ function renderDial() {
     }
   }
 }
-setInterval(renderDial, 100);
+setInterval(renderDial, 200);
 
 // ---- Held map (0.0.0.113, Minecraft) ----------------------------------
 // A filled map shows its fixed 128x128 area top-down while held in
@@ -14211,7 +14214,7 @@ function renderMap() {
   mapLastRender = { cx: centre.cx, cz: centre.cz, scale, size, inside,
     sampleMs: mapTerrainCache.ms, marker: [mx, mz] };
 }
-setInterval(renderMap, 250);
+setInterval(renderMap, 400);
 window.VoxMap = { centreFor: mapCentreFor, held: heldMapSlot,
   size: mapSize, lastRender: () => mapLastRender };
 renderXP();
