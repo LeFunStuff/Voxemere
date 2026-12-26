@@ -1,3 +1,15 @@
+## 0.0.0.246 — quality overhaul LXXXI: creative category travels
+
+- Probe-confirmed on 245: the 245 creative category
+  persisted on this device only — it was in neither
+  settings sync nor save export/import, and applySettings
+  ignored it, so a second device (or an imported save)
+  reset the palette to All, unlike craftable-only (231)
+  and the hint dismiss (238). It now syncs, exports/
+  imports (category whitelist), applies live on restore,
+  and picking a category prompt-saves.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.245 — quality overhaul LXXX: creative category persists
 
 - Probe-confirmed on 237: picking the Food creative
