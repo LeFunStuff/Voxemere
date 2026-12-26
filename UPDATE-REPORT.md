@@ -1,4 +1,14 @@
-# Voxemere 0.0.0.132 update report
+# Voxemere 0.0.0.133 — video frame-by-frame fixes
+
+From Azure's videos 82 (landscape, online 7-10, 9-17fps, ping 779-2807ms, tint flicker on land) and bd (portrait->fullscreen, online 5-6, 6-17fps, Azure ping 2676ms, half-screen blue for ~3s).
+- Fullscreen half-blue: first resize reported stale portrait dims, second pass still stale under crowd load, no later event. Added settle-poll (2.5s) + 500ms frame-loop size watchdog; recovery guaranteed.
+- Underwater tint flicker on land: tint used third-person camera position; boom dipping below sea level tinted the screen. Now player-head based.
+- Ping seconds: every peer pongs and each overwrote the value, plus random 0-250ms pong delay — displayed ping was the slowest peer. Now first pong per round (seq-guarded), EMA, no random delay, immediate first ping.
+- FPS at online 5-6: crowd mode required >=6 remotes, videos had 4-5. Threshold now 4 (render distance 2, 512px shadows, 150ms state), governor floor 0.65 under sustained >65ms EMA.
+- Water invisible/pillars/flying in videos: water was the 132 shader fix (videos predate it); pillars are guest builds; flying toggles were double-tap.
+Tests: loop133/test133.js ALL PASS (resize watchdog heals forced half-blue canvas, tint land/underwater, ping first-pong 40ms vs slow 2667ms ignored, crowd at 4 remotes). SwiftShader proxy; phone verdict needed.
+
+# Voxemere 0.0.0.133 update report
 
 132 water/trapping priority (Azure screenshot: 14/11fps, online
 11, water invisible super broken; guests trapped 1x1 corners).
