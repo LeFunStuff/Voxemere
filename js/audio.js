@@ -432,6 +432,11 @@ export function createAudio() {
     pickup() {
       tone({ freq: 740, freqEnd: 1180, type: 'sine', dur: 0.1, gain: 0.2 });
     },
+    xporb(pitch = 1) { // 141 orb pop; shell raises pitch per orb (MC)
+      const p = Math.max(0.5, Math.min(2, pitch || 1));
+      tone({ freq: 1320 * p, freqEnd: 1980 * p, type: 'sine', dur: 0.09, gain: 0.16 });
+      tone({ freq: 2640 * p, type: 'triangle', dur: 0.05, gain: 0.05 });
+    },
     levelup() {
       [523, 659, 784, 1046].forEach((f, i) => {
         tone({ freq: f, type: 'triangle', start: i * 0.1, dur: 0.3, gain: 0.26 });
@@ -821,8 +826,8 @@ export function createAudio() {
           }
           head.connect(sfxGain);
           _dest = g;
-          try { fn(); } finally { _dest = null; }
-        } else fn();
+          try { fn(opts?.pitch); } finally { _dest = null; }
+        } else fn(opts?.pitch);
         return true;
       } catch (_) {
         return false;
