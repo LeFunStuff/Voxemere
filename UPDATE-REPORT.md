@@ -1,3 +1,13 @@
+## 0.0.0.201 — quality overhaul XXXVI: copy-save truth
+
+- Probe-confirmed: when the clipboard API failed and the
+  execCommand fallback returned false (no permission / not
+  focused), Copy save JSON still showed "Copied ✓" — the
+  pasted "save" would silently be whatever was on the
+  clipboard before. It now says copy failed and points at
+  the download link; a real copy still shows Copied ✓.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.200 — quality overhaul XXXV: panel activation ownership
 
 - Probe-confirmed: activation leaked behind panels two ways
