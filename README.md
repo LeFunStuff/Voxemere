@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.126**
+**Version 0.0.0.127**
 
 ## Play
 
@@ -15,6 +15,10 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.127
+
+Perf + poses: quality governor no longer destroys visuals (0.8 floor, slow steps, recovers; canvas realloc churn removed), fewer point lights, tighter chunk-mesh budget, crowd animation budget, frame bottleneck readout. Animation poses redone Minecraft-close: upright walk/run, alternating swim crawl, upright creative flight, bow draw-to-cheek, eat hand-to-mouth, sneak, attack wind-up/chop; skeleton bow pose.
 
 ## What's new in 0.0.0.126
 
