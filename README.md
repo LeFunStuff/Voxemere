@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.123**
+**Version 0.0.0.124**
 
 ## Play
 
@@ -16,7 +16,18 @@ device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
 
-## What's new in 0.0.0.123
+## What's new in 0.0.0.124
+
+Creative/spectator HUD fixed (Azure screenshot): no hearts/hunger/
+armour/air/XP in creative or spectator (locator bar stays in
+multiplayer), fly/instant-break/infinite/no-damage unchanged.
+Crowd performance for 10+ players: distant remote players/mobs
+animate at reduced rate and cull past range, avatar sent every
+4s not every state packet, state broadcast 5/s in a crowd,
+shadow map 512 and 3 glow lights on touch in a crowd, faster
+adaptive pixel-ratio with a deeper floor.
+
+## Previously in 0.0.0.123
 
 Wow/UI pass, no menu pause and night stays dark (Azure): Bedrock-close
 GUI (hotbar/hearts/hunger/XP, inventory with always-visible hotbar row,
