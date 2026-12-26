@@ -1,3 +1,36 @@
+# Voxemere 0.0.0.146 — account save root-cause fix (Azure priority)
+
+Root cause (live-introspected 2026-12-26 with the public publishable
+key, no secrets): live player_state = id uuid, pos jsonb, inventory
+jsonb, health integer, spawn jsonb, xp integer, updated_at
+timestamptz. No `position` column (42703 on select), no
+hunger/gamemode/settings/ender/score columns. Client upserted
+`position`, so every signed-in upsert was rejected; guests never
+touch player_state, hence "whenever I log into account". Repo
+schema.sql also declared `position`, diverging from live.
+
+Fix (index.html + supabase/schema.sql; Jade js/game.js/js/ui.js
+untouched): payload sends only live columns (pos, not position),
+pos/yaw/pitch backed up inside inventory jsonb, health/xp rounded +
+clamped finite, spawn sanitised; unknown-column error strips that
+column, retries once, remembered per session; single-flight upserts
+with pending-latest (no out-of-order overwrite), backoff retry
+2s..30s gated against the 5s timer, force paths attempt immediately;
+failures surface code+message in chat once per distinct error
+(profile save failures too, was console-only). Restore: a failed
+READ no longer marks dbRestoreSettled (old code then overwrote the
+unread account row) — DB writes stay blocked, read retries with
+backoff, row applied only if newer and no live progress to revert.
+schema.sql aligned to pos + position->pos migration + explicit
+grants (RLS alone doesn't grant privileges) + per-operation own-row
+policies; grants added for profiles/world_blocks fresh setups.
+window.VoxSave.status() diagnostics. Tests: loop146/test146.js
+signed-in mock (payload columns/types, pos restore, transient-error
+retry, unknown-column strip, read-error blocks writes then recovers,
+single-flight latest-wins). Honest: real signed-in write not tested
+(no account credentials used); live schema verified by introspection
+and the exact payload columns select cleanly against it.
+
 # Voxemere 0.0.0.145 — brewing + potions deep batch
 
 Quality loop after 144. index.html/js/world.js/js/audio.js/README/
