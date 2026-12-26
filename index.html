@@ -2077,7 +2077,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.150';
+<script>window.__VOX_VERSION='0.0.0.151';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2102,7 +2102,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.150';
+const VOXEMERE_VERSION = '0.0.0.151';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -2210,7 +2210,7 @@ function playerSheltered(now) { // 138 opaque roof overhead (cached)
   _shelterAt = now; _sheltered = false;
   if (world?.getBlock) {
     const bx = Math.floor(player.pos.x), bz = Math.floor(player.pos.z);
-    for (let y = Math.floor(player.pos.y) + 2; y < 48; y++)
+    for (let y = Math.floor(player.pos.y) + 2; y < 64; y++) // 151
       if (BLOCKS[world.getBlock(bx, y, bz)]?.opaque) { _sheltered = true; break; }
   }
   return _sheltered;
@@ -2359,7 +2359,7 @@ function updateFire(dt, now) {
       [[1,0],[-1,0],[0,1],[0,-1]].some(([dx, dz]) =>
         [16, 17].includes(world.getBlock(x + dx, y, z + dz)));
     let exposed = true;
-    if (raining) for (let yy = y + 1; yy < 48; yy++)
+    if (raining) for (let yy = y + 1; yy < 64; yy++) // 151
       if (BLOCKS[world.getBlock(x, yy, z)]?.opaque) { exposed = false; break; }
     if (wet || (raining && exposed && Math.random() < 0.55)) {
       spawnParticles(x, y, z, 16);
@@ -7732,7 +7732,7 @@ function placeBlock(repeat = false) {
       return;
     }
     const x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz;
-    if (y < 0 || y >= 48) { voxAudio.play?.('error'); return; }
+    if (y < 0 || y >= 64) { voxAudio.play?.('error'); return; } // 151
     if (![0, 17, 21].includes(world.getBlock(x, y, z))) return;
     if (Math.abs(x + .5 - player.pos.x) < PLAYER_HALF + .5 &&
         Math.abs(z + .5 - player.pos.z) < PLAYER_HALF + .5 &&
@@ -7776,7 +7776,7 @@ function placeBlock(repeat = false) {
     const hit = currentTarget();
     if (!hit) return;
     const x = hit.x + hit.nx, y = hit.y + hit.ny, z = hit.z + hit.nz;
-    if (y < 1 || y + 1 >= 48) { voxAudio.play?.('error');
+    if (y < 1 || y + 1 >= 64) { voxAudio.play?.('error'); // 151
       addChatMessage('Voxemere', '🚪 A door needs two blocks of headroom.'); return; }
     if (!BLOCKS[world.getBlock(x, y - 1, z)]?.solid) { voxAudio.play?.('error');
       addChatMessage('Voxemere', '🚪 A door needs solid ground under it.'); return; }
@@ -7904,7 +7904,7 @@ function placeBlock(repeat = false) {
     const sup = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]].some(([a,b,c]) => BLOCKS[world.getBlock(x+a,y+b,z+c)]?.solid);
     if (!sup) { voxAudio.play?.('error'); addChatMessage('Voxemere', 'A ladder needs a solid wall beside it.'); return; }
   }
-  if (y < 0 || y >= 48) { voxAudio.play?.('error'); return; } // build height: don't eat the item
+  if (y < 0 || y >= 64) { placeFail('Build height limit (64)'); return; } // 151 was hardcoded 48
   if (![0, 17, 21].includes(world.getBlock(x, y, z))) { placeFail('That space is occupied'); return; } // can replace flowing fluid
   if ((id === 38 || id === 76) && [17, 21].includes(world.getBlock(x, y, z))) return; // no torches/ladders in a stream
   if (!world.setBlock(x, y, z, placedFacingId(id), { broadcast: true })) { voxAudio.play?.('error'); return; }
@@ -9575,7 +9575,7 @@ function growTree(x, y, z) { // sapling cell -> oak; false if no room
   if (world.getBlock(x, y, z) !== 208) return false;
   if (![1, 2].includes(world.getBlock(x, y - 1, z))) return false;
   const trunk = 4 + Math.floor(Math.random() * 3); // 4..6 like worldgen
-  if (y + trunk + 1 >= 48) return false;
+  if (y + trunk + 1 >= 64) return false; // 151
   const free = (b) => b === 0 || b === 6 || b === 208 || b === 17;
   for (let dy = 1; dy <= trunk + 1; dy++)
     if (!free(world.getBlock(x, y + dy, z))) return false; // trunk column clear
@@ -11920,7 +11920,7 @@ function settleStack(x, stack, z) {
     if (surface === null) surface = -8;
     const cellY = Math.floor(surface + 0.001);
     clears.push([x, y, z, 0]);
-    if (cellY >= 0 && cellY < 48 && fallThrough(at(cellY))) {
+    if (cellY >= 0 && cellY < 64 && fallThrough(at(cellY))) { // 151
       places.push([x, cellY, z, b]); virtual.set(cellY, b);
     } else dropCounts[b] = (dropCounts[b] || 0) + 1;
   }
@@ -14830,7 +14830,10 @@ world = createWorld({
   fancyLeaves: (() => { try { return localStorage.getItem('vox-fancy') !== '0'; } catch { return true; } })(),
   atlasUrl: window.__voxPackUrl || ATLAS_HYPERREAL_DATA_URL,
   lights: { sun, hemi },
-  getPlayerPos: () => ({ x: player.pos.x, y: player.pos.y, z: player.pos.z }),
+  getPlayerPos: () => { // 151 menu: stream chunks around panorama spawn
+    const pano = !started && window.__voxMenuPanorama;
+    return pano ? { x: pano.x, y: pano.y, z: pano.z }
+      : { x: player.pos.x, y: player.pos.y, z: player.pos.z }; },
   getPlayerVel: () => ({ x: player.vel.x, y: player.vel.y, z: player.vel.z }),
   username: () => myUsername,
   userId: () => currentUser?.id || null,
@@ -16715,8 +16718,25 @@ function frame(now) {
   const _pt2 = performance.now();
   if (started) { updateBreaking(dt); updateDrops(dt); updateBow(dt); updateArrows(dt); updateEggs(dt); updatePearls(dt); updatePrimedTnt(dt); updateFallingBlocks(dt); updateShield(); updateFishing(dt); updateSheep(dt); updateFire(dt, now); updateEffectsHud(now); updateXPOrbs(dt, now); updateLeafDecay(now); updateRedstone(now); } // 134 menu freeze
   debugTimer -= dt; if (debugTimer <= 0) { debugTimer = 0.25; updateDebugOverlay(); }
+  // 151 push-out: if somehow embedded in solid (remote placement,
+  // piston, roof trap), step to the nearest legal cell instead of
+  // staying stuck inside the block. Placement itself already
+  // refuses cells intersecting any entity (132).
+  if (started && now - (frame._unstickAt || 0) > 600) {
+    frame._unstickAt = now;
+    try {
+      if (world && playerBoxBlocked(player.pos.x, player.pos.y, player.pos.z)) {
+        const free = world.safeSpawnNear(player.pos.x, player.pos.y,
+          player.pos.z, { radius: 4 });
+        if (free && !playerBoxBlocked(free.x, free.y, free.z)) {
+          player.pos.set(free.x, free.y, free.z);
+          player.vel.set(0, 0, 0);
+        }
+      }
+    } catch {}
+  }
   updateFpsMeter(now, rawDt);
-  world?.update?.(dt);
+  world?.update?.(started ? dt : dt * 2.5); // 151 menu streams faster
   const _pt3 = performance.now();
   { const _perf = window.__voxPerf || (window.__voxPerf = {}); // 135 reused
     _perf.visual = _pt1 - _pt0; _perf.mp = _pt2 - _pt1; _perf.world = _pt3 - _pt2;
@@ -16757,8 +16777,11 @@ function frame(now) {
     sky.material.uniforms.sunDir.value.set(Math.cos(t * Math.PI * 2), Math.max(sunH, -0.25), 0.35).normalize();
     waterMat.uniforms.uTime.value = now * 0.001;
     waterMat.uniforms.uDay.value = day;
-    water.position.x = player.pos.x; water.position.z = player.pos.z;
-    waterMat.uniforms.uCenter.value.set(player.pos.x, player.pos.z);
+    const _wc = (!started && window.__voxMenuPanorama)
+      ? window.__voxMenuPanorama : player.pos; // 151 menu centre
+    water.position.x = _wc.x; water.position.z = _wc.z;
+    waterMat.uniforms.uCenter.value.set(_wc.x, _wc.z);
+    water.visible = started || (world?.loadedRadius?.() ?? 0) >= 1.5; // 151 no placeholder sheet over unloaded menu terrain
     waterMat.uniforms.uHole.value =
       Math.max(24, (world?.renderDistance?.() ?? 3) * 16 - 10); // 149
     motes.position.set(player.pos.x, player.pos.y + 0.4, player.pos.z);
@@ -16850,21 +16873,23 @@ function frame(now) {
       frame._panoAt = now;
       frame._panoScans = (frame._panoScans || 0) + 1;
       const ws = window.VoxGame?.worldSettings?.()?.worldspawn;
-      frame._panoSpawn = (ws && Number.isFinite(ws.x) && Number.isFinite(ws.z))
-        ? { x: ws.x + 0.5, y: Number.isFinite(ws.y) ? ws.y : (world?.groundHeight?.(ws.x, ws.z) ?? 20) + 1, z: ws.z + 0.5 }
+      // 151: wherever world spawn currently is (reset / first
+      // created / joined), stand ON it — validated legal cell.
+      frame._panoSpawn = (ws && Number.isFinite(ws.x) && Number.isFinite(ws.z)
+          && world?.safeSpawnNear)
+        ? world.safeSpawnNear(ws.x, Number.isFinite(ws.y) ? ws.y : 24, ws.z,
+            { radius: 12 })
         : (world?.spawnPoint ? world.spawnPoint() : { x: 0.5, y: 20, z: 0.5 });
       frame._panoCell = null;
     }
     const sp = frame._panoSpawn;
-    const px = sp.x + Math.sin(a) * 12, pz = sp.z + Math.cos(a) * 12;
-    const cell = Math.floor(px) + ',' + Math.floor(pz);
-    if (frame._panoCell !== cell) { frame._panoCell = cell; // 135 per-cell ground cache
-      frame._panoGroundScans = (frame._panoGroundScans || 0) + 1;
-      frame._panoGround = world?.groundHeight
-        ? world.groundHeight(Math.floor(px), Math.floor(pz)) : sp.y;
-    }
-    camera.position.set(px, Math.max(sp.y + 9, frame._panoGround + 7), pz);
-    camera.lookAt(sp.x, sp.y + 2, sp.z);
+    // 151 standing panorama: eye height at spawn, slow pan around
+    // (was an orbit 12 blocks out / 9 up, often inside terrain or
+    // staring at unloaded chunks + the ocean placeholder).
+    camera.position.set(sp.x, sp.y + 1.62, sp.z);
+    const yaw = frame._reducedMotion ? 0.8 : a * 2.2;
+    camera.rotation.order = 'YXZ';
+    camera.rotation.set(-0.05, yaw, 0);
     playerModel.visible = false; blob.visible = false;
     // 147 quit-to-menu left mobs/drops/boats standing in the panorama
     if ((frame._menuHideAt || 0) < now - 500) { frame._menuHideAt = now;
