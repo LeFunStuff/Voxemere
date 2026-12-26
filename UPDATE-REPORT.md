@@ -1,3 +1,64 @@
+# Voxemere 0.0.0.144 — /resetworld [seed] (Azure request)
+
+## Usage (exact)
+
+- `/resetworld` — arm a reset to the **same seed** (fresh terrain,
+  all builds gone). Nothing happens yet.
+- `/resetworld 12345` / `/resetworld anyword` / `/resetworld random`
+  — arm a reset to that seed (numbers wrap to int32, words are
+  FNV-1a hashed, `random` rolls one).
+- `/resetworld confirm` (or `/resetworld 12345 confirm`) within
+  30 seconds — actually do it. Confirming without arming, with a
+  different seed, or after 30s is refused with instructions.
+- `/seed` — shows the current world seed (existing command, now
+  reads the live seed).
+
+## What it does
+
+- Broadcasts `{seed, epoch}` to every online client; each clears
+  edits/chests/drops/mobs/boats/projectiles/fire/redstone state,
+  regenerates terrain from the seed, and respawns its player at
+  world spawn. Inventories, XP and ender chest are kept.
+- Seed + epoch persist in localStorage (`voxemere-seed-v1`, read by
+  world.js before terrain generation) and ride save export/import.
+- Players offline during the reset converge on rejoin: the join
+  handshake carries `{seed, epoch}`, a newer epoch applies before
+  any chest/drop snapshot, and a joiner with the newer epoch
+  re-broadcasts it once. Stale clients cannot resurrect the old
+  world: DB rows and remote edits stamped at/before the epoch are
+  ignored in world.js, and any signed-in client deletes pre-epoch
+  `world_blocks` rows (guests rely on the epoch guard + a signed-in
+  peer's delete, since RLS delete is authenticated-only).
+- Bed/world spawn points are forgotten (they pointed into the old
+  world). No permission/op model exists yet, so the two-step
+  confirm is the safeguard — anyone who can type the command can
+  reset, same as `/kill @a` today.
+
+## Files
+
+- `index.html` — command, confirm flow, broadcast + join-sync,
+  entity/chest clearing, DB row deletion, autocomplete entry, help.
+- `js/world.js` — mutable persisted seed, `resetWorld()` primitive,
+  epoch guards on DB fetch / remote single / fill / bulk edits.
+- `README.md`, `UPDATE-REPORT.md`, `version.json`.
+- Jade's `js/game.js` / `js/ui.js` untouched. Note for Jade:
+  `/seed` already reads `world.seed`, which is now a live getter;
+  `world.resetEpoch` + `window.VoxReset` are exposed if commands
+  want them; autocomplete merges a shell `resetworld` entry until
+  game.js lists it natively.
+
+## Verification
+
+- Headless test `loop144/test144.js`: confirm safeguard refusals,
+  same-seed reset clears edits/chests/drops/mobs and respawns,
+  new-seed reset changes terrain + persists across reload,
+  word/random seed parsing, epoch guard rejects pre-reset remote
+  edit + DB row, join-sync payload carries seed/epoch.
+- SwiftShader proxy only — Azure phone verdict still needed for
+  reset feel (chunk regen hitch) and a real two-client reset.
+
+---
+
 # Voxemere 0.0.0.143 — pistons + repeaters deep batch
 
 Quality loop after 142. index.html/js/world.js/js/audio.js/README/
