@@ -1,3 +1,55 @@
+# Voxemere 0.0.0.147 — presence/spawn/bow/hand/PvP polish (Azure feedback)
+
+Azure via Violet + screenshots 2026-12-26 18:45 (52-60 FPS): players
+in world before pressing join; world spawn weird between players /
+illegal places; arrows/bows/hand bad, hand still a cube, particles
+squares, white cube, PvP knockback/damage/animation/death/respawn
+all suck.
+
+Presence (index.html): wantMultiplayer set only by Play/Guest
+(start(true)); Enter/Space, canvas tap/drag, joystick, jump/camera/
+pick/sprint/offhand no longer auto-start; joinWorld/auth/reconnect
+gate on the flag; leaveWorld clears remotes/online panel/presence
+immediately (untrack before removeChannel, no hang-linger);
+menu panorama hides mobs/drops/boats/arrows too.
+
+Spawn (js/world.js + shell): isSpawnSafe/safeSpawnNear — solid
+non-hazard support (not leaves/fence/gate/bed/door/trapdoor/TNT/
+fluid), full 0.6x1.8 box clear via pointInShape, feet/head dry,
+ring search preferring close/similar-height/unoccupied (remote
+players + mobs avoided, no stacking). spawnPoint validated;
+respawnAtSpawn respects /setworldspawn; teleport centres floored
+cells and nudges illegal/occupied destinations; saved positions
+embedded by later builds step to nearest legal cell (legit cave/
+swim/fall untouched); dead-before-reload validated.
+
+Hand/bow/arrow (index.html): fist = palm + 4 knuckles/fingers +
+thumb, stronger face shading, less emissive wash; bow limb thicker,
+drawn pose lower/further/profile, fists 0.47 scale low/right clear
+of crosshair, nocked arrow thicker dark shaft + steel tip + red/
+white fletching; arrow mesh bigger/readable, spawn 0.35 ahead
+wall-clamped (point-blank no longer starts past mob/inside wall),
+exact segBoxT wall blocking, full-draw 9 HP + crit 1, crit sparkle
+small/sparse, tip-only stuck embed, stuck arrow falls when its
+block is mined, remote stuck despawn 4s, hidden trail line removed,
+spectator can't draw.
+
+Particles/white cube: soft round sprite for motes/death poof/hearts
+(untextured Points = giant squares near camera, Azure screenshots);
+block debris gets irregular chunk mask + smaller size. White cube
+identified: dropped pale block (white wool/snow) with one near-blank
+tile on all faces beside a chicken egg — now per-face top/side/
+bottom tiles, face shading, edge outline.
+
+PvP (index.html + covered js/game.js, announced to Jade): hitmarker
+on landed melee/arrow hits; sprint knockback x1.45 and falling crit
+x1.5 vs players (mobs already had both); knockback only when damage
+actually lands (i-frame hits launched anyway); onHurt now receives
+knockback so damage-direction points at the attacker, not nearest
+mob; remote bow-draw state broadcast + TP bow pull; join grace
+20s->8s, respawn protection 12s->6s and ends when you attack;
+death screen radial fade; respawn centred/validated.
+
 # Voxemere 0.0.0.146 — account save root-cause fix (Azure priority)
 
 Root cause (live-introspected 2026-12-26 with the public publishable
