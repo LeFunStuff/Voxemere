@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.144**
+**Version 0.0.0.145**
 
 ## Play
 
@@ -15,6 +15,27 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.145
+
+Brewing + potions deep batch. Craft 3 glass bottles from 3 glass, use
+one on water to fill it, and brew at a brewing stand (3 cobblestone +
+1 blaze powder; powder crafts 2-from-1 from a glow block until there's
+a Nether). Each brew spends 1 ingredient + 1 blaze powder fuel and
+transforms up to 3 matching bottles at once. The chain is Minecraft's:
+water bottle + nether wart (clerics sell it; fishing treasure too) =
+awkward potion, then sugar = Speed (3:00), feather = Leaping (jump
+boost), carrot = Night Vision, spider eye = Poison, apple = Healing
+(+4 HP), golden apple = Regeneration, glow block = Absorption.
+Brew again with redstone dust to extend (Speed 8:00) or a glow block
+to enhance to level II (shorter, stronger) — never both. A fermented
+spider eye (spider eye + sugar + wheat) corrupts: Speed becomes
+Slowness, Healing/Poison becomes Harming. Drink with use and keep the
+empty bottle; milk clears effects. Documented substitutes until the
+Nether exists: feather for rabbit foot, carrot for golden carrot,
+apple for glistering melon, golden apple for ghast tear, wheat for
+mushroom. No splash/lingering potions yet, and brewing is instant
+like this game's furnace.
 
 ## What's new in 0.0.0.144
 
