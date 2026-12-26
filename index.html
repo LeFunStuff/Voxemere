@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.137</title>
+<title>Voxemere 0.0.0.138</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1835,7 +1835,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.137</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.138</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1918,7 +1918,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.137</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.138</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1948,6 +1948,8 @@ window.VoxLoading = (() => {
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="fancy-toggle" type="checkbox"> Fancy leaves</label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="music-toggle" type="checkbox" checked> Music</label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center">Music&nbsp;vol <input id="music-volume" type="range" min="0" max="100" value="50" style="width:70px"></label>
+        <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center">Sound&nbsp;vol <input id="sfx-volume" type="range" min="0" max="100" value="25" style="width:70px"></label>
+        <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center">FOV <input id="fov-slider" type="range" min="60" max="100" step="1" value="72" style="width:70px"> <span id="fov-val">72</span></label>
       </div>
       <input id="pack-input" class="file-input-hidden" type="file" accept=".zip,.mcpack,application/zip,application/octet-stream,image/*" multiple>
       <p id="pack-status">Default Voxemere textures. A pack you pick stays on this device only — never uploaded.</p>
@@ -2013,7 +2015,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.137 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.138 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2059,7 +2061,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.137';
+<script>window.__VOX_VERSION='0.0.0.138';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2084,9 +2086,25 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.137';
+const VOXEMERE_VERSION = '0.0.0.138';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
+// 138 positional sound: volume falls off with distance, stereo pan
+// from the bearing relative to look yaw. Defined early; player is
+// looked up lazily so pre-start calls stay safe.
+function playAt(name, x, z, range = 24) {
+  try {
+    const dx = x - player.pos.x, dz = z - player.pos.z;
+    const d = Math.hypot(dx, dz);
+    if (d > range) return false;
+    const vol = Math.max(0, 1 - d / range);
+    let rel = Math.atan2(dx, dz) - player.yaw;
+    rel = ((rel + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    return voxAudio.play?.(name, { vol: vol * vol * 0.9 + vol * 0.1,
+      pan: Math.max(-0.85, Math.min(0.85, Math.sin(rel))) });
+  } catch { return voxAudio.play?.(name); }
+}
+window.VoxPlayAt = playAt;
 
 // ---------------------------------------------------------------------------
 // Renderer / scene — saturated, clean, polished "festival" look:
@@ -2169,10 +2187,29 @@ const rainLines = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({
   color: 0xaac8e8, transparent: true, opacity: 0.55, depthWrite: false }));
 rainLines.visible = false; rainLines.frustumCulled = false;
 scene.add(rainLines);
-let lightningAt = 0, lightningFlash = 0;
+let lightningAt = 0, lightningFlash = 0, thunderAt = 0;
+let _shelterAt = 0, _sheltered = false, _rainAudioAt = 0;
+function playerSheltered(now) { // 138 opaque roof overhead (cached)
+  if (now - _shelterAt < 400) return _sheltered;
+  _shelterAt = now; _sheltered = false;
+  if (world?.getBlock) {
+    const bx = Math.floor(player.pos.x), bz = Math.floor(player.pos.z);
+    for (let y = Math.floor(player.pos.y) + 2; y < 48; y++)
+      if (BLOCKS[world.getBlock(bx, y, bz)]?.opaque) { _sheltered = true; break; }
+  }
+  return _sheltered;
+}
+window.VoxWeatherFx = { sheltered: () => _sheltered,
+  flash: () => lightningFlash };
 function updateWeatherFx(dt, now) {
   const raining = weatherMode !== 'clear' && started;
-  rainLines.visible = raining;
+  const sheltered = raining && playerSheltered(now); // 138 no rain indoors
+  rainLines.visible = raining && !sheltered;
+  if (now - _rainAudioAt > 600) { _rainAudioAt = now; // 138 rain loop
+    voxAudio.setRain?.(!raining ? 0
+      : sheltered ? 0.16 : weatherMode === 'thunder' ? 0.85 : 0.6); }
+  if (thunderAt && now >= thunderAt) { thunderAt = 0;
+    voxAudio.play?.('thunder', { vol: sheltered ? 0.45 : 1 }); }
   if (raining) {
     const slant = weatherMode === 'thunder' ? 0.16 : 0.08;
     for (let i = 0; i < rainCount; i++) {
@@ -2187,14 +2224,16 @@ function updateWeatherFx(dt, now) {
     rainLines.material.opacity = weatherMode === 'thunder' ? 0.62 : 0.44;
     if (weatherMode === 'thunder' && now > lightningAt) {
       lightningAt = now + 4000 + Math.random() * 9000;
-      lightningFlash = 1;
-      voxAudio.play?.('error');
+      lightningFlash = 1; // 138 double-strike flash, delayed thunder
+      thunderAt = now + 250 + Math.random() * 1400;
     }
   }
   if (lightningFlash > 0) {
-    lightningFlash = Math.max(0, lightningFlash - dt * 7);
-    hemi.intensity += lightningFlash * 1.6;
-    sun.intensity += lightningFlash * 1.2;
+    lightningFlash = Math.max(0, lightningFlash - dt * 5);
+    const strike = lightningFlash > 0.55 ? lightningFlash
+      : lightningFlash * (0.55 + 0.45 * Math.sin(now * 0.09)); // flicker tail
+    hemi.intensity += strike * 1.7;
+    sun.intensity += strike * 1.3;
   }
 }
 window.VoxWeather = {
@@ -2324,13 +2363,15 @@ function updateGlowLights(now) {
     const found = [];
     const px = _gx, py = _gy, pz = _gz;
     for (let x = px - 10; x <= px + 10; x++) for (let z = pz - 10; z <= pz + 10; z++)
-      for (let y = py - 4; y <= py + 5; y++) {
+      for (let y = Math.max(0, py - 8); y <= Math.min(47, py + 8); y++) { // 138 shaft torches count
         const b = world.getBlock(x, y, z);
-        if (b === 38 || b === 20 || b === 21 || b === 12 || b === 36) {
+        // 138: unlit furnace (36) no longer glows; ender chest dim purple
+        if (b === 38 || b === 20 || b === 21 || b === 12 || b === 198) {
           const d = (x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2;
+          if (d > 144) continue;
           found.push({ x: x + 0.5, y: y + 0.7, z: z + 0.5, d,
-            c: b === 20 || b === 21 ? 0xff5a18 : 0xffa845,
-            i: b === 20 || b === 21 ? 11 : 6 });
+            c: b === 198 ? 0x8b5cf6 : b === 20 || b === 21 ? 0xff5a18 : 0xffa845,
+            i: b === 198 ? 3.5 : b === 20 || b === 21 ? 11 : 6 });
         }
       }
     found.sort((a, b) => a.d - b.d);
@@ -2348,8 +2389,24 @@ function updateGlowLights(now) {
       + 0.05 * Math.sin(now * 0.047 + (pl.userData.seed || 0) * 2)) : 0; // flicker
   });
 }
+// 138 held light: torch/glow block/lava bucket in either hand lights
+// the cave around you (flickering, follows the eye).
+const heldLight = new THREE.PointLight(0xffa845, 0, 13, 1.8);
+scene.add(heldLight);
+function updateHeldLight(now) {
+  const held = inventory?.slots?.[27 + inventory.selected]?.id || 0; // slots, not cached hotbar
+  const off = inventory?.offhand?.id || 0;
+  const id = [38, 12, 22].includes(held) ? held
+    : [38, 12, 22].includes(off) ? off : 0;
+  if (!started || !id) { heldLight.intensity = 0; return; }
+  heldLight.color.setHex(id === 22 ? 0xff5a18 : 0xffa845);
+  heldLight.position.set(player.pos.x, player.pos.y + 1.5, player.pos.z);
+  heldLight.intensity = (id === 12 ? 7 : 5.5) *
+    (0.9 + 0.1 * Math.sin(now * 0.013) + 0.04 * Math.sin(now * 0.051));
+}
 window.VoxLights = { glow: () => glowLights.map((l) => Math.round(l.intensity)),
-  scans: () => glowScans }; // 135
+  held: () => Math.round(heldLight.intensity * 10) / 10,
+  scans: () => glowScans }; // 135/138
 
 // Voxel terrain replaces the old flat baseplate (js/world.js, created below
 // once the player + multiplayer hooks exist).
@@ -9915,7 +9972,14 @@ function damageSheep(sh, dmg, kb, byArrow = false, actorId = myNetId(), env = fa
     flashSheep(sh); voxAudio.play?.(MOB_TYPES[sh.type].voice);
     return true;
   }
-  sh.hp -= dmg; sh.hurtAt = performance.now();
+  // 138 mob i-frames (Minecraft): a weaker/equal hit inside 0.4s of
+  // the last is ignored; a stronger hit still lands. Env damage
+  // (burn/lava/suffocation ticks) bypasses.
+  const _nowH = performance.now();
+  if (!env && _nowH - (sh.hurtAt || 0) < 400 && dmg <= (sh._lastDmg || 0))
+    return false;
+  sh._lastDmg = dmg;
+  sh.hp -= dmg; sh.hurtAt = _nowH;
   if (opts.flame) sh.flameUntil = performance.now() + 5000; // Flame (Minecraft)
   flashSheep(sh); voxAudio.play?.(MOB_TYPES[sh.type].voice);
   if (kb) { const l = Math.hypot(kb.x, kb.z) || 1;
@@ -10074,7 +10138,7 @@ function applyShear(sh, actorId = myNetId()) {
 // bedrock and fluids survive, ~30% of destroyed blocks drop.
 // mobGriefing false keeps the damage but spares the terrain.
 function explosionVisual(cx, cy, cz) {
-  voxAudio.play?.('explosion');
+  playAt('explosion', cx, cz, 64); // 138 distance falloff
   for (const [ox, oy, oz] of [[0, 0, 0], [-1, .5, 0], [1, .5, 0], [0, 1, -1], [0, .5, 1], [0, -0.5, 0]])
     spawnParticles(Math.floor(cx + ox), Math.floor(cy + oy), Math.floor(cz + oz), 20);
   spawnParticles(Math.floor(cx), Math.floor(cy), Math.floor(cz), 14);
@@ -10853,7 +10917,7 @@ function updateSheep(dt) {
       sh.eggAt = now + 60000 + Math.random() * 60000;
       spawnDrop(sh.pos.x, sh.pos.y + 0.3, sh.pos.z, 130, 1);
       sheepBroadcast('egg', sh);
-      if (distP < 16) voxAudio.play?.('cluck');
+      if (distP < 16) playAt('cluck', sh.pos.x, sh.pos.z, 18); // 138
     }
     if (sh.type === 'villager' && sh.restockAt && now > sh.restockAt) {
       sh.tradeUses = []; sh.tradeFloor = []; sh.restockAt = 0; sheepBroadcast('state', sh); // trades restocked (Minecraft)
@@ -10980,7 +11044,7 @@ function updateSheep(dt) {
           const seesTarget = zombieTgt.d < 1.7 || sh._los; // point-blank always fuses
           if (!sh.fuse && zombieTgt.d < 3 && dyC < 2.2 && seesTarget) {
             sh.fuse = now + 1500;
-            if (distP < 28) voxAudio.play?.('creeperfuse');
+            if (distP < 28) playAt('creeperfuse', sh.pos.x, sh.pos.z, 30); // 138
             sheepBroadcast('state', sh);
           } else if (sh.fuse && (zombieTgt.d > 7 || dyC > 4 || !seesTarget)) {
             sh.fuse = 0; sheepBroadcast('state', sh);
@@ -11020,7 +11084,7 @@ function updateSheep(dt) {
       sh.state = roll < 0.45 ? 'walk' : roll < 0.75 && !MOB_TYPES[sh.type].hostile && sh.type !== 'villager' ? 'graze' : 'idle';
       if (sh.state === 'walk') sh.yaw = Math.random() * Math.PI * 2;
       sh.stateUntil = now + 2000 + Math.random() * 4000;
-      if (Math.random() < 0.12 && distP < 16) voxAudio.play?.(MOB_TYPES[sh.type].voice);
+      if (Math.random() < 0.12 && distP < 16) playAt(MOB_TYPES[sh.type].voice, sh.pos.x, sh.pos.z, 18); // 138
     }
     if (mate) sh.yaw = Math.atan2(mate.o.pos.x - sh.pos.x, mate.o.pos.z - sh.pos.z);
     const speed = sh.state === 'flee' ? 3.6 : mate ? 2.2
@@ -11940,6 +12004,30 @@ function updateFpsMeter(now, dt) {
     mv.addEventListener('input', () => { const v = Number(mv.value) / 100;
       voxAudio.setMusicVolume?.(v);
       try { localStorage.setItem('vox-music-vol', String(v)); } catch {} }); }
+}
+let fovPref = 72; // 138 settings FOV (60..100)
+{
+  const sv = document.getElementById('sfx-volume');
+  const fs = document.getElementById('fov-slider');
+  let sfxVolPref = 0.25;
+  try {
+    const v = parseFloat(localStorage.getItem('vox-sfx-vol'));
+    if (Number.isFinite(v)) sfxVolPref = Math.min(1, Math.max(0, v));
+    const f = parseFloat(localStorage.getItem('vox-fov'));
+    if (Number.isFinite(f)) fovPref = Math.min(100, Math.max(60, f));
+  } catch {}
+  voxAudio.setSfxVolume?.(sfxVolPref);
+  if (sv) { sv.value = String(Math.round(sfxVolPref * 100));
+    sv.addEventListener('input', () => { const v = Number(sv.value) / 100;
+      voxAudio.setSfxVolume?.(v);
+      try { localStorage.setItem('vox-sfx-vol', String(v)); } catch {} }); }
+  if (fs) { fs.value = String(fovPref);
+    const fv = document.getElementById('fov-val');
+    if (fv) fv.textContent = String(fovPref);
+    fs.addEventListener('input', () => { fovPref = Number(fs.value) || 72;
+      if (fv) fv.textContent = String(fovPref);
+      try { localStorage.setItem('vox-fov', String(fovPref)); } catch {} }); }
+  window.VoxSettings138 = { fov: () => fovPref };
 }
 {
   const t = document.getElementById('autojump-toggle');
@@ -13136,9 +13224,10 @@ function updateVisual(dt) {
       } } }
   // Subtle FOV kick while sprinting.
   const zoomAmt = Math.max(zoomHeld ? 1 : 0, pinchZoom || 0);
-  const baseFov = player.inWater ? 68 : flying ? (sprinting ? 82 : 77)
+  const baseFov = (player.inWater ? 68 : flying ? (sprinting ? 82 : 77)
     : sprinting && hSpeed > WALK_SPEED ? 77
-    : (!player.grounded && player.vel.y < -14 ? 75 : 72); // 136 fly/fall FOV
+    : (!player.grounded && player.vel.y < -14 ? 75 : 72))
+    + ((typeof fovPref === 'number' ? fovPref : 72) - 72); // 138 FOV setting
   const targetFov = baseFov + (26 - baseFov) * zoomAmt - (bowDraw.active ? bowDraw.power * 9 * (1 - zoomAmt) : 0); // hold C / pinch zoom; bow draw tightens FOV
   fovKick += (targetFov - fovKick) * (1 - Math.exp(-(zoomAmt ? 10 : 6) * dt));
   if (Math.abs(camera.fov - fovKick) > 0.01) {
@@ -13668,17 +13757,48 @@ const voxGameHooks = {
     player.grounded = false;
     player.hurtShake = 1; // 136 camera kick
   },
-  onSwing: () => { swingViewmodel(); voxAudio.play?.('click'); },
-  heldItem: () => inventory.hotbar[inventory.selected] || 0,
+  onSwing: (hit) => { swingViewmodel(); // 138 whoosh/thud, not UI click
+    voxAudio.play?.(hit ? 'hit' : 'swing');
+    window.__voxLastSwingAt = performance.now(); },
+  heldItem: () => inventory.slots[27 + inventory.selected]?.id || 0, // 138 slots, not cached hotbar
   isBlocking: () => shieldRaised(),
   shieldBlock: (payload) => shieldBlockHit(payload),
   wearHeldTool: (n) => wearHeldTool(n),
   raycastMob: () => raycastSheep(),
   attackBoat: () => breakBoatAttempt(),
-  damageMob: (hit, dmg) => damageSheep(hit.sheep, dmg, hit.direction,
-    false, myNetId(), false,
-    { looting: heldEnch('looting'),
-      kbBoost: 1 + 0.55 * heldEnch('knockback') }),
+  damageMob: (hit, dmg) => { // 138 crit / sweep / sprint knockback
+    const held = inventory.slots[27 + inventory.selected]?.id || 0;
+    const crit = !player.grounded && !flying && !player.inWater &&
+      player.vel.y < -1 && !player.sprinting; // Minecraft falling crit
+    const finalDmg = crit ? Math.round(dmg * 1.5 * 2) / 2 : dmg;
+    if (crit) { voxAudio.play?.('crit');
+      spawnParticles(Math.floor(hit.sheep.pos.x),
+        Math.floor(hit.sheep.pos.y + 1), Math.floor(hit.sheep.pos.z), 98); }
+    const ok = damageSheep(hit.sheep, finalDmg, hit.direction,
+      false, myNetId(), false,
+      { looting: heldEnch('looting'),
+        kbBoost: 1 + 0.55 * heldEnch('knockback') +
+          (player.sprinting ? 0.7 : 0) }); // sprint hit launches (MC)
+    // Sweeping edge (Minecraft): full-charge grounded sword swing
+    // also clips mobs crowding the target for 1.
+    const charged = performance.now() - (window.__voxPrevSwingAt || 0) > 520;
+    if (ok && [32, 33, 45, 51, 58].includes(held) && player.grounded &&
+        !player.sprinting && charged) {
+      let swept = 0;
+      for (const o of sheepFlock.values()) {
+        if (o === hit.sheep || o.dying) continue;
+        const dx = o.pos.x - hit.sheep.pos.x, dz = o.pos.z - hit.sheep.pos.z;
+        if (dx * dx + dz * dz < 2.9 && Math.abs(o.pos.y - hit.sheep.pos.y) < 1.6) {
+          damageSheep(o, 1, { x: dx || 0.1, y: 2.2, z: dz || 0.1 },
+            false, myNetId(), false, { looting: 0, kbBoost: 0.7 });
+          swept++;
+        }
+      }
+      if (swept) window.__voxLastSweep = swept;
+    }
+    window.__voxPrevSwingAt = window.__voxLastSwingAt || performance.now();
+    return ok;
+  },
   summonSheep: () => summonSheep(),
   summonMob: (type, profession) => summonMob(type, profession),
   armourPoints: () => armourPoints(),
@@ -14804,6 +14924,7 @@ function frame(now) {
   // Night readability floor (never pitch black on a phone)
   if (hemi.intensity < 0.55) hemi.intensity = 0.55;
   updateGlowLights(now);
+  updateHeldLight(now); // 138
   if (sun.intensity < 0.35) sun.intensity = 0.35;
   // Hold-to-mine/place repeat
   if (started && mousePlace) {
@@ -14846,6 +14967,8 @@ function frame(now) {
         .lerp(CLOUD_DUSK, dusk * 0.45);
       moteMat.opacity = 0.10 + (1 - day) * 0.55;
       moteMat.color.setHex(day > 0.55 ? 0xfff6d8 : 0xffd76a);
+      window.__voxSkyGrey = weatherMode === 'thunder' ? 0.55 // 138
+        : weatherMode === 'rain' ? 0.36 : 0;
       if (weatherMode !== 'clear') { // rain/thunder greys the sky (Minecraft)
         const grey = weatherMode === 'thunder' ? 0.55 : 0.36;
         sky.material.uniforms.top.value.lerp(WEATHER_GREY_TOP, grey);
@@ -15946,7 +16069,8 @@ function applySavedState(s) {
                                  : window.VoxGame?.setHealth?.(s.health));
 }
 const SETTING_KEYS = ['vox-ui-settings','vox-autojump','vox-fps','vox-fancy',
-  'vox-music','vox-music-vol','vox-avatar-preset','vox-custom-avatar-colours'];
+  'vox-music','vox-music-vol','vox-sfx-vol','vox-fov', // 138
+  'vox-avatar-preset','vox-custom-avatar-colours'];
 function collectSettings() {
   const out = {};
   for (const k of SETTING_KEYS) { try { const v = localStorage.getItem(k);
@@ -15969,6 +16093,14 @@ function applySettings(s) {
   const vol = parseFloat(localStorage.getItem('vox-music-vol'));
   if (mv && Number.isFinite(vol)) { mv.value = String(Math.round(vol * 100));
     mv.dispatchEvent(new Event('input')); }
+  for (const [id, key] of [['sfx-volume', 'vox-sfx-vol'], // 138
+      ['fov-slider', 'vox-fov']]) {
+    const el = document.getElementById(id);
+    const v = parseFloat(localStorage.getItem(key));
+    if (el && Number.isFinite(v)) {
+      el.value = String(key === 'vox-fov' ? v : Math.round(v * 100));
+      el.dispatchEvent(new Event('input')); }
+  }
   try { const ui = JSON.parse(localStorage.getItem('vox-ui-settings') || '{}');
     if (ui.sensitivity) lookSensitivity = ui.sensitivity;
     window.VoxUI?.setSettings?.(ui); } catch {}
@@ -16111,7 +16243,7 @@ async function restorePlayerState() {
 setInterval(() => savePlayerState(), 5000);
 document.addEventListener('change', (e) => {
   if (['autojump-toggle','fps-toggle','fancy-toggle','music-toggle',
-       'creative-toggle','pack-select'].includes(e.target?.id))
+       'creative-toggle','pack-select','sfx-volume','fov-slider'].includes(e.target?.id)) // 138
     setTimeout(() => savePlayerState(true), 50);
 });
 document.addEventListener('visibilitychange', () => {
@@ -16249,7 +16381,10 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
     renderer.render(pScene, pCam);
     const url = canvas.toDataURL('image/png');
     thumbCache.set(key, url);
-    if (keep){ pScene.remove(previewChar.group); previewChar = keep; pScene.add(keep.group); }
+    if (keep){ const tmp = previewChar; pScene.remove(tmp.group); // 138 dispose
+      tmp.group.traverse(o=>{ o.geometry?.dispose();
+        (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ m?.map?.dispose(); m?.dispose(); }); });
+      previewChar = keep; pScene.add(keep.group); }
     previewYaw = keepYaw;
     return url;
   }
