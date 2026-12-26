@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.127**
+**Version 0.0.0.128**
 
 ## Play
 
@@ -15,6 +15,10 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.128
+
+World-rule sync fixed: /alwaysday on|off, /weather and /time now broadcast the full world settings atomically to everyone (alwaysday used to send an empty payload peers rejected, so only the sender froze and night returned minutes later for everyone else). Weather and the frozen/anchored time of day persist locally and restore on reload; every peer answers a late joiner's settings request and the newest copy wins, so guests joining late or reloading get always-day + weather instead of night. Temporary commands only — the repo default is still a normal daylight cycle. Sleep-skip thunder-clearing syncs too.
 
 ## What's new in 0.0.0.127
 
