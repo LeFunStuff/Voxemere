@@ -1,3 +1,15 @@
+## 0.0.0.241 — quality overhaul LXXVI: save fingerprint idle
+
+- Probe-confirmed on 237: two back-to-back non-force
+  saves both rewrote the player store (writes [1,2]) —
+  collectSettings stamps settings._at=Date.now(), so the
+  0.0.0.111 dirty-check fingerprint differed every call
+  and idle players rewrote localStorage and re-upserted
+  to Supabase every 5s forever. The fingerprint now
+  excludes the never-read _at stamp; a real change still
+  saves, force saves are untouched.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.240 — quality overhaul LXXV: help controls truth
 
 - Probe-confirmed on 237: Digit3 selected hotbar slot 3,
