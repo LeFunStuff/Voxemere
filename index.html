@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.164</title>
+<title>Voxemere 0.0.0.165</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1337,6 +1337,7 @@
   #inv-avatar img{width:56px;height:86px;object-fit:contain;image-rendering:pixelated}
   #inv-avatar .pv-head,#inv-avatar .pv-body,#inv-avatar .pv-legs{display:none}
   #drag-ghost{position:fixed;z-index:200;width:44px;height:44px;pointer-events:none;display:none;
+    text-align:center;line-height:44px;font-size:30px;
     background-image:var(--atlas);background-size:400% 500%;image-rendering:pixelated;
     filter:drop-shadow(3px 3px 0 rgba(0,0,0,.4));transform:translate(-50%,-50%)}
   @media (orientation:portrait) and (max-width:700px){
@@ -1849,7 +1850,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.164</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.165</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1895,7 +1896,7 @@ window.VoxLoading = (() => {
       <div style="display:flex;gap:6px;align-items:stretch">
         <input id="inv-search" type="search" placeholder="Search items…" autocomplete="off" style="flex:1;min-width:0">
         <button class="secondary-btn" id="inv-sort" type="button" title="Merge and sort the pack (hotbar untouched)">Sort</button>
-        <button class="secondary-btn" id="inv-drop" type="button" title="Drop the held stack (or one of the selected hotbar item)">Drop</button>
+        <button class="secondary-btn" id="inv-drop" type="button" title="Drop the held stack (or one of the selected hotbar item; long-press drops the whole stack)">Drop</button>
       </div>
       <label id="craftable-wrap" class="hidden" style="display:flex;gap:6px;align-items:center;font-weight:700;color:#333;margin:4px 0">
         <input id="craftable-only" type="checkbox"> Craftable only
@@ -1933,7 +1934,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.164</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.165</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2030,7 +2031,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.164</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.165</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2078,7 +2079,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.164';
+<script>window.__VOX_VERSION='0.0.0.165';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2110,7 +2111,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.164';
+const VOXEMERE_VERSION = '0.0.0.165';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -6150,7 +6151,10 @@ function sortInventory() {
   const plain = [], special = [];
   for (const s of inventory.slots.slice(0, 27)) {
     if (!s) continue;
-    (s.ench || s.name || s.map || s.dur !== undefined ? special : plain).push(s);
+    // 165: potion/uses stacks are special too — merging rebuilt
+    // plain stacks as {id,count}, stripping potion type/anvil uses.
+    (s.ench || s.name || s.map || s.dur !== undefined || s.potion ||
+     s.uses !== undefined ? special : plain).push(s);
   }
   const merged = [];
   for (const s of plain) {
@@ -6167,11 +6171,27 @@ function sortInventory() {
     (BLOCKS[a.id]?.name || '').localeCompare(BLOCKS[b.id]?.name || '') ||
     b.count - a.count;
   merged.sort(byName); special.sort(byName);
-  const out = [...merged, ...special].slice(0, 27);
+  // 165: top up hotbar stacks already in place from merged pack
+  // stacks (hotbar layout/order untouched, counts only).
+  let topped = 0;
+  for (let i = 27; i < inventory.slots.length; i++) {
+    const h = inventory.slots[i];
+    if (!h || h.ench || h.name || h.map || h.dur !== undefined ||
+        h.potion || h.uses !== undefined) continue;
+    for (const t of merged) {
+      if (t.id !== h.id || h.count >= stackMax(h.id)) continue;
+      const take = Math.min(stackMax(h.id) - h.count, t.count);
+      h.count += take; t.count -= take; topped += take; }
+  }
+  const kept = merged.filter((t) => t.count > 0);
+  const freed = plain.length - kept.length;
+  const out = [...kept, ...special].slice(0, 27);
   while (out.length < 27) out.push(null);
   inventory.slots.splice(0, 27, ...out);
   afterArmourChange(); voxAudio.play?.('click');
-  showActionBar('Inventory sorted');
+  showActionBar('Inventory sorted' +
+    (freed > 0 ? ` — ${freed} slot${freed === 1 ? '' : 's'} freed` : '') +
+    (topped > 0 ? `, hotbar +${topped}` : ''));
 }
 window.VoxInventory = { cursor: () => invCursor ? { ...invCursor.slot } : null,
   returnCursor, sort: sortInventory,
@@ -6548,10 +6568,22 @@ function toggleInventory(force) {
 }
 document.getElementById('inventory-close').addEventListener('click', () => toggleInventory(false));
 document.getElementById('inv-sort')?.addEventListener('click', () => sortInventory());
-document.getElementById('inv-drop')?.addEventListener('click', () => {
+let invDropLongAt = 0, invDropTimer = null, invDropSuppressUntil = 0;
+const invDropBtn = document.getElementById('inv-drop');
+invDropBtn?.addEventListener('pointerdown', () => {
+  clearTimeout(invDropTimer);
+  invDropTimer = setTimeout(() => { invDropLongAt = performance.now();
+    invDropBtn.click();
+    invDropSuppressUntil = performance.now() + 1000; // eat release click
+  }, 450); }); // 165 long-press = whole stack
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel'])
+  invDropBtn?.addEventListener(ev, () => clearTimeout(invDropTimer));
+invDropBtn?.addEventListener('click', () => {
   // 152 mobile dropping (Q only before): held cursor stack first,
-  // else one of the selected hotbar item.
-  if (!started) return;
+  // else one of the selected hotbar item (165: long-press = all).
+  if (!started || performance.now() < invDropSuppressUntil) return;
+  const dropAll = performance.now() - invDropLongAt < 600;
+  invDropLongAt = 0;
   const d = lookDir(), e = eyePos();
   const toss = (slot, n) => spawnDrop(e.x + d.x * 0.6, e.y - 0.25 + d.y * 0.6,
     e.z + d.z * 0.6, slot.id, n, { thrown: true, pickupDelay: 1.2,
@@ -6562,8 +6594,9 @@ document.getElementById('inv-drop')?.addEventListener('click', () => {
     invCursor = null; }
   else { const idx = 27 + inventory.selected, slot = inventory.slots[idx];
     if (!slot) { showActionBar('Nothing to drop — pick a stack up first'); return; }
-    toss(slot, 1);
-    if (!creativeMode) { slot.count -= 1;
+    const n = dropAll ? slot.count : 1; // 165
+    toss(slot, n);
+    if (!creativeMode) { slot.count -= n;
       if (slot.count <= 0) inventory.slots[idx] = null; } }
   syncInv(); saveInventory(); renderHotbar(); renderInventory();
   voxAudio.play?.('click');
@@ -6594,7 +6627,12 @@ inventoryPanel?.addEventListener('pointermove', (e) => {
     if(Math.hypot(e.clientX-startX,e.clientY-startY) > 8) dragMoved = true;
     if(!dragMoved || !ghost) return;
     ghost.style.display='block'; ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px';
-    ghost.style.backgroundPosition = tileBg(BLOCK_TILE[dragId] ?? 3);
+    // 165: badge items show their badge, not the atlas tile behind
+    // it (the bow's tile is planks — dragging "turned it into planks").
+    const badge = ITEM_BADGE[dragId];
+    ghost.textContent = badge || '';
+    ghost.style.backgroundImage = badge ? 'none' : '';
+    if (!badge) ghost.style.backgroundPosition = tileBg(BLOCK_TILE[dragId] ?? 3);
     document.querySelectorAll('.inv-slot').forEach(el=>el.classList.remove('drop-target'));
     const under = document.elementFromPoint(e.clientX,e.clientY)
       ?.closest?.('.inv-slot[data-slot],.inv-slot[data-armour-slot],.inv-slot[data-offhand]');
