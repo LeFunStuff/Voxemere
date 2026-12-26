@@ -1031,12 +1031,47 @@ export function createWorld(opts = {}) {
   let waterSims = 0, lavaSims = 0; // waterStats, for tests/perf checks
   const fluidDirty = () => { waterDirty = true; lavaDirty = true; };
   for (const [k, b] of edits) { if (b === 16) waterSources.add(k); if (b === 20) lavaSources.add(k); }
-  const lavaMaterial = scene ? new THREE.MeshLambertMaterial({
-    color: 0xff5a00, transparent: true, opacity: 0.88, depthWrite: false,
-    emissive: 0xff4400, emissiveIntensity: 1.6, side: THREE.DoubleSide }) : null;
-  const waterMaterial = scene ? new THREE.MeshLambertMaterial({
-    color: 0x1f6fd6, transparent: true, opacity: 0.68, depthWrite: false,
-    emissive: 0x0a2c5e, emissiveIntensity: 0.55, side: THREE.DoubleSide }) : null;
+  // 0.0.0.121 procedural fluid shaders (original; no Mojang pixels):
+  // water = flow noise + caustic sparkle + depth-ish tint by world y,
+  // lava = slow molten flow, bright cracks, dark crust patches, glow.
+  const fluidUniforms = { uTime: { value: 0 } };
+  const fluidVert = `varying vec3 vW; varying vec3 vN;
+    void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz;
+      vN = normal; gl_Position = projectionMatrix * viewMatrix * w; }`;
+  const noiseGLSL = `float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+    float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+      return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }`;
+  const waterMaterial = scene ? new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: fluidUniforms, vertexShader: fluidVert,
+    fragmentShader: `varying vec3 vW; varying vec3 vN; uniform float uTime; ${'${noiseGLSL}'}
+      void main(){
+        vec2 p = abs(vN.y) > 0.5 ? vW.xz : (abs(vN.x) > 0.5 ? vW.zy : vW.xy);
+        vec2 flow = vec2(uTime*0.45, uTime*0.28);
+        float n1 = noise(p*1.6 + flow), n2 = noise(p*4.2 - flow*1.6);
+        float caustic = pow(max(0.0, 1.0-abs(n1-n2)*2.3), 3.0);
+        float sparkle = step(0.986, hash(floor(p*9.0)+floor(uTime*2.5)));
+        vec3 deep = vec3(0.02,0.22,0.58), lite = vec3(0.22,0.56,0.92);
+        vec3 col = mix(deep, lite, 0.3+0.45*n1+0.25*n2) + caustic*vec3(0.2,0.4,0.5) + sparkle*0.55;
+        float top = abs(vN.y) > 0.5 ? 1.0 : 0.82;
+        gl_FragColor = vec4(col*top, 0.70);
+      }` }) : null;
+  const lavaMaterial = scene ? new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: fluidUniforms, vertexShader: fluidVert,
+    fragmentShader: `varying vec3 vW; varying vec3 vN; uniform float uTime; ${'${noiseGLSL}'}
+      void main(){
+        vec2 p = abs(vN.y) > 0.5 ? vW.xz : (abs(vN.x) > 0.5 ? vW.zy : vW.xy);
+        vec2 flow = vec2(uTime*0.07, uTime*0.045); // lava creeps (Minecraft)
+        float n1 = noise(p*1.3 + flow), n2 = noise(p*3.4 - flow*2.0);
+        float crack = pow(max(0.0, 1.0-abs(n1-0.5)*3.2), 2.0);
+        float crust = smoothstep(0.62, 0.78, noise(p*2.2 + 7.0 - flow));
+        vec3 molten = mix(vec3(0.72,0.16,0.0), vec3(1.0,0.48,0.05), n2);
+        vec3 col = molten + crack*vec3(1.0,0.75,0.25)*1.4; // bright cracks / glow
+        col = mix(col, vec3(0.16,0.07,0.05), crust*0.85); // crust patches
+        float pulse = 0.92 + 0.08*sin(uTime*1.7 + n1*9.0);
+        gl_FragColor = vec4(col*pulse, 0.94);
+      }` }) : null;
 
   // ---- material / atlas ----------------------------------------------------
   let material = null, atlasTexture = null;
@@ -1722,18 +1757,18 @@ export function createWorld(opts = {}) {
             // glow blocks stay warm-bright (emissive feel, no extra lights).
             const topHere = colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)];
             const depthBelow = Math.max(0, topHere - y);
-            const skyF = b === 12 ? 1 : Math.max(0.34, 1 - depthBelow * 0.11);
+            const skyF = b === 12 ? 1 : Math.max(0.42, 1 - depthBelow * 0.075); // smoother step shading
             const shade = (b === 12 ? 1.4 : face.shade) * skyF;
             // Per-block tint: subtle deterministic jitter kills the flat
             // tiled look; grass/leaves get biome patch hue (yellow-green
             // to deep green) from low-frequency noise.
             const wx = x0 + lx, wz = z0 + lz;
-            const jit = 0.95 + hash3(wx, y, wz, 811) * 0.09;
+            const jit = 0.985 + hash3(wx, y, wz, 811) * 0.03; // 0.0.0.121 no checkerboard
             let tr = jit, tg = jit, tb = jit;
             if (b === 1 || b === 6) {
               const patch = fbm(wx * 0.045 + 300, wz * 0.045 - 300, 2, 813);
-              tr *= 0.82 + patch * 0.42; tg *= 0.94 + patch * 0.10; tb *= 0.78 + patch * 0.30;
-              if (b === 6) { const v = 0.88 + hash3(wx, y, wz, 815) * 0.24; tr *= v; tg *= v; tb *= v;
+              tr *= 0.90 + patch * 0.22; tg *= 0.97 + patch * 0.06; tb *= 0.88 + patch * 0.16;
+              if (b === 6) { const v = 0.94 + hash3(wx, y, wz, 815) * 0.12; tr *= v; tg *= v; tb *= v;
                 if (patch > 0.80) { tr *= 1.9; tg *= 0.95; tb *= 0.45; } } // autumn canopy patches
             } else if (b === 98) { // white wool: snow tile brightened, fluffy
               tr *= 1.28; tg *= 1.28; tb *= 1.26;
@@ -1900,8 +1935,8 @@ export function createWorld(opts = {}) {
         if (topBlock === 7 && top <= 13 && h < 0.13) { // shore reeds
           decorCount++;
           const v = 0.8 + hash3(wx, top, wz, 841) * 0.4;
-          quad(lx + ox, top + 1, lz + oz, 1, 0, 0.09, 0.78, 7, 0.38 * v, 0.95 * v, 0.42 * v, 1.25);
-          quad(lx + ox, top + 1, lz + oz, 0, 1, 0.09, 0.66, 7, 0.38 * v, 0.95 * v, 0.42 * v, 1.25);
+          quad(lx + ox, top + 1, lz + oz, 1, 0, 0.07, 0.72, 7, 0.30 * v, 0.72 * v, 0.34 * v, 1.05);
+          quad(lx + ox, top + 1, lz + oz, 0, 1, 0.07, 0.62, 7, 0.30 * v, 0.72 * v, 0.34 * v, 1.05);
         } else if (h < 0.025 && topBlock !== 1 || (topBlock === 1 && h >= 0.30 && h < 0.325)) { // pebble cluster
           decorCount++;
           const v = 0.95 + hash3(wx, top, wz, 843) * 0.40;
@@ -1914,10 +1949,10 @@ export function createWorld(opts = {}) {
           decorCount++;
           const v = 0.85 + hash3(wx, top, wz, 827) * 0.35;
           const tall = hash3(wx, top, wz, 849) > 0.82;
-          const hh = tall ? 0.82 : 0.38 + hash3(wx, top, wz, 851) * 0.24;
-          const ww = tall ? 0.13 : 0.15 + hash3(wx, top, wz, 853) * 0.07;
-          quad(lx + ox, top + 1, lz + oz, 1, 0, ww, hh, 7, 0.55 * v, 1.05 * v, 0.42 * v, 1.3);
-          quad(lx + ox, top + 1, lz + oz, 0, 1, ww, hh * 0.92, 7, 0.55 * v, 1.05 * v, 0.42 * v, 1.3);
+          const hh = tall ? 0.78 : 0.34 + hash3(wx, top, wz, 851) * 0.2;
+          const ww = tall ? 0.10 : 0.12 + hash3(wx, top, wz, 853) * 0.05;
+          quad(lx + ox, top + 1, lz + oz, 1, 0, ww, hh, 7, 0.34 * v, 0.78 * v, 0.32 * v, 1.08);
+          quad(lx + ox, top + 1, lz + oz, 0, 1, ww, hh * 0.92, 7, 0.34 * v, 0.78 * v, 0.32 * v, 1.08);
         } else if (h < 0.11 + flowerP) { // flower: green stem cross + coloured head
           decorCount++;
           quad(lx + ox, top + 1, lz + oz, 1, 0, 0.07, 0.34, 0, 0.35, 0.85, 0.30, 1.1);
@@ -3218,7 +3253,7 @@ export function createWorld(opts = {}) {
     if (!daylightCycle) frozenTime = target;
     return timeOfDay();
   }
-  function updateSky() {
+  function updateSky() { fluidUniforms.uTime.value = performance.now() * 0.001; // fluid anim clock
     const t = timeOfDay();
     const ang = t * Math.PI * 2;              // 0 dawn, PI/2 noon, PI dusk
     const elev = Math.sin(ang);               // sun elevation -1..1
