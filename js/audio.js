@@ -92,6 +92,10 @@ const THROTTLE_MS = {
   enderscream: 900,
   villager: 350,
   teleport: 350,
+  swing: 90,
+  hit: 90,
+  crit: 150,
+  thunder: 1200,
 };
 
 const clamp01 = (v) => {
@@ -153,6 +157,7 @@ export function createAudio() {
   let musicVolume = 0.5; // of an internally quiet music bus
 
   const lastPlayed = Object.create(null);
+  let rainNodes = null; // 138 looping rain noise {src, gain, filter}
 
   // Music scheduler state.
   let musicTimer = null;
@@ -220,7 +225,7 @@ export function createAudio() {
       gain = 0.3,
       attack = 0.005,
       filterFreq = null,
-      destination = sfxGain,
+      destination = _dest || sfxGain,
     } = opts;
     const t0 = ctx.currentTime + start;
     const osc = ctx.createOscillator();
@@ -258,6 +263,7 @@ export function createAudio() {
       freqEnd = null,
       q = 0.8,
       attack = 0.004,
+      destination = _dest || sfxGain,
     } = opts;
     const t0 = ctx.currentTime + start;
     const src = ctx.createBufferSource();
@@ -274,7 +280,7 @@ export function createAudio() {
     env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     src.connect(filter);
     filter.connect(env);
-    env.connect(sfxGain);
+    env.connect(destination);
     // Random offset so repeated crunches don't sound identical.
     src.start(t0, Math.random() * 0.5);
     src.stop(t0 + dur + 0.05);
@@ -283,6 +289,7 @@ export function createAudio() {
 
   // --- sound effects ---------------------------------------------------
 
+  let _dest = null; // 138 per-play destination (vol/pan chain)
   const SOUNDS = {
     baa() { // sheep: wobbly sawtooth bleat, original synth
       const p = rand(0.9, 1.15);
@@ -448,6 +455,25 @@ export function createAudio() {
       // Water plip + spray (fishing bobber / bite).
       tone({ freq: 620, freqEnd: 240, type: 'sine', dur: 0.12, gain: 0.22 });
       noise({ dur: 0.18, gain: 0.16, filterType: 'bandpass', freq: 1800, freqEnd: 700, q: 0.8 });
+    },
+    swing() { // 138 melee whoosh (was the UI click!)
+      noise({ dur: 0.14, gain: 0.20, filterType: 'bandpass',
+        freq: 500, freqEnd: 1600, q: 1.4 });
+    },
+    hit() { // 138 melee connect thud
+      noise({ dur: 0.09, gain: 0.5, filterType: 'lowpass', freq: 700, freqEnd: 200 });
+      tone({ freq: 160, freqEnd: 80, type: 'sine', dur: 0.11, gain: 0.4 });
+    },
+    crit() { // 138 falling crit: thud + sparkle
+      noise({ dur: 0.1, gain: 0.55, filterType: 'lowpass', freq: 800, freqEnd: 220 });
+      tone({ freq: 1568, type: 'triangle', dur: 0.18, gain: 0.14 });
+      tone({ freq: 2093, type: 'triangle', start: 0.05, dur: 0.22, gain: 0.11 });
+    },
+    thunder() { // 138 real thunder (was the UI error beep!)
+      noise({ dur: 0.25, gain: 0.5, filterType: 'highpass', freq: 900 }); // crack
+      noise({ dur: 2.6, gain: 0.85, filterType: 'lowpass', freq: 320, freqEnd: 55 });
+      noise({ start: 0.35, dur: 2.2, gain: 0.45, filterType: 'lowpass', freq: 180, freqEnd: 45 });
+      tone({ freq: 58, freqEnd: 32, type: 'sine', dur: 2.0, gain: 0.5 });
     },
   };
 
@@ -683,7 +709,38 @@ export function createAudio() {
 
     sounds() { return Object.keys(SOUNDS); },
 
-    play(name) {
+    // 138 rain loop: level 0..1 (0 = stop). Filtered looping noise;
+    // the shell lowers it under a roof instead of cutting it dead.
+    setRain(level) {
+      try {
+        const lv = clamp01(level);
+        if (!ensureContext()) return false;
+        if (lv <= 0.01) {
+          if (rainNodes) { const rn = rainNodes; rainNodes = null;
+            rn.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4);
+            setTimeout(() => { try { rn.src.stop(); } catch (_) {} }, 1600); }
+          return true;
+        }
+        if (!rainNodes) {
+          const src = ctx.createBufferSource();
+          src.buffer = getNoiseBuffer(); src.loop = true;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass'; filter.frequency.value = 1400;
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass'; hp.frequency.value = 350;
+          const gain = ctx.createGain(); gain.gain.value = 0.0001;
+          src.connect(filter); filter.connect(hp); hp.connect(gain);
+          gain.connect(sfxGain); src.start();
+          rainNodes = { src, gain, filter };
+        }
+        rainNodes.gain.gain.setTargetAtTime(lv * 0.5, ctx.currentTime, 0.5);
+        rainNodes.filter.frequency.setTargetAtTime(700 + lv * 1300, ctx.currentTime, 0.5);
+        return true;
+      } catch (_) { return false; }
+    },
+    rainLevel() { return rainNodes ? rainNodes.gain.gain.value / 0.5 : 0; },
+
+    play(name, opts = {}) {
       try {
         const key = String(name == null ? '' : name).toLowerCase();
         const canonical = SOUND_ALIASES[key] || key;
@@ -692,7 +749,7 @@ export function createAudio() {
         // Lazily create the context: if play() is called from a click,
         // that gesture is enough for the browser to let it run.
         if (!ensureContext()) return false;
-        if (ctx.state === 'suspended') {
+        if (ctx.state === 'suspended' || ctx.state === 'interrupted') { // 138 iOS
           // Not unlocked yet (no gesture) — don't queue sounds that
           // would all fire at once when the context later resumes.
           if (typeof ctx.resume === 'function') ctx.resume().catch(() => {});
@@ -707,7 +764,23 @@ export function createAudio() {
           return false;
         }
         lastPlayed[canonical] = nowMs;
-        fn();
+        // 138 positional: opts.vol 0..1, opts.pan -1..1 (mob voices,
+        // explosions, fuses used to play full-volume at any distance).
+        const vol = opts && Number.isFinite(opts.vol) ? clamp01(opts.vol) : 1;
+        const pan = opts && Number.isFinite(opts.pan)
+          ? Math.max(-1, Math.min(1, opts.pan)) : 0;
+        if (vol <= 0.01) return false;
+        if (vol < 0.999 || pan !== 0) {
+          const g = ctx.createGain(); g.gain.value = vol;
+          let head = g;
+          if (pan !== 0 && ctx.createStereoPanner) {
+            const p = ctx.createStereoPanner(); p.pan.value = pan;
+            g.connect(p); head = p;
+          }
+          head.connect(sfxGain);
+          _dest = g;
+          try { fn(); } finally { _dest = null; }
+        } else fn();
         return true;
       } catch (_) {
         return false;
