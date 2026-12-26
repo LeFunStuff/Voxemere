@@ -1,3 +1,40 @@
+# Voxemere 0.0.0.145 — brewing + potions deep batch
+
+Quality loop after 144. index.html/js/world.js/js/audio.js/README/
+UPDATE-REPORT/version; no Jade files touched (game.js/ui.js untouched —
+effects reuse VoxGame.applyEffect/heal/damage).
+- New ids: brewing stand 234 (shaped block, pickaxe, piston-immovable),
+  glass bottle 235, potion 236 (kind in slot metadata
+  `potion:{type,lvl,secs}`, like map/ench/uses — plumbed through
+  cleanSlot/invAdd/merge/cursor/chest/drops/broadcast/save/death/
+  explosion spill; a plain 236 cleans to a bottle, potions never
+  stack), sugar 237 (cane), nether wart 238 (cleric trade appended +
+  fishing treasure), blaze powder 239 (2 per glow block), fermented
+  spider eye 240 (eye+sugar+wheat).
+- Stand recipe 3 cobble + powder (blaze-rod substitute); bottles
+  3 glass -> 3. Fill on a water source or the sea (bucket rules);
+  drink returns the bottle, works from offhand, eat anim + gulp sound.
+- Panel lists every affordable brew (1 ingredient + 1 powder fuel,
+  up to 3 bottles, Minecraft stand slots; instant like the furnace).
+  Chain: water -wart-> awkward -sugar/feather/carrot/spider eye/
+  apple/golden apple/glow-> speed/leaping/night-vision/poison/
+  healing(+4)/regeneration/absorption. Redstone extends, glow
+  enhances to II (never both, enforced), fermented eye corrupts
+  speed->slowness, healing/poison->harming (-6, II -12).
+- New brew/drink synth sounds. Simplifications, documented in
+  help/README: substitutes for rabbit foot/golden carrot/glistering
+  melon/ghast tear/mushroom/blaze rod until a Nether exists; no
+  splash/lingering; instant brewing; 1 powder per brew batch (not
+  Minecraft's 20-charge fuel meter).
+Tests: loop145/test145.js (see below). SwiftShader proxy; Azure phone
+verdict needed (panel portrait fit, bottle fill feel, drink/effect
+feel, FPS). Ember: Jade announcement covers 145; for her slice,
+brewing stand/bottle/potion/sugar/wart/powder/fermented-eye /give
+names join the earlier list (by-ID meanwhile), and slot.potion must
+ride serialisation like uses/ench/name/map.
+
+---
+
 # Voxemere 0.0.0.144 — /resetworld [seed] (Azure request)
 
 ## Usage (exact)
