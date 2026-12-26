@@ -1,3 +1,17 @@
+## 0.0.0.257 — quality overhaul XCII: skin/pack choices prompt-save
+
+- Probe-confirmed on 253: tweaking custom avatar
+  colours wrote localStorage only — the player store
+  had no colours until the 5s autosave, and the
+  account profile was never saved at all (picking a
+  preset saves it), so the other device kept the old
+  avatar. Colour tweaks now prompt-save/sync and
+  save the profile, both debounced; picking a preset,
+  choosing a builtin texture pack and resetting the
+  pack prompt-save too (251 made the pack sync, but
+  only on autosave).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.256 — quality overhaul XCI: settings controls prompt-save
 
 - Probe-confirmed on 253: the Settings controls
