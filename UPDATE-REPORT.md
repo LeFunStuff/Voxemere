@@ -1,3 +1,21 @@
+## 0.0.0.159 — peer rev/coordinate poisoning
+
+- Join-snapshot block cells (153) had no coordinate bound and an
+  unclamped rev: a future rev stamped a cell forever (every legit
+  later edit lost the rev compare) and cells at 1e9 persisted into
+  the local overlay. Both now match every other remote path.
+- Chest broadcasts: coordinates are world-bounded (far chests
+  persisted + rode snapshots), and given slot revs are clamped to
+  now even when rev=0 (a future slot rev blocked legit deltas
+  for that slot forever via the baseRev guard).
+- Mob state/loot/TNT/explosion and arrow/projectile visuals use
+  the bounded-position check; mob hp is clamped on state updates
+  (spawn already clamped); loot drop lists are capped and loot
+  xp is clamped both ways (negative xp drained levels).
+- Sync-request and ping spam guards: one settings/snapshot
+  answer round per sender per 2s, pongs at most 4/s per sender
+  (fresh-nonce spam made every client amplify broadcasts).
+
 ## 0.0.0.158 — corrupt-storage boot brick + imported-save XSS
 
 - Probe found it: one corrupt `voxemere-placed-leaves` value threw
