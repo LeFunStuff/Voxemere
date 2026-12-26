@@ -1,3 +1,15 @@
+## 0.0.0.187 — quality overhaul XXII: pagehide save + leave
+
+- Probe-confirmed: pagehide — the unload path phones actually
+  take on tab discard/swipe-away, where beforeunload often
+  never fires — neither flushed the player save nor left the
+  world, so presence lingered as a ghost until the leave
+  grace expired and position since the last periodic save
+  rolled back. Pagehide now flushes player/inventory and
+  leaves (idempotent; the 184 pageshow handler rejoins after
+  a bfcache restore).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.186 — quality overhaul XXI: trackpad wheel hotbar spin
 
 - Probe-confirmed: every wheel event cycled a hotbar slot, so
