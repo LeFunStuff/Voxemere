@@ -111,13 +111,51 @@ begin
   end loop;
 end $$;
 update public.world_blocks set block_type = b::text where block_type is null and b is not null;
--- player_state (own-row)
+-- player_state (own-row). 0.0.0.146: the live table's position
+-- column is `pos` jsonb; this file used to say `position`, and the
+-- client upserted `position`, so every signed-in save failed with
+-- 42703 (column does not exist) against the live table. The client
+-- now sends `pos` and backs it up inside inventory jsonb.
 create table if not exists public.player_state (
   id uuid primary key references auth.users (id) on delete cascade,
-  position jsonb, inventory jsonb, health integer, xp integer, spawn jsonb,
+  pos jsonb, inventory jsonb, health integer, xp integer, spawn jsonb,
   updated_at timestamptz not null default now()
 );
+-- Migrate installs that created the old `position` column:
+alter table public.player_state add column if not exists pos jsonb;
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'player_state'
+               and column_name = 'position') then
+    update public.player_state set pos = position where pos is null;
+    alter table public.player_state drop column position;
+  end if;
+end $$;
 alter table public.player_state enable row level security;
+-- RLS policies do not grant table privileges; without these grants
+-- authenticated requests fail with 42501 before RLS is consulted.
+grant select, insert, update, delete on public.player_state to authenticated;
 drop policy if exists "Own player state" on public.player_state;
-create policy "Own player state" on public.player_state for all to authenticated
+drop policy if exists "Users can read their own player state" on public.player_state;
+create policy "Users can read their own player state"
+  on public.player_state for select to authenticated
+  using (auth.uid() = id);
+drop policy if exists "Users can insert their own player state" on public.player_state;
+create policy "Users can insert their own player state"
+  on public.player_state for insert to authenticated
+  with check (auth.uid() = id);
+drop policy if exists "Users can update their own player state" on public.player_state;
+create policy "Users can update their own player state"
+  on public.player_state for update to authenticated
   using (auth.uid() = id) with check (auth.uid() = id);
+drop policy if exists "Users can delete their own player state" on public.player_state;
+create policy "Users can delete their own player state"
+  on public.player_state for delete to authenticated
+  using (auth.uid() = id);
+
+-- Same grant gap on the other tables (fresh-setup safety):
+grant select on public.profiles to anon, authenticated;
+grant insert, update, delete on public.profiles to authenticated;
+grant select on public.world_blocks to anon, authenticated;
+grant insert, update, delete on public.world_blocks to authenticated;
