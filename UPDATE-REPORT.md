@@ -1,3 +1,16 @@
+## 0.0.0.254 — quality overhaul LXXXIX: camera choice travels
+
+- Probe-confirmed on 253: pressing V twice (third →
+  front → first) moved cameraMode and the synced
+  _cameraMode, but vox-ui-settings.camera stayed
+  "third" — so an exported save carried the stale
+  pause-panel camera, and importing it snapped back
+  to third person. setCameraMode now merges the
+  camera name into vox-ui-settings on every change
+  (V, Camera button, pause panel and restore all go
+  through it), and toggling prompt-saves/syncs.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.253 — quality overhaul LXXXVIII: hint controls truth
 
 - Probe-confirmed on 245: Help learned the full control
