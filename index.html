@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.159</title>
+<title>Voxemere 0.0.0.160</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1849,7 +1849,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.159</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.160</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1933,7 +1933,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.159</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.160</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2030,7 +2030,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.159</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.160</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2078,7 +2078,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.159';
+<script>window.__VOX_VERSION='0.0.0.160';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2110,7 +2110,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.159';
+const VOXEMERE_VERSION = '0.0.0.160';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -14065,7 +14065,7 @@ window.addEventListener('keydown', (e) => {
   // 147: Enter/Space in the menu must not join the world.
 });
 window.addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space') jumpHeld = false; if (e.code === 'KeyC') zoomHeld = false; if (e.code === 'KeyW') doubleWSprint = false; if (e.code === 'KeyR') { releaseBow('place'); stopShieldBlock('place'); } });
-window.addEventListener('blur', () => { keys.clear(); jumpHeld = false; zoomHeld = false; cancelBowDraw(); stopShieldBlock(); });
+window.addEventListener('blur', () => { keys.clear(); jumpHeld = false; zoomHeld = false; doubleWSprint = false; cancelBowDraw(); stopShieldBlock(); }); // 160 + releaseAllInput below
 document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== canvas) { mouseMine = false; mousePlace = false; dragLook = null; stopBreaking?.(); cancelBowDraw(); stopShieldBlock(); } });
 
 let dragLook = null;
@@ -14298,6 +14298,27 @@ window.addEventListener('mouseup', (e) => {
   if (e.button === 0) { mouseMine = false; stopBreaking(); }
   if (e.button === 2) { mousePlace = false; releaseBow('place'); stopShieldBlock('place'); }
 });
+// 160 stuck-input release: alt-tab / app-switch while holding
+// right-mouse, the joystick, or touch hold-mine left mousePlace /
+// joy / look.holding set — on return the game kept placing blocks,
+// walking, or mining with no finger/button down (mouseup/pointerup
+// fired in the other app). Release everything on blur and on hide.
+function releaseAllInput() {
+  keys.clear(); jumpHeld = false; zoomHeld = false;
+  doubleWSprint = false;
+  mouseMine = false; mousePlace = false; dragLook = null;
+  stopBreaking(); cancelBowDraw(); stopShieldBlock();
+  resetStick();
+  stopHoldMine(); look.id = null; look.bow = false; look.shield = false;
+  pinchPts.clear(); pinchStart = 0; pinchZoom = 0;
+}
+window.addEventListener('blur', releaseAllInput);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) releaseAllInput(); });
+window.__voxInputState = () => ({ keys: keys.size, jumpHeld, zoomHeld,
+  doubleWSprint, mouseMine, mousePlace, joyActive: joy.active,
+  joyMag: joy.mag, lookId: look.id, lookHolding: look.holding,
+  pinch: pinchPts.size }); // 160 diagnostics/test hook
 window.addEventListener('wheel', (e) => {
   if (!started || inventoryOpen || anyPanelOpen()) return;
   selectSlot(inventory.selected + (e.deltaY > 0 ? 1 : -1));
