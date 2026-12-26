@@ -1,3 +1,29 @@
+# Voxemere 0.0.0.134 — quality/perf (village tail)
+
+Village reports tail (battle-royale/REPORTS.md + CHAT-LOG.md, Ember):
+descent deaths, placement fiddly, alwaysday not holding, water pour,
+drowning/suffocation, latency — addressed across 128-133; no new
+village reports in Ember since the 133 announcement. Village is
+finished only when Azure says so (his rule); this batch is quality/
+perf, not a finish claim. Azure phone retest pending: fps/water/
+fullscreen on 133+.
+- Fast governor: old cadence was one 0.1 step per 4s at any severity,
+  so at video FPS (6-17, EMA 60-166ms) the 0.65 floor took ~12s to
+  reach. Now >100ms: 0.8s cadence, 0.2 step, 0.6 floor; >65ms: 1.5s,
+  0.15 step, 0.65 floor; >40ms unchanged. Recovery unchanged.
+- Crowd entry pre-cap: scale capped 0.9 the moment crowd mode turns
+  on (touch >=4 remotes); governor up-steps restore it with headroom.
+- Shadow-on-edit: debounced 250ms shadow refresh for edits within 28
+  blocks (fluid churn excluded); village building shadows no longer
+  wait up to ~5s for the sun bucket.
+- Throttles: glow scan slow cadence at >=4 remotes (was >=6);
+  mesh-count scene.traverse 1s -> 5s.
+- Owned-mob anim LOD >25 blocks (1-in-3, summed dt, position synced
+  every frame, hidden >64 like remote mobs).
+- Menu panorama (Azure): camera orbits world spawn (worldspawn setting when set); player model/blob hidden and step/survival/mob/drop updates frozen pre-Play — no character randomly spawned at spawn behind the menu, no menu fall/damage/save side effects. Internal pos remains only the chunk-streaming anchor; Play restore decides the real spawn.
+index.html/README/UPDATE-REPORT/version only; no Jade files touched.
+Tests: loop134/test134.js ALL PASS — menu panorama at spawn (0.5,17.01,0.5) camera r12, player/blob invisible, pos frozen 3s, panorama cleared on Play, governor scale 0.6 under 150ms EMA, shadow-on-edit counter fired, crowd 4 remotes RD2 scale<=0.9 draws78, mob LOD spawn, zero page errors. SwiftShader proxy; phone verdict needed.
+
 # Voxemere 0.0.0.133 — video frame-by-frame fixes
 
 From Azure's videos 82 (landscape, online 7-10, 9-17fps, ping 779-2807ms, tint flicker on land) and bd (portrait->fullscreen, online 5-6, 6-17fps, Azure ping 2676ms, half-screen blue for ~3s).
