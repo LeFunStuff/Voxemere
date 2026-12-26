@@ -1,3 +1,27 @@
+## 0.0.0.168 — quality overhaul III: avatar/save data integrity
+
+- Probe-confirmed: a peer state packet with a non-string
+  avatar colour threw inside the broadcast handler
+  (shade: c.startsWith is not a function). Avatars are
+  whitelisted at the door now (cleanAvatar: hex colours,
+  kind/accessory allowlists, capped name/seed/style), in
+  makeCharacter, remote-player creation and save import.
+- Avatar rebuild churn: alternating avatarSig spam rebuilt
+  the whole character (canvas skins + geometry) on every
+  100ms state packet. Rebuilds are rate-limited to one per
+  2s per remote; the sig is left stale when skipped so the
+  next packet retries.
+- Imported saves: vox-avatar, custom-avatar colours and
+  texture-pack entries are sanitised (kind allowlist, full
+  base64 dataUrl — the old prefix-only check let a quote
+  break out of the CSS url("…")), and the custom-avatar
+  image check is full-base64 too.
+- Falling blocks: mid-fall sand/gravel/anvils now travel in
+  save exports (flushed at export), import/restore/remote
+  coordinates are world-bounded like every other path
+  (a crafted save could spawn them at 1e9), remote ids capped.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.167 — quality overhaul II: sliced chunk build + HUD stack
 
 - Chunk-data generation ran unsliced in one frame (256 columns
