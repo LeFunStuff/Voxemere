@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.145</title>
+<title>Voxemere 0.0.0.146</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1835,7 +1835,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.145</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.146</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1918,7 +1918,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.145</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.146</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2015,7 +2015,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.145 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.146 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2063,7 +2063,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.145';
+<script>window.__VOX_VERSION='0.0.0.146';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2088,7 +2088,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.145';
+const VOXEMERE_VERSION = '0.0.0.146';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -15320,7 +15320,14 @@ async function saveProfile() {
     avatar: myAvatar,
     updated_at: new Date().toISOString()
   });
-  if (error) console.warn('Could not save profile:', error.message);
+  if (error) { // 146: never silent — Azure's account-save report
+    console.warn('Could not save profile:', error.code || '', error.message,
+      error.details || '', error.hint || '');
+    try { addChatMessage('Voxemere',
+      `⚠️ Profile save failed (${error.code || 'error'}: ${String(error.message || error).slice(0, 120)}) — avatar/username may not sync.`); } catch {}
+    return false;
+  }
+  return true;
 }
 
 async function loadProfile() {
@@ -17503,7 +17510,7 @@ function applySavedState(s) {
         }, 500); }
     } }
   if (Number.isFinite(s.xp)) { xpTotal = Math.max(0, Math.floor(s.xp)); renderXP(); }
-  let pos = s.pos || s.position;
+  let pos = s.pos || s.position || s.inventory?.pos; // 146: pos column / inventory backup
   if (Array.isArray(pos)) pos = { x: pos[0], y: pos[1], z: pos[2] };
   if (pos && Number.isFinite(pos.x) && Number.isFinite(pos.z) &&
       Math.abs(pos.x) <= 100000 && Math.abs(pos.z) <= 100000) {
@@ -17619,6 +17626,116 @@ function applySettings(s) {
 }
 window.__voxSettings = { collect: collectSettings, apply: applySettings };
 let lastSaveFingerprint = null;
+// 146 account-save hardening. Root cause of "account save failed
+// whenever I log in": the live player_state table's position column
+// is `pos` jsonb (introspected 2026-12-26); the client upserted a
+// `position` column that does not exist there, so Postgres rejected
+// every signed-in upsert (42703) while guest local saves worked.
+// The payload below sends only live-schema columns
+// (id/pos/inventory/health/spawn/xp/updated_at), backs pos/yaw/pitch
+// up inside inventory jsonb (the hunger/settings pattern), strips
+// and retries once on any future unknown-column drift, runs
+// single-flight with a pending-latest slot so a slow older upsert
+// can never overwrite a newer one, and retries failures with
+// backoff while surfacing the real error code/message once per
+// distinct failure.
+const dbSave = { inFlight: false, pending: null, failures: 0,
+  nextRetryAt: 0, retryTimer: null, retryPayload: null,
+  lastError: null, warnedKey: '', stripped: new Set() };
+const dbFinite = (v, fallback) => Number.isFinite(v) ? v : fallback;
+function dbSavePayload(state) {
+  const pos = { x: dbFinite(state.pos.x, 0), y: dbFinite(state.pos.y, 20),
+    z: dbFinite(state.pos.z, 0), yaw: dbFinite(state.yaw, 0),
+    pitch: dbFinite(state.pitch, 0) };
+  const payload = {
+    id: currentUser.id,
+    pos, // live column name (146 root cause: was `position`)
+    // Everything without its own column rides in inventory jsonb —
+    // including a pos backup, so schema drift can't lose position.
+    inventory: { ...state.inventory, pos,
+      hunger: state.hunger, saturation: state.saturation,
+      absorption: state.absorption, absorptionFor: state.absorptionFor,
+      ender: state.ender, score: state.score, tags: state.tags,
+      team: state.team, scores: state.scores,
+      gamemode: state.gamemode, flying: state.flying,
+      settings: state.settings },
+    // health/xp are integer columns: round AND clamp (NaN/Infinity
+    // used to serialise to null / fail the whole upsert).
+    health: Math.max(0, Math.min(20, Math.round(dbFinite(state.health, 20)))),
+    spawn: state.spawn && [state.spawn.x, state.spawn.y, state.spawn.z]
+      .every(Number.isFinite) ? state.spawn : null,
+    xp: Math.max(0, Math.min(2147483647, Math.round(dbFinite(state.xp, 0)))),
+    updated_at: new Date().toISOString(),
+  };
+  for (const col of dbSave.stripped) delete payload[col];
+  return payload;
+}
+function dbSaveWarn(error, what = 'Account save') {
+  const key = `${error?.code || ''}:${error?.message || error}`;
+  console.warn(`player_state ${what.toLowerCase()} failed:`,
+    error?.code || '', error?.message || error,
+    error?.details || '', error?.hint || '');
+  if (dbSave.warnedKey === key) return;
+  dbSave.warnedKey = key;
+  try { addChatMessage('Voxemere',
+    `⚠️ ${what} failed (${error?.code || 'error'}: ${String(error?.message || error).slice(0, 140)}) — progress is saved on this device, retrying…`); } catch {}
+}
+async function flushDbSave(payload, fingerprint) {
+  if (dbSave.inFlight) { // latest wins; never two upserts racing
+    dbSave.pending = { payload, fingerprint }; return;
+  }
+  dbSave.inFlight = true;
+  clearTimeout(dbSave.retryTimer); dbSave.retryTimer = null;
+  let error = null;
+  try {
+    let res = await supabaseClient.from('player_state').upsert(payload);
+    error = res?.error || null;
+    // Schema-drift self-heal: an unknown column (42703 / PGRST204)
+    // is stripped and the save retried once, then remembered for
+    // the session. pos also rides in inventory, so nothing is lost.
+    const col = error && String(error.message || '').match(
+      /column (?:player_state\.)?(\w+) does not exist|Could not find the '(\w+)' column/);
+    const badCol = col && (col[1] || col[2]);
+    if (error && badCol && badCol !== 'id' && badCol in payload) {
+      console.warn(`player_state schema drift: no '${badCol}' column — ` +
+        'retrying without it (data backed up in inventory jsonb)');
+      dbSave.stripped.add(badCol);
+      const retry = { ...payload }; delete retry[badCol];
+      res = await supabaseClient.from('player_state').upsert(retry);
+      error = res?.error || null;
+      if (!error) payload = retry;
+    }
+  } catch (e) { error = e; }
+  dbSave.inFlight = false;
+  if (error) {
+    dbSave.failures++;
+    dbSave.lastError = { code: error.code || null,
+      message: String(error.message || error) };
+    if (lastSaveFingerprint === fingerprint) lastSaveFingerprint = null;
+    dbSaveWarn(error);
+    // Backoff retry of the latest payload (2s,4s,8s…30s cap). A
+    // newer save supersedes it via dbSave.pending / a fresh flush.
+    dbSave.retryPayload = { payload, fingerprint };
+    const delay = Math.min(30000, 2000 * 2 ** (dbSave.failures - 1));
+    dbSave.nextRetryAt = Date.now() + delay;
+    dbSave.retryTimer = setTimeout(() => {
+      const r = dbSave.retryPayload; dbSave.retryPayload = null;
+      if (r && supabaseClient && isAccountUser() && !playAsGuest)
+        flushDbSave(r.payload, r.fingerprint);
+    }, delay);
+  } else {
+    dbSave.failures = 0; dbSave.lastError = null;
+    dbSave.warnedKey = ''; dbSave.retryPayload = null;
+    dbSave.nextRetryAt = 0;
+    if (!dbSave.pending) lastSaveFingerprint = fingerprint;
+  }
+  if (dbSave.pending) {
+    const next = dbSave.pending; dbSave.pending = null;
+    if (next.fingerprint !== fingerprint)
+      flushDbSave(next.payload, next.fingerprint);
+    else if (!error) lastSaveFingerprint = fingerprint;
+  }
+}
 function savePlayerState(force) {
   if (window.__voxImporting) return; // imported save wins over unload-save
   if (!started || !stateRestored) return; // never overwrite before restore
@@ -17629,9 +17746,6 @@ function savePlayerState(force) {
     inventory: invForSave(),
     health: window.VoxGame?.health?.() ?? null,
     hunger: window.VoxGame?.hunger?.() ?? null,
-    // Saturation + kill/death score actually saved (0.0.0.107 audit:
-    // exportState had them, the shell never stored them, so saturation
-    // reset to 5 and the score to 0 on every reload).
     saturation: exp.saturation ?? null,
     score: exp.score ?? null,
     absorption: exp.absorption ?? null,
@@ -17647,50 +17761,57 @@ function savePlayerState(force) {
     spawn: world?.spawnPoint?.() || null,
     savedAt: Date.now()
   };
-  // Dirty-check (0.0.0.111): the 5s timer used to stringify to
-  // localStorage AND upsert player_state even when idle/AFK.
-  // Fingerprint excludes savedAt and rounds pos/angles; force paths
-  // (hide/unload/quit/export) always write. Note beforeunload
-  // passes an Event, so force must be exactly true.
+  // Dirty-check (0.0.0.111): fingerprint excludes savedAt, rounds
+  // pos/angles; force paths always write. beforeunload passes an
+  // Event, so force must be exactly true.
   const fingerprint = JSON.stringify({ ...state, savedAt: 0,
-    pos: { x: +state.pos.x.toFixed(2), y: +state.pos.y.toFixed(2),
-           z: +state.pos.z.toFixed(2) },
-    yaw: +state.yaw.toFixed(3), pitch: +state.pitch.toFixed(3) });
+    pos: { x: +dbFinite(state.pos.x, 0).toFixed(2),
+           y: +dbFinite(state.pos.y, 0).toFixed(2),
+           z: +dbFinite(state.pos.z, 0).toFixed(2) },
+    yaw: +dbFinite(state.yaw, 0).toFixed(3),
+    pitch: +dbFinite(state.pitch, 0).toFixed(3) });
   if (force !== true && fingerprint === lastSaveFingerprint) return;
-  // Record the fingerprint only once the write actually landed
-  // (0.0.0.112 audit): it used to be set before the local write /
-  // DB upsert, so a quota throw, a failed upsert, or a still-
-  // pending DB restore made the 5s timer skip forever while idle.
   let localOk = false;
   try { localStorage.setItem(playerStateKey(), JSON.stringify(state)); localOk = true; } catch {}
   const dbWanted = Boolean(supabaseClient && isAccountUser() && !playAsGuest);
-  if (localOk && (!dbWanted || dbRestoreSettled))
-    lastSaveFingerprint = fingerprint;
-  if (dbWanted && dbRestoreSettled) {
-    supabaseClient.from('player_state').upsert({
-      id: currentUser.id, position: { ...state.pos, yaw: state.yaw, pitch: state.pitch },
-      // hunger/saturation/absorption ride inside the inventory jsonb
-      // (0.0.0.91 audit): no player_state columns exist for them, and
-      // sending unknown columns would fail the whole upsert.
-      inventory: { ...state.inventory, hunger: state.hunger,
-        saturation: state.saturation, absorption: state.absorption,
-        absorptionFor: state.absorptionFor, ender: state.ender,
-        score: state.score, tags: state.tags, team: state.team,
-        scores: state.scores, gamemode: state.gamemode,
-        flying: state.flying, settings: state.settings },
-      health: Math.round(state.health ?? 20), spawn: state.spawn, xp: Math.round(state.xp ?? 0),
-      updated_at: new Date().toISOString()
-    }).then((res) => { // failed upsert: retry + surface once (was silent)
-      if (res?.error) { if (lastSaveFingerprint === fingerprint)
-          lastSaveFingerprint = null;
-        console.warn('player_state save failed:', res.error.message);
-        if (!savePlayerState._warned) { savePlayerState._warned = true;
-          try { addChatMessage('Voxemere', '⚠️ Account save failed — progress is saved on this device, retrying…'); } catch {} } }
-      else savePlayerState._warned = false;
-    }, () => {
-      if (lastSaveFingerprint === fingerprint) lastSaveFingerprint = null;
-    });
-  }
+  if (!dbWanted) { if (localOk) lastSaveFingerprint = fingerprint; return; }
+  if (!dbRestoreSettled) return; // read hasn't settled: never clobber
+  // Backoff gate for the 5s timer; force (hide/unload/quit) tries now.
+  if (force !== true && Date.now() < dbSave.nextRetryAt) return;
+  flushDbSave(dbSavePayload(state), fingerprint);
+}
+window.VoxSave = { save: savePlayerState,
+  status: () => ({ dbRestoreSettled, inFlight: dbSave.inFlight,
+    pending: Boolean(dbSave.pending), failures: dbSave.failures,
+    lastError: dbSave.lastError, stripped: [...dbSave.stripped],
+    nextRetryInMs: Math.max(0, dbSave.nextRetryAt - Date.now()) }) };
+// 146: retry a failed player_state READ (backoff, capped) while DB
+// writes stay blocked. Applies the row only if it is newer than the
+// local save and the player hasn't changed anything since the first
+// attempt timed out / failed — never revert live progress.
+function scheduleDbRestoreRetry(local, attempt, fingerprint, atTimeout) {
+  const delay = Math.min(30000, 3000 * 2 ** (attempt - 1));
+  setTimeout(async () => {
+    if (dbRestoreSettled) return;
+    if (!supabaseClient || !isAccountUser() || playAsGuest) {
+      dbRestoreSettled = true; return;
+    }
+    try {
+      const { data, error } = await supabaseClient.from('player_state')
+        .select('*').eq('id', currentUser.id).maybeSingle();
+      if (error) throw error;
+      dbRestoreSettled = true;
+      dbSave.warnedKey = '';
+      if (data && (!fingerprint || fingerprint() === atTimeout)) {
+        const dbAt = Date.parse(data.updated_at || '') || 0;
+        if (!local || dbAt >= (local.savedAt || 0)) applySavedState(data);
+      }
+      savePlayerState(true); // push merged/latest state now writes unblock
+    } catch (error) {
+      dbSaveWarn(error, 'Account load');
+      scheduleDbRestoreRetry(local, attempt + 1, fingerprint, atTimeout);
+    }
+  }, delay);
 }
 async function restorePlayerState() {
   stateRestored = false;
@@ -17716,7 +17837,14 @@ async function restorePlayerState() {
         fetchRow.then((r) => ({ ...r, settled: true })),
         new Promise(r => setTimeout(() => r({ data: null, settled: false }), 3000))
       ]);
-      if (raced.settled) {
+      if (raced.settled && raced.error) {
+        // 146: a failed read is NOT an empty row. The old code marked
+        // the restore settled and the next save overwrote the account
+        // row it had never read. Keep DB writes blocked, surface the
+        // error, and retry the read with backoff; local play goes on.
+        dbSaveWarn(raced.error, 'Account load');
+        scheduleDbRestoreRetry(local, 1);
+      } else if (raced.settled) {
         dbRestoreSettled = true;
         const data = raced.data;
         if (data) {
@@ -17737,16 +17865,27 @@ async function restorePlayerState() {
           inventory.slots.map((s) => s ? `${s.id}x${s.count}` : ''),
           inventory.offhand ? `${inventory.offhand.id}x${inventory.offhand.count}` : '']);
         const atTimeout = fingerprint();
-        fetchRow.then(({ data }) => {
+        fetchRow.then(({ data, error }) => {
+          if (error) { // 146: failed late read — same rule as above
+            dbSaveWarn(error, 'Account load');
+            scheduleDbRestoreRetry(local, 1, fingerprint, atTimeout);
+            return;
+          }
           dbRestoreSettled = true;
           if (data && fingerprint() === atTimeout) {
             const dbAt = Date.parse(data.updated_at || '') || 0;
             if (!local || dbAt >= (local.savedAt || 0)) applySavedState(data);
           }
           savePlayerState();
-        }, () => { dbRestoreSettled = true; });
+        }, (error) => {
+          dbSaveWarn(error, 'Account load');
+          scheduleDbRestoreRetry(local, 1, fingerprint, atTimeout);
+        });
       }
-    } catch { dbRestoreSettled = true; }
+    } catch (error) {
+      dbSaveWarn(error, 'Account load');
+      scheduleDbRestoreRetry(local, 1);
+    }
   } else dbRestoreSettled = true;
   stateRestored = true;
   savePlayerState(); // persist merged state under the correct key
