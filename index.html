@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.121</title>
+<title>Voxemere 0.0.0.122</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1610,6 +1610,142 @@ body.map-open #vox-dial{right:182px}
     #offhand-hud.empty{opacity:.28!important;transform:scale(.78)}
   }
   body:not(.first-person) #viewmodel{display:none!important} /* own hand only in first */
+
+  /* ---- 0.0.0.122 wow/layout pass ---- */
+  html,body{margin:0;height:100dvh;overflow:hidden}
+  #game{position:fixed;inset:0;display:block;width:100vw;height:100dvh}
+  #action-bar{position:fixed;left:50%;transform:translateX(-50%);z-index:35;
+    bottom:calc(var(--sab) + var(--slot) + 86px);max-width:min(92vw,560px);
+    padding:5px 12px;background:rgba(0,0,0,.55);color:#fff;font-weight:700;
+    font-size:13px;text-align:center;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .25s;
+    text-shadow:1px 1px 0 #000;border-radius:3px}
+  #block-name{bottom:calc(var(--sab) + var(--slot) + 56px)!important;z-index:35}
+  #damage-dir{position:fixed;left:50%;top:50%;z-index:33;width:120px;height:120px;
+    margin:-60px 0 0 -60px;pointer-events:none;opacity:0;transition:opacity .3s}
+  #damage-dir::before{content:"";position:absolute;left:50%;top:-6px;
+    transform:translateX(-50%);border:14px solid transparent;
+    border-bottom:26px solid rgba(255,45,45,.9);filter:drop-shadow(0 0 6px rgba(255,0,0,.8))}
+  body.dead .touch-ui,body.dead #hotbar,body.dead #help-btn,body.dead #chat-toggle,
+  body.dead #online-panel,body.dead #vox-ui-buttons,body.dead #offhand-hud{display:none!important}
+  #help-panel{padding:max(10px,var(--sat)) max(10px,var(--sar)) max(10px,var(--sab)) max(10px,var(--sal))!important}
+  .help-card{width:min(560px,calc(100vw - 20px))!important;max-height:calc(100dvh - 20px)!important;
+    overflow-y:auto!important;box-sizing:border-box;-webkit-overflow-scrolling:touch;
+    padding-bottom:calc(18px + var(--sab))!important}
+  #online-panel{max-width:min(190px,48vw)!important;font-size:11.5px;opacity:.92}
+  #online-panel.collapsed{opacity:.75}
+  body:not(.chat-open) #chat-box{bottom:calc(var(--sab) + var(--slot) + 118px)!important;
+    max-width:min(80vw,350px)!important;pointer-events:none}
+  body:not(.chat-open) #chat-log{max-height:92px!important}
+  #joystick{width:86px!important;height:86px!important;opacity:.55}
+  #joystick.dynamic{opacity:.95}
+  @media (orientation:portrait) and (max-width:700px){
+    #joystick{left:12px!important;bottom:calc(var(--sab) + var(--slot) + 34px)!important}
+    #online-panel{top:calc(var(--sat) + 126px)!important}
+    .help-card{font-size:13.5px}
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    #online-panel{top:calc(var(--sat) + 76px)!important;max-height:38dvh!important}
+    .help-card{max-height:calc(100dvh - 16px)!important;font-size:13px}
+    #action-bar{bottom:calc(var(--sab) + var(--slot) + 74px)}
+  }
+  /* Inventory: hotbar row always reachable, grid scrolls inside */
+  #inventory-panel{width:min(620px,97vw)!important;max-height:calc(100dvh - 14px)!important;
+    overflow-y:auto!important;box-sizing:border-box}
+  #inventory-grid{max-height:34dvh!important;overflow-y:auto!important}
+  #inv-hotbar{position:sticky;bottom:0;background:#c6c6c6;padding:8px 0 2px;z-index:2;
+    border-top:2px solid #8b8b8b;margin-top:8px}
+  #inv-hotbar::before{content:"HOTBAR";display:block;font-size:10px;font-weight:900;
+    letter-spacing:.12em;color:#444;margin:0 0 4px 2px}
+  #craft-list{max-height:42dvh!important;overflow-y:auto!important}
+  .craft-btn{display:flex!important;align-items:center;gap:10px;text-align:left!important;
+    padding:7px 9px!important;min-height:52px;box-sizing:border-box;width:100%}
+  .craft-btn .craft-ico{flex:0 0 38px;width:38px;height:38px;position:relative;
+    background:#8b8b8b;border:2px solid;border-color:#373737 #fff #fff #373737;
+    background-image:var(--atlas);background-size:400% 500%;image-rendering:pixelated}
+  .craft-btn .craft-ico .bucket-badge{font-size:24px;line-height:38px;text-align:center;display:block}
+  .craft-btn .craft-ico .count{position:absolute;right:1px;bottom:0;font-weight:900;
+    color:#fff;text-shadow:1px 1px 0 #000;font-size:13px}
+  .craft-btn .craft-main{flex:1;min-width:0}
+  .craft-btn .craft-name{font-weight:800;display:block}
+  .craft-btn .craft-needs{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+  .craft-btn .need{font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;
+    background:rgba(46,125,50,.22);color:#174d1c}
+  .craft-btn .need.missing{background:rgba(198,40,40,.20);color:#7a1414}
+  .craft-btn:disabled{opacity:.72}
+  .inv-slot .inv-icon{image-rendering:pixelated}
+
+  /* ---- 0.0.0.122 Bedrock-close GUI overhaul (original styling) ---- */
+  :root{--slot:min(52px,10.2vw);--panel:#c6c6c6;--ink:#222}
+  @media (orientation:landscape) and (max-height:520px){:root{--slot:min(46px,7.2vh)}}
+  #hotbar{gap:2px!important;padding:3px!important;background:rgba(20,20,20,.55)!important;
+    border:2px solid rgba(0,0,0,.8)!important;border-radius:2px!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+  #hotbar .slot{border:2px solid!important;border-color:#373737 #8b8b8b #8b8b8b #373737!important;
+    background:rgba(139,139,139,.55)!important;border-radius:0!important;min-width:var(--slot);min-height:var(--slot)}
+  #hotbar .slot.selected{border-color:#fff!important;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px rgba(255,255,255,.35)!important;z-index:1}
+  #vox-hearts,#vox-hunger,#vox-armour{font-size:15px!important;letter-spacing:0!important;
+    text-shadow:2px 2px 0 rgba(0,0,0,.65)!important}
+  #xp-wrap{height:7px!important;background:rgba(0,0,0,.65)!important;border:1px solid #000!important;border-radius:0!important}
+  #xp-fill{background:linear-gradient(180deg,#b6ff5e,#5ec81e)!important}
+  #xp-level{color:#8dff3a!important;text-shadow:2px 2px 0 #1d3d08!important;font-weight:900!important}
+  .touch-ui button,.hud-btn,#camera-btn,#help-btn,#chat-toggle{min-width:44px!important;min-height:44px!important;
+    border-radius:4px!important;background:rgba(30,30,30,.45)!important;color:#fff!important;
+    border:2px solid rgba(255,255,255,.35)!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.25)}
+  .touch-ui button:active{background:rgba(90,90,90,.65)!important}
+  #inventory-panel,.help-card,#chest-panel .chest-card,.station-panel,.vox-panel{
+    background:var(--panel)!important;color:var(--ink)!important;border:3px solid!important;
+    border-color:#fff #555 #555 #fff!important;border-radius:2px!important;
+    box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 0 2px #8b8b8b!important}
+  .inv-slot,#chest-grid .inv-slot,#chest-inv-grid .inv-slot{
+    background:#8b8b8b!important;border:2px solid!important;border-radius:0!important;
+    border-color:#373737 #fff #fff #373737!important;min-width:44px;min-height:44px}
+  .inv-slot.picked{outline:3px solid #fff!important;outline-offset:-3px}
+  #inv-tabs button,.inv-tab{min-height:44px!important;padding:8px 14px!important;font-weight:900!important;
+    background:#a8a8a8!important;color:#222!important;border:2px solid!important;
+    border-color:#fff #555 #555 #fff!important;border-radius:2px 2px 0 0!important}
+  #inv-tabs button.active,.inv-tab.active{background:var(--panel)!important}
+  #inv-search{min-height:44px!important;background:#222!important;color:#fff!important;
+    border:2px solid #555!important;border-radius:2px!important;padding:8px 10px!important;box-sizing:border-box}
+  .craft-btn{background:#b5b5b5!important;border:2px solid!important;border-color:#fff #555 #555 #fff!important;border-radius:2px!important}
+  .craft-btn:not(:disabled):active{background:#9a9a9a!important}
+  #chat-box{background:rgba(0,0,0,.45)!important;border-radius:2px!important}
+  body.chat-open #chat-box{background:rgba(0,0,0,.72)!important;padding:8px!important}
+  #chat-input{min-height:44px!important;background:rgba(0,0,0,.8)!important;color:#fff!important;
+    border:2px solid #777!important;border-radius:2px!important}
+  #chat-send{min-width:44px;min-height:44px}
+  #online-panel{background:rgba(0,0,0,.5)!important;color:#fff!important;border:2px solid rgba(255,255,255,.3)!important;border-radius:2px!important}
+  #top-bar,.top-bar{flex-wrap:nowrap!important;overflow:hidden}
+  button{font-family:system-ui,sans-serif}
+  .panel-close,#inventory-close,#help-close,#chest-close{min-width:44px!important;min-height:44px!important}
+  @media (orientation:portrait) and (max-width:700px){
+    #inventory-panel{width:98vw!important;padding:10px!important}
+    #inventory-grid,#inv-hotbar .inv-row{grid-template-columns:repeat(9,1fr)!important}
+    .inv-slot{min-width:0!important;min-height:40px!important;aspect-ratio:1}
+    #vox-hearts{left:max(6px,calc(50% - 185px))!important;transform:none!important}
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    #inventory-panel{width:min(760px,98vw)!important;padding:8px 12px!important}
+    #inventory-grid{max-height:30dvh!important}
+    #craft-list{max-height:52dvh!important}
+  }
+
+  /* 0.0.0.122 screenshot fixes */
+  #inv-hotbar{display:grid!important;grid-template-columns:repeat(9,1fr);gap:3px}
+  #inv-hotbar::before{grid-column:1/-1}
+  #inv-hotbar .inv-slot{min-width:0!important;width:100%}
+  .craft-btn .craft-name{text-transform:capitalize}
+  #ingame-settings-btn{left:auto!important;right:calc(var(--sar) + 8px)!important;top:calc(var(--sat) + 8px)!important;transform:none!important}
+  #help-btn{right:calc(var(--sar) + 60px)!important;top:calc(var(--sat) + 8px)!important}
+  #fullscreen-btn{right:calc(var(--sar) + 112px)!important;top:calc(var(--sat) + 8px)!important;left:auto!important}
+  #chat-toggle{left:calc(var(--sal) + 8px)!important;top:calc(var(--sat) + 8px)!important}
+  @media (orientation:portrait) and (max-width:700px){
+    #help-btn{top:calc(var(--sat) + 8px)!important}
+    #online-panel{top:calc(var(--sat) + 60px)!important}
+  }
+
+  body:not(.chat-open) #chat-box{background:transparent!important}
+  #vox-ui-buttons{left:calc(var(--sal) + 60px)!important;right:auto!important;top:calc(var(--sat) + 8px)!important;transform:none!important}
+  #vox-ui-buttons button{width:44px!important;height:44px!important}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1676,11 +1812,12 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.121</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.122</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
 <div class="hud" id="block-name"></div>
+<div id="action-bar" aria-live="polite"></div><div id="damage-dir" aria-hidden="true"></div>
 <div class="hud" id="hotbar" aria-label="Hotbar"></div>
 <div id="offhand-hud" class="empty" role="button" aria-label="Offhand slot — press and hold to block with a shield, tap to swap hands" title="Offhand (F swaps hands; hold to block with shield; torches/blocks/food in the offhand are used with right-click when your main hand has no use)"></div>
 <div id="vox-dial" aria-hidden="true"><div class="dial-face"><div class="dial-needle"></div><div class="dial-pin"></div></div><div class="dial-label"></div></div>
@@ -1749,7 +1886,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.121</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.122</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1844,7 +1981,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.121 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.122 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1853,15 +1990,15 @@ window.VoxLoading = (() => {
 <li>👤 Guests save on this device only — nothing guest is stored in the cloud, and guest block edits sync live while you play but live in your local save. To move a guest save to another device/browser, use Settings → <strong>Export save</strong> here and <strong>Import save</strong> there. Log in for cloud-saved profile/world edits</li>
 <li>Move: WASD / dynamic joystick · Look: mouse / drag</li>
 <li>Mine: hold left-click or tap-and-hold · Place: right-click or tap</li>
-<li>Jump: Space (hold to keep jumping) · Sprint: Ctrl or double-tap W · Crouch: Shift · Drop: Q (Ctrl+Q stack). Dropped items are shared: the other player can see and pick up your drops (and your death gear), and you theirs</li>
+<li>Jump: Space (hold to keep jumping) · Sprint: Ctrl or double-tap W · Crouch: Shift · Drop: Q (Ctrl+Q stack). Dropped items are shared: the other player can see and pick up your drops, and you theirs. Death keeps your inventory/hotbar in Voxemere's two-player world</li>
 <li>Inventory: E · Camera: V · Chat: 💬 or Enter · Help: H</li>
 <li>Creative: double-tap Jump to fly, hold Jump up / Crouch down</li>
 <li>Food: hold an apple and right-click / tap to eat — hunger drains as you sprint, full hunger heals you. A golden apple (8 gold ingots + apple) can be eaten even when full and grants regeneration + 2 gold absorption hearts</li>
-<li>Armour: craft leather (cap/tunic/pants/boots, from cow leather), iron, golden or diamond helmet, chestplate, leggings and boots (5/8/7/4 material) — right-click / tap while holding a piece to wear it, or use the armour slots in your inventory. Each armour point cuts damage by 4% (leather set = 28%, diamond set = 80%); armour wears as it protects you and drops when you die</li>
+<li>Armour: craft leather (cap/tunic/pants/boots, from cow leather), iron, golden or diamond helmet, chestplate, leggings and boots (5/8/7/4 material) — right-click / tap while holding a piece to wear it, or use the armour slots in your inventory. Each armour point cuts damage by 4% (leather set = 28%, diamond set = 80%); armour wears as it protects you (kept on death, like the rest of your inventory)</li>
 <li>Tools: craft sticks, then wooden/stone pickaxe, axe, shovel and sword — right tool mines much faster, swords hit harder, tools wear out</li>
 <li>Shield + offhand: craft a shield from 6 planks + 1 iron ingot, then press <b>F</b> (or shift-click it / drag it to the OFFHAND slot in your inventory) to put it in your offhand — now hold right-click / R to block frontal melee and arrows <i>while your sword stays in your main hand</i> (on touch, press-and-hold the offhand slot beside the hotbar). F swaps hands, Minecraft-style. Hits from behind still land; an axe hit disables the shield for 5s; you move slowly while blocking. Torches, blocks and food work from the offhand too: with a sword/tool (or empty hand) in your main hand, right-click places the offhand torch/block or eats the offhand food — your main hand wins when it has a use of its own, Minecraft-style</li>
 <li>Bow: mine leaves for string and gravel for flint, craft a bow (3 sticks + 3 string) and arrows (flint + stick + feather from chickens = 4) — hold right-click / press-and-hold to draw, release to shoot; full draw hits hardest, stuck arrows can be picked back up</li>
-<li>Farming: mine grass blocks for wheat seeds (1-in-8) and the odd carrot/potato, craft a hoe (2 planks/cobble/iron/gold/diamond + 2 sticks) and use it on grass/dirt to till farmland, plant seeds, carrots or potatoes on it, and harvest — wheat gives wheat + seeds (3 wheat crafts bread, +5 hunger), mature carrots/potatoes drop 2–5. Carrots eat for +3 hunger, potatoes +1 (bake one beside a furnace for +5). Crops grow faster with water nearby (within 4 blocks) and in rain; landing hard on farmland tramples it back to dirt</li>
+<li>Farming: mine grass blocks for wheat seeds (1-in-8; dirt also drops seeds about 1-in-25) and the odd carrot/potato, craft a hoe (2 planks/cobble/iron/gold/diamond + 2 sticks) and use it on grass/dirt to till farmland, plant seeds, carrots or potatoes on it, and harvest — wheat gives wheat + seeds (3 wheat crafts bread, +5 hunger), mature carrots/potatoes drop 2–5. Carrots eat for +3 hunger, potatoes +1 (bake one beside a furnace for +5). Crops grow faster with water nearby (within 4 blocks) and in rain; landing hard on farmland tramples it back to dirt</li>
 <li>Fishing: craft a rod (3 sticks + 2 string), right-click / tap water to cast, wait for the splash and bobber dip, then use the rod again quickly to reel in cod/salmon (+XP). Cook fish beside a furnace for much better food. Rain makes fish bite faster. Enchant the rod at a table: <strong>Lure</strong> makes bites come much sooner, <strong>Luck of the Sea</strong> trades junk for treasure (bows and enchanted books)</li>
 <li>Door: craft 3 oak doors from 6 planks — place one in a doorway (it is 2 blocks tall and faces you), right-click / tap it to open or close it; axes chop doors fastest</li>
 <li>Trapdoor: craft 2 oak trapdoors from 6 planks — place one over a hole or against a wall, right-click / tap it to swing it open or closed; axes chop trapdoors fastest</li>
@@ -1889,7 +2026,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.121';
+<script>window.__VOX_VERSION='0.0.0.122';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1913,7 +2050,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.121';
+const VOXEMERE_VERSION = '0.0.0.122';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1925,8 +2062,11 @@ const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || 'ontouch
 const canvas = document.getElementById('game');
 const MAX_PIXEL_RATIO = isTouchDevice ? 1.25 : 2; // 0.0.0.32 perf: phone fill-rate // phone GPU: fill-rate is the bottleneck
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouchDevice, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+let pixelRatioScale = 1, _prEma = 16, _prAt = 0;
+const currentPixelRatio = () => Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO) * pixelRatioScale;
+renderer.setPixelRatio(currentPixelRatio());
 renderer.setSize(window.innerWidth, window.innerHeight);
+window.VoxPerf = { pixelRatio: () => renderer.getPixelRatio(), scale: () => pixelRatioScale };
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap; // 0.0.0.121 soft shadows on phone too
 renderer.shadowMap.autoUpdate = false; // re-render only when sun cell/time changes (below)
@@ -2624,13 +2764,13 @@ function reviveCharacter(ch){
 const _pops=[];
 function blockPop(x,y,z,placed){
   const m=new THREE.Mesh(new THREE.BoxGeometry(1.02,1.02,1.02),
-    new THREE.MeshBasicMaterial({color:placed?0xffffff:0xffd9a0,transparent:true,opacity:.55,wireframe:true,depthWrite:false}));
+    new THREE.MeshBasicMaterial({color:placed?0xffffff:0xffd9a0,transparent:true,opacity:.18,depthWrite:false}));
   m.position.set(x+.5,y+.5,z+.5); scene.add(m); _pops.push({m,t:0,placed});
 }
 function updatePops(dt){
   for(let i=_pops.length-1;i>=0;i--){ const p=_pops[i]; p.t+=dt;
     const k=p.t/.28; p.m.scale.setScalar(p.placed? .7+.3*Math.min(1,k*1.6) : 1+k*.35);
-    p.m.material.opacity=.55*Math.max(0,1-k);
+    p.m.material.opacity=.18*Math.max(0,1-k);
     if(k>=1){ scene.remove(p.m); p.m.geometry.dispose(); p.m.material.dispose(); _pops.splice(i,1); } }
 }
 // state: {speed,grounded,velY,crouching,flying,swimming,sprinting,pitch,idle}
@@ -2776,11 +2916,21 @@ function vmBuildArm(){
   vmAvatarKey = key;
   if(vmArm){ vmArmPivot.remove(vmArm);
     vmArm.traverse(o=>{o.geometry?.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m?.map?.dispose();m?.dispose();});}); }
-  const mats = skinMaterials(myAvatar).arm;
-  for(const m of mats){ m.depthTest=false; }
-  // Minecraft arm proportions 4 wide x 12 long x 4 deep, hand at top end
-  vmArm = new THREE.Mesh(new THREE.BoxGeometry(0.145,0.46,0.145), mats); // arm (0.0.0.120: visible again)
-  vmArm.position.set(0,0,0); vmArm.rotation.set(0,Math.PI,0); vmArm.renderOrder = 998;
+  // 0.0.0.122 slim skin-coloured forearm + sleeve cuff (was a blue/red slab:
+  // the skin-material side faces are the shirt). depthWrite off so the
+  // viewmodel never punches a hole in the world/held item.
+  const skin = new THREE.MeshLambertMaterial({ color: new THREE.Color(myAvatar.skin || '#f2b98a'),
+    depthTest: false, depthWrite: false, emissive: new THREE.Color(myAvatar.skin || '#f2b98a'), emissiveIntensity: 0.18 });
+  const sleeve = new THREE.MeshLambertMaterial({ color: new THREE.Color(myAvatar.top || '#d92b2b'),
+    depthTest: false, depthWrite: false });
+  vmArm = new THREE.Group();
+  const fore = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.40, 0.105), skin);
+  fore.position.y = 0.05; vmArm.add(fore);
+  const fist = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.11, 0.115), skin);
+  fist.position.y = 0.28; vmArm.add(fist);
+  const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.13, 0.125), sleeve);
+  cuff.position.y = -0.18; vmArm.add(cuff);
+  vmArm.traverse((o) => { o.renderOrder = 998; });
   vmArmPivot.add(vmArm);
 }
 function vmSetHeld(id){
@@ -2990,15 +3140,17 @@ function vmSetHeld(id){
     // Seeds / wheat / bread in hand (original geometry, not cubes):
     // green seed pouch, golden wheat sheaf, tan bread loaf.
     const grp = new THREE.Group();
-    if (id === 87) {
-      const pouch = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8),
-        new THREE.MeshLambertMaterial({ color: 0x6abe30, depthTest: false }));
-      pouch.scale.set(1, 0.85, 1); grp.add(pouch);
-      for (let i = 0; i < 5; i++) {
-        const sprout = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.16, 5),
-          new THREE.MeshLambertMaterial({ color: 0x3f8f2a, depthTest: false }));
-        sprout.position.set((i - 2) * 0.045, 0.14, 0); sprout.rotation.z = (i - 2) * 0.22; grp.add(sprout);
-      }
+    if (id === 87) { // seed packet: flat pouch, pale label, seed dots
+      const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.26, 0.045),
+        new THREE.MeshLambertMaterial({ color: 0x6abe30, depthTest: false, depthWrite: false }));
+      grp.add(pouch);
+      const label = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.13, 0.012),
+        new THREE.MeshLambertMaterial({ color: 0xf4efe2, depthTest: false, depthWrite: false }));
+      label.position.set(0, 0.02, -0.03); grp.add(label);
+      for (const [x, y] of [[-0.04, 0.05], [0.03, 0.06], [-0.01, -0.02], [0.05, -0.03]]) {
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5),
+          new THREE.MeshLambertMaterial({ color: 0x8a6a2a, depthTest: false, depthWrite: false }));
+        dot.position.set(x, y, -0.04); grp.add(dot); }
     } else if (id === 88) {
       for (let i = 0; i < 5; i++) {
         const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.46, 5),
@@ -3022,26 +3174,52 @@ function vmSetHeld(id){
       }
     }
     vmBlock = grp;
+  } else if (id === 6) { // leaves in hand: leafy cluster, not a cube/cylinder
+    const grp = new THREE.Group();
+    const leafMat = new THREE.MeshLambertMaterial({ map: tex, depthTest: false, depthWrite: false });
+    const leafMat2 = new THREE.MeshLambertMaterial({ color: 0x3f8f2a, depthTest: false, depthWrite: false });
+    const main = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.24), leafMat); grp.add(main);
+    for (const [x, y, z, sc] of [[-0.13, 0.1, 0.05, 0.55], [0.13, 0.08, -0.04, 0.5], [0, 0.17, 0.08, 0.45]]) {
+      const puff = new THREE.Mesh(new THREE.BoxGeometry(0.24 * sc + 0.08, 0.24 * sc + 0.08, 0.24 * sc + 0.08), leafMat2);
+      puff.position.set(x, y, z); puff.rotation.set(0.4, 0.7, 0.2); grp.add(puff); }
+    vmBlock = grp;
   } else if ([18,19,22,23,60,62,63,117,118,119,124,125,126,127,128,129,130,131,132,142,143,144,145,146,148,150,152,153,154,160,179,190,196,200].includes(id)) {
     // Items, not blocks: grey bucket with coloured contents / brown boat /
     // leather hide / mutton, smaller so the hand holds no weird cube.
     const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : id === 117 ? 0xa9743f : id === 118 ? 0xd97b7b : id === 119 ? 0x9a5a3a : id === 124 ? 0xf0a0a8 : id === 125 ? 0xc97a5a : id === 126 ? 0xb84a4a : id === 127 ? 0x7a4a30 : id === 129 || id === 130 ? 0xf4efe2 : id === 131 ? 0xe8a0a8 : id === 132 ? 0xc98d54 : id === 142 ? 0x8a5a4a : id === 143 || id === 144 ? 0xe8e2d4 : id === 145 ? 0x7a2a2a : id === 148 ? 0x4a4a52 : id === 150 ? 0x2456c8 : id === 152 ? 0x7ac74f : id === 153 ? 0xf4efe2 : id === 154 ? 0x8a4a3a : id === 160 ? 0x1e6b5a : id === 179 ? 0x17b978 : id === 190 ? 0x5b2a8a : id === 196 ? 0xd8c9a3 : id === 200 ? 0xa31f1f : 0xb8bec6, depthTest: false });
     const topC = id === 19 ? 0x2f7fe0 : id === 22 ? 0xf97316 : id === 23 ? 0x6e4a28 : id === 60 ? 0xffffff : id === 62 ? 0xe8e2d4 : id === 63 ? 0x33333a : id === 117 ? 0x8a5a33 : id === 118 ? 0xf2d8ae : id === 119 ? 0x6e4a28 : id === 124 ? 0xf6c8c8 : id === 125 ? 0x9a5a3a : id === 126 ? 0xd97b7b : id === 127 ? 0x5a3620 : id === 128 ? 0xffffff : id === 129 ? 0xffffff : id === 130 ? 0xe8dcc0 : id === 131 ? 0xf2c8c8 : id === 132 ? 0xa9743f : id === 142 ? 0xa9745a : id === 143 || id === 144 ? 0xf4efe2 : id === 145 ? 0xb84a3a : id === 148 ? 0xf97316 : id === 150 ? 0x4a7fe0 : id === 152 ? 0xa8e07a : id === 153 ? 0xffffff : id === 154 ? 0xd9c8a8 : id === 160 ? 0x3fd9b0 : id === 179 ? 0x2ee6a8 : id === 190 ? 0xb07fe0 : id === 196 ? 0xf2e6c8 : id === 200 ? 0xe33333 : 0x6b7280;
     const top = new THREE.MeshLambertMaterial({ color: topC, depthTest: false });
-    vmBlock = new THREE.Mesh(new THREE.CylinderGeometry(id===62||id===129?0.025:id===23?0.16:id===130?0.075:0.11, id===62||id===129?0.025:id===23?0.13:id===130?0.095:0.085, id===62?0.52:id===129?0.34:id === 23 ? 0.10 : id===130?0.17:0.20, id===23?4:12),
-      [side, top, side]);
+    if ([18, 19, 22, 128].includes(id)) { // buckets keep their bucket form + handle
+      const grp = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.085, 0.2, 14), [side, top, side]);
+      grp.add(body);
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.012, 6, 18, Math.PI), side);
+      handle.position.y = 0.1; grp.add(handle); vmBlock = grp;
+    } else if (id === 130) { // egg: smooth ellipsoid with speckles, not a cylinder
+      const grp = new THREE.Group();
+      const egg = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 12), side);
+      egg.scale.set(0.85, 1.12, 0.85); grp.add(egg); vmBlock = grp;
+    } else if (id === 23) { // boat: hull-ish tapered box
+      vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.2), [side, top, side, side, side, side]);
+    } else { // other items: flat held sprite-card with the item tint, Minecraft-style
+      vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.26, 0.035),
+        new THREE.MeshLambertMaterial({ map: tex, color: topC, depthTest: false, depthWrite: false }));
+    }
   } else {
-    vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.24,0.24),
+    vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.21,0.21,0.21),
       new THREE.MeshLambertMaterial({map:tex,depthTest:false}));
   }
-  vmBlock.position.set(-0.01,0.06,-0.10); // 0.0.0.120 seated on the fist vmBlock.rotation.set(0.12,-0.5,0.05); // seated in hand
+  vmBlock.position.set(-0.01,0.10,-0.08); // seated on the fist (0.0.0.122: rotation was swallowed by this comment)
+  vmBlock.rotation.set(0.12,-0.5,0.05);
   if (id === 25 || TOOL_INFO[id]) { vmBlock.position.set(0.04,-0.04,-0.08); vmBlock.rotation.set(0.1,-0.3,-0.35); } // tool grip in fist
   if (id === 61) { vmBlock.position.set(0.02,0.03,-0.06); vmBlock.rotation.set(0,-0.18,0.10); } // bow upright in fist
   if (BLOCKS[id]?.armour) { vmBlock.position.set(-0.06,0.02,-0.10); vmBlock.rotation.set(0.08,-0.45,0.04); } // armour piece in hand
   if (id === 80) { vmBlock.position.set(-0.04,0.0,-0.08); vmBlock.rotation.set(0.05,-0.35,0.06); } // shield lowered at side
   if (id === 81) { vmBlock.position.set(0.05,-0.06,-0.10); vmBlock.rotation.set(0.15,-0.25,-0.15); } // rod angled up from fist
   if (id === 201 || id === 202 || id === 204) { vmBlock.position.set(-0.08,0.06,-0.08); vmBlock.rotation.set(-0.18,-0.28,0); } // dial tilted up toward the eyes
-  vmBlock.renderOrder = 999;
+  vmBlock.traverse((o) => { o.renderOrder = 999;
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+      if (m) { m.depthTest = false; m.depthWrite = false; } }); });
   vmGroup.add(vmBlock);
 }
 function setHeldItem(ch, id) {
@@ -3113,7 +3291,7 @@ function setOffhandItem(ch, id) {
 vmArmPivot.position.set(0.12,-0.09,0.02);
 vmArmPivot.rotation.set(-0.58,0,-0.34); // forearm reaching in from bottom-right
 vmGroup.add(vmArmPivot);
-vmGroup.position.set(0.50,-0.39,-0.95); vmGroup.scale.setScalar(0.60); // 0.0.0.120: raised/enlarged, clearly visible lower-right
+vmGroup.position.set(0.44,-0.36,-1.02); vmGroup.scale.setScalar(0.52);
 vmGroup.rotation.set(0.08,-0.12,0);
 vmGroup.visible = false;
 camera.add(vmGroup);
@@ -3190,8 +3368,8 @@ function updateViewmodel(dt){
   vmEquipT += dt;
   const A = localCharacter.anim, hSpeed = player.hSpeed || 0;
   const stride = player.grounded ? Math.min(1,hSpeed/5.6) : 0;
-  const bobY = Math.abs(Math.cos(A.phase))*0.028*stride;
-  const bobX = Math.sin(A.phase)*0.018*stride;
+  const bobY = Math.abs(Math.cos(A.phase))*0.05*stride;
+  const bobX = Math.sin(A.phase)*0.035*stride;
   // look sway (lag behind camera turns, spring back)
   const dyaw = shortestAngle(player.yaw - vmPrevYaw), dpitch = player.pitch - vmPrevPitch;
   vmPrevYaw = player.yaw; vmPrevPitch = player.pitch;
@@ -3200,7 +3378,7 @@ function updateViewmodel(dt){
   // swing arc (mine/punch) + equip dip + land dip + crouch lower
   let swingX = 0, swingY = 0, swingRot = 0;
   if(A.swingT < 0.30){ const k = A.swingT/0.30, arc = Math.sin(k*Math.PI);
-    swingX = -0.16*arc; swingY = -0.10*arc + 0.05*Math.sin(k*Math.PI*2); swingRot = -1.15*arc; }
+    swingX = -0.22*arc; swingY = -0.14*arc + 0.06*Math.sin(k*Math.PI*2); swingRot = -1.35*arc; }
   const equip = vmEquipT < 0.28 ? Math.sin(vmEquipT/0.28*Math.PI)*0.16 : 0;
   const land = (player.landDip||0)*0.55;
   const bowK = (typeof bowDraw !== 'undefined' && bowDraw.active) ? Math.min(1, bowDraw.power * 1.6) : 0;
@@ -3215,12 +3393,15 @@ function updateViewmodel(dt){
     vmOffGroup.position.set(-0.52 + 0.24 * ok, -0.46 + 0.20 * ok, -0.95 + 0.10 * ok);
     vmOffGroup.rotation.set(0.08, 0.35 * (1 - ok), 0);
   }
-  const vmBaseX = camera.aspect < 1 ? 0.19 : 0.50; // portrait: keep hand on-screen (0.0.0.120)
-  vmGroup.scale.setScalar(camera.aspect < 1 ? 0.46 : 0.60);
+  const portrait = camera.aspect < 1;
+  const vmBaseX = portrait ? 0.17 : 0.44; // consistent hand size both orientations
+  // FOV counter-scale: sprint/zoom FOV changes must not shrink/grow the hand.
+  const fovK = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / Math.tan(THREE.MathUtils.degToRad(72) / 2);
+  vmGroup.scale.setScalar((portrait ? 0.40 : 0.52) * THREE.MathUtils.clamp(fovK, 0.55, 1.25));
   vmGroup.position.set(
     (vmBaseX + bobX*0.6 + vmSwayX*0.7 + swingX*0.8) * (1 - raiseK) + 0.03 * raiseK,
-    (-0.39 - bobY*0.6 + vmSwayY*0.7 + swingY*0.8 - equip*0.7 - land - (crouching?0.04:0)) * (1 - raiseK) - 0.13 * raiseK,
-    -0.95 + raiseK * 0.10);
+    (-0.36 - bobY + vmSwayY*0.7 + swingY - equip*0.7 - land - (crouching?0.04:0)) * (1 - raiseK) - 0.13 * raiseK,
+    -1.02 + raiseK * 0.10);
   vmGroup.rotation.set(0.08 + swingRot*0.55, -0.12 + swingRot*0.35 + bowK * 0.10 - shieldK * 0.22, swingRot*0.22 - bowK * 0.08);
   vmArmPivot.rotation.x = -0.58 + swingRot*0.6 + Math.sin(A.phase)*0.05*stride - bowK * 0.35;
   if(vmBlock && vmHeldId !== 61 && vmHeldId !== 80 && vmHeldId !== 201 && vmHeldId !== 202 && vmHeldId !== 204) vmBlock.rotation.y = -0.5 + Math.sin(performance.now()*0.0012)*0.03;
@@ -3269,10 +3450,10 @@ const player = {
   squash: 0,
   facing: Math.PI
 };
-const WALK_SPEED = 4.3; // Minecraft walk
-const SPRINT_SPEED = 5.6; // Minecraft sprint
-const GRAVITY = 28;
-const JUMP_VELOCITY = 8.9; // ~1.25-block Minecraft jump
+const WALK_SPEED = 4.32; // Minecraft walk 4.317 b/s
+const SPRINT_SPEED = 5.61; // Minecraft sprint 5.612 b/s
+const GRAVITY = 32; // Minecraft gravity 0.08 b/tick^2 = 32 b/s^2
+const JUMP_VELOCITY = 8.9; // with g=32: ~1.24-block Minecraft jump
 const EYE_HEIGHT = EYE_HEIGHT_MC; // 1.62 Minecraft
 
 let firstPerson = false;
@@ -4507,6 +4688,9 @@ function renderHotbar() {
     } }
   const vm = document.getElementById('viewmodel');
   if (vm) { const bp = tileBg(BLOCK_TILE[inventory.hotbar[inventory.selected]] ?? 3); vm.style.backgroundPosition = bp; vm.style.setProperty('--vm-pos', bp); }
+  { const heldName = heldSlot()?.name || BLOCKS[inventory.hotbar[inventory.selected]]?.name || '';
+    if (blockNameEl.style.opacity === '1' && blockNameEl.textContent !== heldName) {
+      blockNameEl.style.opacity = 0; blockNameEl.textContent = ''; } }
 }
 const inventoryPanel = document.getElementById('inventory-panel');
 function slotEl(s, idx) {
@@ -4629,7 +4813,7 @@ function renderInventory() {
   // Closed panel: skip the full DOM rebuild (slots + ~87 recipes +
   // furnace scan) that every invAdd/tool-wear used to trigger — a
   // phone-FPS/jank contributor. Opening the panel renders fresh.
-  if (!document.body.classList.contains('inventory-open')) return;
+  if (inventoryPanel.classList.contains('hidden')) return; // render whenever panel is shown (empty-grid bug)
   const grid = document.getElementById('inventory-grid');
   if (!grid) return;
   syncInv();
@@ -4673,10 +4857,22 @@ function renderInventory() {
     }));
   }
   const list = document.getElementById('craft-list');
-  list.replaceChildren(...RECIPES.map((r) => {
+  const craftable = (r) => Object.entries(r.needs).every(([id, n]) => invCount(+id) >= n);
+  const shownRecipes = RECIPES.filter((r) => !q || r.label.toLowerCase().includes(q) ||
+      BLOCKS[r.out]?.name.toLowerCase().includes(q))
+    .slice().sort((a, b) => (craftable(b) ? 1 : 0) - (craftable(a) ? 1 : 0));
+  list.replaceChildren(...shownRecipes.map((r) => {
     const b = document.createElement('button');
-    b.className = 'craft-btn'; b.type = 'button'; b.textContent = r.label;
-    b.disabled = !Object.entries(r.needs).every(([id, n]) => invCount(+id) >= n);
+    b.className = 'craft-btn'; b.type = 'button'; b.dataset.out = r.out;
+    b.title = r.label;
+    const needsHtml = Object.entries(r.needs).map(([id, n]) => {
+      const have = invCount(+id);
+      return `<span class="need${have >= n ? '' : ' missing'}">${BLOCKS[id]?.name || id} ${have}/${n}</span>`;
+    }).join('');
+    b.innerHTML = `<span class="craft-ico" style="background-position:${armourInfo(r.out) || ITEM_BADGE[r.out] ? '0 0' : tileBg(BLOCK_TILE[r.out] ?? 3)};${armourInfo(r.out) || ITEM_BADGE[r.out] ? 'background-image:none' : ''}">${itemBadge(r.out)}<span class="count">${r.outCount > 1 ? r.outCount : ''}</span></span>` +
+      `<span class="craft-main"><span class="craft-name">${BLOCKS[r.out]?.name || r.label}${r.outCount > 1 ? ' ×' + r.outCount : ''}</span>` +
+      `<span class="craft-needs">${needsHtml}</span></span>`;
+    b.disabled = !craftable(r);
     b.addEventListener('click', () => {
       if (!Object.entries(r.needs).every(([id, n]) => invCount(+id) >= n)) { renderInventory(); return; }
       for (const [id, n] of Object.entries(r.needs)) invAdd(+id, -n);
@@ -4694,14 +4890,15 @@ function renderInventory() {
   // Minecraft: smelting needs a placed furnace — stand beside one
   // (within reach) or the rows stay disabled with the reason shown.
   const nearFurnace = furnaceNear();
-  for (const r of [...SMELT].reverse()) {
+  for (const r of [...SMELT].reverse().filter((r) => !q || r.label.toLowerCase().includes(q))) {
     const fuelId = (invCount(r.in) > 8 && invCount(195) > 0) ? 195
       : invCount(35) > 0 ? 35 : (invCount(37) > 0 ? 37 : (invCount(195) > 0 ? 195 : 0));
     const b = document.createElement('button');
     b.className = 'craft-btn'; b.type = 'button';
-    b.textContent = nearFurnace
-      ? `🔥 Smelt ${r.label} (1 ${fuelId === 195 ? 'Coal Block, up to 64' : 'Coal/Charcoal, up to 8'})`
-      : `🔥 Smelt ${r.label} — place a furnace and stand beside it`;
+    b.innerHTML = `<span class="craft-ico" style="background-position:${tileBg(BLOCK_TILE[r.out] ?? 3)}"></span>` +
+      `<span class="craft-main"><span class="craft-name">🔥 ${BLOCKS[r.out]?.name || r.label}</span>` +
+      `<span class="craft-needs"><span class="need${invCount(r.in) > 0 ? '' : ' missing'}">${BLOCKS[r.in]?.name || ''} ${invCount(r.in)}</span>` +
+      `<span class="need${nearFurnace ? '' : ' missing'}">${nearFurnace ? 'furnace nearby' : 'stand beside a furnace'}</span></span></span>`;
     b.disabled = !(nearFurnace && invCount(r.in) > 0 && fuelId);
     b.addEventListener('click', () => {
       if (!furnaceNear()) { addChatMessage('Voxemere', 'You need to stand beside a placed furnace to smelt.'); renderInventory(); return; }
@@ -4717,7 +4914,7 @@ function renderInventory() {
       addChatMessage('Voxemere', `Smelted ${n}× ${BLOCKS[r.out].name}.`);
       renderInventory(); renderHotbar();
     });
-    list.prepend(b); // smelting first: discoverable without scrolling
+    list.append(b); // smelting after recipes (0.0.0.122: was burying crafting)
   }
   const hb = document.getElementById('inv-hotbar');
   if (hb) hb.replaceChildren(...inventory.slots.slice(27, 36).map((s, i) => {
@@ -4762,7 +4959,7 @@ function setInvTab(tab) {
     document.getElementById(`inv-tab-${t}`)?.classList.toggle('active', t === tab);
   document.getElementById('inventory-grid')?.classList.toggle('hidden', tab === 'craft');
   document.getElementById('craft-list')?.classList.toggle('hidden', tab !== 'craft');
-  document.getElementById('inv-search')?.classList.toggle('hidden', tab === 'craft');
+  document.getElementById('inv-search')?.classList.toggle('hidden', false); // search works in crafting too
   renderInventory();
 }
 for (const t of ['items','craft','creative'])
@@ -4773,7 +4970,9 @@ document.getElementById('inv-respawn')?.addEventListener('click', () => {
   window.VoxHandles?.respawnAtSpawn?.(); window.VoxGame?.respawn?.(); toggleInventory(false);
 });
 function toggleInventory(force) {
+  if (window.VoxGame?.isDead?.()) force = false; // no inventory under death overlay
   inventoryOpen = force !== undefined ? force : !inventoryOpen;
+  if (inventoryOpen && invTab === 'creative' && !creativeMode) setInvTab('items');
   inventoryPanel.classList.toggle('hidden', !inventoryOpen);
   document.body.classList.toggle('inventory-open', inventoryOpen);
   if (inventoryOpen) { const si = document.getElementById('inv-search');
@@ -4838,10 +5037,10 @@ const HARDNESS = {1:.35,2:.35,3:1.4,4:.8,5:.8,6:.25,7:.35,8:.3,9:1.4,10:1.4,11:I
 const crackTextures = [];
 for (let stage = 0; stage < 10; stage++) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 64;
-  const g = cv.getContext('2d'); g.strokeStyle = 'rgba(20,14,8,.85)'; g.lineWidth = 2;
+  const g = cv.getContext('2d'); g.strokeStyle = 'rgba(15,10,5,.92)'; g.lineWidth = 2.6;
   let seed = 1234 + stage * 777;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 3 + stage * 2; i++) {
+  for (let i = 0; i < 5 + stage * 2; i++) {
     let x = 32, y = 32; g.beginPath(); g.moveTo(x, y);
     const ang = rnd() * Math.PI * 2, len = 8 + stage * 3 + rnd() * 10;
     for (let j = 0; j < 4; j++) { x += Math.cos(ang + (rnd()-.5)) * len/4; y += Math.sin(ang + (rnd()-.5)) * len/4; g.lineTo(x, y); }
@@ -4851,41 +5050,60 @@ for (let stage = 0; stage < 10; stage++) {
   crackTextures.push(tex);
 }
 const crackMesh = new THREE.Mesh(
-  new THREE.BoxGeometry(1.004, 1.004, 1.004),
-  new THREE.MeshBasicMaterial({ map: crackTextures[0], transparent: true, depthWrite: false }));
+  new THREE.BoxGeometry(1, 1, 1),
+  new THREE.MeshBasicMaterial({ map: crackTextures[0], transparent: true, depthWrite: false,
+    alphaTest: 0.04, polygonOffset: true, polygonOffsetFactor: -2 }));
+crackMesh.renderOrder = 6;
 crackMesh.visible = false; scene.add(crackMesh);
 const breaking = { active:false, key:null, progress:0, stage:-1 };
-function stopBreaking() { breaking.active=false; breaking.key=null; breaking.progress=0; breaking.stage=-1; crackMesh.visible=false; }
+function stopBreaking() { breaking.active=false; breaking.key=null; breaking.progress=0; breaking.stage=-1; crackMesh.visible=false;
+  const bar = document.getElementById('crack-bar'); if (bar) bar.style.opacity = 0; }
 function startBreaking() { if (typeof shieldBlock !== 'undefined' && shieldBlock.active) return; breaking.active = true; } // no mining behind a raised shield
 const particleBursts = [];
 const particleTexCache = new Map();
+const PARTICLE_COLOURS = { 1:'#5da83c',2:'#8a5f3c',3:'#8d8d8d',4:'#6b4a2a',5:'#b08954',6:'#3f7d2a',7:'#e3d59b',8:'#cfe8f2',9:'#9a5a4a',10:'#7a7a7a',12:'#ffd94d',13:'#ffffff',14:'#8a8578',20:'#ff6a1a',38:'#ffb733',86:'#4a3220',98:'#f2f0e8' };
 function particleTexture(block) {
-  if (particleTexCache.has(block)) return particleTexCache.get(block);
+  const pack = window.__voxPackKind || 'hyperreal';
+  const key = pack + ':' + block;
+  if (particleTexCache.has(key)) return particleTexCache.get(key);
   const tile = BLOCK_TILE[block] ?? 3, cv = document.createElement('canvas');
   cv.width = cv.height = 32;
+  const g0 = cv.getContext('2d'); // solid material colour immediately: never white squares
+  g0.fillStyle = PARTICLE_COLOURS[block] || '#9a8a7a'; g0.fillRect(0, 0, 32, 32);
+  g0.fillStyle = 'rgba(0,0,0,.25)';
+  for (let i = 0; i < 40; i++) g0.fillRect((i * 37) % 30, (i * 53) % 30, 3, 3);
   const img = new Image();
   const tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.NearestFilter;
   img.onload = () => { const g = cv.getContext('2d');
     g.drawImage(img, (tile % 4) * 64, Math.floor(tile / 4) * 64, 64, 64, 0, 0, 32, 32);
     tex.needsUpdate = true; };
-  img.src = ATLAS_HYPERREAL_DATA_URL;
-  particleTexCache.set(block, tex); return tex;
+  img.src = window.__voxPackUrl || ATLAS_HYPERREAL_DATA_URL; // pack-aware
+  particleTexCache.set(key, tex); return tex;
 }
+const particleGeoShared = (() => { const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(24 * 3), 3)); return g; })();
 function spawnParticles(x, y, z, block = 2) {
-  const n = 36, pos = new Float32Array(n*3), vel = [];
-  for (let i=0;i<n;i++){ pos.set([x+.5,y+.5,z+.5],i*3);
-    vel.push([(Math.random()-.5)*3.4, Math.random()*3.6, (Math.random()-.5)*3.4]); }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({map:particleTexture(block),size:.21,transparent:true,alphaTest:.4,depthWrite:false}));
-  scene.add(pts); particleBursts.push({pts,vel,life:.7});
+  while (particleBursts.length >= 18) { const old = particleBursts.shift();
+    scene.remove(old.pts); old.pts.material.dispose(); } // cap bursts
+  const n = 24, pos = new Float32Array(n * 3), vel = [];
+  for (let i = 0; i < n; i++) {
+    pos.set([(Math.random() - .5) * .8, (Math.random() - .5) * .8, (Math.random() - .5) * .8], i * 3);
+    vel.push([(Math.random() - .5) * 2.6, Math.random() * 2.8 + .4, (Math.random() - .5) * 2.6]); }
+  const geo = particleGeoShared.clone();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: particleTexture(block),
+    size: .11, transparent: true, alphaTest: .35, depthWrite: false }));
+  pts.position.set(x + .5, y + .5, z + .5); pts.frustumCulled = false;
+  scene.add(pts); particleBursts.push({ pts, vel, life: .65, maxLife: .65, grav: 9 });
 }
+window.VoxParticles = { count: () => particleBursts.length,
+  total: () => particleBursts.reduce((a, b) => a + b.vel.length, 0), spawn: spawnParticles };
 function updateBreaking(dt) {
   for (let i=particleBursts.length-1;i>=0;i--){ const b=particleBursts[i]; b.life-=dt;
     const a=b.pts.geometry.attributes.position;
-    for(let j=0;j<b.vel.length;j++){ b.vel[j][1]-=9*dt;
+    for(let j=0;j<b.vel.length;j++){ b.vel[j][1]-=(b.grav ?? 9)*dt;
       a.array[j*3]+=b.vel[j][0]*dt; a.array[j*3+1]+=b.vel[j][1]*dt; a.array[j*3+2]+=b.vel[j][2]*dt; }
-    a.needsUpdate=true; b.pts.material.opacity=Math.max(0,b.life/.7);
+    a.needsUpdate=true; b.pts.material.opacity=Math.max(0,b.life/(b.maxLife||.7));
     if(b.life<=0){ scene.remove(b.pts); b.pts.geometry.dispose(); b.pts.material.dispose(); particleBursts.splice(i,1);} }
   if (!breaking.active || !started || inventoryOpen || noBuildMode()) { if (!breaking.active || noBuildMode()) crackMesh.visible=false; return; }
   const hit = currentTarget();
@@ -4899,8 +5117,11 @@ function updateBreaking(dt) {
   const stage = Math.min(9, Math.floor(breaking.progress * 10));
   if (hit.box) { const b = hit.box;
     crackMesh.position.set((b[0]+b[3])/2, (b[1]+b[4])/2, (b[2]+b[5])/2);
-      crackMesh.scale.set(Math.max(b[3]-b[0],.02)/1.004, Math.max(b[4]-b[1],.02)/1.004, Math.max(b[5]-b[2],.02)/1.004);
-    } else { crackMesh.position.set(hit.x+.5, hit.y+.5, hit.z+.5); crackMesh.scale.set(1,1,1); }
+    crackMesh.scale.set(Math.max(b[3]-b[0],.02)+.006, Math.max(b[4]-b[1],.02)+.006, Math.max(b[5]-b[2],.02)+.006);
+    } else { crackMesh.position.set(hit.x+.5, hit.y+.5, hit.z+.5); crackMesh.scale.set(1.006,1.006,1.006); }
+  { const bar = document.getElementById('crack-bar'), fill = document.getElementById('crack-fill');
+    if (bar && fill) { bar.style.opacity = breaking.progress > 0.02 ? 1 : 0;
+      fill.style.width = Math.min(100, breaking.progress * 100) + '%'; } }
   crackMesh.material.map = crackTextures[stage];
   crackMesh.visible = true;
   if (stage !== breaking.stage) { breaking.stage = stage; voxAudio.play?.('click'); }
@@ -4913,9 +5134,10 @@ function updateBreaking(dt) {
 
 // Target highlight
 const highlight = new THREE.LineSegments(
-  new THREE.EdgesGeometry(new THREE.BoxGeometry(1.002, 1.002, 1.002)),
-  new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.9, depthTest: true })
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
+  new THREE.LineBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.85, depthTest: true })
 );
+highlight.renderOrder = 5;
 highlight.visible = false;
 scene.add(highlight);
 
@@ -5105,7 +5327,7 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
   tex.repeat.set(1/4, 1/5); tex.offset.set((tile%4)/4, 1-(Math.floor(tile/4)+1)/5);
   tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.32,0.32,0.32),
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.28,0.28,0.28),
     new THREE.MeshLambertMaterial(armourInfo(id)
       ? { color: armourColour(id), emissive: armourColour(id),
           emissiveIntensity: 0.35 }
@@ -5179,7 +5401,7 @@ function updateDrops(dt) {
     else { d.pos.y = ground; d.vel.set(0,0,0);
       if (!d.settledSynced) { d.settledSynced = true; broadcastDrop('update', d); } }
     d.mesh.position.set(d.pos.x, d.pos.y + Math.sin(performance.now()*0.004 + i) * 0.06, d.pos.z);
-    d.mesh.rotation.y += dt * 2.2;
+    d.mesh.rotation.y += dt * 2.2; d.mesh.rotation.x = Math.sin(performance.now()*0.003 + i) * 0.18;
     const dist = Math.hypot(d.pos.x-player.pos.x, d.pos.y-(player.pos.y+0.8), d.pos.z-player.pos.z);
     if (started && !window.VoxGame?.isDead?.() && window.VoxGame?.gamemode?.() !== 'spectator' && d.age > (d.pickupDelay ?? 0.4) && dist < 2.2) { // magnet + pickup radius
       const k = 1 - Math.exp(-8 * dt);
@@ -5187,7 +5409,7 @@ function updateDrops(dt) {
       if (dist < 1.15) {
         if (dropIsMine(d)) {
           const got = invAdd(d.id, d.count, { dur: d.dur, ench: d.ench, name: d.name, map: d.map });
-          if (got > 0) { voxAudio.play?.('click'); showBlockName(d.id); }
+          if (got > 0) { voxAudio.play?.('click'); showActionBar(`+${got} ${BLOCKS[d.id]?.name || ''}`); }
           d.count -= got;
           if (d.count <= 0) { removeDrop(d); continue; }
           if (got > 0) broadcastDrop('update', d);
@@ -5229,7 +5451,7 @@ function onRemoteDrop(p) {
     const maxDur = itemMaxDur(p.id);
     const dur = maxDur && Number.isFinite(p.dur) ? Math.max(1, Math.min(maxDur, Math.floor(p.dur))) : undefined;
     const got = invAdd(p.id, count, { dur, ench: p.ench || undefined, name: p.name || undefined, map: p.map || undefined });
-    if (got > 0) { voxAudio.play?.('click'); showBlockName(p.id); }
+    if (got > 0) { voxAudio.play?.('click'); showActionBar(`+${got} ${BLOCKS[p.id]?.name || ''}`); }
     if (got < count) // inventory full: remainder drops at my feet, now mine
       spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, p.id, count - got,
         { dur, ench: p.ench || undefined, name: p.name || undefined, map: p.map || undefined, pickupDelay: 1.2 });
@@ -5292,11 +5514,13 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
       if (world.getBlock(hit.x, hit.y + dy, hit.z) === hit.block)
         world.setBlock(hit.x, hit.y + dy, hit.z, 0, { broadcast: true });
   }
-  if (hit.block === 100 || hit.block === 197) { // chest/barrel contents spill as drops (Minecraft)
+  if (hit.block === 100 || hit.block === 197) { // chest/barrel spill (survival only; creative must not spill/dupe)
     const k = chestKey(hit.x, hit.y, hit.z);
-    for (const s of chests[k] || [])
-      if (s) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, s.id, s.count, { dur: s.dur, ench: s.ench, name: s.name, map: s.map });
-    delete chests[k]; saveChests(); broadcastChest(hit.x, hit.y, hit.z);
+    if (!creativeMode) {
+      for (const s of chests[k] || [])
+        if (s) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, s.id, s.count, { dur: s.dur, ench: s.ench, name: s.name, map: s.map });
+      delete chests[k]; saveChests(); broadcastChest(hit.x, hit.y, hit.z);
+    }
     if (chestState.open?.x === hit.x && chestState.open?.y === hit.y &&
         chestState.open?.z === hit.z) closeChest();
   }
@@ -5370,7 +5594,9 @@ function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; 
         : hit.block === 199 ? 4 + Math.floor(Math.random() * 2) + (fortune ? Math.floor(Math.random() * (fortune + 1)) : 0) // redstone: 4-5 dust (Minecraft)
         : [34, 46, 180].includes(hit.block) && fortune && Math.random() < 0.33 * fortune ? 2 : 1;
       spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, silk ? hit.block : hit.block === 14 ? gravelDropId(Math.random()) : (DROP_BLOCK[hit.block] ?? hit.block), dropCount); // gravel: 10% flint; double slab drops 2 (Minecraft)
-      if (!silk && hit.block === 1 && Math.random() < 0.125) // grass: 1-in-8 wheat seeds (Minecraft tall-grass rate)
+      if (!silk && hit.block === 1 && Math.random() < 0.125) // grass: 1-in-8 wheat seeds
+        spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 87, 1);
+      if (!silk && hit.block === 2 && Math.random() < 0.04) // dirt: 4% seeds (Azure dug dirt expecting them)
         spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 87, 1);
       if (!silk && hit.block === 1) { const veg = Math.random(); // no villages/zombies yet: rare carrot/potato from grass (Voxemere substitute)
         if (veg < 0.03) spawnDrop(hit.x + .5, hit.y + .5, hit.z + .5, 133, 1);
@@ -7633,7 +7859,7 @@ function bowPowerFor(t) { const f = Math.min(1, t); return Math.min(1, (f * f + 
 function arrowDamageForSpeed(speed, powerLvl = 0) {
   // Power (Minecraft): +25% per level, +25% more at any level.
   const mult = powerLvl ? 1.25 + 0.25 * powerLvl : 1;
-  return Math.max(1, Math.round(speed * 0.3 * mult));
+  return Math.max(1, Math.ceil(speed * 0.18 * mult)); // full draw ~9-10 HP (Minecraft)
 }
 function startBowDraw(source = 'place') {
   if (!started || inventoryOpen || window.VoxGame?.isDead?.() ||
@@ -7680,7 +7906,7 @@ function fireArrow(power) {
   }
   const d = lookDir(), e = eyePos();
   const pos = new THREE.Vector3(e.x + d.x * 0.6, e.y - 0.08 + d.y * 0.6, e.z + d.z * 0.6);
-  const vel = d.clone().multiplyScalar(3 + 27 * power); // full draw 30 blocks/s
+  const vel = d.clone().multiplyScalar(4 + 48 * power); // full draw ~52 blocks/s (Minecraft bow)
   spawnArrow(pos, vel, power, { pickup: !creativeMode && !infinity, // Infinity arrows can't be picked up (Minecraft)
     powerLvl: heldEnch('power'), punchLvl: heldEnch('punch'),
     flame: heldEnch('flame') > 0, looting: heldEnch('looting') });
@@ -7862,7 +8088,7 @@ function updateArrows(dt) {
           Math.hypot(a.pos.x - player.pos.x, a.pos.y - (player.pos.y + 0.9),
                      a.pos.z - player.pos.z) < 1.5) {
         if (invAdd(62, 1) > 0) {
-          voxAudio.play?.('pickup'); showBlockName(62);
+          voxAudio.play?.('pickup'); showActionBar('+1 arrow');
           removeArrowAt(i); continue;
         }
       }
@@ -7981,8 +8207,7 @@ function updateArrows(dt) {
     if (dead) continue;
     a.mesh.position.copy(a.pos);
     if (a.vel.lengthSq() > 0.01) a.mesh.lookAt(a.pos.clone().add(a.vel));
-    a.trailPts.pop(); a.trailPts.unshift(a.pos.clone());
-    a.trail.geometry.setFromPoints(a.trailPts);
+    a.trail.visible = false; // no white wire trails (0.0.0.122)
   }
 }
 window.VoxBow = {
@@ -8064,7 +8289,15 @@ function applyMobPackStyle(mesh) {
   return mesh;
 }
 function makeMobMesh(type, profession) {
-  return applyMobPackStyle(makeMobMeshBase(type, profession));
+  const mesh = applyMobPackStyle(makeMobMeshBase(type, profession));
+  // Soft blob shadow under every mob (real shadow map is snapped/coarse).
+  const t = MOB_TYPES[type] || MOB_TYPES.sheep;
+  const blob = new THREE.Mesh(new THREE.CircleGeometry(Math.max(t.hw, t.hd) * 1.15, 20),
+    new THREE.MeshBasicMaterial({ color: 0x1c2733, transparent: true, opacity: 0.26, depthWrite: false }));
+  blob.rotation.x = -Math.PI / 2; blob.position.y = 0.02; blob.renderOrder = 1;
+  mesh.group.add(blob); mesh.blob = blob;
+  mesh.group.traverse((o) => { if (o.isMesh && o !== blob) o.castShadow = true; });
+  return mesh;
 }
 function makeMobMeshBase(type, profession) {
   if (type === 'chicken') { // original box chicken: white body, comb, beak, wings, tail
@@ -8083,7 +8316,7 @@ function makeMobMeshBase(type, profession) {
       const wm = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.3, 0.42), white);
       wm.position.set(sx * 0.04, -0.12, 0); wing.add(wm); g.add(wing); wings.push(wing);
     }
-    const head = new THREE.Group(); head.position.set(0, 0.68, 0.28);
+    const head = new THREE.Group(); head.position.set(0, 0.68, 0.21);
     const skull = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.34, 0.3), white);
     skull.castShadow = true; head.add(skull);
     const comb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.16, 0.3), red);
@@ -8136,6 +8369,10 @@ function makeMobMeshBase(type, profession) {
         horn.position.set(sx * 0.26, 0.32, 0); horn.rotation.z = sx * -0.35; head.add(horn); }
     }
     g.add(head);
+    if (cow) { const tail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.62, 0.07), mainMat);
+      tail.position.set(0, bodyY + 0.05, -0.62); tail.rotation.x = 0.25; g.add(tail);
+      const tuft = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.18, 0.13), darkMat);
+      tuft.position.set(0, bodyY - 0.3, -0.7); g.add(tuft); }
     if (!cow) { const tail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.06), paleMat);
       tail.position.set(0, bodyY + 0.18, -0.52); tail.rotation.x = 0.7; g.add(tail); }
     const legs = [], legH = cow ? 0.62 : 0.4;
@@ -8412,6 +8649,10 @@ function makeSheepMesh() {
   skull.castShadow = true; head.add(skull);
   const cap = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.2, 0.5), woolMat);
   cap.position.y = 0.28; head.add(cap);
+  const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.2, 0.16), skinMat);
+  muzzle.position.set(0, -0.1, 0.27); head.add(muzzle);
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.03), darkMat);
+  nose.position.set(0, -0.06, 0.36); head.add(nose);
   for (const sx of [-1, 1]) {
     const eye = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.02), darkMat);
     eye.position.set(sx * 0.12, 0.03, 0.22); head.add(eye);
@@ -8425,7 +8666,11 @@ function makeSheepMesh() {
     const m = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.52, 0.17), skinMat);
     m.position.y = -0.26; m.castShadow = true; leg.add(m); g.add(leg); legs.push(leg);
   }
-  return { group: g, body, head, cap, legs, woolMat, bodyY: 0.78 };
+  const woolPuffs = [];
+  for (const [x, y, z, sc] of [[0, 1.14, 0.1, 0.62], [-0.3, 0.95, -0.25, 0.45], [0.3, 0.95, 0.3, 0.45], [0, 0.9, -0.52, 0.5]]) {
+    const puff = new THREE.Mesh(new THREE.BoxGeometry(sc, sc * 0.7, sc), woolMat);
+    puff.position.set(x, y, z); puff.castShadow = true; g.add(puff); woolPuffs.push(puff); }
+  return { group: g, body, head, cap, legs, woolMat, bodyY: 0.78, woolPuffs };
 }
 function spawnSheep(x, y, z, opts = {}) {
   const type = MOB_TYPES[opts.type] ? opts.type : 'sheep';
@@ -8468,8 +8713,10 @@ function spawnSheep(x, y, z, opts = {}) {
 function applyShearedVisual(sh) {
   if (sh.type !== 'sheep') return;
   const s = sh.sheared ? 0.78 : 1; // shorn sheep look slimmer (Minecraft)
-  sh.mesh.body.scale.set(s, s, 1);
+  const packBody = (MOB_PACK_STYLE[mobPackKind()] || MOB_PACK_STYLE.hyperreal).body;
+  sh.mesh.body.scale.set(s * packBody, s, packBody); // sheared x pack scale
   if (sh.mesh.cap) sh.mesh.cap.visible = !sh.sheared;
+  if (sh.mesh.woolPuffs) for (const puff of sh.mesh.woolPuffs) puff.visible = !sh.sheared;
 }
 function applyBabyVisual(sh) { sh.mesh.group.scale.setScalar(sh.baby ? 0.5 : 1); }
 
@@ -8533,14 +8780,17 @@ function useNameTag() {
   applyMobName(sh, name, myNetId());
   return true;
 }
-function spawnHearts(x, y, z) { // love-mode hearts (Minecraft)
-  const n = 10, pos = new Float32Array(n * 3), vel = [];
-  for (let i = 0; i < n; i++) { pos.set([x + (Math.random() - .5) * .8, y + Math.random() * .5, z + (Math.random() - .5) * .8], i * 3);
-    vel.push([(Math.random() - .5) * .6, .8 + Math.random() * .7, (Math.random() - .5) * .6]); }
+function spawnHearts(x, y, z) { // love-mode hearts float UP (Minecraft)
+  while (particleBursts.length >= 18) { const old = particleBursts.shift();
+    scene.remove(old.pts); old.pts.material.dispose(); }
+  const n = 8, pos = new Float32Array(n * 3), vel = [];
+  for (let i = 0; i < n; i++) { pos.set([(Math.random() - .5) * .7, Math.random() * .4, (Math.random() - .5) * .7], i * 3);
+    vel.push([(Math.random() - .5) * .35, .75 + Math.random() * .5, (Math.random() - .5) * .35]); }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xff5a7a, size: .22, transparent: true, depthWrite: false }));
-  scene.add(pts); particleBursts.push({ pts, vel, life: .9 });
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xff5a7a, size: .13, transparent: true, depthWrite: false }));
+  pts.position.set(x, y, z); pts.frustumCulled = false;
+  scene.add(pts); particleBursts.push({ pts, vel, life: .95, maxLife: .95, grav: -1.1 });
 }
 // Breeding (0.0.0.71, Minecraft): feed wheat to sheep/cows, carrots
 // to pigs (0.0.0.72), seeds to chickens. Adults enter love mode for
@@ -8593,6 +8843,11 @@ function applyFeed(sh, actorId = myNetId()) {
   if (actorId === myNetId()) addChatMessage('Voxemere',
     `💕 The ${sh.type} is in love — feed another ${sh.type} nearby to breed them.`);
   sheepBroadcast('state', sh);
+}
+function startMobDeath(sh) { // tip over + poof, never instant-vanish
+  if (sh.dying) return;
+  sh.dying = performance.now(); sh.state = 'dying';
+  spawnParticles(Math.floor(sh.pos.x), Math.floor(sh.pos.y + 0.5), Math.floor(sh.pos.z), 98);
 }
 function removeSheep(sh) {
   scene.remove(sh.mesh.group);
@@ -8876,8 +9131,8 @@ function killSheep(sh, byArrow = false, actorId = myNetId(), looting = 0) {
   if (sh.baby) { // babies drop no loot (Minecraft)
     spawnParticles(Math.floor(x), Math.floor(y + 0.5), Math.floor(z), 98);
     deliverSheepLoot(sh, [], 0,
-      `${MOB_TYPES[sh.type].icon} Baby ${sh.type} slain${byArrow ? ' by your arrow' : ''}`, actorId, true);
-    sheepBroadcast('death', sh); removeSheep(sh); return;
+      null, actorId, true); // no slain notification (loot label lied when drops rolled 0)
+    sheepBroadcast('death', sh); startMobDeath(sh); return;
   }
   let meat = 'mutton';
   if (sh.type === 'villager') { meat = 'nothing — villagers drop no loot'; } // Minecraft
@@ -8920,9 +9175,9 @@ function killSheep(sh, byArrow = false, actorId = myNetId(), looting = 0) {
   const name = sh.type[0].toUpperCase() + sh.type.slice(1);
   deliverSheepLoot(sh, drops.filter(([, n]) => n > 0),
     sh.type === 'villager' ? 0 : MOB_TYPES[sh.type].hostile ? 5 : 1 + Math.floor(Math.random() * 3), // hostile XP 5, villager 0 (Minecraft)
-    `${MOB_TYPES[sh.type].icon} ${name} slain${byArrow ? ' by your arrow' : ''} (+${meat})`, actorId, true);
+    null, actorId, true); // no slain/loot notification
   sheepBroadcast('death', sh);
-  removeSheep(sh);
+  startMobDeath(sh);
 }
 function shearSheep() {
   swingViewmodel(true);
@@ -9561,13 +9816,14 @@ function skeletonShoot(sh, target) {
   const wall = world?.raycastBlock?.({ x: from.x, y: from.y, z: from.z },
     { x: dirTo.x, y: dirTo.y, z: dirTo.z }, dist, { mode: 'physical' });
   if (wall && wall.dist < dist - 0.6) { sh.shootAt = now + 700; return; }
-  const speed = 19;
+  const speed = 24; // skeleton arrow speed
   const tFly = Math.max(0.15, dist / speed);
   const spread = diff === 'hard' ? 0.012 : diff === 'easy' ? 0.05 : 0.03;
+  const lead = target.self && typeof player !== 'undefined' ? player.vel : null;
   const vel = new THREE.Vector3(
-    (to.x - from.x) / tFly + (Math.random() - 0.5) * spread * speed,
+    (to.x + (lead ? lead.x * tFly * 0.55 : 0) - from.x) / tFly + (Math.random() - 0.5) * spread * speed,
     (to.y - from.y) / tFly + 10 * tFly, // gravity compensation (g=20)
-    (to.z - from.z) / tFly + (Math.random() - 0.5) * spread * speed);
+    (to.z + (lead ? lead.z * tFly * 0.55 : 0) - from.z) / tFly + (Math.random() - 0.5) * spread * speed);
   const dmg = diff === 'easy' ? 3 : diff === 'hard' ? 6 : 4;
   spawnArrow(from.clone().addScaledVector(dirTo, 0.5), vel, 0.75,
     { pickup: false, hostile: true, hostileDmg: dmg, shooterId: sh.id });
@@ -9648,6 +9904,11 @@ function updateSheep(dt) {
     saveVillagers(); saveNamedMobs(); saveBoats(); // keep positions fresh
   }
   for (const sh of [...sheepFlock.values()]) {
+    if (sh.dying) { const k = Math.min(1, (now - sh.dying) / 650);
+      sh.mesh.group.rotation.z = k * k * Math.PI / 2;
+      sh.mesh.group.position.set(sh.pos.x, sh.pos.y + Math.sin(k * Math.PI) * 0.12 - k * 0.08, sh.pos.z);
+      if (k >= 1) removeSheep(sh);
+      continue; }
     const distP = Math.hypot(sh.pos.x - player.pos.x, sh.pos.z - player.pos.z);
     if (sh.owner !== myNetId()) { // remote: interpolate, expire if owner vanished
       if (now - sh.lastSeen > 8000) { removeSheep(sh); continue; }
@@ -9822,8 +10083,8 @@ function updateSheep(dt) {
           const dyC = Math.abs(zombieTgt.pos.y - sh.pos.y);
           // No fusing through walls (Minecraft): it needs line of
           // sight to start, and losing sight defuses it.
-          const seesTarget = explosionExposure(sh.pos.x, sh.pos.y + 0.9, sh.pos.z,
-            zombieTgt.pos.x, zombieTgt.pos.y, zombieTgt.pos.z, 1.8) > 0;
+          const seesTarget = zombieTgt.d < 1.7 || explosionExposure(sh.pos.x, sh.pos.y + 0.9, sh.pos.z,
+            zombieTgt.pos.x, zombieTgt.pos.y, zombieTgt.pos.z, 1.8) > 0; // point-blank always fuses
           if (!sh.fuse && zombieTgt.d < 3 && dyC < 2.2 && seesTarget) {
             sh.fuse = now + 1500;
             if (distP < 28) voxAudio.play?.('creeperfuse');
@@ -9858,9 +10119,9 @@ function updateSheep(dt) {
       if (Math.random() < 0.12 && distP < 16) voxAudio.play?.(MOB_TYPES[sh.type].voice);
     }
     if (mate) sh.yaw = Math.atan2(mate.o.pos.x - sh.pos.x, mate.o.pos.z - sh.pos.z);
-    const speed = sh.state === 'flee' ? 3.4 : mate ? 2.2
+    const speed = sh.state === 'flee' ? 3.6 : mate ? 2.2
       : sh.state === 'chase' ? (sh.type === 'skeleton'
-          ? (zombieTgt && zombieTgt.d > 14 ? 2.4 : zombieTgt && zombieTgt.d < 6 ? 2.2 : 1.6)
+          ? (zombieTgt && zombieTgt.d > 14 ? 2.5 : zombieTgt && zombieTgt.d < 6 ? 2.7 : 1.8) // skeleton keeps distance, never melee-walks in
           : (sh.type === 'creeper' && sh.fuse ? 0 : zombieTgt && zombieTgt.d < 1.2 ? 0 : sh.type === 'spider' ? 2.7 : sh.type === 'enderman' ? 3.1 : sh.type === 'creeper' ? 2.4 : 2.3))
       : sh.state === 'follow' ? 2.0 : sh.state === 'walk' ? 1.1 : 0;
     const moveYaw = sh.moveYaw ?? sh.yaw;
@@ -9933,8 +10194,12 @@ function updateSheep(dt) {
               sh.vel.y = 8.4; sh.grounded = false; sh.jumpAt = now + 450;
               // keep horizontal momentum into the jump
               sh.vel.x = wantX; sh.vel.z = wantZ;
-            } else if (sh.state !== 'chase' && sh.state !== 'flee' &&
-                sh.state !== 'follow' && !mate) {
+            } else if (sh.state === 'chase') {
+              // Path steering: sidestep along the wall toward the target side.
+              sh._steerDir = sh._steerDir || (Math.random() < 0.5 ? 1 : -1);
+              if (now > (sh._steerUntil || 0)) { sh._steerUntil = now + 900;
+                sh.yaw += sh._steerDir * Math.PI / 2.4; }
+            } else if (sh.state !== 'flee' && sh.state !== 'follow' && !mate) {
               sh.yaw += Math.PI * (0.6 + Math.random() * 0.8); // wander turns from walls
             }
           }
@@ -9952,6 +10217,14 @@ function updateSheep(dt) {
         const d = Math.hypot(dx, dz), minD = radius + 0.34;
         if (d > 0.001 && d < minD && dy < height) {
           const push = (minD - d);
+          // Push the player out too: no walking through a cow against a wall.
+          if (world?.resolveMovement) {
+            const pr = world.resolveMovement(
+              { x: player.pos.x, y: player.pos.y, z: player.pos.z },
+              { x: -dx / d * push * 0.6, y: 0, z: -dz / d * push * 0.6 },
+              PLAYER_HALF, playerHeightNow(), false);
+            player.pos.set(pr.pos.x, pr.pos.y, pr.pos.z);
+          }
           const px = sh.pos.x + dx / d * push, pz = sh.pos.z + dz / d * push;
           if (world?.resolveMovement) {
             const r2 = world.resolveMovement(
@@ -9982,8 +10255,8 @@ function updateSheep(dt) {
     window.VoxHandles?.broadcast?.('mob', { kind: 'flock', sheep: flockSync });
 }
 function animateSheep(sh, dt, now, speed) {
-  sh.phase += dt * (2 + speed * 5);
-  const swing = speed > 0 ? Math.sin(sh.phase) * 1.15 : 0; // 0.0.0.121 quadruped legs toward 80deg
+  sh.phase += dt * speed * (sh.type === 'chicken' ? 7.5 : 4.4); // stride tied to distance travelled
+  const swing = speed > 0 ? Math.sin(sh.phase) * 0.7 : 0; // 0.7 rad leg swing
   if (sh.type === 'spider') { // 8 legs: phase-offset pairs, 22.92deg lift (Education spider.walk)
     sh.mesh.legs.forEach((leg, i) => { const pair=Math.floor(i/2), side=i%2?1:-1;
       leg.rotation.y = side*-Math.abs(Math.cos(sh.phase*2+pair*Math.PI/2))*.4*(speed>0?1:0);
@@ -9991,7 +10264,7 @@ function animateSheep(sh, dt, now, speed) {
       leg.rotation.x = (i % 2 ? -swing : swing) * 0.35; });
     sh.mesh.head.rotation.x = Math.sin(now * 0.002 + sh.phase) * 0.06;
   } else if (sh.type === 'zombie' || sh.type === 'skeleton' || sh.type === 'enderman' || sh.type === 'villager') {
-    const legAmp = sh.type==='villager' ? .7 : 1.0; sh.mesh.legs[0].rotation.x = Math.sin(sh.phase)*legAmp*(speed>0?1:0); sh.mesh.legs[1].rotation.x = -Math.sin(sh.phase)*legAmp*(speed>0?1:0);
+    const legAmp = 0.7; sh.mesh.legs[0].rotation.x = Math.sin(sh.phase)*legAmp*(speed>0?1:0); sh.mesh.legs[1].rotation.x = -Math.sin(sh.phase)*legAmp*(speed>0?1:0);
     const sw = sh.swingAt && now - sh.swingAt < 350
       ? Math.sin((now - sh.swingAt) / 350 * Math.PI) * 0.7 : 0;
     if (sh.mesh.arms && sh.type === 'skeleton') {
@@ -10032,7 +10305,11 @@ function animateSheep(sh, dt, now, speed) {
       + (sh.type==='villager' ? Math.sin(now*0.0016+sh.phase)*0.07 : 0); // villager bob/tilt
   sh.mesh.body.position.y = (sh.mesh.bodyY || 0.78) + (speed > 0 ? Math.abs(Math.sin(sh.phase)) * 0.04 : 0);
   sh.mesh.group.position.copy(sh.pos);
-  sh.mesh.group.rotation.y = sh.yaw;
+  { // visual yaw eases (turn rate ~4 rad/s): no snap/slide, movement yaw unchanged
+    const cur = sh.mesh.group.rotation.y;
+    let dyaw = ((sh.yaw - cur + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    const maxTurn = 4.2 * dt;
+    sh.mesh.group.rotation.y = cur + Math.max(-maxTurn, Math.min(maxTurn, dyaw)); }
 }
 function now0(sh) { const t = performance.now();
   if (t <= (sh.heartsAt || 0)) return false; sh.heartsAt = t + 900; return true; }
@@ -10041,10 +10318,10 @@ window.VoxMobs = {
       const old = sh.mesh; const mesh = makeMobMesh(sh.type, sh.profession);
       mesh.group.position.copy(old.group.position);
       mesh.group.rotation.y = old.group.rotation.y;
-      if (sh.sheared && mesh.cap) mesh.cap.visible = false;
       scene.remove(old.group);
-      old.group.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
-      sh.mesh = mesh; scene.add(mesh.group); } },
+      old.group.traverse((o) => { o.geometry?.dispose?.(); o.material?.map?.dispose?.(); o.material?.dispose?.(); });
+      sh.mesh = mesh; scene.add(mesh.group);
+      applyShearedVisual(sh); applyBabyVisual(sh); applyMobNameplate(sh); } },
   pack: () => mobPackKind(),
   pending: () => ({ villagers: pendingVillagers.length, named: pendingNamedMobs.length }),
   list: () => [...sheepFlock.values()].map((s) => ({ id: s.id, type: s.type, owner: s.owner,
@@ -10229,7 +10506,7 @@ window.VoxMobs = {
     if (p.kind === 'egg') { // egg drop itself arrives via drop sync (0.0.0.97)
       return; }
     if (p.kind === 'death') { const sh = sheepFlock.get(p.id);
-      if (sh && sh.owner === p.owner) removeSheep(sh); return; }
+      if (sh && sh.owner === p.owner) startMobDeath(sh); return; }
     if (p.kind === 'damage' || p.kind === 'shear' || p.kind === 'feed' || p.kind === 'bred' || p.kind === 'trade' || p.kind === 'name') return; // for the owner
     if (!p.pos || ![p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite)) return; // malformed
     let sh = sheepFlock.get(p.id);
@@ -10674,10 +10951,13 @@ function updateFpsMeter(now, dt) {
   fpsCount = Math.min(fpsCount + 1, fpsRing.length);
   if (now - fpsLastPaint < 500) return;
   fpsLastPaint = now;
-  const arr = [...fpsRing.slice(0, fpsCount)].sort((a, b) => a - b);
+  const arr = [...fpsRing.slice(0, fpsCount)].filter((v) => v > 0 && v < 1000).sort((a, b) => a - b);
+  if (!arr.length) return;
   const med = arr[Math.floor(arr.length / 2)] || 0;
-  const p95 = arr[Math.floor(arr.length * 0.95)] || med;
-  fpsEl.textContent = `${Math.round(1000 / Math.max(med, 0.01))} FPS · ${med.toFixed(1)}ms · p95 ${p95.toFixed(1)}ms`;
+  const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+  const p95 = arr[Math.min(arr.length - 1, Math.floor(arr.length * 0.95))] || med;
+  const low1 = arr[Math.min(arr.length - 1, Math.floor(arr.length * 0.99))] || p95;
+  fpsEl.textContent = `${Math.round(1000 / Math.max(mean, 0.01))} FPS avg · ${med.toFixed(1)}ms med · p95 ${p95.toFixed(1)}ms · 1% low ${Math.round(1000 / Math.max(low1, 0.01))}`;
 }
 {
   const t = document.getElementById('fancy-toggle');
@@ -11121,7 +11401,7 @@ function setCameraMode(mode) { const _prev=cameraMode;
   document.body.classList.toggle('first-person', firstPerson);
   playerModel.visible = !firstPerson;
   camDistSmooth = 6.4; // reset boom so mode switch never starts inside a wall
-  if (started && cameraMode!==_prev) addChatMessage?.('Voxemere', ['First person','Third person (back)','Third person (front)'][cameraMode] + ' — V cycles, hold C / pinch zooms.');
+  // 0.0.0.122: no camera-mode chat/action spam at all
 }
 function toggleCamera() { setCameraMode(cameraMode + 1); }
 
@@ -11438,12 +11718,12 @@ function step(dt) {
   const speed = (flying ? (sprinting ? 16 : 10.5)
     // Depth Strider (Minecraft): each level closes a third of the
     // gap between swim speed and land speed (lava unaffected).
-    : (player.swimming || player.crawling) ? (sprinting ? 4.6 : 3.4) +
-        ((sprinting ? SPRINT_SPEED : WALK_SPEED) - (sprinting ? 4.6 : 3.4)) *
+    : (player.swimming || player.crawling) ? (sprinting ? 4.0 : 2.6) +
+        ((sprinting ? SPRINT_SPEED : WALK_SPEED) - (sprinting ? 4.0 : 2.6)) *
         Math.min(1, armourEnch('depth_strider') / 3)
-    : player.inWater ? (crouching ? WALK_SPEED * 0.32 : WALK_SPEED * 0.78) // wading
+    : player.inWater ? (crouching ? 1.31 : WALK_SPEED * 0.72) // wading; sneak = 1.31 b/s
     : player.inLava ? (sprinting ? 4.6 : 3.4)
-    : crouching ? WALK_SPEED * 0.32 : sprinting ? SPRINT_SPEED : WALK_SPEED) *
+    : crouching ? 1.31 : sprinting ? SPRINT_SPEED : WALK_SPEED) * // sneak 1.31 b/s
     (joy.active ? Math.max(0.25, joy.mag) : 1) *
     (window.VoxEffects?.speedMultiplier?.() ?? 1) *
     (bowDraw.active || shieldBlock.active ? 0.35 : 1); // drawing/blocking slows you (Minecraft)
@@ -11523,7 +11803,7 @@ function step(dt) {
       player.jumpBuffer = 0;
     } else {
       player.vel.y -= GRAVITY * dt;
-      player.vel.y = Math.max(player.vel.y, -42);
+      player.vel.y = Math.max(player.vel.y, -55); // near Minecraft terminal velocity
     }
   }
 
@@ -11620,6 +11900,8 @@ function step(dt) {
 
   player.hSpeed = Math.hypot(player.vel.x, player.vel.z);
   player.sprinting = sprinting;
+  if (started && !creativeMode && player.grounded && player.hSpeed > 0.5)
+    window.VoxGame?.addExhaustion?.(player.hSpeed * dt * (sprinting ? 0.1 : 0.0)); // MC sprint exhaustion 0.1/m
 }
 function updateVisual(dt) {
   const sprinting = player.sprinting;
@@ -11691,7 +11973,7 @@ function updateVisual(dt) {
     if (world?.pointInShape ? world.pointInShape(eye.x, eye.y, eye.z)
         : world?.isSolid?.(eye.x, eye.y, eye.z)) {
       const d = lookDir();
-      for (let t = 0.1; t <= 1.6; t += 0.08) {
+      for (let t = 0.08; t <= 0.3; t += 0.04) { // first-person pullback cap 0.3
         camera.position.set(eye.x - d.x * t, eye.y - d.y * t, eye.z - d.z * t);
         const inside = world?.pointInShape
           ? world.pointInShape(camera.position.x, camera.position.y, camera.position.z)
@@ -11710,12 +11992,16 @@ function updateVisual(dt) {
       Math.sin(player.yaw) * Math.cos(player.pitch) * sgn,
       -Math.sin(player.pitch) * sgn + 0.11,
       Math.cos(player.yaw) * Math.cos(player.pitch) * sgn).normalize();
-    // Collision: raycast eye -> desired camera, shorten boom before walls.
+    // Collision: sphere-ish boom (centre + 4 offset rays), floor 0.15 so
+    // the camera pulls right in instead of clipping inside trunk/canopy/dirt.
     let allowed = dist;
     if (world?.raycastBlock) {
-      const hit = world.raycastBlock({ x: eye.x, y: eye.y, z: eye.z },
-        { x: dir.x, y: dir.y, z: dir.z }, dist, { mode: 'physical' });
-      if (hit) allowed = Math.max(1.15, hit.dist - 0.28);
+      const right = new THREE.Vector3(dir.z, 0, -dir.x).normalize();
+      for (const [ox, oy, oz] of [[0,0,0],[right.x*.18,.1,right.z*.18],[-right.x*.18,.1,-right.z*.18],[right.x*.18,-.14,right.z*.18],[-right.x*.18,-.14,-right.z*.18]]) {
+        const hit = world.raycastBlock({ x: eye.x + ox, y: eye.y + oy, z: eye.z + oz },
+          { x: dir.x, y: dir.y, z: dir.z }, dist, { mode: 'physical' });
+        if (hit) allowed = Math.min(allowed, Math.max(0.15, hit.dist - 0.32));
+      }
     }
     // Snap in fast when blocked, ease back out slowly (no wall pop).
     camDistSmooth = allowed < camDistSmooth ? allowed
@@ -11727,12 +12013,31 @@ function updateVisual(dt) {
     camPos.x += (cx - camPos.x) * k;
     camPos.y += (cy - camPos.y) * k;
     camPos.z += (cz - camPos.z) * k;
-    // Final guard: never leave the camera inside a solid block.
-    if (world?.pointInShape?.(camPos.x, camPos.y, camPos.z)) camPos.copy(eye).addScaledVector(dir, Math.max(1.15, Math.min(camDistSmooth, 2)));
+    // No teleport/smoothing through a wall: if the smoothed path crosses
+    // solid, snap to the allowed boom point. Hide own model when very close.
+    if (world?.raycastBlock) {
+      const toCam = camPos.clone().sub(eye); const len = toCam.length();
+      if (len > 0.2) { const hit = world.raycastBlock({ x: eye.x, y: eye.y, z: eye.z },
+        { x: toCam.x / len, y: toCam.y / len, z: toCam.z / len }, len, { mode: 'physical' });
+        if (hit && hit.dist < len - 0.08) camPos.copy(eye).addScaledVector(dir, Math.max(0.15, allowed)); }
+    }
+    if (world?.pointInShape?.(camPos.x, camPos.y, camPos.z))
+      camPos.copy(eye).addScaledVector(dir, Math.max(0.15, Math.min(camDistSmooth, allowed)));
+    playerModel.visible = camDistSmooth >= 0.6 && !localCharacter.anim.dead;
     camera.position.copy(camPos);
     camera.lookAt(eye.x, eye.y + 0.15, eye.z);
   }
 
+  { // camera near-entity push: never sit inside a cow/chicken
+    for (const sh of sheepFlock.values()) {
+      const dx = camera.position.x - sh.pos.x, dz = camera.position.z - sh.pos.z;
+      const dy = camera.position.y - (sh.pos.y + 0.7);
+      const d = Math.hypot(dx, dz);
+      if (d > 0.001 && d < 0.72 && Math.abs(dy) < 1.1) {
+        const nx = sh.pos.x + dx / d * 0.72, nz = sh.pos.z + dz / d * 0.72;
+        if (!world?.pointInShape?.(nx, camera.position.y, nz)) {
+          camera.position.x = nx; camera.position.z = nz; camPos.x = nx; camPos.z = nz; }
+      } } }
   // Subtle FOV kick while sprinting.
   const zoomAmt = Math.max(zoomHeld ? 1 : 0, pinchZoom || 0);
   const baseFov = player.inWater ? 68 : flying ? 78 : sprinting && hSpeed > WALK_SPEED ? 77 : 72;
@@ -12267,31 +12572,37 @@ const voxGameHooks = {
       addChatMessage('Voxemere', `Your ${BLOCKS[s.id].name} broke!`); }
     syncInv(); saveInventory(); renderHotbar(); renderInventory();
   },
-  onHurt: () => { window.__voxLastFlashAt = performance.now(); voxAudio.play?.('hurt'); triggerHurt(localCharacter); player.squash = 0.4;
+  onHurt: (info) => { window.__voxLastFlashAt = performance.now(); voxAudio.play?.('hurt'); triggerHurt(localCharacter); player.squash = 0.4;
+      { const ind = document.getElementById('damage-dir');
+        let ang = null;
+        const kb = info?.knockback;
+        if (kb && (kb.x || kb.z)) ang = Math.atan2(-kb.x, -kb.z); // attacker is opposite knockback
+        else { let best = null;
+          for (const sh of sheepFlock.values()) if (MOB_TYPES[sh.type].hostile) {
+            const d = Math.hypot(sh.pos.x - player.pos.x, sh.pos.z - player.pos.z);
+            if (!best || d < best.d) best = { d, sh }; }
+          if (best) ang = Math.atan2(best.sh.pos.x - player.pos.x, best.sh.pos.z - player.pos.z); }
+        if (ind && ang !== null) {
+          const rel = (player.yaw + Math.PI) - ang;
+          ind.style.transform = `rotate(${rel}rad)`; ind.style.opacity = 1;
+          clearTimeout(ind._t); ind._t = setTimeout(() => { ind.style.opacity = 0; }, 900); } }
       const v = document.getElementById('damage-vignette');
       if (v) { v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); }
       document.body.classList.add('hurt'); setTimeout(() => document.body.classList.remove('hurt'), 380); },
   onEmote: (name) => { voxAudio.play?.('chat'); triggerEmote(localCharacter,name);
     localCharacter.anim.emoteSeq=(localCharacter.anim.emoteSeq||0)+1; },
   onDeath: (by, keepInventory) => { killCharacter(localCharacter); dismountBoat(false); clearMobAggro(myNetId());
+    document.body.classList.add('dead');
     toggleInventory(false); player.burning = 0; player.air = 15;
     closeChest(); closeEnchant(); closeAnvil(); closeGrindstone(); closeCartography(); closeTrade();
     document.body.classList.remove('chat-open');
     document.getElementById('chat-suggest')?.classList.add('hidden');
-    if (!keepInventory && !creativeMode) { // Minecraft default: death drops everything
-      for (const s of inventory.slots) if (s) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, s.id, s.count, { pickupDelay: 2, important: true, dur: s.dur, ench: s.ench, name: s.name, map: s.map });
-      for (const s of inventory.armour) if (s) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, s.id, 1, { pickupDelay: 2, important: true, dur: s.dur, ench: s.ench, name: s.name });
-      if (inventory.offhand) spawnDrop(player.pos.x, player.pos.y + 0.6, player.pos.z, inventory.offhand.id, inventory.offhand.count, { pickupDelay: 2, important: true, dur: inventory.offhand.dur, ench: inventory.offhand.ench, name: inventory.offhand.name, map: inventory.offhand.map });
-      saveDropsNow(); // death drops survive reload/quit (local; broadcast is later)
-      inventory.slots = Array.from({ length: 36 }, () => null);
-      inventory.armour = [null, null, null, null];
-      inventory.offhand = null;
-      syncInv(); saveInventory(); renderHotbar(); renderInventory();
-      window.VoxGame?.renderHud?.();
-      xpTotal = 0; renderXP();
-      savePlayerState(); // flush cleared inventory/XP: quit+restart must not resurrect pre-death gear
-    } },
-  onRespawn: () => { reviveCharacter(localCharacter); clearMobAggro(myNetId()); player.burning = 0; player.air = 15;
+    // 0.0.0.122 two-player keep-inventory: respawn must never come back
+    // with an empty hotbar (Azure bug). Inventory/armour/offhand/XP stay;
+    // selected slot is preserved exactly.
+    syncInv(); saveInventory(); renderHotbar(); renderInventory();
+    window.VoxGame?.renderHud?.(); savePlayerState(); },
+  onRespawn: () => { document.body.classList.remove('dead'); reviveCharacter(localCharacter); clearMobAggro(myNetId()); player.burning = 0; player.air = 15; renderHotbar();
     spawnProtectUntil = performance.now() + 5000; },
   playerPos: () => ({ x: player.pos.x, y: player.pos.y, z: player.pos.z }),
   isGrounded: () => player.grounded
@@ -12557,14 +12868,35 @@ function refreshRemotePlate(remote) {
   remote.plate = plate;
 }
 
+let _actionBarTimer = 0;
+function showActionBar(text) { // single replacing line, 2.5s (Minecraft action bar)
+  const bar = document.getElementById('action-bar'); if (!bar || !text) return;
+  bar.textContent = String(text).slice(0, 140);
+  bar.style.opacity = 1;
+  clearTimeout(_actionBarTimer);
+  _actionBarTimer = setTimeout(() => { bar.style.opacity = 0; }, 2500);
+}
+window.VoxActionBar = { show: showActionBar };
+setInterval(() => { const open = document.body.classList.contains('inventory-open') ||
+  !document.getElementById('help-panel')?.classList.contains('hidden') ||
+  document.body.classList.contains('chat-open') || document.body.classList.contains('dead');
+  if (open !== window.__voxDucked) { window.__voxDucked = open; voxAudio.duck?.(open); } }, 600);
 function addChatMessage(username, text) {
+  // 0.0.0.122: chat log = player chat + real errors + player death/join/leave.
+  // Routine Voxemere info (craft/eat/milk/baby/level/camera/...) goes to the
+  // action bar instead of spamming chat notifications.
+  const t = String(text ?? '');
+  if (username === 'Voxemere') {
+    const keepInChat = /joined the world|left the world|☠️|died|was slain|fell out|storage is full|connection hiccup|missing or obstructed|⚠️/i.test(t);
+    if (!keepInChat) { showActionBar(t); return; }
+  }
   const div = document.createElement('div');
   const strong = document.createElement('strong');
   strong.textContent = `${username}: `;
-  div.append(strong, document.createTextNode(text));
+  div.append(strong, document.createTextNode(t));
   chatLog.appendChild(div);
   while (chatLog.children.length > 50) chatLog.firstChild.remove();
-  setTimeout(() => div.classList.add('fading'), 9000); // history kept for overlay
+  setTimeout(() => div.classList.add('fading'), 4000);
 }
 
 let onlinePanelAt = 0;
@@ -12574,6 +12906,7 @@ function updateOnlinePanel(force = false) {
   onlinePanelAt = now;
   const names = [myUsername, ...[...remotePlayers.values()].map((r) => r.username)];
   onlineCount.textContent = joinedWorld ? `Online (${names.length})` : 'Offline';
+  document.getElementById('online-panel')?.classList.toggle('collapsed', names.length <= 1);
   const G = window.VoxGame;
   const listObj = G?.displayObjective?.('list') || null;
   const criterion = listObj ? G?.scoreboardInfo?.().objectives?.[listObj] : null;
@@ -13046,8 +13379,17 @@ let accumulator = 0;
 const STEP = 1 / 60; // physics 60Hz; visuals/camera run per display frame
 function frame(now) {
   requestAnimationFrame(frame);
-  let dt = Math.min(0.25, (now - last) / 1000); // 0.0.0.50: less low-FPS time dilation
+  const rawDt = Math.max(0, (now - last) / 1000);
+  let dt = Math.min(0.25, rawDt); // 0.0.0.50: less low-FPS time dilation
   last = now;
+  { // 0.0.0.122 adaptive pixel-ratio safety only (recorder FPS was not a game regression)
+    if (rawDt > 0 && rawDt < 1) _prEma = _prEma * 0.95 + rawDt * 1000 * 0.05;
+    if (now - _prAt > 2000) { _prAt = now;
+      const next = _prEma > 24 ? Math.max(0.6, pixelRatioScale - 0.15)
+        : _prEma < 12.5 ? Math.min(1, pixelRatioScale + 0.1) : pixelRatioScale;
+      if (next !== pixelRatioScale) { pixelRatioScale = next;
+        renderer.setPixelRatio(currentPixelRatio());
+        renderer.setSize(window.innerWidth, window.innerHeight); } } }
   accumulator += dt;
   let guard = 0;
   while (accumulator >= STEP && guard++ < 15) {
@@ -13059,7 +13401,7 @@ function frame(now) {
   updateMultiplayer(dt);
   updateBreaking(dt); updateDrops(dt); updateBow(dt); updateArrows(dt); updateEggs(dt); updatePearls(dt); updatePrimedTnt(dt); updateFallingBlocks(dt); updateShield(); updateFishing(dt); updateSheep(dt);
   debugTimer -= dt; if (debugTimer <= 0) { debugTimer = 0.25; updateDebugOverlay(); }
-  updateFpsMeter(now, dt);
+  updateFpsMeter(now, rawDt);
   world?.update?.(dt);
   // Night readability floor (never pitch black on a phone)
   if (hemi.intensity < 0.55) hemi.intensity = 0.55;
@@ -13076,8 +13418,8 @@ function frame(now) {
     highlight.visible = true;
     if (hit.box) { const b = hit.box; // outline the actual shape (slab/stair/door…)
       highlight.position.set((b[0]+b[3])/2, (b[1]+b[4])/2, (b[2]+b[5])/2);
-      highlight.scale.set(Math.max(b[3]-b[0],.02)/1.002, Math.max(b[4]-b[1],.02)/1.002, Math.max(b[5]-b[2],.02)/1.002);
-    } else { highlight.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5); highlight.scale.set(1,1,1); }
+      highlight.scale.set(Math.max(b[3]-b[0],.02)+.004, Math.max(b[4]-b[1],.02)+.004, Math.max(b[5]-b[2],.02)+.004);
+    } else { highlight.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5); highlight.scale.set(1.004,1.004,1.004); }
   } else highlight.visible = false;
   updateWeatherFx(dt, now);
   // Sky dome follows day/night (world drives lights/fog/background)
@@ -13140,10 +13482,20 @@ const a = now * 0.000045;
 requestAnimationFrame(frame);
 
 function onResize() {
-  camera.aspect = window.innerWidth / window.innerHeight;
+  const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(currentPixelRatio());
+  renderer.setSize(w, h);
+  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+  // Rotation: some phones report stale innerWidth on the first event;
+  // a second pass settles the canvas instead of leaving half blue.
+  clearTimeout(onResize._t);
+  onResize._t = setTimeout(() => {
+    const w2 = Math.max(1, window.innerWidth), h2 = Math.max(1, window.innerHeight);
+    if (w2 !== w || h2 !== h) { camera.aspect = w2 / h2; camera.updateProjectionMatrix();
+      renderer.setSize(w2, h2); canvas.style.width = w2 + 'px'; canvas.style.height = h2 + 'px'; }
+  }, 260);
 }
 window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', () => setTimeout(onResize, 60));
