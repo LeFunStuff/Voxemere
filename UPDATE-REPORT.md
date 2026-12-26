@@ -1,3 +1,13 @@
+## 0.0.0.185 — quality overhaul XX: stale version.json reload loop
+
+- Probe-confirmed: the boot self-heal treated ANY version.json
+  mismatch as an update, so a stale CDN copy or a rollback
+  (version.json older than the running build) cache-bust
+  reloaded the page three times before the session guard
+  stopped it. It now reloads only for a strictly newer
+  version, matching the in-game update check.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.184 — quality overhaul XIX: bfcache restore rejoin
 
 - Probe-confirmed: a back/forward-cache restore (mobile
