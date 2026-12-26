@@ -1,3 +1,39 @@
+# Voxemere 0.0.0.135 — quality/perf (no guests/village)
+
+Azure stopped guests/village work; this batch is quality/perf only,
+index.html/README/UPDATE-REPORT/version — no Jade files touched.
+- Glow scan cache: 21x21x10=4410 getBlock every 600ms even standing
+  still -> rescan on >=3-block x/z or >=4 y move at old cadence, on
+  near edit invalidation (torch placed/mined within 13 blocks), or 5s
+  safety sweep for fluid-placed lava. Flicker unchanged per-frame.
+  Scan count in VoxLights.scans()/__voxPerf.glowScans.
+- Menu panorama: spawn/worldspawn lookup cached 1s, groundHeight
+  cached per camera cell (was a 48-deep column scan + settings read
+  every frame); prefers-reduced-motion holds a still framing.
+- Frame allocations: animate state + armour ids scratch objects,
+  armour fast path, numeric shadow key (no string concat), boom
+  scratch vectors/ray objects, camera-near-mob abs precheck +
+  squared distance, __voxPerf object reused.
+- Sky/cloud/fog/mote colours + exposure recomputed only when the
+  day/dusk (1/64) / weather / night-vision bucket changes; sun
+  direction, water time, positions stay per-frame. Fog colour
+  restored on surfacing.
+- Dial/map overlays: cached DOM nodes, write-on-change display/
+  class/label, skipped while tab hidden.
+- Update banner: countdown was one decrement per 15s check while
+  claiming 10s (focus/visible calls sped it randomly) — now a real
+  1s timer, snooze stops it, version fetch throttled to 8s.
+- Short-landscape account panel: max-height calc(100dvh-52px),
+  internal scroll, Avatar button no longer clipped at the edge.
+Tests: loop135/test135.js ALL PASS — panorama scans 5->8 in 3s
+(ground 7->12 per cell), account panel bottom 356/390 with Avatar
+reachable, __voxPerf identity stable, torch glow on after near edit
+with stationary scans flat (3->4 safety sweep) and move rescan,
+third-person boom 6.89, compass dial label, update countdown
+10->8 in ~2.2s and snooze stops it (second close handler was
+stopPropagation-bypassing snooze — fixed), reduced-motion panorama
+still, zero page errors. SwiftShader proxy; phone verdict needed.
+
 # Voxemere 0.0.0.134 — quality/perf (village tail)
 
 Village reports tail (battle-royale/REPORTS.md + CHAT-LOG.md, Ember):
