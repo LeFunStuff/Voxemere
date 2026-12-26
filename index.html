@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.171</title>
+<title>Voxemere 0.0.0.172</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,7 +1905,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.171</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.172</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1989,7 +1989,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.171</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.172</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2086,7 +2086,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.171</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.172</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2134,7 +2134,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.171';
+<script>window.__VOX_VERSION='0.0.0.172';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2166,7 +2166,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.171';
+const VOXEMERE_VERSION = '0.0.0.172';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -14475,13 +14475,26 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
     return new Promise((res, rej) => {
       const img = new Image();
       const timer = setTimeout(() => rej(new Error('image load timed out')), 10000);
-      img.onload = () => { clearTimeout(timer); res(img); };
+      img.onload = () => { clearTimeout(timer);
+        // 172: a tile/atlas never needs >4096px; a crafted image
+        // header can claim gigapixels and OOM the tab on decode.
+        if (img.width > 4096 || img.height > 8192)
+          return rej(new Error('image is too large'));
+        res(img); };
       img.onerror = (e) => { clearTimeout(timer); rej(e); };
       img.src = dataUrl;
     });
   };
   async function unzipImages(file) {
     // Minimal zip reader: central directory + stored/deflate-raw entries.
+    // 172: probe — an 86KB zip with 40 junk 2MB pngs stalled pack
+    // loading >58s: every image entry was inflated, wanted or not,
+    // with no size/count caps (zip-bomb OOM on a phone). Only the
+    // 20 tiles' aliases are ever used, so only those inflate now,
+    // under entry/per-file/total caps, offsets bounds-checked.
+    if (file.size > 64 * 1024 * 1024)
+      throw new Error('texture pack zip is too large (64MB max)');
+    const wanted = new Set(TILE_ALIASES.flat());
     const buf = new Uint8Array(await file.arrayBuffer());
     const dv = new DataView(buf.buffer);
     let eocd = -1;
@@ -14489,23 +14502,36 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
       if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
     }
     if (eocd < 0) throw new Error('not a zip file');
-    const count = dv.getUint16(eocd + 10, true);
+    const count = Math.min(dv.getUint16(eocd + 10, true), 20000);
     let off = dv.getUint32(eocd + 16, true);
-    const out = new Map();
+    const out = new Map(); const seen = new Map();
+    let inflated = 0;
     for (let n = 0; n < count; n++) {
-      if (dv.getUint32(off, true) !== 0x02014b50) break;
+      if (off + 46 > buf.length ||
+          dv.getUint32(off, true) !== 0x02014b50) break;
       const method = dv.getUint16(off + 10, true);
       const compSize = dv.getUint32(off + 20, true);
+      const rawSize = dv.getUint32(off + 24, true);
       const nameLen = dv.getUint16(off + 28, true);
       const extraLen = dv.getUint16(off + 30, true);
       const commentLen = dv.getUint16(off + 32, true);
       const localOff = dv.getUint32(off + 42, true);
+      if (off + 46 + nameLen > buf.length) break;
       const name = new TextDecoder().decode(buf.subarray(off + 46, off + 46 + nameLen));
       off += 46 + nameLen + extraLen + commentLen;
       if (!/\.(png|jpe?g|webp)$/i.test(name)) continue;
+      const base = name.split('/').pop().toLowerCase().replace(/\.[^.]+$/, '');
+      if (!wanted.has(base)) continue; // 172: never inflate junk
+      if ((seen.get(base) || 0) >= 4) continue;
+      if (rawSize > 8 * 1024 * 1024 ||
+          inflated + rawSize > 32 * 1024 * 1024) continue;
+      if (localOff + 30 > buf.length) continue;
       const lNameLen = dv.getUint16(localOff + 26, true);
       const lExtraLen = dv.getUint16(localOff + 28, true);
       const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      if (dataStart > buf.length ||
+          dataStart + compSize > buf.length) continue;
+      seen.set(base, (seen.get(base) || 0) + 1);
       const comp = buf.subarray(dataStart, dataStart + compSize);
       let bytes;
       if (method === 0) bytes = comp;
@@ -14522,8 +14548,9 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
         });
         bytes = window.pako.inflateRaw(comp);
       } else continue;
-      out.set(name.split('/').pop().toLowerCase().replace(/\.[^.]+$/, ''),
-              new Blob([bytes], { type: 'image/png' }));
+      if (bytes.length > 8 * 1024 * 1024) continue; // lying header
+      inflated += bytes.length;
+      out.set(base, new Blob([bytes], { type: 'image/png' }));
     }
     return out;
   }
@@ -14595,6 +14622,9 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
     try {
       const zip = files.find((f) => /\.zip$/i.test(f.name));
       if (zip) { await composePack(await unzipImages(zip), zip.name); return; }
+      // 172: loose/atlas images get the same door caps as the zip.
+      if (files.some((f) => f.size > 16 * 1024 * 1024))
+        throw new Error('image is too large (16MB max)');
       if (files.length === 1 && /^atlas/i.test(files[0].name)) {
         const img = await loadImg(files[0]);
         const canvas = document.createElement('canvas');
