@@ -1,3 +1,14 @@
+## 0.0.0.249 — quality overhaul LXXXIV: catalogue opens on chosen tab
+
+- Probe-confirmed on 245: with a Custom skin chosen,
+  opening the skin catalogue landed on the Skins tab
+  with none of the 25 cards selected — the chosen skin
+  was invisible until tapping Custom by hand. The
+  catalogue now opens on the chosen skin's tab (Custom
+  for a custom skin, Skins otherwise), tab buttons in
+  sync, so the selected card is always in view.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.248 — quality overhaul LXXXIII: inventory tab persists
 
 - Probe-confirmed on 245: switching to the Crafting tab
