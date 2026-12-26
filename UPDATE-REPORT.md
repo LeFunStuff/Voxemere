@@ -1,3 +1,37 @@
+# Voxemere 0.0.0.141 — trees/XP deep batch
+
+Quality loop after 140. index.html/js/world.js/js/audio.js/README/
+UPDATE-REPORT/version; no Jade files touched (game.js/ui.js untouched).
+- Oak sapling (new id 208): leaves drop it at 5% (MC; apple/stick/
+  string kept), plants only on grass/dirt, pops if support goes,
+  crossed-plane mesh, flammable, zero hardness, in creative palette/
+  /give//fill/map/tooltip. Grows into a full oak (trunk 4-6, ragged
+  canopy, only replaces air/leaves) via random tick in farmTick or
+  bone meal at 45% (consumed either way, MC).
+- Leaf decay: felling a log (mine or explosion) queues unsupported
+  canopy — BFS through leaves to a log within 4 steps keeps it (MC);
+  decay is staggered, rechecked (a replaced log saves it), drops
+  leaf loot, broadcast. Player-placed leaves are marked persistent
+  (localStorage, MC rule); leaves placed before 141 are unmarked —
+  only log-removal triggers decay, no ambient scan, so old builds
+  are safe unless their logs are felled.
+- Grass spread: dirt with air above beside grass (incl. diagonals/
+  one-step) turns to grass on the farm tick (MC random tick).
+- XP orbs: ore/mob/furnace/trading/breeding XP now drops as glowing
+  orbs (MC denominations, gravity, bounce/rest, 7.25-block magnet,
+  collect pop with rising pitch, 5-min life, merge-at-cap so XP is
+  never lost; Mending applies on collect). Commands/grindstone stay
+  instant. Orbs are local to the earner (peer sees drops, not orbs).
+Tests: loop141/test141.js ALL PASS — xporb sound, leaf table
+(sapling/apple/stick/string), sapling grows oak (6 logs/49 leaves),
+blocked sapling refuses, farmTick grows, 49-leaf canopy queued and
+fully decayed while placed leaf persisted, grass spread dirt->grass,
+orbs 25 = 17+7+1 magnet-collected for exactly +25 XP, zero page
+errors. Screenshot v141-game (grown oak, level 1). SwiftShader proxy;
+Azure phone verdict needed (sapling drop rate feel, decay speed vs
+treehouses, orb magnet/chime, FPS).
+Ember: Jade announcement covers 141 (140 announced at 140).
+
 # Voxemere 0.0.0.140 — lightning/fire/anvil/effects deep batch
 
 Quality loop after 139. index.html/js/audio.js/README/UPDATE-REPORT/
