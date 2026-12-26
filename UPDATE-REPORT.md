@@ -1,3 +1,48 @@
+# Voxemere 0.0.0.143 — pistons + repeaters deep batch
+
+Quality loop after 142. index.html/js/world.js/js/audio.js/README/
+UPDATE-REPORT/version; no Jade files touched (game.js/ui.js untouched).
+- Pistons: normal 216-219 + sticky 220-223, facing encoded in the id
+  (stairs-style, horizontal only), head 224 is world-only and its
+  presence IS the extended state. Placement faces the placer.
+  Powered piston pushes up to 12 blocks (Minecraft limit); fragile
+  redstone/crops/torch/cane/sapling break and drop (owner-only drop,
+  no dupes), bedrock/obsidian/extended pistons/containers/tables/
+  doors/gates/trapdoors/bed refuse. Entities in the path (local
+  player, owned mobs) are shoved one block. Sticky retract pulls one
+  block back, except on a short pulse (<250ms leaves it, Minecraft).
+  Mining the head takes the whole piston (sticky stays sticky);
+  orphan heads pop. New piston thunk sound (extend/retract pitch).
+- Repeaters: 225-228 + powered 229-232, floor-mount, output faces
+  away from the placer, arrow + twin torches show direction/state.
+  Diode: reads only the cell behind it (source/powered wire/repeater
+  pointing in), ~0.2s delay, then powers the front cell at full
+  strength — a fading wire refreshes back to 15, chains carry signal
+  past the 15-wire limit, and a repeater can drive a piston/lamp/
+  door/TNT directly. Use on a repeater explains direction/delay.
+- Slimeball 233: fishes up as junk (no slimes yet, documented);
+  piston + slimeball crafts the sticky piston. Piston recipe is
+  Minecraft's (3 planks + 4 cobble + iron + dust); repeater recipe
+  substitutes torches for redstone torches (3 stone + 2 torches +
+  dust, documented in help/README).
+- Simplifications, documented: horizontal facing only (no up/down
+  pistons), fixed repeater delay (no 1-4 tick cycling/locking), no
+  quasi-connectivity, containers/doors immovable rather than
+  breakable, slimeball source is fishing until slimes exist.
+Tests: loop143/test143.js ALL PASS — piston sound, placement facing
+(piston toward / repeater away at three yaws), lever circuit pushes
+stone+dirt and retracts leaving them, 13-block line refuses then
+extends at 12, bedrock refuses, torch in the path breaks and drops,
+sticky push/pull, short-pulse leaves the block, player shoved one
+block, repeater refreshes wire 1 -> 15 and lights a lamp, diode
+ignores front/side power, repeater delay (dark immediately, lit
+after), slimeball in fishing junk table, zero page errors.
+Screenshot v143-game (extended sticky piston pushing stone;
+repeater/lamp verified by block state in the same scene).
+SwiftShader proxy; Azure phone verdict needed (piston look/feel,
+push shove, repeater arrow readability, FPS with a machine).
+Ember: Jade announcement covers 143 (142 announced at 142).
+
 # Voxemere 0.0.0.142 — redstone circuitry deep batch
 
 Quality loop after 141. index.html/js/world.js/js/audio.js/README/
