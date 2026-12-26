@@ -1,3 +1,25 @@
+## 0.0.0.176 — quality overhaul XI: texture-pack loader truth
+
+- Probe-confirmed: a real .mcpack — advertised in the file
+  picker's accept list — fell through to the loose-image path
+  and failed with "no recognised block textures found". It is
+  a zip (Bedrock layout, textures/blocks/…); it loads as one
+  now, under the same 172 caps.
+- Probe-confirmed: cancelling the pack picker (or a failed
+  load) left the select showing Custom while the old pack was
+  active — and re-choosing Custom then fires no change event,
+  so the picker could not be reopened from the select. Both
+  paths restore the select to the pack actually active.
+- Reset pack only repainted CSS/world: __voxPackKind stayed
+  'custom' (mobs/icons kept custom styling), the held-item
+  viewmodel atlas stayed custom, and mobs never refreshed.
+  Reset now goes through the same swap door as apply, which
+  also disposes the old viewmodel GPU texture on every switch
+  (previously leaked per switch). A saved builtin pack also
+  sets __voxPackKind at boot, and the single-atlas load marks
+  the select Custom like the zip/loose paths.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.175 — quality overhaul X: command length
 
 - Probe-confirmed: a 257-char /title command was silently
