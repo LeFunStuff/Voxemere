@@ -1,3 +1,15 @@
+## 0.0.0.222 — quality overhaul LVII: Ctrl sprint
+
+- Probe-confirmed: Ctrl sprint (advertised in the hint and
+  help) was dead — the 190 modifier guard returned on the
+  bare Ctrl keydown itself, so ControlLeft/Right never
+  entered the key set the sprint check reads, and movement
+  keys pressed while Ctrl was held were swallowed too.
+  Bare Ctrl and Ctrl+movement/jump reach the game now;
+  Ctrl+E/F/R and other chords still belong to the browser,
+  and Ctrl+Q drop-stack is unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.221 — quality overhaul LVI: update snooze fuse
 
 - Probe-confirmed: snoozing the update banner at 1s left
