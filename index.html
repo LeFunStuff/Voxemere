@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.158</title>
+<title>Voxemere 0.0.0.159</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1849,7 +1849,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.158</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.159</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1933,7 +1933,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.158</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.159</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2030,7 +2030,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.158</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.159</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2078,7 +2078,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.158';
+<script>window.__VOX_VERSION='0.0.0.159';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2110,7 +2110,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.158';
+const VOXEMERE_VERSION = '0.0.0.159';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -8395,6 +8395,10 @@ window.VoxChest = { open: openChest, close: closeChest,
   onRemote: (payload) => {
     const { x, y, z, slots } = payload || {};
     if (![x, y, z].every(Number.isInteger)) return false;
+    // 159: peer chests at 1e9 persisted into the local save and
+    // rode every join snapshot; same world border as block edits.
+    if (Math.abs(x) > 100000 || Math.abs(z) > 100000 ||
+        y < 0 || y >= 64) return false;
     if (Array.isArray(payload.changes)) {
       // Delta form (0.0.0.86): apply each slot change only where our
       // copy still equals the sender's before value (or already equals
@@ -8479,7 +8483,12 @@ window.VoxChest = { open: openChest, close: closeChest,
     { const sr = slotRevsFor(chestKey(x, y, z));
       const given = Array.isArray(payload.slotRevs) ? payload.slotRevs : [];
       for (let i = 0; i < 27; i++)
-        sr[i] = Math.max(sr[i], Math.min(Number(given[i]) || rev, rev || Number(given[i]) || 0)); }
+        // 159: with rev=0 the given slot rev was taken unclamped —
+        // a future slot rev blocked every legit delta for that slot
+        // (baseRev guard) forever. Clamp to now like rev itself.
+        sr[i] = Math.max(sr[i], Math.min(
+          Number(given[i]) || rev, rev || Number(given[i]) || 0,
+          Date.now())); }
     saveChests();
     if (chestState.open && chestState.open.x === x &&
         chestState.open.y === y && chestState.open.z === z) renderChest();
@@ -13063,18 +13072,20 @@ window.VoxMobs = {
       if (p.seq && seenLootSeqs.has(p.seq)) return;
       if (p.seq) { seenLootSeqs.add(p.seq);
         if (seenLootSeqs.size > 200) seenLootSeqs.delete(seenLootSeqs.values().next().value); }
-      if (p.to === myNetId() && p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite)) {
-        for (const entry of (Array.isArray(p.drops) ? p.drops : [])) {
+      if (p.to === myNetId() && p.pos && validRemotePos(p.pos)) {
+        // 159: cap the drop list (unbounded spawnDrop loop) and
+        // clamp xp both ways (negative xp drained levels).
+        for (const entry of (Array.isArray(p.drops) ? p.drops.slice(0, 16) : [])) {
           const [id, n] = Array.isArray(entry) ? entry : [];
           if (BLOCKS[id] && Number.isFinite(n) && n > 0) spawnDrop(p.pos.x, p.pos.y + 0.5, p.pos.z, id, Math.min(64, n)); }
-        if (p.xp) window.VoxXP?.gain?.(Math.min(10, p.xp));
+        if (p.xp) window.VoxXP?.gain?.(Math.max(0, Math.min(10, p.xp)));
         if (p.kill) window.VoxGame?.recordMobKill?.();
         if (p.msg) addChatMessage('Voxemere', String(p.msg).slice(0, 120));
       }
       return;
     }
     if (p.kind === 'tnt') { // remote primed TNT: render the fuse entity; owner detonates
-      if (p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite) && !isMineId(p.owner)) {
+      if (p.pos && validRemotePos(p.pos) && !isMineId(p.owner)) { // 159 bounded
         // Same hop + same fuse end as the primer (0.0.0.80), so the
         // entity rests where it will actually detonate.
         const left = Number.isFinite(p.fuseEndsAt)
@@ -13084,7 +13095,7 @@ window.VoxMobs = {
       }
       return; }
     if (p.kind === 'explode') { // remote blast: visual here; clear stale primed mesh
-      if (p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite)) {
+      if (p.pos && validRemotePos(p.pos)) { // 159 bounded
         explosionVisual(p.pos.x, p.pos.y, p.pos.z);
         for (let i = primedTnt.length - 1; i >= 0; i--) {
           const t = primedTnt[i];
@@ -13102,7 +13113,7 @@ window.VoxMobs = {
     if (p.kind === 'death') { const sh = sheepFlock.get(p.id);
       if (sh && sh.owner === p.owner) startMobDeath(sh); return; }
     if (p.kind === 'damage' || p.kind === 'shear' || p.kind === 'feed' || p.kind === 'bred' || p.kind === 'trade' || p.kind === 'name') return; // for the owner
-    if (!p.pos || ![p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite)) return; // malformed
+    if (!p.pos || !validRemotePos(p.pos)) return; // 159 malformed/far
     let sh = sheepFlock.get(p.id);
     if (sh && sh.owner !== p.owner) return; // state only from its owner
     if (!sh) sh = spawnSheep(p.pos?.x || 0, p.pos?.y || 0, p.pos?.z || 0,
@@ -13111,7 +13122,10 @@ window.VoxMobs = {
     sh.lastSeen = performance.now(); sh.moving = Boolean(p.moving);
     if (p.pos) sh.targetPos.set(p.pos.x, p.pos.y, p.pos.z);
     if (Number.isFinite(p.yaw)) sh.targetYaw = p.yaw;
-    if (Number.isFinite(p.hp)) sh.hp = p.hp;
+    // 159: spawn clamps hp, state updates didn't — hp 1e9/negative
+    // broke health bars and death checks on the receiving client.
+    if (Number.isFinite(p.hp))
+      sh.hp = Math.max(0, Math.min(MOB_TYPES[sh.type]?.hp || 20, p.hp));
     if (Boolean(p.sheared) !== sh.sheared) { sh.sheared = Boolean(p.sheared); applyShearedVisual(sh); }
     if (Boolean(p.baby) !== sh.baby) { sh.baby = Boolean(p.baby); applyBabyVisual(sh); }
     sh.loveRemote = Boolean(p.love);
@@ -15604,6 +15618,8 @@ let joinInFlight = null, joinGeneration = 0, reconnectTimer = 0, reconnectDelay 
 let worldSyncNonce = 0, worldSyncAnsweredAt = 0;
 const pendingSyncAnswers = new Map(); // to -> {nonce, timer}
 const pendingSettingsAnswers = new Set(); // 128 settings answers
+const lastSyncAnswerAt = new Map(); // 159 from -> ms (spam guard)
+const lastPongAt = new Map(); // 159 from -> ms (ping spam guard)
 function cancelPendingRemoteLeave(id) {
   const t = pendingRemoteLeave.get(id);
   if (t) { clearTimeout(t); pendingRemoteLeave.delete(id); }
@@ -16310,8 +16326,9 @@ async function joinWorldOnce() {
     .on('broadcast', { event: 'arrow' }, ({ payload }) => { if (!live()) return;
       // Remote arrow flight (visual only — shooter owns damage/pickup).
       const p = payload?.pos, v = payload?.vel;
-      if ([p?.x, p?.y, p?.z, v?.x, v?.y, v?.z].every(Number.isFinite) &&
-          Math.hypot(v.x, v.y, v.z) < 60)
+      if (validRemotePos(p) &&
+          [v?.x, v?.y, v?.z].every(Number.isFinite) &&
+          Math.hypot(v.x, v.y, v.z) < 60) // 159 bounded pos
         spawnArrow(new THREE.Vector3(p.x, p.y, p.z),
                    new THREE.Vector3(v.x, v.y, v.z),
                    Math.max(0, Math.min(1, payload.power || 0)),
@@ -16362,6 +16379,16 @@ async function joinWorldOnce() {
     // settings + chest snapshot; peers answer, newest revision wins.
     .on('broadcast', { event: 'world-sync-request' }, ({ payload }) => { if (!live()) return;
       if (!payload?.from || payload.from === myNetId()) return;
+      // 159: a peer spamming sync-requests with fresh nonces made
+      // every client broadcast settings + queue snapshot timers
+      // unbounded. One answer round per sender per 2s is plenty
+      // (join retry is slower than that).
+      { const from = String(payload.from).slice(0, 128);
+        const nowMs = Date.now();
+        if (nowMs - (lastSyncAnswerAt.get(from) || 0) < 2000) return;
+        lastSyncAnswerAt.set(from, nowMs);
+        if (lastSyncAnswerAt.size > 64)
+          lastSyncAnswerAt.delete(lastSyncAnswerAt.keys().next().value); }
       // Settings from EVERY peer (0.0.0.128), newest stamp wins on the
       // joiner: the one-responder rule below is only for the heavy
       // snapshot — it used to let a stale peer answer alone while the
@@ -16442,8 +16469,9 @@ async function joinWorldOnce() {
       // Thrown egg/pearl flight (0.0.0.104): visual only — the
       // thrower owns hatching/teleporting, like arrows.
       const p = payload?.pos, v = payload?.vel;
-      if (![p?.x, p?.y, p?.z, v?.x, v?.y, v?.z].every(Number.isFinite) ||
-          Math.hypot(v.x, v.y, v.z) >= 60) return;
+      if (!validRemotePos(p) ||
+          ![v?.x, v?.y, v?.z].every(Number.isFinite) ||
+          Math.hypot(v.x, v.y, v.z) >= 60) return; // 159 bounded pos
       const pos = new THREE.Vector3(p.x, p.y, p.z);
       const vel = new THREE.Vector3(v.x, v.y, v.z);
       if (payload.kind === 'egg') window.VoxEggs?.spawnRemote?.(pos, vel);
@@ -16452,8 +16480,16 @@ async function joinWorldOnce() {
     .on('broadcast', { event: 'tell' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('tell', payload))
     .on('broadcast', { event: 'command-effect' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('command-effect', payload))
     .on('broadcast', { event: 'vox-ping' }, ({ payload }) => { if (!live()) return;
-      if(payload?.from && payload.from!==myNetId())
-        channel.send({type:'broadcast',event:'vox-pong',payload:{to:payload.from,t:payload.t,seq:payload.seq}}); })
+      // 159: pong at most 4/s per sender — ping spam otherwise
+      // turned every client into a pong amplifier.
+      if(payload?.from && payload.from!==myNetId()) {
+        const from = String(payload.from).slice(0, 128);
+        const nowMs = Date.now();
+        if (nowMs - (lastPongAt.get(from) || 0) < 250) return;
+        lastPongAt.set(from, nowMs);
+        if (lastPongAt.size > 64)
+          lastPongAt.delete(lastPongAt.keys().next().value);
+        channel.send({type:'broadcast',event:'vox-pong',payload:{to:payload.from,t:payload.t,seq:payload.seq}}); } })
     .on('broadcast', { event: 'vox-pong' }, ({ payload }) => { if (!live()) return;
       // 133: ping was the SLOWEST peer's round trip — every client
       // pongs, each overwrote __voxPing, so a 3fps guest's delayed
