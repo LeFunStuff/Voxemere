@@ -1,3 +1,38 @@
+# Voxemere 0.0.0.148 — water/lava bodies, terrain/structure gen, entity spawning
+
+Azure: ocean water/lava bodies, terrain/structure generation,
+entity spawning updates (147 was full, so next batch).
+
+World gen (js/world.js, deterministic, edits overlay still wins):
+- SEA_LEVEL=12 real water blocks fill seas/lakes/rivers (genBlock +
+  buildChunkData agree); seabed sand/gravel, sand shores.
+- Rivers carved by channel noise + lake basins in terrainHeight,
+  connecting inland water to the ocean.
+- Volcanic lava pools on low hot ground; deep lava pockets y<=3.
+- Biomes: desert (sand, treeless), wetland, plains; rocky peaks
+  stone/snow h>=30.
+- Caves: noise tunnels y 3..h-5 via shared undergroundBlock (ores
+  unchanged), never breaching surface skin or spawn clearing.
+- Structures per 72-cell (62% candidate, flat dry land, >36 from
+  spawn): hut (plank/log/glass/door/bed/furnace/chest/crafting/
+  torch), ruin (mossy/cracked stone brick, glow heart, chest),
+  well (cobble ring, water, posts, slab roof). Stamped in chunk
+  build, structureBlock in genBlock, structureNear exported.
+- Note: gen water is static source blocks; placed-water flow sim
+  unchanged (sea won't flood a dug channel by flow, oceanAt swim
+  still applies).
+
+Entity spawning (index.html): pack spawns 2-4, biome weights
+(wetland chickens/pigs, shore chickens, desert sparse), villagers
+only at huts (keep), passive spawn avoids remote players too,
+squid mob (model/drops cod/depth-holding swim/suffocates ashore)
+spawns in open water, cave hostiles spawn underground by day.
+Caps raised slightly (owned passive 8, flock cap +4).
+148b steer: spawn-island ring guarantees ocean ~32 blocks from
+spawn (measured); bow viewmodel smaller (group 0.56, bow 0.95,
+drawn further/low), hand placement lower-right with gentler arm
+rotation and calmer bob/sway/swing/equip animation.
+
 # Voxemere 0.0.0.147 — presence/spawn/bow/hand/PvP polish (Azure feedback)
 
 Azure via Violet + screenshots 2026-12-26 18:45 (52-60 FPS): players
