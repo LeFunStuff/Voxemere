@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.163</title>
+<title>Voxemere 0.0.0.164</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1849,7 +1849,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.163</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.164</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1933,7 +1933,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.163</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.164</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2030,7 +2030,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.163</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.164</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2078,7 +2078,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.163';
+<script>window.__VOX_VERSION='0.0.0.164';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2110,7 +2110,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.163';
+const VOXEMERE_VERSION = '0.0.0.164';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -3582,6 +3582,197 @@ function vmBuildArm(){
   vmArmL.visible = false;
   vmGroup.add(vmArmL);
 }
+
+// 164 item models (Azure item icons/models polish, cont. from 163):
+// every remaining flat atlas card / generic cobble-tile cube item
+// gets a real model. One builder shared by first person, third
+// person and drops so the three can never drift apart again.
+// Original geometry only, no copied assets.
+const ITEM_MODEL_164 = new Set([23, 24, 35, 37, 40, 41, 47, 53, 54, 59,
+  60, 62, 63, 82, 83, 84, 85, 117, 118, 119, 124, 125, 126, 127, 142,
+  143, 144, 145, 146, 150, 152, 153, 154, 160, 179, 190, 196, 200,
+  205, 206, 233, 235, 236, 237, 238, 239, 240]);
+function buildItemModel164(id) {
+  const grp = new THREE.Group();
+  const mat = (c, e = 0.12, op = 1) => new THREE.MeshLambertMaterial({
+    color: c, emissive: c, emissiveIntensity: e,
+    transparent: op < 1, opacity: op });
+  const add = (geo, m, x = 0, y = 0, z = 0, rz = 0, rx = 0, ry = 0) => {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, rz);
+    grp.add(mesh); return mesh; };
+  const box = (w, h, d, c, x, y, z, rz = 0, rx = 0, ry = 0, e) =>
+    add(new THREE.BoxGeometry(w, h, d), mat(c, e), x, y, z, rz, rx, ry);
+  const sph = (r, c, x, y, z, sx = 1, sy = 1, sz = 1, e, op) => {
+    const m = add(new THREE.SphereGeometry(r, 14, 11), mat(c, e, op), x, y, z);
+    m.scale.set(sx, sy, sz); return m; };
+  const cyl = (rt, rb, h, c, x, y, z, rz = 0, rx = 0, e, op) =>
+    add(new THREE.CylinderGeometry(rt, rb, h, 12), mat(c, e, op), x, y, z, rz, rx);
+  const cone = (r, h, c, x, y, z, rz = 0, rx = 0, e) =>
+    add(new THREE.ConeGeometry(r, h, 10), mat(c, e), x, y, z, rz, rx);
+  const lump = (r, c, x, y, z, e) => {
+    const m = add(new THREE.DodecahedronGeometry(r), mat(c, e), x, y, z,
+      x * 3, z * 4); m.scale.y = 0.78; return m; };
+  const pile = (c, e = 0.12) => { // powder heap + grains
+    const heap = cone(0.17, 0.17, c, 0, -0.06, 0, 0, 0, e);
+    heap.scale.z = 0.85;
+    for (const [x, z] of [[-0.14, 0.08], [0.15, 0.05], [0.02, 0.15], [-0.06, -0.13]])
+      sph(0.035, c, x, -0.13, z, 1, 0.6, 1, e); };
+  const meat = (body, fat, cooked) => { // slab with fat stripe
+    sph(0.17, body, 0, 0.02, 0, 1.15, 0.82, 0.62, cooked ? 0.2 : 0.12);
+    box(0.30, 0.05, 0.10, fat, -0.02, 0.10, 0.07, 0.25);
+    box(0.20, 0.04, 0.09, fat, 0.05, -0.05, 0.09, -0.3); };
+  const gem = (c, e = 0.45) => {
+    const g = add(new THREE.OctahedronGeometry(0.16), mat(c, e), 0, 0.04, 0);
+    g.scale.set(0.78, 1.35, 0.78);
+    const s = add(new THREE.OctahedronGeometry(0.07), mat(c, e), 0.14, -0.10, 0.05);
+    s.scale.y = 1.3; };
+  if (id === 24 || id === 59) { // apple / golden apple
+    const c = id === 59 ? 0xf7d154 : 0xd92b2b;
+    sph(0.16, c, 0, -0.02, 0, 1, 0.92, 1, id === 59 ? 0.5 : 0.2);
+    sph(0.09, c, -0.08, 0.10, 0, 1, 0.7, 1, id === 59 ? 0.5 : 0.2);
+    sph(0.09, c, 0.08, 0.10, 0, 1, 0.7, 1, id === 59 ? 0.5 : 0.2);
+    cyl(0.014, 0.02, 0.14, 0x5d3d22, 0.01, 0.19, 0, -0.25);
+    box(0.13, 0.03, 0.07, 0x3f8f2a, 0.09, 0.22, 0, -0.5);
+  } else if (id === 35 || id === 37 || id === 40 || id === 53) {
+    // coal / charcoal / raw iron / raw gold: rough lumps, not cubes
+    const c = id === 35 ? 0x23232a : id === 37 ? 0x3a332c
+      : id === 40 ? 0xc8a488 : 0xe8c84a;
+    lump(0.15, c, -0.05, 0.0, 0); lump(0.11, c, 0.12, -0.06, 0.06);
+    lump(0.09, c, 0.03, 0.12, -0.05);
+    if (id >= 40) sph(0.045, id === 40 ? 0xe8d8c8 : 0xfff0a8, -0.08, 0.09, 0.10, 1, 0.6, 1, 0.4);
+  } else if (id === 41 || id === 54) { // iron / gold ingot: tapered bar
+    const c = id === 41 ? 0xd8dde3 : 0xf7d154;
+    box(0.36, 0.09, 0.20, c, 0, -0.05, 0, 0, 0, 0, 0.35);
+    box(0.28, 0.08, 0.15, c, 0, 0.03, 0, 0, 0, 0, 0.45);
+    box(0.36, 0.025, 0.20, id === 41 ? 0x9aa2ac : 0xc79a1e, 0, -0.10, 0);
+  } else if (id === 47) gem(0x5ff2e0);          // diamond
+  else if (id === 179) gem(0x17b978);           // emerald
+  else if (id === 150) { gem(0x2456c8, 0.35);  // lapis lazuli
+    sph(0.03, 0xf7d154, -0.06, 0.10, 0.10, 1, 1, 1, 0.6); }
+  else if (id === 60) { // string: wound coil + loose end
+    for (let i = 0; i < 3; i++) {
+      const t = add(new THREE.TorusGeometry(0.13 - i * 0.018, 0.028, 8, 22),
+        mat(0xe8e2d4, 0.15), 0, -0.07 + i * 0.075, 0);
+      t.rotation.x = Math.PI / 2 - 0.25; }
+    cyl(0.013, 0.013, 0.26, 0xe8e2d4, 0.16, 0.10, 0.03, 0.8);
+  } else if (id === 62) { // arrow: shaft, steel tip, fletching
+    cyl(0.018, 0.022, 0.62, 0xa9743f, 0, -0.02, 0);
+    cone(0.05, 0.16, 0xd8dde3, 0, 0.37, 0, 0, 0, 0.4);
+    box(0.02, 0.17, 0.13, 0xf4efe2, 0, -0.28, 0);
+    box(0.13, 0.17, 0.02, 0xd92b2b, 0, -0.28, 0);
+    cyl(0.03, 0.03, 0.05, 0x5d3d22, 0, -0.16, 0);
+  } else if (id === 63) { // flint: dark knapped shard
+    const f = lump(0.16, 0x4a4a52, 0, 0, 0, 0.08); f.scale.set(1, 1.25, 0.45);
+    cone(0.07, 0.20, 0x6b7280, 0.05, 0.16, 0.02, -0.3);
+  } else if (id >= 82 && id <= 85) { // cod / salmon, raw + cooked
+    const cooked = id === 83 || id === 85;
+    const c = cooked ? 0xd9a066 : id === 84 ? 0xe07a5f : 0xb8a888;
+    sph(0.17, c, -0.03, 0, 0, 1.45, 0.72, 0.42, cooked ? 0.2 : 0.12);
+    const tail = cone(0.11, 0.20, c, 0.27, 0, 0, -Math.PI / 2);
+    tail.scale.z = 0.25;
+    cone(0.07, 0.12, c, 0.0, 0.13, 0); // dorsal fin
+    sph(0.028, 0x1a1a1a, -0.20, 0.05, 0.06);
+    if (!cooked) box(0.16, 0.03, 0.02, id === 84 ? 0xf2a488 : 0x8a7a5a, -0.02, 0.02, 0.075, 0.2);
+  } else if (id === 117) { // leather hide with leg tabs
+    box(0.34, 0.30, 0.035, 0xa9743f, 0, 0, 0, 0.12);
+    box(0.26, 0.22, 0.04, 0xbf8a52, 0, 0.01, -0.01, 0.12);
+    for (const [x, y, rz] of [[-0.19, 0.14, 0.7], [0.19, 0.15, -0.7],
+        [-0.18, -0.16, -0.6], [0.18, -0.15, 0.6]])
+      box(0.09, 0.16, 0.03, 0xa9743f, x, y, 0, rz);
+  } else if (id === 118 || id === 119) { // mutton on the bone
+    meat(id === 118 ? 0xd97b7b : 0x9a5a3a, 0xf2d8ae, id === 119);
+    cyl(0.028, 0.034, 0.22, 0xf4efe2, -0.20, -0.10, 0, 0.7);
+    sph(0.045, 0xf4efe2, -0.28, -0.17, 0);
+  } else if (id === 124 || id === 125) // porkchop
+    meat(id === 124 ? 0xf0a0a8 : 0xc97a5a, 0xf6e8e8, id === 125);
+  else if (id === 126 || id === 127) // beef / steak
+    meat(id === 126 ? 0xb84a4a : 0x7a4a30, 0xf2d8d8, id === 127);
+  else if (id === 142) { // rotten flesh: green-brown lumps
+    sph(0.15, 0x7a8a4a, -0.05, 0, 0, 1.2, 0.8, 0.6);
+    sph(0.10, 0x5a6b3a, 0.12, -0.06, 0.04, 1.1, 0.8, 0.6);
+    sph(0.05, 0xa8b86a, -0.10, 0.09, 0.07, 1, 0.6, 1, 0.25);
+  } else if (id === 143) { // bone
+    cyl(0.035, 0.04, 0.44, 0xf4efe2, 0, 0, 0, 0.5);
+    for (const [x, y] of [[-0.13, 0.20], [-0.05, 0.24], [0.05, -0.24], [0.13, -0.20]])
+      sph(0.062, 0xf4efe2, x, y, 0);
+  } else if (id === 144) pile(0xf4efe2);        // bone meal
+  else if (id === 237) pile(0xffffff, 0.2);     // sugar
+  else if (id === 146) pile(0x4a4a52, 0.05);    // gunpowder
+  else if (id === 239) pile(0xf7a81e, 0.55);    // blaze powder
+  else if (id === 200) pile(0xd92b2b, 0.6);     // redstone dust
+  else if (id === 145 || id === 240) { // spider eye / fermented
+    sph(0.14, id === 145 ? 0xa31f1f : 0x6b4a3a, 0, 0, 0, 1, 0.92, 1, 0.3);
+    sph(0.055, 0x1a0a0a, 0, 0.02, 0.11, 1, 1, 0.5);
+    sph(0.03, 0xffffff, -0.05, 0.08, 0.11, 1, 1, 0.5, 0.7);
+    if (id === 240) sph(0.05, 0x8a9a4a, 0.09, -0.08, 0.08, 1, 0.7, 1, 0.3);
+  } else if (id === 152) { // sugar cane stalks
+    for (const [x, h, rz] of [[-0.09, 0.52, 0.10], [0.02, 0.62, -0.04], [0.12, 0.44, -0.16]]) {
+      cyl(0.032, 0.038, h, 0x7ac74f, x, h / 2 - 0.24, 0, rz);
+      for (let i = 1; i < 4; i++)
+        cyl(0.042, 0.042, 0.025, 0xa8e07a, x - Math.sin(rz) * (i * h / 4 - 0.24),
+          i * h / 4 - 0.24 + Math.cos(rz) * 0, 0, rz);
+      box(0.03, 0.20, 0.01, 0x5aa83a, x + 0.06, h - 0.20, 0, -0.7);
+    }
+  } else if (id === 153 || id === 205 || id === 206) { // paper / maps
+    const face = id === 153 ? 0xf8f4e8 : 0xe8dcc0;
+    box(0.32, 0.38, 0.018, face, 0, 0, 0, 0.06);
+    cyl(0.028, 0.028, 0.38, 0xd8c9a3, -0.17, 0, 0.01); // rolled edge
+    if (id === 206) { // drawn map: land, water, marker
+      box(0.20, 0.16, 0.01, 0x8ab86a, -0.03, 0.05, -0.015, 0.3);
+      box(0.14, 0.12, 0.01, 0x4a7fe0, 0.07, -0.09, -0.015, -0.2);
+      sph(0.028, 0xd92b2b, 0.02, 0.02, -0.025, 1, 1, 0.5, 0.6);
+    }
+    if (id === 205) sph(0.035, 0xb8bec6, 0, 0, -0.02, 1, 1, 0.5, 0.4);
+  } else if (id === 154 || id === 190) { // book / enchanted book
+    const cover = id === 190 ? 0x5b2a8a : 0x8a4a3a;
+    box(0.30, 0.38, 0.09, cover, 0, 0, 0, 0, 0, 0, id === 190 ? 0.4 : 0.15);
+    box(0.26, 0.34, 0.065, 0xf4ead0, 0.035, 0, 0.012); // pages inset, cover faces out
+    box(0.30, 0.38, 0.02, cover, 0, 0, -0.05, 0, 0, 0, id === 190 ? 0.45 : 0.2);
+    box(0.05, 0.38, 0.11, cover, -0.145, 0, 0, 0, 0, 0, id === 190 ? 0.5 : 0.2);
+    box(0.18, 0.05, 0.02, id === 190 ? 0xb07fe0 : 0xd9c8a8, 0.02, 0.08, -0.055, 0, 0, 0, 0.5);
+    if (id === 190) gem(0xb07fe0, 0.7), grp.children.at(-1).position.set(0.02, -0.07, -0.07),
+      grp.children.at(-1).scale.multiplyScalar(0.45),
+      grp.children.at(-2).position.set(0.10, -0.14, -0.06),
+      grp.children.at(-2).scale.multiplyScalar(0.45);
+  } else if (id === 160) { // ender pearl: dark teal orb, glowing core
+    sph(0.15, 0x14524a, 0, 0, 0, 1, 1, 1, 0.35, 0.92);
+    sph(0.085, 0x3fd9b0, 0, 0.01, 0.03, 1, 1, 1, 0.85);
+    const swirl = add(new THREE.TorusGeometry(0.13, 0.016, 7, 24),
+      mat(0x7ff2e0, 0.7), 0, 0, 0.02); swirl.rotation.set(0.9, 0.3, 0.4);
+  } else if (id === 196) { // name tag on a string loop
+    box(0.30, 0.16, 0.025, 0xd8c9a3, 0, -0.06, 0, -0.18);
+    box(0.20, 0.035, 0.012, 0x8a7a5a, 0.01, -0.05, -0.02, -0.18);
+    const loop = add(new THREE.TorusGeometry(0.09, 0.013, 7, 20),
+      mat(0xe8e2d4, 0.15), -0.13, 0.10, 0); loop.rotation.z = 0.5;
+    sph(0.028, 0x8a7a5a, -0.11, 0.0, -0.02, 1, 1, 0.5);
+  } else if (id === 23) { // boat: hull, gunwales, seats, bow/stern
+    box(0.52, 0.07, 0.30, 0x8a5a33, 0, -0.10, 0);
+    box(0.56, 0.16, 0.05, 0xa9743f, 0, -0.02, 0.16, 0, 0.35);
+    box(0.56, 0.16, 0.05, 0xa9743f, 0, -0.02, -0.16, 0, -0.35);
+    box(0.05, 0.16, 0.34, 0xa9743f, 0.28, -0.02, 0, 0, 0, 0);
+    box(0.05, 0.16, 0.34, 0xa9743f, -0.28, -0.02, 0);
+    box(0.10, 0.04, 0.30, 0xc89858, -0.12, 0.02, 0); // seats
+    box(0.10, 0.04, 0.30, 0.14, 0.02, 0);
+    box(0.58, 0.035, 0.05, 0x6e4a28, 0, 0.07, 0.20, 0, 0.35); // rim
+    box(0.58, 0.035, 0.05, 0x6e4a28, 0, 0.07, -0.20, 0, -0.35);
+  } else if (id === 233) { // slimeball
+    sph(0.155, 0x6abe30, 0, 0, 0, 1, 0.94, 1, 0.3, 0.75);
+    box(0.13, 0.13, 0.13, 0x4a8a24, 0, -0.01, 0, 0.4, 0.3, 0, 0.3);
+  } else if (id === 235 || id === 236) { // glass bottle / potion
+    cyl(0.11, 0.13, 0.26, 0xcfe8f2, 0, -0.08, 0, 0, 0, 0.15, 0.45);
+    cyl(0.045, 0.085, 0.14, 0xcfe8f2, 0, 0.11, 0, 0, 0, 0.15, 0.45);
+    cyl(0.04, 0.04, 0.07, 0xc8a165, 0, 0.21, 0); // cork
+    if (id === 236) cyl(0.095, 0.115, 0.19, 0xc83fd9, 0, -0.11, 0, 0, 0, 0.55, 0.9);
+    sph(0.035, 0xffffff, -0.06, 0.02, 0.10, 1, 1.6, 0.4, 0.6, 0.7); // glint
+  } else if (id === 238) { // nether wart cluster
+    cyl(0.035, 0.05, 0.20, 0x8a3a3a, 0, -0.12, 0);
+    sph(0.13, 0xa31f1f, 0, 0.08, 0, 1.15, 0.75, 1.15, 0.3);
+    sph(0.085, 0xc83a3a, -0.11, 0.0, 0.05, 1, 0.8, 1, 0.3);
+    sph(0.075, 0x7a1f1f, 0.12, -0.02, -0.03, 1, 0.8, 1, 0.3);
+  }
+  return grp;
+}
 function vmSetHeld(id){
   if(id === vmHeldId && vmBlock) return;
   vmHeldId = id; vmEquipT = 0;
@@ -4016,7 +4207,9 @@ function vmSetHeld(id){
     core.position.y = 0.53; grp.add(core);
     grp.userData.flame = flame; grp.userData.core = core;
     vmBlock = grp;
-  } else if ([18,19,22,23,60,62,63,117,118,119,124,125,126,127,128,130,142,143,144,145,146,148,150,152,153,154,160,179,190,196,200].includes(id)) {
+  } else if (ITEM_MODEL_164.has(id)) { // 164 real item model
+    vmBlock = buildItemModel164(id);
+  } else if ([18,19,22,128,130].includes(id)) {
     // Items, not blocks: grey bucket with coloured contents / brown boat /
     // leather hide / mutton, smaller so the hand holds no weird cube.
     const side = new THREE.MeshLambertMaterial({ color: id === 23 || id === 62 ? 0x9a6b3f : id === 60 ? 0xe8e2d4 : id === 63 ? 0x4a4a52 : id === 117 ? 0xa9743f : id === 118 ? 0xd97b7b : id === 119 ? 0x9a5a3a : id === 124 ? 0xf0a0a8 : id === 125 ? 0xc97a5a : id === 126 ? 0xb84a4a : id === 127 ? 0x7a4a30 : id === 129 || id === 130 ? 0xf4efe2 : id === 131 ? 0xe8a0a8 : id === 132 ? 0xc98d54 : id === 142 ? 0x8a5a4a : id === 143 || id === 144 ? 0xe8e2d4 : id === 145 ? 0x7a2a2a : id === 148 ? 0x4a4a52 : id === 150 ? 0x2456c8 : id === 152 ? 0x7ac74f : id === 153 ? 0xf4efe2 : id === 154 ? 0x8a4a3a : id === 160 ? 0x1e6b5a : id === 179 ? 0x17b978 : id === 190 ? 0x5b2a8a : id === 196 ? 0xd8c9a3 : id === 200 ? 0xa31f1f : 0xb8bec6, depthTest: false });
@@ -4187,6 +4380,12 @@ function tpBuildHeld(id) { // third-person held model (136, original)
         [0, 0.34, 0.10, 0.09], [0.11, 0.04, 0.11, 0.08]])
       part(new THREE.SphereGeometry(r, 9, 8), mat(0xe6e0d2), x, y, z);
     grp.rotation.set(0.25, -0.5, 0);
+  } else if (ITEM_MODEL_164.has(id)) { // 164 shared item model
+    const model = buildItemModel164(id);
+    model.position.y += 0.14;
+    model.traverse((o) => { o.castShadow = true; });
+    grp.add(model);
+    grp.rotation.set(0.3, -0.4, 0);
   } else if (BLOCKS[id]?.armour) {
     const col = armourColour(id);
     part(box(0.34, 0.4, 0.22), mat(col, 0.3), 0, 0.12, 0.04);
@@ -6768,7 +6967,8 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
   let mesh;
   if (TOOL_INFO[id] || id === 38 || id === 80 || id === 201 || id === 202 ||
       id === 204 || armourInfo(id) || FOOD_VALUES[id] || id === 59 ||
-      id === 5 || id === 98 || id === 129) { // 163 feather/planks/wool drops
+      id === 5 || id === 98 || id === 129 || ITEM_MODEL_164.has(id)) {
+    // 163/164 feather/planks/wool + shared item-model drops
     mesh = tpBuildHeld(id);
     mesh.scale.multiplyScalar(0.62);
     mesh.rotation.set(0, 0, 0);
