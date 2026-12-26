@@ -1,3 +1,12 @@
+## 0.0.0.219 — quality overhaul LIV: autocomplete draft
+
+- Probe-confirmed: picking an autocomplete suggestion
+  (Tab/tap) set the chat input without firing 'input', so
+  the draft saver never saw it — reload after completing
+  /gam to /gamemode restored the stale /gam draft. Picks
+  now go through the same input door as typing.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.218 — quality overhaul LIII: chat length truth
 
 - Probe-confirmed: a 200-char plain chat message was
