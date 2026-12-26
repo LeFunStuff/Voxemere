@@ -1,3 +1,14 @@
+## 0.0.0.213 — quality overhaul XLVIII: update countdown panels
+
+- Probe-confirmed: 191 paused the auto-update countdown
+  behind chat/inventory/a hidden tab, but it kept ticking
+  behind Help, the skin catalogue, station panels and
+  Settings — all layered above the banner, so the reload
+  landed mid-panel with the warning and snooze covered.
+  The countdown now pauses in every panel state and
+  resumes where it left off once they clear.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.212 — quality overhaul XLVII: Esc layer order
 
 - Probe-confirmed: the chat toggle stays reachable over
