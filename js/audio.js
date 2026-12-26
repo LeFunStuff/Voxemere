@@ -432,6 +432,12 @@ export function createAudio() {
     pickup() {
       tone({ freq: 740, freqEnd: 1180, type: 'sine', dur: 0.1, gain: 0.2 });
     },
+    leverclick(pitch = 1) { // 142 lever/button/plate mechanical clack
+      const p = Math.max(0.5, Math.min(2, pitch || 1));
+      tone({ freq: 520 * p, freqEnd: 300 * p, type: 'square', dur: 0.05, gain: 0.14 });
+      noise({ dur: 0.04, gain: 0.22, filterType: 'bandpass', freq: 1800 * p });
+      tone({ freq: 210 * p, freqEnd: 140 * p, type: 'triangle', dur: 0.07, gain: 0.18, start: 0.03 });
+    },
     xporb(pitch = 1) { // 141 orb pop; shell raises pitch per orb (MC)
       const p = Math.max(0.5, Math.min(2, pitch || 1));
       tone({ freq: 1320 * p, freqEnd: 1980 * p, type: 'sine', dur: 0.09, gain: 0.16 });
