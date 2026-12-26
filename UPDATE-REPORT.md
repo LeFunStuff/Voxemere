@@ -1,3 +1,14 @@
+## 0.0.0.190 — quality overhaul XXV: modifier shortcuts
+
+- Probe-confirmed: browser/OS modifier chords drove the
+  game as well as the browser — Ctrl+E opened the inventory,
+  Ctrl+F swapped hands, Ctrl+R placed a block on its way to
+  reloading the page, Cmd/Alt combos likewise, and
+  Ctrl+arrows were preventDefaulted. Modifier chords now
+  belong to the browser; the one deliberate chord, Ctrl+Q
+  drop-stack (Minecraft), still works.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.189 — quality overhaul XXIV: chat-open input leak
 
 - Probe-confirmed: with chat open but its input blurred
