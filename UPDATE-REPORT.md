@@ -1,3 +1,13 @@
+## 0.0.0.214 — quality overhaul XLIX: locator colour sync
+
+- Probe-confirmed: locator colour was the one Settings
+  control settings sync never carried — collectSettings
+  omitted it and applySettings ignored it, so it never
+  followed the account to another device. It is collected,
+  applied live (picker, presence, online panel), and saved
+  promptly when changed, like every other setting.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.213 — quality overhaul XLVIII: update countdown panels
 
 - Probe-confirmed: 191 paused the auto-update countdown
