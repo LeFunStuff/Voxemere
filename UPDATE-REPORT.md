@@ -1,3 +1,14 @@
+## 0.0.0.242 — quality overhaul LXXVII: auth fields remember on input
+
+- Probe-confirmed on 237: 232 remembered username/email
+  on 'change' only, which fires on blur — typing both
+  (input events, field still focused) stored nothing, so
+  an auto-update reload mid-field blanked the form again.
+  Valid values now remember on 'input' too; the password
+  is still never stored and a signed-in rename still
+  saves the profile on change/Enter, not per keystroke.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.241 — quality overhaul LXXVI: save fingerprint idle
 
 - Probe-confirmed on 237: two back-to-back non-force
