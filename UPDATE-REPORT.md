@@ -1,3 +1,16 @@
+## 0.0.0.206 — quality overhaul XLI: logged-out Play truth
+
+- Probe-confirmed: logged out, the main button read "Play
+  multiplayer" but joinWorld refuses unauthenticated
+  non-guest joins, so tapping it silently started a
+  solo/offline session — no message, just an Offline panel
+  that never appeared. The button now reads "Play solo"
+  when logged out (still "Play multiplayer" signed in),
+  joining solo posts a chat line naming both multiplayer
+  routes, and an auth refresh no longer clobbers the
+  Joining… label mid-join.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.205 — quality overhaul XL: online panel collapse ownership
 
 - Probe-confirmed: every online-panel update re-imposed
