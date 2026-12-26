@@ -1,3 +1,17 @@
+## 0.0.0.256 — quality overhaul XCI: settings controls prompt-save
+
+- Probe-confirmed on 253: the Settings controls
+  (auto-jump/FPS/fancy/music toggles, music/SFX/FOV
+  sliders, craftable-only, locator colour) wrote
+  localStorage but never prompt-saved, so the player
+  store and the account's other device waited for the
+  5s autosave — unlike the creative category (246),
+  inventory tab (248) and hint dismiss (238). They
+  prompt-save/sync now, sliders debounced 400ms, and
+  applySettings suppresses the echo so a restore
+  never re-saves what it just applied.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.255 — quality overhaul XC: account panel choice persists
 
 - Probe-confirmed on 253: collapsing the Account panel
