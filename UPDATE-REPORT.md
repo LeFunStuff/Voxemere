@@ -1,3 +1,31 @@
+# Voxemere 0.0.0.129 update report
+
+129 crowd perf/placement (Azure away, auto loop): character limbs
+were 6-material BoxGeometry = ~36 draw calls/player, 12 guests
+430+ draws before mobs/terrain — the real 3fps bottleneck, not
+fill rate. Fix: per-character face atlas (1 draw/limb), accessory
+boxes merged to one vertex-colour mesh, box() Lambert not PBR,
+crowd shadow casters gated >14 blocks (blobs remain, near real
+shadows + pixel floor kept — quality recovery, not potato).
+State broadcast wall-clock scheduled (capped-dt timer = seconds
+of ping at low FPS), crowd ~7/s, interpolation 12->16/s.
+Tap-place priority over tap-punch when holding a block aimed at
+a block; placement failures explain on action bar (stack-unchanged
+reports). Respawn grace 5s->12s (spawn tower descent deaths).
+Plus ChatGPT-relayed crowd advice: remote LOD near/med/far
+(anim full/10/s/5/s, far armour/accessory/held hidden, nameplates
+5/s), clouds merged ~42 meshes->2 tiled draws, crowd mode
+(touch >=6 remotes: render distance 2 + matched fog, 1 glow
+light, particle cap 8; restores when crowd thins), diagnostics
+in __voxPerf + F3 (draws/tris/meshes/render/mp/world/crowd).
+Version check: live index and version.json both 128 — the
+127-vs-128 report was a stale cached client. Jade file touched:
+js/world.js (setRenderDistance only, announced in Ember).
+Tests: loop129/test129.js ALL PASS — 12 remotes close at spawn:
+144 draw calls, 37k tris, crowd mode + RD2 on, placement stack
+64->63, state cadence frame-bound in proxy. Honest: SwiftShader
+~3.9fps proxy (software GL, not phone), phone FPS verdict needed.
+
 # Voxemere 0.0.0.128 update report
 
 128 world-rule sync (Azure priority: /alwaysday not syncing, night returns, guests die; same /weather clear). Root cause: /alwaysday broadcast an EMPTY world-settings payload peers rejected as stale — only the time jump landed, cycle kept running. Weather/time-anchor were never persisted, so reload lost weather and re-froze at epoch-now; one-responder join sync could answer from the stale peer alone. Fix: atomic full world-settings broadcast for alwaysday/weather/time, persisted vox-weather + vox-time-anchor restored on init, expired weather clears instead of restarting, expiry broadcasts, every peer answers settings-only join sync (newest wins, heavy snapshot still one-responder), sleep-skip syncs. No Supabase world-state table exists (profiles/world_blocks/player_state only), so broadcast+local+join-responder; defaults unchanged (cycle on, clear). Jade files touched: js/game.js (announced). Tests: loop128/test128.js.
