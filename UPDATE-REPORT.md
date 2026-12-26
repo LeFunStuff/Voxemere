@@ -1,3 +1,18 @@
+## 0.0.0.196 — quality overhaul XXXI: fullscreen truth
+
+- Probe-confirmed: fullscreen failure was silent. Where
+  element fullscreen doesn't exist (iPhone Safari) or the
+  request is denied, both fullscreen buttons simply looked
+  dead; a rapid double-tap toggled in-then-out, so it
+  looked dead even when it worked; and the pause panel's
+  fullscreen button never found the shell toggle it checks
+  for, falling back to a silent direct request with no
+  orientation lock. Now: unsupported and blocked both say
+  so (menu button label in the menu, action-bar line in game),
+  an in-flight toggle ignores extra taps, and the shell
+  toggle is exposed for the pause panel.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.195 — quality overhaul XXX: stray menu/panel keys
 
 - Probe-confirmed: V, C and Space were the only game keys
