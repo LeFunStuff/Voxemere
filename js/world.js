@@ -3205,7 +3205,7 @@ export function createWorld(opts = {}) {
     // Sim radius covers everything rendered (0.0.0.107): the old fixed
     // 48 made streams pop in whole at 48 blocks while terrain renders
     // to ~64-72, and fluid near your partner was a dry channel for you.
-    const radius = (renderDistance + 1) * CHUNK_SIZE;
+    const radius = Math.min(56, (renderDistance + 1) * CHUNK_SIZE); // 152
     const seeds = [];
     for (const k of sources) {
       const [x, y, z] = k.split(',').map(Number);
@@ -3222,7 +3222,7 @@ export function createWorld(opts = {}) {
     const passable = (x, y, z) => { const b = getBlock(x, y, z);
       return b === 0 || b === flowId || FLOW_THROUGH.has(b) || WASH_AWAY.has(b); };
     let guard = 0, qi = 0;
-    while (qi < queue.length && guard++ < 20000) {
+    while (qi < queue.length && guard++ < 9000) { // 152 BFS budget
       const [x, y, z, level] = queue[qi++];
       if (desired.get(key3(x, y, z)) !== level) continue;
       if (y > 0 && passable(x, y - 1, z)) {
