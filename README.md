@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.122**
+**Version 0.0.0.123**
 
 ## Play
 
@@ -16,7 +16,7 @@ device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
 
-## What's new in 0.0.0.122
+## What's new in 0.0.0.123
 
 Wow/UI pass, no menu pause and night stays dark (Azure): Bedrock-close
 GUI (hotbar/hearts/hunger/XP, inventory with always-visible hotbar row,
