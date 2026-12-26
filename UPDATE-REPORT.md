@@ -1,3 +1,12 @@
+## 0.0.0.210 — quality overhaul XLV: export link lifetime
+
+- Probe-confirmed: the save-export fallback link stayed in
+  Settings after its blob URL was revoked at 120s, so the
+  "tap if no download started" route silently died two
+  minutes later. The URL now lives as long as the link
+  does; a fresh export revokes the previous one instead.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.209 — quality overhaul XLIV: online panel close
 
 - Probe-confirmed: the online panel ✕ hid it with no way
