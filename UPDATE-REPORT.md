@@ -1,3 +1,21 @@
+## 0.0.0.169 — quality overhaul IV: remote entity/store caps
+
+- Probe-confirmed: 60 distinct fake state-packet ids built 60
+  full remote characters (Online 61). Remote players cap at 32
+  now; a newcomer only gets in by evicting a remote already
+  past the stale window, and the recent-seen memory is bounded.
+- Remote chests: distinct-coord packets grew the chest/rev/
+  slot-rev stores without bound, each packet re-stringifying
+  the whole store into localStorage. New remote chest keys
+  stop at 1024; existing chests always update.
+- World-sync chat now gets the same caps as direct chat
+  (24-char name, 180-char text, capped id) — the sync path
+  rode in at the 2000-char bound and persisted.
+- Boat break-grant coordinates are world-bounded like boat
+  state; boat/drop ids must be capped strings (tombstone and
+  drop keys were unbounded).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.168 — quality overhaul III: avatar/save data integrity
 
 - Probe-confirmed: a peer state packet with a non-string
