@@ -2077,7 +2077,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.149';
+<script>window.__VOX_VERSION='0.0.0.150';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2102,7 +2102,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.149';
+const VOXEMERE_VERSION = '0.0.0.150';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -2486,15 +2486,16 @@ const cloudGroup = new THREE.Group();
 scene.add(cloudGroup);
 {
   const cloudMat = cloudMatShared = new THREE.MeshLambertMaterial({
-    color: 0xffffff,
-    emissive: 0xdcefff, emissiveIntensity: 0.35, flatShading: true
+    color: 0xffffff, transparent: true, opacity: 0.52, // 150 toned down
+    emissive: 0xdcefff, emissiveIntensity: 0.16, flatShading: true,
+    depthWrite: false
   });
   let seed = 7;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const pos = [], nor = [];
   const mtx = new THREE.Matrix4(), q = new THREE.Quaternion();
   for (let i = 0; i < (isTouchDevice ? 14 : 30); i++) {
-    const cx = (rand() - 0.5) * 340, cy = 46 + rand() * 22, cz = (rand() - 0.5) * 340;
+    const cx = (rand() - 0.5) * 340, cy = 76 + rand() * 18, cz = (rand() - 0.5) * 340; // 150 above 64 build height
     const slabs = 2 + Math.floor(rand() * 3);
     for (let p = 0; p < slabs; p++) {
       const geo = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
@@ -16771,7 +16772,7 @@ function frame(now) {
       sky.material.uniforms.top.value.copy(SKY_TOP_NIGHT).lerp(SKY_TOP_DAY, day);
       sky.material.uniforms.horizon.value.copy(SKY_HOR_NIGHT).lerp(SKY_HOR_DAY, day)
         .lerp(SKY_DUSK, dusk * 0.55);
-      cloudMatShared.emissiveIntensity = 0.05 + day * 0.3;
+      cloudMatShared.emissiveIntensity = 0.02 + day * 0.15; // 150 toned down
       cloudMatShared.color.setRGB(0.32 + day * 0.68, 0.36 + day * 0.62, 0.48 + day * 0.52)
         .lerp(CLOUD_DUSK, dusk * 0.45);
       moteMat.opacity = 0.10 + (1 - day) * 0.55;
@@ -16808,8 +16809,8 @@ function frame(now) {
       world?.isWater?.(player.pos.x, _eyeY, player.pos.z));
     if (frame._uw !== uw) { frame._uw = uw;
       document.getElementById('underwater').style.opacity = uw ? '1' : '0'; }
-    scene.fog.near = uw ? 2 : weatherMode === 'thunder' ? 22 : weatherMode === 'rain' ? 30 : 40;
-    scene.fog.far = uw ? 26 : weatherMode === 'thunder' ? 55 : weatherMode === 'rain' ? 68 : (window.__voxCrowdMode ? 54 : 80); // 129 crowd RD2 fog
+    scene.fog.near = uw ? 2 : weatherMode === 'thunder' ? 22 : weatherMode === 'rain' ? 30 : 48; // 150 toned down
+    scene.fog.far = uw ? 26 : weatherMode === 'thunder' ? 55 : weatherMode === 'rain' ? 68 : (window.__voxCrowdMode ? 54 : 96); // 150 clearer horizon
     if (uw) { scene.fog.color.setHex(0x144a8a); frame._fogUw = true; }
     else if (frame._fogUw) { frame._fogUw = false; // 135 restore sky fog
       scene.fog.color.copy(sky.material.uniforms.horizon.value); }
@@ -17786,7 +17787,7 @@ async function checkForUpdate() {
     // Auto-update safely: save, then reload in 10s (tap = now, x = snooze 10min).
     // Guest instance + signed-in session survive a same-tab reload.
     // 135: real 1s countdown (was one decrement per 15s check).
-    if (_updateTarget !== version) { _updateTarget = version; _updateCountdown = 10; }
+    if (_updateTarget !== version) { _updateTarget = version; _updateCountdown = 6; } // 150: old build lingered
     _updateBannerText();
     if (!_updateTimer) _updateTimer = setInterval(() => {
       _updateCountdown--;
