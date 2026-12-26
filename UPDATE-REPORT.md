@@ -1,3 +1,32 @@
+# Voxemere 0.0.0.130 update report
+
+130 streaming/village (Azure away, auto loop): world meshing
+spikes were faces x up to 96 glow/torch points per chunk remesh
+(torch-lit village = worst case), per-face fbm column noise, and
+colTop border scans through getBlock; scheduler was flat
+one-remesh/frame in insertion order with data-build on separate
+frames and fluid BFS stacked on mesh frames — at crowd FPS that
+starved streaming into holes then burst. Fix (js/world.js, Jade
+file, announced): glow spatial grid (27 buckets, identical
+result), per-column noise cache, interior colTop direct scan,
+nearest-first dirty priority (edited before new), budget-filled
+remeshes, pipelined data-build in leftover budget, fluid sim
+deferred off heavy mesh frames, meshMs/dirty diagnostics in
+stats. Starter kit village/descent-ready for fresh guests
+(stairs/slabs/ladders/torches/tools/apples in hotbar;
+table/chest/door/bed/water bucket in pack; saves untouched).
+Crafting: x10 bulk button capped by materials, immediate
+refresh (chips/disabled were stale), action bar not chat.
+Scaffold descent: sneak + look steeply down + place solid block
+with no face in reach lays a feet-level step ahead; aimed
+placement unchanged. Tests: loop130/test130.js ALL PASS —
+starter kit exact, bulk stairs 32 planks -> 5 crafts (+20
+stairs, UI refreshed/disabled), scaffold dirt placed stack
+64->63, 288-block teleport streaming settles (37 chunks, queue
++dirty drain, loadedRadius 3), 60-torch chunk remesh drains.
+Honest: SwiftShader proxy meshMs ~36ms is software-GL CPU, not
+phone; phone FPS/streaming verdict needed.
+
 # Voxemere 0.0.0.129 update report
 
 129 crowd perf/placement (Azure away, auto loop): character limbs
