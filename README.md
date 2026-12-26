@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.128**
+**Version 0.0.0.129**
 
 ## Play
 
@@ -15,6 +15,24 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.129
+
+Crowd perf root cause: each character limb was a 6-material box
+(~36 draw calls per player; 12 guests ≈ 430+ draws before mobs or
+terrain). Face textures now pack into one atlas per character —
+one draw per limb, accessories merged, flat boxes Lambert not PBR.
+Crowd shadow casters gate beyond 14 blocks (blob shadows carry
+distance, near shadows stay real; pixel-ratio floor unchanged, no
+potato mode). Multiplayer state sends on wall clock (capped-dt
+timer stretched to seconds at low FPS) at ~7/s in a crowd with
+snappier interpolation. Tap-to-place beats tap-to-punch when
+holding a block and aiming at a block (crowd building punched
+guests/sheep, stack never moved), placement failures now say why
+on the action bar, and respawn grace is 12s so spawn-tower
+descents stop killing. Remote LOD near/med/far, merged clouds, crowd mode (render
+distance 2, fewer lights/particles) and F3 diagnostics included.
+Headless proxy in loop129/test129.js; phone verdict needed.
 
 ## What's new in 0.0.0.128
 
