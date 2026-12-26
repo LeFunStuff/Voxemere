@@ -1,3 +1,17 @@
+## 0.0.0.152 — inventory span bug, interior placement, lava FPS
+
+- Drag cursor chip showed literal `<span class="bucket-badge">`
+  HTML (textContent + badge markup) — now plain emoji + name.
+- Interior/roof placements: entity-intersection test used an
+  inflated centre-distance box; now exact AABB overlap, so clear
+  cells beside your head/body accept blocks again.
+- Lava/sand FPS: glow-light scan shrunk and capped, fluid BFS
+  budget and sim radius capped.
+- Mobile dropping: Drop button beside Sort (held stack, else one
+  of selected hotbar item); Q still works.
+- Export chat now reports entry count/size and warns if the save
+  looks too small to contain player/inventory.
+
 ## 0.0.0.151 — menu panorama at spawn, roof placement
 
 - Menu panorama now stands at eye height on the validated world
