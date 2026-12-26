@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.124</title>
+<title>Voxemere 0.0.0.125</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1817,7 +1817,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.124</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.125</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1891,7 +1891,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.124</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.125</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1986,7 +1986,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.124 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.125 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2032,14 +2032,15 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.124';
+<script>window.__VOX_VERSION='0.0.0.125';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
  if(!j||!j.version||j.version===window.__VOX_VERSION)return;
  const k='vox-autoupdate-'+j.version;
- if(sessionStorage.getItem(k))return; sessionStorage.setItem(k,'1');
- const u=new URL(location.href);u.searchParams.set('v',j.version);location.replace(u.toString());
+ const n=Number(sessionStorage.getItem(k)||0);
+ if(n>=3)return; sessionStorage.setItem(k,String(n+1));
+ const u=new URL(location.href);u.searchParams.set('v',j.version+'-'+Date.now().toString(36));location.replace(u.toString());
 }).catch(()=>{})}catch(e){}</script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -2056,7 +2057,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.124';
+const VOXEMERE_VERSION = '0.0.0.125';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2081,7 +2082,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.02;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xbfe6ff, 40, 80); // hides chunk edge (render dist 4)
+scene.fog = new THREE.Fog(0xbfe6ff, 36, isTouchDevice ? 64 : 80); // hides chunk edge (render dist 4)
 
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 600) // near 0.05: no see-through-blocks at walls;
 
@@ -2274,7 +2275,7 @@ for (let i = 0; i < (isTouchDevice ? 5 : 8); i++) {
 let glowScanAt = 0;
 function updateGlowLights(now) {
   if (!started || !world?.getBlock) return;
-  if (now - glowScanAt > 600) {
+  if (now - glowScanAt > ((typeof remotePlayers !== 'undefined' && remotePlayers.size >= 6) ? 1500 : 600)) {
     glowScanAt = now;
     const found = [];
     const px = Math.floor(player.pos.x), py = Math.floor(player.pos.y), pz = Math.floor(player.pos.z);
@@ -5197,7 +5198,7 @@ const drops = [];
 // stack can only be taken once. Death gear is finally visible to —
 // and recoverable by — the other player.
 let dropSeq = 0;
-const dropIsMine = (d) => d.owner === myNetId();
+const dropIsMine = (d) => isMineId(d.owner);
 function dropPayload(d) {
   return { uid: d.uid, owner: d.owner, id: d.id, count: d.count,
     dur: d.dur ?? null, ench: d.ench || null, name: d.name || null,
@@ -5443,7 +5444,7 @@ function onRemoteDrop(p) {
   if (p.kind === 'batch') { for (const it of (Array.isArray(p.items) ? p.items.slice(0, 160) : [])) onRemoteDrop(it); return; }
   if (p.kind === 'pickup') {
     // Owner grants: validate the picker is actually near the drop.
-    if (p.owner !== myNetId() || !p.byId || p.byId === myNetId()) return;
+    if (!isMineId(p.owner) || !p.byId || p.byId === myNetId()) return;
     const d = drops.find((x) => x.uid === p.uid && dropIsMine(x));
     if (!d || d.age <= (d.pickupDelay ?? 0.4)) return;
     const remote = remotePlayers.get(p.byId);
@@ -5467,7 +5468,7 @@ function onRemoteDrop(p) {
         { dur, ench: p.ench || undefined, name: p.name || undefined, map: p.map || undefined, pickupDelay: 1.2 });
     return;
   }
-  if (!p.uid || !p.owner || p.owner === myNetId()) return;
+  if (!p.uid || !p.owner || isMineId(p.owner)) return;
   const existing = drops.find((x) => x.uid === p.uid);
   if (p.kind === 'remove') {
     if (existing && existing.owner === p.owner) removeDrop(existing, false);
@@ -5694,7 +5695,7 @@ let boatSeq = 0;
 const boatTombstones = new Map(); // id -> expiry (snapshot resurrection guard)
 let pendingBoatMount = null; // {id, at} mount-req awaiting owner grant
 const BOAT_CAP = 16;
-const boatIsMine = (b) => b.owner === myNetId();
+const boatIsMine = (b) => isMineId(b.owner);
 function boatKey() { return `vox-boats-${identityKey()}`; }
 function boatPayload(kind, b, extra = {}) {
   return { kind, id: b.id, owner: b.owner, rider: b.rider || null,
@@ -6485,6 +6486,20 @@ function placeBlock(repeat = false) {
       b === 38 || b === 152 || (b >= 95 && b <= 97) || (b >= 136 && b <= 141);
     const hit = currentTarget();
     let cell = hit ? { x: hit.x + hit.nx, y: hit.y + hit.ny, z: hit.z + hit.nz } : null;
+    { // Aiming at a fluid surface pours into the cell in front of it
+      // (Minecraft fluid raycast), not silently into the source.
+      const d = lookDir(), e = eyePos(); let prev = null;
+      for (let t = 0.2; t <= (creativeMode ? 5 : BLOCK_REACH); t += 0.05) {
+        const cx = Math.floor(e.x + d.x * t), cy = Math.floor(e.y + d.y * t), cz = Math.floor(e.z + d.z * t);
+        const b = world.getBlock(cx, cy, cz);
+        if ([16, 17, 20, 21].includes(b)) {
+          if (prev && pourable(world.getBlock(prev.x, prev.y, prev.z))) cell = prev;
+          break;
+        }
+        if (b && BLOCKS[b].solid) break;
+        prev = { x: cx, y: cy, z: cz };
+      }
+    }
     if (cell && world.getBlock(cell.x, cell.y, cell.z) === fluidId) {
       // Pouring into a source of the same fluid empties the bucket into
       // it (Minecraft) — it must not dump a second source at your feet.
@@ -7590,7 +7605,7 @@ function tradeLeft(sh, i) {
     // on both sides. The non-owner used to just report full stock
     // while its floor kept growing past max, wedging the trade
     // out-of-stock forever and allowing endless optimistic trades.
-    const mine = sh.owner === myNetId();
+    const mine = isMineId(sh.owner);
     sh.tradeUses = []; sh.tradeFloor = []; sh.restockAt = 0;
     if (mine) { sheepBroadcast('state', sh); saveVillagers(); }
   }
@@ -7613,7 +7628,7 @@ function doTrade(i) {
   let getEnch;
   if (t.get === 190) {
     getEnch = cleanEnch(190, sh.bookEnch) || undefined;
-    if (!getEnch && sh.owner === myNetId()) { // pre-0.0.0.103 librarian: roll once, keep it
+    if (!getEnch && isMineId(sh.owner)) { // pre-0.0.0.103 librarian: roll once, keep it
       sh.bookEnch = randomBookEnch(); getEnch = sh.bookEnch;
       sheepBroadcast('state', sh); saveVillagers();
     }
@@ -7633,7 +7648,7 @@ function doTrade(i) {
   const lvlAfter = villagerLevel(sh);
   sh.keep = true;
   if (!sh.restockAt) sh.restockAt = performance.now() + 180000;
-  if (sh.owner === myNetId()) sheepBroadcast('state', sh);
+  if (isMineId(sh.owner)) sheepBroadcast('state', sh);
   else {
     const seq = `${myNetId()}:${Date.now()}:${++tradeSeq}`;
     pendingTrades.set(seq, { id: sh.id, trade: i, creative: creativeMode, at: Date.now(), ench: getEnch });
@@ -8709,7 +8724,7 @@ function spawnSheep(x, y, z, opts = {}) {
     // for someone else's villager or the two screens would differ.
     bookEnch: profession === 'librarian'
       ? (cleanEnch(190, opts.bookEnch) ||
-         ((opts.owner || myNetId()) === myNetId() ? randomBookEnch() : null))
+         (isMineId(opts.owner || myNetId()) ? randomBookEnch() : null))
       : null,
     stateUntil: performance.now() + 1500 + Math.random() * 3000,
     graze: 0, phase: Math.random() * 6, hurtAt: 0, lastSeen: performance.now(),
@@ -8754,7 +8769,7 @@ function applyMobNameplate(sh) {
   sh.mesh.group.add(plate); sh.mesh.plate = plate;
 }
 function applyMobName(sh, name, actorId = myNetId()) {
-  if (!sh || !name || sh.owner !== myNetId()) return false;
+  if (!sh || !name || !isMineId(sh.owner)) return false;
   sh.customName = name; sh.keep = sh.keep || !MOB_TYPES[sh.type].hostile;
   applyMobNameplate(sh);
   voxAudio.play?.(MOB_TYPES[sh.type].voice);
@@ -8781,7 +8796,7 @@ function useNameTag() {
     inventory.slots[idx] = null;
     syncInv(); saveInventory(); renderHotbar(); renderInventory();
   }
-  if (sh.owner !== myNetId()) {
+  if (!isMineId(sh.owner)) {
     window.VoxHandles?.broadcast?.('mob', { kind: 'name', id: sh.id,
       owner: sh.owner, name, by: myUsername, byId: myNetId() });
     addChatMessage('Voxemere', `🏷️ Named the ${sh.type} “${name}” — it won't despawn now.`);
@@ -8826,7 +8841,7 @@ function feedAnimal(foodId) {
     return true; }
   if (!creativeMode) invAdd(foodId, -1);
   voxAudio.play?.(MOB_TYPES[sh.type].voice);
-  if (sh.owner !== myNetId()) { // owner applies it, XP/message route back
+  if (!isMineId(sh.owner)) { // owner applies it, XP/message route back
     window.VoxHandles?.broadcast?.('mob', { kind: 'feed', id: sh.id, owner: sh.owner, by: myUsername, byId: myNetId() });
     spawnHearts(sh.pos.x, sh.pos.y + 1, sh.pos.z);
     return true;
@@ -8864,8 +8879,8 @@ function removeSheep(sh) {
   sh.mesh.group.traverse((o) => { o.geometry?.dispose?.();
     o.material?.map?.dispose?.(); o.material?.dispose?.(); });
   sheepFlock.delete(sh.id);
-  if (sh.type === 'villager' && sh.keep && sh.owner === myNetId()) saveVillagers();
-  if (sh.customName && sh.type !== 'villager' && sh.owner === myNetId()) saveNamedMobs();
+  if (sh.type === 'villager' && sh.keep && isMineId(sh.owner)) saveVillagers();
+  if (sh.customName && sh.type !== 'villager' && isMineId(sh.owner)) saveNamedMobs();
   retryPendingMobs(); // freed flock space may fit a queued kept mob
 }
 function sheepBroadcast(kind, sh, extra = {}) {
@@ -8897,7 +8912,7 @@ function saveVillagers() {
   if (window.__voxImporting || !started) return; // menu-close guard (0.0.0.104)
   try {
     const mine = [...sheepFlock.values()]
-      .filter((sh) => sh.type === 'villager' && sh.keep && sh.owner === myNetId())
+      .filter((sh) => sh.type === 'villager' && sh.keep && isMineId(sh.owner))
       .map((sh) => ({ id: sh.id, profession: sh.profession, tradeXp: sh.tradeXp || 0,
         bookEnch: sh.bookEnch || null,
         customName: sh.customName || null,
@@ -8945,7 +8960,7 @@ function saveNamedMobs() {
   if (window.__voxImporting || !started) return; // menu-close guard (0.0.0.104)
   try {
     const mine = [...sheepFlock.values()]
-      .filter((sh) => sh.customName && sh.type !== 'villager' && sh.owner === myNetId())
+      .filter((sh) => sh.customName && sh.type !== 'villager' && isMineId(sh.owner))
       .map((sh) => ({ id: sh.id, type: sh.type, customName: sh.customName,
         hp: sh.hp, yaw: sh.yaw, baby: Boolean(sh.baby), sheared: Boolean(sh.sheared),
         growIn: sh.baby ? Math.max(0, sh.growAt - performance.now()) : 0,
@@ -9058,7 +9073,7 @@ function sheepSegHit(p0, p1, excludeId = null) {
 function damageSheep(sh, dmg, kb, byArrow = false, actorId = myNetId(), env = false, opts = {}) { // env: burn/lava/wet — no aggro (audit 0.0.0.87)
   if (!sh || !sheepFlock.has(sh.id) || !(dmg > 0)) return false;
   const looting = Math.max(0, Math.min(3, opts.looting || 0));
-  if (sh.owner !== myNetId()) { // owner simulates: ask them to apply it
+  if (!isMineId(sh.owner)) { // owner simulates: ask them to apply it
     window.VoxHandles?.broadcast?.('mob', { kind: 'damage', id: sh.id,
       owner: sh.owner, amount: dmg, kb, by: myUsername, byId: actorId, byArrow,
       looting, flame: Boolean(opts.flame),
@@ -9200,7 +9215,7 @@ function shearSheep() {
     addChatMessage('Voxemere', '🐑 Baby sheep can\'t be sheared yet.'); return; }
   if (sh.sheared) { voxAudio.play?.('error');
     addChatMessage('Voxemere', '🐑 That sheep is already shorn — its wool will regrow.'); return; }
-  if (sh.owner !== myNetId()) {
+  if (!isMineId(sh.owner)) {
     window.VoxHandles?.broadcast?.('mob', { kind: 'shear', id: sh.id, owner: sh.owner, by: myUsername, byId: myNetId() });
   } else applyShear(sh, myNetId());
   if (!creativeMode) wearHeldTool(1);
@@ -9451,7 +9466,7 @@ function updatePrimedTnt(dt) {
     const swell = left < 500 ? 1 + (500 - Math.max(0, left)) / 500 * 0.18 : 1;
     t.mesh.scale.setScalar(swell);
     if (left <= 0) {
-      const ownerHere = t.owner === myNetId() ||
+      const ownerHere = isMineId(t.owner) ||
         (typeof remotePlayers !== 'undefined' &&
          [...remotePlayers.values()].some((r) => r.id === t.owner));
       if (!ownerHere && left > -1500) continue; // grace: primer may just be lagging
@@ -9460,7 +9475,7 @@ function updatePrimedTnt(dt) {
       primedTnt.splice(i, 1);
       // Primer detonates; if they disconnected mid-fuse, a remaining
       // client takes over so the TNT isn't a silent dud.
-      if (t.owner === myNetId() || !ownerHere)
+      if (isMineId(t.owner) || !ownerHere)
         doExplosion(t.pos.x, t.pos.y + 0.5, t.pos.z, 4, 'TNT',
           { alwaysGrief: true, actorId: t.owner || null });
     }
@@ -9524,7 +9539,7 @@ function removeFallingBlock(f) {
   const i = fallingBlocks.indexOf(f); if (i < 0) return;
   fallingBlocks.splice(i, 1);
   scene.remove(f.mesh); // geometry/material are shared: keep them
-  if (f.owner === myNetId()) saveFallingSoon();
+  if (isMineId(f.owner)) saveFallingSoon();
 }
 // Convert every unsupported sand/gravel in the contiguous stack at
 // or above (x, fromY, z) into falling entities. Bottom-up: the
@@ -9629,7 +9644,7 @@ function landFallingBlock(f, surface) {
         Math.abs(player.pos.y - cellY) < 2 && !creativeMode)
       window.VoxGame?.damage?.(dmg, 'a falling anvil');
     for (const m of [...sheepFlock.values()])
-      if (m.owner === myNetId() && Math.floor(m.pos.x) === cx &&
+      if (isMineId(m.owner) && Math.floor(m.pos.x) === cx &&
           Math.floor(m.pos.z) === cz && Math.abs(m.pos.y - cellY) < 2)
         damageSheep(m, dmg, null, false, null, true);
   }
@@ -9647,7 +9662,7 @@ function updateFallingBlocks(dt) {
   for (const f of ordered) {
     if (!fallingBlocks.includes(f)) continue;
     f.age += dt;
-    const mine = f.owner === myNetId();
+    const mine = isMineId(f.owner);
     const ownerHere = mine || (typeof remotePlayers !== 'undefined' &&
       [...remotePlayers.values()].some((r) => r.id === f.owner));
     f.velY = Math.max(-38, f.velY - 24 * dt);
@@ -9683,7 +9698,7 @@ function saveFallingSoon() {
   if (fallingSaveTimer) return;
   fallingSaveTimer = setTimeout(() => { fallingSaveTimer = null;
     try { localStorage.setItem(FALLING_KEY, JSON.stringify(
-      fallingBlocks.filter((f) => f.owner === myNetId())
+      fallingBlocks.filter((f) => isMineId(f.owner))
         .map((f) => ({ block: f.block, x: f.pos.x, y: f.pos.y, z: f.pos.z }))));
     } catch {}
   }, 200);
@@ -9715,7 +9730,7 @@ window.VoxGravity = { check: applyGravityColumn,
     if (!p) return;
     if (p.kind === 'falling') {
       if (p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite) &&
-          GRAVITY_BLOCKS.has(p.block) && p.owner !== myNetId())
+          GRAVITY_BLOCKS.has(p.block) && !isMineId(p.owner))
         spawnFallingBlock(String(p.id || ''), p.block,
           p.pos.x, p.pos.y, p.pos.z, p.owner);
     } else if (p.kind === 'falling-land') {
@@ -9746,7 +9761,7 @@ function clearMobAggro(playerId) {
   const now = performance.now();
   if (playerId) mobGraceUntil.set(playerId, now + 4000);
   for (const sh of sheepFlock.values()) {
-    if (sh.owner !== myNetId()) continue;
+    if (!isMineId(sh.owner)) continue;
     sh.aggroUntil = 0;
     if (sh.state === 'chase' || sh.state === 'flee') {
       sh.state = 'idle'; sh.stateUntil = now + 1500;
@@ -9849,7 +9864,7 @@ function updateSheep(dt) {
   sheepSpawnTimer -= dt;
   if (started && sheepSpawnTimer <= 0) {
     sheepSpawnTimer = 6;
-    const owned = [...sheepFlock.values()].filter((s) => s.owner === myNetId()).length;
+    const owned = [...sheepFlock.values()].filter((s) => isMineId(s.owner)).length;
     const t = world?.timeOfDay?.() ?? 0.25;
     const daytime = t > 0.02 && t < 0.48;
     if (daytime && owned < 6 && sheepFlock.size < SHEEP_CAP) {
@@ -9878,7 +9893,7 @@ function updateSheep(dt) {
     const night = t >= 0.52 && t <= 0.98;
     const diff = window.VoxGame?.difficulty?.() || 'normal';
     const ownedZ = [...sheepFlock.values()]
-      .filter((s) => s.owner === myNetId() && MOB_TYPES[s.type].hostile).length;
+      .filter((s) => isMineId(s.owner) && MOB_TYPES[s.type].hostile).length;
     if (night && diff !== 'peaceful' && ownedZ < 4 && sheepFlock.size < SHEEP_CAP + 6) {
       for (let tries = 0; tries < 8; tries++) {
         const a = Math.random() * Math.PI * 2, r = 18 + Math.random() * 14;
@@ -9907,7 +9922,7 @@ function updateSheep(dt) {
   }
   sheepSyncTimer -= dt;
   const sync = sheepSyncTimer <= 0;
-  if (sync) sheepSyncTimer = 0.5; // owner flock state at 2/sec, one batched message
+  if (sync) sheepSyncTimer = (typeof remotePlayers !== 'undefined' && remotePlayers.size >= 6) ? 1 : 0.5;
   const flockSync = [];
   if (sync && now - (updateSheep.villagerSaveAt || 0) > 10000) {
     updateSheep.villagerSaveAt = now; retryPendingMobs();
@@ -9920,12 +9935,12 @@ function updateSheep(dt) {
       if (k >= 1) removeSheep(sh);
       continue; }
     const distP = Math.hypot(sh.pos.x - player.pos.x, sh.pos.z - player.pos.z);
-    if (sh.owner !== myNetId()) { // remote: interpolate, expire if owner vanished
+    if (!isMineId(sh.owner)) { // remote: interpolate, expire if owner vanished
       if (now - sh.lastSeen > 8000) { removeSheep(sh); continue; }
       const k = 1 - Math.exp(-8 * dt);
       sh.pos.lerp(sh.targetPos, k);
       sh.yaw += (((sh.targetYaw - sh.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * k;
-      if (distP < 48) animateSheep(sh, dt, now, sh.moving ? 1 : 0);
+      if (distP < 48 && (distP < 25 || (now / 50 | 0) % 3 === 0)) animateSheep(sh, dt, now, sh.moving ? 1 : 0);
       sh.mesh.group.visible = distP < 64;
       continue;
     }
@@ -9946,7 +9961,7 @@ function updateSheep(dt) {
           damageSheep(sh, 1, null, false, null, true); continue; }
       }
     }
-    if (sh.owner === myNetId() && (sh.flameUntil || 0) > now &&
+    if (isMineId(sh.owner) && (sh.flameUntil || 0) > now &&
         now - (sh.flameAt || 0) > 1000) { // Flame arrow burn (Minecraft)
       if (world?.isWater?.(sh.pos.x, sh.pos.y + 0.4, sh.pos.z) ||
           world?.oceanAt?.(sh.pos.x, sh.pos.y + 0.4, sh.pos.z)) sh.flameUntil = 0;
@@ -9954,7 +9969,7 @@ function updateSheep(dt) {
         spawnParticles(Math.floor(sh.pos.x), Math.floor(sh.pos.y + 1), Math.floor(sh.pos.z), 20);
         damageSheep(sh, 1, null, false, null, true); continue; }
     }
-    if (sh.owner === myNetId() && now - (sh.suffAt || 0) > 500) {
+    if (isMineId(sh.owner) && now - (sh.suffAt || 0) > 500) {
       // Suffocation (0.0.0.100): head inside a full opaque block —
       // falling sand buries mobs instead of snapping them on top.
       const headY = sh.pos.y + (MOB_TYPES[sh.type].hh || 1) *
@@ -10000,7 +10015,7 @@ function updateSheep(dt) {
         if (baby) { // cap full -> keep love, retry (audit 0.0.0.71)
           for (const parent of [sh, mate.o]) {
             spawnHearts(parent.pos.x, parent.pos.y + 1, parent.pos.z);
-            if (parent.owner === myNetId()) {
+            if (isMineId(parent.owner)) {
               parent.loveUntil = 0; parent.breedReadyAt = now + 300000;
               parent.state = 'idle'; parent.stateUntil = now + 3000;
               sheepBroadcast('state', parent);
@@ -10302,13 +10317,13 @@ function animateSheep(sh, dt, now, speed) {
     sh.mesh.wings[0].rotation.z = flap; sh.mesh.wings[1].rotation.z = -flap;
   }
   if (sh.type === 'creeper' && sh.mesh.mats) { // fuse flash + swell (Minecraft)
-    const fusing = sh.owner === myNetId() ? Boolean(sh.fuse) : Boolean(sh.fuseRemote);
+    const fusing = isMineId(sh.owner) ? Boolean(sh.fuse) : Boolean(sh.fuseRemote);
     const blink = fusing && Math.floor(now / 130) % 2 === 0;
     for (const m of sh.mesh.mats) m.emissive?.setHex(blink ? 0xdddddd : 0x000000);
     const swell = fusing ? Math.min(0.28, (now - (sh.fuseSeenAt || now)) / 1500 * 0.28) : 0;
     sh.mesh.group.scale.set(1+swell, 1+swell*0.55, 1+swell); // swelling xz>y
   }
-  const grazing = sh.owner === myNetId() && sh.state === 'graze';
+  const grazing = isMineId(sh.owner) && sh.state === 'graze';
   sh.graze += ((grazing ? 1 : 0) - sh.graze) * Math.min(1, dt * 4);
   if (sh.type !== 'spider')
     sh.mesh.head.rotation.x = sh.graze * (sh.type === 'chicken' ? 1.05 : 0.85) + Math.sin(now * 0.001 + sh.phase) * 0.04
@@ -10346,39 +10361,39 @@ window.VoxMobs = {
   name: (id, name) => { const sh = sheepFlock.get(id);
     const clean = cleanMobName(name);
     if (!sh || !clean) return false;
-    if (sh.owner !== myNetId()) {
+    if (!isMineId(sh.owner)) {
       window.VoxHandles?.broadcast?.('mob', { kind: 'name', id: sh.id, owner: sh.owner, name: clean, by: myUsername, byId: myNetId() });
       return true; }
     applyMobName(sh, clean, myNetId()); return true; },
   feed: (id) => { const sh = sheepFlock.get(id);
     if (!sh || !MOB_TYPES[sh.type].breedFoods.length) return false;
-    if (sh.owner !== myNetId()) {
+    if (!isMineId(sh.owner)) {
       window.VoxHandles?.broadcast?.('mob', { kind: 'feed', id: sh.id, owner: sh.owner, by: myUsername, byId: myNetId() });
       return true; }
     applyFeed(sh, myNetId()); return true; },
   growUp: (id) => { const sh = sheepFlock.get(id);
-    if (!sh || !sh.baby || sh.owner !== myNetId()) return false;
+    if (!sh || !sh.baby || !isMineId(sh.owner)) return false;
     sh.growAt = performance.now() - 1; return true; },
   layEgg: (id) => { const sh = sheepFlock.get(id);
-    if (!sh || sh.type !== 'chicken' || sh.owner !== myNetId()) return false;
+    if (!sh || sh.type !== 'chicken' || !isMineId(sh.owner)) return false;
     sh.eggAt = 0; return true; },
   damage: (id, dmg) => { const sh = sheepFlock.get(id); return sh ? damageSheep(sh, dmg, null) : false; },
   shear: (id) => { const sh = sheepFlock.get(id);
     if (!sh || sh.type !== 'sheep' || sh.sheared) return false;
-    if (sh.owner !== myNetId()) { // owner applies it, loot routes back
+    if (!isMineId(sh.owner)) { // owner applies it, loot routes back
       window.VoxHandles?.broadcast?.('mob', { kind: 'shear', id: sh.id, owner: sh.owner, by: myUsername, byId: myNetId() });
       return true; }
     applyShear(sh, myNetId()); return true; },
   onRemote: (p) => {
     if (p?.kind === 'flock' && Array.isArray(p.sheep)) {
       for (const entry of p.sheep.slice(0, 24))
-        if (entry && entry.owner !== myNetId()) window.VoxMobs.onRemote({ kind: 'state', ...entry });
+        if (entry && !isMineId(entry.owner)) window.VoxMobs.onRemote({ kind: 'state', ...entry });
       return;
     }
-    if (!p?.id || p.owner === myNetId()) {
+    if (!p?.id || isMineId(p.owner)) {
       // Requests addressed to sheep I own:
       const mine = p?.id ? sheepFlock.get(p.id) : null;
-      if (mine && mine.owner === myNetId()) {
+      if (mine && isMineId(mine.owner)) {
         if (p.kind === 'damage') damageSheep(mine, Math.min(20, p.amount || 0),
           (p.kb && [p.kb.x, p.kb.z].every(Number.isFinite)) ? p.kb : null,
           Boolean(p.byArrow), p.byId || null, false,
@@ -10491,7 +10506,7 @@ window.VoxMobs = {
       return;
     }
     if (p.kind === 'tnt') { // remote primed TNT: render the fuse entity; owner detonates
-      if (p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite) && p.owner !== myNetId()) {
+      if (p.pos && [p.pos.x, p.pos.y, p.pos.z].every(Number.isFinite) && !isMineId(p.owner)) {
         // Same hop + same fuse end as the primer (0.0.0.80), so the
         // entity rests where it will actually detonate.
         const left = Number.isFinite(p.fuseEndsAt)
@@ -11083,7 +11098,13 @@ let guestInstanceId = (() => { try {
 let guestId = guestAccountId + ':' + guestInstanceId;
 const guestName = 'Guest-' + guestInstanceId.replace(/[^a-z0-9]/gi, '').slice(-6);
 const guestStoreId = guestId; // per-instance stores: inventory/score never shared
-const myNetId = () => (!playAsGuest && currentUser?.id) || guestId;
+// 0.0.0.125 per-tab net id even when signed in: two Crimson tabs
+// shared one presence key/state id and kept evicting each other.
+const myNetId = () => (!playAsGuest && currentUser?.id)
+  ? currentUser.id + ':' + guestInstanceId : guestId;
+const isMineId = (id) => !!id && (id === myNetId() ||
+  (!playAsGuest && !!currentUser?.id &&
+   (id === currentUser.id || String(id).startsWith(currentUser.id + ':'))));
 document.getElementById('guest-btn')?.addEventListener('click', () => { playAsGuest = true; start(); });
 async function toggleFullscreen() {
   try {
@@ -11545,7 +11566,7 @@ for (const ev of ['pointerup', 'pointercancel']) {
     if (wasShield) { stopShieldBlock('touch'); return; }
     if (wasTap && started && !inventoryOpen) {
       const hid = inventory.hotbar[inventory.selected];
-      const useItem = FOOD_VALUES[hid] || [18, 59, 61, 80, 81, 87, 88, 116, 130, 148, 160, 196, 205].includes(hid) || (hid >= 90 && hid <= 94) || armourInfo(hid)
+      const useItem = FOOD_VALUES[hid] || [18, 19, 22, 23, 59, 61, 80, 81, 87, 88, 116, 128, 130, 148, 160, 196, 205].includes(hid) || (hid >= 90 && hid <= 94) || armourInfo(hid)
         || (!mainHandHasUse(hid) && offhandUsableId(inventory.offhand?.id)) // tap uses offhand torch/food, don't punch
         || raycastSheep(4.5)?.sheep?.type === 'villager'; // tap a villager: trade, don't punch
       if (useItem) placeBlock();
@@ -12132,6 +12153,7 @@ let joinedWorld = false;
 window.VoxLoading?.set(72, 'Generating terrain…');
 world = createWorld({
   scene, camera, renderer,
+  renderDistance: isTouchDevice ? 3 : 4, // 125: phone chunk budget for 60fps crowds
   fancyLeaves: (() => { try { return localStorage.getItem('vox-fancy') !== '0'; } catch { return true; } })(),
   atlasUrl: window.__voxPackUrl || ATLAS_HYPERREAL_DATA_URL,
   lights: { sun, hemi },
@@ -12312,7 +12334,7 @@ window.VoxHandles = {
   avatar: () => myAvatar,
   audio: voxAudio,
   world,
-  inventory, invAdd, invCount, selectSlot, toggleInventory, swapHands,
+  inventory, invAdd, invCount, selectSlot, toggleInventory, swapHands, placeBlock, currentTarget,
   armourPoints, equipHeldArmour, cleanArmour,
   addChatMessage: (...a) => addChatMessage(...a),
   sendChat: (text) => {
@@ -12333,7 +12355,7 @@ window.VoxHandles = {
     spawnProtectUntil = performance.now() + 5000;
     player.peakY = player.pos.y;
   },
-  isSpawnProtected: spawnProtected, placeBlock, mineBlock,
+  isSpawnProtected: spawnProtected, placeBlock, currentTarget, mineBlock,
   air: () => player.air ?? 15, burning: () => player.burning || 0,
   onLadder: () => Boolean(player.onLadder), furnaceNear,
 };
@@ -12708,6 +12730,29 @@ const chatInput = document.getElementById('chat-input');
 
 let broadcastTimer = 0;
 const remotePlayers = new Map();
+// 0.0.0.125 multiplayer churn: background/throttled tabs stop rAF, so
+// state packets pause; a 6s timeout then announced left+joined for
+// people who never left. Keep a grace window and remember recent ids
+// so reconnects/reappears are silent.
+const REMOTE_STALE_MS = 15000, REMOTE_LEAVE_GRACE_MS = 20000, REMOTE_RECENT_MS = 120000;
+const recentRemoteSeen = new Map(); // id -> {username, at}
+const pendingRemoteLeave = new Map(); // id -> timer
+let joinInFlight = null, joinGeneration = 0, reconnectTimer = 0, reconnectDelay = 2000;
+let worldSyncNonce = 0, worldSyncAnsweredAt = 0;
+const pendingSyncAnswers = new Map(); // to -> {nonce, timer}
+function cancelPendingRemoteLeave(id) {
+  const t = pendingRemoteLeave.get(id);
+  if (t) { clearTimeout(t); pendingRemoteLeave.delete(id); }
+}
+function scheduleRemoteLeave(id) {
+  if (!remotePlayers.has(id) || pendingRemoteLeave.has(id)) return;
+  pendingRemoteLeave.set(id, setTimeout(() => {
+    pendingRemoteLeave.delete(id);
+    const r = remotePlayers.get(id);
+    if (r && performance.now() - r.lastSeen >= REMOTE_LEAVE_GRACE_MS - 500)
+      removeRemotePlayer(id);
+  }, REMOTE_LEAVE_GRACE_MS));
+}
 
 function setAuthStatus(message) { authStatus.textContent = message; }
 
@@ -12943,7 +12988,7 @@ function addChatMessage(username, text) {
 let onlinePanelAt = 0;
 function updateOnlinePanel(force = false) {
   const now = performance.now();
-  if (!force && now - onlinePanelAt < (remotePlayers.size >= 6 ? 1000 : 500)) return;
+  if (!force && now - onlinePanelAt < (remotePlayers.size >= 6 ? 2000 : 500)) return;
   onlinePanelAt = now;
   const names = [myUsername, ...[...remotePlayers.values()].map((r) => r.username)];
   onlineCount.textContent = joinedWorld ? `Online (${names.length})` : 'Offline';
@@ -12959,6 +13004,9 @@ function updateOnlinePanel(force = false) {
     ...[...remotePlayers.values()].map(r=>({username:r.username,health:r.health,
       ping:r.ping,locatorColour:r.locatorColour,team:r.team,
       score:listObj ? G?.objectiveScore?.(r, listObj) : null}))];
+  const _sig = rows.map((r) => [r.username, r.health, r.ping, r.team, r.score].join(':')).join('|');
+  if (!force && updateOnlinePanel._sig === _sig) return;
+  updateOnlinePanel._sig = _sig;
   onlineList.replaceChildren(...rows.map((r) => {
     const li = document.createElement('li');
     li.innerHTML=`<span style="display:inline-block;width:9px;height:9px;margin-right:6px;border:1px solid #000;background:${typeof locatorColourFor==='function'?locatorColourFor(r.username,r.locatorColour):'#fff'}"></span>`;
@@ -12976,6 +13024,7 @@ function updateOnlinePanel(force = false) {
 }
 
 function ensureRemotePlayer(state) {
+  cancelPendingRemoteLeave(state.id);
   let remote = remotePlayers.get(state.id);
   if (!remote) {
     const character = makeCharacter(state.avatar);
@@ -12996,22 +13045,37 @@ function ensureRemotePlayer(state) {
     };
     remotePlayers.set(state.id, remote);
     updateOnlinePanel(true);
-    if(joinedWorld && performance.now()-(window.__voxJoinedAt||0) > 4000)
+    const _recent = recentRemoteSeen.get(state.id);
+    const _reconnect = _recent && performance.now() - _recent.at < REMOTE_RECENT_MS;
+    recentRemoteSeen.set(state.id, { username: remote.username, at: performance.now() });
+    if (joinedWorld && !_reconnect &&
+        performance.now() - (window.__voxJoinedAt || 0) > 8000)
       addChatMessage('Voxemere', `${remote.username} joined the world.`);
   }
   return remote;
 }
 
 function removeRemotePlayer(id, quiet) {
+  cancelPendingRemoteLeave(id);
   const remote = remotePlayers.get(id);
   if (!remote) return;
-  if(!quiet && joinedWorld) addChatMessage('Voxemere', `${remote.username} left the world.`);
+  recentRemoteSeen.set(id, { username: remote.username, at: performance.now() });
+  if (!quiet && joinedWorld) addChatMessage('Voxemere', `${remote.username} left the world.`);
   disposeCharacter(remote.character);
   remotePlayers.delete(id);
   updateOnlinePanel();
 }
 
-async function joinWorld() {
+function joinWorld() {
+  // Single-flight: error statuses used to schedule overlapping joins
+  // that each created a channel (duplicate presence/broadcasts).
+  if (joinInFlight) return joinInFlight;
+  if (joinedWorld && worldChannel) return Promise.resolve();
+  joinInFlight = joinWorldOnce().catch((e) => console.warn('joinWorld', e))
+    .finally(() => { joinInFlight = null; });
+  return joinInFlight;
+}
+async function joinWorldOnce() {
   if (!supabaseClient || joinedWorld) return;
   // Guests are local-only (0.0.0.116, Azure's call): no anonymous
   // sign-in, nothing guest is saved to Supabase. Guests join over
@@ -13023,14 +13087,21 @@ async function joinWorld() {
   // exclude it), so it never writes the database either.
   if (!playAsGuest && !isAccountUser()) return;
   if (!playAsGuest) await saveProfile();
-  worldChannel = supabaseClient.channel('voxemere-world', {
-    config: { presence: { key: myNetId() }, broadcast: { self: false } }
+  if (worldChannel) { // never leave a zombie channel subscribed
+    const old = worldChannel; worldChannel = null;
+    try { await supabaseClient.removeChannel(old); } catch {}
+  }
+  const gen = ++joinGeneration;
+  const channel = supabaseClient.channel('voxemere-world', {
+    config: { presence: { key: myNetId() }, broadcast: { self: false, ack: false } }
   });
-  worldChannel
-    .on('broadcast', { event: 'state' }, ({ payload }) => {
+  worldChannel = channel;
+  const live = () => channel === worldChannel && gen === joinGeneration;
+  channel
+    .on('broadcast', { event: 'state' }, ({ payload }) => { if (!live()) return;
       if (!payload || payload.id === myNetId()) return;
       const remote = ensureRemotePlayer(payload);
-      if (payload.avatar && JSON.stringify(payload.avatar) !== JSON.stringify(remote.avatar)) {
+      if (payload.avatar && payload.avatarSig !== remote.avatarSig) {
         const pos = remote.character.group.position.clone();
         const plate = remote.plate;
         disposeCharacter(remote.character);
@@ -13040,9 +13111,14 @@ async function joinWorld() {
         remote.character.group.position.copy(pos);
         remote.character.group.add(plate);
         scene.add(remote.character.group);
-        remote.avatar = payload.avatar;
+        remote.avatar = payload.avatar; remote.avatarSig = payload.avatarSig;
       }
       remote.username = payload.username || remote.username;
+      if (payload.ver && payload.ver !== VOXEMERE_VERSION && remote._verWarned !== payload.ver) {
+        remote._verWarned = payload.ver;
+        addChatMessage('Voxemere', `${remote.username} is on ${payload.ver} (you: ${VOXEMERE_VERSION}) — they will auto-update.`);
+      }
+      remote.ver = payload.ver || remote.ver;
       if (payload.gamemode) remote.gamemode = payload.gamemode;
       // Selector meta (0.0.0.108): tags/team/scores/level for
       // @a[tag=…], @a[team=…], @a[scores={…}], @a[level=…].
@@ -13072,7 +13148,8 @@ async function joinWorld() {
         sum + ((Number.isInteger(id) && BLOCKS[id]?.armour?.slot === slot)
           ? BLOCKS[id].armour.points : 0), 0);
       remote.locatorColour=payload.locatorColour||remote.locatorColour; remote.health = payload.health ?? remote.health; remote.ping = payload.ping ?? remote.ping;
-      refreshRemotePlate(remote);
+      const _plateKey = [remote.username, remote.team, remote.health].join('|');
+      if (remote._plateKey !== _plateKey) { remote._plateKey = _plateKey; refreshRemotePlate(remote); }
       updateOnlinePanel(); // throttled inside
       if(payload.swingSeq!==undefined&&payload.swingSeq!==remote.swingSeq){remote.swingSeq=payload.swingSeq;triggerSwing(remote.character);}
       if(payload.hurtSeq!==undefined&&payload.hurtSeq!==remote.hurtSeq){remote.hurtSeq=payload.hurtSeq;triggerHurt(remote.character);}
@@ -13094,24 +13171,24 @@ async function joinWorld() {
       }
       remote.lastSeen = performance.now();
     })
-    .on('broadcast', { event: 'chat' }, ({ payload }) => {
+    .on('broadcast', { event: 'chat' }, ({ payload }) => { if (!live()) return;
       if (payload?.username && payload?.text) {
         addChatMessage(payload.username, payload.text);
         voxAudio.play?.('chat');
         window.VoxGame?.onChat?.(payload);
       }
     })
-    .on('broadcast', { event: 'block' }, ({ payload }) => {
+    .on('broadcast', { event: 'block' }, ({ payload }) => { if (!live()) return;
       if (payload && Number.isFinite(payload.x)){ world?.applyRemoteEdit?.(payload);
         blockPop(payload.x,payload.y,payload.z,payload.b!==0&&payload.block!==0); }
     })
-    .on('broadcast', { event: 'fill' }, ({ payload }) => {
+    .on('broadcast', { event: 'fill' }, ({ payload }) => { if (!live()) return;
       if (payload) world?.applyRemoteFill?.(payload);
     })
-    .on('broadcast', { event: 'blocks' }, ({ payload }) => {
+    .on('broadcast', { event: 'blocks' }, ({ payload }) => { if (!live()) return;
       if (payload) world?.applyRemoteBlocks?.(payload);
     })
-    .on('broadcast', { event: 'arrow' }, ({ payload }) => {
+    .on('broadcast', { event: 'arrow' }, ({ payload }) => { if (!live()) return;
       // Remote arrow flight (visual only — shooter owns damage/pickup).
       const p = payload?.pos, v = payload?.vel;
       if ([p?.x, p?.y, p?.z, v?.x, v?.y, v?.z].every(Number.isFinite) &&
@@ -13121,13 +13198,13 @@ async function joinWorld() {
                    Math.max(0, Math.min(1, payload.power || 0)),
                    { remote: true, pickup: false });
     })
-    .on('broadcast', { event: 'damage' }, ({ payload }) => {
+    .on('broadcast', { event: 'damage' }, ({ payload }) => { if (!live()) return;
       // No creative early-return: game.js already guards self-damage in
       // creative, and other players' hurt flashes should still show.
       const victim = findRemotePlayer(payload?.target, null);
       if (victim) triggerHurt(victim.character);
       window.VoxGame?.handleRemoteEvent?.('damage', payload); })
-    .on('broadcast', { event: 'death' }, ({ payload }) => {
+    .on('broadcast', { event: 'death' }, ({ payload }) => { if (!live()) return;
       // Broadcast is self:false — a death naming my username is a
       // namesake's, never mine (local death hides via onDeath hook).
       // Id-first lookup (0.0.0.111).
@@ -13139,7 +13216,7 @@ async function joinWorld() {
       if(victim && !(Number.isFinite(payload?.deathSeq) && payload.deathSeq < (victim.deathSeq||0))){
         victim.dead=true; victim.deathSeq=Math.max(victim.deathSeq||0, payload?.deathSeq||0); killCharacter(victim.character); clearMobAggro(victim.id); }
       window.VoxGame?.handleRemoteEvent?.('death', payload); })
-    .on('broadcast', { event: 'respawn' }, ({ payload }) => {
+    .on('broadcast', { event: 'respawn' }, ({ payload }) => { if (!live()) return;
       const who=payload?.who||payload?.username||payload?.target;
       const victim=findRemotePlayer(payload?.id, who);
       if(victim && payload?.pos && !(Number.isFinite(payload?.deathSeq) && payload.deathSeq < (victim.deathSeq||0))){
@@ -13150,7 +13227,7 @@ async function joinWorld() {
       // No pos in payload: stay hidden until the next state packet
       // (dead:false, newer deathSeq) snaps us to the respawn point.
       window.VoxGame?.handleRemoteEvent?.('respawn', payload); })
-    .on('broadcast', { event: 'emote' }, ({ payload }) => {
+    .on('broadcast', { event: 'emote' }, ({ payload }) => { if (!live()) return;
       const who=payload?.who||payload?.username;
       const actor=findRemotePlayer(payload?.id, who);
       if(actor&&payload?.emote) triggerEmote(actor.character,payload.emote);
@@ -13161,17 +13238,33 @@ async function joinWorld() {
     .on('broadcast', { event: 'chest' }, ({ payload }) => window.VoxChest?.onRemote?.(payload))
     // Join handshake (0.0.0.79): a joiner asks for the shared world
     // settings + chest snapshot; peers answer, newest revision wins.
-    .on('broadcast', { event: 'world-sync-request' }, ({ payload }) => {
+    .on('broadcast', { event: 'world-sync-request' }, ({ payload }) => { if (!live()) return;
       if (!payload?.from || payload.from === myNetId()) return;
-      worldChannel.send({ type: 'broadcast', event: 'world-sync',
-        payload: { to: payload.from,
-          settings: window.VoxGame?.worldSettings?.() || null,
-          chests: window.VoxChest?.snapshot?.() || [],
-          drops: window.VoxDrops?.snapshot?.() || [],
-          boats: window.VoxBoats?.snapshot?.() || [] } });
+      // One responder only: every peer used to broadcast a full
+      // chest/drop/boat snapshot per join (and again on the retry).
+      // Deterministic jitter + cancel when another answer is heard.
+      if (pendingSyncAnswers.has(payload.from)) return;
+      let h = 0; const seed = String(myNetId()) + ':' + (payload.nonce || '');
+      for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+      const timer = setTimeout(() => {
+        pendingSyncAnswers.delete(payload.from);
+        if (!live() || !joinedWorld) return;
+        channel.send({ type: 'broadcast', event: 'world-sync',
+          payload: { to: payload.from, nonce: payload.nonce,
+            settings: window.VoxGame?.worldSettings?.() || null,
+            chests: window.VoxChest?.snapshot?.() || [],
+            drops: window.VoxDrops?.snapshot?.() || [],
+            boats: window.VoxBoats?.snapshot?.() || [] } });
+      }, 120 + (h % 900));
+      pendingSyncAnswers.set(payload.from, { nonce: payload.nonce, timer });
     })
-    .on('broadcast', { event: 'world-sync' }, ({ payload }) => {
-      if (!payload || payload.to !== myNetId()) return;
+    .on('broadcast', { event: 'world-sync' }, ({ payload }) => { if (!live()) return;
+      if (!payload) return;
+      const _pend = pendingSyncAnswers.get(payload.to);
+      if (_pend && _pend.nonce === payload.nonce) {
+        clearTimeout(_pend.timer); pendingSyncAnswers.delete(payload.to); }
+      if (payload.to !== myNetId()) return;
+      worldSyncAnsweredAt = performance.now();
       if (payload.settings) window.VoxGame?.applyWorldSettings?.(payload.settings);
       if (payload.chests) window.VoxChest?.applySnapshot?.(payload.chests);
       if (payload.drops) window.VoxDrops?.applySnapshot?.(payload.drops);
@@ -13181,7 +13274,7 @@ async function joinWorld() {
     .on('broadcast', { event: 'falling' }, ({ payload }) => window.VoxGravity?.onRemote?.(payload))
     .on('broadcast', { event: 'drop' }, ({ payload }) => window.VoxDrops?.onRemote?.(payload))
     .on('broadcast', { event: 'boat' }, ({ payload }) => window.VoxBoats?.onRemote?.(payload))
-    .on('broadcast', { event: 'projectile' }, ({ payload }) => {
+    .on('broadcast', { event: 'projectile' }, ({ payload }) => { if (!live()) return;
       // Thrown egg/pearl flight (0.0.0.104): visual only — the
       // thrower owns hatching/teleporting, like arrows.
       const p = payload?.pos, v = payload?.vel;
@@ -13194,49 +13287,67 @@ async function joinWorld() {
     })
     .on('broadcast', { event: 'tell' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('tell', payload))
     .on('broadcast', { event: 'command-effect' }, ({ payload }) => window.VoxGame?.handleRemoteEvent?.('command-effect', payload))
-    .on('broadcast', { event: 'vox-ping' }, ({ payload }) => {
+    .on('broadcast', { event: 'vox-ping' }, ({ payload }) => { if (!live()) return;
       if(payload?.from && payload.from!==myNetId())
-        worldChannel.send({type:'broadcast',event:'vox-pong',payload:{to:payload.from,t:payload.t}}); })
-    .on('broadcast', { event: 'vox-pong' }, ({ payload }) => {
+        setTimeout(() => { if (live()) channel.send({type:'broadcast',event:'vox-pong',payload:{to:payload.from,t:payload.t}}); }, Math.random() * 250); })
+    .on('broadcast', { event: 'vox-pong' }, ({ payload }) => { if (!live()) return;
       if(payload?.to===myNetId() && payload.t)
         window.__voxPing = Math.max(1, Math.round((performance.now()-payload.t)/2)); })
-    .on('presence', { event: 'leave' }, ({ leftPresences }) => {
-      for (const presence of leftPresences || []) removeRemotePlayer(presence.key);
+    .on('presence', { event: 'leave' }, ({ leftPresences }) => { if (!live()) return;
+      for (const presence of leftPresences || []) scheduleRemoteLeave(presence.key);
+    })
+    .on('presence', { event: 'sync' }, () => { if (!live()) return;
+      try { for (const k of Object.keys(channel.presenceState()))
+        cancelPendingRemoteLeave(k); } catch {}
     });
   await new Promise((resolve) => {
-    let everSubscribed = false;
-    worldChannel.subscribe(async (status) => {
+    let everSubscribed = false, settled = false;
+    const done = () => { if (!settled) { settled = true; resolve(); } };
+    channel.subscribe(async (status) => {
+      if (!live()) { done(); return; }
       if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-        // Established sessions recover too (0.0.0.80): previously only
-        // a never-joined client retried, and CLOSED was unhandled, so
-        // a dropped socket silently ended multiplayer until reload.
-        if (everSubscribed && joinedWorld)
+        if (everSubscribed && joinedWorld && !reconnectTimer)
           addChatMessage('Voxemere', 'Multiplayer connection hiccup — reconnecting…');
         joinedWorld = false;
-        setTimeout(() => { if (!joinedWorld) { worldChannel = null; joinWorld(); } }, 3000);
-        resolve(); return; }
+        clearInterval(window.__voxPingTimer);
+        if (!reconnectTimer) {
+          const wait = reconnectDelay + Math.random() * 1000;
+          reconnectDelay = Math.min(15000, reconnectDelay * 2);
+          reconnectTimer = setTimeout(async () => {
+            reconnectTimer = 0;
+            if (worldChannel === channel) {
+              worldChannel = null;
+              try { await supabaseClient.removeChannel(channel); } catch {}
+            }
+            if (!joinedWorld) joinWorld();
+          }, wait);
+        }
+        done(); return; }
       if (status === 'SUBSCRIBED') {
-        const reconnected = everSubscribed;
+        if (channel._voxSubscribed) { done(); return; }
+        channel._voxSubscribed = true;
+        const reconnected = everSubscribed || joinGeneration > 1;
         everSubscribed = true;
+        reconnectDelay = 2000;
         joinedWorld = true;
         document.body.classList.add('multiplayer');
         onlinePanel.classList.remove('hidden');
-        await worldChannel.track({ username: myUsername, avatar: myAvatar, locatorColour: window.VoxLocatorColour?.get() });
+        try { await channel.track({ username: myUsername, locatorColour: window.VoxLocatorColour?.get() }); } catch {}
         updateOnlinePanel(true);
-        window.__voxJoinedAt=performance.now();
-        addChatMessage('Voxemere', reconnected ? 'Reconnected to the world.' : 'You joined the world.');
-        // Ask peers for shared settings/chests (0.0.0.79); retry once
-        // in case the first request raced another join. On reconnect,
-        // also refetch block edits missed while the socket was down.
-        const askSync = () => { if (joinedWorld && worldChannel)
-          worldChannel.send({ type: 'broadcast', event: 'world-sync-request',
-            payload: { from: myNetId() } }); };
-        askSync(); setTimeout(askSync, 2500);
+        if (!window.__voxJoinedAt || !reconnected) window.__voxJoinedAt = performance.now();
+        if (!reconnected) addChatMessage('Voxemere', 'You joined the world.');
+        const nonce = ++worldSyncNonce;
+        worldSyncAnsweredAt = 0;
+        const askSync = () => { if (joinedWorld && live() && !worldSyncAnsweredAt)
+          channel.send({ type: 'broadcast', event: 'world-sync-request',
+            payload: { from: myNetId(), nonce } }); };
+        askSync(); setTimeout(askSync, 3500);
         if (reconnected) world.resync?.();
+        sendState(true);
         clearInterval(window.__voxPingTimer);
-        window.__voxPingTimer = setInterval(()=>{ if(joinedWorld&&worldChannel)
-          worldChannel.send({type:'broadcast',event:'vox-ping',payload:{from:myNetId(),t:performance.now()}}); },5000);
-        resolve();
+        window.__voxPingTimer = setInterval(()=>{ if(joinedWorld&&live())
+          channel.send({type:'broadcast',event:'vox-ping',payload:{from:myNetId(),t:performance.now()}}); }, 15000 + Math.random() * 3000);
+        done();
       }
     });
   });
@@ -13249,15 +13360,19 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && joinedWorld) world.resync?.();
 });
 async function leaveWorld() {
+  joinGeneration++;
+  clearTimeout(reconnectTimer); reconnectTimer = 0;
+  for (const { timer } of pendingSyncAnswers.values()) clearTimeout(timer);
+  pendingSyncAnswers.clear();
   if (worldChannel) {
-    await supabaseClient.removeChannel(worldChannel);
-    worldChannel = null;
+    const ch = worldChannel; worldChannel = null;
+    try { await supabaseClient.removeChannel(ch); } catch {}
   }
   joinedWorld = false;
   clearInterval(window.__voxPingTimer);
   document.body.classList.remove('multiplayer');
   onlinePanel.classList.add('hidden');
-  for (const id of [...remotePlayers.keys()]) removeRemotePlayer(id);
+  for (const id of [...remotePlayers.keys()]) removeRemotePlayer(id, true);
 }
 
 chatForm.addEventListener('submit', async (e) => {
@@ -13341,12 +13456,71 @@ chatForm.addEventListener('submit', async (e) => {
 });
 chatInput.addEventListener('keydown', (e) => e.stopPropagation());
 
+// State send extracted so a timer heartbeat can run it even when rAF
+// is throttled/paused in a background tab (the join/leave churn).
+function sendState(forceAvatar = false, speed = Math.hypot(player.vel.x, player.vel.z)) {
+  if (!joinedWorld || !worldChannel) return;
+  const now = performance.now();
+  updateMultiplayer.lastPos = (updateMultiplayer.lastPos || new THREE.Vector3()).copy(player.pos);
+  updateMultiplayer.lastFacing = player.facing;
+  updateMultiplayer.lastSentAt = now;
+  updateMultiplayer.sentOnce = true;
+  const avatarSig = [myAvatar?.name, myAvatar?.top, myAvatar?.legs, myAvatar?.accent,
+    myAvatar?.skin, myAvatar?.hair, myAvatar?.accessory].join('|');
+  const sendAvatar = forceAvatar || avatarSig !== sendState._avatarSig ||
+    !sendState._avAt || now - sendState._avAt > 30000;
+  if (sendAvatar) { sendState._avAt = now; sendState._avatarSig = avatarSig; }
+  let meta = {};
+  if (!sendState._metaAt || now - sendState._metaAt > 2000) {
+    sendState._metaAt = now; meta = window.VoxGame?.meta?.() || {};
+    const msig = JSON.stringify(meta);
+    if (msig === sendState._metaSig && now - (sendState._metaSentAt || 0) < 10000) meta = {};
+    else { sendState._metaSig = msig; sendState._metaSentAt = now; }
+  }
+  worldChannel.send({
+    type: 'broadcast', event: 'state',
+    payload: {
+      id: myNetId(), username: myUsername, avatarSig, ver: VOXEMERE_VERSION,
+      ...(sendAvatar ? { avatar: myAvatar } : {}),
+      locatorColour: window.VoxLocatorColour?.get(),
+      pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z },
+      facing: player.facing, speed, grounded: player.grounded,
+      crouching, flying, velY: player.vel.y, swimming: Boolean(player.inWater),
+      sitting: Boolean(player.ridingBoat), pitch: player.pitch,
+      heldId: inventory.hotbar[inventory.selected] || 0,
+      offhandId: inventory.offhand?.id || 0, blocking: shieldRaised(),
+      blockingHand: shieldBlock.hand, sleeping: Boolean(window.VoxSleep?.isSleeping?.()),
+      armour: inventory.armour.map((s) => s?.id || 0),
+      dead: Boolean(window.VoxGame?.isDead?.() ?? localCharacter.anim.dead),
+      deathSeq: window.VoxGame?.deathSeq?.() ?? 0,
+      swingSeq: localCharacter.anim.swingSeq || 0, hurtSeq: localCharacter.anim.hurtSeq || 0,
+      emote: localCharacter.anim.emote, emoteSeq: localCharacter.anim.emoteSeq || 0,
+      health: window.VoxGame?.health?.() ?? null,
+      hunger: window.VoxGame?.hunger?.() ?? null,
+      ping: window.__voxPing ?? null, creative: creativeMode,
+      gamemode: window.VoxGame?.gamemode?.() || (creativeMode ? 'creative' : 'survival'),
+      ...meta
+    }
+  });
+}
+setInterval(() => { // heartbeat independent of rAF
+  if (joinedWorld && performance.now() - (updateMultiplayer.lastSentAt || 0) > 1800)
+    sendState(false);
+}, 1000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && joinedWorld) sendState(true);
+});
+window.__voxNet = { remotePlayers, recentRemoteSeen, pendingRemoteLeave,
+  get joined() { return joinedWorld; }, get channel() { return worldChannel; },
+  sendState, scheduleRemoteLeave, ensureRemotePlayer, removeRemotePlayer };
+
 function updateMultiplayer(dt) {
   const now = performance.now();
   updateMultiplayer._f = (updateMultiplayer._f || 0) + 1;
   let _ri = 0;
   for (const remote of [...remotePlayers.values()]) { _ri++;
-    if (now - remote.lastSeen > 6000) { removeRemotePlayer(remote.id); continue; }
+    if (now - remote.lastSeen > REMOTE_LEAVE_GRACE_MS + 25000) { removeRemotePlayer(remote.id); continue; }
+    if (now - remote.lastSeen > REMOTE_STALE_MS) scheduleRemoteLeave(remote.id);
     const k = 1 - Math.exp(-12 * dt);
     remote.character.group.position.lerp(remote.targetPos, k);
     const currentYaw = remote.character.group.rotation.y;
@@ -13376,48 +13550,19 @@ function updateMultiplayer(dt) {
   }
 
   if (!joinedWorld || !worldChannel) return;
-  // State broadcast throttling (Supabase free Realtime: 2M msgs/month):
-  // max 8/sec while moving, 1/sec heartbeat while still, nothing per-frame.
-  if(updateMultiplayer.forceSend) broadcastTimer=Math.min(broadcastTimer,0);
+  if (updateMultiplayer.forceSend) broadcastTimer = Math.min(broadcastTimer, 0);
   broadcastTimer -= dt;
   if (broadcastTimer <= 0) {
     const speed = Math.hypot(player.vel.x, player.vel.z);
     const moved = !updateMultiplayer.lastPos ||
       updateMultiplayer.lastPos.distanceToSquared(player.pos) > 0.0004 ||
       Math.abs(shortestAngle(player.facing - (updateMultiplayer.lastFacing || 0))) > 0.02;
-    broadcastTimer = (moved || speed > 0.1 || updateMultiplayer.forceSend) ? (remotePlayers.size >= 6 ? 0.2 : 0.125) : 1; // 124 crowd 5/sec
-    updateMultiplayer.forceSend=false;
+    broadcastTimer = (moved || speed > 0.1 || updateMultiplayer.forceSend)
+      ? (remotePlayers.size >= 6 ? 0.25 : 0.125) : 2;
+    updateMultiplayer.forceSend = false;
     if (!moved && speed <= 0.1 && updateMultiplayer.sentOnce &&
-        performance.now() - (updateMultiplayer.lastSentAt || 0) < 1000) return;
-    updateMultiplayer.lastPos = (updateMultiplayer.lastPos || new THREE.Vector3()).copy(player.pos);
-    updateMultiplayer.lastFacing = player.facing;
-    updateMultiplayer.lastSentAt = performance.now();
-    updateMultiplayer.sentOnce = true;
-    const _sendAvatar = !updateMultiplayer._avAt || now - updateMultiplayer._avAt > 4000;
-    if (_sendAvatar) updateMultiplayer._avAt = now;
-    worldChannel.send({
-      type: 'broadcast', event: 'state',
-      payload: {
-        id: myNetId(),
-        username: myUsername,
-        ...(_sendAvatar ? { avatar: myAvatar } : {}), locatorColour: window.VoxLocatorColour?.get(),
-        pos: { x: player.pos.x, y: player.pos.y, z: player.pos.z },
-        facing: player.facing,
-        speed,
-        grounded: player.grounded,
-        crouching, flying, velY: player.vel.y, swimming: Boolean(player.inWater),
-        sitting: Boolean(player.ridingBoat), pitch: player.pitch,
-        heldId: inventory.hotbar[inventory.selected] || 0, offhandId: inventory.offhand?.id || 0, blocking: shieldRaised(), blockingHand: shieldBlock.hand, sleeping: Boolean(window.VoxSleep?.isSleeping?.()),
-        armour: inventory.armour.map((s) => s?.id || 0), dead: Boolean(window.VoxGame?.isDead?.() ?? localCharacter.anim.dead), deathSeq: window.VoxGame?.deathSeq?.() ?? 0,
-        swingSeq: localCharacter.anim.swingSeq||0, hurtSeq: localCharacter.anim.hurtSeq||0,
-        emote: localCharacter.anim.emote, emoteSeq: localCharacter.anim.emoteSeq||0,
-        health: window.VoxGame?.health?.() ?? null,
-    hunger: window.VoxGame?.hunger?.() ?? null,
-    saturation: window.VoxGame?.exportState?.().saturation ?? null, ping: window.__voxPing ?? null,
-        creative: creativeMode, gamemode: window.VoxGame?.gamemode?.() || (creativeMode ? 'creative' : 'survival'),
-        ...(window.VoxGame?.meta?.() || {})
-      }
-    });
+        performance.now() - (updateMultiplayer.lastSentAt || 0) < 1900) return;
+    sendState(false, speed);
   }
 }
 
@@ -13436,17 +13581,27 @@ function frame(now) {
   last = now;
   { // 0.0.0.122 adaptive pixel-ratio safety only (recorder FPS was not a game regression)
     if (rawDt > 0 && rawDt < 1) _prEma = _prEma * 0.95 + rawDt * 1000 * 0.05;
-    if (now - _prAt > 1000) { _prAt = now; // 124 crowd: react in 1s, deeper floor
+    if (now - _prAt > 500) { _prAt = now; // 125 crowd: react fast, deeper floor
       const crowd = typeof remotePlayers !== 'undefined' && remotePlayers.size >= 6;
-      const cap = crowd && isTouchDevice ? 0.8 : 1;
-      const next = _prEma > 22 ? Math.max(0.5, pixelRatioScale - 0.2)
-        : _prEma < 12.5 ? Math.min(cap, pixelRatioScale + 0.1) : Math.min(pixelRatioScale, cap);
+      const cap = crowd && isTouchDevice ? 0.65 : 1;
+      const floor = crowd && isTouchDevice ? 0.4 : 0.5;
+      const next = _prEma > 28 ? Math.max(floor, pixelRatioScale - 0.25)
+        : _prEma > 20 ? Math.max(floor, pixelRatioScale - 0.12)
+        : _prEma < 12.5 ? Math.min(cap, pixelRatioScale + 0.05) : Math.min(pixelRatioScale, cap);
       if (next !== pixelRatioScale) { pixelRatioScale = next;
         renderer.setPixelRatio(currentPixelRatio());
-        renderer.setSize(window.innerWidth, window.innerHeight); } } }
+        renderer.setSize(window.innerWidth, window.innerHeight); }
+      // 125 crowd governor: 15 players / slow frame -> shed shadows,
+      // motes, clouds, glow lights (hysteresis via crowd size).
+      const heavy = isTouchDevice && (remotePlayers.size >= 10 || (crowd && _prEma > 26));
+      if (heavy !== frame._heavy) { frame._heavy = heavy;
+        sun.castShadow = !heavy;
+        motes.visible = !heavy; cloudGroup.visible = !heavy;
+        glowLights.forEach((pl, i) => { if (heavy && i >= 2) pl.intensity = 0; });
+        renderer.shadowMap.needsUpdate = true; } } }
   accumulator += dt;
   let guard = 0;
-  while (accumulator >= STEP && guard++ < 15) {
+  while (accumulator >= STEP && guard++ < 4) { // 125: no low-FPS death spiral
     step(STEP);
     accumulator -= STEP;
   }
@@ -13814,7 +13969,8 @@ function renderLocator() {
   }
   for (let j = i; j < pool.length; j++) pool[j].style.display = 'none';
 }
-setInterval(() => { renderLocator();
+setInterval(() => { if (remotePlayers.size >= 6 && (renderLocator._n = (renderLocator._n || 0) + 1) % 2) return;
+  renderLocator();
   document.body.classList.toggle('has-remote', remotePlayers.size > 0); }, 350);
 
 // ---- Compass + clock (0.0.0.110, Minecraft) ---------------------------
@@ -14302,38 +14458,54 @@ try { const u = new URL(location.href);
 } catch {}
 // ---- update check + player persistence (0.0.0.7) ----
 const RUNNING_VERSION = VOXEMERE_VERSION;
+let _updateCountdown = 0, _updateTarget = null;
 async function checkForUpdate() {
   try {
     const r = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) return;
     const { version } = await r.json();
     window.__voxLatestVersion = version;
-    let dismissed=null; try{ dismissed=localStorage.getItem('vox-update-dismissed'); }catch{}
-    const newer = version && version.split('.').map(Number).join('.') !== RUNNING_VERSION &&
-      (() => { const a=version.split('.').map(Number), b=RUNNING_VERSION.split('.').map(Number);
-        for (let i=0;i<Math.max(a.length,b.length);i++){ if((a[i]||0)>(b[i]||0))return true; if((a[i]||0)<(b[i]||0))return false; } return false; })();
-    if (newer && dismissed !== version) {
-      const b=document.getElementById('update-banner'); if(b){b.firstChild.textContent=`Update ${version} available — tap to reload`;b.classList.remove('hidden');}
-    } else document.getElementById('update-banner')?.classList.add('hidden');
+    const newer = version && (() => { const a=version.split('.').map(Number), b=RUNNING_VERSION.split('.').map(Number);
+      for (let i=0;i<Math.max(a.length,b.length);i++){ if((a[i]||0)>(b[i]||0))return true; if((a[i]||0)<(b[i]||0))return false; } return false; })();
+    const b = document.getElementById('update-banner');
+    if (!newer) { b?.classList.add('hidden'); _updateTarget = null; return; }
+    let snoozeUntil = 0;
+    try { snoozeUntil = Number(localStorage.getItem('vox-update-snooze-' + version) || 0); } catch {}
+    if (Date.now() < snoozeUntil) { b?.classList.add('hidden'); return; }
+    // Auto-update safely: save, then reload in 10s (tap = now, x = snooze 10min).
+    // Guest instance + signed-in session survive a same-tab reload.
+    if (_updateTarget !== version) { _updateTarget = version; _updateCountdown = 10; }
+    if (b) { b.firstChild.textContent =
+      `Update ${version} — auto-reloading in ${_updateCountdown}s (tap now, ✕ snooze)`;
+      b.classList.remove('hidden'); }
+    if (_updateCountdown-- <= 0) {
+      try { if (started) { savePlayerState(true); saveInventory(); saveDropsNow(); saveBoats(); } } catch {}
+      forceUpdateReload();
+    }
   } catch { /* offline / file:// — ignore */ }
 }
 async function forceUpdateReload() {
-  try { localStorage.removeItem('vox-update-dismissed'); } catch {}
   try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } } catch {}
   try { const regs = await navigator.serviceWorker?.getRegistrations?.();
     if (regs) await Promise.all(regs.map((r) => r.unregister())); } catch {}
   const u = new URL(location.href);
-  u.searchParams.set('v', Date.now().toString(36));
+  u.searchParams.set('v', (window.__voxLatestVersion || 'new') + '-' + Date.now().toString(36));
   location.replace(u.toString());
-  setTimeout(() => location.reload(), 800); // fallback if replace is swallowed
 }
 window.VoxForceUpdate = forceUpdateReload;
 document.getElementById('update-banner')?.addEventListener('click', (e) => {
-  if (e.target.closest?.('#update-close')) return;
-  e.preventDefault(); forceUpdateReload();
+  if (e.target.closest?.('#update-close')) {
+    try { if (_updateTarget) localStorage.setItem(
+      'vox-update-snooze-' + _updateTarget, String(Date.now() + 10 * 60 * 1000)); } catch {}
+    document.getElementById('update-banner')?.classList.add('hidden');
+    return;
+  }
+  e.preventDefault();
+  try { if (started) { savePlayerState(true); saveInventory(); } } catch {}
+  forceUpdateReload();
 });
 checkForUpdate();
-setInterval(checkForUpdate, 60 * 1000);
+setInterval(checkForUpdate, 15 * 1000);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') checkForUpdate();
 });
