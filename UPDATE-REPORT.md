@@ -1,3 +1,44 @@
+## 0.0.0.162 — Azure: placeholder void/water + hand layering
+
+- Ungenerated placeholder: beyond the loaded chunks the world was
+  void (sky below the horizon) with the loaded area showing as a
+  visible island/cliff, and the flat placeholder water sheet
+  flooded ungenerated land so land vs ocean were indistinguishable
+  — its hole was also pinned at 38 blocks (the shell read a
+  render-distance export that never existed), slicing the sheet
+  over loaded lowland on desktop/crowd settings. Replaced with a
+  distant-terrain placeholder sampled from the same deterministic
+  generation: hills, shores, desert, snow and sea continue past
+  the loaded edge at near-real height/colour, fog-matched, one
+  draw call, side skirts so there are no see-through gaps, tucked
+  just under the real surface so loaded chunks layer over it.
+  Cells skip any column whose real chunk is loaded, so while
+  chunks stream it fills the ungenerated gaps inside render
+  distance too instead of leaving void holes around the loaded
+  island. Horizon alpha-fades into the sky; rebuilds are sliced
+  across frames with a sample cache. Flat water sheet retired.
+- Generation (Azure: islands ok, random dirt fix): grass tops
+  no longer get the worn-dirt path contour that read as random
+  dirt blocks scattered in grass — gentle grass tint variation
+  only. Island ring unchanged. Generation changes apply to
+  ungenerated/reset terrain; existing edit overlay is untouched
+  until Azure resets the world.
+- Fluids (Azure): flowing lava dropping into water now makes
+  stone (Minecraft), alongside obsidian from a lava source and
+  cobblestone from water meeting flowing lava; infinite-water
+  2x2 refill verified headless. Clouds are one flat layer at
+  y=72 (was scattered 76-94 with height jitter), thinner, and
+  fade as the camera reaches the layer so they stop acting as a
+  white filter. Lava lighting toned down: point light 11 -> 7,
+  held lava bucket dimmer, lava shader glow reduced.
+- Hand layering: the viewmodel has depth-test off, so render
+  order is the depth — but every arm part shared one order and
+  painted in scene-graph order, so sleeve/cuff drew over the
+  fist/knuckles. Explicit stack now: forearm 996, cuff/wrist 997,
+  palm 998, knuckles/thumb 999, held item 1000, dial 1000-1002,
+  offhand shield board 999 with frame/boss 1000 and no depth
+  writes in the offhand stack.
+
 ## 0.0.0.161 — Gold: sync/persistence + scattering too-close
 
 - Persistence: local block edits saved on a 500ms debounce and DB
