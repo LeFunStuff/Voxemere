@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.129**
+**Version 0.0.0.130**
 
 ## Play
 
@@ -15,6 +15,26 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.130
+
+Streaming spikes + village building: chunk meshing no longer
+loops every face over up to 96 torch/glow points (spatial grid),
+column noise is cached, interior column tops scan chunk data
+directly, dirty chunks remesh nearest-first (edited before new
+terrain) as many as fit the frame budget instead of one per
+frame, chunk data builds pipeline into leftover budget, and the
+fluid sim never stacks on a heavy mesh frame. Fresh guests get
+a village/descent starter kit — dirt, planks, stairs, slabs,
+ladders, torches, wooden pickaxe + axe and apples in the hotbar,
+crafting table/chest/door/bed/water bucket in the pack (existing
+saves untouched). Crafting rows gain a ×10 bulk button (capped
+by materials), counts refresh immediately after crafting, and
+the result goes to the action bar instead of chat. Sneaking at
+an edge looking steeply down and placing a solid block now lays
+a scaffold step at feet level ahead when no face is in reach —
+tower/roof descent and bridging; aimed placement is unchanged.
+Headless proxy in loop130/test130.js; phone verdict needed.
 
 ## What's new in 0.0.0.129
 
