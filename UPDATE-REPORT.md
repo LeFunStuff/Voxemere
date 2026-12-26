@@ -1,3 +1,18 @@
+## 0.0.0.194 — quality overhaul XXIX: panel pointer ownership
+
+- Probe-confirmed: pointer input leaked the same way 193's
+  keys did. Touch-drag rotated the camera behind Settings,
+  the pause panel and chat (yaw -0.34 each time); on desktop
+  a click in the canvas corner outside Settings mined a
+  block, and outside chat placed one. Canvas touch/pinch,
+  the joystick, jump/camera/pick/crouch/sprint/offhand
+  buttons, mouse mine/place, mouse look and the hotbar
+  wheel now all stand down while Settings, Help, pause, a
+  station panel or chat owns the screen. The panels' own
+  controls keep working, and look/mine return the moment
+  they close.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.193 — quality overhaul XXVIII: panel keyboard ownership
 
 - Probe-confirmed: the shell panels owned nothing. Behind
