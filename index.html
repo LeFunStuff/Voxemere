@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.146</title>
+<title>Voxemere 0.0.0.147</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1638,6 +1638,17 @@ body.map-open #vox-dial{right:182px}
     text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .25s;
     text-shadow:1px 1px 0 #000;border-radius:3px}
   #block-name{bottom:calc(var(--sab) + var(--slot) + 56px)!important;z-index:35}
+  #hitmarker{position:fixed;left:50%;top:50%;width:26px;height:26px;z-index:34;
+    transform:translate(-50%,-50%) rotate(45deg) scale(.7);opacity:0;pointer-events:none}
+  #hitmarker::before,#hitmarker::after{content:"";position:absolute;background:#fff;
+    box-shadow:0 0 4px rgba(0,0,0,.8)}
+  #hitmarker::before{left:12px;top:0;width:2px;height:26px}
+  #hitmarker::after{left:0;top:12px;width:26px;height:2px}
+  #hitmarker.show{animation:hitmark .28s ease-out both}
+  #hitmarker.kill::before,#hitmarker.kill::after{background:#ff3b30}
+  @keyframes hitmark{0%{opacity:1;transform:translate(-50%,-50%) rotate(45deg) scale(1.15)}
+    100%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(.8)}}
+  body.dead #crosshair,body.menu-open #hitmarker{display:none!important}
   #damage-dir{position:fixed;left:50%;top:50%;z-index:33;width:120px;height:120px;
     margin:-60px 0 0 -60px;pointer-events:none;opacity:0;transition:opacity .3s}
   #damage-dir::before{content:"";position:absolute;left:50%;top:-6px;
@@ -1835,9 +1846,9 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.146</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.147</span></p>
 </div>
-<div class="hud" id="crosshair"></div>
+<div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
 <div class="hud" id="block-name"></div>
 <div id="action-bar" aria-live="polite"></div><div id="damage-dir" aria-hidden="true"></div>
@@ -1918,7 +1929,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.146</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.147</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2015,7 +2026,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.146 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.147 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2063,7 +2074,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.146';
+<script>window.__VOX_VERSION='0.0.0.147';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2088,7 +2099,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.146';
+const VOXEMERE_VERSION = '0.0.0.147';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -2541,7 +2552,8 @@ for (let i = 0; i < moteCount; i++) {
 }
 const moteGeo = new THREE.BufferGeometry();
 moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
-const moteMat = new THREE.PointsMaterial({ color: 0xfff2b0, size: 0.07, transparent: true,
+const moteMat = new THREE.PointsMaterial({ color: 0xfff2b0, size: 0.09,
+  map: softParticleTexture(), alphaTest: 0.01, transparent: true,
   opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending });
 const motes = new THREE.Points(moteGeo, moteMat);
 motes.frustumCulled = false;
@@ -3127,14 +3139,30 @@ function triggerSwing(ch){ if(ch){ ch.anim.swingT=0; ch.anim.swingSeq=(ch.anim.s
 function triggerEat(ch){ if(ch) ch.anim.eatT=0; } // 0.0.0.121 use-item anim
 function triggerHurt(ch){ if(ch){ ch.anim.hurtT=0; ch.anim.hurtSeq=(ch.anim.hurtSeq||0)+1; flashHurt(ch); } }
 function triggerEmote(ch,name){ if(ch){ ch.anim.emote=name; ch.anim.emoteT=0; } }
+// 147: every Points system gets a round soft sprite — untextured
+// PointsMaterial renders as hard squares, and near the camera they
+// became the giant pale squares in Azure's screenshots.
+function softParticleTexture() { // cache on window: motes call this before this line runs
+  if (window._softParticleTex) return window._softParticleTex;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const g = cv.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.55, 'rgba(255,255,255,.75)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+  window._softParticleTex = new THREE.CanvasTexture(cv);
+  return window._softParticleTex;
+}
 // Death: body disappears IMMEDIATELY (poof particles), never waits for respawn.
 const _poofs=[];
 function deathPoof(pos){
-  const n=26, geo=new THREE.BufferGeometry(), arr=new Float32Array(n*3), vel=[];
-  for(let i=0;i<n;i++){ arr.set([pos.x,pos.y+0.9,pos.z],i*3);
-    vel.push([(Math.random()-.5)*2.4,Math.random()*2.6+.6,(Math.random()-.5)*2.4]); }
+  const n=20, geo=new THREE.BufferGeometry(), arr=new Float32Array(n*3), vel=[];
+  for(let i=0;i<n;i++){ arr.set([pos.x+(Math.random()-.5)*.5,pos.y+0.9+(Math.random()-.5)*.8,pos.z+(Math.random()-.5)*.5],i*3);
+    vel.push([(Math.random()-.5)*2.0,Math.random()*2.2+.5,(Math.random()-.5)*2.0]); }
   geo.setAttribute('position',new THREE.BufferAttribute(arr,3));
-  const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xe8f4ff,size:.14,transparent:true,opacity:.95,depthWrite:false}));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xe8f4ff,size:.11,
+    map:softParticleTexture(),alphaTest:.01,transparent:true,opacity:.8,depthWrite:false}));
   scene.add(pts); _poofs.push({pts,vel,t:0});
 }
 function updatePoofs(dt){
@@ -3357,10 +3385,22 @@ let vmAtlasTex = new THREE.TextureLoader().load(window.__voxPackUrl || ATLAS_HYP
 vmAtlasTex.colorSpace = THREE.SRGBColorSpace; vmAtlasTex.magFilter = THREE.NearestFilter;
 function vmShadeMats(hex) { // per-face shading so flat boxes read 3D
   const c = new THREE.Color(hex);
+  // 147: emissive wash was flattening the fist into one pale cube
+  // (Azure screenshots) — stronger face contrast, less self-glow.
   const mk = (f) => new THREE.MeshLambertMaterial({
     color: c.clone().multiplyScalar(f), depthTest: false, depthWrite: false,
-    emissive: c.clone().multiplyScalar(f * 0.22) });
-  return [mk(0.72), mk(0.58), mk(1.0), mk(0.45), mk(0.86), mk(0.64)];
+    emissive: c.clone().multiplyScalar(f * 0.10) });
+  return [mk(0.66), mk(0.50), mk(1.0), mk(0.38), mk(0.82), mk(0.56)];
+}
+function vmKnuckles(g, part, skin, side) {
+  // 147 four curled fingers over the grip + thumb across the front:
+  // the difference between a fist and a cube.
+  for (let i = 0; i < 4; i++) {
+    const x = (-0.057 + i * 0.038) * side;
+    part(0.034, 0.075, 0.05, x, 0.045, -0.095, skin, 0, 0.5);   // finger curl
+    part(0.034, 0.04, 0.045, x, 0.095, -0.062, skin);           // knuckle
+  }
+  part(0.045, 0.11, 0.05, -0.085 * side, 0.0, -0.085, skin, 0.7 * side, 0.3); // thumb
 }
 function vmBuildOneArm(side) { // side +1 right, -1 left; fist at origin
   const g = new THREE.Group();
@@ -3372,15 +3412,13 @@ function vmBuildOneArm(side) { // side +1 right, -1 left; fist at origin
     m.position.set(x, y, z); m.rotation.z = rz; m.rotation.x = rx;
     m.renderOrder = 998; g.add(m); return m;
   };
-  // fist gripping at the seat + thumb nub on the inner side
-  part(0.155, 0.16, 0.16, 0, 0.02, 0, skin);
-  part(0.07, 0.13, 0.09, -0.105 * side, 0.03, -0.03, skin, 0.25 * side);
-  // finger wrap over the grip (front of fist)
-  part(0.16, 0.07, 0.06, 0, 0.075, -0.085, skin);
-  // wrist (skin) then long sleeve forearm to the corner
-  part(0.135, 0.16, 0.135, 0.012 * side, -0.13, 0.01, skin);
-  part(0.175, 0.62, 0.175, 0.03 * side, -0.48, 0.03, sleeve);
-  part(0.19, 0.09, 0.19, 0.022 * side, -0.235, 0.02, accent); // cuff band
+  // 147 fist: palm block + knuckles/fingers/thumb (was one cube)
+  part(0.15, 0.15, 0.15, 0, 0.01, 0.01, skin);
+  vmKnuckles(g, part, skin, side);
+  // wrist (skin) then tapered sleeve forearm to the corner
+  part(0.125, 0.15, 0.125, 0.012 * side, -0.12, 0.015, skin);
+  part(0.16, 0.60, 0.16, 0.035 * side, -0.46, 0.035, sleeve);
+  part(0.175, 0.07, 0.175, 0.026 * side, -0.215, 0.026, accent); // cuff band
   return g;
 }
 function vmBuildFist(side) { // fist only (bow grip/string hands)
@@ -3391,9 +3429,10 @@ function vmBuildFist(side) { // fist only (bow grip/string hands)
     m.position.set(x, y, z); m.rotation.z = rz; m.renderOrder = 999;
     g.add(m); return m;
   };
-  part(0.145, 0.15, 0.15, 0, 0, 0);
-  part(0.065, 0.12, 0.085, -0.10 * side, 0.01, -0.03, 0.25 * side);
-  part(0.15, 0.065, 0.055, 0, 0.06, -0.08);
+  part(0.14, 0.14, 0.14, 0, 0, 0.01);
+  const partRx = (w, h, d, x, y, z, mats, rz = 0, rx = 0) => {
+    const m = part(w, h, d, x, y, z, rz); m.rotation.x = rx; return m; };
+  vmKnuckles(g, partRx, skin, side);
   return g;
 }
 function vmBuildArm(){
@@ -3466,22 +3505,22 @@ function vmSetHeld(id){
     // (grip forward, tips back), flexes as you draw; string is two
     // real tube segments tip->nock; arrow nocked on the string.
     const grp = new THREE.Group();
-    const wood = new THREE.MeshLambertMaterial({ color: 0x8a5a33, depthTest: false });
-    const woodD = new THREE.MeshLambertMaterial({ color: 0x5d3d22, depthTest: false });
+    const wood = new THREE.MeshLambertMaterial({ color: 0x7c4a26, depthTest: false });
+    const woodD = new THREE.MeshLambertMaterial({ color: 0x4a2c14, depthTest: false });
     const limbPts = (pull) => [
       [0, 0.54, 0.10 + pull * 0.07], [0, 0.40, 0.015 + pull * 0.02],
       [0, 0.22, -0.075 - pull * 0.035], [0, 0, -0.095 - pull * 0.04],
       [0, -0.22, -0.075 - pull * 0.035], [0, -0.40, 0.015 + pull * 0.02],
       [0, -0.54, 0.10 + pull * 0.07]].map((q) => new THREE.Vector3(...q));
     const limb = new THREE.Mesh(
-      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(limbPts(0)), 28, 0.03, 7), wood);
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(limbPts(0)), 28, 0.037, 8), wood);
     grp.add(limb);
     for (const sy of [1, -1]) { // tip caps where the string ties on
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), woodD);
       cap.position.set(0, 0.54 * sy, 0.10); grp.add(cap);
       if (sy > 0) grp.userData.capT = cap; else grp.userData.capB = cap;
     }
-    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.20, 8), woodD);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 8), woodD);
     grip.position.set(0, 0, -0.095); grp.add(grip);
     for (const gy of [-0.07, 0, 0.07]) { // grip wrap bands
       const band = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.009, 6, 14),
@@ -3493,23 +3532,26 @@ function vmSetHeld(id){
       new THREE.CylinderGeometry(0.0075, 0.0075, 1, 5), stringMat); grp.add(m); return m; };
     const segT = seg(), segB = seg();
     const nocked = new THREE.Group();
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.82, 6),
-      new THREE.MeshLambertMaterial({ color: 0xa9743f, depthTest: false }));
+    // 147 nocked arrow must read in profile: thicker dark shaft,
+    // steel tip, red/white fletching (was invisible behind the fist)
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.96, 6),
+      new THREE.MeshLambertMaterial({ color: 0x6b4423, depthTest: false }));
     shaft.rotation.x = Math.PI / 2; nocked.add(shaft);
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.11, 6),
-      new THREE.MeshLambertMaterial({ color: 0xd8dde3, depthTest: false }));
-    tip.rotation.x = -Math.PI / 2; tip.position.z = -0.46; nocked.add(tip);
-    for (const rz of [0, Math.PI / 2]) {
-      const fletch = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.11, 0.15),
-        new THREE.MeshLambertMaterial({ color: 0xe8e2d4, depthTest: false }));
-      fletch.rotation.z = rz; fletch.position.z = 0.34; nocked.add(fletch);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.14, 6),
+      new THREE.MeshLambertMaterial({ color: 0xe8edf2, depthTest: false,
+        emissive: 0x555c66, emissiveIntensity: 0.6 }));
+    tip.rotation.x = -Math.PI / 2; tip.position.z = -0.54; nocked.add(tip);
+    for (const [rz, col] of [[0, 0xd92b2b], [Math.PI / 2, 0xf4efe2]]) {
+      const fletch = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.15, 0.19),
+        new THREE.MeshLambertMaterial({ color: col, depthTest: false }));
+      fletch.rotation.z = rz; fletch.position.z = 0.40; nocked.add(fletch);
     }
     nocked.visible = false; grp.add(nocked);
     // fists: left on the grip, right on the string (draw only)
-    const fistL = vmBuildFist(-1); fistL.scale.setScalar(0.62);
-    fistL.position.set(-0.05, 0, -0.05); fistL.rotation.set(0.3, 0, 0.35);
+    const fistL = vmBuildFist(-1); fistL.scale.setScalar(0.47);
+    fistL.position.set(-0.10, -0.03, -0.04); fistL.rotation.set(0.3, 0, 0.35);
     fistL.visible = false; grp.add(fistL);
-    const fistR = vmBuildFist(1); fistR.scale.setScalar(0.62);
+    const fistR = vmBuildFist(1); fistR.scale.setScalar(0.47);
     fistR.rotation.set(0.5, 0, -0.4); fistR.visible = false; grp.add(fistR);
     let pullBucket = -1;
     const up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
@@ -3527,7 +3569,7 @@ function vmSetHeld(id){
         if (bucket !== pullBucket) { pullBucket = bucket;
           limb.geometry.dispose();
           limb.geometry = new THREE.TubeGeometry(
-            new THREE.CatmullRomCurve3(limbPts(pull)), 28, 0.03, 7);
+            new THREE.CatmullRomCurve3(limbPts(pull)), 28, 0.037, 8);
           grp.userData.capT.position.z = 0.10 + pull * 0.07;
           grp.userData.capB.position.z = 0.10 + pull * 0.07;
         }
@@ -3535,9 +3577,9 @@ function vmSetHeld(id){
         aimSeg(segT, 0, 0.54, tipZ, 0, 0, nockZ);
         aimSeg(segB, 0, -0.54, tipZ, 0, 0, nockZ);
         nocked.visible = drawing;
-        nocked.position.set(0, 0, nockZ - 0.40);
+        nocked.position.set(-0.012, 0.018, nockZ - 0.46);
         fistL.visible = drawing; fistR.visible = drawing;
-        fistR.position.set(0.11, -0.07, nockZ + 0.03);
+        fistR.position.set(0.09, -0.11, nockZ + 0.02); // low/right, off the arrow line
       } };
     vmBowParts.setPull(0, false);
     vmBlock = grp;
@@ -4083,7 +4125,7 @@ function updateViewmodel(dt){
   const mix = (k, tx, ty, tz) => { px += (tx-px)*k; py += (ty-py)*k; pz += (tz-pz)*k; };
   mix(shieldK, 0.06, -0.20, -0.90);
   mix(eatK, 0.10, -0.24, -0.76);
-  mix(vmBowK, -0.08, -0.17, -1.05);
+  mix(vmBowK, -0.02, -0.25, -1.14); // 147 drawn bow low + profile, crosshair clear
   const swimStroke = player.swimming ? Math.sin(A.phase)*0.06 : 0;
   vmGroup.position.set(
     px + bobX + vmSwayX + swingX + swimStroke,
@@ -4107,8 +4149,8 @@ function updateViewmodel(dt){
     if (vmHeldId === 61 && vmBowParts) {
       // idle profile -> drawn facing forward; full-draw shake (Education)
       const shake = pull >= 1 ? Math.sin(now*0.05)*0.006 : 0;
-      vmBlock.rotation.set(-0.06 + vmBowK*0.10, 0.85 - vmBowK*0.57,
-        -0.38 + vmBowK*0.34 + shake);
+      vmBlock.rotation.set(-0.06 + vmBowK*0.10, 0.80 - vmBowK*0.60,
+        -0.34 + vmBowK*0.20 + shake);
       vmBlock.position.set(-0.04 + vmBowK*0.05 + shake,
         0.22 - vmBowK*0.04, -0.10 - vmBowK*0.04);
       vmBowParts.setPull(Math.max(0, pull - snap*0.25), vmBowK > 0.25);
@@ -6172,27 +6214,38 @@ function particleTexture(block) {
   g0.fillStyle = PARTICLE_COLOURS[block] || '#9a8a7a'; g0.fillRect(0, 0, 32, 32);
   g0.fillStyle = 'rgba(0,0,0,.25)';
   for (let i = 0; i < 40; i++) g0.fillRect((i * 37) % 30, (i * 53) % 30, 3, 3);
+  // 147: punch an irregular chunk mask out of the tile so debris
+  // reads as textured crumbs, not full opaque squares.
+  const maskChunk = (g) => { g.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 90; i++) {
+      const x = (i * 29) % 32, y = (i * 47) % 32;
+      const edge = Math.min(x, y, 31 - x, 31 - y);
+      if (edge < 7 && (i % 3)) g.fillRect(x, y, 4, 4); }
+    g.globalCompositeOperation = 'source-over'; };
+  maskChunk(g0);
   const img = new Image();
   const tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.NearestFilter;
   img.onload = () => { const g = cv.getContext('2d');
+    g.clearRect(0, 0, 32, 32);
     g.drawImage(img, (tile % 4) * 64, Math.floor(tile / 4) * 64, 64, 64, 0, 0, 32, 32);
+    maskChunk(g);
     tex.needsUpdate = true; };
   img.src = window.__voxPackUrl || ATLAS_HYPERREAL_DATA_URL; // pack-aware
   particleTexCache.set(key, tex); return tex;
 }
 const particleGeoShared = (() => { const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(24 * 3), 3)); return g; })();
-function spawnParticles(x, y, z, block = 2) {
+function spawnParticles(x, y, z, block = 2, opts = {}) {
   while (particleBursts.length >= (window.__voxCrowdMode ? 8 : 18)) { const old = particleBursts.shift(); // 129 crowd particles
     scene.remove(old.pts); old.pts.material.dispose(); } // cap bursts
-  const n = 24, pos = new Float32Array(n * 3), vel = [];
+  const n = opts.count || 20, pos = new Float32Array(n * 3), vel = [];
   for (let i = 0; i < n; i++) {
     pos.set([(Math.random() - .5) * .8, (Math.random() - .5) * .8, (Math.random() - .5) * .8], i * 3);
     vel.push([(Math.random() - .5) * 2.6, Math.random() * 2.8 + .4, (Math.random() - .5) * 2.6]); }
   const geo = particleGeoShared.clone();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: particleTexture(block),
-    size: .11, transparent: true, alphaTest: .35, depthWrite: false }));
+    size: opts.size || .085, transparent: true, alphaTest: .3, depthWrite: false }));
   pts.position.set(x + .5, y + .5, z + .5); pts.frustumCulled = false;
   scene.add(pts); particleBursts.push({ pts, vel, life: .65, maxLife: .65, grav: 9 });
 }
@@ -6294,6 +6347,14 @@ function currentTarget() {
   const d = lookDir();
   return world.raycastBlock(eyePos(), { x: d.x, y: d.y, z: d.z }, creativeMode ? 5 : BLOCK_REACH);
 }
+function showHitmarker(kill = false) { // 147 PvP attacker confirmation
+  const el = document.getElementById('hitmarker');
+  if (!el) return;
+  el.classList.toggle('kill', Boolean(kill));
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  window.__voxLastHitmarkerAt = performance.now();
+}
+window.VoxHitmarker = showHitmarker;
 function swingViewmodel(place) { triggerSwing(localCharacter);
   const vm = document.getElementById('viewmodel');
   if (!vm) return; vm.classList.remove('swing','swing-place'); void vm.offsetWidth;
@@ -6459,18 +6520,34 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
     mesh.scale.multiplyScalar(0.62);
     mesh.rotation.set(0, 0, 0);
   } else {
+    // 147 white-cube fix: a dropped white wool/snow/quartz block was
+    // one near-blank tile on every face — an unidentifiable white
+    // cube (Azure's screenshots, beside the egg). Real per-face
+    // tiles (top/side/bottom), face shading and a soft edge outline
+    // so pale blocks still read as blocks.
     mesh = new THREE.Group();
-    const tile = BLOCK_TILE[id] ?? 3;
-    const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
-    tex.repeat.set(1/4, 1/5); tex.offset.set((tile%4)/4, 1-(Math.floor(tile/4)+1)/5);
-    tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
-    const mat = new THREE.MeshLambertMaterial({ map: tex,
-      emissive: id === 20 || id === 22 ? 0xff4400 : 0x000000, emissiveIntensity: 0.8 });
+    const tiles = BLOCKS[id]?.tiles || {};
+    const faceMat = (tile, shade) => {
+      const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
+      const t = tile ?? BLOCK_TILE[id] ?? 3;
+      tex.repeat.set(1/4, 1/5); tex.offset.set((t%4)/4, 1-(Math.floor(t/4)+1)/5);
+      tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+      return new THREE.MeshLambertMaterial({ map: tex,
+        color: new THREE.Color(shade, shade, shade),
+        emissive: id === 20 || id === 22 ? 0xff4400 : 0x000000, emissiveIntensity: 0.8 });
+    };
+    const side = faceMat(tiles.side, 0.82), sideD = faceMat(tiles.side, 0.66);
+    const mats = [side, sideD, faceMat(tiles.top, 1), faceMat(tiles.bottom, 0.5),
+      side, sideD];
     const copies = count >= 33 ? 3 : count >= 9 ? 2 : 1;
     for (let ci = 0; ci < copies; ci++) {
-      const cube = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), mat);
+      const geo = new THREE.BoxGeometry(0.28, 0.28, 0.28);
+      const cube = new THREE.Mesh(geo, mats);
       cube.position.set((ci - (copies - 1) / 2) * 0.16, ci * 0.05, (ci % 2) * 0.1 - 0.05);
       cube.castShadow = true; mesh.add(cube);
+      const edge = new THREE.LineSegments(new THREE.EdgesGeometry(geo),
+        new THREE.LineBasicMaterial({ color: 0x2a2f36, transparent: true, opacity: 0.4 }));
+      edge.position.copy(cube.position); mesh.add(edge);
     }
   }
   const pos = new THREE.Vector3(x, y, z);
@@ -9602,10 +9679,11 @@ function bowPowerFor(t) { const f = Math.min(1, t); return Math.min(1, (f * f + 
 function arrowDamageForSpeed(speed, powerLvl = 0) {
   // Power (Minecraft): +25% per level, +25% more at any level.
   const mult = powerLvl ? 1.25 + 0.25 * powerLvl : 1;
-  return Math.max(1, Math.ceil(speed * 0.18 * mult)); // full draw ~9-10 HP (Minecraft)
+  return Math.max(1, Math.ceil(speed * 0.17 * mult)); // 147 full draw 9 HP, crit +1 (Minecraft)
 }
 function startBowDraw(source = 'place') {
   if (!started || inventoryOpen || window.VoxGame?.isDead?.() ||
+      window.VoxGame?.gamemode?.() === 'spectator' ||
       inventory.hotbar[inventory.selected] !== 61) return false;
   if (bowDraw.active) return true;
   if (!creativeMode && invCount(62) <= 0 && inventory.offhand?.id !== 62) { // arrows may live in the offhand (Minecraft)
@@ -9648,7 +9726,13 @@ function fireArrow(power) {
     } else return false;
   }
   const d = lookDir(), e = eyePos();
-  const pos = new THREE.Vector3(e.x + d.x * 0.6, e.y - 0.08 + d.y * 0.6, e.z + d.z * 0.6);
+  // 147 spawn 0.35 ahead (was 0.6: point-blank shots started past
+  // the mob / inside the wall), clamped before a close wall.
+  let spawnDist = 0.35;
+  const wall = world?.raycastBlock?.(e, d, 0.6, { mode: 'physical' });
+  if (wall && wall.dist < spawnDist) spawnDist = Math.max(0.08, wall.dist - 0.05);
+  const pos = new THREE.Vector3(e.x + d.x * spawnDist,
+    e.y - 0.08 + d.y * spawnDist, e.z + d.z * spawnDist);
   // 136: inherit shooter motion, low-draw spread, full draw laser-true
   const spread = (1 - power) * 0.035;
   const vel = d.clone().add(new THREE.Vector3(
@@ -9672,16 +9756,17 @@ function fireArrow(power) {
 }
 function makeArrowMesh() {
   const g = new THREE.Group(); // built along +Z, lookAt orients it
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.62, 5),
-    new THREE.MeshLambertMaterial({ color: 0xa9743f }));
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.72, 6),
+    new THREE.MeshLambertMaterial({ color: 0x7c5228 }));
   shaft.rotation.x = Math.PI / 2; g.add(shaft);
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 6),
-    new THREE.MeshLambertMaterial({ color: 0xd8dde3 }));
-  tip.rotation.x = Math.PI / 2; tip.position.z = 0.39; g.add(tip);
-  for (const rz of [0, Math.PI / 2]) {
-    const fletch = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.17, 0.2),
-      new THREE.MeshLambertMaterial({ color: 0xe8e2d4 }));
-    fletch.rotation.z = rz; fletch.position.z = -0.26; g.add(fletch);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.17, 6),
+    new THREE.MeshLambertMaterial({ color: 0xe8edf2,
+      emissive: 0x444a52, emissiveIntensity: 0.7 }));
+  tip.rotation.x = Math.PI / 2; tip.position.z = 0.44; g.add(tip);
+  for (const [rz, col] of [[0, 0xd92b2b], [Math.PI / 2, 0xf4efe2]]) {
+    const fletch = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.2, 0.22),
+      new THREE.MeshLambertMaterial({ color: col }));
+    fletch.rotation.z = rz; fletch.position.z = -0.30; g.add(fletch);
   }
   return g;
 }
@@ -9689,12 +9774,7 @@ function spawnArrow(pos, vel, power = 1, opts = {}) {
   if (arrows.length >= 48) removeArrowAt(0);
   const mesh = makeArrowMesh();
   mesh.position.copy(pos); scene.add(mesh);
-  const trailPts = Array.from({ length: 14 }, () => pos.clone());
-  const trailGeo = new THREE.BufferGeometry().setFromPoints(trailPts);
-  const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({
-    color: 0xffffff, transparent: true, opacity: 0.4 }));
-  scene.add(trail);
-  const a = { pos: pos.clone(), vel: vel.clone(), power, mesh, trail, trailPts,
+  const a = { pos: pos.clone(), vel: vel.clone(), power, mesh,
     age: 0, stuck: false, stuckAge: 0,
     hostile: Boolean(opts.hostile), hostileDmg: opts.hostileDmg || 4,
     shooterId: opts.shooterId || null,
@@ -9710,10 +9790,23 @@ function spawnArrow(pos, vel, power = 1, opts = {}) {
 }
 function removeArrowAt(i) {
   const a = arrows[i]; if (!a) return;
-  scene.remove(a.mesh); scene.remove(a.trail);
+  scene.remove(a.mesh);
   a.mesh.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
-  a.trail.geometry.dispose(); a.trail.material.dispose();
   arrows.splice(i, 1);
+}
+function segBoxT(p0, p1, min, max) { // entry t in [0,1] or -1
+  let t0 = 0, t1 = 1;
+  const o = [p0.x, p0.y, p0.z], d = [p1.x - p0.x, p1.y - p0.y, p1.z - p0.z];
+  for (let i = 0; i < 3; i++) {
+    if (Math.abs(d[i]) < 1e-9) { if (o[i] < min[i] || o[i] > max[i]) return -1; }
+    else {
+      let ta = (min[i] - o[i]) / d[i], tb = (max[i] - o[i]) / d[i];
+      if (ta > tb) [ta, tb] = [tb, ta];
+      t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
+      if (t0 > t1) return -1;
+    }
+  }
+  return t0;
 }
 function segHitsBox(p0, p1, min, max) {
   let t0 = 0, t1 = 1;
@@ -9845,7 +9938,16 @@ function updateArrows(dt) {
           removeArrowAt(i); continue;
         }
       }
-      if (a.stuckAge > 10) removeArrowAt(i); // stuck arrows despawn (10s)
+      if (a.stuckAge > (a.remote ? 4 : 10)) { removeArrowAt(i); continue; }
+      // 147 mining the block out drops the arrow instead of floating
+      if (a.stuckBlock && (a._supportAt || 0) < performance.now() - 400) {
+        a._supportAt = performance.now();
+        const [bx, by, bz] = a.stuckBlock;
+        if (!world?.isSolid?.(bx, by, bz)) {
+          a.stuck = false; a.stuckBlock = null;
+          a.vel.set(0, -0.5, 0);
+        }
+      }
       continue;
     }
     if (a.age > 30 || a.pos.y < -16) { removeArrowAt(i); continue; }
@@ -9853,10 +9955,10 @@ function updateArrows(dt) {
       spawnParticles(Math.floor(a.pos.x), Math.floor(a.pos.y), Math.floor(a.pos.z), 20);
       removeArrowAt(i); continue;
     }
-    if (a.crit && !a.stuck && (a._critAt || 0) < performance.now() - 40) {
-      a._critAt = performance.now(); // 136 full-draw sparkle trail
+    if (a.crit && !a.stuck && (a._critAt || 0) < performance.now() - 90) {
+      a._critAt = performance.now(); // full-draw sparkle, small + sparse
       spawnParticles(Math.floor(a.pos.x), Math.floor(a.pos.y),
-        Math.floor(a.pos.z), 1);
+        Math.floor(a.pos.z), 98, { count: 5, size: 0.055 });
     }
     const inWater = Boolean(world?.isWater?.(a.pos.x, a.pos.y, a.pos.z) ||
       world?.oceanAt?.(a.pos.x, a.pos.y, a.pos.z)); // sea drags arrows too
@@ -9882,12 +9984,13 @@ function updateArrows(dt) {
           if (remote.dead) continue;
           const p = remote.character.group.position;
           const h = remote.crouching ? CROUCH_HEIGHT : PLAYER_HEIGHT;
-          if (prev.distanceTo(p) - 1 > blockDist) continue; // wall in the way
-          if (!segHitsBox(prev, next,
-              [p.x - PLAYER_HALF, p.y, p.z - PLAYER_HALF],
-              [p.x + PLAYER_HALF, p.y + h, p.z + PLAYER_HALF])) continue;
+          const hitT = segBoxT(prev, next,
+            [p.x - PLAYER_HALF, p.y, p.z - PLAYER_HALF],
+            [p.x + PLAYER_HALF, p.y + h, p.z + PLAYER_HALF]);
+          if (hitT < 0 || hitT * segLen > blockDist) continue; // 147 wall truly blocks
           const impact = a.vel.length();
-          const dmg = arrowDamageForSpeed(impact, a.powerLvl || 0);
+          const dmg = arrowDamageForSpeed(impact, a.powerLvl || 0) +
+            (a.crit && !a.hostile ? 1 : 0); // full-draw crit
           const hl = Math.hypot(a.vel.x, a.vel.z) || 1;
           const kbScale = (0.5 + 0.5 * a.power) * (1 + 0.55 * (a.punchLvl || 0)); // Punch (Minecraft)
           const knockback = { x: a.vel.x / hl * 4.6 * kbScale, y: 3.4,
@@ -9906,6 +10009,7 @@ function updateArrows(dt) {
               window.VoxHandles?.sendEvent?.('damage', lastArrowDamage);
           }
           triggerHurt(remote.character);
+          showHitmarker(false); // 147 attacker confirmation
           voxAudio.play?.('arrowHit');
           removeArrowAt(i); dead = true; break;
         }
@@ -9938,7 +10042,8 @@ function updateArrows(dt) {
       if (!a.remote) { // arrows hit mobs too (Minecraft; skeleton arrows can hit other mobs)
         const sh = sheepSegHit(prev, next, a.shooterId);
         if (sh && prev.distanceTo(sh.pos) - 1 <= blockDist) {
-          damageSheep(sh, a.hostile ? a.hostileDmg : arrowDamageForSpeed(a.vel.length(), a.powerLvl || 0),
+          damageSheep(sh, a.hostile ? a.hostileDmg
+            : arrowDamageForSpeed(a.vel.length(), a.powerLvl || 0) + (a.crit ? 1 : 0),
             { x: a.vel.x, z: a.vel.z }, true, a.hostile ? null : myNetId(), false,
             { looting: a.hostile ? 0 : a.looting || 0, flame: a.flame,
               kbBoost: 1 + 0.55 * (a.punchLvl || 0) });
@@ -9953,8 +10058,9 @@ function updateArrows(dt) {
           bz = Math.floor(blockHit.pz + dir.z * 0.01);
         if (a.flame && world.getBlock(bx, by, bz) === 147)
           primeTnt(bx, by, bz, 4000); // Flame lights TNT (Minecraft)
-        a.pos.set(blockHit.px, blockHit.py, blockHit.pz).addScaledVector(dir, 0.12); // tip embedded in the shape
-        a.stuck = true; a.stuckAge = 0;
+        a.pos.set(blockHit.px, blockHit.py, blockHit.pz).addScaledVector(dir, -0.30);
+        a.stuck = true; a.stuckAge = 0; // 147 only the tip embeds, shaft stays visible
+        a.stuckBlock = [bx, by, bz]; a.stuckDir = dir.clone();
         if (a.vel.length() > 3) voxAudio.play?.('arrowHit');
         a.vel.set(0, 0, 0);
         a.mesh.position.copy(a.pos);
@@ -9965,7 +10071,6 @@ function updateArrows(dt) {
     if (dead) continue;
     a.mesh.position.copy(a.pos);
     if (a.vel.lengthSq() > 0.01) a.mesh.lookAt(a.pos.clone().add(a.vel));
-    a.trail.visible = false; // no white wire trails (0.0.0.122)
   }
 }
 window.VoxBow = {
@@ -10554,7 +10659,8 @@ function spawnHearts(x, y, z) { // love-mode hearts float UP (Minecraft)
     vel.push([(Math.random() - .5) * .35, .75 + Math.random() * .5, (Math.random() - .5) * .35]); }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xff5a7a, size: .13, transparent: true, depthWrite: false }));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xff5a7a, size: .12,
+    map: softParticleTexture(), alphaTest: .01, transparent: true, depthWrite: false }));
   pts.position.set(x, y, z); pts.frustumCulled = false;
   scene.add(pts); particleBursts.push({ pts, vel, life: .95, maxLife: .95, grav: -1.1 });
 }
@@ -13274,6 +13380,11 @@ window.VoxFishing = {
 // ---------------------------------------------------------------------------
 const keys = new Set();
 let started = false;
+// 147 (Azure): nobody is in the world before pressing Play/Guest.
+// wantMultiplayer is set ONLY by those two buttons (via start(true))
+// and cleared on quit-to-menu/logout; joinWorld/reconnect/auth all
+// gate on it, and no gameplay input auto-starts any more.
+let wantMultiplayer = false;
 const startCard = document.getElementById('start-card');
 const playBtn = document.getElementById('play-btn');
 const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -13367,9 +13478,11 @@ if (isTouch) {
     'Left stick to move, drag to look around.<br>Tap a block to place, hold to mine.';
 }
 
-async function start() {
+async function start(explicitJoin = false) {
+  if (!explicitJoin) return; // 147: only Play / Play as Guest may start
   voxAudio.unlock?.();
   if (started) return;
+  wantMultiplayer = true;
   started = true;
   // Identity BEFORE any load/restore: keys are per-account, and auth may
   // still be resolving when Play is tapped (the rejoin-reset race).
@@ -13414,10 +13527,13 @@ async function start() {
   startCard.classList.add('hidden');
   document.body.classList.remove('menu-open');
   if (!isTouch) canvas.requestPointerLock?.()?.catch?.(() => {});
-  reviveCharacter(localCharacter); spawnProtectUntil = performance.now() + 20000; // 0.0.0.124 join grace: hostiles won't target/damage for 20s (no menu pause)
+  reviveCharacter(localCharacter); spawnProtectUntil = performance.now() + 8000; // 147 join grace 8s (was 20s of PvP invulnerability)
+  for (const d of drops) d.mesh.visible = true; // 147 undo menu hiding
+  for (const b of boats) b.mesh.visible = true;
+  for (const a of arrows) a.mesh.visible = true;
   joinWorld();
 }
-playBtn.addEventListener('click', start);
+playBtn.addEventListener('click', () => start(true));
 let playAsGuest = false;
 // 0.0.0.124 anonymous guest account (local-only design): the guest
 // "account" is a random local id (no Supabase anonymous auth, which
@@ -13448,7 +13564,7 @@ const myNetId = () => (!playAsGuest && currentUser?.id)
 const isMineId = (id) => !!id && (id === myNetId() ||
   (!playAsGuest && !!currentUser?.id &&
    (id === currentUser.id || String(id).startsWith(currentUser.id + ':'))));
-document.getElementById('guest-btn')?.addEventListener('click', () => { playAsGuest = true; start(); });
+document.getElementById('guest-btn')?.addEventListener('click', () => { playAsGuest = true; start(true); });
 async function toggleFullscreen() {
   try {
     if (document.fullscreenElement || document.webkitFullscreenElement) {
@@ -13773,7 +13889,7 @@ window.addEventListener('keydown', (e) => {
   if (started && e.code === 'KeyW') { const now = performance.now();
     if (now - lastWTap < 350) doubleWSprint = true;
     lastWTap = now; }
-  if (!started && (e.code === 'Enter' || e.code === 'Space')) start();
+  // 147: Enter/Space in the menu must not join the world.
 });
 window.addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space') jumpHeld = false; if (e.code === 'KeyC') zoomHeld = false; if (e.code === 'KeyW') doubleWSprint = false; if (e.code === 'KeyR') { releaseBow('place'); stopShieldBlock('place'); } });
 window.addEventListener('blur', () => { keys.clear(); jumpHeld = false; zoomHeld = false; cancelBowDraw(); stopShieldBlock(); });
@@ -13835,7 +13951,7 @@ joy.active = false; joy.id = null; joy.x = joy.y = joy.mag = 0;
   stickEl.style.transform = 'translate(-50%, -50%)';
 }
 joystickEl.addEventListener('pointerdown', (e) => {
-  e.preventDefault(); start();
+  e.preventDefault(); if (!started) return; // 147 menu input never joins
   joy.active = true; joy.id = e.pointerId;
   joystickEl.setPointerCapture(e.pointerId);
   const r = joystickEl.getBoundingClientRect();
@@ -13866,14 +13982,14 @@ canvas.addEventListener('pointerdown', (e) => {
   if (!isTouch) return;
   if (started && !inventoryOpen && !joy.active &&
       e.clientX < window.innerWidth * 0.42 && e.clientY > window.innerHeight * 0.32) {
-    start(); joy.active = true; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY;
+    joy.active = true; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY;
     joystickEl.classList.add('dynamic');
     joystickEl.style.left = e.clientX + 'px'; joystickEl.style.top = e.clientY + 'px';
     joystickEl.style.bottom = 'auto';
     setStick(0, 0); return;
   }
-  if (look.id !== null) return;
-  start(); voxAudio.unlock?.();
+  if (!started || look.id !== null) return; // 147 tapping the menu panorama must not join
+  voxAudio.unlock?.();
   look = { ...look, id: e.pointerId, x: e.clientX, y: e.clientY,
            sx: e.clientX, sy: e.clientY, t0: performance.now(),
            moved: false, holding: false, mined: false, bow: false };
@@ -13947,7 +14063,7 @@ for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, (e)
   const oh = document.getElementById('offhand-hud');
   let ohT0 = 0, ohBlocked = false;
   oh?.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); e.stopPropagation(); start();
+    e.preventDefault(); e.stopPropagation(); if (!started) return;
     ohT0 = performance.now(); ohBlocked = false;
     if (inventory.offhand?.id === 80 && startShieldBlock('touch', 'off'))
       ohBlocked = true;
@@ -13961,14 +14077,14 @@ for (const ev of ['pointerup', 'pointercancel']) canvas.addEventListener(ev, (e)
     });
 }
 const jumpBtn = document.getElementById('jump-btn');
-jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); start(); jumpHeld = true; jumpTap(); });
+jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!started) return; jumpHeld = true; jumpTap(); });
 for (const ev of ['pointerup','pointercancel','pointerleave'])
   jumpBtn.addEventListener(ev, () => { jumpHeld = false; });
 document.getElementById('camera-btn').addEventListener('pointerdown', (e) => {
-  e.preventDefault(); start(); toggleCamera();
+  e.preventDefault(); if (!started) return; toggleCamera();
 });
 document.getElementById('pick-btn')?.addEventListener('pointerdown', (e) => {
-  e.preventDefault(); start(); pickBlock(); // 131 touch pick-block (no middle-click on phone)
+  e.preventDefault(); if (!started) return; pickBlock(); // 131 touch pick-block (no middle-click on phone)
 });
 const sprintBtn = document.getElementById('sprint-btn');
 const crouchBtnEl = document.getElementById('crouch-btn');
@@ -13980,7 +14096,7 @@ crouchBtnEl?.addEventListener('pointerdown', (e) => {
 for (const ev of ['pointerup','pointercancel','pointerleave'])
   crouchBtnEl?.addEventListener(ev, () => { if (flying) crouchToggle = false; });
 sprintBtn.addEventListener('pointerdown', (e) => {
-  e.preventDefault(); start();
+  e.preventDefault(); if (!started) return;
   sprintToggle = !sprintToggle;
   sprintBtn.classList.toggle('active', sprintToggle);
 });
@@ -14595,7 +14711,7 @@ if(supabaseClient) supabaseClient.auth.onAuthStateChange((event,session)=>{
     try{ localStorage.setItem('vox-last-email',session.user.email||''); }catch{}
     // 126: auth resolving after Play used to leave joinWorld() a
     // permanent no-op (chat/multiplayer silently dead). Join now.
-    try { if (started && !playAsGuest && !joinedWorld) joinWorld(); } catch {} }
+    try { if (wantMultiplayer && started && !playAsGuest && !joinedWorld) joinWorld(); } catch {} }
 });
 let worldChannel = null;
 let joinedWorld = false;
@@ -14842,10 +14958,17 @@ window.VoxHandles = {
   isTouch, toggleCamera, setCameraMode, cameraMode: () => cameraMode, inWater: () => Boolean(player.inWater), setCreative, isCreative: () => creativeMode, setFlying, isFlying: () => flying,
   respawnAtSpawn: () => {
     dismountBoat(false);
-    const s = world.spawnPoint();
+    // 147: respect /setworldspawn, validate legality, avoid stacking
+    // on whoever is already standing at spawn.
+    const ws = window.VoxGame?.worldSettings?.()?.worldspawn;
+    const s = (ws && Number.isFinite(ws.x))
+      ? validatedSpawn(ws.x + 0.5, ws.y, ws.z + 0.5, 20)
+      : world.spawnPoint({ avoid: occupiedSpawnPositions() });
     player.pos.set(s.x, s.y, s.z); player.vel.set(0, 0, 0);
-    spawnProtectUntil = performance.now() + 12000; // 129 tower descent
+    player.fallDist = 0;
+    spawnProtectUntil = performance.now() + 8000;
     player.peakY = player.pos.y;
+    return s;
   },
   isSpawnProtected: spawnProtected, placeBlock, currentTarget, mineBlock,
   applyKnockback: (kb) => voxGameHooks.applyKnockback(kb), // 136 was missing: mob/arrow KB silently dropped
@@ -14855,6 +14978,29 @@ window.VoxHandles = {
   isCrouching: () => Boolean(crouching),
 };
 window.VoxShell = window.VoxHandles;
+// 147 spawn validation (shell side): never materialise inside a
+// block, in lava, or stacked inside another player/mob.
+function occupiedSpawnPositions() {
+  const out = [];
+  try { for (const r of remotePlayers.values()) if (!r.dead)
+    out.push(r.character.group.position); } catch {}
+  try { for (const sh of sheepFlock.values()) if (!sh.dying) out.push(sh.pos); } catch {}
+  return out;
+}
+function validatedSpawn(x, y, z, radius = 16) {
+  return world.safeSpawnNear(x, y, z,
+    { radius, avoid: occupiedSpawnPositions() });
+}
+function playerBoxBlocked(x, y, z) {
+  if (!world?.pointInShape) return false;
+  for (const ox of [-0.29, 0, 0.29]) for (const oz of [-0.29, 0, 0.29])
+    for (const oy of [0.05, 0.9, 1.75])
+      if (world.pointInShape(x + ox, y + oy, z + oz)) return true;
+  const feet = world.getBlock(Math.floor(x), Math.floor(y), Math.floor(z));
+  const head = world.getBlock(Math.floor(x), Math.floor(y) + 1, Math.floor(z));
+  return feet === 20 || feet === 21 || head === 20 || head === 21;
+}
+window.__voxSpawn = { validatedSpawn, occupiedSpawnPositions, playerBoxBlocked };
 // Gamemode ownership: js/game.js owns state, exposes current + change
 // callback; shell reads it for flying/infinite/instant-mine. Fallback:
 // shell /gamemode intercept above if hooks are absent.
@@ -14927,9 +15073,26 @@ const voxGameHooks = {
   chat: (msg) => addChatMessage('Voxemere', msg),
   teleport: (x, y, z) => {
     dismountBoat(false); // never snap back onto the boat after /tp or respawn
-    const gy = y === null || y === undefined ? world.groundHeight(x, z) + 1.01 : y;
-    player.pos.set(x, gy, z); player.fallDist=0;
+    // 147: respawn/bed/worldspawn destinations arrive as floored
+    // cell coords — centre them, and if the cell is now illegal
+    // (built over, lava, occupied) land on the nearest legal cell
+    // instead of inside the block. Exact fractional /tp stays exact
+    // unless it would embed the player.
+    let tx = x, tz = z;
+    let ty = y === null || y === undefined ? null : y;
+    if (Number.isInteger(tx) && Number.isInteger(tz)) { tx += 0.5; tz += 0.5; }
+    if (ty === null) {
+      const s = validatedSpawn(tx, world.groundHeight(tx, tz) + 1, tz, 20);
+      tx = s.x; ty = s.y; tz = s.z;
+    } else if (playerBoxBlocked(tx, ty, tz) ||
+        occupiedSpawnPositions().some((a) => Math.abs(a.y - ty) < 2 &&
+          (a.x - tx) ** 2 + (a.z - tz) ** 2 < 0.36)) {
+      const s = validatedSpawn(tx, ty, tz, 16);
+      tx = s.x; ty = s.y; tz = s.z;
+    }
+    player.pos.set(tx, ty, tz); player.fallDist=0;
     player.vel.set(0, 0, 0);
+    player.peakY = ty;
     camPos.set(player.pos.x, player.pos.y + 4, player.pos.z + 9);
   },
   give: (block, count) => {
@@ -15060,12 +15223,16 @@ const voxGameHooks = {
       }
       if (ok && t0 < wallDist && (!best || t0 < best.dist)) {
         const hl = Math.hypot(dir.x, dir.z) || 1;
+        const kbMul = player.sprinting ? 1.45 : 1; // sprint hit launches (MC)
         best = { id: remote.id, username: remote.username, dist: t0,
           health: remote.health, heldId: remote.heldId || 0,
           offhandId: remote.offhandId || 0,
           blocking: Boolean(remote.blocking),
           armourPoints: remote.armourPoints || 0,
-          direction: { x: dir.x / hl * 5.4, y: 4.4, z: dir.z / hl * 5.4 } };
+          crit: !player.grounded && !flying && !player.inWater &&
+            player.vel.y < -1 && !player.sprinting,
+          direction: { x: dir.x / hl * 5.6 * kbMul, y: 4.6,
+            z: dir.z / hl * 5.6 * kbMul } };
       }
     }
     return best;
@@ -15078,15 +15245,16 @@ const voxGameHooks = {
     // Minecraft: existing velocity halved-ish, then a fixed impulse.
     // No stacking with sprint speed, modest pop-up, no freaky launches.
     const cap = (v, m) => Math.max(-m, Math.min(m, v || 0));
-    player.vel.x = cap(player.vel.x * 0.45 + cap(kb.x, 9), 10.5);
-    player.vel.z = cap(player.vel.z * 0.45 + cap(kb.z, 9), 10.5);
-    if (player.grounded) player.vel.y = Math.max(player.vel.y * 0.4, Math.min(kb.y || 4.2, 4.6));
-    else player.vel.y = Math.min(player.vel.y + 0.8, 4.6);
+    player.vel.x = cap(player.vel.x * 0.4 + cap(kb.x, 9.5), 11);
+    player.vel.z = cap(player.vel.z * 0.4 + cap(kb.z, 9.5), 11);
+    if (player.grounded) player.vel.y = Math.max(player.vel.y * 0.4, Math.min(kb.y || 4.4, 5.0));
+    else player.vel.y = Math.min(Math.max(player.vel.y, 0) + 1.2, 5.0);
     player.grounded = false;
     player.hurtShake = 1; // 136 camera kick
   },
   onSwing: (hit) => { swingViewmodel(); // 138 whoosh/thud, not UI click
     voxAudio.play?.(hit ? 'hit' : 'swing');
+    if (hit) { showHitmarker(false); spawnProtectUntil = 0; } // 147 no invuln attacking
     window.__voxLastSwingAt = performance.now(); },
   heldItem: () => inventory.slots[27 + inventory.selected]?.id || 0, // 138 slots, not cached hotbar
   isBlocking: () => shieldRaised(),
@@ -15156,7 +15324,8 @@ const voxGameHooks = {
       addChatMessage('Voxemere', `Your ${BLOCKS[s.id].name} broke!`); }
     syncInv(); saveInventory(); renderHotbar(); renderInventory();
   },
-  onHurt: (info) => { window.__voxLastFlashAt = performance.now(); voxAudio.play?.('hurt'); triggerHurt(localCharacter); player.squash = 0.4;
+  onHurt: (info, by) => { window.__voxLastFlashAt = performance.now(); voxAudio.play?.('hurt'); triggerHurt(localCharacter); player.squash = 0.4;
+      if (typeof info === 'number') info = { amount: info, by }; // legacy callers
       { const ind = document.getElementById('damage-dir');
         let ang = null;
         const kb = info?.knockback;
@@ -15187,7 +15356,9 @@ const voxGameHooks = {
     syncInv(); saveInventory(); renderHotbar(); renderInventory();
     window.VoxGame?.renderHud?.(); savePlayerState(); },
   onRespawn: () => { document.body.classList.remove('dead'); reviveCharacter(localCharacter); clearMobAggro(myNetId()); player.burning = 0; player.air = 15; renderHotbar();
-    spawnProtectUntil = performance.now() + 12000; }, // 129 tower descent
+    player.vel.set(0, 0, 0); player.fallDist = 0; player.peakY = player.pos.y;
+    camPos.set(player.pos.x, player.pos.y + 4, player.pos.z + 9);
+    spawnProtectUntil = performance.now() + 6000; }, // 147 6s: load-in grace, not a PvP shield
   playerPos: () => ({ x: player.pos.x, y: player.pos.y, z: player.pos.z }),
   isGrounded: () => player.grounded
 };
@@ -15790,6 +15961,7 @@ function removeRemotePlayer(id, quiet) {
 }
 
 function joinWorld() {
+  if (!wantMultiplayer || !started) return Promise.resolve(); // 147 explicit join only
   // Single-flight: error statuses used to schedule overlapping joins
   // that each created a channel (duplicate presence/broadcasts).
   if (joinInFlight) return joinInFlight;
@@ -15863,6 +16035,8 @@ async function joinWorldOnce() {
       remote.swimming = Boolean(payload.swimming); remote.sitting = Boolean(payload.sitting);
       remote.pitch = payload.pitch || 0; remote.heldId = payload.heldId || 0;
       remote.blocking = Boolean(payload.blocking); remote.sleeping = Boolean(payload.sleeping);
+      remote.bow = Boolean(payload.bow);
+      remote.bowPower = Math.max(0, Math.min(1, payload.bowPower || 0));
       remote.offhandId = payload.offhandId === 0 ? 0
         : (Number.isInteger(payload.offhandId) && BLOCKS[payload.offhandId]) ? payload.offhandId : (remote.offhandId || 0);
       remote.blockingHand = payload.blockingHand === 'off' ? 'off' : 'main';
@@ -16093,7 +16267,7 @@ async function joinWorldOnce() {
               worldChannel = null;
               try { await supabaseClient.removeChannel(channel); } catch {}
             }
-            if (!joinedWorld) joinWorld();
+            if (!joinedWorld && wantMultiplayer && started) joinWorld(); // 147 never resurrect after quit
           }, wait);
         }
         done(); return; }
@@ -16140,19 +16314,25 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && joinedWorld) world.resync?.();
 });
 async function leaveWorld() {
+  // 147: presence ends NOW, not when the network removal resolves —
+  // remote players used to linger in the menu panorama (or forever
+  // if removeChannel hung). Untrack + clear locally first.
+  wantMultiplayer = false;
   joinGeneration++;
   clearTimeout(reconnectTimer); reconnectTimer = 0;
   for (const { timer } of pendingSyncAnswers.values()) clearTimeout(timer);
   pendingSyncAnswers.clear();
-  if (worldChannel) {
-    const ch = worldChannel; worldChannel = null;
-    try { await supabaseClient.removeChannel(ch); } catch {}
-  }
   joinedWorld = false;
   clearInterval(window.__voxPingTimer);
   document.body.classList.remove('multiplayer');
   onlinePanel.classList.add('hidden');
   for (const id of [...remotePlayers.keys()]) removeRemotePlayer(id, true);
+  if (worldChannel) {
+    const ch = worldChannel; worldChannel = null;
+    try { await ch.untrack?.(); } catch {}
+    try { await supabaseClient.removeChannel(ch); } catch {}
+  }
+  updateOnlinePanel?.();
 }
 
 chatForm.addEventListener('submit', async (e) => {
@@ -16267,6 +16447,8 @@ function sendState(forceAvatar = false, speed = Math.hypot(player.vel.x, player.
       crouching, flying, velY: player.vel.y, swimming: Boolean(player.inWater),
       sitting: Boolean(player.ridingBoat), pitch: player.pitch,
       heldId: inventory.hotbar[inventory.selected] || 0,
+      bow: typeof bowDraw !== 'undefined' && bowDraw.active,
+      bowPower: typeof bowDraw !== 'undefined' && bowDraw.active ? bowDraw.power : 0,
       offhandId: inventory.offhand?.id || 0, blocking: shieldRaised(),
       blockingHand: shieldBlock.hand, sleeping: Boolean(window.VoxSleep?.isSleeping?.()),
       armour: inventory.armour.map((s) => s?.id || 0),
@@ -16333,7 +16515,10 @@ function updateMultiplayer(dt) {
         velY:remote.velY||0,crouching:remote.crouching,flying:remote.flying,
         swimming:Boolean(remote.swimming),sitting:Boolean(remote.sitting),
         sprinting:remote.speed>WALK_SPEED,pitch:remote.pitch||0,blocking:Boolean(remote.blocking),blockingHand:remote.blockingHand||'main',
+        bow:Boolean(remote.bow),bowPower:remote.bowPower||0,
         holding:Boolean(remote.heldId),holdingOff:Boolean(remote.offhandId)},_animDt,now);
+      remote.character.heldBow?.userData.setPull?.(
+        remote.bow ? (remote.bowPower || 0) : 0, Boolean(remote.bow));
     }
     remote.character.walkCycle=remote.character.anim.phase;
     if (remote.plate && now - (remote._plateAt || 0) > 200) { // 5/s
@@ -16560,6 +16745,13 @@ function frame(now) {
     camera.position.set(px, Math.max(sp.y + 9, frame._panoGround + 7), pz);
     camera.lookAt(sp.x, sp.y + 2, sp.z);
     playerModel.visible = false; blob.visible = false;
+    // 147 quit-to-menu left mobs/drops/boats standing in the panorama
+    if ((frame._menuHideAt || 0) < now - 500) { frame._menuHideAt = now;
+      for (const sh of sheepFlock.values()) sh.mesh.group.visible = false;
+      for (const d of drops) d.mesh.visible = false;
+      for (const b of boats) b.mesh.visible = false;
+      for (const a of arrows) a.mesh.visible = false;
+    }
     const _pano = window.__voxMenuPanorama || (window.__voxMenuPanorama = {}); // 135 reused
     _pano.x = sp.x; _pano.y = sp.y; _pano.z = sp.z;
     _pano.camX = camera.position.x; _pano.camY = camera.position.y;
@@ -17516,6 +17708,14 @@ function applySavedState(s) {
       Math.abs(pos.x) <= 100000 && Math.abs(pos.z) <= 100000) {
     const y = Number.isFinite(pos.y) ? Math.max(1, Math.min(512, pos.y)) : 20;
     player.pos.set(pos.x, y, pos.z);
+    // 147: someone may have built over your logout spot — if the
+    // saved box is now inside solid blocks or lava, step to the
+    // nearest legal cell instead of suffocating on join. Legit
+    // cave/swim/fall positions are untouched.
+    if (world && playerBoxBlocked(pos.x, y, pos.z)) {
+      const s = validatedSpawn(pos.x, y, pos.z, 16);
+      player.pos.set(s.x, s.y, s.z);
+    }
     const yaw = Number.isFinite(s.yaw) ? s.yaw : pos.yaw;
     const pitch = Number.isFinite(s.pitch) ? s.pitch : pos.pitch;
     if (Number.isFinite(yaw)) player.yaw = yaw;
@@ -17563,8 +17763,11 @@ function applySavedState(s) {
     if (s.pos) window.VoxGame?.setLastDeathLocation?.(s.pos);
     const bed = window.VoxGame?.spawnpoint?.();
     const ws = window.VoxGame?.worldSettings?.()?.worldspawn;
-    const sp = bed || (ws && Number.isFinite(ws.x)
+    const pref = bed || (ws && Number.isFinite(ws.x)
       ? { x: ws.x + 0.5, y: ws.y, z: ws.z + 0.5 } : world.spawnPoint());
+    const sp = validatedSpawn(
+      Number.isInteger(pref.x) ? pref.x + 0.5 : pref.x, pref.y,
+      Number.isInteger(pref.z) ? pref.z + 0.5 : pref.z, 20);
     player.pos.set(sp.x, sp.y, sp.z); player.vel.set(0, 0, 0); player.peakY = sp.y;
     window.VoxGame?.importState?.({ health: 20, hunger: 20, saturation: 5,
       score: s.score ?? s.inventory?.score,
