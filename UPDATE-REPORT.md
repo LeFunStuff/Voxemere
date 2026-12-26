@@ -1,3 +1,14 @@
+## 0.0.0.209 — quality overhaul XLIV: online panel close
+
+- Probe-confirmed: the online panel ✕ hid it with no way
+  back until quit/rejoin — only the join-subscribe path
+  removed 'hidden', so closing it solo meant a partner
+  joining never showed Online (2). A solo-to-many change
+  re-shows it expanded (the 205 auto-expand moment);
+  closing it while many still sticks until the next
+  solo-to-many transition.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.208 — quality overhaul XLIII: settings-restore skin
 
 - Probe-confirmed: applySettings restored vox-avatar-preset
