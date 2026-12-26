@@ -1,3 +1,12 @@
+## 0.0.0.212 — quality overhaul XLVII: Esc layer order
+
+- Probe-confirmed: the chat toggle stays reachable over
+  Settings, so chat opens as the top layer, but Esc closed
+  Settings first and left chat open over the game. Esc now
+  closes chat before settings, matching the visible layer;
+  help/catalogue still close first, inventory after.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.211 — quality overhaul XLVI: inventory tooltip
 
 - Probe-confirmed: the inventory tooltip never fired —
