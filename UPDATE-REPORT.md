@@ -1,3 +1,14 @@
+## 0.0.0.233 — quality overhaul LXVIII: import confirms first
+
+- Probe-confirmed: drag-drop save import confirmed before
+  replacing the save (177), but the Settings picker route
+  replaced the save and reloaded with no confirm at all —
+  picking the wrong .json was destructive on first click.
+  Both doors now share the same confirm (drag-drop passes
+  its confirm through, so no double prompt); cancelling
+  imports nothing and says so.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.232 — quality overhaul LXVII: auth fields remember on change
 
 - Probe-confirmed: typed username/email were remembered
