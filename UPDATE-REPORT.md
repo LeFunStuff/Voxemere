@@ -1,3 +1,14 @@
+## 0.0.0.186 — quality overhaul XXI: trackpad wheel hotbar spin
+
+- Probe-confirmed: every wheel event cycled a hotbar slot, so
+  a trackpad flick of 20 tiny deltas spun 20 slots, scrolling
+  with chat open changed the held item, and ctrl+wheel pinch
+  cycled too. Wheel deltas now accumulate to a notch-sized
+  threshold (one mouse notch still = one slot, line/page
+  delta modes normalised), and chat-open, editable focus,
+  pinch and horizontal-dominant scrolls are ignored.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.185 — quality overhaul XX: stale version.json reload loop
 
 - Probe-confirmed: the boot self-heal treated ANY version.json
