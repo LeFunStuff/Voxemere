@@ -1,3 +1,14 @@
+## 0.0.0.150 — build height, mountains, clouds/fog, culling
+
+- Build height 48 → 64 (roofs were hitting the ceiling).
+- Terrain: mountain ranges in high-continent areas (peaks ~44,
+  beyond 70 blocks from spawn), snow line raised to match.
+- Clouds raised above build height (y76+), translucent, dimmer;
+  clear-weather fog pushed out (near 48 / far 96).
+- Rendering culling: chunk bounding spheres tightened to chunk
+  maxY; transparent chunk meshes frustum-culled (were always drawn).
+- Auto-update countdown 10s → 6s so old builds don't linger.
+
 ## 0.0.0.149 — layering, ocean placeholder, save/export fixes
 
 - Layering scale fixed: vignette/underwater/damage/fire filters now
