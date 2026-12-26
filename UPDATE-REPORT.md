@@ -1,3 +1,14 @@
+## 0.0.0.153 — house-cluster sync fix
+
+- Join snapshot now carries block edits near the joiner (per-cell
+  revs, newest first, capped): guest-built houses were broadcast
+  live but never reached late joiners or anyone who missed the
+  broadcast — the snapshot only had chests/drops/boats.
+- Periodic world_blocks region resync every 60s while joined, so
+  missed broadcasts/DB writes heal without moving or reconnecting.
+- Reset-epoch guards clamp to now / reject far-future epochs, so a
+  fast-clock peer can't filter out everyone's edits.
+
 ## 0.0.0.152 — inventory span bug, interior placement, lava FPS
 
 - Drag cursor chip showed literal `<span class="bucket-badge">`
