@@ -492,7 +492,7 @@ export const BLOCKS = {
   // block of redstone. No redstone circuitry yet — dust is a crafting
   // ingredient for now, documented in help/README. Original tints.
   199: { name: 'redstone ore', tiles: { top: 3, side: 3, bottom: 3 }, solid: true, opaque: true },
-  200: { name: 'redstone dust', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  200: { name: 'redstone dust', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false }, // 142: placeable wire
   201: { name: 'compass', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
   202: { name: 'clock', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
   203: { name: 'block of redstone', tiles: { top: 11, side: 11, bottom: 11 }, solid: true, opaque: true },
@@ -517,13 +517,31 @@ export const BLOCKS = {
   // Oak sapling (0.0.0.141, Minecraft): leaves drop it, plants on
   // grass/dirt, grows into an oak; crossed-planes like crops.
   208: { name: 'oak sapling', tiles: { top: 7, side: 7, bottom: 7 }, solid: false, opaque: false },
+  // Redstone circuitry (0.0.0.142, Minecraft): lever off/on (209/210),
+  // lamp off/lit (211/212), stone button unpressed/pressed (213/214),
+  // stone pressure plate (215). State ids are world-only and drop the
+  // base item. Floor-mount only for now (documented simplification).
+  209: { name: 'lever', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false,
+         shapeTile: 10, shapeTint: [1.05, 0.85, 0.62],
+         shape: [[0.30,0,0.30,0.70,0.18,0.70],[0.44,0.18,0.44,0.56,0.62,0.56]] },
+  210: { name: 'lever', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false,
+         shapeTile: 10, shapeTint: [1.25, 0.95, 0.62],
+         shape: [[0.30,0,0.30,0.70,0.18,0.70],[0.58,0.18,0.44,0.70,0.58,0.56]] },
+  211: { name: 'redstone lamp', tiles: { top: 12, side: 12, bottom: 12 }, solid: true, opaque: true },
+  212: { name: 'redstone lamp', tiles: { top: 13, side: 13, bottom: 13 }, solid: true, opaque: true },
+  213: { name: 'stone button', tiles: { top: 3, side: 3, bottom: 3 }, solid: false, opaque: false,
+         shapeTile: 3, shapeTint: [1, 1, 1], shape: [[0.31,0,0.31,0.69,0.14,0.69]] },
+  214: { name: 'stone button', tiles: { top: 3, side: 3, bottom: 3 }, solid: false, opaque: false,
+         shapeTile: 3, shapeTint: [1.15, 1.15, 1.15], shape: [[0.31,0,0.31,0.69,0.07,0.69]] },
+  215: { name: 'stone pressure plate', tiles: { top: 3, side: 3, bottom: 3 }, solid: false, opaque: false,
+         shapeTile: 3, shapeTint: [0.95, 0.95, 0.95], shape: [[0.06,0,0.06,0.94,0.08,0.94]] },
   207: { name: 'cartography table', tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: false },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203, 207, 208].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203, 207, 208, 200, 209, 210, 211, 212, 213, 214, 215].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -1164,7 +1182,7 @@ export function createWorld(opts = {}) {
     for (let y = 0; y <= glowY; y++)
       for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
         const gb = data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
-        if ((gb === 12 || gb === 38) && glowPts.length < 96) // glow + torch
+        if ((gb === 12 || gb === 38 || gb === 212) && glowPts.length < 96) // glow + torch + lit lamp
           glowPts.push([lx + 0.5, y + 0.5, lz + 0.5, 1, 1, 0.72, 0.38]);
       }
     for (let y = 0; y <= glowY && glowPts.length < 160; y++)
@@ -1250,6 +1268,45 @@ export function createWorld(opts = {}) {
               indices[iCount++] = ndx; indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 3;
               indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx;
               indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2; indices[iCount++] = ndx;
+            }
+            continue;
+          }
+          if (b === 200) { // 142 redstone wire: flat dust, arms to neighbours
+            const lvl = (typeof window !== 'undefined' &&
+              window.__voxWirePower?.get((x0 + lx) + ',' + y + ',' + (z0 + lz))) || 0;
+            const bright = 0.38 + (lvl / 15) * 1.15;
+            const tCol = 11 % 4, tRow = Math.floor(11 / 4);
+            const quad = (qx0, qz0, qx1, qz1) => {
+              if (vCount + 4 > cap) grow();
+              const ndx = vCount;
+              for (const [cx, cz, u, v] of [[qx0,qz0,0,0],[qx1,qz0,1,0],[qx1,qz1,1,1],[qx0,qz1,0,1]]) {
+                const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                positions[vi] = lx + cx; positions[vi + 1] = y + 0.03;
+                positions[vi + 2] = lz + cz;
+                normals[vi] = 0; normals[vi + 1] = 1; normals[vi + 2] = 0;
+                uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                colours[vi] = 1.55 * bright; colours[vi + 1] = 0.24 * bright;
+                colours[vi + 2] = 0.20 * bright;
+                vCount++;
+              }
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 3;
+              indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx;
+              indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2; indices[iCount++] = ndx;
+            };
+            quad(0.30, 0.30, 0.70, 0.70); // centre
+            const connects = (nb) => [200, 203, 209, 210, 211, 212, 213, 214,
+              215, 78, 79, 101, 102, 103, 104, 105, 106, 107, 108, 147].includes(nb);
+            for (const [dx, dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+              const nb = local(lx + dx, y, lz + dz);
+              const step = local(lx + dx, y + 1, lz + dz) === 200 ||
+                           local(lx + dx, y - 1, lz + dz) === 200;
+              if (!connects(nb) && !step) continue;
+              if (dx === 1) quad(0.70, 0.36, 1.0, 0.64);
+              else if (dx === -1) quad(0.0, 0.36, 0.30, 0.64);
+              else if (dz === 1) quad(0.36, 0.70, 0.64, 1.0);
+              else quad(0.36, 0.0, 0.64, 0.30);
             }
             continue;
           }
@@ -1840,6 +1897,10 @@ export function createWorld(opts = {}) {
               const v = 0.85 + hash3(wx, y, wz, 833) * 0.35; tr *= v * 0.72; tg *= v * 1.08; tb *= v * 0.85;
             } else if (b === 199) { // redstone ore: stone toward glowing red flecks
               const v = 0.85 + hash3(wx, y, wz, 843) * 0.35; tr *= v * 1.85; tg *= v * 0.38; tb *= v * 0.36;
+            } else if (b === 211) { // unlit lamp: dull amber-brown
+              tr *= 0.95; tg *= 0.62; tb *= 0.38;
+            } else if (b === 212) { // lit lamp: bright warm glow
+              tr *= 1.85; tg *= 1.25; tb *= 0.62;
             } else if (b === 203) { // block of redstone: deep red
               tr *= 1.55; tg *= 0.30; tb *= 0.28;
             } else if (b === 151) { // obsidian: near-black purple glass
@@ -2767,7 +2828,7 @@ export function createWorld(opts = {}) {
   // washes away torches, crops and sugar cane. Closed doors/gates/
   // trapdoors and every solid block still dam it.
   const FLOW_THROUGH = new Set([76, 77, 79, 102, 104, 106, 108]);
-  const WASH_AWAY = new Set([38, 95, 96, 97, 136, 137, 138, 139, 140, 141, 152, 208]);
+  const WASH_AWAY = new Set([38, 95, 96, 97, 136, 137, 138, 139, 140, 141, 152, 208, 200, 209, 210, 213, 214, 215]);
   function simulateFluid(sources, flowing, through, levels, srcId, flowId, maxLevel) {
     const p = playerPos();
     const desired = new Map(); // key -> level
@@ -2948,6 +3009,7 @@ export function createWorld(opts = {}) {
     139: [[.34,0,.34,.66,.30,.66]], 140: [[.28,0,.28,.72,.55,.72]], 141: [[.22,0,.22,.78,.80,.78]], // potatoes
     99: [[0,0,0,1,.5625,1]],                             // bed
     152: [[.30,0,.30,.70,.95,.70]],                      // sugar cane stalk
+    200: [[0,0,0,1,.12,1]],                             // redstone wire (142)
     101: [[0,0,.406,1,1,.594]], 103: [[.406,0,0,.594,1,1]],   // closed door
     102: [[0,0,0,.1875,1,1]],   104: [[0,0,0,1,1,.1875]],     // open door
     105: [[0,0,0,1,.1875,1]],   107: [[0,0,0,1,.1875,1]],     // closed trapdoor
@@ -3027,7 +3089,7 @@ export function createWorld(opts = {}) {
     if (!len) return null;
     const d = { x: d0.x / len, y: d0.y / len, z: d0.z / len };
     const targetable = (b) => !!b && (BLOCKS[b].solid || b === 79 || b === 102 || b === 104 ||
-      b === 106 || b === 108 || (!physical && (b === 38 || b === 76 || b === 152 || b === 208 || (b >= 95 && b <= 97) || (b >= 136 && b <= 141))));
+      b === 106 || b === 108 || (!physical && (b === 38 || b === 76 || b === 152 || b === 208 || b === 200 || (b >= 209 && b <= 215) || (b >= 95 && b <= 97) || (b >= 136 && b <= 141))));
     // Slab-test one cell's sub-boxes; returns {t, nx,ny,nz, box} or null.
     const testCell = (cx, cy, cz, b, tMin) => {
       const boxes = pickBoxes(b, cx, cy, cz, physical);
@@ -3596,7 +3658,7 @@ export function createWorld(opts = {}) {
     getBlock, topBlockAt, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater, flowAt, fluidLevel, fluidHeight,
     waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size, waterSims, lavaSims, radius: (renderDistance + 1) * CHUNK_SIZE }),
     groundHeight, floorHeight, spawnPoint, oceanAt, oceanTop, OCEAN_SURFACE,
-    raycastBlock, pointInShape, pickBoxes, resolveMovement,
+    raycastBlock, pointInShape, pickBoxes, resolveMovement, markDirtyAround,
     collide: resolveMovement, // alias
     playerPos, playerVel,
     onBlockEdit(cb) { listeners.add(cb); return () => listeners.delete(cb); },
