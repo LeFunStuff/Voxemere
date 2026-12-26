@@ -1046,7 +1046,7 @@ export function createWorld(opts = {}) {
   const waterMaterial = scene ? new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: fluidUniforms, vertexShader: fluidVert,
-    fragmentShader: `varying vec3 vW; varying vec3 vN; uniform float uTime; ${'${noiseGLSL}'}
+    fragmentShader: `varying vec3 vW; varying vec3 vN; uniform float uTime; ${noiseGLSL}
       void main(){
         vec2 p = abs(vN.y) > 0.5 ? vW.xz : (abs(vN.x) > 0.5 ? vW.zy : vW.xy);
         vec2 flow = vec2(uTime*0.45, uTime*0.28);
@@ -1061,7 +1061,7 @@ export function createWorld(opts = {}) {
   const lavaMaterial = scene ? new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: fluidUniforms, vertexShader: fluidVert,
-    fragmentShader: `varying vec3 vW; varying vec3 vN; uniform float uTime; ${'${noiseGLSL}'}
+    fragmentShader: `varying vec3 vW; varying vec3 vN; uniform float uTime; ${noiseGLSL}
       void main(){
         vec2 p = abs(vN.y) > 0.5 ? vW.xz : (abs(vN.x) > 0.5 ? vW.zy : vW.xy);
         vec2 flow = vec2(uTime*0.07, uTime*0.045); // lava creeps (Minecraft)
@@ -2046,7 +2046,7 @@ export function createWorld(opts = {}) {
     const { cx, cz, data } = chunk;
     // 131: dry chunk + no existing fluid mesh = nothing to do; the
     // full 12k-cell scan ran twice per remesh regardless.
-    if (!chunk[meshKey]) {
+    if (!chunk[meshKey] && !through.size) {
       let any = false;
       for (let i = 0; i < data.length; i++)
         if (data[i] === srcId || data[i] === flowId) { any = true; break; }
@@ -3166,11 +3166,61 @@ export function createWorld(opts = {}) {
     return out;
   }
 
+  function depenetrate(pos, radius, height) {
+    let p = { x: pos.x, y: pos.y, z: pos.z };
+    for (let iter = 0; iter < 4; iter++) {
+      const EPS = 0.001, hits = [];
+      const x0 = Math.floor(p.x - radius), x1 = Math.floor(p.x + radius - EPS);
+      const y0 = Math.floor(p.y) - 1, y1 = Math.floor(p.y + height - EPS);
+      const z0 = Math.floor(p.z - radius), z1 = Math.floor(p.z + radius - EPS);
+      for (let bx = x0; bx <= x1; bx++) for (let by = y0; by <= y1; by++)
+        for (let bz = z0; bz <= z1; bz++) {
+          const def = BLOCKS[getBlock(bx, by, bz)];
+          if (!def || !def.solid) continue;
+          const boxes = def.shape
+            ? def.shape.map(sh => [bx+sh[0],by+sh[1],bz+sh[2],bx+sh[3],by+sh[4],bz+sh[5]])
+            : [[bx, by, bz, bx + 1, by + (def.collisionHeight || 1), bz + 1]];
+          for (const b of boxes)
+            if (b[0] < p.x + radius - EPS && b[3] > p.x - radius + EPS &&
+                b[1] < p.y + height - EPS && b[4] > p.y + EPS &&
+                b[2] < p.z + radius - EPS && b[5] > p.z - radius + EPS)
+              hits.push(b);
+        }
+      if (!hits.length) return p;
+      // Candidate exits with penetration depth; prefer up (<=1.05)
+      let best = null;
+      for (const b of hits) {
+        const cands = [
+          { d: b[4] - p.y, apply: () => { p.y = b[4] + EPS; }, up: true },
+          { d: (p.x + radius) - b[0], apply: () => { p.x = b[0] - radius - EPS; } },
+          { d: b[3] - (p.x - radius), apply: () => { p.x = b[3] + radius + EPS; } },
+          { d: (p.z + radius) - b[2], apply: () => { p.z = b[2] - radius - EPS; } },
+          { d: b[5] - (p.z - radius), apply: () => { p.z = b[5] + radius + EPS; } },
+        ];
+        for (const c of cands) {
+          if (c.up && c.d > 1.05) continue;
+          const score = c.d - (c.up ? 0.35 : 0); // bias upward escape
+          if (!best || score < best.score) best = { ...c, score };
+        }
+      }
+      if (!best) return p;
+      best.apply();
+    }
+    return p;
+  }
+
   // Substep so no axis ever moves >0.45 blocks per collision pass:
   // terminal-velocity falls and knockback can't tunnel thin floors.
   // groundedHint enables step-down snap (walking downhill stays glued
   // instead of repeated mini-falls).
   function resolveMovement(pos, delta, radius = 0.3, height = 1.8, groundedHint = false) {
+    // 132 push-out: if the entity already overlaps solid (block
+    // placed/fell/closed into it, spawn inside geometry), eject
+    // along the smallest penetration — up first when the top is
+    // within a block and headroom is clear, else nearest face.
+    // Without this, axis resolution from inside a block jittered
+    // or pushed deeper: the 1x1-corner trap.
+    pos = depenetrate(pos, radius, height);
     const steps = Math.max(1, Math.ceil(Math.max(
       Math.abs(delta.x), Math.abs(delta.y), Math.abs(delta.z)) / 0.45));
     let p = { x: pos.x, y: pos.y, z: pos.z };
@@ -3457,8 +3507,8 @@ export function createWorld(opts = {}) {
     }
     // Fluid-only remeshes, only inside leftover budget.
     let fluidRebuilt = 0;
-    if (elapsed() <= budgetMs) for (const c of chunks.values()) {
-      if (!c.fluidDirty || c.dirty) continue;
+    if (elapsed() <= budgetMs + 2) for (const c of chunks.values()) {
+      if (!c.fluidDirty || (meshJob && meshJob.chunk === c)) continue; // 132
       if (fluidRebuilt >= 1 && elapsed() > budgetMs) break;
       c.fluidDirty = false;
       meshWater(c, 16, 17, waterMaterial, 'waterMesh', waterThrough, waterLevels, 8);
@@ -3479,10 +3529,14 @@ export function createWorld(opts = {}) {
       }
     }
     updateSky();
-    // 130: never stack the fluid BFS sim on a heavy mesh frame;
-    // timers stay due and it runs next frame instead.
-    if (elapsed() <= budgetMs + 2) updateWater(dt);
-    else streamDeferred++;
+    // 130: never stack the fluid BFS sim on a heavy mesh frame.
+    // 132: but guarantee it runs at least every 0.6s — at crowd
+    // FPS the mesh budget was always spent, so placed water never
+    // flowed (Azure: water super broken, online 11).
+    const nowMs = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    if (elapsed() <= budgetMs + 2 || nowMs - (update._fluidAt || 0) > 600) {
+      update._fluidAt = nowMs; updateWater(dt);
+    } else streamDeferred++;
   }
 
   function loadedRadius() {
