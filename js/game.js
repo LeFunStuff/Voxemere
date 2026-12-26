@@ -2153,6 +2153,12 @@ export function runCommand(raw) {
       if (!pos) { say('No position yet'); return true; }
       if (!inBounds(pos)) { say('That position is outside the world'); return true; }
       if (cmd.toLowerCase() === 'setworldspawn') {
+        // 154 snap to closest valid spawn cell (full solid support,
+        // unobstructed, dry) instead of storing an illegal point.
+        const valid = window.VoxWorld?.safeSpawnNear?.(pos.x, pos.y, pos.z,
+          { radius: 16 });
+        if (valid) pos = { x: Math.floor(valid.x), y: Math.floor(valid.y),
+          z: Math.floor(valid.z) };
         state.worldspawn = pos;
         try { localStorage.setItem('vox-worldspawn', JSON.stringify(pos)); } catch {}
         broadcastWorldSettings(); // shared world spawn (0.0.0.79)
@@ -2162,6 +2168,18 @@ export function runCommand(raw) {
         try { localStorage.setItem(spawnpointKey, JSON.stringify(pos)); } catch {}
         say(`Spawn point set to ${pos.x}, ${pos.y}, ${pos.z}`);
       }
+      return true;
+    }
+    case 'resetworldspawn': {
+      // 154: world spawn back to closest valid cell to 0,0,0.
+      const valid = window.VoxWorld?.spawnPoint?.();
+      const pos = valid ? { x: Math.floor(valid.x),
+        y: Math.floor(valid.y), z: Math.floor(valid.z) }
+        : { x: 0, y: 20, z: 0 };
+      state.worldspawn = pos;
+      try { localStorage.setItem('vox-worldspawn', JSON.stringify(pos)); } catch {}
+      broadcastWorldSettings();
+      say(`World spawn reset to ${pos.x}, ${pos.y}, ${pos.z} (closest valid to 0, 0, 0)`);
       return true;
     }
     case 'spectate': {
@@ -2685,6 +2703,10 @@ export function initVoxGame(hooks = {}) {
     recordMobKill, scoreboardInfo, teamColour, displayObjective, objectiveScore,
     difficulty: () => state.difficulty, gamerule: (k) => state.gamerules[k],
     worldSettings, applyWorldSettings, syncWorldSettings: broadcastWorldSettings,
+    // 154 shell resetworld called this but it never existed — the
+    // old worldspawn stayed in memory after a reset.
+    clearSpawnpoint: () => { state.spawnpoint = null;
+      state.worldspawn = null; },
     alwaysDay: () => !state.gamerules.doDaylightCycle,
     timeFraction: () => currentFraction()
   };
@@ -2724,7 +2746,8 @@ export const COMMANDS = [
   ['gamerule', '/gamerule <rule> [true|false]', 'View/set gamerules'],
   ['difficulty', '/difficulty <level>', 'Set difficulty'],
   ['spawnpoint', '/spawnpoint', 'Set your spawn point'],
-  ['setworldspawn', '/setworldspawn', 'Set world spawn'],
+  ['setworldspawn', '/setworldspawn', 'Set world spawn (snaps to closest valid)'],
+  ['resetworldspawn', '/resetworldspawn', 'Reset world spawn to closest valid to 0, 0, 0'],
   ['spectate', '/spectate <player>', 'Go to a player'],
   ['effect', '/effect give <target> <effect> [seconds] [amplifier]', 'Apply a status effect'],
   ['enchant', '/enchant <target> <enchantment> [level]', 'Enchant held item'], 
