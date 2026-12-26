@@ -1,3 +1,15 @@
+## 0.0.0.211 — quality overhaul XLVI: inventory tooltip
+
+- Probe-confirmed: the inventory tooltip never fired —
+  showTip reads dataset.name, but no slot creator ever set
+  it (they set title, so desktop got the slow native
+  tooltip and touch long-press got nothing). Slots now
+  carry dataset.name + aria-label (items, armour, offhand,
+  creative catalogue, destroy-held), the tip clamps
+  on-screen, hides on inventory close / pointer leaving,
+  and a drag or scroll cancels the long-press timer.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.210 — quality overhaul XLV: export link lifetime
 
 - Probe-confirmed: the save-export fallback link stayed in
