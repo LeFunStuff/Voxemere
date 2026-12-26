@@ -514,13 +514,16 @@ export const BLOCKS = {
   // or clone it with an empty map so both players can carry the same
   // map. No map locking (that needs glass panes — not in yet).
   // Original box art: plank body, parchment top with a drawn river.
+  // Oak sapling (0.0.0.141, Minecraft): leaves drop it, plants on
+  // grass/dirt, grows into an oak; crossed-planes like crops.
+  208: { name: 'oak sapling', tiles: { top: 7, side: 7, bottom: 7 }, solid: false, opaque: false },
   207: { name: 'cartography table', tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: false },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203, 207].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203, 207, 208].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -1250,7 +1253,7 @@ export function createWorld(opts = {}) {
             }
             continue;
           }
-          if (b === 152) { // sugar cane: crossed green stalks, no collision
+          if (b === 152 || b === 208) { // sugar cane / sapling: crossed green stalks, no collision
             for (const [dx, dz] of [[1, 0], [0, 1]]) {
               if (vCount + 4 > cap) grow();
               const ndx = vCount, tCol = 7 % 4, tRow = Math.floor(7 / 4);
@@ -2764,7 +2767,7 @@ export function createWorld(opts = {}) {
   // washes away torches, crops and sugar cane. Closed doors/gates/
   // trapdoors and every solid block still dam it.
   const FLOW_THROUGH = new Set([76, 77, 79, 102, 104, 106, 108]);
-  const WASH_AWAY = new Set([38, 95, 96, 97, 136, 137, 138, 139, 140, 141, 152]);
+  const WASH_AWAY = new Set([38, 95, 96, 97, 136, 137, 138, 139, 140, 141, 152, 208]);
   function simulateFluid(sources, flowing, through, levels, srcId, flowId, maxLevel) {
     const p = playerPos();
     const desired = new Map(); // key -> level
@@ -3024,7 +3027,7 @@ export function createWorld(opts = {}) {
     if (!len) return null;
     const d = { x: d0.x / len, y: d0.y / len, z: d0.z / len };
     const targetable = (b) => !!b && (BLOCKS[b].solid || b === 79 || b === 102 || b === 104 ||
-      b === 106 || b === 108 || (!physical && (b === 38 || b === 76 || b === 152 || (b >= 95 && b <= 97) || (b >= 136 && b <= 141))));
+      b === 106 || b === 108 || (!physical && (b === 38 || b === 76 || b === 152 || b === 208 || (b >= 95 && b <= 97) || (b >= 136 && b <= 141))));
     // Slab-test one cell's sub-boxes; returns {t, nx,ny,nz, box} or null.
     const testCell = (cx, cy, cz, b, tMin) => {
       const boxes = pickBoxes(b, cx, cy, cz, physical);
