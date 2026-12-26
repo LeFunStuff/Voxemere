@@ -2996,6 +2996,58 @@ export function createWorld(opts = {}) {
     if (count) fireEdit({ fill: true, blocks: true, count, cells: prevCells, by: by ?? username(), source });
     return { ok: true, count, skipped };
   }
+  // 153 join-sync block snapshot: overlay edits near a point with
+  // per-cell revs, newest first, capped for broadcast size.
+  function editsSnapshot(x, z, radius = 96, limit = 2500) {
+    const out = [];
+    for (const [k, b] of edits) {
+      const [ex, ey, ez] = k.split(',').map(Number);
+      if (Math.abs(ex - x) > radius || Math.abs(ez - z) > radius) continue;
+      out.push([ex, ey, ez, b, editRev.get(k)?.[0] || 0]);
+    }
+    out.sort((a, b2) => b2[4] - a[4]);
+    return out.slice(0, limit);
+  }
+  function applyEditsSnapshot(cells) {
+    if (!Array.isArray(cells)) return 0;
+    let applied = 0;
+    const changedCells = [];
+    for (const c of cells.slice(0, 4000)) {
+      if (!Array.isArray(c) || c.length < 4) continue;
+      const [x, y, z, b] = [Math.floor(c[0]), Math.floor(c[1]),
+        Math.floor(c[2]), c[3]];
+      const rev = Number.isFinite(c[4]) ? c[4] : 0;
+      if (![x, y, z].every(Number.isFinite) || y < 0 ||
+          y >= WORLD_HEIGHT || !isWorldId(b)) continue;
+      if (resetEpoch && rev && rev <= Math.min(resetEpoch, Date.now()))
+        continue; // pre-reset cell
+      const k = key3(x, y, z);
+      if (pendingDb.has(k)) continue; // our newer edit is in flight
+      const stored = editRev.get(k)?.[0] || 0;
+      if (stored > rev) continue; // we hold a newer edit here
+      const prev = getBlock(x, y, z);
+      if (rev) stampRev(x, y, z, rev, '');
+      if (prev === b && edits.has(k)) continue;
+      changedCells.push([x, y, z, prev]);
+      setOverlay(x, y, z, b);
+      localOnlyEdits.add(k); // snapshot cells aren't DB-verified
+      if (b === 16) waterSources.add(k); else waterSources.delete(k);
+      if (b === 20) lavaSources.add(k); else lavaSources.delete(k);
+      const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
+      const chunk = chunks.get(chunkKey(cx, cz));
+      if (chunk) {
+        chunk.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) *
+          CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b;
+        if (b && y > chunk.maxY) chunk.maxY = y;
+        markDirtyAround(x, z);
+      }
+      applied++;
+    }
+    if (applied) { saveLocalSoon(); fluidDirty();
+      fireEdit({ fill: true, resync: true, count: applied,
+                 cells: changedCells, source: 'remote' }); }
+    return applied;
+  }
   function applyRemoteBlocks(e = {}) {
     // Per-cell rev compare inside setBlocks; pending writes are only
     // replaced for cells the remote op actually won (0.0.0.111 — the
@@ -3068,7 +3120,8 @@ export function createWorld(opts = {}) {
           // Pre-reset row (0.0.0.144): old-world edit, never apply
           // it onto the new terrain (a signed-in client also
           // deletes these rows; this covers guest-only resets).
-          if (resetEpoch && Number.isFinite(rowRev) && rowRev <= resetEpoch) continue;
+          if (resetEpoch && Number.isFinite(rowRev) &&
+              rowRev <= Math.min(resetEpoch, Date.now())) continue; // 153
           const stored = editRev.get(k);
           if (stored && Number.isFinite(rowRev) && rowRev < stored[0]) {
             if (dbPersisted() && edits.has(k) && !localOnlyEdits.has(k))
@@ -4073,6 +4126,7 @@ export function createWorld(opts = {}) {
     getBlock, topBlockAt, setBlock, fill, setBlocks, applyRemoteEdit, applyRemoteFill, applyRemoteBlocks, isSolid, isWater, isLava, updateWater, flowAt, fluidLevel, fluidHeight,
     waterStats: () => ({ sources: waterSources.size, flowing: waterFlowing.size, lavaSources: lavaSources.size, lavaFlowing: lavaFlowing.size, waterSims, lavaSims, radius: (renderDistance + 1) * CHUNK_SIZE }),
     groundHeight, floorHeight, spawnPoint, safeSpawnNear, isSpawnSafe,
+    editsSnapshot, applyEditsSnapshot, // 153 join sync
     biomeAt, structureNear, SEA_LEVEL,
     oceanAt, oceanTop, OCEAN_SURFACE,
     raycastBlock, pointInShape, pickBoxes, resolveMovement, markDirtyAround,
