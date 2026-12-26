@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.145**
+**Version 0.0.0.146**
 
 ## Play
 
@@ -15,6 +15,20 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.146
+
+Account save fix (Azure: "account save failed whenever I log into
+account"). Root cause, verified against the live database: the
+`player_state` table's position column is called `pos`, but the game
+was saving to a `position` column that doesn't exist there — so
+Postgres rejected every signed-in save, every time, while guest
+(local-only) saves worked fine. The game now saves to `pos` (with a
+backup copy inside the inventory data), retries failed saves with
+backoff instead of hammering, shows the real error code if a save
+ever fails again, and no longer risks overwriting your account row
+if loading it hiccups. No action needed — just update and log in;
+your device-local progress will sync up on the next save.
 
 ## What's new in 0.0.0.145
 
