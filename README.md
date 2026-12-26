@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.120**
+**Version 0.0.0.122**
 
 ## Play
 
@@ -15,6 +15,35 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.122
+
+Wow/UI pass, no menu pause and night stays dark (Azure): Bedrock-close
+GUI (hotbar/hearts/hunger/XP, inventory with always-visible hotbar row,
+crafting cards with icons + have/need chips + search, chest/help/chat/
+settings panels, 44px touch targets, no portrait/landscape clipping);
+chat notifications removed — routine info goes to a 2.5s action bar,
+chat keeps player chat/errors/death; slim skin-coloured hand with
+seated held items (leaves/seeds/egg/buckets modelled), visible swing/
+bob, FOV counter-scale; animals get faces/muzzles/wool puffs/tails,
+blob shadows, distance-tied leg swing, death tip-over, pack refresh
+keeps baby/sheared/nameplate, no walking through cows; camera boom
+floor 0.15 with sphere check (no wall/trunk clipping, model hides
+under 0.6); Minecraft-close physics (walk 4.32, sprint 5.61, sneak
+1.31, gravity 32) and arrows (full draw ~52 b/s, ~10 HP, no wire
+trails); skeleton keeps distance/strafe/lead, creeper point-blank
+fuse, zombie wall steering; death keeps inventory/hotbar and is
+announced once, controls hidden under death screen, damage-direction
+indicator; particles capped at 24, pack-aware, hearts float up;
+creative chest no longer spills, dirt drops seeds 4% (grass 12.5%);
+hunger/regen actually move (sprint exhaustion, fast regen when full);
+quieter UI click, music ducks in menus; honest FPS readout and
+adaptive pixel-ratio safety. No Mojang assets; everything recreated.
+
+## What's new in 0.0.0.121
+
+Procedural animated water/lava, animal pack styles, eat animation,
+torch point lights (see UPDATE-REPORT.md history).
 
 ## What's new in 0.0.0.120
 
