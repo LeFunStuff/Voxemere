@@ -1,3 +1,17 @@
+## 0.0.0.172 — quality overhaul VII: texture-pack zip caps
+
+- Probe-confirmed: an 86KB zip carrying 40 junk 2MB pngs plus
+  one real tile stalled pack loading past 58s — every image
+  entry was inflated, wanted or not, with no size or count
+  caps (a zip bomb could OOM a phone tab). Only the 20
+  tiles' aliases inflate now; zip capped at 64MB, entries
+  scanned at 20,000, per-tile 8MB, total inflated 32MB,
+  duplicate basenames at 4, and every central/local offset
+  is bounds-checked instead of throwing raw RangeErrors.
+- Loose/atlas pack images capped at 16MB, and decoded
+  tile/atlas images over 4096x8192 are refused.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.171 — quality overhaul VI: WebGL context-loss recovery
 
 - Probe-confirmed: forcing WEBGL_lose_context froze the game
