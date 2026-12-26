@@ -3349,7 +3349,7 @@ export function createWorld(opts = {}) {
       ensureRegionsAround(pcx, pcz);
     }
     const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    const budgetMs = 3; // 0.0.0.32 perf: tighter budget, checked BEFORE work
+    const budgetMs = 2; // 127: mesh budget per frame (phone p95)
     const elapsed = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
     // Edited chunks first (player is looking at them), then new terrain.
     // Always rebuild at least one dirty chunk so edits feel instant.
@@ -3358,7 +3358,7 @@ export function createWorld(opts = {}) {
       if (!c.dirty) continue;
       if (rebuilt >= 1 && elapsed() > budgetMs) break;
       meshChunk(c);
-      if (++rebuilt >= 2) break;
+      if (++rebuilt >= 1) break; // 127: one chunk remesh/frame max
     }
     // Fluid-only remeshes (level changes re-sloping streams).
     let fluidRebuilt = 0;
@@ -3368,18 +3368,18 @@ export function createWorld(opts = {}) {
       c.fluidDirty = false;
       meshWater(c, 16, 17, waterMaterial, 'waterMesh', waterThrough, waterLevels, 8);
       meshWater(c, 20, 21, lavaMaterial, 'lavaMesh', lavaThrough, lavaLevels, 4);
-      if (++fluidRebuilt >= 4) break;
+      if (++fluidRebuilt >= 2) break;
     }
-    let built = 0;
-    while (buildQueue.length && built < 1 && elapsed() <= budgetMs) {
+    // 127: build data and mesh on separate frames — doing both in
+    // one frame was an 80ms+ spike (p95 killer on phone).
+    if (buildQueue.length && rebuilt === 0 && elapsed() <= budgetMs) {
       const [cx, cz] = buildQueue.shift();
       queued.delete(chunkKey(cx, cz));
-      if (chunks.has(chunkKey(cx, cz))) continue;
-      const builtData = buildChunkData(cx, cz);
-      const chunk = { cx, cz, data: builtData.data, maxY: builtData.maxY, mesh: null, dirty: true };
-      chunks.set(chunkKey(cx, cz), chunk);
-      meshChunk(chunk);
-      built++;
+      if (!chunks.has(chunkKey(cx, cz))) {
+        const builtData = buildChunkData(cx, cz);
+        chunks.set(chunkKey(cx, cz),
+          { cx, cz, data: builtData.data, maxY: builtData.maxY, mesh: null, dirty: true });
+      }
     }
     updateSky();
     updateWater(dt);
