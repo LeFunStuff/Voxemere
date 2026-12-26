@@ -1,3 +1,7 @@
+# Voxemere 0.0.0.128 update report
+
+128 world-rule sync (Azure priority: /alwaysday not syncing, night returns, guests die; same /weather clear). Root cause: /alwaysday broadcast an EMPTY world-settings payload peers rejected as stale — only the time jump landed, cycle kept running. Weather/time-anchor were never persisted, so reload lost weather and re-froze at epoch-now; one-responder join sync could answer from the stale peer alone. Fix: atomic full world-settings broadcast for alwaysday/weather/time, persisted vox-weather + vox-time-anchor restored on init, expired weather clears instead of restarting, expiry broadcasts, every peer answers settings-only join sync (newest wins, heavy snapshot still one-responder), sleep-skip syncs. No Supabase world-state table exists (profiles/world_blocks/player_state only), so broadcast+local+join-responder; defaults unchanged (cycle on, clear). Jade files touched: js/game.js (announced). Tests: loop128/test128.js.
+
 # Voxemere 0.0.0.127 update report
 
 127 perf/anim (Azure 3fps screenshots): governor floor/step/recover, point lights 5->2 touch, world mesh budget 2ms/1 chunk, DOM intervals, crowd anim; pose redo walk/run/swim/fly/bow/eat/sneak/attack + skeleton. Honest: headless proxy only, phone verdict needed.
