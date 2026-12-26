@@ -1,3 +1,21 @@
+## 0.0.0.195 — quality overhaul XXX: stray menu/panel keys
+
+- Probe-confirmed: V, C and Space were the only game keys
+  with no started/inventory guard — V cycled the camera in
+  the menu (join in third person by accident) and behind
+  the inventory, C zoomed there too, and Space set jumpHeld
+  in the menu and behind the inventory, where the physics
+  step reads it directly. The separate H-for-help handler
+  missed every guard the main handler has: Ctrl+H toggled
+  help on its way to the browser, holding H flickered it
+  via key repeat, and H opened help behind chat, Settings,
+  inventory, a station panel, pause, and while a dropdown
+  had focus. Held Esc also repeated through the close
+  stack and flickered the pause panel. All guarded now;
+  menu H still works (the menu advertises it) and H still
+  closes open help.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.194 — quality overhaul XXIX: panel pointer ownership
 
 - Probe-confirmed: pointer input leaked the same way 193's
