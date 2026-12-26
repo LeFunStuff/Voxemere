@@ -1,4 +1,4 @@
-# Voxemere 0.0.0.124 update report
+# Voxemere 0.0.0.125 update report
 
 Wow/UI pass, no menu pause and night stays dark (Azure): Bedrock-close
 GUI (hotbar/hearts/hunger/XP, inventory with always-visible hotbar row,
@@ -34,3 +34,10 @@ Jade file touches: js/game.js only (death kill-feed duplicate removed, fast rege
 
 ## 0.0.0.124
 Creative/spectator HUD (no hearts/hunger/armour/air/XP) + crowd perf (remote/mob stagger+cull, avatar 4s, 5/s state, 512 shadow/3 glow touch crowd, adaptive pixel ratio).
+
+## 0.0.0.125
+Multiplayer churn/perf: timer heartbeat independent of rAF, 20s
+presence/state leave grace, silent reconnects (recent-id memory),
+single-flight reconnect removing zombie channels, per-tab signed-in
+net ids, one world-sync responder, ping 15s, crowd state 4/s +
+avatar/meta on-change, deeper/faster touch crowd pixel-ratio.
