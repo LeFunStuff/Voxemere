@@ -696,7 +696,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 // ============================================================================
 export function createWorld(opts = {}) {
   const scene = opts.scene || null;
-  const renderDistance = Math.max(1, opts.renderDistance ?? DEFAULT_RENDER_DISTANCE);
+  let renderDistance = Math.max(1, opts.renderDistance ?? DEFAULT_RENDER_DISTANCE); // 129 crowd mode adjusts live
   const fancyLeaves = opts.fancyLeaves !== false;
   const supabase = opts.supabase || null;
   const lights = opts.lights || { sun: opts.sun, hemi: opts.hemi };
@@ -3431,6 +3431,9 @@ export function createWorld(opts = {}) {
     playerPos, playerVel,
     onBlockEdit(cb) { listeners.add(cb); return () => listeners.delete(cb); },
     update, timeOfDay, setTimeOfDay, setAtlasUrl, setDaylightCycle, setWorldBorder,
+    setRenderDistance: (r) => { const v = Math.max(1, Math.min(6, Math.floor(r) || 1));
+      if (v === renderDistance) return renderDistance;
+      renderDistance = v; lastPlayerChunk = null; return renderDistance; },
     loadedRadius, isReadyAtSpawn,
     flushEdits: () => flushDb(),
     editRevAt: (x, y, z) => editRev.get(key3(Math.floor(x), Math.floor(y), Math.floor(z))) || null,
