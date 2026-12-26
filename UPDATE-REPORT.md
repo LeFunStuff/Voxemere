@@ -1,3 +1,16 @@
+## 0.0.0.180 — quality overhaul XV: two-tab save warning
+
+- Probe-confirmed: Voxemere open in two tabs warned
+  neither. Net ids are per-tab so both join as separate
+  players, but the identity-keyed stores (player,
+  inventory, chests, drops) are shared — the tabs silently
+  overwrite each other's saves and items can duplicate
+  between them. Both tabs now warn once (BroadcastChannel
+  hello/here, storage-event fallback) with a dismissible
+  banner naming the risk. Never blocking: two-tab testing
+  stays a legit route, it just stops being silent.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.179 — quality overhaul XIV: auth form truth
 
 - Probe-confirmed: empty email/password were sent to
