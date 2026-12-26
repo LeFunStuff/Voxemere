@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.143</title>
+<title>Voxemere 0.0.0.144</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1835,7 +1835,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.143</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.144</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1918,7 +1918,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.143</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.144</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2015,7 +2015,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.143 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.144 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2054,6 +2054,7 @@ window.VoxLoading = (() => {
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
 <li>🔮 Enchanting: mine lapis lazuli ore deep underground (stone pickaxe or better, drops 4–8 lapis), make obsidian by pouring water onto a lava source (diamond pickaxe only to harvest it), gather sugar cane from shores (3 cane = 3 paper, 3 paper + leather = a book), then craft an enchanting table from 4 obsidian + 2 diamonds + 1 book. Hold a tool, bow or armour piece and use the table: three offers costing 1/2/3 lapis + 1/2/3 XP levels (Sharpness/Smite/Bane of Arthropods, Knockback, Looting, Efficiency, Fortune or Silk Touch, Power/Punch/Flame/Infinity, Protection and its fire/blast/projectile variants, Feather Falling + Depth Strider on boots, Respiration + Aqua Affinity on helmets, Thorns, Unbreaking — fishing rods take Lure + Luck of the Sea; Fortune on a hoe boosts crop yields). <strong>Mending</strong> is treasure-only (enchanted books from fishing/librarians, never the table): XP you earn repairs worn Mending gear instead of levelling you, 2 durability per point. Conflicting enchantments (Fortune vs Silk Touch, Infinity vs Mending, the Protection family, Sharpness vs Smite/Bane) can't share an item — an anvil sacrifice's conflicting part is lost. Ring the table with bookshelves (6 planks + 3 books each, 2 blocks away with an air gap): 5 shelves raise offers by 1 level, 15 shelves reach level V. Enchant a plain <strong>book</strong> at the table to make an <strong>enchanted book</strong>, then hold gear and use an <strong>anvil</strong> to apply it — that's how shields, shears and flint &amp; steel get Unbreaking. A grindstone strips a book back to plain for XP. /enchant works too</li>
 <li>🧭 Compass &amp; clock: mine <strong>redstone ore</strong> deep underground (iron pickaxe or better, drops 4–5 redstone dust; a cleric also sells dust). 4 iron + 1 dust = a <strong>compass</strong> — hold it and the needle points at world spawn. 4 gold + 1 dust = a <strong>clock</strong> — hold it and the dial shows the time of day. 9 dust compacts into a block of redstone. A compass + 8 lapis lazuli crafts a <strong>recovery compass</strong> — hold it and the needle points at where you last died (it spins if you never have). 8 paper + a compass crafts an <strong>empty map</strong>: use it to fill it with the 128×128 area around you, then hold the map to see that area top-down with you (and your partner) marked. 4 planks + 2 paper crafts a <strong>cartography table</strong>: hold a filled map and use it to zoom the map out with paper (up to 2048×2048) or clone it with an empty map so you can both carry the same map. <strong>Redstone circuitry:</strong> place dust on a solid block as <strong>wire</strong> — a block of redstone, a flipped <strong>lever</strong> (stick + cobblestone), a pressed <strong>stone button</strong> (1 stone, 1-second pulse) or a stood-on <strong>stone pressure plate</strong> (2 stone) powers it at level 15, fading 1 per step. Wire lights <strong>redstone lamps</strong> (4 dust + glow block), opens and closes doors, trapdoors and fence gates, and primes TNT. Lever/button/plate mount on floors for now. <strong>Pistons</strong> (3 planks + 4 cobblestone + iron + dust) face you and push up to 12 blocks when powered — fragile redstone and crops break, bedrock and chests refuse, and anyone standing in the way gets shoved. A <strong>sticky piston</strong> (piston + slimeball; slimeballs fish up as junk) pulls one block back when the power stops. <strong>Repeaters</strong> (3 stone + 2 torches + dust) sit on a floor, read only the signal behind them, and after a short delay refresh it to full strength in the direction they point — chain them to carry a signal further than 15 wire.</li>
+<li><b>/resetworld [seed]</b> resets the whole world for everyone — same seed for fresh terrain, a number/word for a new world, or <b>random</b>. It asks you to type it again with <b>confirm</b> within 30 seconds. Edits, chests, drops and mobs clear and everyone respawns at spawn; inventories and XP are kept. <b>/seed</b> shows the current seed</li>
 <li>⚒️ Anvil: 9 iron ingots = an iron block; 3 iron blocks + 4 ingots = an anvil. Gold, diamond, emerald, lapis and coal also compact 9-to-1 into storage blocks (and back). Hold damaged/enchanted gear and use it — repair with its material (each unit restores 25%, 1 XP level), combine a duplicate (each candidate is listed with its durability/enchantments — you pick which one is consumed; two enchanted books merge too), or rename it (enchanted books can be renamed as well). Repeated anvil work costs more each time (+1, +3, +7… levels of prior-work penalty, refused at 40+ like Minecraft; a grindstone resets it). Renamed gear keeps its name through saves, chests and death drops</li>
 <li>⚙️ Grindstone: 2 sticks + 1 stone slab + 2 planks. Hold enchanted gear and use it to strip the enchantments (and name) back off for some XP — handy before re-enchanting at the table. Combining a duplicate on the grindstone repairs it (durabilities add + 5% bonus) but strips enchantments from both, also refunding XP. No XP cost, unlike the anvil</li>
 <li>🏖️ Sand &amp; gravel obey gravity: mine the block under a sand/gravel column (or place sand in mid-air) and it falls as a block, stacking up where it lands — it falls through water, and landing on a torch or bottom slab breaks it back into an item (the classic trick). Anvils fall too — and hurt whatever they land on. Don't stand under it: buried heads suffocate</li>
@@ -2061,7 +2062,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.143';
+<script>window.__VOX_VERSION='0.0.0.144';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2086,7 +2087,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.143';
+const VOXEMERE_VERSION = '0.0.0.144';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -15239,7 +15240,7 @@ function addChatMessage(username, text, opts = {}) {
   // action bar instead of spamming chat notifications.
   const t = String(text ?? '');
   if (username === 'Voxemere') {
-    const keepInChat = /joined the world|left the world|☠️|died|was slain|fell out|storage is full|connection hiccup|missing or obstructed|⚠️/i.test(t);
+    const keepInChat = /joined the world|left the world|☠️|died|was slain|fell out|storage is full|connection hiccup|missing or obstructed|⚠|World reset/i.test(t); // 144: reset warning/confirm must stay readable in chat, not flash on the action bar
     if (!keepInChat) { showActionBar(t); return; }
   }
   if (opts.id) { if (chatSeenIds.has(opts.id) && !opts.force) return;
@@ -15274,6 +15275,154 @@ function flushChatOutbox() {
         chatOutbox.unshift(payload); setTimeout(flushChatOutbox, 1200); } });
   }
 }
+
+// ---- /resetworld (0.0.0.144) -------------------------------------------
+// Azure: reset the world to the same seed or a new set seed, synced to
+// every client. Design: the reset carries (seed, epoch=now). Online
+// clients get a 'world-reset' broadcast; late/offline joiners get
+// {seed, epoch} in the join handshake and apply it if newer than
+// theirs (and a joiner whose epoch is NEWER than the peers' answers
+// re-broadcasts it, so an offline reset still propagates). The epoch
+// also guards persistence: world.js ignores DB rows / remote edits
+// stamped at/before it, and any signed-in client deletes those
+// pre-epoch world_blocks rows. Seed+epoch persist in localStorage
+// (voxemere-seed-v1, read by world.js before terrain gen) and ride
+// save export/import. Inventories/XP/ender chest are player data and
+// survive; edits, chests, drops, mobs, boats and entities do not.
+// No op/permission model exists yet (known pending decision), so the
+// safeguard is a two-step confirm, like Minecraft's destructive ops.
+let resetConfirm = null; // {seed, label, until}
+let resetPropagatedNonce = -1;
+function parseSeedArg(tok) {
+  if (tok === undefined || tok === null || tok === '') return null;
+  const t = String(tok).trim();
+  if (/^-?\d+$/.test(t)) return Number(BigInt(t) & 0xffffffffn) | 0; // int32 wrap, MC-style
+  if (t.toLowerCase() === 'random')
+    return (Math.floor(Math.random() * 4294967296)) | 0;
+  // Word seed: FNV-1a hash, deterministic on every client.
+  let h = 0x811c9dc5;
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h | 0;
+}
+async function deletePreResetDbRows(epoch) {
+  // Signed-in clients only (RLS delete is authenticated-only); guests
+  // rely on the epoch guard in world.js + a signed-in peer's delete.
+  try {
+    if (!supabaseClient || !currentUser) return false;
+    const { error } = await supabaseClient.from('world_blocks')
+      .delete().lte('updated_at', new Date(epoch).toISOString());
+    if (error) { console.info('[VoxReset] DB row delete deferred:', error.message); return false; }
+    return true;
+  } catch { return false; }
+}
+function clearWorldEntities() {
+  // Chests (contents + revs): whole-store wipe, persisted empty.
+  chests = {}; chestRevs = {}; chestSlotRevs = {};
+  recentChestTransfers.length = 0; saveChests();
+  try { closeChest(); } catch {}
+  // Drops / boats: silent removal (every client clears its own copy;
+  // tombstones stop a stale snapshot resurrecting them).
+  for (const d of [...drops]) removeDrop(d, false);
+  saveDropsNow();
+  for (const b of [...boats]) removeBoat(b, false);
+  saveBoats();
+  // Mobs incl. kept villagers / named mobs + their pending restores.
+  for (const sh of [...sheepFlock.values()]) removeSheep(sh);
+  pendingVillagers.length = 0; pendingNamedMobs.length = 0;
+  try { localStorage.setItem(villagerKey(), '[]');
+        localStorage.setItem(namedMobKey(), '[]'); } catch {}
+  // Projectiles / primed TNT / falling blocks / fire / XP orbs.
+  while (arrows.length) removeArrowAt(arrows.length - 1);
+  for (const e of thrownEggs) { scene.remove(e.mesh); e.mesh.geometry?.dispose(); e.mesh.material?.dispose?.(); }
+  thrownEggs.length = 0;
+  for (const e of thrownPearls) { scene.remove(e.mesh); e.mesh.geometry?.dispose(); e.mesh.material?.dispose?.(); }
+  thrownPearls.length = 0;
+  for (const t of primedTnt) { scene.remove(t.mesh);
+    t.mesh.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); }
+  primedTnt.length = 0;
+  for (const f of [...fallingBlocks]) removeFallingBlock(f);
+  saveFallingSoon();
+  for (const cell of burningCells.values()) if (cell.mesh) scene.remove(cell.mesh);
+  burningCells.clear();
+  for (const o of xpOrbs) scene.remove(o.mesh);
+  xpOrbs.length = 0;
+  // Redstone derived state + placed-leaf marks belong to old blocks.
+  rsWirePower.clear(); rsRepeaterPending.clear(); rsPistonAt.clear();
+  rsDirty = true;
+  placedLeaves.clear();
+  try { localStorage.setItem('voxemere-placed-leaves', '[]'); } catch {}
+  // Bed spawn / world spawn pointed into the old world: forget them.
+  try { localStorage.removeItem(`vox-spawnpoint-${identityKey()}`);
+        localStorage.removeItem('vox-spawnpoint');
+        localStorage.removeItem('vox-worldspawn'); } catch {}
+  window.VoxGame?.clearSpawnpoint?.();
+}
+function applyWorldReset(seed, epoch, { by = null, mine = false } = {}) {
+  epoch = Math.min(Number(epoch) || Date.now(), Date.now() + 60000);
+  if (!mine && epoch <= (world.resetEpoch || 0)) return false; // stale/dup
+  const res = world.resetWorld(seed, epoch);
+  clearWorldEntities();
+  // Respawn at the fresh world spawn (also revives position safety:
+  // the ground under everyone just changed). Inventory/XP kept.
+  window.VoxHandles.respawnAtSpawn();
+  try { savePlayerState(true); } catch {}
+  sendState(true);
+  deletePreResetDbRows(res.epoch); // fire-and-forget, epoch-guarded
+  addChatMessage('Voxemere',
+    `🌍 World reset${by ? ` by ${by}` : ''} — seed ${res.seed}. ` +
+    `Edits, chests, drops and mobs cleared; everyone respawned at spawn. ` +
+    `Your inventory and XP were kept.`);
+  voxAudio.play?.('levelup');
+  return true;
+}
+function runResetWorldCommand(text) {
+  const parts = text.trim().split(/\s+/).slice(1); // after /resetworld
+  const confirm = parts.some((p) => p.toLowerCase() === 'confirm');
+  const seedTok = parts.find((p) => p.toLowerCase() !== 'confirm');
+  if (parts.length > 2 || (seedTok && seedTok.length > 40)) {
+    addChatMessage('Voxemere', 'Usage: /resetworld [seed|random] then /resetworld [seed] confirm');
+    return;
+  }
+  const seed = seedTok === undefined ? world.seed : parseSeedArg(seedTok);
+  if (confirm) {
+    if (!resetConfirm || resetConfirm.seed !== seed || Date.now() > resetConfirm.until) {
+      addChatMessage('Voxemere',
+        `⚠ Nothing armed. Run /resetworld${seedTok ? ' ' + seedTok : ''} first, read the warning, then confirm within 30s.`);
+      return;
+    }
+    resetConfirm = null;
+    const epoch = Date.now();
+    // Broadcast first so peers clear even if our own apply hitches.
+    window.VoxHandles?.broadcast?.('world-reset',
+      { seed, epoch, by: myUsername, byId: myNetId() });
+    applyWorldReset(seed, epoch, { by: myUsername, mine: true });
+    return;
+  }
+  resetConfirm = { seed, until: Date.now() + 30000 };
+  addChatMessage('Voxemere',
+    `⚠ Reset the WHOLE world to seed ${seed}${seed === world.seed ? ' (same seed — fresh terrain, all builds gone)' : ''}? ` +
+    `This clears every edit, chest, drop, mob and boat for ALL players and respawns everyone at spawn. ` +
+    `Inventories/XP are kept. This cannot be undone. ` +
+    `Type /resetworld${seedTok ? ' ' + seedTok : ''} confirm within 30 seconds to do it.`);
+}
+function notePeerResetEpoch(peer, nonce) {
+  // Returns true if we applied a reset (caller skips old snapshots).
+  if (!peer || !Number.isFinite(peer.seed) || !Number.isFinite(peer.epoch)) return false;
+  if (peer.epoch > (world.resetEpoch || 0))
+    return applyWorldReset(peer.seed | 0, peer.epoch, { by: 'a newer world reset' });
+  if ((world.resetEpoch || 0) > peer.epoch && resetPropagatedNonce !== nonce) {
+    // We reset while offline / alone: propagate once per join so
+    // peers converge on the newer world instead of diverging.
+    resetPropagatedNonce = nonce;
+    window.VoxHandles?.broadcast?.('world-reset',
+      { seed: world.seed, epoch: world.resetEpoch, by: myUsername, byId: myNetId() });
+  }
+  return false;
+}
+window.VoxReset = { apply: applyWorldReset, parseSeed: parseSeedArg,
+  seed: () => world.seed, epoch: () => world.resetEpoch,
+  armed: () => Boolean(resetConfirm && Date.now() <= resetConfirm.until) };
+
 function voxSendChat(text) {
   const clean = String(text || '').slice(0, 180); if (!clean) return false;
   const payload = { id: myNetId(), username: myUsername, text: clean,
@@ -15539,6 +15688,9 @@ async function joinWorldOnce() {
     .on('broadcast', { event: 'sleep' }, ({ payload }) => window.VoxSleep?.onRemoteSleep?.(payload))
     .on('broadcast', { event: 'sleep-skip' }, () => window.VoxSleep?.onRemoteSkip?.())
     .on('broadcast', { event: 'chest' }, ({ payload }) => window.VoxChest?.onRemote?.(payload))
+    .on('broadcast', { event: 'world-reset' }, ({ payload }) => { if (!live()) return;
+      if (payload && Number.isFinite(payload.seed) && Number.isFinite(payload.epoch))
+        applyWorldReset(payload.seed | 0, payload.epoch, { by: payload.by || null }); })
     // Join handshake (0.0.0.79): a joiner asks for the shared world
     // settings + chest snapshot; peers answer, newest revision wins.
     .on('broadcast', { event: 'world-sync-request' }, ({ payload }) => { if (!live()) return;
@@ -15554,6 +15706,7 @@ async function joinWorldOnce() {
           setTimeout(() => { if (live() && joinedWorld)
             channel.send({ type: 'broadcast', event: 'world-settings-sync',
               payload: { to: payload.from, nonce: payload.nonce,
+                worldReset: { seed: world.seed, epoch: world.resetEpoch || 0 },
                 settings: window.VoxGame?.worldSettings?.() || null } });
           }, 40 + Math.random() * 360);
         } }
@@ -15568,6 +15721,7 @@ async function joinWorldOnce() {
         if (!live() || !joinedWorld) return;
         channel.send({ type: 'broadcast', event: 'world-sync',
           payload: { to: payload.from, nonce: payload.nonce,
+            worldReset: { seed: world.seed, epoch: world.resetEpoch || 0 },
             settings: window.VoxGame?.worldSettings?.() || null,
             chat: chatHistory.slice(-20),
             chests: window.VoxChest?.snapshot?.() || [],
@@ -15577,8 +15731,12 @@ async function joinWorldOnce() {
       pendingSyncAnswers.set(payload.from, { nonce: payload.nonce, timer });
     })
     .on('broadcast', { event: 'world-settings-sync' }, ({ payload }) => { if (!live()) return;
-      if (!payload || payload.to !== myNetId() || !payload.settings) return;
-      window.VoxGame?.applyWorldSettings?.(payload.settings, { joinSync: true });
+      if (!payload || payload.to !== myNetId()) return;
+      // Reset epoch first (0.0.0.144): terrain/chests must clear
+      // before settings/snapshots land on top of the new world.
+      if (payload.worldReset) notePeerResetEpoch(payload.worldReset, payload.nonce);
+      if (payload.settings)
+        window.VoxGame?.applyWorldSettings?.(payload.settings, { joinSync: true });
     })
     .on('broadcast', { event: 'world-sync' }, ({ payload }) => { if (!live()) return;
       if (!payload) return;
@@ -15587,14 +15745,20 @@ async function joinWorldOnce() {
         clearTimeout(_pend.timer); pendingSyncAnswers.delete(payload.to); }
       if (payload.to !== myNetId()) return;
       worldSyncAnsweredAt = performance.now();
+      // Reset epoch before snapshot (0.0.0.144): if we just reset,
+      // the snapshot's chests/drops/boats are old-world — skip them.
+      const justReset = payload.worldReset
+        ? notePeerResetEpoch(payload.worldReset, payload.nonce) : false;
       if (payload.settings) window.VoxGame?.applyWorldSettings?.(payload.settings, { joinSync: true });
       if (Array.isArray(payload.chat))
         for (const m of payload.chat.slice(-20))
           if (m?.username && m?.text)
             addChatMessage(m.username, m.text, { id: m.id || null, at: m.at });
-      if (payload.chests) window.VoxChest?.applySnapshot?.(payload.chests);
-      if (payload.drops) window.VoxDrops?.applySnapshot?.(payload.drops);
-      if (payload.boats) window.VoxBoats?.applySnapshot?.(payload.boats);
+      if (!justReset) {
+        if (payload.chests) window.VoxChest?.applySnapshot?.(payload.chests);
+        if (payload.drops) window.VoxDrops?.applySnapshot?.(payload.drops);
+        if (payload.boats) window.VoxBoats?.applySnapshot?.(payload.boats);
+      }
     })
     .on('broadcast', { event: 'mob' }, ({ payload }) => window.VoxMobs?.onRemote?.(payload))
     .on('broadcast', { event: 'falling' }, ({ payload }) => window.VoxGravity?.onRemote?.(payload))
@@ -15768,6 +15932,10 @@ chatForm.addEventListener('submit', async (e) => {
       }
       chatInput.blur();
       return;
+    }
+    if (/^\/resetworld(\s|$)/i.test(text)) {
+      runResetWorldCommand(text);
+      chatInput.blur(); return;
     }
     const gm = text.toLowerCase().match(/^\/gamemode\s+(creative|survival|c|s)\s*$/);
     if (gm && window.VoxGame?.isDead?.()) {
@@ -16185,7 +16353,10 @@ for (const ev of ['fullscreenchange', 'webkitfullscreenchange', 'orientationchan
   const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;');
   function meta() {
     const raw = window.VoxGame?.commands;
-    if (Array.isArray(raw) && raw.length) return raw.map((c) => Array.isArray(c)
+    if (Array.isArray(raw) && raw.length) return raw.concat(
+      raw.some((c) => (Array.isArray(c) ? c[0] : c?.name) === 'resetworld') ? []
+        : [['resetworld', '[seed|random] [confirm]', 'Reset the whole world (asks to confirm)']])
+      .map((c) => Array.isArray(c)
       ? { name: c[0], usage: c[1] || '', description: c[2] || '' }
       : { name: c.name, usage: c.usage || '', description: c.description || '' }).filter((c) => c.name);
     return FALLBACK.map(([name, usage]) => ({ name, usage, description: '' }));
@@ -16686,6 +16857,7 @@ const SAVE_KEYS = new Set([
   'voxemere-chests-v1', 'voxemere-chest-revs-v1',
   'voxemere-chest-slot-revs-v1', 'voxemere-drops-v1',
   'voxemere-edits-v1', 'voxemere-local-only-edits-v1',
+  'voxemere-seed-v1',
 ]);
 const SAVE_JSON_KEYS = new Set([
   'vox-texture-pack-v4', 'vox-texture-pack-v5', 'vox-avatar',
@@ -16696,6 +16868,7 @@ const SAVE_JSON_KEYS = new Set([
   'voxemere-chests-v1', 'voxemere-chest-revs-v1',
   'voxemere-chest-slot-revs-v1', 'voxemere-drops-v1',
   'voxemere-edits-v1', 'voxemere-local-only-edits-v1',
+  'voxemere-seed-v1',
 ]);
 const saveKeyAllowed = (k) => SAVE_KEYS.has(k) ||
   /^voxemere-(inventory|player)-[A-Za-z0-9._@-]{1,128}$/.test(k) ||
