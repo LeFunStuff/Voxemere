@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.122</title>
+<title>Voxemere 0.0.0.123</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1812,10 +1812,10 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.122</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.123</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
-<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
+<div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
 <div class="hud" id="block-name"></div>
 <div id="action-bar" aria-live="polite"></div><div id="damage-dir" aria-hidden="true"></div>
 <div class="hud" id="hotbar" aria-label="Hotbar"></div>
@@ -1886,7 +1886,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.122</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.123</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1919,7 +1919,7 @@ window.VoxLoading = (() => {
       </div>
       <input id="pack-input" class="file-input-hidden" type="file" accept=".zip,.mcpack,application/zip,application/octet-stream,image/*" multiple>
       <p id="pack-status">Default Voxemere textures. A pack you pick stays on this device only — never uploaded.</p>
-      <p id="start-controls">WASD to move, mouse to look, Space to jump.<br>Left-click mine, right-click place, E inventory, V camera.</p>
+      <p id="start-controls">WASD/arrows to move, click or drag mouse to look (drag works if pointer lock is blocked), , and . to turn, Space to jump.<br>Left-click mine, right-click place, E inventory, V camera, H help.</p>
     </section>
     <section class="menu-account"><button class="vox-close" id="account-close" type="button" aria-label="Close account panel">✕</button>
       <h3>Account &amp; avatar</h3>
@@ -1981,14 +1981,15 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.122 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.123 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
 <button class="vox-close" id="help-close" type="button" aria-label="Close help">✕</button>
 <h3>Help</h3><ul>
-<li>👤 Guests save on this device only — nothing guest is stored in the cloud, and guest block edits sync live while you play but live in your local save. To move a guest save to another device/browser, use Settings → <strong>Export save</strong> here and <strong>Import save</strong> there. Log in for cloud-saved profile/world edits</li>
-<li>Move: WASD / dynamic joystick · Look: mouse / drag</li>
+<li>👤 Guests are anonymous local accounts (Guest-xxxxxx, unique per tab) and save on this device only — nothing guest is stored in the cloud, and guest block edits sync live while you play but live in your local save. To move a guest save to another device/browser, use Settings → <strong>Export save</strong> here and <strong>Import save</strong> there. Log in for cloud-saved profile/world edits</li>
+<li>Move: WASD or arrow keys / dynamic joystick · Look: click for pointer lock, or drag mouse (fallback if lock is blocked) · Turn: , and . · Pitch: ; and ' · Joining grants 20s spawn protection (hostiles won't target you; menus do not pause multiplayer)</li>
+<li>☀️ Always day: <strong>/alwaysday on</strong> (sets day + freezes daylight cycle for everyone) · <strong>/alwaysday off</strong> resumes · equivalent: /time set day + /gamerule doDaylightCycle false</li>
 <li>Mine: hold left-click or tap-and-hold · Place: right-click or tap</li>
 <li>Jump: Space (hold to keep jumping) · Sprint: Ctrl or double-tap W · Crouch: Shift · Drop: Q (Ctrl+Q stack). Dropped items are shared: the other player can see and pick up your drops, and you theirs. Death keeps your inventory/hotbar in Voxemere's two-player world</li>
 <li>Inventory: E · Camera: V · Chat: 💬 or Enter · Help: H</li>
@@ -2026,7 +2027,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.122';
+<script>window.__VOX_VERSION='0.0.0.123';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2050,7 +2051,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.122';
+const VOXEMERE_VERSION = '0.0.0.123';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -11005,11 +11006,15 @@ async function start() {
   started = true;
   // Identity BEFORE any load/restore: keys are per-account, and auth may
   // still be resolving when Play is tapped (the rejoin-reset race).
-  myUsername = cleanUsername(usernameInput.value) || myUsername || 'Guest';
-  if (playAsGuest && myUsername === 'Guest') myUsername = 'Guest-' + guestId.slice(-4);
+  // 0.0.0.123 anonymous guest account: a guest NEVER inherits the
+  // typed username or the signed-in account's name/identity, even
+  // though the signed-in session stays untouched in storage.
+  if (playAsGuest) myUsername = guestName;
+  else myUsername = cleanUsername(usernameInput.value) || myUsername || 'Guest';
   try { await Promise.race([window.__voxAuthReady, new Promise(r => setTimeout(r, 2500))]); } catch {}
-  if (isAccountUser() && !playAsGuest) myUsername = cleanUsername(usernameInput.value) || myUsername;
-  if (playAsGuest || !isAccountUser()) {
+  if (playAsGuest) myUsername = guestName;
+  else if (isAccountUser()) myUsername = cleanUsername(usernameInput.value) || myUsername;
+  if (!playAsGuest && !isAccountUser()) {
     // Guest stores move from the typed name to the persistent guest
     // id (0.0.0.105). Claim-once like the 0.0.0.104 legacy stores:
     // stores under other old guest names can't be told apart from
@@ -11036,20 +11041,38 @@ async function start() {
   restoreVillagers(); // traded/summoned villagers (profession + level) persist
   restoreNamedMobs(); // named mobs (name tag) persist on the owner's device
   restoreBoats(); // boats persist identity-keyed (0.0.0.103)
-  myAvatar = readAvatarFromForm();
+  myAvatar = playAsGuest ? { ...DEFAULT_AVATAR, name: guestName } : readAvatarFromForm();
   rebuildLocalCharacter();
   startCard.classList.add('hidden');
   document.body.classList.remove('menu-open');
   if (!isTouch) canvas.requestPointerLock?.()?.catch?.(() => {});
-  reviveCharacter(localCharacter); spawnProtectUntil = performance.now() + 5000;
+  reviveCharacter(localCharacter); spawnProtectUntil = performance.now() + 20000; // 0.0.0.123 join grace: hostiles won't target/damage for 20s (no menu pause)
   joinWorld();
 }
 playBtn.addEventListener('click', start);
 let playAsGuest = false;
-let guestId = (() => { try { let g = localStorage.getItem('vox-guest-id');
-  if (!g) { g = 'guest-' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
-    localStorage.setItem('vox-guest-id', g); } return g; } catch { return 'guest-' + Math.random().toString(36).slice(2); } })();
-const guestStoreId = guestId; // snapshot: guest stores key by this id (0.0.0.105)
+// 0.0.0.123 anonymous guest account (local-only design): the guest
+// "account" is a random local id (no Supabase anonymous auth, which
+// stays OFF; nothing guest is saved to Supabase — guests join over
+// anon-key Realtime broadcast/presence only). Each tab/instance
+// also gets its own session id, so two guest tabs on one profile
+// are distinct players with distinct names, presence keys, local
+// stores, inventory and score — never the signed-in account's.
+const _randId = () => (crypto.randomUUID ? crypto.randomUUID()
+  : Math.random().toString(36).slice(2) + Date.now().toString(36));
+let guestAccountId = (() => { try {
+  let g = localStorage.getItem('vox-guest-account-id') || localStorage.getItem('vox-guest-id');
+  if (!g) g = 'guest-acct-' + _randId();
+  localStorage.setItem('vox-guest-account-id', g); return g;
+} catch { return 'guest-acct-' + _randId(); } })();
+let guestInstanceId = (() => { try {
+  let g = sessionStorage.getItem('vox-guest-instance-id');
+  if (!g) { g = _randId(); sessionStorage.setItem('vox-guest-instance-id', g); }
+  return g;
+} catch { return _randId(); } })();
+let guestId = guestAccountId + ':' + guestInstanceId;
+const guestName = 'Guest-' + guestInstanceId.replace(/[^a-z0-9]/gi, '').slice(-6);
+const guestStoreId = guestId; // per-instance stores: inventory/score never shared
 const myNetId = () => (!playAsGuest && currentUser?.id) || guestId;
 document.getElementById('guest-btn')?.addEventListener('click', () => { playAsGuest = true; start(); });
 async function toggleFullscreen() {
@@ -11623,6 +11646,10 @@ let fovKick = 72;
 function readInput() {
   if (inventoryOpen || anyPanelOpen()) { inputVec.set(0, 0); return inputVec; }
   let x = 0, y = 0;
+  if (keys.has('Comma')) player.yaw += 0.035 * lookSensitivity; // keyboard look fallback
+  if (keys.has('Period')) player.yaw -= 0.035 * lookSensitivity;
+  if (keys.has('Semicolon')) player.pitch = Math.min(1.54, player.pitch + 0.025);
+  if (keys.has('Quote')) player.pitch = Math.max(-1.54, player.pitch - 0.025);
   if (keys.has('KeyW') || keys.has('ArrowUp')) y += 1;
   if (keys.has('KeyS') || keys.has('ArrowDown')) y -= 1;
   if (keys.has('KeyA') || keys.has('ArrowLeft')) x -= 1;
