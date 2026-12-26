@@ -1,3 +1,22 @@
+## 0.0.0.167 — quality overhaul II: sliced chunk build + HUD stack
+
+- Chunk-data generation ran unsliced in one frame (256 columns
+  of terrain/underground/trees/structures) — the streaming
+  spike thin meshing slices could not prevent. It is a sliced
+  generator now, driven inside the same frame budget as
+  meshing, abandoned if you walk away mid-build, with the
+  edit overlay applied in the final slice so edits landing
+  mid-build still win. Mesh slices halved (2 y-rows, 2 decor
+  rows) for the same reason. world.stats() gains buildSlices/
+  buildSliceMaxMs/buildActive.
+- FPS meter sat on top of the chat/pause/players row when
+  enabled (a top:6px override); it lives below the top row
+  now, capped width. Effect chips (top:64px) slid under the
+  camera button when 166 moved it down; chips now sit below
+  the collapsed Online panel. Both hide in menu/inventory.
+- No Jade files touched (index.html + js/world.js, Crimson's
+  slices).
+
 ## 0.0.0.166 — quality overhaul I: HUD/menu measured overlaps
 
 - Probe-measured (390x844 portrait + 844x390 landscape): the
