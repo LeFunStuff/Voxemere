@@ -1,3 +1,17 @@
+## 0.0.0.178 — quality overhaul XIII: stale-channel packets
+
+- Probe-confirmed: eleven broadcast handlers (sleep,
+  sleep-skip, chest, mob, falling, drop, boat, fire,
+  lightning, tell, command-effect) skipped the live()
+  guard every sibling handler has. After leaving the world,
+  packets from the old channel still dispatched — chest/mob/
+  drop/boat packets mutating persisted stores, tell/title
+  showing in the menu — from a world you already left.
+  Packets in flight during quit/reconnect are exactly when
+  this bites. All eleven check live() now; while joined,
+  behaviour is unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.177 — quality overhaul XII: drag-drop files
 
 - Probe-confirmed: dropping a texture pack or save file on
