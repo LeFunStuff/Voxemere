@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.120</title>
+<title>Voxemere 0.0.0.121</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1283,7 +1283,7 @@
   #vignette{position:fixed;inset:0;pointer-events:none;z-index:5;
     background:radial-gradient(ellipse at center,transparent 62%,rgba(8,14,24,.26) 100%);}
   #underwater{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0;
-    background:radial-gradient(ellipse at center,rgba(20,90,180,.28),rgba(6,40,110,.55));
+    background:radial-gradient(ellipse at 50% 38%,rgba(90,190,255,.20),rgba(16,80,170,.42) 55%,rgba(4,34,96,.68));
     transition:opacity .25s;}
 
   /* ---- 0.0.0.25 animations + menu transitions ---- */
@@ -1598,7 +1598,18 @@ body.map-open #vox-dial{right:182px}
   /* Item badges: big centred glyph, no wrong atlas tile behind */
   .bucket-badge{font-size:calc(var(--slot)*.52)!important;line-height:1}
   .inv-slot .bucket-badge{font-size:22px!important}
+  .hot-slot.badge-only{background-image:none!important} /* 0.0.0.121 audit: badge is the icon */
   .armour-badge{font-size:19px!important}
+  @media (orientation:portrait) and (max-width:700px){
+    #fps-meter{max-width:52vw!important;overflow:hidden;white-space:nowrap;
+      font-size:11px!important;padding:3px 6px!important}
+    #help-btn{top:calc(var(--sat) + 34px)!important;right:max(8px,var(--sar))!important}
+    #online-panel{top:calc(var(--sat) + 132px)!important}
+    #vox-hearts,#vox-hunger{bottom:calc(var(--sab) + var(--slot) + 20px)!important;
+      font-size:calc(var(--slot)*.42)!important}
+    #offhand-hud.empty{opacity:.28!important;transform:scale(.78)}
+  }
+  body:not(.first-person) #viewmodel{display:none!important} /* own hand only in first */
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -1665,7 +1676,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.120</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.121</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click to look · WASD move · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1738,7 +1749,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.120</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.121</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1769,7 +1780,7 @@ window.VoxLoading = (() => {
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center"><input id="music-toggle" type="checkbox" checked> Music</label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center">Music&nbsp;vol <input id="music-volume" type="range" min="0" max="100" value="50" style="width:70px"></label>
       </div>
-      <input id="pack-input" class="file-input-hidden" type="file" accept=".zip,image/png,image/jpeg,image/webp" multiple>
+      <input id="pack-input" class="file-input-hidden" type="file" accept=".zip,.mcpack,application/zip,application/octet-stream,image/*" multiple>
       <p id="pack-status">Default Voxemere textures. A pack you pick stays on this device only — never uploaded.</p>
       <p id="start-controls">WASD to move, mouse to look, Space to jump.<br>Left-click mine, right-click place, E inventory, V camera.</p>
     </section>
@@ -1833,7 +1844,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.120 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.121 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -1878,7 +1889,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.120';
+<script>window.__VOX_VERSION='0.0.0.121';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -1902,7 +1913,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.120';
+const VOXEMERE_VERSION = '0.0.0.121';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -1917,7 +1928,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouchDevice, po
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = isTouchDevice ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap; // 0.0.0.121 soft shadows on phone too
 renderer.shadowMap.autoUpdate = false; // re-render only when sun cell/time changes (below)
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1953,7 +1964,10 @@ const sky = new THREE.Mesh(
       uniform vec3 top; uniform vec3 horizon; uniform vec3 sunDir; uniform vec3 sunCol;
       void main() {
         float h = clamp(vDir.y, -0.08, 1.0);
-        vec3 col = mix(horizon, top, pow(max(h, 0.0), 0.62));
+        vec3 mid = mix(horizon, top, 0.45);
+        vec3 col = h < 0.28 ? mix(horizon, mid, smoothstep(0.0, 0.28, h))
+                            : mix(mid, top, smoothstep(0.28, 0.85, h));
+        col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453) - 0.5) / 255.0; // dither
         float sun = pow(max(dot(normalize(vDir), sunDir), 0.0), 220.0);
         float glow = pow(max(dot(normalize(vDir), sunDir), 0.0), 8.0);
         col += sunCol * (sun * 0.95 + glow * 0.20);
@@ -2053,13 +2067,19 @@ const waterMat = new THREE.ShaderMaterial({
   vertexShader: `varying vec2 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0);
     vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragmentShader: `varying vec2 vW; uniform float uTime; uniform float uDay;
-    void main(){
-      float w1 = sin(vW.x * 0.9 + uTime * 1.4) * sin(vW.y * 0.8 - uTime * 1.1);
-      float w2 = sin((vW.x + vW.y) * 2.3 - uTime * 2.0);
-      vec3 deep = mix(vec3(0.02,0.08,0.20), vec3(0.05,0.32,0.72), uDay);
-      vec3 lite = mix(vec3(0.10,0.20,0.38), vec3(0.35,0.65,0.95), uDay);
-      vec3 col = mix(deep, lite, 0.5 + 0.28 * w1 + 0.14 * w2);
-      gl_FragColor = vec4(col, 0.62);
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
+    float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+      return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+    void main(){ // 0.0.0.121 animated flow + caustic sparkle (procedural, original)
+      vec2 flow = vec2(uTime*0.55, uTime*0.32);
+      float n1 = noise(vW*0.9 + flow);
+      float n2 = noise(vW*2.6 - flow*1.7);
+      float caustic = pow(max(0.0, 1.0 - abs(n1-n2)*2.4), 3.0);
+      float sparkle = step(0.985, hash(floor(vW*7.0)+floor(uTime*2.0))) * uDay;
+      vec3 deep = mix(vec3(0.01,0.06,0.18), vec3(0.03,0.26,0.66), uDay);
+      vec3 lite = mix(vec3(0.08,0.18,0.36), vec3(0.30,0.62,0.94), uDay);
+      vec3 col = mix(deep, lite, 0.35 + 0.4*n1 + 0.25*n2) + caustic*vec3(0.25,0.45,0.55)*uDay + sparkle*0.7;
+      gl_FragColor = vec4(col, 0.66);
     }`
 });
 const water = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), waterMat);
@@ -2086,17 +2106,57 @@ scene.add(motes);
 // Lighting: warm sun + blue sky bounce.
 const sun = new THREE.DirectionalLight(0xfff1d6, 2.9);
 sun.castShadow = true;
-sun.shadow.mapSize.set(isTouchDevice ? 768 : 2048, isTouchDevice ? 768 : 2048);
+sun.shadow.mapSize.set(isTouchDevice ? 1024 : 2048, isTouchDevice ? 1024 : 2048);
 sun.shadow.camera.left = -24; sun.shadow.camera.right = 24;
 sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
 sun.shadow.camera.near = 1; sun.shadow.camera.far = 140;
 sun.shadow.bias = -0.00015;
 sun.shadow.normalBias = 0.045;
-sun.shadow.radius = 2;
+sun.shadow.radius = 5; // softer penumbra
 scene.add(sun);
 scene.add(sun.target);
-const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x8a8f96, 0.95);
+const hemi = new THREE.HemisphereLight(0xbfe3ff, 0x6a7a5a, 1.05);
 scene.add(hemi);
+scene.add(new THREE.AmbientLight(0xffffff, 0.22)); // lifts flat-dark canopy/shade
+// 0.0.0.121 multiple point lights: pooled torch/lava/glow lights with
+// smooth falloff + flicker, nearest 6 emissive blocks to the player.
+const glowLights = [];
+for (let i = 0; i < (isTouchDevice ? 5 : 8); i++) {
+  const pl = new THREE.PointLight(0xffa845, 0, 15, 1.8);
+  scene.add(pl); glowLights.push(pl);
+}
+let glowScanAt = 0;
+function updateGlowLights(now) {
+  if (!started || !world?.getBlock) return;
+  if (now - glowScanAt > 600) {
+    glowScanAt = now;
+    const found = [];
+    const px = Math.floor(player.pos.x), py = Math.floor(player.pos.y), pz = Math.floor(player.pos.z);
+    for (let x = px - 10; x <= px + 10; x++) for (let z = pz - 10; z <= pz + 10; z++)
+      for (let y = py - 4; y <= py + 5; y++) {
+        const b = world.getBlock(x, y, z);
+        if (b === 38 || b === 20 || b === 21 || b === 12 || b === 36) {
+          const d = (x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2;
+          found.push({ x: x + 0.5, y: y + 0.7, z: z + 0.5, d,
+            c: b === 20 || b === 21 ? 0xff5a18 : 0xffa845,
+            i: b === 20 || b === 21 ? 11 : 6 });
+        }
+      }
+    found.sort((a, b) => a.d - b.d);
+    glowLights.forEach((pl, i) => {
+      const f = found[i];
+      if (f) { pl.position.set(f.x, f.y, f.z); pl.color.setHex(f.c);
+        pl.userData.base = f.i; pl.userData.seed = f.x * 7 + f.z * 13; }
+      else pl.userData.base = 0;
+    });
+  }
+  for (const pl of glowLights) {
+    const base = pl.userData.base || 0;
+    pl.intensity = base ? base * (0.88 + 0.12 * Math.sin(now * 0.011 + (pl.userData.seed || 0))
+      + 0.05 * Math.sin(now * 0.047 + (pl.userData.seed || 0) * 2)) : 0; // flicker
+  }
+}
+window.VoxLights = { glow: () => glowLights.map((l) => Math.round(l.intensity)) };
 
 // Voxel terrain replaces the old flat baseplate (js/world.js, created below
 // once the player + multiplayer hooks exist).
@@ -2126,7 +2186,7 @@ let myUsername = 'Guest';
 
 // Minecraft player proportions: 1.8 tall, 0.6 hitbox wide, eye 1.62.
 const PLAYER_HALF = 0.30, PLAYER_HEIGHT = 1.8, EYE_HEIGHT_MC = 1.62;
-const CROUCH_HEIGHT = 1.5, CROUCH_EYE = 1.27, BLOCK_REACH = 4.5, ENTITY_REACH = 3.0;
+const CROUCH_HEIGHT = 1.5, CROUCH_EYE = 1.27, SWIM_HEIGHT = 0.6, SWIM_EYE = 0.4, BLOCK_REACH = 4.5, ENTITY_REACH = 3.0; // 0.0.0.121 Minecraft heights
 window.VoxPlayerDims = { half:PLAYER_HALF, width:0.6, height:PLAYER_HEIGHT,
   eye:EYE_HEIGHT_MC, crouchHeight:CROUCH_HEIGHT, crouchEye:CROUCH_EYE,
   blockReach:BLOCK_REACH, entityReach:ENTITY_REACH };
@@ -2234,7 +2294,7 @@ function skinMaterials(a){
     if(k==='artist'){P(g,6,5,1,1,'#db2777');P(g,1,6,1,1,'#0ea5e9');}
     if(k==='athlete'){P(g,0,1,8,1,'#ffffff');}
     if(k==='azure'){ // ocean-mage: wave hair, cyan streak, glowing eyes, rune
-      P(g,0,0,8,2,'#0b2a4a');P(g,0,2,1,3,'#0b2a4a');P(g,7,2,1,3,'#0b2a4a');
+      P(g,0,0,8,2,'#0b2a4a');P(g,0,2,1,2,'#0b2a4a');P(g,7,2,1,2,'#0b2a4a');
       P(g,1,2,1,1,'#0e4d7a');P(g,3,2,1,1,'#0b2a4a');P(g,6,2,1,1,'#0e4d7a');
       P(g,5,0,1,3,'#22d3ee');P(g,6,0,1,1,'#67e8f9');P(g,5,3,1,1,'#0891b2');
       P(g,0,1,8,1,'#b45309');P(g,3,1,2,1,'#22d3ee');P(g,0,1,1,1,'#f59e0b');P(g,7,1,1,1,'#f59e0b');
@@ -2410,14 +2470,14 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
   else if(acc==='backpack'){ body.add(box(7*U,10*U,3*U,0xcbd5e1,0,18*U,-3.6*U)); }
   else if(acc==='oceancrown'){ // coral crown + flowing magic cloak
     head.add(box(8.4*U,1.6*U,8.4*U,0xb45309,0,8.4*U,0,0.35));
-    for(const [x,z,h,c] of [[-3,-3,4,0xf59e0b],[3,-3,3,0xfb7185],[-3,3,3,0xfb7185],
-        [3,3,4,0xf59e0b],[0,3.6,5,0x22d3ee],[0,-3.6,3,0xf59e0b]])
-      head.add(box(1.5*U,h*U,1.5*U,c,x*U,(9+h/2)*U,z*U,0.4));
+    for(const [x,z,h,c] of [[-3,-3,2.6,0xf59e0b],[3,-3,2.2,0xfb7185],[-3,3,2.2,0xfb7185],
+        [3,3,2.6,0xf59e0b],[0,3.4,3.2,0x22d3ee],[0,-3.4,2.2,0xf59e0b]])
+      head.add(box(1.4*U,h*U,1.4*U,c,x*U,(8.8+h/2)*U,z*U,0.4)); // 0.0.0.121 aligned crown
     const gem=new THREE.Mesh(new THREE.BoxGeometry(2*U,2*U,1*U),
       new THREE.MeshStandardMaterial({color:0x22d3ee,emissive:0x0891b2,emissiveIntensity:1.4,roughness:0.2}));
     gem.position.set(0,8.4*U,4.4*U); head.add(gem);
-    const cloak=box(9*U,20*U,1.2*U,0x073b6e,0,14*U,-3.2*U,0.9); cloak.rotation.x=0.10; body.add(cloak);
-    const trim=box(9*U,2*U,1.3*U,0x22d3ee,0,4.6*U,-4.2*U,0.6); trim.rotation.x=0.10; body.add(trim);
+    const cloak=box(8.4*U,15*U,1.2*U,0x073b6e,0,16.5*U,-3.2*U,0.9); cloak.rotation.x=0.08; body.add(cloak); // legs visible below
+    const trim=box(8.4*U,1.6*U,1.3*U,0x22d3ee,0,9.4*U,-3.9*U,0.6); trim.rotation.x=0.08; body.add(trim);
     for(const sd of [-1,1]){ const sh=box(5*U,2.4*U,5*U,0x0e7490,6*U*sd,24.6*U,0,0.6); body.add(sh); } }
   else if(acc==='hood'){ head.add(box(9*U,2.5*U,9*U,a.top,0,8.4*U,-0.4*U));
     head.add(box(9*U,7*U,1.2*U,a.top,0,4.5*U,-4.6*U)); }
@@ -2476,7 +2536,7 @@ function makeCharacter(avatar = DEFAULT_AVATAR) {
   group.userData.avatarKey = JSON.stringify(a);
   return { group, body, legL, legR, armL, armR, head, held, heldId: 0, heldOff, offhandId: 0, walkCycle: 0,
     armourMeshes, armourMats, armourTrimMats, armourIds: [0, 0, 0, 0],
-    anim:{phase:Math.random()*6.28,crouch:0,swingT:9,hurtT:9,landT:9,emote:null,emoteT:9,dead:false,deadT:9,air:0} };
+    anim:{phase:Math.random()*6.28,crouch:0,swingT:9,hurtT:9,landT:9,eatT:9,emote:null,emoteT:9,dead:false,deadT:9,air:0} };
 }
 
 // Armour material colours (0.0.0.67: keyed by material name from
@@ -2519,6 +2579,7 @@ window.VoxFlashHurt = flashHurt;
 const _clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const _lerpK=(dt,rate)=>1-Math.exp(-rate*dt);
 function triggerSwing(ch){ if(ch){ ch.anim.swingT=0; ch.anim.swingSeq=(ch.anim.swingSeq||0)+1; } }
+function triggerEat(ch){ if(ch) ch.anim.eatT=0; } // 0.0.0.121 use-item anim
 function triggerHurt(ch){ if(ch){ ch.anim.hurtT=0; ch.anim.hurtSeq=(ch.anim.hurtSeq||0)+1; flashHurt(ch); } }
 function triggerEmote(ch,name){ if(ch){ ch.anim.emote=name; ch.anim.emoteT=0; } }
 // Death: body disappears IMMEDIATELY (poof particles), never waits for respawn.
@@ -2542,6 +2603,7 @@ function updatePoofs(dt){
 function killCharacter(ch){
   if(!ch||ch.anim.dead) return;
   ch.anim.dead=true; ch.anim.deadT=0;
+  if(ch!==localCharacter){ ch.anim.falling=true; return; } // 0.0.0.121 Minecraft death fall, then poof
   deathPoof(ch.group.position);
   ch.group.visible=false;               // gone now, respawn screen or not
   if(ch===localCharacter&&typeof updateMultiplayer==='function') updateMultiplayer.forceSend=true;
@@ -2549,7 +2611,7 @@ function killCharacter(ch){
 }
 function reviveCharacter(ch){
   if(!ch) return;
-  ch.anim.dead=false; ch.anim.deadT=9; ch.anim.hurtT=9; ch.anim.swingT=9;
+  ch.anim.dead=false; ch.anim.falling=false; ch.anim.deadT=9; ch.anim.hurtT=9; ch.anim.swingT=9; ch.group.rotation.x=0;
   // 0.0.0.119: revive must not resurrect the own model in first
   // person (Azure: clipped into screen after death/respawn).
   ch.group.visible = ch !== localCharacter ||
@@ -2573,21 +2635,26 @@ function updatePops(dt){
 }
 // state: {speed,grounded,velY,crouching,flying,swimming,sprinting,pitch,idle}
 function animateCharacter(ch,st,dt,now){
-  if(!ch||ch.anim.dead) return;
+  if(!ch) return;
+  if(ch.anim.dead){ // 0.0.0.121 death fall (remote): tip over 0.65s, poof, hide
+    if(ch.anim.falling){ ch.anim.deadT+=dt; const k=Math.min(1,ch.anim.deadT/0.65);
+      ch.body.rotation.x=-(k*k)*Math.PI/2; ch.body.position.y=-0.1*k;
+      if(k>=1){ ch.anim.falling=false; deathPoof(ch.group.position); ch.group.visible=false; } }
+    return; }
   const A=ch.anim, t=now/1000;
-  A.swingT+=dt; A.hurtT+=dt; A.landT+=dt; A.emoteT+=dt;
+  A.swingT+=dt; A.hurtT+=dt; A.landT+=dt; A.emoteT+=dt; A.eatT=(A.eatT??9)+dt;
   const speed=st.speed||0, moving=speed>.25;
   A.crouch+=(((st.crouching)?1:0)-A.crouch)*_lerpK(dt,14);
   A.air+=(((st.grounded)?0:1)-A.air)*_lerpK(dt,10);
   if(st.grounded&&moving&&!st.flying&&!st.swimming) A.phase+=dt*speed*1.85; // stride tied to distance
-  if(st.swimming) A.phase+=dt*(1.6+speed*1.2);
-  const amp=_clamp(speed/4.3,0,1.25), sw=Math.sin(A.phase)*.72*Math.min(1,amp);
+  if(st.swimming) A.phase+=dt*(Math.PI*2/1.3)*(0.7+Math.min(1,speed/4)*0.6); // 1.3s swim cycle
+  const amp=_clamp(speed/4.3,0,1.25), sw=Math.sin(A.phase)*1.02*Math.min(1,amp); // 0.0.0.121 legs ~58deg walk, arms /1.4
   // defaults: idle breathing
   let legL=0,legR=0,armL=Math.sin(t*1.7+A.phase)*.05,armR=-armL;
-  let armLz=.07+Math.sin(t*1.7)*.02,armRz=-armLz,bodyY=Math.sin(t*1.7)*.012,bodyX=0,bodyZ=0,bodyYaw=0;
+  let armLz=.05+Math.cos(t*1.8)*.05,armRz=-armLz,bodyY=Math.sin(t*1.7)*.012,bodyX=0,bodyZ=0,bodyYaw=0; // bob sway ~2.9deg
   let headX=-(st.pitch||0)*.45,headY=moving?0:Math.sin(t*.45+A.phase)*.14;
   if(moving&&st.grounded&&!st.flying){           // walk / run
-    legL=sw; legR=-sw; armL=-sw*.85; armR=sw*.85;
+    legL=sw; legR=-sw; armL=-sw/1.4; armR=sw/1.4;
     armLz=.09; armRz=-.09;
     bodyY=Math.abs(Math.cos(A.phase))*.035*Math.min(1,amp);
     bodyX=_clamp(speed*.014,0,.16); bodyZ=Math.sin(A.phase)*.045*Math.min(1,amp);
@@ -2618,14 +2685,20 @@ function animateCharacter(ch,st,dt,now){
     else { armR=-1.25; armRz=.55; bodyYaw=.18; } }
   if(A.crouch>.02){                               // crouch / sneak
     const c=A.crouch;
-    bodyY=bodyY*(1-c)-.26*c; bodyX+=.42*c;
+    bodyY=bodyY*(1-c)-.26*c; bodyX+=.50*c;
     legL=legL*(1-c)+.55*c; legR=legR*(1-c)-.35*c;
-    armL=armL*(1-c)-.55*c; armR=armR*(1-c)-.55*c; headX-=.28*c;
+    armL=armL*(1-c)-1.26*c; armR=armR*(1-c)-1.26*c; headX-=.28*c; // sneak arms 72deg
   }
+  if(st.bow){ const tr=Math.sin(t*1.34)*.05; // bow arms -90deg + tremor (Education bow_and_arrow)
+    armL=-1.57+tr; armR=-1.57-tr; armLz=.5; armRz=-.1; bodyYaw=.35; headX=-(st.pitch||0)*.8; }
+  if(A.eatT<1.6){ const k=A.eatT/1.6, bob=Math.abs(Math.sin(A.eatT*9))*.2; // use-item -60deg + bob
+    armR=-1.05-bob; armRz=.4; headX+=.18+Math.sin(A.eatT*9)*.05; }
+  if(st.rowing){ const r=Math.sin(t*2.6); armL=-.7+r*.55; armR=-.7+r*.55; bodyX+=.18+r*.14; } // boat row
+  if(st.sleeping){ bodyX=-Math.PI/2; bodyY=-.55; legL=0; legR=0; armL=-.15; armR=-.15; headX=.5; } // sleep lie -90deg
   if(A.landT<.32){ const k=Math.sin(A.landT/.32*Math.PI); bodyY-=.09*k; armL-=.5*k; armR-=.5*k; }
   if(A.swingT<.25){                               // punch / mine swing arc
     const k=A.swingT/.25, arc=Math.sin(Math.min(1,k*1.15)*Math.PI);
-    armR=-2.55*arc+(1-arc)*armR; armRz=-.15*arc; bodyYaw=-.38*arc; bodyX+=.14*arc;
+    armR=-2.55*arc+(1-arc)*armR; armRz=-.15*arc; bodyYaw=-Math.sin(Math.sqrt(k)*Math.PI)*.2; bodyX+=.14*arc; // attack yaw ~11.5deg
   }
   if(A.hurtT<.38){ const k=Math.sin(A.hurtT/.38*Math.PI); // hurt flinch
     bodyX-=.30*k; bodyZ+=.16*k; headX-=.35*k; armL-=.7*k; armR-=.7*k; }
@@ -2654,7 +2727,7 @@ function animateCharacter(ch,st,dt,now){
   ch.head.rotation.x+=(headX-ch.head.rotation.x)*_lerpK(dt,16);
   ch.head.rotation.y+=(headY-ch.head.rotation.y)*_lerpK(dt,8);
 }
-window.VoxAnim={animateCharacter,triggerSwing,triggerHurt,triggerEmote,
+window.VoxAnim={animateCharacter,triggerSwing,triggerHurt,triggerEmote,triggerEat,eat:()=>triggerEat(localCharacter),
   die:()=>killCharacter(localCharacter),respawn:()=>reviveCharacter(localCharacter),
   killCharacter,reviveCharacter,blockPop,character:()=>localCharacter,
   emote:(n)=>triggerEmote(localCharacter,n),swing:()=>triggerSwing(localCharacter),
@@ -2980,7 +3053,7 @@ function setHeldItem(ch, id) {
   const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
   tex.repeat.set(1/4, 1/5); tex.offset.set((tile%4)/4, 1-(Math.floor(tile/4)+1)/5);
   tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
-  ch.held.material.map?.dispose();
+  const _oldHeldMat = ch.held.material; _oldHeldMat?.map?.dispose(); _oldHeldMat?.dispose(); // 0.0.0.121 leak
   const heldTool = id === 25 || (typeof TOOL_INFO !== 'undefined' && TOOL_INFO[id]);
   const heldArmour = Boolean(BLOCKS[id]?.armour);
   ch.held.material = new THREE.MeshLambertMaterial(
@@ -3002,6 +3075,7 @@ function setHeldItem(ch, id) {
       : { map: tex });
   const s = [18,19,22,23].includes(id) ? 0.75 : 1;
   if (id === 80) { // shield: wide flat board in the fist
+    ch.held.material?.dispose();
     ch.held.material = new THREE.MeshLambertMaterial({ color: 0xa9743f,
       emissive: 0x7c5228, emissiveIntensity: 0.25 });
     ch.held.scale.set(1.25, 1.85, 0.16);
@@ -3018,6 +3092,7 @@ function setOffhandItem(ch, id) {
   ch.heldOff.visible = Boolean(id);
   if (!id) return;
   if (id === 80) { // shield board in the left fist
+    ch.heldOff.material?.map?.dispose(); ch.heldOff.material?.dispose();
     ch.heldOff.material = new THREE.MeshLambertMaterial({ color: 0xa9743f,
       emissive: 0x7c5228, emissiveIntensity: 0.25 });
     ch.heldOff.scale.set(1.25, 1.85, 0.16);
@@ -3026,7 +3101,7 @@ function setOffhandItem(ch, id) {
     const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
     tex.repeat.set(1/4, 1/5); tex.offset.set((tile%4)/4, 1-(Math.floor(tile/4)+1)/5);
     tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
-    ch.heldOff.material.map?.dispose();
+    ch.heldOff.material?.map?.dispose(); ch.heldOff.material?.dispose(); // 0.0.0.121 leak
     ch.heldOff.material = new THREE.MeshLambertMaterial(
       id === 38 ? { color: 0xf7b733, emissive: 0xf7b733, emissiveIntensity: 0.5 }
       : (typeof FOOD_VALUES !== 'undefined' && FOOD_VALUES[id]) || id === 59
@@ -4412,7 +4487,7 @@ function renderHotbar() {
     const d = document.createElement('div');
     d.className = 'hot-slot' + (i === inventory.selected ? ' selected' : '') + (s ? '' : ' empty');
     d.style.backgroundPosition = s ? tileBg(BLOCK_TILE[id] ?? 3) : '0 0';
-    if (!s || armourInfo(id) || ITEM_BADGE[id]) d.style.backgroundImage = 'none'; // badge is the icon (0.0.0.119)
+    if (!s || armourInfo(id) || ITEM_BADGE[id]) d.classList.add('badge-only'); // 0.0.0.121: class beats !important atlas
     d.title = s ? slotTitle(s) : '';
     d.innerHTML = s ? `${itemBadge(id)}${durBar(s)}${armourInfo(id) && !creativeMode ? '' : `<span class="count">${creativeMode ? '∞' : s.count}</span>`}` : '';
     d.addEventListener('pointerdown', (e) => { e.preventDefault(); selectSlot(i); });
@@ -4851,7 +4926,7 @@ function lookDir() {
     -Math.cos(player.yaw) * Math.cos(player.pitch)
   );
 }
-function eyePos() { const e = crouching ? CROUCH_EYE : EYE_HEIGHT;
+function eyePos() { const e = eyeHeightNow();
   return { x: player.pos.x, y: player.pos.y + e, z: player.pos.z }; }
 function currentTarget() {
   if (!world) return null;
@@ -5420,6 +5495,15 @@ function makeBoatMesh() {
   }
   const seat = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 0.4), wood);
   seat.position.set(0, 0.42, -0.25); g.add(seat);
+  g.userData.oars = [];
+  for (const sx of [-1, 1]) { // 0.0.0.121 rowing oars
+    const pivot = new THREE.Group(); pivot.position.set(sx*0.68, 0.5, -0.1);
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.06, 0.06), dark);
+    shaft.position.x = sx*0.45; pivot.add(shaft);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.2, 0.04), wood);
+    blade.position.set(sx*0.95, -0.08, 0); pivot.add(blade);
+    g.add(pivot); g.userData.oars.push(pivot);
+  }
   const bow = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.3, 0.55), wood);
   bow.position.set(0, 0.3, 1.2); bow.rotation.x = -0.35; g.add(bow);
   g.traverse((o) => { o.castShadow = true; });
@@ -5575,6 +5659,9 @@ function stepBoat(dt, input) {
     : (world?.floorHeight ? world.floorHeight(boat.mesh.position.x, boat.mesh.position.y + 0.5, boat.mesh.position.z) + 1 : boat.mesh.position.y);
   boat.bob += dt * 2.2;
   boat.mesh.position.y += (targetY + Math.sin(boat.bob) * 0.045 - boat.mesh.position.y) * (1 - Math.exp(-6 * dt));
+  if (boat.mesh.userData.oars) { const row = Math.abs(boat.speed||0)>.3 ? Math.sin(performance.now()*0.0026) : 0;
+    boat.mesh.userData.oars[0].rotation.y = row*.55; boat.mesh.userData.oars[1].rotation.y = row*.55;
+    boat.mesh.userData.oars[0].rotation.z = -.25+row*.18; boat.mesh.userData.oars[1].rotation.z = .25-row*.18; }
   boat.mesh.rotation.y = boat.heading;
   boat.mesh.rotation.z = Math.sin(boat.bob * 0.8) * 0.035 - input.x * 0.06;
   boat.mesh.rotation.x = Math.sin(boat.bob) * 0.025;
@@ -6045,7 +6132,7 @@ function placeBlock(repeat = false) {
   }
   if (FOOD_VALUES[id]) { // apple/fish/meat: right-click / tap to eat (Minecraft food)
     const [pts, sat, icon] = FOOD_VALUES[id];
-    if (window.VoxGame?.eat?.(pts, sat)) {
+    if (window.VoxGame?.eat?.(pts, sat)) { triggerEat(localCharacter);
       if (!creativeMode) invAdd(id, -1);
       if (id === 131 && Math.random() < 0.3) { // raw chicken food poisoning (Minecraft)
         window.VoxGame?.applyEffect?.('hunger', 30, 0);
@@ -7957,7 +8044,29 @@ const MOB_TYPES = { // Minecraft HP + voice + hitbox half-extents + breeding foo
 const mobBox = (sh) => { const t = MOB_TYPES[sh.type], k = sh.baby ? 0.5 : 1;
   return [[sh.pos.x - t.hw * k, sh.pos.y, sh.pos.z - t.hd * k],
           [sh.pos.x + t.hw * k, sh.pos.y + t.hh * k, sh.pos.z + t.hd * k]]; };
+const MOB_PACK_STYLE = {
+  hyperreal: { sat: 0.92, light: 0.96, head: 1.0, body: 1.0 },
+  cartoon:   { sat: 1.45, light: 1.12, head: 1.22, body: 0.94 },
+  education: { sat: 0.72, light: 1.05, head: 1.08, body: 1.04 },
+  custom:    { sat: 1.0, light: 1.0, head: 1.0, body: 1.0 } };
+function mobPackKind() { return window.__voxPackKind || 'hyperreal'; }
+function applyMobPackStyle(mesh) {
+  const st = MOB_PACK_STYLE[mobPackKind()] || MOB_PACK_STYLE.hyperreal;
+  mesh.group.traverse((o) => {
+    if (o.material?.color && !o.material.userData.packStyled) {
+      o.material.userData.packStyled = true; // mutate in place: woolMat refs stay live
+      const hsl = {}; o.material.color.getHSL(hsl);
+      o.material.color.setHSL(hsl.h, Math.min(1, hsl.s * st.sat),
+        Math.max(0.03, Math.min(0.97, hsl.l * st.light)));
+    } });
+  if (mesh.head) mesh.head.scale.setScalar(st.head);
+  if (mesh.body) mesh.body.scale.set(st.body, 1, st.body);
+  return mesh;
+}
 function makeMobMesh(type, profession) {
+  return applyMobPackStyle(makeMobMeshBase(type, profession));
+}
+function makeMobMeshBase(type, profession) {
   if (type === 'chicken') { // original box chicken: white body, comb, beak, wings, tail
     const g = new THREE.Group();
     const white = new THREE.MeshLambertMaterial({ color: 0xf4f1e8 });
@@ -9874,13 +9983,15 @@ function updateSheep(dt) {
 }
 function animateSheep(sh, dt, now, speed) {
   sh.phase += dt * (2 + speed * 5);
-  const swing = speed > 0 ? Math.sin(sh.phase) * 0.55 : 0;
-  if (sh.type === 'spider') { // 8 legs scuttle in alternating sets
-    sh.mesh.legs.forEach((leg, i) => {
-      leg.rotation.x = (i % 2 ? -swing : swing) * 0.7; });
+  const swing = speed > 0 ? Math.sin(sh.phase) * 1.15 : 0; // 0.0.0.121 quadruped legs toward 80deg
+  if (sh.type === 'spider') { // 8 legs: phase-offset pairs, 22.92deg lift (Education spider.walk)
+    sh.mesh.legs.forEach((leg, i) => { const pair=Math.floor(i/2), side=i%2?1:-1;
+      leg.rotation.y = side*-Math.abs(Math.cos(sh.phase*2+pair*Math.PI/2))*.4*(speed>0?1:0);
+      leg.rotation.z = side*Math.abs(Math.sin(sh.phase+pair*Math.PI/2))*.4*(speed>0?1:0);
+      leg.rotation.x = (i % 2 ? -swing : swing) * 0.35; });
     sh.mesh.head.rotation.x = Math.sin(now * 0.002 + sh.phase) * 0.06;
   } else if (sh.type === 'zombie' || sh.type === 'skeleton' || sh.type === 'enderman' || sh.type === 'villager') {
-    sh.mesh.legs[0].rotation.x = swing; sh.mesh.legs[1].rotation.x = -swing;
+    const legAmp = sh.type==='villager' ? .7 : 1.0; sh.mesh.legs[0].rotation.x = Math.sin(sh.phase)*legAmp*(speed>0?1:0); sh.mesh.legs[1].rotation.x = -Math.sin(sh.phase)*legAmp*(speed>0?1:0);
     const sw = sh.swingAt && now - sh.swingAt < 350
       ? Math.sin((now - sh.swingAt) / 350 * Math.PI) * 0.7 : 0;
     if (sh.mesh.arms && sh.type === 'skeleton') {
@@ -9890,7 +10001,7 @@ function animateSheep(sh, dt, now, speed) {
     } else if (sh.type === 'enderman' && sh.mesh.arms) {
       // Arms hang and swing; raised + shaking while aggro (Minecraft).
       const aggro = sh.state === 'chase';
-      sh.mesh.arms[0].rotation.x = aggro ? -0.7 - sw + Math.sin(now * 0.05) * 0.12 : swing * 0.7;
+      sh.mesh.arms[0].rotation.x = aggro ? -0.7 - sw + Math.sin(now * 0.09) * 0.18 : swing * 0.5; sh.mesh.head.rotation.z = aggro ? Math.sin(now*0.11)*0.08 : 0; // aggro shake
       sh.mesh.arms[1].rotation.x = aggro ? -0.7 - sw - Math.sin(now * 0.05) * 0.12 : -swing * 0.7;
     } else if (sh.type === 'villager') {
       // arms are static folded meshes (Minecraft); nothing to swing
@@ -9910,13 +10021,15 @@ function animateSheep(sh, dt, now, speed) {
     const fusing = sh.owner === myNetId() ? Boolean(sh.fuse) : Boolean(sh.fuseRemote);
     const blink = fusing && Math.floor(now / 130) % 2 === 0;
     for (const m of sh.mesh.mats) m.emissive?.setHex(blink ? 0xdddddd : 0x000000);
-    const swell = fusing ? 1 + Math.min(0.22, (now - (sh.fuseSeenAt || now)) / 1500 * 0.22) : 1;
-    sh.mesh.group.scale.setScalar(swell);
+    const swell = fusing ? Math.min(0.28, (now - (sh.fuseSeenAt || now)) / 1500 * 0.28) : 0;
+    sh.mesh.group.scale.set(1+swell, 1+swell*0.55, 1+swell); // swelling xz>y
   }
   const grazing = sh.owner === myNetId() && sh.state === 'graze';
   sh.graze += ((grazing ? 1 : 0) - sh.graze) * Math.min(1, dt * 4);
   if (sh.type !== 'spider')
-    sh.mesh.head.rotation.x = sh.graze * (sh.type === 'chicken' ? 1.05 : 0.85) + Math.sin(now * 0.001 + sh.phase) * 0.04;
+    sh.mesh.head.rotation.x = sh.graze * (sh.type === 'chicken' ? 1.05 : 0.85) + Math.sin(now * 0.001 + sh.phase) * 0.04
+      + (sh.type==='chicken'&&speed>0 ? Math.sin(sh.phase*2)*0.22 : 0) // chicken head bob
+      + (sh.type==='villager' ? Math.sin(now*0.0016+sh.phase)*0.07 : 0); // villager bob/tilt
   sh.mesh.body.position.y = (sh.mesh.bodyY || 0.78) + (speed > 0 ? Math.abs(Math.sin(sh.phase)) * 0.04 : 0);
   sh.mesh.group.position.copy(sh.pos);
   sh.mesh.group.rotation.y = sh.yaw;
@@ -9924,6 +10037,15 @@ function animateSheep(sh, dt, now, speed) {
 function now0(sh) { const t = performance.now();
   if (t <= (sh.heartsAt || 0)) return false; sh.heartsAt = t + 900; return true; }
 window.VoxMobs = {
+  refreshPack: () => { for (const sh of sheepFlock.values()) {
+      const old = sh.mesh; const mesh = makeMobMesh(sh.type, sh.profession);
+      mesh.group.position.copy(old.group.position);
+      mesh.group.rotation.y = old.group.rotation.y;
+      if (sh.sheared && mesh.cap) mesh.cap.visible = false;
+      scene.remove(old.group);
+      old.group.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); });
+      sh.mesh = mesh; scene.add(mesh.group); } },
+  pack: () => mobPackKind(),
   pending: () => ({ villagers: pendingVillagers.length, named: pendingNamedMobs.length }),
   list: () => [...sheepFlock.values()].map((s) => ({ id: s.id, type: s.type, owner: s.owner,
     x: s.pos.x, y: s.pos.y, z: s.pos.z, vx: s.vel.x, vy: s.vel.y, vz: s.vel.z, grounded: s.grounded, hp: s.hp, sheared: s.sheared, state: s.state,
@@ -10716,6 +10838,7 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
   const resetBtn = document.getElementById('pack-reset');
   const setStatus = (t) => { if (statusEl) statusEl.textContent = t; };
   function applyPack(dataUrl, name) {
+    window.__voxPackKind = 'custom'; window.VoxMobs?.refreshPack?.();
     window.__voxPackUrl = dataUrl;
     document.documentElement.style.setProperty('--atlas', `url("${dataUrl}")`);
     window.VoxWorld?.setAtlasUrl?.(dataUrl); vmAtlasTex = new THREE.TextureLoader().load(dataUrl); vmAtlasTex.colorSpace=THREE.SRGBColorSpace; vmAtlasTex.magFilter=THREE.NearestFilter; vmHeldId=-1;
@@ -10725,6 +10848,7 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
   const packSelect = document.getElementById('pack-select');
   const BUILTIN = { hyperreal: ATLAS_HYPERREAL_DATA_URL, cartoon: ATLAS_DATA_URL, education: ATLAS_EDUCATION_DATA_URL };
   function applyBuiltin(kind) {
+    window.__voxPackKind = kind; window.VoxMobs?.refreshPack?.();
     const url = BUILTIN[kind] || ATLAS_HYPERREAL_DATA_URL;
     window.__voxPackUrl = url;
     document.documentElement.style.setProperty('--atlas', `url("${url}")`);
@@ -10754,7 +10878,7 @@ document.getElementById('settings-back')?.addEventListener('click', () =>
     }
   } catch (e) { /* private mode etc: default pack */ }
   resetBtn?.addEventListener('click', () => {
-    try { localStorage.removeItem('vox-texture-pack-v4'); } catch (e) {}
+    try { localStorage.removeItem('vox-texture-pack-v4'); localStorage.removeItem('vox-texture-pack-v5'); } catch (e) {} // 0.0.0.121
     window.__voxPackUrl = null;
     document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
     window.VoxWorld?.setAtlasUrl?.(ATLAS_HYPERREAL_DATA_URL);
@@ -11120,7 +11244,7 @@ for (const ev of ['pointerup', 'pointercancel']) {
 
 // Pinch zoom (touch): two fingers apart/together narrows/widens FOV.
 const pinchPts = new Map(); let pinchStart = 0;
-canvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') pinchPts.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
+canvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !(typeof joy!=='undefined' && e.pointerId===joy.id) && e.clientX > innerWidth*0.35) pinchPts.set(e.pointerId, { x: e.clientX, y: e.clientY }); }); // 0.0.0.121: move+look is not pinch
 canvas.addEventListener('pointermove', (e) => {
   if (!pinchPts.has(e.pointerId)) return;
   pinchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -11235,6 +11359,28 @@ function shortestAngle(a) {
   return a;
 }
 
+function waterDepthNow() { // 0.0.0.121: actual column depth at feet
+  if (!world) return 0;
+  const p = player.pos;
+  if (world.oceanAt?.(p.x, p.y + 0.35, p.z)) {
+    const floor = world.floorHeight ? world.floorHeight(p.x, p.y + 0.5, p.z) + 1 : p.y;
+    return Math.max(0, 12.82 - Math.min(floor, p.y));
+  }
+  if (!world.isWater?.(p.x, p.y + 0.35, p.z) && !world.isWater?.(p.x, p.y + 1.1, p.z)) return 0;
+  let top = Math.floor(p.y), bot = Math.floor(p.y);
+  while (world.isWater?.(p.x, top + 1.35, p.z) && top < p.y + 6) top++;
+  while (world.isWater?.(p.x, bot - 0.65, p.z) && bot > p.y - 6) bot--;
+  return Math.max(0, (top + 0.875) - bot);
+}
+function playerHeightNow() {
+  return (player.swimming || player.crawling) ? SWIM_HEIGHT : crouching ? CROUCH_HEIGHT : PLAYER_HEIGHT;
+}
+function eyeHeightNow() {
+  return (player.swimming || player.crawling) ? SWIM_EYE : crouching ? CROUCH_EYE : EYE_HEIGHT;
+}
+window.VoxWater = { depth: () => player.waterDepth || 0,
+  mode: () => player.crawling ? 'crawl' : player.swimming ? 'swim' : player.inWater ? 'wade' : 'dry',
+  height: () => playerHeightNow(), eye: () => eyeHeightNow() };
 function inWaterNow() {
   if (!world) return false;
   const p = player.pos;
@@ -11264,6 +11410,19 @@ function step(dt) {
     spawnParticles(Math.floor(player.pos.x), Math.floor(player.pos.y), Math.floor(player.pos.z), 12);
   }
   crouching = !flying && (keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle);
+  { // 0.0.0.121 Minecraft water: shallow = wade standing/crouched;
+    // swim only when deep enough that eyes would submerge (>~1.5);
+    // crawl-swim entry (crouch in >=1 deep, or swimming into shallows
+    // while crouched) stays crawl until deep water or leaving water.
+    player.waterDepth = player.inWater ? waterDepthNow() : 0;
+    const deep = player.waterDepth > 1.5;
+    if (!player.inWater) { player.swimming = false; player.crawling = false; }
+    else if (deep) { player.swimming = true; player.crawling = false; }
+    else if (player.crawling && crouching) { player.swimming = false; }
+    else if (crouching && player.waterDepth >= 1) { player.crawling = true; player.swimming = false; }
+    else { player.swimming = false; player.crawling = false; }
+    if (player.crawling && !crouching) player.crawling = false;
+  }
   // Ladder (Minecraft): intersecting a ladder cell — sampled at the feet
   // and just below, so holding forward at the top carries you up over
   // the ledge instead of stalling half a block short of it.
@@ -11279,9 +11438,10 @@ function step(dt) {
   const speed = (flying ? (sprinting ? 16 : 10.5)
     // Depth Strider (Minecraft): each level closes a third of the
     // gap between swim speed and land speed (lava unaffected).
-    : player.inWater ? (sprinting ? 4.6 : 3.4) +
+    : (player.swimming || player.crawling) ? (sprinting ? 4.6 : 3.4) +
         ((sprinting ? SPRINT_SPEED : WALK_SPEED) - (sprinting ? 4.6 : 3.4)) *
         Math.min(1, armourEnch('depth_strider') / 3)
+    : player.inWater ? (crouching ? WALK_SPEED * 0.32 : WALK_SPEED * 0.78) // wading
     : player.inLava ? (sprinting ? 4.6 : 3.4)
     : crouching ? WALK_SPEED * 0.32 : sprinting ? SPRINT_SPEED : WALK_SPEED) *
     (joy.active ? Math.max(0.25, joy.mag) : 1) *
@@ -11354,8 +11514,8 @@ function step(dt) {
       const targetY = climb ? 2.4 : crouching ? 0 : -3;
       player.vel.y += (targetY - player.vel.y) * (1 - Math.exp(-14 * dt));
       player.jumpBuffer = 0;
-    } else if (player.inWater || player.inLava) {
-      // Buoyancy + drag: sink slowly, Jump swims up, Crouch dives.
+    } else if (player.swimming || player.crawling || player.inLava) {
+      // Buoyancy + drag: sink slowly, Jump swims up, Crouch dives. Wading (shallow) falls through to gravity.
       const down = keys.has('ShiftLeft') || keys.has('ShiftRight') || crouchToggle;
       const targetY = (jumpHeld || keys.has('Space')) ? 3.4 : down ? -2.6 : -0.85;
       player.vel.y += (targetY - player.vel.y) * (1 - Math.exp(-3.2 * dt));
@@ -11389,7 +11549,7 @@ function step(dt) {
   } else if (world?.resolveMovement) {
     const prevPos = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
     const res = world.resolveMovement(
-      prevPos, delta, PLAYER_HALF, crouching ? CROUCH_HEIGHT : PLAYER_HEIGHT,
+      prevPos, delta, PLAYER_HALF, playerHeightNow(),
       wasGrounded && player.vel.y <= 0.5);
     // Sneak edge-stop: while crouched+grounded, refuse moves off a ledge.
     if (!flying && crouching && wasGrounded && !res.onGround && world.floorHeight) {
@@ -11412,7 +11572,7 @@ function step(dt) {
         // block, ceil. Jade: use damageHP / fallDistance, not fall speed.
         const damageHP = Math.max(0, Math.ceil(fallDistance - 3));
         player.lastFallDistance = fallDistance; player.lastFallDamage = damageHP;
-        if (!flying && !creativeMode && !player.inWater && !spawnProtected() && fallDistance > 0.5) { // water landing = no fall damage
+        if (!flying && !creativeMode && !(player.waterDepth > 1) && !spawnProtected() && fallDistance > 0.5) { // water landing = no fall damage
           window.VoxGame?.onLand?.(fallSpeed, fallDistance, damageHP);
         }
         player.fallDist = 0;
@@ -11471,10 +11631,13 @@ function updateVisual(dt) {
 
   // Unified animation: walk/run/jump/fall/crouch/fly/swim/swing/hurt/emote.
   player.squash += (0 - player.squash) * (1 - Math.exp(-10 * dt));
-  const swimming = Boolean(player.inWater);
+  const swimming = Boolean(player.swimming || player.crawling); // wading walks (0.0.0.121)
   animateCharacter(localCharacter,{speed:hSpeed,grounded:player.grounded,velY:player.vel.y,
     crouching,flying,swimming,sprinting,sitting:Boolean(player.ridingBoat),pitch:player.pitch,
     blocking:typeof shieldBlock!=='undefined'&&shieldBlock.active,
+    bow:typeof bowDraw!=='undefined'&&bowDraw.active,
+    sleeping:typeof sleepState!=='undefined'&&sleepState.sleeping,
+    rowing:Boolean(player.ridingBoat&&Math.abs(player.ridingBoat.speed||0)>.3),
     blockingHand:typeof shieldBlock!=='undefined'?shieldBlock.hand:'main'},dt,performance.now());
   localCharacter.body.scale.set(1 + player.squash * 0.35, 1 - player.squash * 0.45, 1 + player.squash * 0.35);
   setHeldItem(localCharacter, inventory.hotbar[inventory.selected] || 0);
@@ -11521,7 +11684,7 @@ function updateVisual(dt) {
   // Camera: first / third-back / third-front with collision boom so the
   // camera never clips inside blocks (see-through-walls fix).
   player.landDip = (player.landDip || 0) * Math.exp(-9 * dt);
-  const eye = camTarget.set(player.pos.x, player.pos.y + (crouching ? CROUCH_EYE : EYE_HEIGHT) - player.landDip, player.pos.z);
+  const eye = camTarget.set(player.pos.x, player.pos.y + eyeHeightNow() - player.landDip, player.pos.z);
   if (cameraMode === 0) {
     camera.position.copy(eye);
     // If the eye is inside a solid block, pull back along look until free.
@@ -12184,7 +12347,7 @@ const passwordInput = document.getElementById('password-input');
 const logoutBtn = document.getElementById('logout-btn');
 const onlinePanel = document.getElementById('online-panel');
 onlinePanel.title = 'Tap to collapse/expand';
-onlinePanel.addEventListener('click', () => onlinePanel.classList.toggle('collapsed'));
+// 0.0.0.121: single collapse listener (was double-toggle no-op)
 const onlineCount = document.getElementById('online-count');
 const onlineList = document.getElementById('online-list');
 const chatLog = document.getElementById('chat-log');
@@ -12899,7 +13062,8 @@ function frame(now) {
   updateFpsMeter(now, dt);
   world?.update?.(dt);
   // Night readability floor (never pitch black on a phone)
-  if (hemi.intensity < 0.46) hemi.intensity = 0.46;
+  if (hemi.intensity < 0.55) hemi.intensity = 0.55;
+  updateGlowLights(now);
   if (sun.intensity < 0.35) sun.intensity = 0.35;
   // Hold-to-mine/place repeat
   if (started && mousePlace) {
@@ -14226,8 +14390,7 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
   const closeCatalogue=()=>{ $('avatar-catalogue')?.classList.remove('open');
     document.body.classList.remove('catalogue-open'); $('cat-done-btn')?.click?.(); };
   // cat-done already removes classes; avoid recursion by direct handler below
-  $('cat-close')?.addEventListener('click',()=>{ $('avatar-catalogue')?.classList.remove('open');
-    document.body.classList.remove('catalogue-open'); });
+  $('cat-close')?.addEventListener('click',()=>$('cat-done-btn')?.click()); // 0.0.0.121: cancels preview RAF
   $('inventory-x')?.addEventListener('click',()=>$('inventory-close')?.click());
   $('chat-close')?.addEventListener('click',()=>document.body.classList.remove('chat-open'));
   $('settings-close')?.addEventListener('click',()=>document.body.classList.remove('settings-open'));
@@ -14244,8 +14407,7 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
   $('help-close')?.addEventListener('click',()=>toggleHelp(false));
   help?.addEventListener('click',e=>{if(e.target===help)toggleHelp(false);});
   $('avatar-catalogue')?.addEventListener('click',e=>{
-    if(e.target.id==='avatar-catalogue'){$('avatar-catalogue').classList.remove('open');
-      document.body.classList.remove('catalogue-open');}});
+    if(e.target.id==='avatar-catalogue')$('cat-done-btn')?.click();});
   // Pause/help/death panels from Gold's ui.js: inject X into visible panels
   const root=$('game-ui-root');
   const inject=()=>{ if(!root)return;
@@ -14266,8 +14428,7 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
     if(e.code==='KeyH'&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))toggleHelp();
     if(e.code!=='Escape')return;
     if(help?.classList.contains('open'))toggleHelp(false);
-    else if(document.body.classList.contains('catalogue-open')){
-      $('avatar-catalogue')?.classList.remove('open');document.body.classList.remove('catalogue-open');}
+    else if(document.body.classList.contains('catalogue-open'))$('cat-done-btn')?.click();
     else if(document.body.classList.contains('settings-open'))document.body.classList.remove('settings-open');
     else if(!$('inventory-panel')?.classList.contains('hidden'))$('inventory-close')?.click();
     else if(document.body.classList.contains('chat-open'))document.body.classList.remove('chat-open');
