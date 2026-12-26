@@ -179,7 +179,7 @@ function renderHearts() {
     '🖤'.repeat(Math.max(0, 10 - full - (half ? 1 : 0))) +
     (state.absorption > 0
       ? ' ' + '💛'.repeat(absFull) + (absHalf ? '💛' : '') : '');
-  heartsEl.style.display = state.dead ? 'none' : 'block';
+  heartsEl.style.display = (state.dead || state.creative) ? 'none' : 'block'; // 124 creative/spectator no hearts
   if (armourEl) {
     // Minecraft: armour icons sit above the hearts, half icon = odd point.
     const pts = armourPoints();
@@ -187,7 +187,7 @@ function renderHearts() {
     armourEl.innerHTML = '🛡️'.repeat(fullI) +
       (halfI ? '<span style="display:inline-block;clip-path:inset(0 50% 0 0)">🛡️</span>' : '');
     armourEl.title = pts ? `Armour ${pts} (${pts * 4}% damage reduction)` : '';
-    armourEl.style.display = (!state.dead && pts > 0) ? 'block' : 'none';
+    armourEl.style.display = (!state.dead && !state.creative && pts > 0) ? 'block' : 'none';
   }
   renderHunger();
 }
@@ -1503,7 +1503,9 @@ export function setGamemode(mode) {
   if (!['survival', 'creative', 'adventure', 'spectator'].includes(mode)) return state.mode;
   state.mode = mode;
   state.creative = mode === 'creative' || mode === 'spectator'; // invulnerable
-  renderHunger();
+  document.body.classList.toggle('creative', mode === 'creative');
+  document.body.classList.toggle('spectator', mode === 'spectator');
+  renderHearts(); renderHunger();
   if (state.creative) heal();
   state.hooks.setCreative?.(mode === 'creative');
   for (const cb of gamemodeCallbacks) { try { cb(gamemode()); } catch {} }
