@@ -1,3 +1,12 @@
+## 0.0.0.252 — quality overhaul LXXXVII: sort title truth
+
+- Probe-confirmed on 245: the Sort button promised
+  "hotbar untouched", but Sort has topped up hotbar
+  stacks from the pack since 165 (its own action-bar
+  message even reports "hotbar +N") — only the hotbar
+  order is untouched. The title now says so.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.251 — quality overhaul LXXXVI: builtin texture pack syncs
 
 - Probe-confirmed on 245: choosing Cartoon/Education
