@@ -353,7 +353,7 @@ function die(by, opts = {}) {
   if (sub) sub.textContent = `You ${deathMsg.replace(/^was /, 'were ')} · Score ${state.score.kills} kills / ${state.score.deaths} deaths`;
   deathEl.style.display = 'grid';
   try { document.exitPointerLock?.(); } catch {}
-  killFeed(`☠️ You ${deathMsg.replace(/^was /, 'were ')}`);
+  // 0.0.0.122: death announced once (death screen), no kill-feed duplicate
   // Attribution: command kills never credit a player; a direct player
   // hit credits its attacker; environmental deaths (knocked into
   // lava/the void/a fall) credit a player hit landed in the last 5s.
@@ -791,8 +791,9 @@ function effectTick() {
   // Natural regeneration: hunger >= 18 heals, costing exhaustion (MC).
   if (!state.dead && !state.creative && state.gamerules.naturalRegeneration &&
       state.hunger >= 18 && state.health < MAX_HEALTH &&
-      now - state.regenTick >= 4000) {
-    state.regenTick = now; heal(1); addExhaustion(6);
+      now - state.regenTick >= (state.hunger >= 20 && state.saturation > 0 ? 500 : 4000)) {
+    // Minecraft fast regen when full + saturated; slow regen at 18+.
+    state.regenTick = now; heal(1); addExhaustion(state.hunger >= 20 && state.saturation > 0 ? 1.5 : 6);
   }
   // Starvation: empty hunger hurts, floored by difficulty (MC).
   if (!state.dead && !state.creative && state.hunger <= 0 &&
@@ -2563,7 +2564,7 @@ export function initVoxGame(hooks = {}) {
   if (!state.gamerules.doDaylightCycle) window.VoxWorld?.setDaylightCycle?.(false);
   if (state.worldborder) window.VoxWorld?.setWorldBorder?.(state.worldborder);
   window.VoxGame = {
-    health, hunger, feed, eat, canSprint: () => state.creative || state.hunger > 6,
+    health, hunger, feed, eat, addExhaustion, saturation: () => state.saturation, canSprint: () => state.creative || state.hunger > 6,
     damage, heal, onDeath, respawn, attack, rangedHit, emote, isDead: () => state.dead, deathSeq: () => state.deathSeq,
     armourPoints, absorption, renderHud: renderHearts,
     applyEffect, clearEffects, effects: () => window.VoxEffects.list(), setWeather, weather: () => state.weather, weatherEndsAt: () => state.weatherEndsAt, showTitle,
