@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.130**
+**Version 0.0.0.131**
 
 ## Play
 
@@ -15,6 +15,25 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.131
+
+Sliced meshing, Education-referenced poses, creative polish:
+chunk meshing is now a sliced job driven inside a frame budget
+that scales with frame interval, so a dense village chunk no
+longer lands as one atomic spike and streaming throughput no
+longer collapses at low FPS; edits landing mid-slice keep the
+chunk dirty via a generation counter. Dry chunks skip the fluid
+mesh scan. Character poses now use Minecraft Education vanilla
+animation values: holding arm -18deg with halved swing, sneak
+28deg torso with counter-rotated legs, shield arm -20deg, bow
+both arms -90deg, eat/use arm -60deg, attack chop formula,
+riding legs -72deg, swim legs 17.2deg, fuller head pitch.
+Creative: catalogue categories (All/Blocks/Tools/Food/Items),
+destroy-held slot, touch pick-block button, 0.15s creative
+break-repeat delay, faster place repeat, toggle feedback on
+the action bar instead of chat. Quality governor recovers
+faster (2s up-steps) and degrades slower.
 
 ## What's new in 0.0.0.130
 
