@@ -1,4 +1,40 @@
-# Voxemere 0.0.0.130 update report
+# Voxemere 0.0.0.131 update report
+
+131 sliced meshing/poses/creative/quality (Azure away, auto loop;
+no new village reports in Ember — last word was the 130 note).
+Sliced meshing (js/world.js, Jade file, announced): meshChunk is
+now a generator yielding every 4 y-rows / decor rows / upload /
+fluid stage; scheduler drives ONE job inside a budget that scales
+with frame interval (60fps ~4ms, 30fps ~8ms, low-FPS cap 10ms,
+hole chunks x1.6). Edits mid-slice bump dirtyGen and the chunk
+stays dirty on completion; unload cancels the job. First cut
+deadlocked when player movement re-sorted the dirty list and the
+active job stopped being first — caught by test, fixed by always
+driving the active job first. Dry chunks skip both fluid scans.
+meshSlices/meshSliceMaxMs/meshActive in stats().
+Poses (index.html) from Minecraft Education 1.26 vanilla
+humanoid/player animation values (degrees only, no assets):
+holding -18deg + halved swing (was none), sneak 28deg torso /
+legs counter-rotated / head level / body -2px, shield -20deg
+(was -72), bow both arms -90deg (draw was -129), eat -60deg +
+11.25deg bob (was -123), attack chop formula peak ~-50deg,
+riding legs -72/arms -36, swim legs 17.2deg, walk arms =
+legs/1.4, head pitch ~full. Holding state passed for local +
+remote.
+Creative: catalogue categories All/Blocks/Tools/Food/Items,
+destroy-held slot, touch pick-block button (creative only),
+0.15s break-repeat delay so hold-mine can't delete a wall a
+block per frame, place repeat 0.2s, fly/creative toggles on
+action bar not chat. Quality governor: recover 2s up-steps at
+<14ms EMA, degrade only >40ms sustained (was symmetric 4s/34ms).
+Tests: loop131/test131.js ALL PASS — pose angles measured
+(holding -17, sneak 28/-28/-28, shield -20, bow -90/-90,
+riding -72, eat -49, attack -40 at k~0.3), categories filter
+166->48 tools, destroy-held clears slot, pick button visible,
+288-block teleport sliced streaming settles 22s proxy (37
+chunks, 1225 slices, queue+dirty+job drain), 49-edit burst
+drains, zero page errors. Honest: SwiftShader proxy,
+meshSliceMaxMs ~25ms is software-GL CPU; phone verdict needed.
 
 130 streaming/village (Azure away, auto loop): world meshing
 spikes were faces x up to 96 glow/torch points per chunk remesh
