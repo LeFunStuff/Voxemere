@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.139**
+**Version 0.0.0.140**
 
 ## Play
 
@@ -15,6 +15,24 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.140
+
+Lightning/fire/anvil/effects deep batch. Thunderstorms now strike
+for real: a bolt lands near you (both players see the same strike),
+thunder rumbles in delayed by distance with a crack when it's close,
+and a strike within 3 blocks deals 5 HP and sets you alight — a roof
+shelters you. Lightning ignites flammable blocks and primes TNT.
+Flint & steel now sets wood, leaves, wool, crops and other flammable
+blocks alight too: fire spreads (faster upward and through leaves),
+burns blocks away over material burn times, ignites mobs and players
+standing in it, lights nearby TNT, and is put out by rain and water.
+Anvils charge Minecraft's prior-work penalty (+1, +3, +7… levels per
+previous repair/combine, shown in the panel, refused at 40+ as
+"Too Expensive!"; renaming doesn't raise it and a grindstone resets
+it — the count survives saves, chests and death drops). Active status
+effects (Speed, Regeneration, Poison…) finally show as chips in the
+top-right of the HUD. New strike-crack and fire-crackle sounds.
 
 ## What's new in 0.0.0.139
 
