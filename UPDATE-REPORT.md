@@ -1,3 +1,15 @@
+## 0.0.0.251 — quality overhaul LXXXVI: builtin texture pack syncs
+
+- Probe-confirmed on 245: choosing Cartoon/Education
+  textures stored the pack locally and exported it, but
+  settings sync never carried it — the account's other
+  device stayed on Hyperreal, unlike every other
+  Settings choice. The builtin pack kind now rides
+  collect/apply settings and applies live on restore.
+  A custom pack still stays on its device only: it is
+  never sent, and a synced builtin never overwrites it.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.250 — quality overhaul LXXXV: clearing auth fields forgets
 
 - Probe-confirmed on 245: typing a username/email
