@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.135**
+**Version 0.0.0.136**
 
 ## Play
 
@@ -15,6 +15,29 @@ edits sync live while playing and persist in the local save on that
 device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
+
+## What's new in 0.0.0.136
+
+Hand/bow/models/physics deep batch (Azure: they sucked — rebuilt):
+first-person arm is now a sleeved forearm running diagonally to the
+corner with a real fist+thumb gripping the item (was a bare skin
+plank with a wristband); held items are bigger with distinct models
+per tool (tapered sword + guard, curved pick prongs, axe wedge,
+spade, hoe, shears), a proper torch, bigger compass/clock and shield.
+The bow is a recurve that flexes as you draw, with a real string
+meeting the nocked arrow, both fists on grip and string, full-draw
+shake, release snap/recoil, and the bow rotates from a diagonal
+carry to facing forward as you draw. Eating raises food to your
+mouth, swings chop across the body, equip/bob/breathing follow the
+Education timings. Third person: held items are real models (bow
+included, arrow nocked while drawing), camera closer, walk/sprint/
+jump/fall/fly/swim/bow/land poses reworked. Physics: ground
+start/stop slide, air steering that preserves knockback and
+sprint-jump momentum (sprint-jump boost added), gravity shaping
+(softer rise, apex hang, snappier fall), swim toward your look pitch
+with a shore-exit boost, faster sprint-swim and sprint-fly, arrows
+inherit your motion with low-draw spread and full-draw crit trail,
+smooth eye height, view bob and hurt shake.
 
 ## What's new in 0.0.0.135
 
