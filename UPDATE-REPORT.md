@@ -1,3 +1,16 @@
+## 0.0.0.203 — quality overhaul XXXVIII: settings-restore defaults
+
+- Probe-confirmed: applySettings dispatched 'change' on every
+  toggle unconditionally, and an absent key read as off for
+  autojump/FPS. On touch, where autojump defaults on, the
+  first save/restore silently turned it off and persisted
+  '0' — the default never survived a rejoin. Fancy leaves
+  also posted "reload to apply" on every restore. Now: no
+  stored preference keeps the current/default value, and
+  'change' fires only on a real change; restoring a stored
+  off/on still applies.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.202 — quality overhaul XXXVII: guest flag sticky
 
 - Probe-confirmed: the guest button set playAsGuest and
