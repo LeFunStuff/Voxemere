@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.133</title>
+<title>Voxemere 0.0.0.134</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1825,7 +1825,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.133</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.134</span></p>
 </div>
 <div class="hud" id="crosshair"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · Enter chat · H help</div>
@@ -1901,7 +1901,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.133</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong>0.0.0.134</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1996,7 +1996,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere 0.0.0.133 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere 0.0.0.134 · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2042,7 +2042,7 @@ window.VoxLoading = (() => {
 <li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.133';
+<script>window.__VOX_VERSION='0.0.0.134';
 /* Update self-heal: stale cached index.html detects newer version.json and
    reloads once per version with cache-bust (plain URL restored after load). */
 try{fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
@@ -2067,7 +2067,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.133';
+const VOXEMERE_VERSION = '0.0.0.134';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 
@@ -2084,6 +2084,7 @@ const currentPixelRatio = () => Math.min(window.devicePixelRatio || 1, MAX_PIXEL
 renderer.setPixelRatio(currentPixelRatio());
 renderer.setSize(window.innerWidth, window.innerHeight);
 window.VoxPerf = { pixelRatio: () => renderer.getPixelRatio(), scale: () => pixelRatioScale,
+  ema: () => _prEma, setEma: (v) => { _prEma = v; _prAt = 0; },
   draws: () => renderer.info.render.calls, tris: () => renderer.info.render.triangles };
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap; // 0.0.0.121 soft shadows on phone too
@@ -2297,7 +2298,7 @@ for (let i = 0; i < (isTouchDevice ? 2 : 6); i++) { // 127: point lights tax eve
 let glowScanAt = 0;
 function updateGlowLights(now) {
   if (!started || !world?.getBlock) return;
-  if (now - glowScanAt > ((typeof remotePlayers !== 'undefined' && remotePlayers.size >= 6) ? 1500 : 600)) {
+  if (now - glowScanAt > ((typeof remotePlayers !== 'undefined' && remotePlayers.size >= 4) ? 1500 : 600)) { // 134 crowd-aligned
     glowScanAt = now;
     const found = [];
     const px = Math.floor(player.pos.x), py = Math.floor(player.pos.y), pz = Math.floor(player.pos.z);
@@ -10481,7 +10482,12 @@ function updateSheep(dt) {
     if (sh.pos.y < -8) { sheepBroadcast('death', sh); removeSheep(sh); continue; }
     if (world?.isLava?.(sh.pos.x, sh.pos.y + 0.3, sh.pos.z) && now - (sh.lavaAt || 0) > 500) {
       sh.lavaAt = now; damageSheep(sh, 4, null, false, null, true); continue; }
-    animateSheep(sh, dt, now, speed);
+    // 134 owned-mob anim LOD: >25 blocks animate 1-in-3 with summed dt
+    sh._animAcc = (sh._animAcc || 0) + dt;
+    if (distP < 25 || (now / 50 | 0) % 3 === 0) {
+      animateSheep(sh, sh._animAcc, now, speed); sh._animAcc = 0;
+    } else sh.mesh.group.position.copy(sh.pos);
+    sh.mesh.group.visible = distP < 64;
     if (sync) flockSync.push({ id: sh.id, type: sh.type, owner: sh.owner,
       pos: { x: sh.pos.x, y: sh.pos.y, z: sh.pos.z }, yaw: sh.yaw,
       hp: sh.hp, sheared: sh.sheared, baby: sh.baby,
@@ -11953,6 +11959,7 @@ function inWaterNow() {
   return Boolean(world.oceanAt?.(p.x, p.y + 0.35, p.z));
 }
 function step(dt) {
+  if (typeof started !== 'undefined' && !started) return; // 134 menu: no physics/survival pre-Play
   if (window.VoxGame?.isDead?.()) { player.vel.set(0, 0, 0); return; } // dead: no move/mine/place
   const input = readInput();
   updateSurvival(dt);
@@ -12221,12 +12228,13 @@ function updateVisual(dt) {
 
   playerModel.position.copy(player.pos);
   playerModel.rotation.y = player.facing;
+  if (typeof started !== 'undefined' && !started) playerModel.visible = false; // 134
 
   // Blob shadow shrinks/fades as you jump.
   const blobGround = world?.floorHeight
     ? world.floorHeight(player.pos.x, player.pos.y - 0.1, player.pos.z) + 1 : 0;
   blob.position.set(player.pos.x, blobGround + 0.03, player.pos.z);
-  blob.visible = blobGround > 0;
+  blob.visible = blobGround > 0 && (typeof started === 'undefined' || started); // 134 no menu blob
   const blobScale = THREE.MathUtils.clamp(1 - Math.max(0, player.pos.y - blobGround) * 0.09, 0.4, 1);
   blob.scale.setScalar(blobScale);
   blob.material.opacity = 0.28 * blobScale;
@@ -12507,6 +12515,18 @@ try {
     if (!dirs.some(([a,b,c]) => BLOCKS[world.getBlock(tx+a,ty+b,tz+c)]?.solid)) pop(tb);
   };
   world.onBlockEdit((e) => {
+    // 134 shadow-on-edit (debounced, near edits only, not fluid churn)
+    if (e.source !== 'water' && e.source !== 'fluid') {
+      const cells = e.fill ? (e.cells || []) : [[e.x, e.y, e.z]];
+      if (cells.some(([x, , z]) => Math.abs(x - player.pos.x) < 28 &&
+          Math.abs(z - player.pos.z) < 28)) {
+        clearTimeout(world._shadowEditT);
+        world._shadowEditT = setTimeout(() => {
+          renderer.shadowMap.needsUpdate = true;
+          window.__voxShadowEdits = (window.__voxShadowEdits || 0) + 1;
+        }, 250);
+      }
+    }
     if (reconciling) return; // pops below fire their own edits
     const originator = e.source !== 'remote' && e.source !== 'water' && e.source !== 'fluid';
     // Fluid wash-away is derived on every client: elect one gravity
@@ -12570,10 +12590,13 @@ try {
   });
 }
 {
+  // 134 menu anchor: streaming centre only, NOT a spawned player.
   const s = world.spawnPoint();
   player.pos.set(s.x, s.y, s.z);
   camPos.set(s.x, s.y + 4, s.z + 9);
   playerModel.position.copy(player.pos);
+  playerModel.visible = false; // no player entity in the menu panorama
+  blob.visible = false;
 }
 // Handles for Gold's Muse's slice (js/game.js + js/ui.js).
 window.VoxHandles = {
@@ -13934,8 +13957,13 @@ function frame(now) {
     // 131 quality recovery: up-step every 2s with headroom, down-step
     // only on sustained >40ms (was symmetric 4s / >34ms, so one crowd
     // spike cost ~12s of blurred render after it passed).
-    if (now - _prAt > (_prEma < 14 && pixelRatioScale < 1 ? 2000 : 4000)) { _prAt = now;
-      const next = _prEma > 40 ? Math.max(_prEma > 65 ? 0.65 : 0.8, pixelRatioScale - 0.1) // 133: 6-17fps videos need the deeper floor; recovery unchanged
+    // 134 fast governor: severity-scaled cadence/step (see above).
+    const _prWait = _prEma > 100 ? 800 : _prEma > 65 ? 1500
+      : (_prEma < 14 && pixelRatioScale < 1 ? 2000 : 4000);
+    if (now - _prAt > _prWait) { _prAt = now;
+      const next = _prEma > 100 ? Math.max(0.6, pixelRatioScale - 0.2)
+        : _prEma > 65 ? Math.max(0.65, pixelRatioScale - 0.15)
+        : _prEma > 40 ? Math.max(0.8, pixelRatioScale - 0.1)
         : _prEma < 14 ? Math.min(1, pixelRatioScale + 0.1) : pixelRatioScale;
       if (next !== pixelRatioScale) { pixelRatioScale = next;
         renderer.setPixelRatio(currentPixelRatio());
@@ -13952,7 +13980,7 @@ function frame(now) {
   const _pt1 = performance.now();
   updateMultiplayer(dt);
   const _pt2 = performance.now();
-  updateBreaking(dt); updateDrops(dt); updateBow(dt); updateArrows(dt); updateEggs(dt); updatePearls(dt); updatePrimedTnt(dt); updateFallingBlocks(dt); updateShield(); updateFishing(dt); updateSheep(dt);
+  if (started) { updateBreaking(dt); updateDrops(dt); updateBow(dt); updateArrows(dt); updateEggs(dt); updatePearls(dt); updatePrimedTnt(dt); updateFallingBlocks(dt); updateShield(); updateFishing(dt); updateSheep(dt); } // 134 menu freeze
   debugTimer -= dt; if (debugTimer <= 0) { debugTimer = 0.25; updateDebugOverlay(); }
   updateFpsMeter(now, rawDt);
   world?.update?.(dt);
@@ -14041,9 +14069,13 @@ function frame(now) {
     const crowdMode = isTouchDevice && remotePlayers.size >= 4; // 133: was >=6; videos at online 5-6 (4-5 remotes) ran 6-17fps unprotected
     if (frame._crowdMode !== crowdMode) { frame._crowdMode = crowdMode;
       window.__voxCrowdMode = crowdMode;
-      world?.setRenderDistance?.(crowdMode ? 2 : 3); }
-    let meshes = 0; scene.traverse((o) => { if (o.isMesh && o.visible) meshes++; });
-    frame._meshes = meshes;
+      world?.setRenderDistance?.(crowdMode ? 2 : 3);
+      if (crowdMode && pixelRatioScale > 0.9) { pixelRatioScale = 0.9; // 134
+        renderer.setPixelRatio(currentPixelRatio());
+        renderer.setSize(window.innerWidth, window.innerHeight); } }
+    if (now - (frame._meshCountAt || 0) > 5000) { frame._meshCountAt = now; // 134
+      let meshes = 0; scene.traverse((o) => { if (o.isMesh && o.visible) meshes++; });
+      frame._meshes = meshes; }
   }
   if (now - (frame._castAt || 0) > 500) { frame._castAt = now;
     const crowd = remotePlayers.size >= 4 || sheepFlock.size >= 8;
@@ -14058,14 +14090,21 @@ function frame(now) {
     for (const sh of sheepFlock.values()) gate(sh.mesh.group, sh.pos.x, sh.pos.z, sh);
   }
   }
-  if (!started) { // slow panorama orbit behind the main menu
-const a = now * 0.000045;
-    const sp = world?.spawnPoint ? world.spawnPoint() : player.pos; // fixed scenic spawn panorama
+  if (!started) { // 134 menu panorama at WORLD SPAWN, no player entity
+    const a = now * 0.000045;
+    const ws = window.VoxGame?.worldSettings?.()?.worldspawn;
+    const sp = (ws && Number.isFinite(ws.x) && Number.isFinite(ws.z))
+      ? { x: ws.x + 0.5, y: Number.isFinite(ws.y) ? ws.y : (world?.groundHeight?.(ws.x, ws.z) ?? 20) + 1, z: ws.z + 0.5 }
+      : (world?.spawnPoint ? world.spawnPoint() : { x: 0.5, y: 20, z: 0.5 });
     const px = sp.x + Math.sin(a) * 12, pz = sp.z + Math.cos(a) * 12;
     const ground = world?.groundHeight ? world.groundHeight(Math.floor(px), Math.floor(pz)) : sp.y;
-    camera.position.set(px, Math.max(sp.y + 9, ground + 7), pz); // elevated scenic spawn clearing, above trees
+    camera.position.set(px, Math.max(sp.y + 9, ground + 7), pz);
     camera.lookAt(sp.x, sp.y + 2, sp.z);
-  }
+    playerModel.visible = false; blob.visible = false;
+    window.__voxMenuPanorama = { x: sp.x, y: sp.y, z: sp.z,
+      camX: camera.position.x, camY: camera.position.y, camZ: camera.position.z,
+      playerVisible: playerModel.visible, blobVisible: blob.visible };
+  } else if (window.__voxMenuPanorama) window.__voxMenuPanorama = null;
   const _rt0 = performance.now(); renderer.render(scene, camera);
   frame._renderMs = performance.now() - _rt0; // 129 diagnostics (CPU submit)
 }
