@@ -1,3 +1,14 @@
+## 0.0.0.272 — quality overhaul CVII: HUD toggle truth
+
+- Probe-confirmed on 271: the chat toggle and help
+  button announced the same whether chat/help was open
+  or closed — no aria-expanded on either, and help gave
+  no sign it opens a dialog, unlike Settings (270) and
+  the skin catalogue (269). Both now carry their state,
+  synced from the classes every path flips (toggle,
+  Enter/T, send, ✕, Esc, H key, backdrop tap).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.271 — quality overhaul CVI: station dialog truth
 
 - Probe-confirmed on 270: all seven station overlays
