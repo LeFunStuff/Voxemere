@@ -1,3 +1,61 @@
+## 0.0.0.517 — quality overhaul CCCLII: remote border, title/bossbar JSON
+
+- Probe-confirmed on 516
+  (probe517: guest alive,
+  real submits, zero page
+  errors). Clean: plain
+  title words, quoted and
+  plain bossbar names, a
+  remote fluid edit outside
+  the border already
+  refused.
+- Remote edits respect the
+  world border: local
+  commands refuse/clip at
+  the border (515/516) but
+  a peer's remote single
+  edit, fill, block batch
+  and join snapshot all
+  built outside a 32-wide
+  border (100,30,100). Now
+  remote single edits
+  outside refuse, remote
+  fills clip (entirely
+  outside refuses, skipped
+  counted), remote block
+  batches skip outside
+  cells, and snapshot cells
+  outside are dropped.
+  Local edits, the fluid
+  sim and DB rows
+  (pre-existing builds) are
+  untouched.
+- /title and /bossbar name
+  JSON components resolve
+  fully: both only read
+  text/flat extra, so
+  text+extra lost the
+  extra and selector,
+  score, translate, array
+  and string components
+  showed raw JSON or
+  usage. One shared walker
+  with /tellraw now
+  (hover/click hints stay
+  tellraw-only); a
+  component resolving to
+  empty is usage, plain
+  words still work, and
+  bossbar selector/score
+  names bake at set time.
+- Titles cap at 240
+  characters: a remote
+  title was uncapped (5000
+  chars landed whole), now
+  capped like tellraw, in
+  the label and payload
+  too.
+
 ## 0.0.0.516 — quality overhaul CCCLI: border, bossbar, tellraw truth
 
 - Probe-confirmed on 515
