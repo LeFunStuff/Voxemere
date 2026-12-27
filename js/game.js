@@ -1186,9 +1186,12 @@ export function handleRemoteEvent(event, payload = {}) {
         { vol: Math.min(1, eff), pitch });
     }
     else if (payload.effect === 'score' && /^[\w-]{1,32}$/.test(payload.objective || '') &&
-        state.objectives[payload.objective] === 'dummy') {
-      // Defined dummy objectives only (0.0.0.110 audit): ghost scores
-      // for undefined/auto criteria used to persist via persistMeta.
+        state.objectives[payload.objective] &&
+        state.objectives[payload.objective] !== 'health') {
+      // Defined non-health objectives only (0.0.0.110 audit; 510:
+      // deathCount etc. sent to a remote were silently dropped
+      // because only dummy was accepted, though local set works).
+      // Ghost scores for undefined/health criteria never persist.
       const v = clampScore(payload.value);
       if (payload.op === 'set') state.scores[payload.objective] = v;
       else if (payload.op === 'add') state.scores[payload.objective] = clampScore((state.scores[payload.objective] || 0) + v);
@@ -2700,27 +2703,147 @@ export function runCommand(raw) {
       // '/execute as Gold run give @s diamond' gave you the diamond.
       // Only self execution is supported; anything else refuses
       // instead of doing the wrong thing confidently.
+      // 510 (probe510): if/unless score|entity|block, store
+      // result|success score and bare 'execute run' were all
+      // refused; they work now. in/positioned/anchored/facing
+      // still refuse honestly (no execution-context store).
+      const usage = 'Usage: /execute [as|at <target>] ' +
+        '[if|unless score <target> <objective> matches <range>|' +
+        '<cmp> <target> <objective>|entity <selector>|' +
+        'block <x> <y> <z> <block>] ' +
+        '[store result|success score <target> <objective>] run <command>';
       const runAt = args.indexOf('run');
       if (runAt === -1 || runAt === args.length - 1) {
-        say('Usage: /execute as|at <target> run <command>'); return true;
+        say(usage); return true;
       }
       const mods = args.slice(0, runAt);
-      if (mods.length % 2 !== 0) {
-        say('Usage: /execute as|at <target> run <command>'); return true;
-      }
-      for (let i = 0; i < mods.length; i += 2) {
-        if (mods[i] !== 'as' && mods[i] !== 'at') {
-          say(`Unsupported /execute modifier '${mods[i]}' — only as|at <target>`);
+      const conditions = [], stores = [];
+      const scoreOf = (sel, obj) => {
+        const t = resolveTarget(sel);
+        if (!t) { say(matchFail(sel)); return undefined; }
+        if (!state.objectives[obj]) {
+          say(`No objective named ${obj || ''}`); return undefined;
+        }
+        return (t.list || [t]).map((x) => objectiveScore(x, obj));
+      };
+      let i = 0;
+      while (i < mods.length) {
+        const m = mods[i].toLowerCase();
+        if (m === 'as' || m === 'at') {
+          const target = resolveTarget(mods[i + 1]);
+          if (!target) { say(matchFail(mods[i + 1])); return true; }
+          if (!(target.list || [target]).every((t) => t.self)) {
+            say(`/execute ${m} another player isn't supported yet — command not run`);
+            return true;
+          }
+          i += 2;
+        } else if (m === 'if' || m === 'unless') {
+          const negate = m === 'unless';
+          const kind = (mods[i + 1] || '').toLowerCase();
+          let cond;
+          if (kind === 'score') {
+            const vals = scoreOf(mods[i + 2], mods[i + 3]);
+            if (vals === undefined) return true;
+            if ((mods[i + 4] || '').toLowerCase() === 'matches') {
+              const range = parseRange(mods[i + 5] || '', { int: true });
+              if (!range) { say(usage); return true; }
+              cond = vals.some((v) => v !== null && inRange(range, v));
+              i += 6;
+            } else if (['<', '<=', '=', '>=', '>'].includes(mods[i + 4])) {
+              const src = scoreOf(mods[i + 5], mods[i + 6]);
+              if (src === undefined) return true;
+              const a = vals[0], b = src[0];
+              cond = a !== null && b !== null &&
+                { '<': a < b, '<=': a <= b, '=': a === b,
+                  '>=': a >= b, '>': a > b }[mods[i + 4]];
+              i += 7;
+            } else { say(usage); return true; }
+          } else if (kind === 'entity') {
+            if (!mods[i + 2]) { say(usage); return true; }
+            const list = resolveTargets(mods[i + 2]);
+            if (state.selectorError) { say(state.selectorError); return true; }
+            cond = list.length > 0;
+            i += 3;
+          } else if (kind === 'block') {
+            const id = blockId(mods[i + 5]);
+            if (id === null) { say(`Unknown block: ${mods[i + 5] || ''}`); return true; }
+            const me = state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
+            const base = [Math.floor(me.x), Math.floor(me.y), Math.floor(me.z)];
+            const xyz = mods.slice(i + 2, i + 5).map((v, k) =>
+              v.startsWith('~') ? base[k] + (parseFloat(v.slice(1)) || 0)
+                : Number(v));
+            if (xyz.some(Number.isNaN) || mods.slice(i + 2, i + 5)
+                .some((v) => v.startsWith('^'))) { say(usage); return true; }
+            const [bx, by, bz] = xyz.map(Math.floor);
+            cond = blockInBounds(bx, by, bz) &&
+              (window.VoxWorld?.getBlock?.(bx, by, bz) || 0) === id;
+            i += 6;
+          } else if (['data', 'predicate', 'items', 'biome', 'loaded']
+              .includes(kind)) {
+            say(`/execute ${m} ${kind} is not supported — command not run`);
+            return true;
+          } else { say(usage); return true; }
+          conditions.push(negate ? !cond : cond);
+        } else if (m === 'store') {
+          const mode = (mods[i + 1] || '').toLowerCase();
+          if (!['result', 'success'].includes(mode)) { say(usage); return true; }
+          if ((mods[i + 2] || '').toLowerCase() !== 'score') {
+            say(`/execute store ${mode} ${mods[i + 2] || ''} is not supported — only score`);
+            return true;
+          }
+          const target = resolveTarget(mods[i + 3]);
+          if (!target) { say(matchFail(mods[i + 3])); return true; }
+          const obj = mods[i + 4];
+          if (!state.objectives[obj]) {
+            say(`No objective named ${obj || ''}`); return true;
+          }
+          if (state.objectives[obj] === 'health') {
+            say(`${obj} tracks health automatically — it can't be set by hand`);
+            return true;
+          }
+          stores.push({ mode, target, obj });
+          i += 5;
+        } else {
+          say(`Unsupported /execute modifier '${mods[i]}' — supported: as|at, if|unless score|entity|block, store result|success score`);
           return true;
         }
-        const target = resolveTarget(mods[i + 1]);
-        if (!target) { say(matchFail(mods[i + 1])); return true; }
-        if (!(target.list || [target]).every((t) => t.self)) {
-          say(`/execute ${mods[i]} another player isn't supported yet — command not run`);
-          return true;
-        }
       }
-      return runCommand('/' + args.slice(runAt + 1).join(' '));
+      const storeValue = (value, onlySuccess) => {
+        for (const st of stores) {
+          if (onlySuccess && st.mode !== 'success') continue;
+          const v = clampScore(st.mode === 'result' && !onlySuccess
+            ? value.result : value.success);
+          applyToTarget(st.target, () => {
+            state.scores[st.obj] = v; persistMeta();
+          }, 'score', { objective: st.obj, op: 'set', value: v });
+        }
+      };
+      if (conditions.some((c) => !c)) {
+        storeValue({ result: 0, success: 0 }, true);
+        say('Condition not met — command not run');
+        return true;
+      }
+      // Capture feedback to derive store result/success: a numeric
+      // answer (score get / xp query) is the result, a refusal is
+      // failure, anything else that ran is result 1 (documented
+      // simplification — commands here return no numeric result).
+      const msgs = [], origChat = state.hooks.chat;
+      if (origChat) state.hooks.chat = (msg, ...rest) => {
+        msgs.push(String(msg)); return origChat(msg, ...rest);
+      };
+      try { runCommand('/' + args.slice(runAt + 1).join(' ')); }
+      finally { if (origChat) state.hooks.chat = origChat; }
+      const failed = msgs.some((x) =>
+        /^(Usage:|Unknown command|No player matches|No objective|Unsupported|Couldn't|You are dead|Condition not met)/.test(x) ||
+        /not supported|isn't supported|has no score in/.test(x));
+      let result = failed ? 0 : 1;
+      for (const x of [...msgs].reverse()) {
+        const hit = x.match(/has (-?\d+) in /) ||
+          x.match(/^XP (?:points|level): (-?\d+)/);
+        if (hit) { result = parseInt(hit[1], 10); break; }
+      }
+      storeValue({ result, success: failed ? 0 : 1 }, false);
+      return true;
     }
     // Scoreboard/tag/team (0.0.0.108): real wiring. Definitions and
     // the sidebar choice are world data (synced + saved); tags, team
@@ -2780,20 +2903,125 @@ export function runCommand(raw) {
           state.displayObjectives[slot] = name || null;
           persistObjectives(); broadcastMeta();
           say(name ? `${slot} now shows ${name}` : `${slot} cleared`);
+        } else if (op === 'modify') {
+          // 510: displayname/rendertype hit a bare usage wall.
+          say('/scoreboard objectives modify (displayname/rendertype) is not supported — objectives show their name');
+        } else if (op === 'modify') {
+          // 510: displayname/rendertype hit a bare usage wall.
+          say('/scoreboard objectives modify (displayname/rendertype) is not supported — objectives show their name');
         } else say('Usage: /scoreboard objectives add|remove|list|setdisplay …');
         return true;
       }
       if (sub === 'players') {
         const op = (args[1] || '').toLowerCase();
-        if (!['set', 'add', 'remove', 'get', 'list', 'reset'].includes(op)) {
-          say('Usage: /scoreboard players set|add|remove|get|list|reset <target> <objective> [value]');
+        if (!['set', 'add', 'remove', 'get', 'list', 'reset',
+              'operation', 'enable'].includes(op)) {
+          say('Usage: /scoreboard players set|add|remove|get|list|reset|operation <target> <objective> [value]');
+          return true;
+        }
+        if (op === 'enable') {
+          // 510: trigger objectives don't exist here; say so.
+          say('/scoreboard players enable is not supported — there are no trigger objectives');
           return true;
         }
         if (args.length > (op === 'list' ? 3
+            : op === 'operation' ? 7
             : ['get', 'reset'].includes(op) ? 4 : 5)) {
           say(`Usage: /scoreboard players ${op} <target> <objective>` +
             (['set', 'add', 'remove'].includes(op) ? ' <value>' : '') +
             ' (extra words not supported)');
+          return true;
+        }
+        if (op === 'operation') {
+          // 510 (probe510): Minecraft score arithmetic was missing.
+          const target = resolveTarget(args[2]);
+          if (!target) { say(matchFail(args[2])); return true; }
+          const obj = args[3], operator = args[4];
+          const source = resolveTarget(args[5]);
+          if (!source) { say(matchFail(args[5])); return true; }
+          const srcObj = args[6];
+          if (!state.objectives[obj]) {
+            say(`No objective named ${obj || ''}`); return true;
+          }
+          if (!state.objectives[srcObj]) {
+            say(`No objective named ${srcObj || ''}`); return true;
+          }
+          if (!['=', '+=', '-=', '*=', '/=', '%=', '<', '>', '><']
+              .includes(operator)) {
+            say('Usage: /scoreboard players operation <target> <objective> =|+=|-=|*=|/=|%=|<|>|>< <source> <sourceObjective>');
+            return true;
+          }
+          if (state.objectives[obj] === 'health') {
+            say(`${obj} tracks health automatically — it can't be set by hand`);
+            return true;
+          }
+          const srcList = source.list || [source];
+          if (srcList.length !== 1) {
+            say('Operation source must be one player'); return true;
+          }
+          const srcVal = objectiveScore(srcList[0], srcObj);
+          if (srcVal === null) {
+            say(`${srcList[0].username} has no score in ${srcObj} — operation not run`);
+            return true;
+          }
+          if (['/=', '%='].includes(operator) && srcVal === 0) {
+            say('Cannot divide by zero — operation not run'); return true;
+          }
+          const targets = target.list || [target];
+          if (operator === '><' && targets.length !== 1) {
+            say('Swap (><) needs one target player'); return true;
+          }
+          const result = { self: false, remoteSent: 0, remoteFailed: 0 };
+          const merge = (r) => {
+            result.self ||= r.self;
+            result.remoteSent += r.remoteSent;
+            result.remoteFailed += r.remoteFailed;
+          };
+          for (const t of targets) {
+            const cur = objectiveScore(t, obj) ?? 0;
+            const next = clampScore({
+              '=': srcVal, '+=': cur + srcVal, '-=': cur - srcVal,
+              '*=': cur * srcVal, '/=': Math.trunc(cur / srcVal),
+              '%=': cur % srcVal, '<': Math.min(cur, srcVal),
+              '>': Math.max(cur, srcVal), '><': srcVal,
+            }[operator]);
+            merge(applyToTarget(t, () => {
+              state.scores[obj] = next; persistMeta();
+            }, 'score', { objective: obj, op: 'set', value: next }));
+            if (operator === '><' &&
+                !(t.self && srcList[0].self && obj === srcObj))
+              merge(applyToTarget(srcList[0], () => {
+                state.scores[srcObj] = cur; persistMeta();
+              }, 'score', { objective: srcObj, op: 'set', value: cur }));
+          }
+          reportTarget(say, target, result,
+            `Set ${obj} for ${target.username} (operation ${operator} ${srcObj})`,
+            `Sent ${obj} operation ${operator} to ${target.username}`);
+          return true;
+        }
+        if (op === 'reset' && args.length === 3) {
+          // 510: Minecraft reset with no objective resets all.
+          const target = resolveTarget(args[2]);
+          if (!target) { say(matchFail(args[2])); return true; }
+          const result = { self: false, remoteSent: 0, remoteFailed: 0 };
+          for (const t of target.list || [target]) {
+            if (t.self) {
+              state.scores = {}; persistMeta(); result.self = true;
+            } else {
+              let sent = false;
+              for (const [name, criterion] of
+                   Object.entries(state.objectives)) {
+                if (criterion === 'health') continue;
+                if (state.hooks.sendCommandEffect?.(t.id, 'score',
+                    { objective: name, op: 'reset', value: 0 }) === true)
+                  sent = true;
+              }
+              if (sent) result.remoteSent++; else result.remoteFailed++;
+            }
+          }
+          reportTarget(say, target, result,
+            `Reset all scores for ${target.username}`,
+            `Sent all-scores reset to ${target.username}`);
           return true;
         }
         if (op === 'list' && !args[2]) {
@@ -2859,6 +3087,10 @@ export function runCommand(raw) {
       const target = args[0] ? resolveTarget(args[0]) : null;
       if (!target) { say(matchFail(args[0] || '')); return true; }
       const op = (args[1] || 'list').toLowerCase();
+      // 510: extra words were dropped ("add vip2 extra" tagged).
+      if (args.length > (op === 'list' ? 2 : 3)) {
+        say('Usage: /tag <target> add|remove|list [name]'); return true;
+      }
       if (op === 'list') {
         for (const t of target.list || [target])
           say(`${t.username}'s tags: ${(t.tags || []).join(', ') || 'none'}`);
@@ -2892,6 +3124,11 @@ export function runCommand(raw) {
       const op = (args[0] || 'list').toLowerCase();
       if (op === 'add') {
         const name = args[1];
+        // 510: a display name was silently dropped.
+        if (args.length > 2) {
+          say('Usage: /team add <name> (display name not supported)');
+          return true;
+        }
         if (!/^[\w-]{1,32}$/.test(name || '')) { say('Usage: /team add <name>'); return true; }
         if (state.teams.has(name)) { say(`Team ${name} already exists`); return true; }
         if (state.teams.size >= 64) { say('Team limit reached (64)'); return true; }
@@ -2902,6 +3139,7 @@ export function runCommand(raw) {
       }
       if (op === 'remove') {
         const name = args[1];
+        if (args.length > 2) { say('Usage: /team remove <name>'); return true; } // 510 extra
         if (!state.teams.has(name)) { say(`No team named ${name || ''}`); return true; }
         state.teams.delete(name);
         delete state.teamColours[name];
@@ -2913,6 +3151,7 @@ export function runCommand(raw) {
         return true;
       }
       if (op === 'join') {
+        if (args.length > 3) { say('Usage: /team join <name> [target]'); return true; } // 510 extra
         const name = args[1];
         if (!/^[\w-]{1,32}$/.test(name || '')) {
           say('Usage: /team join <name> [target]'); return true;
@@ -2932,6 +3171,7 @@ export function runCommand(raw) {
         return true;
       }
       if (op === 'leave') {
+        if (args.length > 2) { say('Usage: /team leave [target]'); return true; } // 510 extra
         const target = args[1] ? resolveTarget(args[1]) : resolveTarget('@s');
         if (!target) { say(matchFail(args[1])); return true; }
         const result = applyToTarget(target,
@@ -2945,9 +3185,19 @@ export function runCommand(raw) {
       if (op === 'modify') {
         const name = args[1];
         const option = (args[2] || '').toLowerCase();
+        if (args.length > 4) {
+          say('Usage: /team modify <team> color <colour|reset>'); return true;
+        } // 510 extra
         if (!state.teams.has(name)) { say(`No team named ${name || ''}`); return true; }
         if (option !== 'color' && option !== 'colour') {
-          say('Usage: /team modify <team> color <colour|reset>'); return true;
+          // 510: friendlyFire/prefix/displayName etc. hit a bare
+          // usage wall without saying they are unsupported.
+          say(['displayname', 'friendlyfire', 'seefriendlyinvisibles',
+               'nametagvisibility', 'deathmessagevisibility',
+               'collisionrule', 'prefix', 'suffix'].includes(option)
+            ? `Team option ${args[2]} is not supported — only color`
+            : 'Usage: /team modify <team> color <colour|reset>');
+          return true;
         }
         const colour = (args[3] || '').toLowerCase();
         if (colour === 'reset') {
@@ -2965,9 +3215,44 @@ export function runCommand(raw) {
         say(`Team ${name} colour set to ${colour}`);
         return true;
       }
+      if (op === 'empty') {
+        // 510: Minecraft /team empty was missing. Only online
+        // members are known; offline members keep the name until
+        // they leave (same simplification as team remove).
+        const name = args[1];
+        if (args.length !== 2) { say('Usage: /team empty <name>'); return true; }
+        if (!state.teams.has(name)) { say(`No team named ${name || ''}`); return true; }
+        const members = enrichedPlayers().filter((p) => p.team === name);
+        if (!members.length) {
+          say(`Team ${name} has no members online`); return true;
+        }
+        const result = { self: false, remoteSent: 0, remoteFailed: 0 };
+        for (const member of members) {
+          const r = applyToTarget(member,
+            () => { state.team = null; persistMeta(); },
+            'team', { team: null });
+          result.self ||= r.self;
+          result.remoteSent += r.remoteSent;
+          result.remoteFailed += r.remoteFailed;
+        }
+        if (result.remoteFailed && !result.self && !result.remoteSent)
+          say(`Couldn't reach team ${name} members — command not sent`);
+        else if (result.self)
+          say(`Emptied team ${name} (${members.length} online member${members.length === 1 ? '' : 's'}${result.remoteSent ? '; sent to remote members' : ' removed'})`);
+        else say(`Sent team ${name} empty to its online members`);
+        if (result.remoteFailed && (result.self || result.remoteSent))
+          say(`Couldn't reach everyone — some commands weren't sent`);
+        return true;
+      }
       if (op === 'list') {
+        // 510: "/team list nosuch" listed every team — the name
+        // was dropped. A named team lists only itself.
+        if (args.length > 2) { say('Usage: /team list [name]'); return true; }
+        if (args[1] && !state.teams.has(args[1])) {
+          say(`No team named ${args[1]}`); return true;
+        }
         const players = enrichedPlayers();
-        const names = [...state.teams];
+        const names = args[1] ? [args[1]] : [...state.teams];
         if (!names.length) { say('No teams yet — /team add <name>'); return true; }
         for (const name of names) {
           const members = players.filter((p) => p.team === name)
@@ -2977,7 +3262,7 @@ export function runCommand(raw) {
         }
         return true;
       }
-      say('Usage: /team add|remove|join|leave|list|modify …');
+      say('Usage: /team add|remove|join|leave|list|empty|modify …');
       return true;
     }
     case 'worldborder': {
@@ -3098,6 +3383,218 @@ export function runCommand(raw) {
                : `No ${what} found within ${R} blocks`);
       return true;
     }
+    case 'data': {
+      // 510 (probe510): /data was an unknown command. There is no
+      // NBT store, so get reports the real known values and every
+      // write refuses instead of pretending.
+      const sub = (args[0] || '').toLowerCase();
+      const usage = 'Usage: /data get entity <target> [path] | /data get block <x> <y> <z>';
+      if (['merge', 'modify', 'remove'].includes(sub)) {
+        say(`/data ${sub} is not supported — Voxemere has no NBT store, nothing changed`);
+        return true;
+      }
+      if (sub !== 'get') { say(usage); return true; }
+      const kind = (args[1] || '').toLowerCase();
+      if (kind === 'entity') {
+        const target = resolveTarget(args[2]);
+        if (!target) { say(matchFail(args[2])); return true; }
+        if (args.length > 4) { say(usage); return true; }
+        const path = args[3];
+        for (const t of target.list || [target]) {
+          const pos = t.pos || {};
+          const xyz = [pos.x, pos.y, pos.z]
+            .map((v) => Number.isFinite(v) ? +v.toFixed(1) : '?');
+          const hp = t.self ? state.health : t.health;
+          if (!path) {
+            const sc = Object.entries(t.scores || {})
+              .filter(([k]) => state.objectives[k])
+              .map(([k, v]) => `${k}=${v}`).join(', ');
+            say(`${t.username}: Pos [${xyz.join(', ')}] · Health ${hp ?? '?'} · ${t.gamemode || 'survival'} · team ${t.team || 'none'} · tags ${(t.tags || []).join(', ') || 'none'}${sc ? ` · ${sc}` : ''}`);
+          } else if (path === 'Pos') say(`${t.username} Pos: [${xyz.join(', ')}]`);
+          else if (path === 'Health') say(`${t.username} Health: ${hp ?? 'unknown'}`);
+          else if (path === 'Tags')
+            say(`${t.username} Tags: ${(t.tags || []).join(', ') || 'none'}`);
+          else if (path === 'foodLevel')
+            say(t.self ? `${t.username} foodLevel: ${Math.floor(state.hunger)}`
+              : `${t.username} foodLevel: not known for other players`);
+          else if (path === 'XpLevel')
+            say(`${t.username} XpLevel: ${t.level ?? 0}`);
+          else if (path === 'playerGameType')
+            say(`${t.username} playerGameType: ${t.gamemode || 'survival'}`);
+          else {
+            say(`No data path '${path}' — supported: Pos, Health, Tags, foodLevel, XpLevel, playerGameType (no NBT store)`);
+            return true;
+          }
+        }
+        return true;
+      }
+      if (kind === 'block') {
+        if (args.length > 5) { say(usage); return true; }
+        if (args[5]) {
+          say('Block data paths are not supported — /data get block <x> <y> <z>');
+          return true;
+        }
+        const me = state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
+        const base = [Math.floor(me.x), Math.floor(me.y), Math.floor(me.z)];
+        const xyz = args.slice(2, 5).map((v, k) =>
+          (v || '').startsWith('~')
+            ? base[k] + (parseFloat(v.slice(1)) || 0) : Number(v));
+        if (xyz.length !== 3 || xyz.some(Number.isNaN)) {
+          say(usage); return true;
+        }
+        const [bx, by, bz] = xyz.map(Math.floor);
+        if (!blockInBounds(bx, by, bz)) {
+          say('That position is outside the world'); return true;
+        }
+        const id = window.VoxWorld?.getBlock?.(bx, by, bz) || 0;
+        const name = Object.entries(BLOCK_IDS)
+          .filter(([, v]) => v === id).map(([k]) => k)
+          .sort((a, b) => a.length - b.length)[0] || 'air';
+        say(`Block at ${bx}, ${by}, ${bz}: ${name.replace(/ /g, '_')} (id ${id})`);
+        return true;
+      }
+      if (kind === 'storage') {
+        say('/data get storage is not supported — no NBT store');
+        return true;
+      }
+      say(usage);
+      return true;
+    }
+    case 'attribute': {
+      // 510 (probe510): /attribute was an unknown command. Reads
+      // report the real fixed values; writes refuse (no attribute
+      // store/modifiers exist to change).
+      const target = resolveTarget(args[0]);
+      if (!target) { say(matchFail(args[0])); return true; }
+      const attr = (args[1] || '').toLowerCase()
+        .replace(/^minecraft:/, '').replace(/^generic\./, '');
+      const rest = args.slice(2).map((v) => v.toLowerCase());
+      const values = {
+        max_health: `${MAX_HEALTH}`,
+        movement_speed: '4.32 blocks/s walk (no modifiers)',
+      };
+      if (rest.join(' ') === 'get' || rest.join(' ') === 'base get') {
+        if (!values[attr]) {
+          say(`Attribute ${args[1] || ''} is not supported — supported: generic.max_health, generic.movement_speed`);
+          return true;
+        }
+        for (const t of target.list || [target])
+          say(`${t.username} generic.${attr}: ${values[attr]}`);
+        return true;
+      }
+      if (rest[0] === 'base' || rest[0] === 'modifier') {
+        say('/attribute changes are not supported — no attribute store, nothing changed');
+        return true;
+      }
+      say('Usage: /attribute <target> generic.max_health|generic.movement_speed get');
+      return true;
+    }
+    case 'data': {
+      // 510 (probe510): /data was an unknown command. There is no
+      // NBT store, so get reports the real known values and every
+      // write refuses instead of pretending.
+      const sub = (args[0] || '').toLowerCase();
+      const usage = 'Usage: /data get entity <target> [path] | /data get block <x> <y> <z>';
+      if (['merge', 'modify', 'remove'].includes(sub)) {
+        say(`/data ${sub} is not supported — Voxemere has no NBT store, nothing changed`);
+        return true;
+      }
+      if (sub !== 'get') { say(usage); return true; }
+      const kind = (args[1] || '').toLowerCase();
+      if (kind === 'entity') {
+        const target = resolveTarget(args[2]);
+        if (!target) { say(matchFail(args[2])); return true; }
+        if (args.length > 4) { say(usage); return true; }
+        const path = args[3];
+        for (const t of target.list || [target]) {
+          const pos = t.pos || {};
+          const xyz = [pos.x, pos.y, pos.z]
+            .map((v) => Number.isFinite(v) ? +v.toFixed(1) : '?');
+          const hp = t.self ? state.health : t.health;
+          if (!path) {
+            const sc = Object.entries(t.scores || {})
+              .filter(([k]) => state.objectives[k])
+              .map(([k, v]) => `${k}=${v}`).join(', ');
+            say(`${t.username}: Pos [${xyz.join(', ')}] · Health ${hp ?? '?'} · ${t.gamemode || 'survival'} · team ${t.team || 'none'} · tags ${(t.tags || []).join(', ') || 'none'}${sc ? ` · ${sc}` : ''}`);
+          } else if (path === 'Pos') say(`${t.username} Pos: [${xyz.join(', ')}]`);
+          else if (path === 'Health') say(`${t.username} Health: ${hp ?? 'unknown'}`);
+          else if (path === 'Tags')
+            say(`${t.username} Tags: ${(t.tags || []).join(', ') || 'none'}`);
+          else if (path === 'foodLevel')
+            say(t.self ? `${t.username} foodLevel: ${Math.floor(state.hunger)}`
+              : `${t.username} foodLevel: not known for other players`);
+          else if (path === 'XpLevel')
+            say(`${t.username} XpLevel: ${t.level ?? 0}`);
+          else if (path === 'playerGameType')
+            say(`${t.username} playerGameType: ${t.gamemode || 'survival'}`);
+          else {
+            say(`No data path '${path}' — supported: Pos, Health, Tags, foodLevel, XpLevel, playerGameType (no NBT store)`);
+            return true;
+          }
+        }
+        return true;
+      }
+      if (kind === 'block') {
+        if (args.length > 5) { say(usage); return true; }
+        if (args[5]) {
+          say('Block data paths are not supported — /data get block <x> <y> <z>');
+          return true;
+        }
+        const me = state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
+        const base = [Math.floor(me.x), Math.floor(me.y), Math.floor(me.z)];
+        const xyz = args.slice(2, 5).map((v, k) =>
+          (v || '').startsWith('~')
+            ? base[k] + (parseFloat(v.slice(1)) || 0) : Number(v));
+        if (xyz.length !== 3 || xyz.some(Number.isNaN)) {
+          say(usage); return true;
+        }
+        const [bx, by, bz] = xyz.map(Math.floor);
+        if (!blockInBounds(bx, by, bz)) {
+          say('That position is outside the world'); return true;
+        }
+        const id = window.VoxWorld?.getBlock?.(bx, by, bz) || 0;
+        const name = Object.entries(BLOCK_IDS)
+          .filter(([, v]) => v === id).map(([k]) => k)
+          .sort((a, b) => a.length - b.length)[0] || 'air';
+        say(`Block at ${bx}, ${by}, ${bz}: ${name.replace(/ /g, '_')} (id ${id})`);
+        return true;
+      }
+      if (kind === 'storage') {
+        say('/data get storage is not supported — no NBT store');
+        return true;
+      }
+      say(usage);
+      return true;
+    }
+    case 'attribute': {
+      // 510 (probe510): /attribute was an unknown command. Reads
+      // report the real fixed values; writes refuse (no attribute
+      // store/modifiers exist to change).
+      const target = resolveTarget(args[0]);
+      if (!target) { say(matchFail(args[0])); return true; }
+      const attr = (args[1] || '').toLowerCase()
+        .replace(/^minecraft:/, '').replace(/^generic\./, '');
+      const rest = args.slice(2).map((v) => v.toLowerCase());
+      const values = {
+        max_health: `${MAX_HEALTH}`,
+        movement_speed: '4.32 blocks/s walk (no modifiers)',
+      };
+      if (rest.join(' ') === 'get' || rest.join(' ') === 'base get') {
+        if (!values[attr]) {
+          say(`Attribute ${args[1] || ''} is not supported — supported: generic.max_health, generic.movement_speed`);
+          return true;
+        }
+        for (const t of target.list || [target])
+          say(`${t.username} generic.${attr}: ${values[attr]}`);
+        return true;
+      }
+      if (rest[0] === 'base' || rest[0] === 'modifier') {
+        say('/attribute changes are not supported — no attribute store, nothing changed');
+        return true;
+      }
+      say('Usage: /attribute <target> generic.max_health|generic.movement_speed get');
+      return true;
+    }
     default:
       say(`Unknown command: /${cmd} — try /help`);
       return true;
@@ -3210,10 +3707,12 @@ export const COMMANDS = [
   ['effect', '/effect give <target> <effect> [seconds|infinite] [amplifier] | /effect clear [target] [effect]', 'Apply/clear a status effect'],
   ['enchant', '/enchant <target> <enchantment> [level]', 'Enchant held item'], 
   ['weather', '/weather [clear|rain|thunder] [seconds]', 'View/set the weather'],
-  ['execute', '/execute as|at <target> run <command>', 'Run as/at target'],
-  ['scoreboard', '/scoreboard objectives add <name> [dummy|deathCount|playerKillCount|totalKillCount|health] · setdisplay sidebar|list|belowName', 'Scoreboard objectives, criteria & scores'],
+  ['execute', '/execute [as|at <target>] [if|unless score|entity|block …] [store result|success score <target> <objective>] run <command>', 'Conditional/store execution'],
+  ['data', '/data get entity <target> [Pos|Health|Tags|foodLevel|XpLevel|playerGameType] | /data get block <x> <y> <z>', 'Read entity/block data (no NBT writes)'],
+  ['attribute', '/attribute <target> generic.max_health|generic.movement_speed get', 'Read attributes (writes unsupported)'],
+  ['scoreboard', '/scoreboard objectives add <name> [criterion] · players set|add|remove|get|list|reset|operation …', 'Scoreboard objectives, criteria & scores'],
   ['tag', '/tag <target> add|remove|list [name]', 'Manage tags (selector-filterable)'],
-  ['team', '/team add|remove|join|leave|list|modify <team> color <colour> …', 'Manage teams & colours (selector-filterable)'],
+  ['team', '/team add|remove|join|leave|list [name]|empty|modify <team> color <colour> …', 'Manage teams & colours (selector-filterable)'],
   ['worldborder', '/worldborder set|add <size> | /worldborder get', 'World border'],
   ['locate', '/locate spawn|water|lava|tree|glow|sand|snow', 'Locate the nearest feature'],
   ['summon', '/summon sheep|pig|cow|chicken|villager [profession]|zombie|skeleton|spider|creeper|enderman [x y z]', 'Summon a mob'],
