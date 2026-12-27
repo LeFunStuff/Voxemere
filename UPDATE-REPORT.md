@@ -1,3 +1,20 @@
+## 0.0.0.441 — quality overhaul CCLXXVI: dcterms-created truth
+
+- Probe-confirmed on 438 (probe439):
+  the VideoGame JSON-LD declares
+  `dateCreated` and `datePublished`
+  2026-12-24 (435/438) but no
+  `dcterms.created` meta, so Dublin
+  Core readers (catalogue and
+  citation tools that never parse
+  structured data) found no
+  creation date at all.
+- `dcterms.created` ships now
+  beside the abstract, same day.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.440 — quality overhaul CCLXXV: not-found-abstract truth
 
 - Probe-confirmed on 438 (probe439):
