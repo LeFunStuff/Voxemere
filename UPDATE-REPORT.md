@@ -1,3 +1,33 @@
+## 0.0.0.527 — phase two fluids/models: finer water, molten lava
+
+- Water caustics were
+  large neon squiggles
+  (Azure looking-up
+  shots): noise scale
+  finer, caustic/sparkle
+  toned down, surface
+  alpha up so it reads
+  as water not glass.
+- Lava crust patches
+  were near-black,
+  reading as a dark
+  blob with orange;
+  crust lightened and
+  reduced so the pool
+  reads molten.
+- Mob models probed
+  (sheep/cow/pig/
+  chicken) portrait and
+  landscape: proportions
+  read correctly at
+  phone size.
+- Physics audit: walk
+  4.32, sprint 5.61,
+  gravity 32, sneak
+  1.31 — already
+  Minecraft values.
+- Caveat: headless.
+
 ## 0.0.0.526 — phase two GUI: creative counts, badge plates
 
 - Phase-two visual cycle
