@@ -1,3 +1,42 @@
+## 0.0.0.490 — quality overhaul CCCXXV: action-toast-layer truth
+
+- Probe-confirmed on 488
+  (probe489): the action bar
+  at z-index 140 sat over
+  the death screen (40) —
+  at 844x390 its line
+  (252-280) covered the
+  lower Respawn button
+  (218-271), the same cover
+  487 removed for the hint.
+  A pending announcement
+  (eat or pickup, then die
+  inside its 2.5s) stayed
+  over Respawn. Chat toasts
+  at z-index 33 sat under
+  the vox-panel (35): in
+  portrait with a tall
+  player list the toast
+  (214-237) was behind the
+  panel with only a sliver
+  showing, while in
+  landscape it showed beside
+  the panel.
+- The action bar hides
+  while dead (a still-live
+  announcement shows again
+  after respawn), and chat
+  toasts sit over the
+  vox-panel now (38, still
+  under the death screen;
+  pointer-events none, 4s
+  fade). The action bar over
+  panels from 482 is
+  unchanged. No Jade files
+  touched (index.html shell
+  plus the usual version
+  anchors).
+
 ## 0.0.0.489 — quality overhaul CCCXXIV: player-list-title truth
 
 - Probe-confirmed on 488
