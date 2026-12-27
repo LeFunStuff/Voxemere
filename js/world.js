@@ -1862,6 +1862,55 @@ export function createWorld(opts = {}) {
             enderBox(0.40, 0.36, 0.9375, 0.60, 0.72, 1.0, 13, 0.85, 0.45, 1.60);          // glowing eye S (576)
             continue;
           }
+          if (b === 188 || b === 189) { // mossy / cracked stone bricks:
+            // brick body, moss or crack flecks (580: probe580 embedded
+            // in a stone-brick wall portrait+landscape, both read as
+            // flat green/dark washes with the brick pattern lost --
+            // whole-face tint like the pre-579 ores. Now the stone-
+            // brick tile stays and hashed moss patches / dark crack
+            // flecks sit proud of the sides and top. Stairs/slabs of
+            // every material probed readable, untouched)
+            const brickBox = (x0b, y0b, z0b, x1b, y1b, z1b, tile, tr, tg, tb) => {
+              const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0b + (x1b - x0b) * c[0];
+                  positions[vi + 1] = y + y0b + (y1b - y0b) * c[1];
+                  positions[vi + 2] = lz + z0b + (z1b - z0b) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            const mossy = b === 188;
+            const fleck = mossy ? [0.42, 1.22, 0.48] : [0.20, 0.20, 0.22];
+            brickBox(0, 0, 0, 1, 1, 1, 19, mossy ? 0.94 : 0.88, mossy ? 0.98 : 0.88, mossy ? 0.92 : 0.90);
+            const wxb = x0 + lx, wzb = z0 + lz;
+            for (let f = 0; f < 5; f++) for (let i = 0; i < 6; i++) {
+              const a = 0.04 + hash3(wxb, y, wzb, 950 + f * 19 + i * 3) * 0.62;
+              const c2 = 0.04 + hash3(wxb, y, wzb, 951 + f * 19 + i * 3) * 0.62;
+              const sz = mossy ? 0.22 + hash3(wxb, y, wzb, 952 + f * 19 + i * 3) * 0.14
+                               : 0.26 + hash3(wxb, y, wzb, 952 + f * 19 + i * 3) * 0.16;
+              const th = mossy ? sz : 0.07; // cracks are long and thin
+              if (f === 0) brickBox(a, c2, -0.012, a + sz, c2 + th, 0.012, 11, fleck[0], fleck[1], fleck[2]);
+              else if (f === 1) brickBox(a, c2, 0.988, a + sz, c2 + th, 1.012, 11, fleck[0], fleck[1], fleck[2]);
+              else if (f === 2) brickBox(-0.012, c2, a, 0.012, c2 + th, a + sz, 11, fleck[0], fleck[1], fleck[2]);
+              else if (f === 3) brickBox(0.988, c2, a, 1.012, c2 + th, a + sz, 11, fleck[0], fleck[1], fleck[2]);
+              else brickBox(a, 0.988, c2, a + sz, 1.012, c2 + th, 11, fleck[0], fleck[1], fleck[2]);
+            }
+            continue;
+          }
           if (b === 34 || b === 39 || b === 52 || b === 46 || b === 149 ||
               b === 180 || b === 199) { // ores: stone body, coloured
             // flecks (579: probe579 ores embedded in a stone wall read
