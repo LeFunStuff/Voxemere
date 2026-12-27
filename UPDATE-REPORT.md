@@ -1,3 +1,75 @@
+## 0.0.0.504 — quality overhaul CCCXXXIX: whisper/list truth
+
+- Probe-confirmed on 503
+  (probe504: real chat
+  submits solo and with 14
+  injected remotes at
+  390x844, a 359-char
+  /tell out and in through
+  the real broadcast
+  handler, /list, /seed,
+  /tellraw, /r, /reply,
+  /coords, burst pairs and
+  an old chat message):
+  /list with 15 players
+  was a 262px-tall action-
+  bar slab covering a third
+  of the screen, gone after
+  the 7-second cap,
+  unselectable and never in
+  the chat log. A long
+  outgoing whisper was the
+  same slab at 172px, and
+  /seed flashed on the
+  pointer-events-none bar
+  where it could not be
+  copied. List, seed and
+  whisper-echo command
+  output stays in the chat
+  log now, and chat stays
+  open to read or copy it.
+- An incoming long whisper
+  went only to the 6-second
+  kill feed — a 121px slab
+  overlapping the online
+  panel — never the chat
+  log or history, so a
+  whisper missed in a fight
+  was unrecoverable. It
+  lands in the chat log and
+  history now, with a chat
+  sound.
+- /r and /reply were
+  "Unknown command": there
+  was no reply flow, only
+  retyping /tell with the
+  full name. They answer
+  the last whisper partner
+  now (remembered from
+  incoming and outgoing
+  whispers), with
+  autocomplete and /help r
+  entries. Replying with
+  nobody to answer, or with
+  no message, says so.
+- Probed clean or honest:
+  /tellraw and /coords say
+  "Unknown command — try
+  /help" (/say and F3 cover
+  those), /tell with no
+  arguments shows its
+  usage, and solo /list and
+  /seed text was correct.
+  Old chat messages carry
+  no visible timestamp even
+  though their time is
+  stored; left as design
+  rather than churned. No
+  Jade files touched
+  (index.html shell plus
+  the usual version
+  anchors).
+
 ## 0.0.0.503 — quality overhaul CCCXXXVIII: command-output truth
 
 - Probe-confirmed on 502
