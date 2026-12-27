@@ -1,3 +1,14 @@
+## 0.0.0.320 — quality overhaul CLV: home-screen truth
+
+- Probe-confirmed on 319: the web-app-capable and
+  apple title metas were set, but there was no
+  `apple-touch-icon`, so Add to Home Screen on iOS
+  used a screenshot of the page as the icon (and
+  Android shortcuts fell back the same way). A 192px
+  grass-block PNG icon ships inline now, matching
+  the favicon palette.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.319 — quality overhaul CLIV: detection truth
 
 - Probe-confirmed on 318: no `format-detection` meta,
