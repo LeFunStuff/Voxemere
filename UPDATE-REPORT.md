@@ -1,3 +1,18 @@
+## 0.0.0.397 — quality overhaul CCXXXII: not-found-author truth
+
+- Probe-confirmed on 396 (probe397 audit):
+  index.html declares author "Azure & Gold"
+  (358) and the 404 page's own description
+  credits them, but 404.html declared no
+  author meta, so reader modes and
+  citation/bookmark tools landing on a
+  mistyped URL found no creator at all.
+- The author meta ships on 404.html now,
+  matching index.html exactly; still no
+  version number on that page.
+- No Jade files touched (404.html shell,
+  plus the usual version anchors).
+
 ## 0.0.0.396 — quality overhaul CCXXXI: shortcut-description truth
 
 - Probe-confirmed on 393 (probe394 audit):
