@@ -1,3 +1,7 @@
+## 0.0.0.534 — LOD FPS: 4x fewer distant cells, unlit, single upload, adaptive fog shed
+
+LOD FPS optimisation (Azure 14:58: LOD look approved, 15-34 FPS not accepted). Profile (probe534): distant mesh was 4,083 cells / ~41k triangles, lit DoubleSide transparent material with full-screen overdraw when flying, and the whole ~122k-vertex buffer re-uploaded to the GPU every slice frame during rebuilds. Now: 16-block cells (4x fewer), 224-block extent, unlit material with no depth write, one GPU upload when a rebuild completes (old mesh stays up meanwhile), narrower view-cone discard outside the always radius, smaller build slices, and adaptive shedding — sustained frame time over ~28/40/65ms caps the fog/visual radius at 176/144/112 blocks before it blows out, recovering when headroom returns. Headless proxy only (swiftshader); Azure's phone is the FPS verdict.
+
 ## 0.0.0.533 — spider dark, bucket model, readable dropped items
 
 Mobs/dropped-items proportions (probe533 portrait+landscape): spider was a brown box that read as a cow at phone size — near-black body, darker legs, bigger glowing red eyes. Bucket had no third-person or dropped model at all (generic cube) — real bucket with rim, handle and contents now shared by remote players and drops, and bucket drops use it. Dropped item models were half held size and read as specks — scaled up to readable. Pig/sheep/chicken/creeper/zombie proportions checked, no churn. Headless screenshots eyeballed portrait+landscape; no phone/FPS/two-client claim.
