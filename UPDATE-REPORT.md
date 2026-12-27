@@ -1,3 +1,7 @@
+## 0.0.0.540 — staged branching crack overlay + pickup toast aggregation
+
+Mining (Azure video): crack overlay was a dark spider/star (every line from centre) — now cumulative branching fractures from several origins across 10 stages, thinner. Pickup toasts aggregate rapid same-item pickups within 2.5s (+3 sand once, not +1 spam; the +2 jump was two drops toasting separately). Headless screenshot proof; phone verdict pending.
+
 ## 0.0.0.539 — online ping clip, XP bar, armour landscape
 
 GUI clips (Azure 15:02-15:05 landscape): online panel ping clipped at right edge — name now ellipsises, ping is a non-shrinking right-aligned span, panel wider; offline panel no longer lists yourself. XP bar 7px bright -> 5px Bedrock-close green. Inventory armour column: landscape up to 600px tall now uses compact 27px slots with panel scroll, re-verified at 844x390 (530 only covered <=500px). Headless screenshots; Azure phone verdict pending.
