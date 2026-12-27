@@ -1,3 +1,8 @@
+## 0.0.0.607 — settings fits without scrolling
+
+Probe607c settings worst-case (pack-reset shown): the one-column panel scrolled 1017px in a 337px short-landscape panel — only 6 of 19 controls visible, no scrollbar on touch — and hid Music/FOV below the fold in portrait. Settings is a grid now: two columns (pack select and sliders span both in portrait), three columns in short landscape, so every control fits without scrolling in both orientations. Sleep overlay, bed and boat close-ups probed the same run read fine; there is no minecart in the game yet. index.html (Crimson shell) only, no Jade files covered.
+cmd607 ALL PASS, guest join, zero errors, settings/sleep/bed/boat screenshots portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.606 — crafting list readable in short landscape
 
 Probe606 crafting portrait+landscape (full pack, 262 recipes): in short landscape the recipe list was a 29px sliver under the preview grid — 546's scrollable peek had regressed as the grid grew — and the portrait panel scrolled 1008px in an 824px panel. The craft tab in short landscape now puts the preview grid left and the recipe list right so several rows show at once, and portrait gets smaller preview cells so the panel fits without scrolling; the recipe list itself still scrolls (262 recipes). Inventory and creative tabs probed the same run and already fit both orientations. index.html (Crimson shell) only, no Jade files covered.
