@@ -1,3 +1,20 @@
+## 0.0.0.400 — quality overhaul CCXXXV: display-override truth
+
+- Probe-confirmed on 399 (probe400 audit):
+  the manifest declares `display: standalone`
+  (327) but no `display_override`, so a
+  browser without standalone support fell
+  straight to its own default (usually a
+  full browser tab) instead of the next-best
+  minimal-ui chrome.
+- `display_override: ["standalone",
+  "minimal-ui"]` ships now; `display` stays
+  `standalone` as the fallback for browsers
+  without display_override support.
+- No Jade files touched (index.html shell
+  + manifest.webmanifest, plus the usual
+  version anchors).
+
 ## 0.0.0.399 — quality overhaul CCXXXIV: ld-id truth
 
 - Probe-confirmed on 396 (probe397 audit):
