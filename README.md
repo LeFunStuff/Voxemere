@@ -1,9 +1,11 @@
 # Voxemere
 
+![Voxemere — a tiny Alpha-style block world: pixel hills, trees and flowers under a blue sky.](og.png)
+
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.385**
+**Version 0.0.0.386**
 
 ## Play
 
