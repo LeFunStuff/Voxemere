@@ -1,3 +1,16 @@
+## 0.0.0.369 — quality overhaul CCIV: ld-source truth
+
+- Probe-confirmed on 366 (probe367): the
+  `VideoGame` JSON-LD `url` and the canonical
+  link declare the plain live URL, but no
+  `sameAs` shipped, so a structured-data
+  reader had no declared link from the game
+  to its public source repository. Declared
+  now (`github.com/LeFunStuff/Voxemere`, the
+  already-public repo; no setup instructions
+  or secrets on the homepage).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.368 — quality overhaul CCIII: ld-version truth
 
 - Probe-confirmed on 366 (probe367): title,
