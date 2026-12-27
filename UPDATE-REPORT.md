@@ -1,3 +1,27 @@
+## 0.0.0.487 — quality overhaul CCCXXII: hint-layer truth
+
+- Probe-confirmed on 485
+  (probe486/486b): the
+  controls hint (desktop;
+  touch hides it) sat at
+  z-index 45 over the
+  pause/player panel (35) —
+  on desktop it covered
+  Save & quit entirely, at
+  844x390 it covered the
+  panel middle. Over the
+  death screen (40) it
+  covered the Respawn
+  button centre. Chat and
+  inventory already hid it;
+  these did not.
+- The hint hides while a
+  pause/player panel or the
+  death screen is up now.
+  No Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.486 — quality overhaul CCCXXI: player-list-close truth
 
 - Probe-confirmed on 485
