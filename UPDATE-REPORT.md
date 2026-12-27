@@ -1,3 +1,16 @@
+## 0.0.0.270 — quality overhaul CV: settings state truth
+
+- Probe-confirmed on 269: neither Settings button (menu
+  or in-game gear) gave any sign it opens a dialog or
+  whether Settings was open, and the settings panel
+  itself was a bare div with a CSS ::before title, unlike
+  inventory/catalogue/help (role=dialog). Both buttons now
+  carry aria-haspopup/aria-expanded, synced from the body
+  class every open/close path flips (menu button, gear,
+  Back, ✕, Esc), and the panel is a labelled dialog
+  (display:none while closed, so never announced early).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.269 — quality overhaul CIV: catalogue state truth
 
 - Probe-confirmed on 265: the Avatar button gave no sign
