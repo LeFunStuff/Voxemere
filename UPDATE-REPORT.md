@@ -1,3 +1,23 @@
+## 0.0.0.282 — quality overhaul CXVII: inventory keyboard truth
+
+- Probe-confirmed on 281: all 41 inventory slots
+  (pack, hotbar row, armour, offhand) were click-only
+  divs — aria-labels on role-less, unfocusable
+  elements, so keyboard and assistive tech could not
+  pick up, place, half-pick or quick-move anything;
+  focus() was a no-op and Enter did nothing. The
+  creative palette and destroy-held slots were the
+  same. Slots are buttons now: Tab reaches them,
+  Enter/Space is left-click (Shift+Enter quick-moves),
+  Menu key / Shift+F10 is right-click (pick half /
+  place one), and focus is restored to the same slot
+  after the re-render each action triggers instead of
+  falling to the page body. The tooltip follows
+  keyboard focus and is hidden from AT (it duplicates
+  the slot label); the hint names the keyboard route.
+  Pointer/tap behaviour unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.281 — quality overhaul CXVI: HUD meter truth
 
 - Probe-confirmed on 280: the selected-item name
