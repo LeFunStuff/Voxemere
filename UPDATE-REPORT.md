@@ -1,3 +1,26 @@
+## 0.0.0.381 — quality overhaul CCXVI: controls-list truth
+
+- Probe-confirmed on 380 (probe381, guest
+  joined, zero page errors): README's
+  Controls list said **T** chat and stopped
+  there, but Enter opens chat (focus lands
+  in the chat input), H opens help and Esc
+  closes both. The HUD hint and help panel
+  declare Enter/T chat, `,` `.` turn and
+  H help, and help declares pinch zoom on
+  touch — the README omitted Enter, H, Esc,
+  the turn/pitch keys and pinch entirely,
+  so a reader following it never learned
+  the primary chat key or how to close a
+  menu.
+- The Controls list now declares Enter/T
+  chat, `,` `.` turn, `;` `'` pitch, H help
+  and Esc pause/close on desktop, and pinch
+  zoom on mobile, matching the hint and
+  help. No code change.
+- No Jade files touched (README.md only,
+  plus the usual version anchors).
+
 ## 0.0.0.380 — quality overhaul CCXV: camera-key truth
 
 - Probe-confirmed on 379 (probe380c, guest
