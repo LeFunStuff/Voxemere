@@ -1,3 +1,21 @@
+## 0.0.0.431 — quality overhaul CCLXVI: ld-provider truth
+
+- Probe-confirmed on 428 (probe429):
+  the VideoGame JSON-LD declares
+  `publisher` as the LeFunStuff
+  org (372) and
+  author/creator/copyrightHolder
+  as Azure + Gold, but no
+  `provider`, so a structured-data
+  reader asking who provides the
+  game through the provider field
+  found nothing beside publisher.
+- `provider` ships now, matching
+  `publisher` exactly.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.430 — quality overhaul CCLXV: ld-release-notes truth
 
 - Probe-confirmed on 428 (probe429):
