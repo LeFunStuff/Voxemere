@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.280</title>
+<title>Voxemere 0.0.0.281</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,11 +1905,11 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.280</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.281</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · 1–9 hotbar · V camera · F swap hands · Q drop · hold C zoom · Enter/T chat (/ command) · H help</div>
-<div class="hud" id="block-name"></div>
+<div class="hud" id="block-name" role="status" aria-live="polite"></div>
 <div id="action-bar" aria-live="polite"></div><div id="damage-dir" aria-hidden="true"></div>
 <div class="hud" id="hotbar" role="toolbar" aria-label="Hotbar"></div>
 <div id="offhand-hud" class="empty" role="button" tabindex="0" aria-label="Offhand slot — press and hold to block with a shield, tap to swap hands" title="Offhand (F swaps hands; hold to block with shield; torches/blocks/food in the offhand are used with right-click when your main hand has no use)"></div>
@@ -1920,7 +1920,7 @@ window.VoxLoading = (() => {
 <button id="ingame-settings-btn" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false">⚙</button>
 <button id="chat-toggle" type="button" title="Chat" aria-label="Toggle chat" aria-expanded="false">💬</button>
 <button id="help-btn" type="button" title="Help (H)" aria-label="Help" aria-haspopup="dialog" aria-expanded="false">?</button>
-<div id="crack-bar"><div id="crack-fill"></div></div>
+<div id="crack-bar" role="progressbar" aria-label="Mining progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="crack-fill" aria-hidden="true"></div></div>
 <div id="viewmodel" aria-hidden="true"><div id="vm-arm"></div></div><div id="drag-ghost" aria-hidden="true"></div>
 <div id="locator-bar" aria-hidden="true"><span class="loc-centre"></span></div>
 <div id="fps-meter" class="hidden" aria-hidden="true"></div>
@@ -1983,13 +1983,13 @@ window.VoxLoading = (() => {
   </form>
 </div>
 
-<div id="damage-vignette"></div><div id="fire-overlay"></div><div id="vox-air"></div><div id="inv-tooltip"></div>
+<div id="damage-vignette" aria-hidden="true"></div><div id="fire-overlay" aria-hidden="true"></div><div id="vox-air" role="meter" aria-label="Air" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10" aria-valuetext="Full air"></div><div id="inv-tooltip"></div>
 <div id="menu-vignette"></div>
 <div id="start-card">
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.280</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.281</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2087,7 +2087,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.280</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.281</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2135,7 +2135,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.280';
+<script>window.__VOX_VERSION='0.0.0.281';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2178,7 +2178,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.280';
+const VOXEMERE_VERSION = '0.0.0.281';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -7005,7 +7005,8 @@ crackMesh.renderOrder = 6;
 crackMesh.visible = false; scene.add(crackMesh);
 const breaking = { active:false, key:null, progress:0, stage:-1 };
 function stopBreaking() { breaking.active=false; breaking.key=null; breaking.progress=0; breaking.stage=-1; crackMesh.visible=false;
-  const bar = document.getElementById('crack-bar'); if (bar) bar.style.opacity = 0; }
+  const bar = document.getElementById('crack-bar');
+  if (bar) { bar.style.opacity = 0; bar.setAttribute('aria-valuenow', '0'); } } // 281
 function startBreaking() { if (typeof shieldBlock !== 'undefined' && shieldBlock.active) return; breaking.active = true; } // no mining behind a raised shield
 const particleBursts = [];
 const particleTexCache = new Map();
@@ -7102,7 +7103,10 @@ function updateBreaking(dt) {
     } else { crackMesh.position.set(hit.x+.5, hit.y+.5, hit.z+.5); crackMesh.scale.set(1.006,1.006,1.006); }
   { const bar = document.getElementById('crack-bar'), fill = document.getElementById('crack-fill');
     if (bar && fill) { bar.style.opacity = breaking.progress > 0.02 ? 1 : 0;
-      fill.style.width = Math.min(100, breaking.progress * 100) + '%'; } }
+      fill.style.width = Math.min(100, breaking.progress * 100) + '%';
+      const pct = Math.round(Math.min(100, breaking.progress * 100) / 5) * 5; // 281
+      if (bar.getAttribute('aria-valuenow') !== String(pct))
+        bar.setAttribute('aria-valuenow', String(pct)); } }
   crackMesh.material.map = crackTextures[stage];
   crackMesh.visible = true;
   if (stage !== breaking.stage) { breaking.stage = stage;
@@ -8163,8 +8167,14 @@ function updateSurvival(dt) {
     if (player.air < airMax && started) {
       airEl.style.display = 'block';
       const txt = '🫧'.repeat(bubbles) + '⚪'.repeat(Math.max(0, 10 - bubbles));
-      if (airEl.textContent !== txt) airEl.textContent = txt;
-    } else airEl.style.display = 'none';
+      if (airEl.textContent !== txt) { airEl.textContent = txt;
+        airEl.setAttribute('aria-valuenow', String(bubbles)); // 281
+        airEl.setAttribute('aria-valuetext',
+          `${Math.ceil(player.air)} seconds of air`); }
+    } else { airEl.style.display = 'none';
+      if (airEl.getAttribute('aria-valuenow') !== '10') { // 281
+        airEl.setAttribute('aria-valuenow', '10');
+        airEl.setAttribute('aria-valuetext', 'Full air'); } }
   }
   // Suffocation (0.0.0.100, Minecraft): head inside a full opaque
   // block — falling sand can bury you. Leaves/glass don't suffocate.
