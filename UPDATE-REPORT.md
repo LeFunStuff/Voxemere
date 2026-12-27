@@ -1,3 +1,49 @@
+## 0.0.0.514 — quality overhaul CCCXLIX: bossbar stack, random persistence
+
+- Probe-confirmed on 513
+  (probe514/514b: guest
+  alive at 390x844 and
+  844x240, real submits,
+  zero page errors). Clean:
+  bossbars hide over the
+  pause menu, a 239-char
+  tellraw wraps in the
+  action bar, /place oak
+  at your feet lifts you
+  onto the tree unharmed.
+- Bossbar stack fixed: six
+  bars with long names
+  wrapped to 282px tall at
+  390x844 and 210px of a
+  240px-tall landscape
+  screen, over the
+  crosshair and hotbar —
+  and bars past the fourth
+  silently never rendered
+  at all. Names are one
+  line with ellipsis now
+  (full name on hover), up
+  to eight bars render,
+  any beyond are counted
+  ("+N more bossbars"),
+  and the stack is capped
+  to the viewport height.
+- /random named sequences
+  persist on your device:
+  a seeded sequence used
+  to restart from scratch
+  after a reload. And
+  /random reset * <seed>
+  honours its seed — it
+  was ignored, so reset *
+  99 and reset * 12345
+  drew identically. It
+  reseeds every known
+  sequence and becomes the
+  base new sequences start
+  from; bare reset * still
+  clears them all.
+
 ## 0.0.0.513 — quality overhaul CCCXLVIII: command forms VII
 
 - Probe-confirmed on 512
