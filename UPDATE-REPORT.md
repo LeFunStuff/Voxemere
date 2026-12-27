@@ -1,3 +1,8 @@
+## 0.0.0.565 — particle visibility: chunky debris
+
+Particle visibility: probe566 spawned 4 bursts / 80 block-break particles in front of the camera and the screenshot showed nothing — size 0.085 world units with a punched chunk mask, alphaTest and a linear opacity fade is invisible at phone distance. Now debris is chunky and readable (size 0.2, dust 0.15, corner-notch mask instead of the sliver-eating chunk mask, 26 per burst, life 0.85s, hold-then-fade opacity), still burst-capped for phone cost. Station/shape blocks (chest, crafting, bookshelf, enchanting, barrel, ender chest) probed readable and left alone; TNT reads pink-washed (world.js tint, Jade's file — noted, not covered). index.html shell only, no Jade files covered.
+cmd565 ALL PASS, guest join, zero errors, particle screenshots portrait+landscape eyeballed (visible coloured debris). Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.564 — weather grading: rain dims daylight
 
 Weather grading: probe565 rain at noon was a sunny day with sparse streaks — sky grey was only 0.36 and nothing dimmed the sun/hemi/exposure, so terrain stayed full daylight under a blue sky. Now rain/thunder dim the daylight after the world sets it (sun x0.45/x0.3, hemi x0.75/x0.62, exposure -0.18/-0.28, night floors still keep nights readable, lightning flash added after at full strength), sky grey is 0.62/0.8 with greyer clouds, and rain streaks are denser (700 touch), nearer, longer and stronger. Night clear probed dark with stars and left alone; weather restored to clear/day after the probe. index.html shell only, no Jade files covered.
