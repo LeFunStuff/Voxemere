@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.279</title>
+<title>Voxemere 0.0.0.280</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,7 +1905,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.279</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.280</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · 1–9 hotbar · V camera · F swap hands · Q drop · hold C zoom · Enter/T chat (/ command) · H help</div>
@@ -1916,7 +1916,7 @@ window.VoxLoading = (() => {
 <div id="vox-dial" aria-hidden="true"><div class="dial-face"><div class="dial-needle"></div><div class="dial-pin"></div></div><div class="dial-label"></div></div>
 <div id="vox-map" aria-hidden="true"><canvas width="128" height="128"></canvas><div class="map-label"></div></div>
 <div id="game-ui-root"></div>
-<button id="fullscreen-btn" type="button" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
+<button id="fullscreen-btn" type="button" title="Enter fullscreen" aria-label="Enter fullscreen" aria-pressed="false">⛶</button>
 <button id="ingame-settings-btn" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false">⚙</button>
 <button id="chat-toggle" type="button" title="Chat" aria-label="Toggle chat" aria-expanded="false">💬</button>
 <button id="help-btn" type="button" title="Help (H)" aria-label="Help" aria-haspopup="dialog" aria-expanded="false">?</button>
@@ -1989,7 +1989,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.279</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.280</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -1998,7 +1998,7 @@ window.VoxLoading = (() => {
       <button id="guest-btn" class="menu-btn" type="button">Play as guest (multiplayer)</button>
       <button id="settings-btn" class="ghost-btn" type="button" aria-haspopup="dialog" aria-expanded="false">Settings</button>
       <div class="btn-row menu-row" role="dialog" aria-label="Settings"><button class="vox-close" id="settings-close" type="button" aria-label="Close settings">✕</button>
-        <button id="fullscreen-menu-btn" class="ghost-btn" type="button">Fullscreen</button>
+        <button id="fullscreen-menu-btn" class="ghost-btn" type="button" aria-pressed="false">Fullscreen</button>
         <select id="pack-select" class="ghost-btn" aria-label="Texture pack">
           <option value="hyperreal">Textures: Hyperreal (default)</option>
           <option value="cartoon">Textures: Cartoon</option>
@@ -2087,7 +2087,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.279</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.280</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2135,7 +2135,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.279';
+<script>window.__VOX_VERSION='0.0.0.280';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2178,7 +2178,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.279';
+const VOXEMERE_VERSION = '0.0.0.280';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -14647,12 +14647,24 @@ function fullscreenFailed(unsupported) {
   if (started) addChatMessage?.('Voxemere', msg);
   const btn = document.getElementById('fullscreen-menu-btn');
   if (btn && !started) {
-    const orig = btn.dataset.label || btn.textContent;
-    btn.dataset.label = orig;
     btn.textContent = 'Fullscreen unavailable';
     clearTimeout(btn._fsLabelTimer);
-    btn._fsLabelTimer = setTimeout(() => { btn.textContent = orig; }, 3500);
+    // 280: restore from live state, not a captured label —
+    // a successful retry inside the window used to be
+    // overwritten back to "Fullscreen" while fullscreen.
+    btn._fsLabelTimer = setTimeout(syncFullscreenBtns, 3500);
   }
+}
+function syncFullscreenBtns() { // 280
+  const on = Boolean(document.fullscreenElement ||
+    document.webkitFullscreenElement);
+  const hud = document.getElementById('fullscreen-btn');
+  if (hud) { hud.setAttribute('aria-pressed', String(on));
+    hud.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Enter fullscreen');
+    hud.title = on ? 'Exit fullscreen' : 'Enter fullscreen'; }
+  const menu = document.getElementById('fullscreen-menu-btn');
+  if (menu) { menu.setAttribute('aria-pressed', String(on));
+    menu.textContent = on ? 'Exit fullscreen' : 'Fullscreen'; }
 }
 async function toggleFullscreen() {
   if (_fsBusy) return;
@@ -14673,6 +14685,7 @@ async function toggleFullscreen() {
   } catch (e) { fullscreenFailed(false); }
   finally {
     _fsBusy = false;
+    syncFullscreenBtns(); // 280
     setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
   }
 }
@@ -14706,8 +14719,10 @@ document.getElementById('online-panel')?.addEventListener('click', (e) =>
   window.__voxOnlineCollapsed(
     !e.currentTarget.classList.contains('collapsed')));
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange', 'orientationchange']) {
-  document.addEventListener(ev, () => setTimeout(() => window.dispatchEvent(new Event('resize')), 60));
+  document.addEventListener(ev, () => { syncFullscreenBtns(); // 280 Esc/browser exit too
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 60); });
 }
+syncFullscreenBtns(); // 280 initial state
 document.getElementById('settings-btn')?.addEventListener('click', () => {
   const row = document.querySelector('.menu-row');
   if (row && row.parentElement !== document.body) document.body.appendChild(row);
