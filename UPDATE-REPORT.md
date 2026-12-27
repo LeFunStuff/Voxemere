@@ -1,3 +1,39 @@
+## 0.0.0.462 — quality overhaul CCXCVII: controls-keys truth
+
+- Probe-confirmed on 459
+  (probe460): the hint, menu
+  controls line and help panel
+  listed the main bindings, but
+  three working keys were named
+  on no player-visible surface —
+  R places/eats (same as
+  right-click, including shield
+  block; only mentioned inside
+  the shield help line), holding
+  Tab opens the player list in
+  game, and F3 toggles the debug
+  overlay. The help panel had no
+  F3 or Tab at all.
+- All three surfaces name them
+  now: hint gains "Right-click/R
+  place/eat … Tab players · F3
+  debug", the menu controls line
+  gains R, hold-Tab player list
+  and F3 debug, and the help
+  panel's place line and closing
+  line name R, hold-Tab and F3.
+- Settings defaults and guest/
+  signed-in labelling probed
+  clean in the same run (fancy
+  leaves/music on, touch
+  auto-jump on, music 50%,
+  sound 25%, FOV 72; Play solo /
+  Play as guest (multiplayer)).
+- No Jade files touched
+  (index.html plus the usual
+  version anchors in README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.461 — quality overhaul CCXCVI: command-help truth
 
 - Probe-confirmed on 459 (probe460):
