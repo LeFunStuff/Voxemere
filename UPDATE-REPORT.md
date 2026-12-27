@@ -1,3 +1,8 @@
+## 0.0.0.586 — inventory paper-doll wears equipped armour
+
+Inventory-avatar probe: probe586b inventory bare vs full diamond equipped, portrait+landscape — armour slots showed the diamond set (20 pts · 80%) but the paper-doll avatar was identical to bare (red top, no helmet/chestplate/leggings/boots), unlike Minecraft where the doll wears what you wear; the 3D body already did. Now material-coloured armour overlays (helmet cap + cheek flaps, chestplate, leggings, boots, trim shading, same palette as the 3D body) sit over the doll thumbnail and clear per-slot when unequipped. index.html (Crimson shell) only, no Jade files covered; skins catalogue preview untouched.
+cmd586 ALL PASS, guest join, zero errors, inventory diamond portrait+landscape + penned spider close-ups eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.585 — lever, button and pressure plate read on stone
 
 Redstone-detail probe: probe585 lever off/on, button off/on and pressure plate close-ups on a stone floor, portrait+landscape — the lever was a tiny brown stick on a cobble lump with on/off barely distinguishable, and button/plate were flat stone shapes invisible against stone. Now the lever has a cobble base, pivot housing, stepped wooden handle tilting to opposite sides off/on with a knob (lit red pivot when on); the button sits on a base plate with a bevelled cap, pressed flatter and darker; the plate has a border, raised centre and corner screws. js/world.js (Crimson slice) only, no Jade files covered.
