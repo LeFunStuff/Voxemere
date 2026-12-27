@@ -2761,10 +2761,13 @@ export function createWorld(opts = {}) {
   }
   // 517 (probe517): local commands refuse/clip at the world
   // border (515/516) but a peer's remote edits built straight
-  // through it. Remote-source cells outside the border are
-  // refused/clipped below; local edits, fluid sim and DB rows
-  // (pre-existing builds) are untouched. worldBorder is the
-  // half-width; inside is -half <= c < half, as in 516.
+  // through it. 518 (probe518): hand place/mine, bucket pour,
+  // local bulk edits and fluid-derived formation/wash/obsidian
+  // still landed outside. Every persisted edit source refuses/
+  // clips outside now; only derived flowing fluid (source
+  // 'water', never persisted) crosses visually, and DB rows
+  // outside still load (pre-existing builds). worldBorder is
+  // the half-width; inside is -half <= c < half, as in 516.
   const outsideBorder517 = (x, z) => worldBorder !== null &&
     (x < -worldBorder || x >= worldBorder ||
      z < -worldBorder || z >= worldBorder);
@@ -2774,7 +2777,7 @@ export function createWorld(opts = {}) {
     if (!Number.isInteger(b)) return false; // NaN/null/float must not coerce to air
     x = Math.floor(x); y = Math.floor(y); z = Math.floor(z);
     if (Math.abs(x) > 100000 || Math.abs(z) > 100000) return false; // world border
-    if (source === 'remote' && outsideBorder517(x, z)) return false; // 517
+    if (source !== 'water' && outsideBorder517(x, z)) return false; // 518
     // flowing fluid only from the local fluid sim; items never enter the world
     if (y < 0 || y >= WORLD_HEIGHT || !(isWorldId(b) || ((b === 17 || b === 21) && source === 'water'))) return false;
     const prev = getBlock(x, y, z); // listeners reconcile chest/support state
@@ -2895,9 +2898,10 @@ export function createWorld(opts = {}) {
     const yb = Math.min(WORLD_HEIGHT - 1, Math.floor(Math.max(y1, y2)));
     let za = Math.floor(Math.min(z1, z2)), zb = Math.floor(Math.max(z1, z2));
     // 517: a remote fill clips at the world border like the
-    // local command; entirely outside refuses.
+    // local command; entirely outside refuses. 518: local
+    // bulk fills (TNT/clone/shell) clip the same way.
     let borderSkipped517 = 0;
-    if (source === 'remote' && worldBorder !== null) {
+    if (worldBorder !== null) {
       const fullVol = Math.max(0, xb - xa + 1) *
         Math.max(0, yb - ya + 1) * Math.max(0, zb - za + 1);
       xa = Math.max(xa, Math.ceil(-worldBorder));
@@ -3052,7 +3056,7 @@ export function createWorld(opts = {}) {
             z = Math.floor(cell[2]), b = cell[3];
       if (![x, y, z].every(Number.isFinite) || Math.abs(x) > 100000 ||
           Math.abs(z) > 100000 || y < 0 || y >= WORLD_HEIGHT || !isWorldId(b) ||
-          (source === 'remote' && outsideBorder517(x, z))) { // 517
+          outsideBorder517(x, z)) { // 518
         skipped++; continue;
       }
       const prev = getBlock(x, y, z);
@@ -3241,7 +3245,15 @@ export function createWorld(opts = {}) {
         const rows = data || [];
         for (const row of rows) {
           const b = row.block_type === 'air' ? 0 : parseInt(row.block_type, 10);
-          if (!isWorldId(b) || row.y < 0 || row.y >= WORLD_HEIGHT) continue;
+          // 518 (probe518): a DB row at x=1000000 loaded into
+          // the overlay; bound rows like snapshot/loadLocal.
+          // Rows outside the world border still load: they
+          // are pre-existing builds, just not editable there.
+          if (!isWorldId(b) || ![row.x, row.y, row.z].every(
+                Number.isInteger) ||
+              Math.abs(row.x) > 100000 ||
+              Math.abs(row.z) > 100000 ||
+              row.y < 0 || row.y >= WORLD_HEIGHT) continue;
           const k = key3(row.x, row.y, row.z);
           if (pendingDb.has(k) || dirtyDb.has(k)) continue; // local edit is newer / local-only
           if ((editAt.get(k) || 0) > fetchStart) continue; // edited while fetching: snapshot is stale
@@ -3404,7 +3416,10 @@ export function createWorld(opts = {}) {
       desired.set(key3(x, y, z), maxLevel); queue.push([x, y, z, maxLevel]);
     }
     const passable = (x, y, z) => { const b = getBlock(x, y, z);
-      return b === 0 || b === flowId || FLOW_THROUGH.has(b) || WASH_AWAY.has(b); };
+      // 518: wash-away cells outside the border dam the flow;
+      // the derived flow overlay must not overwrite them.
+      return b === 0 || b === flowId || FLOW_THROUGH.has(b) ||
+        (WASH_AWAY.has(b) && !outsideBorder517(x, z)); };
     let guard = 0, qi = 0;
     while (qi < queue.length && guard++ < 9000) { // 152 BFS budget
       const [x, y, z, level] = queue[qi++];
