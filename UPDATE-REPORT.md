@@ -1,3 +1,22 @@
+## 0.0.0.289 — quality overhaul CXXIV: pause panel truth
+
+- Probe-confirmed on 288: Jade's pause/player-list panel
+  was a bare div (no dialog role or label), its ✕ was
+  unnamed, the sensitivity/volume sliders' visible labels
+  were not associated with the inputs, camera choice and
+  fullscreen state were shown by colour/text only, the
+  ⏸/👥 HUD buttons were emoji-only names with no sign
+  they open dialogs, and preset avatar cards showed
+  selection by colour alone. All annotated in the shell
+  poll: dialog labelled by its heading, named close,
+  labelled sliders speaking their readouts (1.0×, 80%),
+  camera/fullscreen pressed state synced from the true
+  settings, named dialog buttons, preset pressed state
+  with swatches hidden from AT. Enter/Space on panel
+  controls activates them, not chat/jump. Jade's panel
+  annotated, not edited. Visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.288 — quality overhaul CXXIII: banner announcement truth
 
 - Probe-confirmed on 287: four banners appeared silently
