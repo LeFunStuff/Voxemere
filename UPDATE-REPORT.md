@@ -1,3 +1,15 @@
+## 0.0.0.311 — quality overhaul CXLVI: native truth
+
+- Probe-confirmed on 310: computed `color-scheme` was
+  `normal` and `accent-color` `auto` everywhere, so
+  the browser's own widgets — checkboxes, sliders,
+  the texture-pack and accessory select dropdowns,
+  scrollbars, the search clear button — rendered in
+  light-mode chrome inside a dark game. The page
+  declares itself dark now (meta + `:root`), with the
+  grass green as the native accent.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.310 — quality overhaul CXLV: zoom truth
 
 - Probe-confirmed on 309 (844x390 touch): every
