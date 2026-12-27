@@ -1,3 +1,23 @@
+## 0.0.0.422 — quality overhaul CCLVII: chat-name truth
+
+- Probe-confirmed on 421 (probe422):
+  the chat form ships `method=post`
+  (373) and the auth form's inputs are
+  all named (`username`/`email`/
+  `password`, so FormData carries
+  them), but `chat-input` had no
+  `name` attribute, so FormData for
+  the chat form was empty even with
+  text typed — the one form control
+  whose value no native submit or
+  FormData reader could ever see.
+- `name="message"` ships on the chat
+  input now, matching its aria-label
+  "Chat message or command".
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.421 — quality overhaul CCLVI: ld-thumbnail truth
 
 - Probe-confirmed on 418 (probe419):
