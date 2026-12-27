@@ -1,3 +1,16 @@
+## 0.0.0.334 — quality overhaul CLXIX: share-alt truth
+
+- Probe-confirmed on 333: `og:image` and
+  `og:image:alt` ship (325) and the Twitter card
+  is the large one, but there was no
+  `twitter:image` and no `twitter:image:alt`, so
+  X had no declared card image of its own and no
+  alt text for a screen reader, even though the
+  alt already exists for Open Graph.
+  `og:site_name` was missing too. All three ship
+  now, reusing the existing image and alt.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.333 — quality overhaul CLXVIII: decoding truth
 
 - Probe-confirmed on 332: 26 images in the menu DOM
