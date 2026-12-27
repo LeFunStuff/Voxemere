@@ -1,3 +1,52 @@
+## 0.0.0.522 — queue (3) terrain: build height 96, real mountains
+
+- Honest audit first: no
+  "massive terrain
+  overhaul" had landed.
+  Generation was the
+  148/150 fbm continent +
+  hills, spawn-island
+  ring, river/lake carve,
+  3 biomes, lava pools,
+  caves/ores, trees;
+  height 64, peaks ~44,
+  snow from h33 — which
+  is why Azure's aerial
+  read pale/washed white
+  with a lava blob. A
+  reset before this would
+  have shown that same
+  terrain.
+- This batch: build
+  height 64 to 96,
+  mountains rise into it
+  (peaks ~64), more
+  continent/hill relief,
+  snow line h33 to h44
+  and rocky peaks h38 to
+  h52 so lowlands stop
+  washing white. Spawn
+  island/flattening
+  unchanged, so spawn
+  shape is preserved.
+- Clouds: layer y72 to
+  y104 (above new build
+  height), opacity 0.38
+  to 0.30, fly-through
+  fade retuned.
+- Note: terrain shape
+  changes apply to newly
+  generated chunks; a
+  world reset shows the
+  new mountains. Existing
+  saved edits stay.
+- Caveat: headless proxy;
+  chunk build cost at
+  height 96 on his phone
+  is Azure's verdict.
+  Next queue (4) PvP/
+  models/animations.
+
 ## 0.0.0.521 — queue (2) visibility budget, checker placeholder killed
 
 - Measured before (code):
