@@ -1,3 +1,22 @@
+## 0.0.0.413 — quality overhaul CCXLVIII: not-found-share-image truth
+
+- Probe-confirmed on 411 (probe412):
+  `index.html` ships the full `og:image`
+  set (308-351: image, url, secure_url,
+  type, 1200x630, alt) and 412 gave the
+  branded 404 page the core `og:`
+  properties, but no `og:image` shipped
+  there, so a shared mistyped URL still
+  previewed imageless even though
+  `og.png` ships.
+- The same `og:image` set ships on
+  `404.html` now, matching `index.html`
+  exactly, absolute like every other URL
+  on that page. It stays `noindex` with
+  no version number.
+- No Jade files touched (404.html shell,
+  plus the usual version anchors).
+
 ## 0.0.0.412 — quality overhaul CCXLVII: not-found-share truth
 
 - Probe-confirmed on 411 (probe412):
