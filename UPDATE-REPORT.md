@@ -1,3 +1,36 @@
+## 0.0.0.470 — quality overhaul CCCV: tab-spacing truth
+
+- Probe-confirmed on 467
+  (probe468b, 844×390 touch):
+  the inventory close X (38px,
+  plus its 309 hit area
+  extending 9px each side) sat
+  on top of the Creative tab —
+  tab right edge 787, X left
+  edge 755, a 32px overlap —
+  so taps aimed at the tab's
+  right end closed the
+  inventory instead. Portrait
+  reserved 36px, still under
+  the X plus hit area.
+- The tab row reserves 52px
+  now in both orientations.
+  Portrait was worse: the
+  Creative tab's right edge
+  measured 404 in a 390px
+  viewport — flex min-content
+  kept the three tabs from
+  shrinking, so they
+  overflowed the panel. Tabs
+  may shrink and ellipsise
+  now.
+  Settings persistence and
+  station option spacing
+  probed clean this round; no
+  churn there. No Jade files
+  touched (index.html plus the
+  usual version anchors).
+
 ## 0.0.0.469 — quality overhaul CCCIV: chest-announce truth
 
 - Probe-confirmed on 467
