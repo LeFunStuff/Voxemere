@@ -1326,13 +1326,13 @@ export function createWorld(opts = {}) {
       void main(){
         vec2 p = abs(vN.y) > 0.5 ? vW.xz : (abs(vN.x) > 0.5 ? vW.zy : vW.xy);
         vec2 flow = vec2(uTime*0.45, uTime*0.28);
-        float n1 = noise(p*1.6 + flow), n2 = noise(p*4.2 - flow*1.6);
+        float n1 = noise(p*2.6 + flow), n2 = noise(p*6.5 - flow*1.6); // 527 finer caustics
         float caustic = pow(max(0.0, 1.0-abs(n1-n2)*2.3), 3.0);
-        float sparkle = step(0.986, hash(floor(p*9.0)+floor(uTime*2.5)));
+        float sparkle = step(0.992, hash(floor(p*12.0)+floor(uTime*2.5))); // 527
         vec3 deep = vec3(0.02,0.22,0.58), lite = vec3(0.22,0.56,0.92);
-        vec3 col = mix(deep, lite, 0.3+0.45*n1+0.25*n2) + caustic*vec3(0.2,0.4,0.5) + sparkle*0.55;
+        vec3 col = mix(deep, lite, 0.3+0.45*n1+0.25*n2) + caustic*vec3(0.13,0.27,0.34) + sparkle*0.4; // 527
         float top = abs(vN.y) > 0.5 ? 1.0 : 0.82;
-        gl_FragColor = vec4(col*top, 0.70);
+        gl_FragColor = vec4(col*top, 0.78); // 527
       }` }) : null;
   const lavaMaterial = scene ? new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -1346,7 +1346,7 @@ export function createWorld(opts = {}) {
         float crust = smoothstep(0.62, 0.78, noise(p*2.2 + 7.0 - flow));
         vec3 molten = mix(vec3(0.58,0.13,0.0), vec3(0.88,0.38,0.04), n2);
         vec3 col = molten + crack*vec3(1.0,0.72,0.24)*0.85; // 162 toned-down glow
-        col = mix(col, vec3(0.16,0.07,0.05), crust*0.85); // crust patches
+        col = mix(col, vec3(0.24,0.10,0.06), crust*0.7); // 527 crust reads molten, not black blob
         float pulse = 0.92 + 0.08*sin(uTime*1.7 + n1*9.0);
         gl_FragColor = vec4(col*pulse, 0.94);
       }` }) : null;
