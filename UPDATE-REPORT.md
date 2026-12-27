@@ -1,3 +1,29 @@
+## 0.0.0.457 — quality overhaul CCXCII: readme-changelog-pointer truth
+
+- Probe-confirmed on 456
+  (probe457): the README top
+  declared `Version 0.0.0.456`
+  then jumped straight to
+  "What's new in 0.0.0.148"
+  with no pointer to where
+  149-456 are logged — the only
+  `UPDATE-REPORT` mention was
+  unlinked, deep in the 138
+  entry — while the JSON-LD
+  `releaseNotes` already points
+  at that file and its 149-456
+  entries are continuous.
+- "Batches since 0.0.0.148 are
+  logged in UPDATE-REPORT.md"
+  ships under the Version line
+  now, linked relatively so it
+  resolves on GitHub and Pages.
+- No Jade files touched
+  (README.md plus the usual
+  version anchors in
+  index.html/UPDATE-REPORT.md/
+  version.json).
+
 ## 0.0.0.456 — quality overhaul CCXCI: not-found-dcterms-rights truth
 
 - Probe-confirmed on 454
