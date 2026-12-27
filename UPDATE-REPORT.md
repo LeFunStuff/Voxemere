@@ -1,3 +1,17 @@
+## 0.0.0.299 — quality overhaul CXXXIV: heading truth
+
+- Probe-confirmed on 298: the only `h1` was the HUD
+  title, invisible in the menu and in landscape game;
+  the visible menu title was an `h2`, and Account,
+  skin catalogue, Help and the seven station dialogs
+  were `h3`, skipping a level under a heading nobody
+  can see (pause and death were already `h2`). The menu
+  title is the one `h1` now, the HUD title is styled
+  text, and sections/dialogs/stations are `h2`.
+  Selectors followed the tags and station heading size
+  is pinned to the old `h3` size; visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.298 — quality overhaul CXXXIII: reference truth
 
 - Probe-confirmed on 297 across menu, Settings,
