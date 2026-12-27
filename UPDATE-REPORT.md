@@ -1,3 +1,8 @@
+## 0.0.0.555 — remote held light
+
+Remote held light + station GUI probe: chest/enchant/anvil/grindstone/brewing/cartography panels probed at 390x844 and 844x390 — all fit, no overflowing controls, left alone. Held light was local-only, so a remote partner's torch/glow block/lava bucket lit nothing around them. Now one pooled point light follows the nearest remote bearer within 24 blocks (either hand, same colours/intensities/flicker as local; one light only for phone fragment cost, off in crowd mode, spectator/dead excluded). index.html shell only, no Jade files covered.
+cmd555 ALL PASS, guest join, zero errors, screenshots portrait+landscape eyeballed (night dark vs torch pool). Caveat headless proxy with simulated remotes, no phone/FPS/two-client claim — the extra point light is exactly what Azure's phone verdict should judge; Azure phone verdict pending (incl. 534 LOD), Jade late-join/reset still held, explosion-cap/op-model still Azure/Gold decisions.
+
 ## 0.0.0.554 — burning flames remote+local
 
 Burning flames: fire state was local-only (screen overlay), so a remote player standing in lava or on fire showed no flames at all, and your own third-person body never burned either (probe553: no burning key outbound, no flame inbound). Now burning rides the state packet and remotes render flickering cross-plane flames at the body (shared flame geometry/material, cleared on extinguish/death/spectator/range/leave); the local body burns in third person too. index.html shell only, no Jade files covered.
