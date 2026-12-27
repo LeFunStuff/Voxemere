@@ -1,3 +1,8 @@
+## 0.0.0.576 — chest latch reads from both sides
+
+Chest readability: probe576/576b plank floor+wall matching backgrounds portrait+landscape — fence gate, ladder and chest body/lid all read, held torch/apple/bread/cooked beef/carrot viewmodels read clearly, night torch glow pools warmly and underwater glow stays visible; no sign block exists in the registry (finding, not added). One defect: the chest latch and ender-chest eye were north-face only and pale, so a south approach showed a plain crate / plain purple block. Now a bigger dark-iron latch on both z faces of the chest and the glowing eye on both z faces of the ender chest (no facing metadata, so both faces carry it). js/world.js (Crimson slice) only, no Jade files covered.
+cmd576 ALL PASS, guest join, zero errors, chest south+north screenshots portrait+landscape eyeballed (latch/eye visible both sides). Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.575 — trapdoor reads against plank floor
 
 Trapdoor readability: probe575 plank floor with closed/open trapdoors portrait+landscape — the closed slab vanished into the floor (same planks tile and pre-573 door tints, pale ring), open trapdoors read fine. Now deeper-oak slab, much darker frame rails and a bigger dark-iron ring, mirroring the 573 door, so a closed trapdoor reads at phone distance. js/world.js (Crimson slice) only, no Jade files covered.
