@@ -1,3 +1,18 @@
+## 0.0.0.281 — quality overhaul CXVI: HUD meter truth
+
+- Probe-confirmed on 280: the selected-item name
+  flashed in a bare div (never announced, unlike the
+  action bar), mining progress was a bare fill bar
+  with no value, and air was emoji bubbles in a bare
+  div. The item name is a polite status now, the
+  crack bar is a progressbar reporting in 5% steps
+  (reset on stop, no per-frame AT spam), and air is
+  a meter reporting bubbles and seconds left,
+  resetting to full at the surface. Damage/fire
+  overlays are decorative and hidden from AT.
+  Visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.280 — quality overhaul CXV: fullscreen state truth
 
 - Probe-confirmed on 279: neither fullscreen button
