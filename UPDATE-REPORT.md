@@ -1,3 +1,23 @@
+## 0.0.0.408 — quality overhaul CCXLIII: ld-install-url truth
+
+- Probe-confirmed on 405 (probe406): the
+  manifest makes the game an installable
+  standalone web app (`display:
+  standalone`, scope/start_url `./`,
+  icons, screenshots, Play shortcut) and
+  the VideoGame JSON-LD declares
+  `url`/`@id`/`mainEntityOfPage` and the
+  offer URL as the plain live URL, but no
+  `installUrl` shipped, so a
+  structured-data reader asking where the
+  app is installed from found nothing even
+  though installing happens at that URL.
+- `installUrl` ships in the JSON-LD now,
+  the plain live URL matching
+  `@id`/`url`/canonical exactly.
+- No Jade files touched (index.html shell,
+  plus the usual version anchors).
+
 ## 0.0.0.407 — quality overhaul CCXLII: meta-keywords truth
 
 - Probe-confirmed on 405 (probe406): no
