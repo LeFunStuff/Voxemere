@@ -1,3 +1,47 @@
+## 0.0.0.460 — quality overhaul CCXCV: command-item-names truth
+
+- Probe-confirmed on 459 (probe460,
+  guest join, zero page errors):
+  `/give lever`, `oak_sapling`,
+  `sugar`, `brewing_stand`,
+  `redstone_repeater`,
+  `sticky_piston`,
+  `fermented_spider_eye` and
+  `/give 233` all answered "Unknown
+  block", `/clear sugar` "Unknown
+  item" and `/setblock ... sugar`
+  "Unknown block", while
+  `/give diamond` worked.
+- Block/item ids 208–240 (sapling,
+  lever, redstone lamp, stone
+  button, pressure plate, pistons,
+  repeater, slimeball and the
+  brewing items) exist in the help
+  panel, chat autocomplete and the
+  shell's name resolver, but the
+  command lookup table stopped at
+  207 and its numeric cap was 207,
+  so every command name lookup for
+  them failed.
+- Canonical names for 208–240 and
+  a 240 cap ship now; rotated/
+  powered variant ids (210, 212,
+  214, 217–219, 221–224, 226–232)
+  get the same honest guard as
+  rotated stairs/slabs instead of
+  "Unknown block", remote `/give`
+  excludes them too, and the
+  brewing items join the
+  `/setblock` item list.
+- Covered work: js/game.js is
+  Jade's slice — touched because
+  the defect is in its command
+  lookup table; announced to Jade
+  in Ember. Plus the usual version
+  anchors in index.html (7 incl
+  softwareVersion)/README.md/
+  UPDATE-REPORT.md/version.json.
+
 ## 0.0.0.459 — quality overhaul CCXCIV: og-alt-title truth
 
 - Probe-confirmed on 456
