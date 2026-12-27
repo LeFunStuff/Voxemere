@@ -1,3 +1,8 @@
+## 0.0.0.597 — cow hooves, glints, inner ears
+
+Probe596/cmd596 cow front portrait+landscape: patches, horns, muzzle and udder read, but beside the 594 pig and 596 sheep the cow's legs were plain pale pillars with no hooves, eyes small and glintless, ears plain. Now dark hoof bands, bigger eyes with glints and pink inner ears; pig branch untouched, behaviour unchanged. Chicken probed readable (comb/wattle/beak/wings/tail), left alone. index.html (Crimson shell) only, no Jade files covered.
+cmd597 ALL PASS, guest join, zero errors, cow/sheep/chicken screenshots portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.596 — sheep wool shading and face
 
 Probe596/596b cow/sheep/chicken detail parity portrait+landscape: chicken comb/beak/wings and cow patches/horns/udder read, but the sheep was one flat white blob — body, puffs and cap all one tone, tiny eyes, plain muzzle and legs. Now alternating wool tones with a shaded belly and lower side puffs (all hide when shorn), paler muzzle with nostrils, bigger eyes with glints, pink inner ears, woolly leg cuffs and dark hooves; behaviour unchanged. index.html (Crimson shell) only, no Jade files covered.
