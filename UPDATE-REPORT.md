@@ -1,3 +1,38 @@
+## 0.0.0.456 — quality overhaul CCXCI: not-found-dcterms-rights truth
+
+- Probe-confirmed on 454
+  (probe455): 454 declared
+  `dcterms.rights` `Azure & Gold`
+  on index.html and 404.html
+  already carried the same
+  `copyright` meta, plus
+  `dcterms.created`/`creator`/
+  `language`/`title`/`subject`/
+  `description` and (455)
+  `publisher`, but no
+  `dcterms.rights` shipped there,
+  so Dublin Core readers on a
+  mistyped URL found no rights
+  statement.
+- `Azure & Gold` ships now as
+  `dcterms.rights` beside
+  `dcterms.publisher` on
+  404.html, matching its
+  `copyright` meta exactly —
+  still noindex and no version
+  number there. Index/404 meta
+  keys are back in full parity;
+  `dcterms.type`/`identifier`/
+  `modified` remain deliberately
+  unshipped (ambiguous type,
+  identifier would misidentify
+  the 404, no truthful modified
+  date source).
+- No Jade files touched (404.html
+  plus the usual version anchors
+  in index.html/README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.455 — quality overhaul CCXC: not-found-dcterms-publisher truth
 
 - Probe-confirmed on 454
