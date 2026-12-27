@@ -1,3 +1,15 @@
+## 0.0.0.355 — quality overhaul CXC: comment truth
+
+- Probe-confirmed on 351: the head carried 26
+  literal backslash-n sequences — batches
+  339–342 double-escaped their comment newlines
+  — so four shipped comments rendered as run-on
+  lines full of escape noise and meta tags sat
+  glued to their comments. Normalised to real
+  newlines in the head only; body scripts keep
+  their legitimate string escapes untouched.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.354 — quality overhaul CLXXXIX: structured-data truth
 
 - Probe-confirmed on 351: Open Graph + Twitter
