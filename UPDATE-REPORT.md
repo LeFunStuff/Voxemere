@@ -1,3 +1,18 @@
+## 0.0.0.280 — quality overhaul CXV: fullscreen state truth
+
+- Probe-confirmed on 279: neither fullscreen button
+  reflected state — no aria-pressed on either, the
+  HUD button only ever said "Toggle fullscreen", the
+  menu button never said "Exit", and leaving via Esc
+  or browser UI changed nothing either button
+  announced. Both buttons now sync pressed state and
+  Enter/Exit naming from the live fullscreen element
+  on toggle, fullscreenchange and init; the failure
+  label also restores from live state instead of a
+  captured label that could overwrite a successful
+  retry. Toggle behaviour unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.279 — quality overhaul CXIV: crafting truth
 
 - Probe-confirmed on 278: craft buttons announced
