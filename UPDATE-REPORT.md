@@ -1,3 +1,15 @@
+## 0.0.0.338 — quality overhaul CLXXIII: theme-media truth
+
+- Probe-confirmed on 337: a single unmediated
+  `theme-color` `#79b5e8` applied in every colour
+  scheme, while `color-scheme` is `dark` and the
+  manifest background is `#12263a`, so browser
+  chrome around the dark UI stayed bright sky
+  blue. Split by `prefers-color-scheme` now:
+  light keeps the sky, dark matches the manifest
+  background.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.337 — quality overhaul CLXXII: manifest-lang truth
 
 - Probe-confirmed on 336: the manifest declared
