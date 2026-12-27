@@ -2158,6 +2158,59 @@ export function createWorld(opts = {}) {
             }
             continue;
           }
+          if (b === 157 || b === 159) { // anvil / grindstone detail
+            // (584: probe584 close-ups portrait+landscape -- both were
+            // the generic shape mesher's single tint: anvil a bedrock-
+            // grid T with no iron sheen or horn, grindstone a plain
+            // grey slab with barely-visible supports, no wheel/axle.
+            // Now anvil has a pale iron top plate, stepped horn, dark
+            // waist and base; grindstone has plank supports, a rimmed
+            // stone wheel, iron axle and crank handle)
+            const stBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
+              const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            if (b === 157) { // anvil
+              stBox(0.14, 0, 0.26, 0.86, 0.18, 0.74, 11, 0.52, 0.56, 0.62);      // base
+              stBox(0.24, 0.18, 0.34, 0.76, 0.30, 0.66, 11, 0.42, 0.46, 0.52);   // foot
+              stBox(0.34, 0.30, 0.40, 0.66, 0.62, 0.60, 11, 0.38, 0.42, 0.48);   // waist
+              stBox(0.06, 0.62, 0.24, 0.94, 0.92, 0.76, 11, 0.78, 0.84, 0.92);   // top plate
+              stBox(0.06, 0.92, 0.24, 0.94, 1.0, 0.76, 11, 1.02, 1.08, 1.16);    // polished face
+              stBox(0.94, 0.68, 0.34, 1.0, 0.88, 0.66, 11, 0.68, 0.74, 0.82);    // horn step
+              stBox(0.0, 0.66, 0.30, 0.06, 0.90, 0.70, 11, 0.60, 0.66, 0.74);     // heel
+            } else { // grindstone
+              stBox(0.04, 0, 0.14, 0.18, 0.58, 0.86, 6, 1.05, 0.82, 0.55);       // support W
+              stBox(0.82, 0, 0.14, 0.96, 0.58, 0.86, 6, 1.05, 0.82, 0.55);       // support E
+              stBox(0.04, 0.50, 0.14, 0.18, 0.62, 0.86, 6, 0.78, 0.58, 0.36);    // support caps
+              stBox(0.82, 0.50, 0.14, 0.96, 0.62, 0.86, 6, 0.78, 0.58, 0.36);
+              stBox(0.24, 0.30, 0.30, 0.76, 0.94, 0.70, 3, 1.02, 1.02, 1.05);    // stone wheel
+              stBox(0.24, 0.30, 0.26, 0.76, 0.42, 0.74, 3, 0.62, 0.62, 0.66);    // wheel rim low
+              stBox(0.24, 0.82, 0.26, 0.76, 0.94, 0.74, 3, 0.62, 0.62, 0.66);    // wheel rim high
+              stBox(0.02, 0.56, 0.44, 0.98, 0.68, 0.56, 11, 0.34, 0.34, 0.38);   // iron axle
+              stBox(0.96, 0.68, 0.46, 1.0, 0.92, 0.54, 6, 0.85, 0.64, 0.40);     // crank arm
+              stBox(0.92, 0.88, 0.42, 1.0, 0.98, 0.58, 6, 1.10, 0.86, 0.56);     // crank handle
+            }
+            continue;
+          }
           if (b === 234) { // brewing stand: cobble base, blaze rod,
             // iron arms, three hanging potion bottles (582: probe582
             // close-ups south/north/east/top -- the generic shape
