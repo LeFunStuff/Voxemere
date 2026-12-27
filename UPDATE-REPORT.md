@@ -1,3 +1,20 @@
+## 0.0.0.286 — quality overhaul CXXI: dial, map and locator truth
+
+- Probe-confirmed on 285: the compass/clock/recovery dial,
+  the held map and the player locator bar were all
+  `aria-hidden` despite carrying real information — spawn
+  or last-death distance, time-of-day phase, map size and
+  centre, partner dots with name/distance in a title only.
+  All three are labelled images now, updated only when the
+  spoken value changes: the dial names its target, distance
+  and relative direction (ahead/right/behind/left, 8-wind)
+  or the clock phase in words; the map names its size,
+  centre and off-map state; the locator names each partner
+  with distance and direction. Visual faces, labels and
+  dots are hidden from AT so nothing is read twice.
+  Visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.285 — quality overhaul CXX: overlay announcement truth
 
 - Probe-confirmed on 284: three overlays appeared
