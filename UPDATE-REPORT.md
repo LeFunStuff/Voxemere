@@ -1,3 +1,123 @@
+## 0.0.0.510 — quality overhaul CCCXLV: command forms IV
+
+- Probe-confirmed on 509
+  (probe510: guest plus
+  injected Spammy/Goldy
+  remotes at 390x844; real
+  submits for scoreboard,
+  team, tag, execute, data
+  and attribute): extra
+  words were silently
+  dropped by /tag add|remove|
+  list and /team add (a
+  display name), remove,
+  join, leave and modify
+  color; they refuse now.
+  /team list <name> dropped
+  the name, so listing a
+  nonexistent team listed
+  every team; a named team
+  lists only itself and an
+  unknown name refuses.
+  /team empty works (online
+  members removed; offline
+  members keep the name
+  until they leave, as with
+  team remove), and team
+  modify options other than
+  color (friendlyFire,
+  prefix, displayName…)
+  say they are not supported
+  instead of a bare usage
+  wall.
+- /scoreboard players
+  operation works with all
+  Minecraft operators
+  (= += -= *= /= %= < > ><,
+  divide/modulo by zero and
+  a missing source score
+  refuse without changing
+  anything, swap needs one
+  target); reset with no
+  objective resets all
+  scores; enable (trigger
+  objectives) and objectives
+  modify (displayname/
+  rendertype) say they are
+  not supported. A remote
+  score effect for a
+  non-dummy, non-health
+  criterion (deathCount…)
+  was silently dropped on
+  the receiving client
+  though local set worked;
+  it applies now.
+- /execute if|unless score
+  matches/comparison, entity
+  and block conditions work,
+  as do store result|success
+  score and bare
+  /execute run, chained with
+  as|at. A failed condition
+  runs nothing and stores
+  success 0; store result
+  takes a numeric answer
+  (score get, xp query) or
+  1 for a command that ran
+  (commands here return no
+  numeric result — a
+  documented simplification).
+  in/positioned/anchored/
+  facing and if data/
+  predicate still refuse
+  honestly.
+- /data and /attribute were
+  unknown commands. /data
+  get entity (Pos, Health,
+  Tags, foodLevel, XpLevel,
+  playerGameType, or a
+  summary) and /data get
+  block report real known
+  values; merge/modify/
+  remove and storage refuse
+  (no NBT store, nothing
+  changed). /attribute get
+  reports generic.max_health
+  and generic.movement_speed
+  (walk speed, no modifiers);
+  base set/modifier refuse.
+  Autocomplete covers the
+  new forms (execute used to
+  suggest selectors first).
+- Jade files touched, covered:
+  js/game.js (scoreboard/
+  team/tag/execute/data/
+  attribute) and the
+  index.html shell
+  (autocomplete), plus the
+  usual version anchors.
+  Headless cmd510 ALL PASS
+  at 390x844 (operation/
+  reset-all, tag/team truth,
+  team list/empty, execute
+  conditions/store, data/
+  attribute reads and write
+  refusals, guest join, zero
+  page errors). Caveats:
+  headless SwiftShader/fake
+  Supabase only; no NBT or
+  attribute store, team
+  empty/display names and
+  execute context modifiers
+  unsupported as above; no
+  phone FPS/feel/sync claim.
+  Live Supabase/no-referrer,
+  live 404, installed-app
+  handle_links and Azure/Gold
+  phone verdicts plus the
+  two-client check remain
+  open — update together.
+
 ## 0.0.0.509 — quality overhaul CCCXLIV: command forms III
 
 - Probe-confirmed on 508
