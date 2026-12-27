@@ -1,3 +1,70 @@
+## 0.0.0.511 — quality overhaul CCCXLVI: command forms V
+
+- Probe-confirmed on 510
+  (probe511: guest plus
+  injected Spammy/Goldy
+  remotes at 390x844; real
+  submits for kill, clear,
+  replaceitem, item, loot,
+  advancement, recipe,
+  forceload and
+  spreadplayers): extra
+  words were silently
+  dropped by /kill and
+  /clear ("/kill Spammy
+  extra" killed, "/clear
+  @s stone 1 extra"
+  cleared); they refuse
+  now, and item components
+  in /clear say so instead
+  of "unknown item".
+- /item replace entity and
+  the legacy /replaceitem
+  entity form work:
+  weapon.mainhand (the
+  selected hotbar slot),
+  weapon.offhand,
+  armor.head|chest|legs|
+  feet (matching piece
+  only), hotbar.0-8 and
+  inventory.0-26, with a
+  count capped at the
+  stack max; air clears
+  the slot. Remote targets
+  get a validated
+  replace-slot effect.
+  Block/container slots,
+  /item modify and the
+  from-entity copy refuse
+  honestly (no container
+  addressing or
+  item-modifier store).
+- /spreadplayers works:
+  random points within
+  maxRange of the centre,
+  at least spreadDistance
+  apart (best effort;
+  respectTeams exempts
+  same-team pairs), landed
+  on validated ground like
+  /tp. spreadDistance at
+  or over maxRange refuses.
+- /loot, /advancement,
+  /recipe and /forceload
+  were unknown commands;
+  well-formed forms now
+  refuse honestly (no loot
+  tables, no advancements,
+  recipes always unlocked,
+  chunks stream around
+  players so nothing can
+  be pinned) and malformed
+  forms get usage.
+  Autocomplete and /help
+  cover all seven forms,
+  and /clear completes item
+  names as well as targets.
+
 ## 0.0.0.510 — quality overhaul CCCXLV: command forms IV
 
 - Probe-confirmed on 509
