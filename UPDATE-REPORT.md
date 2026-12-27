@@ -1,3 +1,20 @@
+## 0.0.0.438 — quality overhaul CCLXXIII: ld-date-created truth
+
+- Probe-confirmed on 437 (probe438):
+  the VideoGame JSON-LD declares
+  `datePublished` 2026-12-24 (435)
+  but no `dateCreated`, so a
+  structured-data reader asking when
+  the game was created found
+  nothing.
+- `dateCreated` ships now beside
+  `datePublished`, same day: the
+  repo was created 2026-12-24
+  (GitHub `created_at`).
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.437 — quality overhaul CCLXXII: ld-discussion-url truth
 
 - Probe-confirmed on 434 (probe435):
