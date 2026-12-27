@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Voxemere — a tiny Alpha-style browser voxel world by Azure &amp; Gold. Play solo or as a guest, no account needed.">
 <meta name="theme-color" content="#79b5e8">
-<title>Voxemere 0.0.0.303</title>
+<title>Voxemere 0.0.0.304</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1933,7 +1933,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.303</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.304</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · 1–9 hotbar · V camera · F swap hands · Q drop · hold C zoom · Enter/T chat (/ command) · H help</div>
@@ -2017,7 +2017,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.303</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.304</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2115,7 +2115,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.303</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.304</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2163,7 +2163,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.303';
+<script>window.__VOX_VERSION='0.0.0.304';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2206,7 +2206,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.303';
+const VOXEMERE_VERSION = '0.0.0.304';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -21271,6 +21271,12 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
     // so Esc closes chat first — the visible top layer.
     else if(document.body.classList.contains('chat-open'))document.body.classList.remove('chat-open');
     else if(document.body.classList.contains('settings-open'))document.body.classList.remove('settings-open');
+    // 304: Esc in a non-empty inventory search clears
+    // the query first; only a second Esc closes.
+    else if(document.activeElement===$('inv-search')
+        &&$('inv-search').value){ const s304=$('inv-search');
+      s304.value=''; s304.dispatchEvent(new Event('input',
+        {bubbles:true})); }
     else if(!$('inventory-panel')?.classList.contains('hidden'))$('inventory-close')?.click();
     else return;
     e.preventDefault();e.stopPropagation();
@@ -21810,6 +21816,34 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
         else el.removeAttribute('aria-invalid'); }
     }).observe(status303,{childList:true,
       characterData:true,subtree:true}); }
+  // 304: inventory search told no truth — probe on 303:
+  // typing a query dimmed non-matches and showed
+  // "No matches for ..." in the hint line, but that
+  // line is no live region and the search field names
+  // no description, so AT heard nothing change; and
+  // Esc in the search field closed the whole inventory
+  // (query still set on reopen) instead of clearing
+  // the query first, unlike every layered Esc in the
+  // shell (212). Match counts are mirrored into a
+  // polite status the search field describes, and Esc
+  // clears a non-empty query before it can close.
+  { const search304=$('inv-search'), hint304=$('inv-hint');
+    if(search304&&hint304){
+      const status304=document.createElement('span');
+      status304.id='inv-search-status';
+      status304.setAttribute('role','status');
+      status304.setAttribute('aria-live','polite');
+      status304.style.cssText='position:absolute;width:1px;'
+        +'height:1px;overflow:hidden;clip:rect(0 0 0 0);'
+        +'white-space:nowrap';
+      hint304.after(status304);
+      search304.setAttribute('aria-describedby',
+        'inv-search-status');
+      const sync304=()=>{ const q=search304.value.trim();
+        status304.textContent=q?hint304.textContent:''; };
+      new MutationObserver(sync304).observe(hint304,
+        {childList:true,characterData:true,subtree:true});
+      search304.addEventListener('input',sync304); } }
   window.VoxClose={toggleHelp};
 }
 </script>
