@@ -1,3 +1,16 @@
+## 0.0.0.269 — quality overhaul CIV: catalogue state truth
+
+- Probe-confirmed on 265: the Avatar button gave no sign
+  it opens a dialog or whether the skin catalogue was
+  open (no aria-haspopup/aria-expanded), and the Custom
+  skin card was the one card without aria-pressed, so a
+  chosen custom skin announced like an unchosen one. The
+  button now advertises the dialog and its expanded state
+  follows open and every close path (Done, ✕, Esc all
+  route through Done), and the Custom card carries
+  pressed state like the 25 preset cards.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.268 — quality overhaul CIII: XP meter truth
 
 - Probe-confirmed on 265: the XP bar was a bare div —
