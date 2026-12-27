@@ -28,6 +28,19 @@
      from a mistyped URL named the shortcut from
      the title "Voxemere — page not found" instead
      of Voxemere. Both names ship here now. -->
+<!-- 392: not-found-capable truth — probe391
+     on 390: index.html declares the capable
+     metas and apple status-bar style, and
+     this page ships the app names, icons and
+     manifest (385-391), but none of the
+     capable metas, so a home-screen save
+     from a mistyped URL still opened in
+     browser chrome with a default status bar
+     on iOS instead of standalone. Matching
+     index.html now. -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Voxemere">
 <meta name="application-name" content="Voxemere">
 <!-- 391: not-found-manifest truth — probe391
