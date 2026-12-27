@@ -2138,7 +2138,7 @@ export function createWorld(opts = {}) {
               return n >= 77 && n <= 79 || (n >= 101 && n <= 104) || !!(n && BLOCKS[n] && BLOCKS[n].solid);
             };
             const tCol = 6 % 4, tRow = Math.floor(6 / 4); // planks tile
-            const box = (x0, y0, z0, x1, y1, z1) => {
+            const box = (x0, y0, z0, x1, y1, z1, tr = 1.08, tg = 0.94, tb = 0.74) => {
               for (const face of FACES) {
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
@@ -2152,8 +2152,8 @@ export function createWorld(opts = {}) {
                   const v = face.dir[1] !== 0 ? c[2] : c[1];
                   uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
                   uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
-                  colours[vi] = face.shade * 1.08; colours[vi + 1] = face.shade * 0.94;
-                  colours[vi + 2] = face.shade * 0.74;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
                   vCount++;
                 }
                 indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
@@ -2192,8 +2192,13 @@ export function createWorld(opts = {}) {
               }
               // centre stile on the closed gate
               if (!open) {
-                if (spanX) box(0.4375, 0.34, 0.4375, 0.5625, 0.90, 0.5625);
-                else box(0.4375, 0.34, 0.4375, 0.5625, 0.90, 0.5625);
+                box(0.4375, 0.34, 0.4375, 0.5625, 0.90, 0.5625);
+                // 577 dark iron latch proud of both faces: probe576
+                // closed gate was indistinguishable from the fence
+                // line against a plank wall; open gate already reads
+                // as a gap, so latch only on the closed gate
+                if (spanX) box(0.42, 0.52, 0.40, 0.58, 0.82, 0.60, 0.30, 0.30, 0.34);
+                else box(0.40, 0.52, 0.42, 0.60, 0.82, 0.58, 0.30, 0.30, 0.34);
               }
             }
             continue;
