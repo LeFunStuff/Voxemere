@@ -1,3 +1,24 @@
+## 0.0.0.449 — quality overhaul CCLXXXIV: dcterms-subject truth
+
+- Probe-confirmed on 447 (probe448):
+  the `keywords` meta and the
+  VideoGame JSON-LD `keywords`
+  both declare voxel, browser
+  game, sandbox, multiplayer,
+  guest, and `dcterms.created`/
+  `creator`/`language`/`title`
+  opened the Dublin Core set
+  (441-448), but no
+  `dcterms.subject` meta, so Dublin
+  Core readers found no subject
+  terms at all.
+- `dcterms.subject` ships now
+  beside `dcterms.title`, matching
+  the keywords meta exactly.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.448 — quality overhaul CCLXXXIII: not-found-dcterms-title truth
 
 - Probe-confirmed on 447 (probe448):
