@@ -1,3 +1,29 @@
+## 0.0.0.493 — quality overhaul CCCXXVIII: account-focus truth
+
+- Probe-confirmed on 491
+  (probe492): collapsing
+  the account panel dropped
+  keyboard focus to the body
+  (the focused close button
+  hid with the panel), and
+  reopening dropped it again
+  (the reopen pill hid), so
+  Tab restarted from the top
+  of the menu both ways. The
+  catalogue was clean both
+  ways since 291 — opening
+  focuses its close, Esc and
+  Done return focus to the
+  avatar button — left alone.
+- Account close and reopen
+  hand focus to each other
+  now, like the catalogue,
+  Settings and Help dialogs
+  already do. No Jade files
+  touched (index.html shell
+  plus the usual version
+  anchors).
+
 ## 0.0.0.492 — quality overhaul CCCXXVII: offline-pill-layer truth
 
 - Probe-confirmed on 491
