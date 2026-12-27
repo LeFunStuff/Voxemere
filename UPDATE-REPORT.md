@@ -1,3 +1,26 @@
+## 0.0.0.450 — quality overhaul CCLXXXV: not-found-dcterms-subject truth
+
+- Probe-confirmed on 447 (probe448):
+  449 declared `dcterms.subject`
+  on index.html and 404.html
+  matched it on the `keywords`
+  meta (voxel, browser game,
+  sandbox, multiplayer, guest) and
+  `dcterms.created`/`creator`/
+  `language`/`title`, but no
+  `dcterms.subject` shipped there,
+  so Dublin Core readers on a
+  mistyped URL found no subject
+  terms.
+- The same subject ships now
+  beside `dcterms.title` on
+  404.html, still noindex and no
+  version number there.
+- No Jade files touched (404.html
+  plus the usual version anchors
+  in index.html/README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.449 — quality overhaul CCLXXXIV: dcterms-subject truth
 
 - Probe-confirmed on 447 (probe448):
