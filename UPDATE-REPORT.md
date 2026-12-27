@@ -1,3 +1,18 @@
+## 0.0.0.399 — quality overhaul CCXXXIV: ld-id truth
+
+- Probe-confirmed on 396 (probe397 audit):
+  the VideoGame JSON-LD (354-390) declares
+  `url` (canonical-matching), `sameAs`,
+  publisher and offers, but no `@id`, so
+  the structured node itself was anonymous
+  and a graph reader merging mentions of
+  the game had no stable identifier to
+  join on.
+- `@id` ships now as the plain live URL,
+  matching `url` and the canonical exactly.
+- No Jade files touched (index.html shell,
+  plus the usual version anchors).
+
 ## 0.0.0.398 — quality overhaul CCXXXIII: shortcut-icon truth
 
 - Probe-confirmed on 396 (probe397 audit):
