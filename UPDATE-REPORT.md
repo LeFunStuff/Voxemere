@@ -1,3 +1,76 @@
+## 0.0.0.497 — quality overhaul CCCXXXII: hud-overlap/auth-tap/panel-keyboard truth
+
+- Probe-confirmed on 496
+  (probe497/497b/497c,
+  844x390 + 844x240 +
+  568x320 + 390x844 +
+  320x568 + 390x500 +
+  844x200, guest join, zero
+  page errors): the fixed
+  auth-status text sat over
+  the Guest button centre at
+  844x240 — a real centre tap
+  stayed in the menu — and at
+  390x500 keyboard-height
+  portrait. Status text is
+  never interactive now (taps
+  pass through), and in short
+  landscape it drops to the
+  bottom edge, clear of the
+  Guest label.
+- The scoreboard sidebar
+  (right-centre, z40) covered
+  the effect-chip column
+  (right, top 152, z29)
+  whenever both were up —
+  even one chip at 844x390,
+  five chips at nearly every
+  probed size. With effects
+  up the board shifts left of
+  the chips in landscape and
+  below them in portrait
+  (where left would cover the
+  crosshair); no effects,
+  unchanged.
+- Sprint was untappable in
+  short landscape: at 844x240
+  it sat under the Online
+  pill (z35 over z20) and its
+  centre hit the pill's close
+  button. It joins the
+  crouch/jump row at very
+  short heights.
+- Armour/air were clipped at
+  the portrait edges: hearts/
+  hunger got a 6px edge margin
+  in 166, armour/air kept the
+  centred formula, so armour
+  sat at left 0 (first shield
+  half-cut at 390x844, -3 at
+  320x568) and air flush
+  right. Same margin and
+  width cap now.
+- Station panels clipped
+  their input at keyboard
+  height: centre-placed, the
+  anvil name input sat
+  164-208 in an 844x200
+  viewport, bottom cut off.
+  Cards top-align at short
+  heights so title/held/input
+  show first.
+- Probed clean / left alone:
+  crosshair under inventory/
+  chat/help/anvil (panels
+  cover it), scoreboard under
+  those panels, XP bar width
+  (340 design), menu/settings
+  scroll at small heights,
+  death layer, chat toast
+  zone. No Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.496 — quality overhaul CCCXXXI: hud-meters/loading-focus/map-clip truth
 
 - Probe-confirmed on 495
