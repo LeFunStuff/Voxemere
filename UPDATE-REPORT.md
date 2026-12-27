@@ -1,3 +1,25 @@
+## 0.0.0.414 — quality overhaul CCXLIX: not-found-card truth
+
+- Probe-confirmed on 411 (probe412):
+  `index.html` ships the twitter card
+  set (308-348: card, url, title,
+  description, image, alt) and 412/413
+  gave the branded 404 page the full
+  Open Graph set, but no `twitter:` meta
+  shipped there, so card surfaces that
+  read `twitter:` first previewed a
+  shared mistyped URL without the
+  declared large-image card.
+- The same card set ships on `404.html`
+  now: title and description truthful
+  to the not-found page, card, URL,
+  image and alt matching `index.html`.
+  The page stays `noindex` with no
+  version number, so bumps still never
+  need to touch it for version reasons.
+- No Jade files touched (404.html shell,
+  plus the usual version anchors).
+
 ## 0.0.0.413 — quality overhaul CCXLVIII: not-found-share-image truth
 
 - Probe-confirmed on 411 (probe412):
