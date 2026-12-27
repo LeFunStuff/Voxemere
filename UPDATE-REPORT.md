@@ -1,3 +1,75 @@
+## 0.0.0.502 — quality overhaul CCCXXXVII: long-text truth
+
+- Probe-confirmed on 501
+  (probe502/502b: a sword
+  renamed to the 40-character
+  anvil maximum, held label
+  and inventory tooltip by
+  focus and hover, all six
+  villager professions at
+  Master including a librarian
+  Mending/Unbreaking book,
+  a 60-character /title,
+  a whisper-length kill-feed
+  item, the online panel with
+  15 and 30 long names, and
+  the anvil panel): the
+  held-item label had no cap,
+  so the renamed sword made
+  it 566px wide — running
+  from -88 to 478 at 390x844,
+  both ends of the name
+  off-screen. It caps at the
+  viewport and ellipsises now.
+- The inventory tooltip was
+  the same story: 537px wide,
+  right edge at 584 on a
+  390px screen, because the
+  positioning clamp assumed a
+  roughly 134px tooltip. It
+  caps, wraps, and the clamp
+  measures the real tooltip
+  size on both axes.
+- The kill feed had no cap
+  either: one whisper-length
+  item was 1168px wide with
+  its left edge at -788,
+  covering the top of the
+  screen. Feed items cap and
+  wrap now. (There is no boss
+  bar or advancement toast;
+  the feed and /title are the
+  toast-like surfaces.)
+- /title shrink-wrapped to
+  the right half of the
+  screen, so 60 characters
+  became a tall 195x324
+  column at 390 wide instead
+  of using its own 92vw cap.
+  And the anvil panel's
+  "Holding:" line overflowed
+  its card with a 40-char
+  name (534 vs 267px at 320
+  wide), clipped at the edge;
+  station panel text wraps
+  anywhere now.
+- Probed clean: villager
+  trades for every profession
+  at 390, 320 and 844 wide
+  (buttons wrap, the stock
+  span stays inside, the card
+  stays on-screen, longest
+  librarian book trade
+  included) and the online
+  panel with 15 and 30
+  24-char names plus health,
+  score and ping (names
+  ellipsise, the panel
+  scrolls, on-screen).
+  No Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.501 — quality overhaul CCCXXXVI: overflow truth
 
 - Probe-confirmed on 500
