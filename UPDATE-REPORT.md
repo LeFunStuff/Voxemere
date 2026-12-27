@@ -1,3 +1,19 @@
+## 0.0.0.316 — quality overhaul CLI: handshake truth
+
+- Probe-confirmed on 315: the only links in `head`
+  were the icon and canonical, yet the game cannot
+  start until three.js (module, CORS) and
+  supabase-js (classic script) arrive from
+  cdn.jsdelivr.net, and multiplayer then talks to
+  the Supabase origin — each paying a serial
+  DNS+TCP+TLS handshake only after the parser
+  reached it, on the phone connection this game is
+  played over. Both origins are preconnected now
+  (jsdelivr in both credential modes, matching the
+  module and classic loads), so the handshakes run
+  alongside the HTML instead of after it.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.315 — quality overhaul CL: inflation truth
 
 - Probe-confirmed on 314: computed `text-size-adjust`
