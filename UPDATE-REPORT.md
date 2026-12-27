@@ -1,3 +1,8 @@
+## 0.0.0.612 — portrait bossbars clear the right HUD column
+
+Probe612 death/respawn + effects HUD worst case (all 9 effects infinite, 4 long-name bossbars, sidebar) and enchant/anvil/brew worst cases portrait+landscape under that HUD: enchanting (book, 15/15 shelves), anvil (renamed multi-enchant sword + six named books) and brewing (all 11 bottle types + ingredients, Brew/Extend/Enhance tabs 11/7/7) all fit both orientations with no off-screen buttons; death screen fit both orientations, effects cleared on death, and a real Respawn tap revived at spawn. But portrait bossbars (80vw centred) sat over the collapsed Online pill and half-hid the first effect chip (Speed) behind the fourth bar. Narrow portrait bossbars now left-align at calc(100vw - 144px) wide, clear of the right HUD column; long names already ellipsised. index.html (Crimson shell) only, no Jade files covered.
+cmd612 ALL PASS, guest join, zero errors, effects/bossbar/enchant/anvil/brew/death/respawn screenshots portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone door/FPS verdict pending, Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.611 — online panel fits landscape
 
 Probe611 online-panel/locator/bossbar/sidebar worst case (16 online, long names): expanded online panel in short landscape scrolled 263px in a 129px panel — 7 of 16 visible under the 46dvh cap, no scrollbar on touch; portrait fit. Two-column list with a taller cap in short landscape fits all 16. Locator bar with 15 remote dots, bossbars and scoreboard sidebar probed clean the same run. index.html (Crimson shell) only, no Jade files covered.
