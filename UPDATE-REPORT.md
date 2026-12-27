@@ -1,3 +1,16 @@
+## 0.0.0.372 — quality overhaul CCVII: ld-publisher truth
+
+- Probe-confirmed on 369 (probe370): the
+  `VideoGame` JSON-LD declares Azure and
+  Gold as author Persons and the public
+  repo as `sameAs`, but no `publisher`, so
+  a structured-data reader had no declared
+  publishing organisation even though the
+  game ships from the LeFunStuff org.
+  Declared now (`github.com/LeFunStuff`,
+  the already-public org).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.371 — quality overhaul CCVI: robots-preview truth
 
 - Probe-confirmed on 369 (probe370): the
