@@ -1,3 +1,29 @@
+## 0.0.0.494 — quality overhaul CCCXXIX: blockname-death truth
+
+- Probe-confirmed on 491
+  (probe492): the block name
+  at z-index 139 (over panels
+  since 485) still showed
+  over the death screen — at
+  844x390 its line (267-298)
+  overlapped the lower
+  Respawn button (218-271),
+  the same cover the action
+  bar lost in 490 and the
+  hint in 487. Selecting a
+  hotbar slot then dying
+  within its 1.2s flash put
+  the item name over
+  Respawn. Portrait was
+  clear, and over panels the
+  name is the announcement
+  itself (485), unchanged.
+- The block name hides while
+  dead now, like the action
+  bar. No Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.493 — quality overhaul CCCXXVIII: account-focus truth
 
 - Probe-confirmed on 491
