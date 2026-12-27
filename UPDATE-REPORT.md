@@ -1,3 +1,37 @@
+## 0.0.0.464 — quality overhaul CCXCIX: hud-contrast truth
+
+- Probe-confirmed on 463
+  (probe464, guest join, day):
+  white HUD text over bright
+  terrain (snow proxy) sat under
+  4.5:1 — chat log on
+  rgba(0,0,0,.45) measured
+  3.54:1, online panel on .5
+  4.19:1, scoreboard on .45,
+  help/chat buttons on .45
+  2.97:1, pause/players on .48,
+  FPS meter on .55 4.08:1.
+- The XP level number (green,
+  1.19:1 vs snow) and the
+  compass/map labels (white,
+  1.07:1) had no backing at
+  all, text shadow only.
+- Backing is .68-.72 now, the
+  range effects chips and open
+  chat already used, with pills
+  behind the XP number and the
+  dial/map labels. Hint, block
+  name, action bar, kill feed
+  and effects already measured
+  5:1 or better and are
+  untouched; the in-game title
+  is hidden, not a contrast
+  surface.
+- No Jade files touched
+  (index.html plus the usual
+  version anchors in README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.463 — quality overhaul CCXCVIII: seed-epoch truth
 
 - Probe-confirmed on 462
