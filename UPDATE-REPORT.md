@@ -1,3 +1,16 @@
+## 0.0.0.354 — quality overhaul CLXXXIX: structured-data truth
+
+- Probe-confirmed on 351: Open Graph + Twitter
+  card are complete (308–351) but no JSON-LD
+  shipped, so search engines had no
+  machine-readable statement that this is a free
+  browser game (name, plain live URL, en-GB,
+  authors, price 0) and had to infer it from the
+  share metas alone. A truthful `VideoGame`
+  JSON-LD block ships now, reusing the declared
+  description and `og.png`.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.353 — quality overhaul CLXXXVIII: monochrome truth
 
 - Probe-confirmed on 351: the manifest icons
