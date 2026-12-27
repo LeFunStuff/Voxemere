@@ -1,3 +1,23 @@
+## 0.0.0.395 — quality overhaul CCXXX: not-found-tile truth
+
+- Probe-confirmed on 393 (probe394 audit):
+  index.html declares the msapplication
+  tile trio (346: `TileColor #12263a`,
+  `TileImage icon-192.png`, `config none`)
+  and 404.html ships the app names, capable
+  metas, manifest and every icon
+  (385-394), but no tile metas, so pinning
+  a mistyped URL to a Windows start screen
+  or taskbar got a default-coloured tile
+  with no declared image while the game
+  page pins branded.
+- The trio ships on the 404 now, TileImage
+  absolute like its other icons so any
+  serving depth works. Still no version
+  number in 404.html.
+- No Jade files touched (404.html shell
+  only, plus the usual version anchors).
+
 ## 0.0.0.394 — quality overhaul CCXXIX: not-found-svg truth
 
 - Probe-confirmed on 393 (probe394 audit):
