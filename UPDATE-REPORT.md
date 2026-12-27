@@ -1,3 +1,8 @@
+## 0.0.0.581 — cartography table sides carry the map
+
+Station south-approach probe: probe581 full station row (crafting/furnace/chest/barrel/ender/enchanting/bookshelf/anvil/grindstone/cartography/brewing) from south and north, portrait+landscape — every station read from both approaches except cartography, a plain plank box from the side with the map only on top. Now parchment map panels (land, river, red pin, matching the top) sit on all four sides. js/world.js (Crimson slice) only, no Jade files covered.
+cmd581 ALL PASS, guest join, zero errors, station-row screenshots south+north portrait+landscape eyeballed (map panels visible both approaches). Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.580 — mossy/cracked bricks keep their bricks
 
 Mossy/cracked stone-brick readability: probe580 embedded in a stone-brick wall portrait+landscape — both read as flat green/dark washes with the brick pattern lost (whole-face tint, same defect as the pre-579 ores); stairs and slabs of every material probed readable, left alone. Now the stone-brick tile stays as the body and hashed moss patches / long thin dark crack flecks sit proud of the sides and top, pattern varying per position. js/world.js (Crimson slice) only, no Jade files covered.
