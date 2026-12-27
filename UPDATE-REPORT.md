@@ -1,3 +1,98 @@
+## 0.0.0.518 — quality overhaul CCCLIII: hand/fluid/DB border, live bossbar names
+
+- Probe-confirmed on 517
+  (probe518/518b: guest
+  alive, real hand
+  place/mine, zero page
+  errors). Clean: the
+  player and /tp clamp at
+  the border, inside hand
+  controls, plain bossbar
+  names.
+- Hand edits respect the
+  world border: mining a
+  block outside a 32-wide
+  border, placing on top
+  of an outside block and
+  pouring a bucket outside
+  all landed while the
+  player is clamped
+  inside. Local
+  setBlock/fill/block
+  batches built outside
+  too. Every persisted
+  edit source refuses or
+  clips outside now;
+  mining outside drops
+  nothing, support pop-offs
+  drop only on a real
+  clear, pistons refuse a
+  push or pull across the
+  border, explosions
+  neither crater nor drop
+  outside, and gravity
+  columns outside stay
+  put.
+- Fluid truth: remote
+  fluid-derived edits
+  (obsidian, source
+  formation, wash-away,
+  cobble) and local
+  infinite-source
+  formation landed
+  outside the border; they
+  refuse now. Derived
+  flowing fluid still
+  crosses visually — it is
+  never persisted — and DB
+  rows outside still load
+  as pre-existing builds,
+  just not editable there.
+  A DB row at x=1000000
+  loaded into the overlay;
+  rows are bounded like
+  snapshots now.
+- Menu truth (Azure phone
+  screenshots 2026-12-27):
+  the menu showed two
+  competing systems —
+  "Preset avatars" colour
+  cards (label clipped at
+  the portrait edge) and
+  the Skins (25) picker.
+  The preset gallery is
+  removed entirely; skins
+  are the one system and
+  player-visible "avatar"
+  wording is "skin" now,
+  toast included. Colours
+  saved from a preset live
+  on as Custom skin
+  colours — no sign-out,
+  no save reset. The
+  crosshair no longer
+  shows in the menu
+  panorama, and with the
+  cards gone the
+  logged-in toast sits
+  over panorama, clear of
+  the menu buttons. Skin
+  preview pose untouched
+  per Azure.
+- Bossbar JSON names are
+  live: a score name
+  stayed "Pts: 42" after
+  the score became 99. The
+  component is kept
+  (capped and validated)
+  and re-resolved on
+  render, get, persist and
+  send; remote viewers get
+  the creator-resolved
+  plain name, re-sent when
+  it moves, never the
+  component itself.
+
 ## 0.0.0.517 — quality overhaul CCCLII: remote border, title/bossbar JSON
 
 - Probe-confirmed on 516
