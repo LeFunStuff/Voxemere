@@ -1,3 +1,23 @@
+## 0.0.0.443 — quality overhaul CCLXXVIII: dcterms-creator truth
+
+- Probe-confirmed on 441 (probe442):
+  the author and copyright metas
+  and the VideoGame JSON-LD
+  `author`, `creator` and
+  `copyrightHolder` all credit
+  Azure & Gold, and
+  `dcterms.created` (441) opened
+  the Dublin Core set, but no
+  `dcterms.creator` meta, so Dublin
+  Core readers found a creation
+  date with no creator at all.
+- `dcterms.creator` ships now
+  beside `dcterms.created`,
+  matching the author meta exactly.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.442 — quality overhaul CCLXXVII: not-found-dcterms-created truth
 
 - Probe-confirmed on 441 (probe442):
