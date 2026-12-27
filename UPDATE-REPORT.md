@@ -1,3 +1,18 @@
+## 0.0.0.304 — quality overhaul CXXXIX: search truth
+
+- Probe-confirmed on 303: typing an inventory search
+  query dimmed non-matches and showed "No matches
+  for …" in the hint line, but that line is no live
+  region and the search field named no description,
+  so assistive tech heard nothing change; and Esc in
+  the search field closed the whole inventory with
+  the query still set on reopen, instead of clearing
+  the query first. Match counts are now mirrored into
+  a polite status region the search field describes
+  itself by, and Esc clears a non-empty query (a
+  second Esc closes as before).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.303 — quality overhaul CXXXVIII: validation truth
 
 - Probe-confirmed on 302: empty/bad email, short
