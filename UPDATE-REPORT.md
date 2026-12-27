@@ -1,3 +1,30 @@
+## 0.0.0.452 — quality overhaul CCLXXXVII: not-found-dcterms-description truth
+
+- Probe-confirmed on 450
+  (probe451): 451 declared
+  `dcterms.description` on
+  index.html and 404.html matched
+  it on `dcterms.created`/
+  `creator`/`language`/`title`/
+  `subject`, but its own
+  `description`/`og:description`/
+  `twitter:description` text had
+  no `dcterms.description` there,
+  so Dublin Core readers on a
+  mistyped URL found no
+  description.
+- The 404 page's own description
+  text ships now beside
+  `dcterms.subject` on 404.html —
+  not the index description, since
+  this page is not the game —
+  still noindex and no version
+  number there.
+- No Jade files touched (404.html
+  plus the usual version anchors
+  in index.html/README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.451 — quality overhaul CCLXXXVI: dcterms-description truth
 
 - Probe-confirmed on 450
