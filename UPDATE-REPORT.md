@@ -1,3 +1,8 @@
+## 0.0.0.558 — baby nameplate
+
+Baby nameplate fix: a named baby's plate is a child of the 0.5-scaled baby group — its height was compensated but its scale was not, so it rendered half-size and floated at adult height; and grow-up (owned or remote) never reapplied the plate, leaving it floating a block too high on the adult. Plate scale/height now undo the baby scale (full-size, just above the baby's head), grow-up and remote baby toggles reapply it, and mob plates hide past 40 blocks like player plates instead of showing to 64. index.html shell only, no Jade files covered.
+cmd558 ALL PASS, guest join, zero errors, screenshots portrait+landscape eyeballed. Caveat headless proxy with a simulated remote mob, no phone/FPS/two-client claim; Azure phone verdict pending (incl. 534 LOD), Jade late-join/reset still held, explosion-cap/op-model still Azure/Gold decisions.
+
 ## 0.0.0.557 — mob burning flames
 
 Mob burning flames: flame-arrow burn, daylight zombie/skeleton burn and lava all dealt damage (and cooked drops) but the mob itself never showed fire — only a particle puff per tick. Now burning mobs render flickering flames sized to the mob (shared flame geometry/material), daylight/lava use a visual-only window so no extra damage tick sneaks in, and burning rides flock/state sync so remote mobs burn too. index.html shell only, no Jade files covered.
