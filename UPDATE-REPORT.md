@@ -1,3 +1,16 @@
+## 0.0.0.323 — quality overhaul CLVIII: transparency truth
+
+- Probe-confirmed on 322 with
+  `prefers-reduced-transparency` emulated: the hint
+  and online panel still computed translucent
+  (`rgba(0,0,0,.55)`/`.5`) with backdrop blur, like
+  every other HUD surface, so a player who asked
+  their OS for less transparency got none of it
+  here. HUD surfaces go opaque with no backdrop
+  blur under that preference; the default
+  translucent look is untouched.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.322 — quality overhaul CLVII: callout truth
 
 - Probe-confirmed on 321: computed
