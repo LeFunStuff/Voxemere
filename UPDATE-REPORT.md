@@ -1,3 +1,8 @@
+## 0.0.0.556 — sneak edge sink fix
+
+Physics probe (sneak-edge / auto-jump / swim-exit, portrait+landscape): auto-jump climbs a 1-block step and swim-exit onto a 1-block bank both work, left alone. Sneak edge-stop held x/z at the ledge but left y at the gravity-stepped value, so holding sneak+forward slowly sank the player into the block (probe y18 -> 17.36 grounded, head-only above the grass). Edge-stop now restores y and zeroes downward velocity; releasing sneak still walks off. index.html shell only, no Jade files covered.
+cmd556 ALL PASS, guest join, zero errors, screenshots portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone verdict pending (incl. 534 LOD), Jade late-join/reset still held, explosion-cap/op-model still Azure/Gold decisions.
+
 ## 0.0.0.555 — remote held light
 
 Remote held light + station GUI probe: chest/enchant/anvil/grindstone/brewing/cartography panels probed at 390x844 and 844x390 — all fit, no overflowing controls, left alone. Held light was local-only, so a remote partner's torch/glow block/lava bucket lit nothing around them. Now one pooled point light follows the nearest remote bearer within 24 blocks (either hand, same colours/intensities/flicker as local; one light only for phone fragment cost, off in crowd mode, spectator/dead excluded). index.html shell only, no Jade files covered.
