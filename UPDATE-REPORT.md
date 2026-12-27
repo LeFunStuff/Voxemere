@@ -1,3 +1,21 @@
+## 0.0.0.382 — quality overhaul CCXVII: remaining-keys truth
+
+- Probe-confirmed on 381 (probe382, guest
+  joined, zero page errors): README's
+  Controls list, fixed for Enter/H/Esc in
+  381, still omitted three keys the help
+  panel declares — hold **R** to place/block
+  with an offhand shield, **Ctrl+Q** to drop
+  a whole stack, and **/** opening chat ready
+  for a command. Slash was confirmed
+  behaviourally: chat opened with focus in
+  the chat input and `/` already typed.
+- The Controls list now declares right-click
+  / hold R, `/` command and Ctrl+Q stack,
+  matching the help. No code change.
+- No Jade files touched (README.md only,
+  plus the usual version anchors).
+
 ## 0.0.0.381 — quality overhaul CCXVI: controls-list truth
 
 - Probe-confirmed on 380 (probe381, guest
