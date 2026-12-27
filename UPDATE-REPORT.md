@@ -1,3 +1,21 @@
+## 0.0.0.388 — quality overhaul CCXXIII: not-found-appname truth
+
+- Probe-confirmed on 387 (probe388 audit):
+  index.html declares
+  `apple-mobile-web-app-title` and
+  `application-name` "Voxemere" (320/345)
+  and 404.html ships the same icons (385),
+  but the 404 declared neither name, so
+  Add to Home Screen from a mistyped URL
+  named the shortcut from the page title
+  "Voxemere — page not found", truncated,
+  instead of Voxemere.
+- Both names ship on the 404 now, matching
+  index.html exactly. Still no version
+  number in 404.html.
+- No Jade files touched (404.html only,
+  plus the usual version anchors).
+
 ## 0.0.0.387 — quality overhaul CCXXII: manifest-shortcuts truth
 
 - Probe-confirmed on 384 (probe385 audit):
