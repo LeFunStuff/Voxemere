@@ -1,3 +1,8 @@
+## 0.0.0.583 — landscape inventory grid fills its panel
+
+Inventory portrait/landscape probe (probe582, measured probe583): portrait inventory read fine, but landscape items grid was capped at 117px (30dvh) with scrollHeight 157, the third row clipped, and 80px of empty panel between grid and hotbar — an older landscape `max-height:30dvh !important` cap beat the 546 flex-column rule that was meant to let the grid fill the head. The flex rule now carries `!important`, so the grid fills the available height and all three rows show above the pinned hotbar. index.html (Crimson shell) only, no Jade files covered.
+cmd583 ALL PASS, guest join, zero errors, inventory landscape+portrait screenshots eyeballed (grid fills, no clipped row, no empty gap; portrait unchanged). Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.582 — brewing stand bottles and blaze rod
 
 Brewing-detail probe: probe582 brewing stand close-ups south/north/east/top plus brew panel portrait+landscape — the panel read fine, but the stand itself was the generic shape mesher's single warm-grey tint over base/pole/cross arms with bare arm ends and no bottles, reading as a small stone cross. Now a cobble base and step, a glowing orange blaze rod with cap, dark iron arms, and magenta/teal/amber potion bottles (cork, glass neck, coloured liquid, glass base) hanging from three arm ends, matching the three-bottle brew. js/world.js (Crimson slice) only, no Jade files covered.
