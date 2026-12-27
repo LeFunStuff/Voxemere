@@ -1,3 +1,81 @@
+## 0.0.0.503 — quality overhaul CCCXXXVIII: command-output truth
+
+- Probe-confirmed on 502
+  (probe503/503b/503c: real
+  chat submits of /help,
+  /help scoreboard and
+  /gamerule, autocomplete
+  long entries, death by a
+  24-char killer, compass/
+  recovery dial and a filled
+  map far from their target,
+  F3 at 320/390/480, and a
+  60-char /title subtitle):
+  /help sends about eight
+  lines in one burst and
+  each replaced the last on
+  the single-line action
+  bar, so only the final
+  line was ever readable —
+  and even that ellipsised
+  (436px of text in a 359px
+  bar at 390 wide). Nothing
+  reached the chat log.
+  Burst command output goes
+  to the chat log now, the
+  first line included, and
+  chat stays open so it can
+  be read and scrolled.
+- Long single replies were
+  cut at 140 characters:
+  /help scoreboard ended
+  mid-word and /gamerule
+  lost its first line and
+  truncated the second. The
+  action bar wraps uncut
+  now and stays up longer
+  the longer the message is.
+- Autocomplete's longest
+  rows overflowed their box
+  (the scoreboard usage row
+  was 408px in a 292px box
+  at 320 wide, clipped
+  behind horizontal scroll);
+  rows wrap anywhere now.
+  A 24-char killer made the
+  death card 371px wide on
+  a 320px screen, the name
+  running off the right
+  edge; it caps and wraps.
+- Compass/recovery dial and
+  filled-map labels are
+  nowrap in right-anchored
+  boxes, so far from their
+  target they ran off the
+  right edge (x=350 and
+  x=342 on a 320px screen).
+  They wrap inside their
+  boxes now. F3 debug was
+  uncapped preformatted
+  text ending at x=359 on
+  320 wide; it caps, wraps,
+  and shrinks on short
+  screens.
+- Probed clean: a 60-char
+  /title subtitle (shown as
+  a title, wraps on-screen),
+  the locator bar (dots, no
+  text labels to overflow)
+  and the sleep overlay
+  (padded and wrapping;
+  a long awake-list needs
+  other players, so that
+  length is unreachable
+  solo). No Jade files
+  touched (index.html shell
+  plus the usual version
+  anchors).
+
 ## 0.0.0.502 — quality overhaul CCCXXXVII: long-text truth
 
 - Probe-confirmed on 501
