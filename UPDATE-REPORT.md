@@ -1,3 +1,7 @@
+## 0.0.0.545 — portrait inventory reflow
+
+Portrait inventory reflow (probe545b at 390px: avatar + armour columns squeezed the 9-column grid to ~24px slots, icons and counts unreadable, while the hotbar below had ~38px). Bedrock-style portrait layout: paper-doll and armour slots in a row on top (armour labels hidden, 38px slots), inventory main full width below, grid slots now match hotbar size. Landscape and desktop layout untouched. CSS only in index.html shell; no Jade files.
+
 ## 0.0.0.544 — chicken readable at distance: contrast wings, bigger comb/beak
 
 Chicken readability honest pass (Azure video: chicken tiny at distance; probe542 chicken at 8/16 blocks was a white speck): fuller body, warm-grey wings and tail for contrast against sand/grass, larger comb/beak/wattle/eyes, thicker legs with feet. Visual only — hitbox, HP, drops and animation pivots unchanged. index.html shell Crimson slice, no Jade files. Headless screenshots portrait+landscape eyeballed; Azure phone is the verdict.
