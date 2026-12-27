@@ -1,3 +1,23 @@
+## 0.0.0.292 — quality overhaul CXXVII: menu control truth
+
+- Probe-confirmed on 291: the avatar button announced
+  mashed "AvatarCrimson›", no dialog button named the
+  panel it controls, Account › carried no expanded
+  state, the music/sound/FOV sliders spoke a bare number
+  with the readout only inside their changing labels,
+  colour inputs never named their colour, the accessory
+  select's label mashed in every option, and the
+  password rule lived only in its placeholder. The
+  avatar button now names the current skin, Settings/
+  catalogue/Help/chat/account buttons carry
+  `aria-controls` (Account › also `aria-expanded`),
+  sliders speak "50%" / "72 degrees", colours name
+  their hex, auth fields describe themselves and point
+  at the auth status, the password enforces its
+  6-character minimum, and pack controls point at the
+  pack status. Visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.291 — quality overhaul CXXVI: dialog focus truth
 
 - Probe-confirmed on 290: opening Settings, the skin
