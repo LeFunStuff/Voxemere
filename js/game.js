@@ -1614,7 +1614,7 @@ export function runCommand(raw) {
   const world = window.VoxWorld;
   // Dead players can chat/read, but mutating commands wait for respawn
   // (Minecraft: no /give, /gamemode, /spawn from the death screen).
-  const DEAD_OK = ['help', 'list', 'seed', 'version', 'say', 'tell', 'msg', 'w', 'me'];
+  const DEAD_OK = ['help', 'list', 'seed', 'version', 'say', 'tell', 'msg', 'w', 'me', 'r', 'reply', 'ignore', 'unignore']; // 505 shell-handled chat commands
   if (state.dead && !DEAD_OK.includes(cmd.toLowerCase())) {
     say('You are dead — respawn first'); return true;
   }
@@ -2752,6 +2752,13 @@ export const COMMANDS = [
   ['tell', '/tell <player> <message>', 'Whisper'],
   ['msg', '/msg <player> <message>', 'Whisper'],
   ['w', '/w <player> <message>', 'Whisper'],
+  // 505: shell-handled in index.html, listed here
+  // so /help's list and count are truthful (probe505:
+  // 47 listed, /r and /reply missing since 504).
+  ['r', '/r <message>', 'Reply to the last whisper'],
+  ['reply', '/reply <message>', 'Reply to the last whisper'],
+  ['ignore', '/ignore <player>', "Hide a player's chat and whispers"],
+  ['unignore', '/unignore <player>', 'Stop ignoring a player'],
   ['title', '/title [@target] <text>', 'Show a big title'],
   ['playsound', '/playsound <sound> [target]', 'Play a sound (click, levelup, baa…)'],
   ['damage', '/damage <target> <amount>', 'Damage a player'],
