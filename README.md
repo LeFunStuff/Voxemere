@@ -5,7 +5,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.433**
+**Version 0.0.0.434**
 
 ## Play
 
