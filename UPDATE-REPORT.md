@@ -1,3 +1,17 @@
+## 0.0.0.371 — quality overhaul CCVI: robots-preview truth
+
+- Probe-confirmed on 369 (probe370): the
+  canonical, hreflang alternates and a
+  1200x630 `og:image` all invite discovery,
+  but no robots meta shipped, so search
+  previews were capped at the default
+  standard image thumbnail even though a
+  large preview image already exists.
+  `max-image-preview:large` declared now
+  (`index, follow` merely states the
+  default the canonical already implies).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.370 — quality overhaul CCV: canvas-fallback truth
 
 - Probe-confirmed on 369 (probe370): both
