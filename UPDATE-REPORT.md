@@ -1,3 +1,18 @@
+## 0.0.0.258 — quality overhaul XCIII: pause settings prompt-save
+
+- Probe-confirmed on 257: dragging Look sensitivity in
+  the pause panel wrote vox-ui-settings locally, but the
+  player store still had no sensitivity 800ms later —
+  only the document 'change' listener prompt-saved, so
+  an auto-update reload mid-drag lost it, and the pause
+  Camera buttons fired no change at all (store camera
+  stayed third after tapping Third front). Pause
+  sensitivity/volume/mute now prompt-save/sync on a real
+  change (debounced; init sets the baseline, restore
+  echo suppressed) and a pause camera change prompt-saves
+  like V/Camera button (254).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.257 — quality overhaul XCII: skin/pack choices prompt-save
 
 - Probe-confirmed on 253: tweaking custom avatar
