@@ -1,3 +1,17 @@
+## 0.0.0.261 — quality overhaul XCVI: enchant seed syncs
+
+- Probe-confirmed on 257: collectSettings carried no
+  vox-enchant-seed and applySettings ignored one, so
+  the enchanting offers seed — per-player state that
+  save export/import has always carried — never reached
+  the account's other device, which kept its own roll
+  and showed different offers for the same item. The
+  seed now rides settings sync and applies live on
+  restore (whitelisted like the 170 import clamp), so
+  both devices roll the same offers; enchanting already
+  prompt-saves via saveInventory, carrying the reroll.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.260 — quality overhaul XCV: hotbar selection prompt-saves
 
 - Probe-confirmed on 257: Digit5 moved the hotbar
