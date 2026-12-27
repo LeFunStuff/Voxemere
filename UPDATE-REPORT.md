@@ -1,3 +1,54 @@
+## 0.0.0.506 — quality overhaul CCCXLI: mute/execute truth
+
+- Probe-confirmed on 505
+  (probe506: guest plus
+  injected Spammy/Goldy
+  remotes at 390x844; real
+  submits plus broadcast
+  death, emote, title and
+  playsound): /ignore hid
+  chat, whispers and
+  join/leave lines only —
+  an ignored player's death
+  line and emote still hit
+  the kill feed and their
+  /title still filled the
+  screen, with /playsound
+  on the same path. Those
+  social surfaces are muted
+  now; the corpse and emote
+  animation (world state)
+  stay, my own kill credit
+  and XP line are never
+  muted, and gameplay
+  command-effects still
+  apply — ignore is a social
+  mute, not immunity.
+- /execute as @s run ignore
+  (and /r) said "Unknown
+  command": the 467 unwrap
+  only recognised
+  resetworld, and execute
+  re-enters the game switch.
+  Worse, /execute run me or
+  say over 180 characters
+  bypassed the 505 honest
+  refusal and was silently
+  cut mid-word again. A
+  self-execute now rewrites
+  to the inner command so
+  every shell handler sees
+  it uniformly; executing as
+  another player still
+  refuses honestly.
+- Probed clean: chat links
+  render as plain selectable
+  text (no anchor injection,
+  copyable via selection),
+  execute fill works.
+- No Jade files touched
+  (index.html shell only).
+
 ## 0.0.0.505 — quality overhaul CCCXL: chat-social truth
 
 - Probe-confirmed on 504
