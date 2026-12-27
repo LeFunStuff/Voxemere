@@ -1,3 +1,24 @@
+## 0.0.0.483 — quality overhaul CCCXVIII: online-scroll truth
+
+- Probe-confirmed on 482
+  (probe483): with enough
+  players online the panel
+  scrolls (488 vs 129 in
+  landscape) and its absolute
+  close and count scrolled
+  away; collapse/expand kept
+  a clipped scroll offset.
+  Chat was clean — its close
+  is fixed and the log
+  reopens at the latest
+  message — left alone.
+- The online close sticks
+  now, and expanding the
+  list returns it to the
+  top. No Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.482 — quality overhaul CCCXVII: respawn-buzz truth
 
 - Probe-confirmed on 479
