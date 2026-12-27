@@ -1,3 +1,23 @@
+## 0.0.0.445 — quality overhaul CCLXXX: dcterms-language truth
+
+- Probe-confirmed on 444 (probe445):
+  html lang, manifest lang, hreflang
+  and the VideoGame JSON-LD
+  `inLanguage`/`availableLanguage`
+  all declare en-GB and `og:locale`
+  en_GB, and `dcterms.created`/
+  `dcterms.creator` opened the
+  Dublin Core set (441/443), but no
+  `dcterms.language` meta, so Dublin
+  Core readers found a creation date
+  and creator with no language.
+- `dcterms.language` en-GB ships now
+  beside `dcterms.creator`, matching
+  the html lang exactly.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.444 — quality overhaul CCLXXIX: not-found-dcterms-creator truth
 
 - Probe-confirmed on 441 (probe442):
