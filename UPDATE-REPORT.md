@@ -1,3 +1,38 @@
+## 0.0.0.524 — queue (5) inventory layout + tooltip truth
+
+- Probe portrait and
+  landscape: Sort/Drop
+  exist, slots render,
+  but at 390 portrait the
+  search box was squeezed
+  ("Search iten" clipped)
+  because the wrap
+  breakpoint was 380px,
+  and in landscape the
+  OFFHAND label clipped
+  against the hotbar.
+- Tools row now wraps at
+  460px (search own row,
+  Sort/Drop share the
+  next), inventory panel
+  scrolls within the
+  viewport height.
+- Tooltip HTML leak
+  checked with a renamed
+  item containing markup:
+  tooltip uses textContent,
+  renders the name
+  literally, no element
+  injection. Verified,
+  not assumed.
+- Caveat: icon set still
+  mixes pixel icons and
+  emoji badges (water
+  drop/flame) — proper
+  asset pass is phase-two
+  GUI/models. Next queue
+  (6) spawn/menu.
+
 ## 0.0.0.523 — queue (4) PvP hurt feedback: directional tilt + flash
 
 - Probed clean first:
