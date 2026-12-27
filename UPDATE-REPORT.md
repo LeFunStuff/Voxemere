@@ -1,3 +1,15 @@
+## 0.0.0.268 — quality overhaul CIII: XP meter truth
+
+- Probe-confirmed on 265: the XP bar was a bare div —
+  fill width plus a lone level number, no meter
+  semantics, so assistive tech heard "1" with no idea it
+  was experience or how far the next level was. The bar
+  is a real progressbar now, reporting "Level N, X of Y
+  XP to next level" on every render (gain, spend and
+  restore all land in renderXP); the number stays
+  visual-only.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.267 — quality overhaul CII: chest slot labels
 
 - Probe-confirmed on 265: chest slots were title-only
