@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.379**
+**Version 0.0.0.380**
 
 ## Play
 
@@ -2337,8 +2337,8 @@ silently diverge:
 - Hotbar, inventory and crafting (try turning a log into planks)
 - Day / night cycle that everyone sees at the same time
 - Synthesised sound effects and gentle generative music (no audio files)
-- First-person and third-person cameras (press **V** / **C**, or the
-  CAMERA button on touch devices)
+- First-person and third-person cameras (press **V**, or the
+  CAMERA button on touch devices; hold **C** to zoom)
 - Email accounts, saved avatar customisation, nameplates, online list
   and chat
 
