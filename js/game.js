@@ -70,7 +70,11 @@ const state = {
   // device; bars sent to me live for the session.
   bossbars: (() => { try {
     const b = JSON.parse(localStorage.getItem('vox-bossbars') || '{}');
-    return b && typeof b === 'object' && !Array.isArray(b) ? b : {};
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return {};
+    // 516 (probe516): creation was uncapped — 70 bars persisted
+    // and a peer could flood 70 more. Cap at 64 like /random
+    // sequences; loading keeps the first 64.
+    return Object.fromEntries(Object.entries(b).slice(0, 64));
   } catch { return {}; } })(),
   // 514: /random sequences persist on this device (probe514b:
   // a seeded sequence restarted from scratch after reload).
@@ -121,6 +125,14 @@ const inBounds = (p) => p && [p.x, p.y, p.z].every(Number.isFinite) &&
   p.y >= BOUND_Y_MIN && p.y <= BOUND_Y_MAX;
 const blockInBounds = (x, y, z) => Math.abs(x) <= BOUND_XZ &&
   Math.abs(z) <= BOUND_XZ && y >= 0 && y < 48; // WORLD_HEIGHT
+// 516 (probe516): /place oak respected the world border (515)
+// but /setblock, /fill and /clone built straight through it.
+// One helper, same edge rule as place (inside is -half <= c < half).
+const outsideWorldBorder = (x, z) => {
+  if (!state.worldborder) return false;
+  const half = state.worldborder / 2;
+  return x < -half || x >= half || z < -half || z >= half;
+};
 // Self-heal saves written before bounds existed (e.g. spawn at 999999).
 for (const key of ['worldspawn']) {
   if (state[key] && !inBounds(state[key])) {
@@ -224,7 +236,8 @@ function persistBossbars() {
     const mine = {};
     for (const bar of Object.values(state.bossbars)) {
       const clean = cleanBossbar(bar);
-      if (clean?.mine) mine[clean.id] = clean;
+      if (clean?.mine && Object.keys(mine).length < 64) // 516 cap
+        mine[clean.id] = clean;
     }
     localStorage.setItem('vox-bossbars', JSON.stringify(mine));
   } catch {}
@@ -1329,7 +1342,11 @@ export function handleRemoteEvent(event, payload = {}) {
         }
       } else {
         const bar = cleanBossbar(payload.bar);
-        if (bar && !state.bossbars[bar.id]?.mine) {
+        // 516: a peer flood past 64 total bars is ignored (an
+        // update to a bar already held still lands).
+        if (bar && !state.bossbars[bar.id]?.mine &&
+            (state.bossbars[bar.id] ||
+             Object.keys(state.bossbars).length < 64)) {
           bar.mine = false;
           bar.viewers = ['@self'];
           state.bossbars[bar.id] = bar;
@@ -2094,9 +2111,11 @@ export function runCommand(raw) {
         const ya = Math.min(y1, y2), yb = Math.max(y1, y2);
         const za = Math.min(z1, z2), zb = Math.max(z1, z2);
         const cells = [];
+        let borderSkipped = 0; // 516: clip at the world border
         for (let x = xa; x <= xb; x++)
           for (let y = ya; y <= yb; y++)
             for (let z = za; z <= zb; z++) {
+              if (outsideWorldBorder(x, z)) { borderSkipped++; continue; }
               const prev = window.VoxWorld.getBlock(x, y, z) || 0;
               const shell = x === xa || x === xb || y === ya ||
                 y === yb || z === za || z === zb;
@@ -2106,17 +2125,45 @@ export function runCommand(raw) {
               cells.push([x, y, z,
                 fillMode === 'hollow' && !shell ? 0 : blockNum]);
             }
+        if (!cells.length && borderSkipped) {
+          say(`Could not fill with ${block} — ` +
+            'outside the world border'); // 516
+          return true;
+        }
         const res = window.VoxWorld.setBlocks(cells);
         say(res.ok ? `Filled ${res.count} blocks with ${block} (${fillMode}` +
             `${fillFilter !== null ? ' ' + args[8].toLowerCase() : ''})` +
-            (fillMode === 'destroy' ? ' — destroy drops not simulated' : '')
+            (fillMode === 'destroy' ? ' — destroy drops not simulated' : '') +
+            (borderSkipped
+              ? ` — ${borderSkipped} outside the world border skipped`
+              : '')
           : `Could not fill with ${block}`);
         return true;
       }
       if (window.VoxWorld?.fill) {
-        const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
+        // 516: clip the region at the world border first.
+        let fx1 = Math.min(x1, x2), fx2 = Math.max(x1, x2);
+        let fz1 = Math.min(z1, z2), fz2 = Math.max(z1, z2);
+        if (state.worldborder) {
+          const half = state.worldborder / 2;
+          fx1 = Math.max(fx1, Math.ceil(-half));
+          fx2 = Math.min(fx2, Math.ceil(half) - 1);
+          fz1 = Math.max(fz1, Math.ceil(-half));
+          fz2 = Math.min(fz2, Math.ceil(half) - 1);
+        }
+        const clippedVol = Math.max(0, fx2 - fx1 + 1) *
+          (Math.abs(y2 - y1) + 1) * Math.max(0, fz2 - fz1 + 1);
+        if (!clippedVol) {
+          say(`Could not fill with ${block} — ` +
+            'outside the world border'); // 516
+          return true;
+        }
+        const done = window.VoxWorld.fill(fx1, y1, fz1, fx2, y2, fz2, blockNum);
         say(done === false || done?.ok === false ? `Could not fill with ${block}`
-          : `Filled ${done?.count ?? volume} blocks with ${block}`);
+          : `Filled ${done?.count ?? clippedVol} blocks with ${block}` +
+            (clippedVol < volume
+              ? ` — ${volume - clippedVol} outside the world border skipped`
+              : ''));
       } else if (window.VoxWorld?.setBlock) {
         if (volume > 4096) {
           say('Bulk fill hook not ready yet — keep fills under 4096 blocks');
@@ -2146,6 +2193,12 @@ export function runCommand(raw) {
       }
       if (!blockInBounds(Math.floor(x), Math.floor(y), Math.floor(z))) {
         say('That position is outside the world (build height 0-47)');
+        return true;
+      }
+      if (outsideWorldBorder(Math.floor(x), Math.floor(z))) {
+        say(`Could not set ${block} at ${Math.floor(x)}, ` +
+          `${Math.floor(y)}, ${Math.floor(z)} — ` +
+          'outside the world border'); // 516
         return true;
       }
       const blockNum = blockId(block);
@@ -3031,31 +3084,49 @@ export function runCommand(raw) {
             snap.push([x-Math.min(x1,x2),y-Math.min(y1,y2),z-Math.min(z1,z2),window.VoxWorld.getBlock(x,y,z)||0]);
       // Bulk path: diff-only, one broadcast, honest changed count.
       // Flowing fluid clones as air (sources clone as sources).
-      const cells = snap
+      const wanted = snap
         .filter(([, , , b]) => cloneMode === 'replace' ||
-          (cloneMode === 'masked' ? b !== 0 : b === cloneFilter))
+          (cloneMode === 'masked' ? b !== 0 : b === cloneFilter));
+      // 516: destination cells outside the world border are
+      // clipped (counted in the message); move clears only
+      // source cells whose destination landed inside.
+      const inside = wanted.filter(([ox, , oz]) =>
+        !outsideWorldBorder(dx + ox, dz + oz));
+      const borderClipped = wanted.length - inside.length;
+      if (borderClipped && !inside.length) {
+        say('Could not clone — destination is outside ' +
+          'the world border'); // 516
+        return true;
+      }
+      const cells = inside
         .map(([ox, oy, oz, b]) =>
           [dx + ox, dy + oy, dz + oz, (b === 17 || b === 21) ? 0 : b]);
+      const moveClear = snap.filter(([ox, , oz]) =>
+        !outsideWorldBorder(dx + ox, dz + oz));
       const modeLabel = cloneMode === 'replace' && cloneForce === 'normal'
         ? '' : ` (${cloneMode}${cloneMode === 'filtered'
             ? ' ' + args[10].toLowerCase() : ''}` +
           `${cloneForce !== 'normal' ? ' ' + cloneForce : ''})`;
+      const clipNote = borderClipped
+        ? ` — ${borderClipped} outside the world border skipped`
+        : ''; // 516
       if (window.VoxWorld.setBlocks) {
         const res = window.VoxWorld.setBlocks(cells);
         if (res.ok && cloneForce === 'move')
-          window.VoxWorld.setBlocks(snap.map(([ox, oy, oz]) =>
+          window.VoxWorld.setBlocks(moveClear.map(([ox, oy, oz]) =>
             [Math.min(x1, x2) + ox, Math.min(y1, y2) + oy,
              Math.min(z1, z2) + oz, 0]));
-        say(res.ok ? `Cloned ${res.count} blocks${modeLabel}` : 'Clone failed');
+        say(res.ok ? `Cloned ${res.count} blocks${modeLabel}${clipNote}`
+          : 'Clone failed');
       } else {
         let copied = 0;
         for (const [x, y, z, b] of cells)
           if (window.VoxWorld.setBlock(x, y, z, b)) copied++;
         if (cloneForce === 'move')
-          for (const [ox, oy, oz] of snap)
+          for (const [ox, oy, oz] of moveClear)
             window.VoxWorld.setBlock(Math.min(x1, x2) + ox,
               Math.min(y1, y2) + oy, Math.min(z1, z2) + oz, 0);
-        say(`Cloned ${copied} blocks${modeLabel}`);
+        say(`Cloned ${copied} blocks${modeLabel}${clipNote}`);
       }
       return true;
     }
@@ -4487,6 +4558,11 @@ export function runCommand(raw) {
         if (state.bossbars[id]) {
           say(`Bossbar '${id}' already exists`); return true;
         }
+        if (Object.keys(state.bossbars).length >= 64) {
+          say('Bossbar limit reached (64) — ' +
+            '/bossbar remove <id> frees one'); // 516
+          return true;
+        }
         state.bossbars[id] = cleanBossbar({ id, name, value: 0,
           max: 100, color: 'pink', style: 'progress',
           visible: true, viewers: [], viewerNames: [],
@@ -4760,9 +4836,12 @@ export function runCommand(raw) {
               ? `${node.translate}: ${withArgs.join(' ')}`
               : node.translate;
           }
+          // 516 (probe516): a selector matching nobody (or an
+          // invalid one) leaked the raw selector text; it is
+          // empty now, like Minecraft.
           if (!out && typeof node.selector === 'string')
             out = resolveTargets(node.selector)
-              .map((t) => t.username).join(', ') || node.selector;
+              .map((t) => t.username).join(', ');
           if (!out && node.score &&
               typeof node.score === 'object') {
             const nm = String(node.score.name || '');
@@ -4770,8 +4849,12 @@ export function runCommand(raw) {
               ? resolveTargets(nm)[0]
               : resolveTargets('@a')
                   .find((t) => t.username === nm);
-            out = String(objectiveScore(who || { scores: {} },
-              String(node.score.objective || '')) ?? 0);
+            // 516: missing objective/player/score showed a fake
+            // 0; empty now. A real score of 0 still shows 0.
+            const val = who ? objectiveScore(who,
+              String(node.score.objective || '')) : null;
+            out = val === null || val === undefined
+              ? '' : String(val);
           }
           if (!out && typeof node.keybind === 'string')
             out = node.keybind;
@@ -4928,6 +5011,7 @@ export function initVoxGame(hooks = {}) {
     bossbars: () => Object.values(state.bossbars)
       .map((b) => cleanBossbar(b)).filter(Boolean),
     resendBossbarsTo, // 515: join-sync viewer resend
+    worldborder: () => state.worldborder, // 516: shell /fill clip
     worldSettings, applyWorldSettings, syncWorldSettings: broadcastWorldSettings,
     // 154 shell resetworld called this but it never existed — the
     // old worldspawn stayed in memory after a reset.
