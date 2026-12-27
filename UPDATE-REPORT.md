@@ -1,3 +1,23 @@
+## 0.0.0.403 — quality overhaul CCXXXVIII: not-found-theme truth
+
+- Probe-confirmed on 402 (probe403):
+  index.html splits `theme-color` by colour
+  scheme (338: light sky `#79b5e8`, dark
+  `#12263a`) and 404.html matches it on
+  author, app names, capable metas, tile,
+  manifest, every icon and format-detection
+  (385-402), but its theme-color stayed a
+  single unmediated `#12263a`, so a
+  light-scheme browser tinted its chrome
+  sky around the game and dark navy around
+  the game's own 404.
+- The same light/dark theme-color split
+  ships on 404.html now, matching index.html
+  exactly. Still no version number in
+  404.html.
+- No Jade files touched (404.html, plus
+  the usual version anchors).
+
 ## 0.0.0.402 — quality overhaul CCXXXVII: not-found-format truth
 
 - Probe-confirmed on 399 (probe400 audit):
