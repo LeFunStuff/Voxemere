@@ -1,3 +1,17 @@
+## 0.0.0.275 — quality overhaul CX: chat log and suggestions truth
+
+- Probe-confirmed on 274: incoming chat landed in a bare
+  div (no log role/live region, so messages were never
+  announced), and command autocomplete was bare divs —
+  the highlighted suggestion was colour alone, and the
+  chat input said nothing about the popup it controls.
+  The log is a polite `role="log"` now; suggestions are
+  a labelled listbox of options with aria-selected, and
+  the input carries aria-autocomplete/controls/expanded
+  plus aria-activedescendant, synced on every render,
+  submit and death path.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.274 — quality overhaul CIX: update banner truth
 
 - Probe-confirmed on 273: the update banner was a
