@@ -1,3 +1,14 @@
+## 0.0.0.344 — quality overhaul CLXXIX: lang truth
+
+- Probe-confirmed on 342: `og:locale` is `en_GB`
+  (342) and the copy uses British spelling, but
+  `<html lang>` and the manifest `lang` both stayed
+  generic `en`, so screen readers and install UI
+  could pick a US voice/locale for British text.
+  Both declare `en-GB` now.
+- No Jade files touched (index.html shell +
+  manifest.webmanifest).
+
 ## 0.0.0.343 — quality overhaul CLXXVIII: hint-order truth
 
 - Probe-confirmed on 342: the CDN preload/modulepreload
