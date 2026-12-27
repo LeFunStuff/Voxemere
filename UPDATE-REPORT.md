@@ -1,3 +1,18 @@
+## 0.0.0.352 — quality overhaul CLXXXVII: favicon-ico truth
+
+- Probe-confirmed on 351: `fetch("favicon.ico")`
+  was 404. SVG/PNG favicons (332/340),
+  apple-touch-icon (335), the Windows tile (346)
+  and mask-icon (350) all ship, but clients that
+  request the conventional `favicon.ico` path
+  (bookmark managers, feed readers, older
+  browsers ignoring `rel=icon`) got a 404 and a
+  generic globe. A real 16/32/48 ICO rendered
+  from the same original grass block ships now,
+  declared last so SVG/PNG keep priority.
+- No Jade files touched (index.html shell +
+  favicon.ico).
+
 ## 0.0.0.351 — quality overhaul CLXXXVI: og-secure truth
 
 - Probe-confirmed on 348: `og:image` is the
