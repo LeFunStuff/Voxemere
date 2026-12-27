@@ -1,3 +1,19 @@
+## 0.0.0.330 — quality overhaul CLXV: autofill truth
+
+- Static probe-confirmed on 329: zero autofill rules
+  anywhere, yet 307 made the auth fields a real form
+  password managers fill, and they sit dark
+  (`#101010`, white text). Chrome and Safari paint
+  autofilled fields their own pale wash with
+  browser-chosen text, so a filled username/email/
+  password flashes light inside the dark account
+  panel and can land white text on it. Autofill
+  keeps the panel's colours now (inset shadow over
+  Chrome's wash, text-fill and caret pinned white,
+  Firefox's standard `:autofill` too); typed fields
+  are untouched.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.329 — quality overhaul CLXIV: storage truth
 
 - Probe-confirmed on 328: guest saves are local-only
