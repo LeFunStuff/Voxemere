@@ -1,3 +1,15 @@
+## 0.0.0.267 — quality overhaul CII: chest slot labels
+
+- Probe-confirmed on 265: chest slots were title-only
+  buttons — no aria label at all, empty or full, on the
+  storage grid or the pack grid under it, unlike the
+  inventory (266). Both grids now announce the store
+  (Chest/Barrel/Ender chest), slot, item and count, with
+  empty slots saying so. Label and title are
+  attribute-escaped, so an anvil name containing a quote
+  no longer breaks the slot markup.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.266 — quality overhaul CI: inventory slot labels
 
 - Probe-confirmed on 265: inventory slots announced the
