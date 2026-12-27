@@ -1,3 +1,17 @@
+## 0.0.0.276 — quality overhaul CXI: player list truth
+
+- Probe-confirmed on 275: the player list's
+  aria-expanded sat on the bare panel div, where
+  assistive tech ignores it — the actual toggle button
+  carried no expanded state or controls reference, the
+  panel was an unlabelled region, and "Online (n)"
+  changed silently when a partner joined or left.
+  Expanded state lives on the button now (synced by the
+  same path every toggle goes through: panel tap, ✕,
+  restored choice), the panel is a labelled region, the
+  list is named, and the count is a polite live region.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.275 — quality overhaul CX: chat log and suggestions truth
 
 - Probe-confirmed on 274: incoming chat landed in a bare
