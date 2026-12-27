@@ -1,3 +1,15 @@
+## 0.0.0.361 — quality overhaul CXCVI: direction truth
+
+- Probe-confirmed on 359: the manifest declares
+  `dir` `ltr` (337) and the page declares
+  `lang="en-GB"` (344), but the `html` element
+  carried no `dir` attribute, so document
+  direction was left to browser defaulting while
+  install UI was told `ltr` explicitly. Declared
+  on the `html` element now, matching the
+  manifest.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.360 — quality overhaul CXCV: play-mode truth
 
 - Probe-confirmed on 359: the description (meta,
