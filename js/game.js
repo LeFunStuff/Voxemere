@@ -785,7 +785,10 @@ function activeEffect(name) {
 export function applyEffect(name, seconds = 30, amplifier = 0) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '');
   if (!EFFECTS.includes(n)) return false;
-  state.effects[n] = { until: performance.now() + Math.max(1, Math.min(3600, seconds || 30)) * 1000,
+  // 508: Minecraft duration "infinite" (probe508 refused it).
+  const infinite = seconds === 'infinite' || seconds === Infinity;
+  state.effects[n] = { until: infinite ? Infinity
+      : performance.now() + Math.max(1, Math.min(3600, seconds || 30)) * 1000,
     amplifier: Math.max(0, Math.min(9, amplifier | 0)), lastTick: performance.now() };
   if (n === 'absorption') { // Minecraft: Absorption I = +4 HP gold hearts
     state.absorption = Math.max(state.absorption,
@@ -794,7 +797,17 @@ export function applyEffect(name, seconds = 30, amplifier = 0) {
   }
   return true;
 }
-export function clearEffects() { const had = Object.keys(state.effects).length;
+export function clearEffects(name) {
+  // 508: /effect clear <target> <effect> clears just that one
+  // (probe508: it cleared everything, even for a bogus name).
+  if (name !== undefined && name !== null) {
+    const n = String(name).toLowerCase().replace(/^minecraft:/, '');
+    if (!EFFECTS.includes(n) || !activeEffect(n)) return 0;
+    delete state.effects[n];
+    if (n === 'absorption') state.absorption = 0;
+    renderHearts(); return 1;
+  }
+  const had = Object.keys(state.effects).length;
   state.effects = {}; state.absorption = 0; renderHearts(); return had; }
 function effectTick() {
   const now = performance.now();
@@ -1111,10 +1124,17 @@ export function handleRemoteEvent(event, payload = {}) {
     else if (payload.effect === 'give') { const gid = blockId(payload.block); if (gid && ![16, 17, 20, 21, 79, 95, 96, 97, 102, 103, 104, 106, 107, 108, 110, 111, 112, 114, 115, 136, 137, 138, 139, 140, 141, 163, 164, 165, 167, 168, 170, 171, 173, 174, 175, 177, 178, 182, 183, 184, 186, 187, 210, 212, 214, 217, 218, 219, 221, 222, 223, 224, 226, 227, 228, 229, 230, 231, 232].includes(gid)) state.hooks.give?.(payload.block, Math.max(1, Math.min(640, payload.count || 1))); }
     else if (payload.effect === 'gamemode' && payload.mode) setGamemode(payload.mode);
     else if (payload.effect === 'tp' && payload.pos) {
-      state.hooks.teleport?.(payload.pos.x, payload.pos.y, payload.pos.z);
+      // 508: rotation rides the payload (Minecraft degrees);
+      // old payloads without rot keep the current facing.
+      const r = payload.rot;
+      const rot = r && Number.isFinite(r.yaw) && Number.isFinite(r.pitch)
+        ? { yaw: r.yaw, pitch: r.pitch,
+            yawRel: Boolean(r.yawRel), pitchRel: Boolean(r.pitchRel) }
+        : undefined;
+      state.hooks.teleport?.(payload.pos.x, payload.pos.y, payload.pos.z, rot);
     }
     else if (payload.effect === 'effect' && payload.name) applyEffect(payload.name, payload.seconds, payload.amplifier);
-    else if (payload.effect === 'effect-clear') clearEffects();
+    else if (payload.effect === 'effect-clear') clearEffects(payload.name);
     else if (payload.effect === 'weather' && payload.weather) {
       setWeather(payload.weather, payload.seconds, payload.weatherEndsAt);
       // Stamp our copy too, so a later join snapshot from us isn't
@@ -1685,33 +1705,54 @@ export function runCommand(raw) {
     }
     case 'tp':
     case 'teleport': {
-      // /tp <target> <x y z> and /tp <target> <destination> (selectors incl @a).
-      // A selector/no-match first arg must say so, not fall through to
-      // the coordinate form's Usage line (audit P2).
-      if (args.length === 2 || args.length >= 4) {
+      // /tp <x y z> [yaw pitch] | /tp <target> <x y z> [yaw pitch] |
+      // /tp <target> <destination> (selectors incl @a). 508
+      // (probe508): rotation was silently ignored in the target
+      // form and the bare form said "No player matches ~".
+      // Rotation is Minecraft degrees (yaw 0 = south, pitch
+      // positive = down); ~ makes it relative to current facing.
+      const parseRot = (toks) => {
+        if (!toks.length) return null;
+        if (toks.length !== 2 || !toks.every((v) =>
+            /^~?-?\d*(\.\d+)?$/.test(v) && v !== '-' && v !== '~-'))
+          return undefined;
+        return { yaw: Number(toks[0].replace('~', '')) || 0,
+          pitch: Number(toks[1].replace('~', '')) || 0,
+          yawRel: toks[0].startsWith('~'),
+          pitchRel: toks[1].startsWith('~') };
+      };
+      const rotLabel = (rot) => rot
+        ? ` facing ${rot.yawRel ? '~' : ''}${rot.yaw}°, ${rot.pitchRel ? '~' : ''}${rot.pitch}°` : '';
+      const usage = 'Usage: /tp [target] <x y z> [yaw pitch] | /tp <target> <destination>';
+      const targetForm = args[0] &&
+        (args[0].startsWith('@') || resolveTarget(args[0]));
+      if (targetForm && args.length !== 3) {
         const who = resolveTarget(args[0]);
         if (!who) { say(matchFail(args[0])); return true; }
-        let dest;
+        let dest, rot = null;
         if (args.length === 2) {
           const destTarget = resolveTarget(args[1]);
           if (!destTarget?.pos) { say(matchFail(args[1])); return true; }
           dest = destTarget.pos;
-        } else if (!args.slice(1, 4).every((v) => /^[~^]?-?\d*(\.\d+)?$/.test(v))) {
-          say('Usage: /tp <target> <x y z>'); return true;
-        } else {
+        } else if (args.length === 4 || args.length === 6) {
+          if (!args.slice(1, 4).every((v) => /^[~^]?-?\d*(\.\d+)?$/.test(v))) {
+            say(usage); return true;
+          }
+          rot = parseRot(args.slice(4));
+          if (rot === undefined) { say(usage); return true; }
           const base = who.pos || state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
           const parse = (v, b) => v.startsWith('~') || v.startsWith('^')
             ? b + (Number(v.slice(1)) || 0) : Number(v);
           dest = { x: parse(args[1], base.x), y: parse(args[2], base.y), z: parse(args[3], base.z) };
-        }
-        if (!dest || [dest.x, dest.y, dest.z].some(Number.isNaN)) { say('Usage: /tp <target> <x y z>'); return true; }
+        } else { say(usage); return true; }
+        if (!dest || [dest.x, dest.y, dest.z].some(Number.isNaN)) { say(usage); return true; }
         if (!inBounds(dest)) { say('That position is outside the world'); return true; }
         const result = applyToTarget(who,
-          () => state.hooks.teleport?.(dest.x, dest.y, dest.z),
-          'tp', { pos: dest });
+          () => state.hooks.teleport?.(dest.x, dest.y, dest.z, rot || undefined),
+          'tp', { pos: dest, ...(rot ? { rot } : {}) });
         reportTarget(say, who, result,
-          `Teleported ${who.username} to ${Math.round(dest.x)}, ${Math.round(dest.y)}, ${Math.round(dest.z)}`,
-          `Sent teleport to ${who.username} (${Math.round(dest.x)}, ${Math.round(dest.y)}, ${Math.round(dest.z)})`);
+          `Teleported ${who.username} to ${Math.round(dest.x)}, ${Math.round(dest.y)}, ${Math.round(dest.z)}${rotLabel(rot)}`,
+          `Sent teleport to ${who.username} (${Math.round(dest.x)}, ${Math.round(dest.y)}, ${Math.round(dest.z)})${rotLabel(rot)}`);
         return true;
       }
       if (args.length === 1) {
@@ -1721,10 +1762,12 @@ export function runCommand(raw) {
         say(`Teleported to ${target.username}`);
         return true;
       }
-      if (state.dead) { say('You are dead — respawn first'); return true; }
+      if (args.length !== 3 && args.length !== 5) { say(usage); return true; }
+      const rot = parseRot(args.slice(3));
+      if (rot === undefined) { say(usage); return true; }
       const me = state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
       const yaw = window.VoxHandles?.player?.yaw || 0;
-      const local = args.some((v) => v?.startsWith('^'));
+      const local = args.slice(0, 3).some((v) => v?.startsWith('^'));
       const nums = args.slice(0, 3).map((v) => Number(String(v).slice(1)) || 0);
       const parse = (v, base) => v?.startsWith('~')
         ? base + (Number(v.slice(1)) || 0) : Number(v);
@@ -1733,10 +1776,10 @@ export function runCommand(raw) {
       const y = local ? me.y + nums[1] : parse(args[1], me.y);
       const z = local ? me.z - nums[0] * Math.sin(yaw) - nums[2] * Math.cos(yaw)
         : parse(args[2], me.z);
-      if ([x, y, z].some(Number.isNaN)) { say('Usage: /tp x y z'); return true; }
+      if ([x, y, z].some(Number.isNaN)) { say(usage); return true; }
       if (!inBounds({ x, y, z })) { say('That position is outside the world'); return true; }
-      state.hooks.teleport?.(x, y, z);
-      say(`Teleported to ${Math.round(x)}, ${Math.round(y)}, ${Math.round(z)}`);
+      state.hooks.teleport?.(x, y, z, rot || undefined);
+      say(`Teleported to ${Math.round(x)}, ${Math.round(y)}, ${Math.round(z)}${rotLabel(rot)}`);
       return true;
     }
     case 'fill': {
@@ -1764,6 +1807,44 @@ export function runCommand(raw) {
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
       if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160, 179, 190, 196, 200, 201, 202, 204, 205, 206, 233, 235, 236, 237, 238, 239, 240].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      // 508: Minecraft fill modes. The shell route hit the usage
+      // wall on "replace stone" (probe508); both routes do modes.
+      const fillMode = (args[7] || 'replace').toLowerCase();
+      if (!['destroy', 'hollow', 'keep', 'outline', 'replace'].includes(fillMode) ||
+          args.length > (fillMode === 'replace' ? 9 : 8)) {
+        say('Usage: /fill x1 y1 z1 x2 y2 z2 <block> [destroy|hollow|keep|outline|replace [filter]]');
+        return true;
+      }
+      const fillFilter = fillMode === 'replace' && args[8]
+        ? blockId(args[8].toLowerCase()) : null;
+      if (fillMode === 'replace' && args[8] && fillFilter === null) {
+        say(`Unknown block: ${args[8]}`); return true;
+      }
+      if ((fillMode !== 'replace' || fillFilter !== null) &&
+          window.VoxWorld?.getBlock && window.VoxWorld?.setBlocks) {
+        const xa = Math.min(x1, x2), xb = Math.max(x1, x2);
+        const ya = Math.min(y1, y2), yb = Math.max(y1, y2);
+        const za = Math.min(z1, z2), zb = Math.max(z1, z2);
+        const cells = [];
+        for (let x = xa; x <= xb; x++)
+          for (let y = ya; y <= yb; y++)
+            for (let z = za; z <= zb; z++) {
+              const prev = window.VoxWorld.getBlock(x, y, z) || 0;
+              const shell = x === xa || x === xb || y === ya ||
+                y === yb || z === za || z === zb;
+              if (fillMode === 'keep' && prev !== 0) continue;
+              if (fillMode === 'replace' && prev !== fillFilter) continue;
+              if (fillMode === 'outline' && !shell) continue;
+              cells.push([x, y, z,
+                fillMode === 'hollow' && !shell ? 0 : blockNum]);
+            }
+        const res = window.VoxWorld.setBlocks(cells);
+        say(res.ok ? `Filled ${res.count} blocks with ${block} (${fillMode}` +
+            `${fillFilter !== null ? ' ' + args[8].toLowerCase() : ''})` +
+            (fillMode === 'destroy' ? ' — destroy drops not simulated' : '')
+          : `Could not fill with ${block}`);
+        return true;
+      }
       if (window.VoxWorld?.fill) {
         const done = window.VoxWorld.fill(x1, y1, z1, x2, y2, z2, blockNum);
         say(done === false || done?.ok === false ? `Could not fill with ${block}`
@@ -1802,10 +1883,25 @@ export function runCommand(raw) {
       const blockNum = blockId(block);
       if (blockNum === null) { say(`Unknown block: ${block}`); return true; }
       if ([17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 35, 37, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 80, 81, 82, 83, 84, 85, 87, 88, 89, 90, 91, 92, 93, 94, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 142, 143, 144, 145, 146, 148, 150, 153, 154, 160, 179, 190, 196, 200, 201, 202, 204, 205, 206, 233, 235, 236, 237, 238, 239, 240].includes(blockNum)) { say(`${block} is an item, not a placeable block`); return true; }
+      // 508: setblock modes — "keep" used to overwrite anyway and
+      // extra words were dropped (probe508).
+      const sbMode = (args[4] || 'replace').toLowerCase();
+      if (!['destroy', 'keep', 'replace'].includes(sbMode) ||
+          args.length > 5) {
+        say('Usage: /setblock x y z <block> [destroy|keep|replace]');
+        return true;
+      }
+      if (sbMode === 'keep' &&
+          (window.VoxWorld?.getBlock?.(Math.floor(x), Math.floor(y),
+            Math.floor(z)) || 0) !== 0) {
+        say(`Kept existing block at ${Math.floor(x)}, ${Math.floor(y)}, ${Math.floor(z)}`);
+        return true;
+      }
       const done = window.VoxWorld?.setBlock?.(x, y, z, blockNum);
       say(done === false || done === undefined
         ? `Could not set ${block} there`
-        : `Set ${block} at ${x}, ${y}, ${z}`);
+        : `Set ${block} at ${x}, ${y}, ${z}` +
+          (sbMode === 'destroy' ? ' (destroy drops not simulated)' : ''));
       return true;
     }
     case 'spawn': {
@@ -1879,6 +1975,12 @@ export function runCommand(raw) {
       }
       const count = Math.min(640, parseInt(rest[1], 10) || 1);
       if (!block) { say('Usage: /give [@target] <block> [count]'); return true; }
+      // 508: NBT/components and extra words were silently dropped
+      // (probe508 gave a plain stone for a named-item command).
+      if (rest.length > 2 || /[[{]/.test(block)) {
+        say('Usage: /give [@target] <block> [count] — item components/NBT not supported');
+        return true;
+      }
       if (blockId(block) === null) { say(`Unknown block: ${block}`); return true; }
       if (blockId(block) === 0) { say('Cannot give air'); return true; }
       if ([16, 17, 20, 21].includes(blockId(block))) { say('Cannot give fluids — use a bucket'); return true; }
@@ -1923,18 +2025,32 @@ export function runCommand(raw) {
     case 'timeset': {
       const sub = (args[0] || '').toLowerCase();
       if (cmd.toLowerCase() === 'time' && (sub === 'query' || sub === '')) {
+        // 508: query day/gametime/bogus all reported daytime
+        // (probe508). Day count and gametime aren't tracked, so
+        // say that instead of answering a different question.
+        const q = (args[1] || 'daytime').toLowerCase();
         const t = window.VoxWorld?.timeOfDay?.() ?? 0;
+        if (args.length > 2 || !['daytime', 'day', 'gametime'].includes(q)) {
+          say('Usage: /time query daytime|day|gametime'); return true;
+        }
+        if (q !== 'daytime') {
+          say(`${q === 'day' ? 'Day count' : 'Gametime'} isn't tracked in Voxemere — daytime is ${Math.round(t * 24000)} ticks`);
+          return true;
+        }
         say(`Daytime: ${Math.round(t * 24000)} ticks (${Math.round(t * 100)}% through the cycle)`);
         return true;
       }
       if (cmd.toLowerCase() === 'time' && sub === 'add') {
         const add = Number(args[1]);
-        if (!Number.isFinite(add)) { say('Usage: /time add <ticks>'); return true; }
+        if (!Number.isFinite(add) || args.length > 2) { say('Usage: /time add <ticks>'); return true; }
         const t = window.VoxWorld?.timeOfDay?.() ?? 0;
         window.VoxWorld?.setTimeOfDay?.(t + add / 24000);
         broadcastWorldSettings(); // atomic + stamped (0.0.0.128)
         say(`Added ${add} ticks — daytime is now ${Math.round(((t + add / 24000) % 1) * 24000)}`);
         return true;
+      }
+      if (args.length > (cmd.toLowerCase() === 'timeset' || sub !== 'set' ? 1 : 2)) {
+        say('Usage: /time set <day|night|noon|midnight|ticks>'); return true;
       }
       const raw = (cmd.toLowerCase() === 'timeset'
         ? args[0]
@@ -2365,32 +2481,54 @@ export function runCommand(raw) {
       const target = rest[0] ? resolveTarget(rest[0]) : resolveTarget('@s');
       if (!target) { say(matchFail(rest[0])); return true; }
       if (clear) {
-        const result = applyToTarget(target, () => clearEffects(),
-          'effect-clear', {});
+        // 508: clear [target] [effect] — the effect name used to
+        // be ignored and everything cleared (probe508).
+        const clearName = rest[1]
+          ? rest[1].toLowerCase().replace(/^minecraft:/, '') : null;
+        if (rest.length > 2 || (clearName && !EFFECTS.includes(clearName))) {
+          say(`Usage: /effect clear [target] [${EFFECTS.join('|')}]`);
+          return true;
+        }
+        if (clearName && target.self && !target.list &&
+            !window.VoxEffects?.active?.(clearName)) {
+          say(`You have no ${clearName} effect`); return true;
+        }
+        const result = applyToTarget(target,
+          () => clearEffects(clearName),
+          'effect-clear', clearName ? { name: clearName } : {});
         reportTarget(say, target, result,
-          `Cleared effects from ${target.username}`,
-          `Sent effect clear to ${target.username}`);
+          clearName ? `Cleared ${clearName} from ${target.username}`
+            : `Cleared effects from ${target.username}`,
+          clearName ? `Sent ${clearName} clear to ${target.username}`
+            : `Sent effect clear to ${target.username}`);
         return true;
       }
       const name = (rest[1] || '').toLowerCase().replace(/^minecraft:/, '');
-      if (!EFFECTS.includes(name)) {
-        say(`Usage: /effect give <target> <${EFFECTS.join('|')}> [seconds] [amplifier]`);
+      if (!EFFECTS.includes(name) || rest.length > 5) {
+        say(`Usage: /effect give <target> <${EFFECTS.join('|')}> [seconds|infinite] [amplifier] [hideParticles]`);
         return true;
       }
-      if (rest[2] !== undefined && !(Number(rest[2]) > 0)) {
-        say('Effect duration must be a positive number of seconds'); return true;
+      const infinite = (rest[2] || '').toLowerCase() === 'infinite';
+      if (rest[2] !== undefined && !infinite && !(Number(rest[2]) > 0)) {
+        say('Effect duration must be a positive number of seconds, or infinite'); return true;
       }
       if (rest[3] !== undefined && !/^\d+$/.test(rest[3])) {
         say('Effect amplifier must be a whole number (0 = level I)'); return true;
       }
-      const seconds = Math.max(1, Math.min(3600, Number(rest[2]) || 30));
+      if (rest[4] !== undefined &&
+          !['true', 'false'].includes(rest[4].toLowerCase())) {
+        say('hideParticles must be true or false'); return true;
+      }
+      const seconds = infinite ? 'infinite'
+        : Math.max(1, Math.min(3600, Number(rest[2]) || 30));
       const amplifier = Math.max(0, Math.min(9, parseInt(rest[3], 10) || 0));
       const result = applyToTarget(target,
         () => applyEffect(name, seconds, amplifier),
         'effect', { name, seconds, amplifier });
+      const durLabel = infinite ? 'indefinitely' : `for ${seconds}s`;
       reportTarget(say, target, result,
-        `Applied ${name} ${amplifier + 1} to ${target.username} for ${seconds}s`,
-        `Sent ${name} ${amplifier + 1} to ${target.username} for ${seconds}s`);
+        `Applied ${name} ${amplifier + 1} to ${target.username} ${durLabel}`,
+        `Sent ${name} ${amplifier + 1} to ${target.username} ${durLabel}`);
       return true;
     }
     case 'enchant': {
@@ -2433,8 +2571,15 @@ export function runCommand(raw) {
         say(`Weather: ${state.weather} — usage: /weather clear|rain|thunder [seconds]`);
         return true;
       }
-      if (args[1] !== undefined && !(Number(args[1]) > 0)) {
+      // 508: extra words were dropped and a clear duration was
+      // silently ignored (probe508).
+      if (args.length > 2 ||
+          (args[1] !== undefined && !(Number(args[1]) > 0))) {
         say('Usage: /weather clear|rain|thunder [seconds]'); return true;
+      }
+      if (mode === 'clear' && args[1] !== undefined) {
+        say('/weather clear takes no duration here — clear lasts until the weather cycle or another /weather');
+        return true;
       }
       const seconds = Number(args[1]) > 0 ? Math.min(86400, Number(args[1])) : undefined;
       setWeather(mode, seconds);
@@ -2442,7 +2587,8 @@ export function runCommand(raw) {
       // every peer stamps + persists it, so /weather clear survives
       // their reload and a late joiner hears it from anyone.
       broadcastWorldSettings();
-      say(mode === 'clear' ? 'Weather cleared' : `Weather set to ${mode}`);
+      say(mode === 'clear' ? 'Weather cleared'
+        : `Weather set to ${mode}${seconds ? ` for ${seconds}s` : ''}`);
       return true;
     }
     case 'clone': {
@@ -2453,6 +2599,30 @@ export function runCommand(raw) {
         return true;
       }
       const [x1, y1, z1, x2, y2, z2, dx, dy, dz] = n;
+      // 508: clone modes were ignored — "masked", "replace move"
+      // and even "bogus" all did a plain replace clone (probe508).
+      let cloneMode = 'replace', cloneFilter = null, cloneForce = 'normal';
+      {
+        const rest = args.slice(9).map((a) => a.toLowerCase());
+        let i = 0;
+        if (['replace', 'masked', 'filtered'].includes(rest[i])) {
+          cloneMode = rest[i++];
+          if (cloneMode === 'filtered') {
+            cloneFilter = rest[i] ? blockId(rest[i]) : null;
+            if (cloneFilter === null) {
+              say('Usage: /clone x1 y1 z1 x2 y2 z2 x y z filtered <block> [force|move|normal]');
+              return true;
+            }
+            i++;
+          }
+        }
+        if (['force', 'move', 'normal'].includes(rest[i]))
+          cloneForce = rest[i++];
+        if (i !== rest.length) {
+          say('Usage: /clone x1 y1 z1 x2 y2 z2 x y z [replace|masked|filtered <block>] [force|move|normal]');
+          return true;
+        }
+      }
       const volume = (Math.abs(x2 - x1) + 1) * (Math.abs(y2 - y1) + 1) *
         (Math.abs(z2 - z1) + 1);
       // Whole destination region must fit, not just its origin corner
@@ -2465,6 +2635,16 @@ export function runCommand(raw) {
         return true;
       }
       if (volume > 32768) { say(`Clone too big: ${volume} (max 32768)`); return true; }
+      // Minecraft: overlapping source/destination needs force;
+      // move clears the source after copying.
+      const overlaps =
+        dx <= Math.max(x1, x2) && dx + Math.abs(x2 - x1) >= Math.min(x1, x2) &&
+        dy <= Math.max(y1, y2) && dy + Math.abs(y2 - y1) >= Math.min(y1, y2) &&
+        dz <= Math.max(z1, z2) && dz + Math.abs(z2 - z1) >= Math.min(z1, z2);
+      if (overlaps && cloneForce !== 'force') {
+        say('Clone source and destination overlap — add force to clone anyway (move cannot overlap)');
+        return true;
+      }
       const snap=[];
       for (let x = Math.min(x1, x2); x <= Math.max(x1, x2); x++)
         for (let y = Math.min(y1, y2); y <= Math.max(y1, y2); y++)
@@ -2472,16 +2652,31 @@ export function runCommand(raw) {
             snap.push([x-Math.min(x1,x2),y-Math.min(y1,y2),z-Math.min(z1,z2),window.VoxWorld.getBlock(x,y,z)||0]);
       // Bulk path: diff-only, one broadcast, honest changed count.
       // Flowing fluid clones as air (sources clone as sources).
-      const cells = snap.map(([ox, oy, oz, b]) =>
-        [dx + ox, dy + oy, dz + oz, (b === 17 || b === 21) ? 0 : b]);
+      const cells = snap
+        .filter(([, , , b]) => cloneMode === 'replace' ||
+          (cloneMode === 'masked' ? b !== 0 : b === cloneFilter))
+        .map(([ox, oy, oz, b]) =>
+          [dx + ox, dy + oy, dz + oz, (b === 17 || b === 21) ? 0 : b]);
+      const modeLabel = cloneMode === 'replace' && cloneForce === 'normal'
+        ? '' : ` (${cloneMode}${cloneMode === 'filtered'
+            ? ' ' + args[10].toLowerCase() : ''}` +
+          `${cloneForce !== 'normal' ? ' ' + cloneForce : ''})`;
       if (window.VoxWorld.setBlocks) {
         const res = window.VoxWorld.setBlocks(cells);
-        say(res.ok ? `Cloned ${res.count} blocks` : 'Clone failed');
+        if (res.ok && cloneForce === 'move')
+          window.VoxWorld.setBlocks(snap.map(([ox, oy, oz]) =>
+            [Math.min(x1, x2) + ox, Math.min(y1, y2) + oy,
+             Math.min(z1, z2) + oz, 0]));
+        say(res.ok ? `Cloned ${res.count} blocks${modeLabel}` : 'Clone failed');
       } else {
         let copied = 0;
         for (const [x, y, z, b] of cells)
           if (window.VoxWorld.setBlock(x, y, z, b)) copied++;
-        say(`Cloned ${copied} blocks`);
+        if (cloneForce === 'move')
+          for (const [ox, oy, oz] of snap)
+            window.VoxWorld.setBlock(Math.min(x1, x2) + ox,
+              Math.min(y1, y2) + oy, Math.min(z1, z2) + oz, 0);
+        say(`Cloned ${copied} blocks${modeLabel}`);
       }
       return true;
     }
@@ -2894,14 +3089,14 @@ export function initVoxGame(hooks = {}) {
 
 export const COMMANDS = [
   ['help', '/help [command]', 'List commands / show usage'],
-  ['tp', '/tp x y z | /tp <target> [x y z|<destination>]', 'Teleport'], // 461 usage truth
-  ['teleport', '/teleport x y z | /teleport <target> [x y z|<destination>]', 'Teleport'],
+  ['tp', '/tp [target] <x y z> [yaw pitch] | /tp <target> <destination>', 'Teleport'], // 508 rotation
+  ['teleport', '/teleport [target] <x y z> [yaw pitch] | /teleport <target> <destination>', 'Teleport'],
   ['spawn', '/spawn', 'Teleport to spawn'],
   ['heal', '/heal [@target]', 'Restore health'],
   ['feed', '/feed [@target]', 'Restore hunger'],
   ['kill', '/kill [@target]', 'Kill a player'],
   ['give', '/give [@target] <block> [count]', 'Give blocks'],
-  ['time', '/time set|add|query sunrise|day|noon|sunset|night|midnight|<ticks>', 'Set/query time of day'],
+  ['time', '/time set|add <ticks|day|night|noon|midnight> | /time query daytime', 'Set/query time of day'],
   ['alwaysday', '/alwaysday on|off', 'Freeze at day / resume daylight cycle'],
   ['timeset', '/timeset sunrise|day|noon|sunset|night|midnight|<ticks>', 'Set time of day'],
   ['clear', '/clear [target] [item] [maxCount]', 'Clear inventory'],
@@ -2910,9 +3105,9 @@ export const COMMANDS = [
   ['seed', '/seed', 'Show world seed'],
   ['me', '/me <action>', 'Emote in chat'],
   ['emote', '/emote wave|dance|bow|cheer|sit|spin|clap', 'Play an emote'],
-  ['fill', '/fill x1 y1 z1 x2 y2 z2 <block>', 'Fill a region'],
-  ['setblock', '/setblock x y z <block>', 'Place one block'],
-  ['clone', '/clone x1 y1 z1 x2 y2 z2 x y z', 'Copy a region'],
+  ['fill', '/fill x1 y1 z1 x2 y2 z2 <block> [destroy|hollow|keep|outline|replace [filter]]', 'Fill a region'],
+  ['setblock', '/setblock x y z <block> [destroy|keep|replace]', 'Place one block'],
+  ['clone', '/clone x1 y1 z1 x2 y2 z2 x y z [replace|masked|filtered <block>] [force|move|normal]', 'Copy a region'],
   ['say', '/say <message>', 'Say in chat'],
   ['tell', '/tell <target> <message>', 'Whisper (selector ok, e.g. @a)'],
   ['msg', '/msg <target> <message>', 'Whisper'],
@@ -2939,7 +3134,7 @@ export const COMMANDS = [
   // "Unknown command" for a working command.
   ['resetworld', '/resetworld [seed|random] [confirm]', 'Reset the whole world (asks to confirm)'],
   ['spectate', '/spectate <player>', 'Go to a player'],
-  ['effect', '/effect give <target> <effect> [seconds] [amplifier] | /effect clear [target]', 'Apply/clear a status effect'],
+  ['effect', '/effect give <target> <effect> [seconds|infinite] [amplifier] | /effect clear [target] [effect]', 'Apply/clear a status effect'],
   ['enchant', '/enchant <target> <enchantment> [level]', 'Enchant held item'], 
   ['weather', '/weather [clear|rain|thunder] [seconds]', 'View/set the weather'],
   ['execute', '/execute as|at <target> run <command>', 'Run as/at target'],
