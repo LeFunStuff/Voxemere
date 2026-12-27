@@ -1,3 +1,19 @@
+## 0.0.0.305 — quality overhaul CXL: composition truth
+
+- Probe-confirmed on 304: a form submit arriving while
+  IME composition was active (the Safari-style
+  composing Enter) sent the half-composed chat message
+  and closed chat, and nothing guarded composing
+  Enter/Tab/arrows from chat autocomplete, history
+  recall or anvil rename, or composing Esc from the
+  close stack. Composing keys now stop at the shell
+  (without `preventDefault`, so the IME still gets
+  them), a submit during composition — or in the same
+  breath after it ends — does not send, and Esc
+  cancels composition instead of closing the layer
+  under it. Ordinary Enter still sends.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.304 — quality overhaul CXXXIX: search truth
 
 - Probe-confirmed on 303: typing an inventory search
