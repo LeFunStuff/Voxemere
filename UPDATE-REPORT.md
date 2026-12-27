@@ -1,3 +1,19 @@
+## 0.0.0.288 — quality overhaul CXXIII: banner announcement truth
+
+- Probe-confirmed on 287: four banners appeared silently
+  — the other-tab warning (also click-only: no role, not
+  focusable, no keyboard dismiss), the glitch/error
+  banner, the offline pill and the drag-drop overlay.
+  The tab and error banners are alerts now, the offline
+  pill and drop overlay are polite statuses, the tab
+  banner is focusable with Enter/Space/Esc to dismiss,
+  and Enter/Space on focused tab/error banner controls
+  activates them instead of opening chat or jumping
+  (the 274/287 guard, wider net). The update banner is
+  deliberately not a live region — its countdown text
+  changes every second. Visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.287 — quality overhaul CXXII: death screen and kill-feed truth
 
 - Probe-confirmed on 286: the death overlay was a bare
