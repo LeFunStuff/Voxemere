@@ -17,7 +17,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#12263a">
+<!-- 403: not-found-theme truth —
+     probe403 on 402: index.html splits
+     theme-color by colour scheme (338:
+     light sky, dark navy) and this page
+     matches it on author, app names,
+     capable metas, tile, manifest, icons
+     and format-detection (385-402), but
+     its theme-color stayed one unmediated
+     dark navy, so light-scheme chrome
+     changed colour between the game and
+     its 404. Same split as index now. -->
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#79b5e8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12263a">
 <meta name="color-scheme" content="dark">
 <!-- 397: not-found-author truth —
      probe397 on 396: index.html declares
