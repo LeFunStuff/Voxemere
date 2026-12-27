@@ -1,3 +1,44 @@
+## 0.0.0.461 — quality overhaul CCXCVI: command-help truth
+
+- Probe-confirmed on 459 (probe460):
+  `/help resetworld` answered
+  "Unknown command: /resetworld —
+  try /help" though `/resetworld`
+  works, is documented in the help
+  panel and is offered by chat
+  autocomplete; it was missing
+  from the command metadata, so
+  `/help` never listed it either
+  (46 commands listed).
+- Same probe: working forms were
+  missing from their `/help`
+  usage — `/locate sand` found
+  sand, and `/effect clear`,
+  `/worldborder get`, `/xp query`
+  and bare `/difficulty` all
+  worked while usage omitted
+  sand/snow, clear, add/get,
+  set/query and the optional
+  difficulty level.
+- `/resetworld` joins the metadata
+  (47 commands; autocomplete
+  already de-dupes it) and usage
+  strings now match implemented
+  forms: tp/teleport target forms,
+  time/timeset sunrise/sunset,
+  xp/experience set/query,
+  spawnpoint/setworldspawn
+  `[x y z]`, playsound `[target]`,
+  weather query.
+- Covered work: js/game.js is
+  Jade's slice — touched because
+  the help metadata lives there;
+  announced to Jade in Ember.
+  Plus the usual version anchors
+  in index.html (7 incl
+  softwareVersion)/README.md/
+  UPDATE-REPORT.md/version.json.
+
 ## 0.0.0.460 — quality overhaul CCXCV: command-item-names truth
 
 - Probe-confirmed on 459 (probe460,
