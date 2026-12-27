@@ -1,3 +1,26 @@
+## 0.0.0.447 — quality overhaul CCLXXXII: dcterms-title truth
+
+- Probe-confirmed on 444 (probe445):
+  `og:title`, `twitter:title`,
+  `application-name`,
+  `apple-mobile-web-app-title`, the
+  VideoGame JSON-LD `name` and the
+  manifest `name`/`short_name` all
+  declare Voxemere, and
+  `dcterms.created`/`creator`/
+  `language` opened the Dublin Core
+  set (441-446), but no
+  `dcterms.title` meta, so Dublin
+  Core readers found a creation
+  date, creator and language with
+  no title at all.
+- `dcterms.title` Voxemere ships now
+  beside `dcterms.language`,
+  matching the og:title exactly.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.446 — quality overhaul CCLXXXI: not-found-dcterms-language truth
 
 - Probe-confirmed on 444 (probe445):
