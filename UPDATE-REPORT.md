@@ -1,3 +1,15 @@
+## 0.0.0.360 — quality overhaul CXCV: play-mode truth
+
+- Probe-confirmed on 359: the description (meta,
+  manifest and JSON-LD alike) says "Play solo or
+  as a guest, no account needed" and the world is
+  two-player, but the `VideoGame` JSON-LD (354)
+  declared `playMode` `MultiPlayer` only, so a
+  search engine reading the structured data was
+  told there is no solo play at all. `SinglePlayer`
+  and `MultiPlayer` are both declared now.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.359 — quality overhaul CXCIV: alternate truth
 
 - Probe-confirmed on 355: html `lang`, manifest
