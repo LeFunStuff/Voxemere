@@ -1,3 +1,40 @@
+## 0.0.0.480 — quality overhaul CCCXV: invstation-scroll truth
+
+- Probe-confirmed on 479
+  (probe480, landscape): the
+  inventory panel itself
+  scrolls (499 vs 370) and
+  its absolute close, tabs
+  and search scrolled away
+  with the content;
+  reopening kept the panel
+  at 168 and the craft list
+  at its very end
+  (8837/9040) with keyboard
+  focus on the invisible
+  close. The chest card is
+  the station that overflows
+  in landscape (515 vs 353):
+  title and close scrolled
+  away and reopening kept
+  162, focus invisible. The
+  other station cards fit
+  empty in landscape, but
+  trade offers, anvil
+  duplicates and enchant
+  options grow them past
+  their cards.
+- The inventory close and
+  every station title (with
+  its close) stick while
+  their content scrolls, and
+  inventory (panel, grid and
+  craft list) and stations
+  reopen at the top. No Jade
+  files touched (index.html
+  shell plus the usual
+  version anchors).
+
 ## 0.0.0.479 — quality overhaul CCCXIV: furnace-buzz truth
 
 - Probe-confirmed on 476
