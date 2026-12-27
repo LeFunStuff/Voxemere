@@ -1,3 +1,43 @@
+## 0.0.0.463 — quality overhaul CCXCVIII: seed-epoch truth
+
+- Probe-confirmed on 462
+  (probe463): save import clamped
+  every shared-state timestamp —
+  world/meta revs, time anchor,
+  weather end, chest revs — except
+  the seed record's reset epoch. A
+  save carrying a future epoch
+  (crafted, or exported from a
+  fast-clock device) imported
+  verbatim and survived reload
+  (seed 999, epoch +10 years).
+- That epoch poisons sync for
+  good: remote/DB edits stamped
+  at/before it are ignored as
+  pre-reset, peers reject the
+  propagated reset as fast-clock
+  poison, and even a fresh
+  /resetworld keeps max(old, now)
+  — multiplayer edits silently
+  never apply again.
+- Import now clamps the epoch to
+  now (floor 0), keeps the seed as
+  the int32 world.js loads, and
+  drops a non-finite seed record.
+- Same probe, clean: import
+  error/empty states all refuse
+  with nothing imported, no
+  positive tabindex, help/settings
+  panels focus their close button,
+  reduced-motion collapses
+  animation/transition durations,
+  and all 123 recipe labels match
+  their needs/out counts.
+- No Jade files touched
+  (index.html plus the usual
+  version anchors in README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.462 — quality overhaul CCXCVII: controls-keys truth
 
 - Probe-confirmed on 459
