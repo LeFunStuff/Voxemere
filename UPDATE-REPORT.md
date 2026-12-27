@@ -1,3 +1,20 @@
+## 0.0.0.285 — quality overhaul CXX: overlay announcement truth
+
+- Probe-confirmed on 284: three overlays appeared
+  silently — active-effect chips were a bare div whose
+  emoji icon was read aloud before the effect name,
+  the /title overlay faded in and out with no live
+  region, and the sidebar scoreboard was an unlabelled
+  div. Effects are a polite status now (labelled
+  "Active effects", icons hidden from AT, so starting
+  or losing an effect is announced by name); the title
+  overlay is a polite status, so /title text is spoken
+  when it appears; the scoreboard is a labelled region
+  naming its objective (not live — scores change too
+  often to announce). Visuals unchanged.
+- No Jade files touched (index.html shell only; title
+  and scoreboard are Jade's, annotated not edited).
+
 ## 0.0.0.284 — quality overhaul CXIX: station option truth
 
 - Probe-confirmed on 283 (trading panel): station
