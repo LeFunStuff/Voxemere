@@ -3,11 +3,19 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.376**
+**Version 0.0.0.377**
 
 ## Play
 
-Play it in a browser via GitHub Pages, or open `index.html` locally.
+Play it in a browser at
+[lefunstuff.github.io/Voxemere](https://lefunstuff.github.io/Voxemere/)
+— no install, no account needed.
+
+To run a local copy, serve this folder over HTTP first (for
+example `python3 -m http.server` in the repo root, then open
+`http://localhost:8000/`). Opening `index.html` directly from
+disk (`file://`) hangs on the loading screen: browsers block
+the game's module scripts from a `file://` origin.
 
 Guests join multiplayer too — no account needed. Guest data is
 **local-only**: nothing guest is saved to the cloud, guest block
