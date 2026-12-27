@@ -1,3 +1,7 @@
+## 0.0.0.543 — reeds cluster with cattail, sugar cane 2-3 tall pale
+
+Reeds/cane honest pass (Azure 15:05 green reed sticks; probe542 shore): shore decor was a single saturated-green cross and sugar cane a single neon stick, both reading as green lines lying on sand. Decor reeds are now a cluster of three sage stalks with a brown cattail tip; sugar cane generates 2-3 tall like Minecraft (all three gen paths agree, support/growth already stack-aware), pale yellow-green, narrower with a second offset stalk. js/world.js Crimson slice, no Jade files. Headless screenshots portrait+landscape eyeballed; Azure phone is the verdict.
+
 ## 0.0.0.542 — terrain contour break: detail octave, warped spawn/island rings, distant desert sand
 
 Terrain contour honest pass (Azure 14:58-15:07 stepped sand terraces; probe542 fresh guest portrait+landscape): spawn was a concentric terraced amphitheatre — the spawn flatten and island ring were pure radial distance, and continent+hills noise was so smooth every 1-block contour ran in a long unbroken band. Now a +-1.3 medium detail octave breaks bands into irregular steps, both radial distances are noise-warped (spawn centre still flat h16), dry sand tops get patch variation, and distant LOD desert samples as sand instead of olive grass (aerial patchwork). Generation change: unloaded/regenerated terrain shifts by about a block in places; player edits overlay is untouched, reset still held pending Jade late-join. js/world.js Crimson slice, no Jade files. Headless screenshots eyeballed; Azure phone is the verdict.
