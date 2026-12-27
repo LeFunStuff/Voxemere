@@ -1,3 +1,18 @@
+## 0.0.0.370 — quality overhaul CCV: canvas-fallback truth
+
+- Probe-confirmed on 369 (probe370): both
+  labelled canvases (`#game` and
+  `#cat-preview-canvas`) shipped empty
+  fallback content, so a browser without
+  canvas support got a blank hole where the
+  world and the avatar preview belong, while
+  the noscript path already explains itself.
+  Fallback text ships inside both now;
+  canvas-capable browsers never render it.
+  The decorative held-map canvas stays
+  aria-hidden with no fallback, as before.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.369 — quality overhaul CCIV: ld-source truth
 
 - Probe-confirmed on 366 (probe367): the
