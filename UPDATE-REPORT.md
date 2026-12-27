@@ -1,3 +1,22 @@
+## 0.0.0.291 — quality overhaul CXXVI: dialog focus truth
+
+- Probe-confirmed on 290: opening Settings, the skin
+  catalogue or Help by keyboard left focus on the body
+  (the inert background blurred the opener) and Esc
+  dropped it again instead of returning to the button
+  that opened the dialog; Enter on the Help button also
+  opened chat behind Help; the inventory claimed
+  `role=dialog` with no `aria-modal`, no focus on touch,
+  and HUD buttons still tabbable behind it. Opening a
+  dialog now moves focus to its close button (inventory
+  keeps its desktop search focus, touch gets the close
+  button), closing returns focus to the opener when
+  focus was inside or lost, Enter/Space on HUD dialog
+  buttons no longer also opens chat or jumps, and the
+  inventory carries `aria-modal` and inerts the HUD.
+  Visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.290 — quality overhaul CXXV: modal background truth
 
 - Probe-confirmed on 289: Settings, the skin catalogue
