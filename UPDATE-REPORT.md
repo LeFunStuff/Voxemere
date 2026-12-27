@@ -1,3 +1,15 @@
+## 0.0.0.319 — quality overhaul CLIV: detection truth
+
+- Probe-confirmed on 318: no `format-detection` meta,
+  so iOS Safari auto-links anything that looks like a
+  phone number, date, address or email in chat, help
+  and the account panel — blue underlined numbers
+  mid-message, and a tap meant for the game opens the
+  dialler or mail app instead. Detection is off now
+  (telephone/date/address/email); text the game shows
+  stays text.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.318 — quality overhaul CLIII: preload truth
 
 - Probe-confirmed on 317: no preload or modulepreload
