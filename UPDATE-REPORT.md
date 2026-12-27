@@ -1,3 +1,7 @@
+## 0.0.0.535 — hand bigger/in-frame, feather vanes not frond, block seated in fist
+
+Hand/feather pass (Azure 14:58, 15:02, 15:07 video): feather was a giant white chevron frond detached above the fist — rebuilt as two tapered vanes with tonal barb lines and a central shaft seated in the fist, diagonal like its hotbar icon, smaller; third-person/dropped feather matches. Empty fist was tiny and disembodied at the screen edge — viewmodel hand larger and pulled in from the edge in both orientations. Held blocks floated above the fist — cube slightly smaller and seated into the fist so it reads gripped. Screenshot proof empty/sand/feather/bow portrait+landscape, headless; Azure's phone is the verdict.
+
 ## 0.0.0.534 — LOD FPS: 4x fewer distant cells, unlit, single upload, adaptive fog shed
 
 LOD FPS optimisation (Azure 14:58: LOD look approved, 15-34 FPS not accepted). Profile (probe534): distant mesh was 4,083 cells / ~41k triangles, lit DoubleSide transparent material with full-screen overdraw when flying, and the whole ~122k-vertex buffer re-uploaded to the GPU every slice frame during rebuilds. Now: 16-block cells (4x fewer), 224-block extent, unlit material with no depth write, one GPU upload when a rebuild completes (old mesh stays up meanwhile), narrower view-cone discard outside the always radius, smaller build slices, and adaptive shedding — sustained frame time over ~28/40/65ms caps the fog/visual radius at 176/144/112 blocks before it blows out, recovering when headroom returns. Headless proxy only (swiftshader); Azure's phone is the FPS verdict.
