@@ -2031,6 +2031,22 @@ export function createWorld(opts = {}) {
             cartoBox(0.20, 1.0, 0.55, 0.80, 1.02, 0.66, 14, 0.35, 0.62, 1.35);    // drawn river
             cartoBox(0.24, 1.0, 0.22, 0.48, 1.02, 0.44, 14, 0.55, 1.05, 0.45);    // drawn land
             cartoBox(0.62, 1.0, 0.24, 0.74, 1.03, 0.36, 11, 1.50, 0.45, 0.40);    // red pin
+            // 581 parchment map panels on every side: probe581 station
+            // row south+north portrait+landscape -- every other station
+            // read from both approaches, cartography was a plain plank
+            // box from the side (map only on top)
+            for (const side of [0, 1, 2, 3]) {
+              const panel = (a0, y0b, a1, y1b, tile, tr, tg, tb) => {
+                if (side === 0) cartoBox(a0, y0b, 0.012, a1, y1b, 0.045, tile, tr, tg, tb);
+                else if (side === 1) cartoBox(a0, y0b, 0.955, a1, y1b, 0.988, tile, tr, tg, tb);
+                else if (side === 2) cartoBox(0.012, y0b, a0, 0.045, y1b, a1, tile, tr, tg, tb);
+                else cartoBox(0.955, y0b, a0, 0.988, y1b, a1, tile, tr, tg, tb);
+              };
+              panel(0.16, 0.16, 0.84, 0.68, 14, 1.28, 1.16, 0.92);  // parchment
+              panel(0.22, 0.24, 0.52, 0.46, 14, 0.55, 1.05, 0.45);  // drawn land
+              panel(0.30, 0.50, 0.78, 0.60, 14, 0.35, 0.62, 1.35);  // drawn river
+              panel(0.62, 0.28, 0.72, 0.38, 11, 1.50, 0.45, 0.40);  // red pin
+            }
             continue;
           }
           if (b === 147) { // TNT: bright red body, white band, dark fuse cap (original)
