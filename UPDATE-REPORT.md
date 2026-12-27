@@ -1,3 +1,24 @@
+## 0.0.0.411 — quality overhaul CCXLVI: not-found-keywords truth
+
+- Probe-confirmed on 408 (probe409):
+  `index.html` declares the keywords
+  meta (407) and the branded 404 page
+  matches it on author, app names,
+  capable metas, tile, manifest, icons,
+  format-detection and theme split
+  (385-403), but no keywords meta
+  shipped there, so surfaces reading
+  the standard head keywords field on a
+  mistyped URL found no topic terms.
+- The same keywords meta ships on
+  `404.html` now, matching `index.html`
+  exactly. The page stays `noindex`
+  with no version number, so bumps
+  still never need to touch it for
+  version reasons.
+- No Jade files touched (404.html shell,
+  plus the usual version anchors).
+
 ## 0.0.0.410 — quality overhaul CCXLV: ld-feature-list truth
 
 - Probe-confirmed on 408 (probe409): the
