@@ -1,3 +1,68 @@
+## 0.0.0.507 — quality overhaul CCCXLII: command truth
+
+- Probe-confirmed on 506
+  (probe507/507b: guest plus
+  injected Spammy/Goldy
+  remotes at 390x844; real
+  submits for emote, title,
+  playsound, tell and
+  scoreboard): /emote clap
+  read "You does clap" —
+  clap was in the emote list,
+  help, autocomplete and
+  animation but missing its
+  feed text. "/emote wave
+  extra" also silently waved.
+- /title times and clear were
+  shown as literal title text
+  and subtitle/actionbar were
+  flattened to a big title.
+  The Minecraft forms work
+  now: title, subtitle and
+  actionbar placements, times
+  in ticks for later titles,
+  clear and reset, locally
+  and over the wire. A bare
+  "/title clear" still shows
+  the word clear.
+- /playsound in Minecraft
+  form (sound, source,
+  target, position, volume,
+  pitch) hit the usage wall
+  and "master" read as a
+  player name. Both forms
+  work; volume, pitch and
+  position ride the payload
+  and a positioned sound
+  fades with distance on the
+  hearer (audible to about
+  16 x volume blocks).
+  Pitch now applies to every
+  sound, not just piston,
+  lever and XP orb.
+  Autocomplete lists all 50
+  real sounds, not 15.
+- /tell @a and @a[limit=2]
+  said "No single player
+  matches". Tell takes a
+  selector now: everyone
+  matched except me gets a
+  whisper; only-me refuses.
+- Scoreboard extra words
+  were silently dropped: a
+  display name vanished and
+  "remove Kills extra" still
+  deleted the objective.
+  Extra words refuse with
+  usage instead. Objective
+  names stay case-sensitive.
+- Jade files touched, covered:
+  js/game.js (emote/title/
+  playsound/tell/scoreboard)
+  and js/audio.js (pitch),
+  plus the index.html shell
+  autocomplete and anchors.
+
 ## 0.0.0.506 — quality overhaul CCCXLI: mute/execute truth
 
 - Probe-confirmed on 505
