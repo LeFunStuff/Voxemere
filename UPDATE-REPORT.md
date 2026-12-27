@@ -1,3 +1,23 @@
+## 0.0.0.484 — quality overhaul CCCXIX: pause-scroll truth
+
+- Probe-confirmed on 482
+  (probe483): in landscape
+  the pause panel scrolls
+  (469 vs 356) and its
+  floated close and title
+  scrolled away, leaving
+  focus on the invisible
+  close. Reopening was
+  already fresh at the top
+  and portrait fits without
+  scrolling — both left
+  alone.
+- The pause close sticks
+  now, from shell CSS only.
+  No Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.483 — quality overhaul CCCXVIII: online-scroll truth
 
 - Probe-confirmed on 482
