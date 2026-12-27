@@ -1,3 +1,19 @@
+## 0.0.0.274 — quality overhaul CIX: update banner truth
+
+- Probe-confirmed on 273: the update banner was a
+  `<button>` containing a `<span role="button">` snooze
+  control — nested interactive elements (invalid, and
+  assistive tech sees one muddled control), and the
+  snooze ✕ was not focusable or keyboard-operable at
+  all, so keyboard users could only reload or wait out
+  the countdown. The banner is a plain container with
+  two real sibling buttons now (reload + dismiss);
+  tap-anywhere, ✕ snooze and the countdown text are
+  unchanged. Enter/Space on either banner button also
+  activates it instead of opening chat/jumping — the
+  in-game key handler was hijacking both.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.273 — quality overhaul CVIII: input and status truth
 
 - Probe-confirmed on 272: inventory search and the chat
