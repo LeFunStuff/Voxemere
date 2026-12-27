@@ -1,3 +1,15 @@
+## 0.0.0.337 — quality overhaul CLXXII: manifest-lang truth
+
+- Probe-confirmed on 336: the manifest declared
+  name/description/icons/display but no `lang`,
+  `dir` or `categories`, while the page itself is
+  `lang="en"`, so install UI had no declared
+  language, text direction or category for the
+  app. All three ship now (`en` / `ltr` /
+  `games`+`entertainment`).
+- No Jade files touched (index.html shell +
+  manifest.webmanifest).
+
 ## 0.0.0.336 — quality overhaul CLXXI: card-text truth
 
 - Probe-confirmed on 335: `twitter:card`,
