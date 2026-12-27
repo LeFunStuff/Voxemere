@@ -2235,26 +2235,37 @@ export function createWorld(opts = {}) {
             }
             continue;
           }
-          if (b === 38) { // torch: crossed warm quads, no collision (Minecraft)
-            for (const [dx, dz] of [[1, 0], [0, 1]]) {
-              if (vCount + 4 > cap) grow();
-              const ndx = vCount, tCol = 13 % 4, tRow = Math.floor(13 / 4);
-              const cs = [[-dx * 0.11, 0, -dz * 0.11, 0, 0, 0.55], [dx * 0.11, 0, dz * 0.11, 1, 0, 0.55],
-                          [dx * 0.11, 0.62, dz * 0.11, 1, 1, 1.6], [-dx * 0.11, 0.62, -dz * 0.11, 0, 1, 1.6]];
-              for (const c of cs) {
-                const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
-                positions[vi] = lx + 0.5 + c[0]; positions[vi + 1] = y + c[1]; positions[vi + 2] = lz + 0.5 + c[2];
-                normals[vi] = 0; normals[vi + 1] = 1; normals[vi + 2] = 0;
-                uvs[ui] = (tCol + inset + c[3] * (1 - 2 * inset)) / 4;
-                uvs[ui + 1] = 1 - (tRow + 1 - (inset + c[4] * (1 - 2 * inset))) / 5;
-                colours[vi] = 1.55 * c[5]; colours[vi + 1] = 0.92 * c[5]; colours[vi + 2] = 0.42 * c[5];
-                vCount++;
+          if (b === 38) { // torch: stick + tapered flame (574; was crossed
+            // tile-13 quads at up to 2.48 colour — a blown-out white card
+            // close up, probe575 portrait+landscape, no stick or flame shape)
+            const box = (tile, x0, y0, z0, x1, y1, z1, tr, tg, tb) => {
+              const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
               }
-              indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
-              indices[iCount++] = ndx; indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 3;
-              indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx;
-              indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2; indices[iCount++] = ndx;
-            }
+            };
+            box(6, 0.44, 0, 0.44, 0.56, 0.36, 0.56, 0.55, 0.40, 0.26); // stick
+            box(6, 0.42, 0.36, 0.42, 0.58, 0.46, 0.58, 0.38, 0.27, 0.18); // charred head
+            box(13, 0.40, 0.46, 0.40, 0.60, 0.62, 0.60, 1.45, 0.66, 0.18); // flame
+            box(13, 0.45, 0.62, 0.45, 0.55, 0.74, 0.55, 1.50, 1.08, 0.38); // core
+            box(13, 0.475, 0.74, 0.475, 0.525, 0.82, 0.525, 1.35, 0.82, 0.30); // tip
             continue;
           }
           const def = BLOCKS[b];
