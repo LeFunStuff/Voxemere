@@ -1,3 +1,16 @@
+## 0.0.0.309 — quality overhaul CXLIV: target truth
+
+- Probe-confirmed on 308 (844x390 touch): the claimed
+  44px touch targets were not — close buttons 37-38px,
+  online collapse 24px, fullscreen and in-game
+  settings 34px, hotbar overflow 28px, Settings rows
+  37-41px, guest/settings menu buttons 40px,
+  checkboxes 13px, sliders 16px tall. Icon buttons keep
+  their look but gain a 44px+ hit area, menu/settings
+  rows are 44px tall, and checkboxes and sliders are
+  finger-sized.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.308 — quality overhaul CXLIII: share truth
 
 - Probe-confirmed on 307: no favicon, no Open Graph or
