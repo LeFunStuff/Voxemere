@@ -1,3 +1,11 @@
+## 0.0.0.342 — quality overhaul CLXXVII: locale truth
+
+- Probe-confirmed on 338: full Open Graph set but
+  no `og:locale`, so crawlers assumed the `en_US`
+  default while the page is `lang="en"` with
+  British spelling throughout. `en_GB` declared now.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.341 — quality overhaul CLXXVI: og-type truth
 
 - Probe-confirmed on 338: `og:image` declared
