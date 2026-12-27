@@ -1,3 +1,18 @@
+## 0.0.0.298 — quality overhaul CXXXIII: reference truth
+
+- Probe-confirmed on 297 across menu, Settings,
+  catalogue, Help, game, chat and inventory: Pause and
+  Players carried `aria-controls="vox-panel"` in every
+  state except the one where that panel exists (297 set
+  it unconditionally), and the chat input still claimed
+  `aria-expanded="true"` with an
+  `aria-activedescendant` after Esc or the close button
+  hid chat and its suggestions. Controls now name the
+  panel only while it exists, and a hidden suggestion
+  list reports collapsed with no active descendant.
+  Visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.297 — quality overhaul CXXXII: pause dialog focus truth
 
 - Probe-confirmed on 296: Jade's pause/player-list
