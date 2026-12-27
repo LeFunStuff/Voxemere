@@ -1795,7 +1795,11 @@ export function createWorld(opts = {}) {
             };
             chestBox(0.0625, 0, 0.0625, 0.9375, 0.5625, 0.9375, 6, 1.35, 1.02, 0.62);   // body
             chestBox(0.0625, 0.5625, 0.0625, 0.9375, 0.875, 0.9375, 6, 0.72, 0.50, 0.30); // lid
-            chestBox(0.42, 0.38, 0.0, 0.58, 0.70, 0.0625, 11, 1.45, 1.45, 1.5);           // latch
+            // 576 latch on BOTH z faces, bigger dark iron: probe576b
+            // south approach showed a plain crate (latch was north-only
+            // and pale); no facing metadata, so both faces carry it
+            chestBox(0.40, 0.36, 0.0, 0.60, 0.72, 0.0625, 11, 0.30, 0.30, 0.34);         // latch N
+            chestBox(0.40, 0.36, 0.9375, 0.60, 0.72, 1.0, 11, 0.30, 0.30, 0.34);         // latch S
             continue;
           }
           if (b === 197) { // barrel: plank staves, dark hoops, inset top (original)
@@ -1854,7 +1858,8 @@ export function createWorld(opts = {}) {
             };
             enderBox(0.0625, 0, 0.0625, 0.9375, 0.5625, 0.9375, 12, 0.34, 0.22, 0.52); // obsidian body
             enderBox(0.0625, 0.5625, 0.0625, 0.9375, 0.875, 0.9375, 12, 0.78, 0.42, 1.18); // purple lid
-            enderBox(0.40, 0.36, 0.0, 0.60, 0.72, 0.0625, 13, 0.85, 0.45, 1.60);           // glowing eye
+            enderBox(0.40, 0.36, 0.0, 0.60, 0.72, 0.0625, 13, 0.85, 0.45, 1.60);           // glowing eye N
+            enderBox(0.40, 0.36, 0.9375, 0.60, 0.72, 1.0, 13, 0.85, 0.45, 1.60);          // glowing eye S (576)
             continue;
           }
           if (b === 207) { // cartography table: plank body, parchment map top (original)
