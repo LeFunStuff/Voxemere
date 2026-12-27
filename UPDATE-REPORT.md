@@ -1,3 +1,16 @@
+## 0.0.0.357 — quality overhaul CXCII: screenshot truth
+
+- Probe-confirmed on 355: the manifest declares
+  name/icons/display/scope/`launch_handler`
+  (327–353) but no `screenshots`, so richer
+  install UI had no preview image to show even
+  though `og.png` already ships at exactly
+  1200×630 with alt text (325). Declared as the
+  wide manifest screenshot now, label reusing
+  the `og:image:alt` text.
+- No Jade files touched (index.html shell +
+  manifest.webmanifest).
+
 ## 0.0.0.356 — quality overhaul CXCI: og-url truth
 
 - Probe-confirmed on 355: `og:image`,
