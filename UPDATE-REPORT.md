@@ -1,3 +1,19 @@
+## 0.0.0.318 — quality overhaul CLIII: preload truth
+
+- Probe-confirmed on 317: no preload or modulepreload
+  links at all, so three.js — the module the whole
+  world waits on — was only discovered when the parser
+  reached the module script in the body, after the
+  blocking supabase-js classic script had downloaded
+  and run (316 preconnected the origins; the files
+  themselves still started late). Both critical CDN
+  files start downloading in the head now
+  (modulepreload in CORS mode to match the module
+  fetch, plain preload to match the classic script),
+  so they arrive alongside the body instead of after
+  it, with no double download.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.317 — quality overhaul CLII: password truth
 
 - Probe-confirmed on 316: the password field had no
