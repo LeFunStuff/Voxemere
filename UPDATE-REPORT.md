@@ -1,3 +1,89 @@
+## 0.0.0.512 — quality overhaul CCCXLVII: command forms VI
+
+- Probe-confirmed on 511
+  (probe512/512b: guest plus
+  injected Spammy/Goldy
+  remotes at 390x844; real
+  submits): /damage silently
+  dropped its damage type,
+  at-position and any extra
+  words — even a nonsense
+  type damaged — and
+  "/damage @s 1e999" parsed
+  to Infinity, capped to a
+  lethal 1000. The full form
+  is validated now: finite
+  positive amount, known
+  damage types named in the
+  feedback, at <x> <y> <z>
+  validated in-world and
+  knocking the target away
+  from that point (remote
+  targets too, amount
+  finite-checked on receipt).
+  Creative/spectator targets
+  are told /damage does
+  nothing instead of a false
+  "Damaged", and command
+  damage bypasses hurt
+  i-frames so a rapid second
+  hit really lands.
+- /spectate with no player
+  spectated yourself, +2
+  blocks each time —
+  repeatable levitation —
+  and extra words were
+  dropped. No player now
+  stops spectating (it is a
+  teleport, no camera lock),
+  yourself and extra words
+  refuse, one player at a
+  time still applies.
+- /particle was unknown
+  though the burst system
+  exists: 22 names (flame,
+  heart, happy_villager,
+  smoke, cloud, splash,
+  bubble, crit, enchant,
+  lava, snowflake, note,
+  explosion, poof, portal,
+  angry_villager,
+  falling_water, ash, soul,
+  glow, end_rod,
+  cherry_leaves) spawn for
+  real, with position,
+  delta/speed shaping the
+  burst, count capped at
+  200, force|normal, and a
+  viewer selector sending a
+  validated particle effect.
+  Unknown names refuse with
+  the supported list.
+- /save-all [flush] runs the
+  real save and says exactly
+  what it did (device save,
+  account save sent if
+  signed in — not acked).
+- /schedule, /function,
+  /datapack, /ride,
+  /transfer, /stop,
+  /save-off, /save-on,
+  /kick, /ban, /pardon, /op,
+  /deop and /whitelist were
+  unknown commands;
+  well-formed forms now
+  refuse honestly (no
+  datapacks/functions, boats
+  are tapped to ride, one
+  world and no server,
+  autosave cannot pause, no
+  permission/op model) and
+  malformed forms get usage.
+  Autocomplete and /help
+  cover all of them, and
+  /damage completes amounts,
+  types and at.
+
 ## 0.0.0.511 — quality overhaul CCCXLVI: command forms V
 
 - Probe-confirmed on 510
