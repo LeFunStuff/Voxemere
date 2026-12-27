@@ -1,3 +1,16 @@
+## 0.0.0.331 — quality overhaul CLXVI: scope truth
+
+- Probe-confirmed on 330 served at `/`: the manifest
+  `id`/`scope`/`start_url` were the absolute path
+  `/Voxemere/`, so anywhere else the game is hosted
+  (a renamed fork, a custom-domain root, a local
+  server) the install scope and start URL pointed
+  outside the page entirely. They are relative
+  `./` now — still `/Voxemere/` on the live site,
+  and wherever it is actually served elsewhere.
+- No Jade files touched (index.html shell +
+  manifest.webmanifest).
+
 ## 0.0.0.330 — quality overhaul CLXV: autofill truth
 
 - Static probe-confirmed on 329: zero autofill rules
