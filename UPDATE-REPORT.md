@@ -1,3 +1,8 @@
+## 0.0.0.606 — crafting list readable in short landscape
+
+Probe606 crafting portrait+landscape (full pack, 262 recipes): in short landscape the recipe list was a 29px sliver under the preview grid — 546's scrollable peek had regressed as the grid grew — and the portrait panel scrolled 1008px in an 824px panel. The craft tab in short landscape now puts the preview grid left and the recipe list right so several rows show at once, and portrait gets smaller preview cells so the panel fits without scrolling; the recipe list itself still scrolls (262 recipes). Inventory and creative tabs probed the same run and already fit both orientations. index.html (Crimson shell) only, no Jade files covered.
+cmd606 ALL PASS, guest join, zero errors, crafting/inventory/creative screenshots portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.605 — baby animals get big heads
 
 Probe604 baby close-ups portrait+landscape (pig, cow, sheep and chicken bred in pens beside their parents): babies were exact 0.5× scaled adults, barely distinguishable from a distant adult — Minecraft babies have oversized heads. Animal babies now get a 1.5× head on top of the texture-pack head scale, and growing up restores the adult head exactly; hitboxes, growth and breeding unchanged. No baby-villager route exists in game (villagers don't breed), so none was invented. index.html (Crimson shell) only, no Jade files covered.
