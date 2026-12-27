@@ -1,3 +1,14 @@
+## 0.0.0.332 — quality overhaul CLXVII: icon truth
+
+- Probe-confirmed on 331: the only `rel=icon` was an
+  untyped SVG data URI — no `type`, no `sizes`, no
+  PNG fallback — so a browser that does not take
+  SVG favicons showed the generic globe, even
+  though `icon-192.png` already ships for the
+  manifest (327). The SVG icon is typed now and
+  the PNG is declared as the fallback icon.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.331 — quality overhaul CLXVI: scope truth
 
 - Probe-confirmed on 330 served at `/`: the manifest
