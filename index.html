@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.607</title>
+<title>Voxemere 0.0.0.608</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.607","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.608","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -3352,6 +3352,37 @@ body.map-open #vox-dial{right:182px}
       min-height:0!important;line-height:1.15}
     body.settings-open #locator-colour{height:22px!important}
   }
+  /* 608: probe608 in-game settings entry — the panel is centred
+     with translate(-50%,-50%) but vox-menu-in animates transform
+     to none, overriding the centring for .22s: the panel opened
+     in the bottom-right quadrant (mostly off-screen) then snapped
+     centre. Its own keyframes keep the centring throughout. */
+  @keyframes vox-settings-in{
+    from{opacity:0;transform:translate(-50%,calc(-50% + 14px)) scale(.985)}
+    to{opacity:1;transform:translate(-50%,-50%)}}
+  body.settings-open .menu-row{animation:vox-settings-in .22s ease-out}
+  /* 608: probe608 pause worst-case landscape — the panel scrolled
+     469px in a 356px panel: Fullscreen/Back to game half-cut and
+     Save & quit entirely below the fold (no scrollbar on touch).
+     Wider + compact in short landscape so every control fits;
+     portrait already fit and is unchanged. Shell CSS only —
+     Jade's ui.js untouched. */
+  @media (orientation:landscape) and (max-height:500px){
+    /* body prefix: ui.js injects its panel styles into <head>
+       after this sheet, so equal specificity loses to Jade's */
+    body .vox-panel{width:min(620px,96vw);padding:10px 16px}
+    body .vox-panel h2{font-size:19px;margin-bottom:2px}
+    body .vox-panel label{margin:5px 0 2px}
+    body .vox-panel label:has(>input[type="checkbox"]){min-height:36px}
+    body .vox-panel input[type="range"]{height:22px!important}
+    body .vox-panel .vox-row{margin-top:8px}
+    body .vox-panel .vox-btn{padding:8px 14px;min-height:40px}
+  }
+  /* 608: the action-bar toast (z140) sat over the pause panel's
+     camera buttons in landscape; same treatment as over the
+     death screen (490) while pause/settings is up. */
+  body:has(.vox-panel) #action-bar,
+  body.settings-open #action-bar{display:none!important}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -3437,7 +3468,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.607</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.608</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -3537,7 +3568,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.607</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.608</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -3635,7 +3666,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.607</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.608</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -3683,7 +3714,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 Brewing: 3 glass craft 3 glass bottles — use one on water to fill it. A brewing stand (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel.</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.607';
+<script>window.__VOX_VERSION='0.0.0.608';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -3726,7 +3757,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.607';
+const VOXEMERE_VERSION = '0.0.0.608';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -10759,13 +10790,34 @@ function sleepOverlay(show, text) {
     const d = document.createElement('div');
     d.id = 'sleep-overlay';
     d.style.cssText = 'position:fixed;inset:0;z-index:90;background:rgba(4,6,18,.88);' +
-      'display:none;place-items:center;color:#e8ecff;font:600 20px system-ui;' +
+      'display:none;flex-direction:column;align-items:center;justify-content:center;' +
+      'gap:20px;color:#e8ecff;font:600 20px system-ui;' +
       'text-align:center;padding:24px;pointer-events:none;transition:opacity .6s';
+    const label = document.createElement('div');
+    label.id = 'sleep-label';
+    label.style.cssText = 'max-width:min(560px,90vw)';
+    // 608: probe608 sleep-waiting worst case — the overlay had
+    // no button at all and taps did nothing; the only way out
+    // was moving blind under a near-opaque screen (joystick
+    // invisible). Minecraft/Education shows Leave bed. The
+    // overlay itself stays pointer-events:none so look/move
+    // still work around the button; the game never pauses.
+    const leave = document.createElement('button');
+    leave.id = 'sleep-leave';
+    leave.type = 'button';
+    leave.textContent = 'Leave bed';
+    leave.style.cssText = 'pointer-events:auto;min-width:200px;min-height:52px;' +
+      'padding:12px 28px;font:700 17px system-ui;color:#fff;cursor:pointer;' +
+      'background:#5b8c3e;border:3px solid;border-color:#9ccc65 #2e4a1e #2e4a1e #9ccc65;' +
+      'border-radius:4px;text-shadow:1px 1px 0 rgba(0,0,0,.45)';
+    leave.addEventListener('click', () => wakeUp('You got out of bed.'));
+    d.append(label, leave);
     document.body.appendChild(d);
     sleepState.overlay = d;
+    sleepState.sleepLabel = label;
   }
-  sleepState.overlay.textContent = text || '';
-  sleepState.overlay.style.display = show ? 'grid' : 'none';
+  sleepState.sleepLabel.textContent = text || '';
+  sleepState.overlay.style.display = show ? 'flex' : 'none';
 }
 function wakeUp(reason) {
   if (!sleepState.sleeping) return false;
@@ -10797,7 +10849,7 @@ function checkAllSleeping() {
     skipNight();
   } else {
     const awake = others.filter((r) => !r.sleeping).map((r) => r.username).join(', ');
-    sleepOverlay(true, `🛏️ Sleeping… waiting for ${awake} to sleep too (move to get up)`);
+    sleepOverlay(true, `🛏️ Sleeping… waiting for ${awake} to sleep too`);
   }
 }
 function useBed(hit) {
@@ -10824,7 +10876,7 @@ function useBed(hit) {
   sleepState.pos = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
   sleepState.health = window.VoxGame?.health?.() ?? null;
   sleepState.startedAt = performance.now();
-  sleepOverlay(true, '🛏️ Sleeping… (move to get up)');
+  sleepOverlay(true, '🛏️ Sleeping…');
   voxAudio.play?.('place');
   window.VoxHandles?.broadcast?.('sleep', { id: myNetId(), username: myUsername, sleeping: true });
   if (typeof updateMultiplayer === 'function') updateMultiplayer.forceSend = true;
