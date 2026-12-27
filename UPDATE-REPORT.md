@@ -1,3 +1,49 @@
+## 0.0.0.528 — phase two clouds/icons: flat white clouds, pixel item icons
+
+- Grey checkerboard at
+  the horizon (522
+  aerial) probed by
+  hiding layers: it was
+  distant-placeholder
+  hills using stale
+  pre-522 thresholds
+  (snow from h33, stone
+  h38) where real
+  terrain is green until
+  the h44 snow line.
+  Placeholder now matches
+  the real surface grade,
+  averages 4 sub-samples
+  per cell, and fades
+  into fog sooner.
+  Clouds also flat unlit
+  white like Minecraft
+  (were dark grey slab
+  undersides), still
+  dimmed at night,
+  greyed in rain, faded
+  when you fly through
+  the layer.
+- Item icons are pixel
+  now, not emoji:
+  generated 16x16 pixel
+  silhouettes by item
+  category with material
+  colours (tools, food,
+  buckets, gems, armour,
+  stations and the rest),
+  matching the pixel
+  block tiles beside
+  them. Drag ghost and
+  cursor label too.
+- HUD icons unified:
+  chat, players and
+  settings are monochrome
+  line icons like pause,
+  help and fullscreen,
+  not colour emoji.
+- Caveat: headless.
+
 ## 0.0.0.527 — phase two fluids/models: finer water, molten lava
 
 - Water caustics were
