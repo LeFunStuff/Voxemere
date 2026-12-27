@@ -1,3 +1,37 @@
+## 0.0.0.491 — quality overhaul CCCXXVI: account-reopen-scroll truth
+
+- Probe-confirmed on 488
+  (probe489): the skin
+  catalogue was clean — head
+  and foot stay put, close
+  and Done topmost at
+  390x844, 844x390 and
+  844x240, and the grid
+  reopens at the top since
+  481 — and the account
+  close sticks while the
+  panel scrolls (481). But
+  the account panel kept its
+  scroll across collapse and
+  reopen: portrait reopened
+  at scrollTop 26 with the
+  "Account & avatar" title
+  clipped above the panel
+  (390 vs panel top 404),
+  landscape at 59 with the
+  title entirely above the
+  panel (-29 to 11 vs panel
+  top 18) and the sticky
+  close over the username
+  field.
+- The account panel reopens
+  at the top now, like the
+  catalogue, Settings, Help
+  and inventory already do.
+  No Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.490 — quality overhaul CCCXXV: action-toast-layer truth
 
 - Probe-confirmed on 488
