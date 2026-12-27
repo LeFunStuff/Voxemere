@@ -1,3 +1,55 @@
+## 0.0.0.516 — quality overhaul CCCLI: border, bossbar, tellraw truth
+
+- Probe-confirmed on 515
+  (probe516: guest alive,
+  real submits, zero page
+  errors). Clean: tellraw
+  score-ok reads 42,
+  empty-text extra joins,
+  translate missing arg is
+  blank, text-number is
+  rejected.
+- World border consistency:
+  with a 32-wide border,
+  /setblock, /fill (shell
+  and game routes) and
+  /clone all built outside
+  it (100,30,100) while
+  /place oak (515) refuses
+  or clips and the player
+  is clamped. Now setblock
+  outside refuses, fill
+  and clone clip at the
+  border and report how
+  many cells were skipped,
+  a fill/clone entirely
+  outside refuses, and
+  clone move only clears
+  source cells whose
+  destination landed inside.
+- Bossbars cap at 64:
+  creation was uncapped
+  (70 bars persisted, then
+  a 70-bar remote flood
+  made 140). Adding past
+  64 refuses with a clear
+  message, loading and
+  persisting keep 64, and
+  a peer flood past 64
+  total is ignored (updates
+  to held bars still land).
+- /tellraw selector/score
+  truth: a selector matching
+  nobody (or an invalid
+  one) leaked the raw
+  selector text, and a score
+  with a missing objective,
+  player or score showed a
+  fake 0. Both are empty
+  now, like Minecraft; a
+  real score of 0 still
+  shows 0.
+
 ## 0.0.0.515 — quality overhaul CCCL: join-sync, persistence caps
 
 - Probe-confirmed on 514
