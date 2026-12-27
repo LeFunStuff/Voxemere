@@ -1,3 +1,20 @@
+## 0.0.0.278 — quality overhaul CXIII: touch toggle truth
+
+- Probe-confirmed on 277: the touch buttons were
+  pointerdown-only, so assistive-tech click activation
+  did nothing on real `<button>`s and Enter on Crouch
+  opened chat instead of crouching; sprint/crouch
+  toggles showed state by colour alone (no
+  aria-pressed); flying relabelled Jump/Crouch to
+  Up/Down visually while aria-label still said
+  Jump/Crouch; and the Camera button never named the
+  current mode. Click/keyboard activation works now
+  (deduped against the pointer tap), pressed state
+  syncs on every path including the setCrouch hook,
+  flying labels match, and Camera announces
+  first/third/third-front. Tap/hold unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.277 — quality overhaul CXII: hotbar and offhand truth
 
 - Probe-confirmed on 276: the offhand slot claimed
