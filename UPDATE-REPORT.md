@@ -1,3 +1,20 @@
+## 0.0.0.378 — quality overhaul CCXIII: title-order truth
+
+- Probe-confirmed on 377: the `<title>` sat
+  at byte 22,287 of index.html, after 16,560
+  bytes of head comments and the JSON-LD
+  block, immediately before the style — so
+  on a streamed phone connection the tab and
+  bookmark title arrived ~22KB into the
+  HTML, the same late-discovery shape as the
+  preload hints moved in 343.
+- The title now sits immediately after the
+  charset meta (inside the first kilobyte),
+  same text, still exactly one title; the
+  version bump anchor is unchanged.
+- No Jade files touched (index.html shell
+  only, plus the usual version anchors).
+
 ## 0.0.0.377 — quality overhaul CCXII: play truth
 
 - Probe-confirmed on 376 (probe377b, CDN
