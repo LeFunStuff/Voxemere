@@ -1,3 +1,34 @@
+## 0.0.0.468 — quality overhaul CCCIII: touch-target truth
+
+- Probe-confirmed on 467
+  (probe468/468b, 844×390
+  touch, plus portrait):
+  station option buttons are
+  44px+ with 6px gaps and
+  chest slots 44px+, and the
+  settings persistence
+  roundtrip is clean (every
+  menu + pause setting
+  survives reload), but every
+  station close button except
+  the chest's measured 27×24px
+  — chest-close alone was in
+  the 44px rule — chest
+  Take all / Put all were
+  24px tall, and the pause
+  panel had a 36×27 close,
+  16px-tall sliders and a
+  13px mute checkbox (the 309
+  sweep fixed those in menu
+  Settings, not there).
+  Craftable-only was 13px too.
+- All finger-sized now from
+  the shell CSS. No Jade files
+  touched (index.html plus the
+  usual version anchors in
+  README.md/UPDATE-REPORT.md/
+  version.json).
+
 ## 0.0.0.467 — quality overhaul CCCII: name truth
 
 - Probe-confirmed on 463
