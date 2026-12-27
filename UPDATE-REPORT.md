@@ -1,3 +1,30 @@
+## 0.0.0.473 — quality overhaul CCCVIII: pause-label truth
+
+- Probe-confirmed on 470
+  (probe471/471b): menu
+  slider/checkbox labels wrap
+  their inputs — tapping the
+  text toggles/focuses with the
+  value unchanged — but the
+  pause panel's Look
+  sensitivity / Volume labels
+  neither wrapped nor `for=`ed
+  their sliders, so tapping the
+  label text did nothing and
+  the sliders took no
+  accessible name from them.
+  The mute label worked but
+  was a 27px tap area.
+- Labels are associated now
+  and the mute row is
+  finger-sized. Covered work:
+  js/ui.js (Jade's file) —
+  the two label `for=`
+  attributes only; the mute
+  tap area is shell CSS in
+  index.html, plus the usual
+  version anchors.
+
 ## 0.0.0.472 — quality overhaul CCCVII: cursor-announce truth
 
 - Probe-confirmed on 470
