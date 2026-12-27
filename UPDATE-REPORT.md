@@ -1,3 +1,15 @@
+## 0.0.0.343 — quality overhaul CLXXVIII: hint-order truth
+
+- Probe-confirmed on 342: the CDN preload/modulepreload
+  hints (318) sat at byte 128,491, after the
+  118,659-byte inline `<style>`, so the parser only
+  discovered them at the very end of `<head>` while
+  the preconnects sit at byte 5,067. On a streamed
+  phone connection the critical three.js/supabase-js
+  downloads started ~123KB of HTML late. The hints
+  live beside the preconnects now, before the style.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.342 — quality overhaul CLXXVII: locale truth
 
 - Probe-confirmed on 338: full Open Graph set but
