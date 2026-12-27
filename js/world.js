@@ -900,6 +900,10 @@ function structureBlock(x, y, z) {
   return -1;
 }
 
+// 543 sugar cane grows 2-3 tall (Minecraft); single neon stick read
+// as a green line on sand (Azure 15:05). All three gen paths agree.
+const caneHeight = (x, z) => 2 + (hash2(x, z, 49) < 0.45 ? 1 : 0);
+
 // Pure procedural block (no edits overlay). Deterministic from SEED.
 function genBlock(x, y, z) {
   if (y < 0) return 11;
@@ -910,11 +914,15 @@ function genBlock(x, y, z) {
   const h = terrainHeight(x, z);
   if (y < h) return undergroundBlock(x, y, z, h, surfaceBlock(x, z, h));
   if (y === h) return surfaceBlock(x, z, h);
-  if (y <= SEA_LEVEL) return 16; // 148 real sea/lake/river water
   // Sugar cane on shores (Minecraft): sparse stalks on sand/grass at
-  // water level, deterministic so both gen paths agree.
-  if (y === h + 1 && h >= 11 && h <= 13 && [1, 7].includes(surfaceBlock(x, z, h)) &&
-      hash3(x, y, z, 48) < 0.03 && !isTreeAt(x, z)) return 152;
+  // water level, deterministic so both gen paths agree. 543 cane
+  // before water: at h=11 the stalk base sits at sea level and
+  // genBlock used to return water there while buildChunkData wrote
+  // cane — the two paths disagreed on every such column.
+  if (y > h && y <= h + caneHeight(x, z) && h >= 11 && h <= 13 &&
+      [1, 7].includes(surfaceBlock(x, z, h)) &&
+      hash3(x, h + 1, z, 48) < 0.03 && !isTreeAt(x, z)) return 152;
+  if (y <= SEA_LEVEL) return 16; // 148 real sea/lake/river water
   // Above ground: this column's trunk, then neighbours' leaves.
   if (isTreeAt(x, z) && y <= h + trunkHeight(x, z)) return 4;
   for (let dx = -2; dx <= 2; dx++) {
@@ -1121,8 +1129,9 @@ export function createWorld(opts = {}) {
         for (let y = h + 1; y <= SEA_LEVEL; y++)
           data[idx(lx, y, lz)] = 16; // 148 sea/lake/river water
         if (h >= 11 && h <= 13 && (surf === 1 || surf === 7) &&
-            hash3(x, h + 1, z, 48) < 0.03 && !isTreeAt(x, z) && h + 1 < WORLD_HEIGHT)
-          data[idx(lx, h + 1, lz)] = 152; // sugar cane shore stalk (genBlock agrees)
+            hash3(x, h + 1, z, 48) < 0.03 && !isTreeAt(x, z))
+          for (let cy = h + 1; cy <= h + caneHeight(x, z) && cy < WORLD_HEIGHT; cy++)
+            data[idx(lx, cy, lz)] = 152; // 543 cane stack (genBlock agrees)
         if (h > maxY) maxY = h;
       }
     }
@@ -1232,7 +1241,7 @@ export function createWorld(opts = {}) {
       }
     }
     else if (h >= 11 && h <= 13 && [1, 7].includes(gen.id) &&
-             hash3(x, h + 1, z, 48) < 0.03) gen = { id: 152, y: h + 1 };
+             hash3(x, h + 1, z, 48) < 0.03) gen = { id: 152, y: h + caneHeight(x, z) };
     let best = gen, removedTop = false;
     const col = editsByColumn.get(x + ',' + z);
     if (col) for (const [ey, b] of col) {
@@ -1583,19 +1592,25 @@ export function createWorld(opts = {}) {
             }
             continue;
           }
-          if (b === 152 || b === 208) { // sugar cane / sapling: crossed green stalks, no collision
+          if (b === 152 || b === 208) { // sugar cane / sapling: crossed stalks, no collision
+            // 543 cane pale yellow-green (was neon 0.75/1.55/0.55),
+            // narrower with a second offset stalk so a stack reads
+            // as cane, not a green stick. Sapling keeps fresh green.
+            const stalks = b === 152 ? [[0, 0, 0.15], [0.22, -0.18, 0.11]] : [[0, 0, 0.20]];
+            for (const [sox, soz, sw] of stalks)
             for (const [dx, dz] of [[1, 0], [0, 1]]) {
               if (vCount + 4 > cap) grow();
               const ndx = vCount, tCol = 7 % 4, tRow = Math.floor(7 / 4);
-              const cs = [[-dx * 0.20, 0, -dz * 0.20, 0, 0], [dx * 0.20, 0, dz * 0.20, 1, 0],
-                          [dx * 0.20, 0.95, dz * 0.20, 1, 1], [-dx * 0.20, 0.95, -dz * 0.20, 0, 1]];
+              const cs = [[sox - dx * sw, 0, soz - dz * sw, 0, 0], [sox + dx * sw, 0, soz + dz * sw, 1, 0],
+                          [sox + dx * sw, 0.98, soz + dz * sw, 1, 1], [sox - dx * sw, 0.98, soz - dz * sw, 0, 1]];
               for (const c of cs) {
                 const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
                 positions[vi] = lx + 0.5 + c[0]; positions[vi + 1] = y + c[1]; positions[vi + 2] = lz + 0.5 + c[2];
                 normals[vi] = 0; normals[vi + 1] = 1; normals[vi + 2] = 0;
                 uvs[ui] = (tCol + inset + c[3] * (1 - 2 * inset)) / 4;
                 uvs[ui + 1] = 1 - (tRow + 1 - (inset + c[4] * (1 - 2 * inset))) / 5;
-                colours[vi] = 0.75; colours[vi + 1] = 1.55; colours[vi + 2] = 0.55;
+                if (b === 152) { colours[vi] = 0.74; colours[vi + 1] = 0.98; colours[vi + 2] = 0.50; }
+                else { colours[vi] = 0.62; colours[vi + 1] = 1.25; colours[vi + 2] = 0.50; }
                 vCount++;
               }
               indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
@@ -2408,10 +2423,21 @@ export function createWorld(opts = {}) {
         const meadow = fbm(wx * 0.05 - 700, wz * 0.05 + 700, 2, 833);
         const flowerP = meadow > 0.62 ? 0.14 : 0.035; // flower-meadow patches
         if (topBlock === 7 && top <= 13 && h < 0.13) { // shore reeds
+          // 543 cluster of three sage stalks + brown cattail tip:
+          // single saturated cross read as a neon green stick
+          // lying on the sand (Azure 15:05).
           decorCount++;
-          const v = 0.8 + hash3(wx, top, wz, 841) * 0.4;
-          quad(lx + ox, top + 1, lz + oz, 1, 0, 0.07, 0.72, 7, 0.30 * v, 0.72 * v, 0.34 * v, 1.05);
-          quad(lx + ox, top + 1, lz + oz, 0, 1, 0.07, 0.62, 7, 0.30 * v, 0.72 * v, 0.34 * v, 1.05);
+          const v = 0.85 + hash3(wx, top, wz, 841) * 0.3;
+          const stalks = [[0, 0, 0.95], [0.16, 0.10, 0.72], [-0.13, 0.14, 0.58]];
+          stalks.forEach(([sox, soz, sh], si) => {
+            const hh = sh * (0.85 + hash3(wx + si, top, wz, 859) * 0.3);
+            quad(lx + ox + sox, top + 1, lz + oz + soz, 1, 0, 0.045, hh, 7, 0.36 * v, 0.58 * v, 0.30 * v, 1.08);
+            quad(lx + ox + sox, top + 1, lz + oz + soz, 0, 1, 0.045, hh * 0.94, 7, 0.36 * v, 0.58 * v, 0.30 * v, 1.08);
+            if (si === 0) { // cattail head on the tallest stalk
+              quad(lx + ox + sox, top + 1 + hh - 0.22, lz + oz + soz, 1, 0, 0.055, 0.24, 13, 0.42, 0.26, 0.14, 1.0);
+              quad(lx + ox + sox, top + 1 + hh - 0.22, lz + oz + soz, 0, 1, 0.055, 0.24, 13, 0.42, 0.26, 0.14, 1.0);
+            }
+          });
         } else if (h < 0.025 && topBlock !== 1 || (topBlock === 1 && h >= 0.30 && h < 0.325)) { // pebble cluster
           decorCount++;
           const v = 0.95 + hash3(wx, top, wz, 843) * 0.40;
