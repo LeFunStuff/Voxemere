@@ -1,3 +1,7 @@
+## 0.0.0.533 — spider dark, bucket model, readable dropped items
+
+Mobs/dropped-items proportions (probe533 portrait+landscape): spider was a brown box that read as a cow at phone size — near-black body, darker legs, bigger glowing red eyes. Bucket had no third-person or dropped model at all (generic cube) — real bucket with rim, handle and contents now shared by remote players and drops, and bucket drops use it. Dropped item models were half held size and read as specks — scaled up to readable. Pig/sheep/chicken/creeper/zombie proportions checked, no churn. Headless screenshots eyeballed portrait+landscape; no phone/FPS/two-client claim.
+
 ## 0.0.0.532 — player model limb separation, third-person sword diagonal
 
 Player/remote model proportions: geometry was already Minecraft-exact, but at phone portrait solid-colour legs touching at the centre and sleeves touching the torso merged into single blocks in third person and the skin preview (probe531; Azure 13:39). Legs/arms now a hair narrower with a hairline seam gap so limbs read as limbs, proportions unchanged. Third-person sword was foreshortened to a stub from front/back — held blade now diagonal so it reads from every side. Headless screenshots eyeballed portrait+landscape; no phone/FPS/two-client claim.
