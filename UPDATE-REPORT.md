@@ -1,3 +1,20 @@
+## 0.0.0.439 — quality overhaul CCLXXIV: abstract truth
+
+- Probe-confirmed on 438 (probe439):
+  the same summary ships as the
+  description, og/twitter
+  description, JSON-LD description
+  and manifest description, but no
+  `abstract` meta, so catalogue and
+  reader tools reading the standard
+  abstract field found no summary
+  at all.
+- `abstract` ships now, matching
+  the description exactly.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.438 — quality overhaul CCLXXIII: ld-date-created truth
 
 - Probe-confirmed on 437 (probe438):
