@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.464</title>
+<title>Voxemere 0.0.0.465</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.464","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.465","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -2746,6 +2746,7 @@ body.map-open #vox-dial{right:182px}
   #fps-meter{background:rgba(0,0,0,.68)!important}
   #help-btn,#chat-toggle{background:rgba(30,30,30,.72)!important}
   #vox-ui-buttons button{background:rgba(18,38,58,.72)!important}
+  .secondary-btn:disabled{opacity:.45;cursor:default}
   #xp-level{background:rgba(0,0,0,.68);padding:0 6px;
     border-radius:2px}
   #vox-dial .dial-label,#vox-map .map-label{
@@ -2836,7 +2837,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.464</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.465</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -2935,7 +2936,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.464</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.465</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -3033,7 +3034,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.464</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.465</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -3081,7 +3082,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.464';
+<script>window.__VOX_VERSION='0.0.0.465';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -3124,7 +3125,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.464';
+const VOXEMERE_VERSION = '0.0.0.465';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -7734,9 +7735,31 @@ function renderInventory() {
       (slotSearchHit(inventory.offhand, q) ? 1 : 0) +
       (slotSearchHit(invCursor?.slot, q) ? 1 : 0);
   inventoryPanel.classList.toggle('searching', !!q);
+  // 465: empty-state truth — probe464 on 463: an
+  // empty pack still said "Tap a stack..." with
+  // Sort/Drop enabled, and Craftable only with an
+  // empty pack showed only disabled smelt rows
+  // under the same hint. Empty states say so now,
+  // and Sort/Drop disable when they cannot act.
+  const packEmpty465 = inventory.slots.every((s) => !s) &&
+    (inventory.armour || []).every((s) => !s) &&
+    !inventory.offhand && !invCursor;
+  const sortBtn465 = document.getElementById('inv-sort');
+  if (sortBtn465) sortBtn465.disabled =
+    inventory.slots.filter(Boolean).length < 2;
+  const dropBtn465 = document.getElementById('inv-drop');
+  if (dropBtn465) dropBtn465.disabled =
+    !invCursor && !inventory.slots[27 + inventory.selected];
   const invHint = document.getElementById('inv-hint');
   if (invHint) invHint.textContent = !q
-    ? 'Tap a stack to pick it up, tap again to place it. Right-click / long-press: pick half, place one. Double-click: gather all. Shift-click: quick-move. Armour/offhand: tap a piece, then its slot (F swaps hands in game). Keyboard: Tab to a slot, Enter pick/place, Shift+Enter quick-move, Menu key pick half/place one.'
+    ? (invTab === 'craft' && craftableOnly && !shownRecipes.length
+      ? 'Nothing craftable yet — gather materials, or untick Craftable only to browse every recipe.'
+      : packEmpty465 && invTab === 'items'
+      ? 'Your pack is empty — mine blocks, chop wood, or pick up drops to fill it.'
+        + (creativeMode ? ' The Creative tab gives any item.' : '')
+      : invTab === 'creative'
+      ? 'Tap an item to take a stack into your selected hotbar slot. 🗑 destroys the held stack.'
+      : 'Tap a stack to pick it up, tap again to place it. Right-click / long-press: pick half, place one. Double-click: gather all. Shift-click: quick-move. Armour/offhand: tap a piece, then its slot (F swaps hands in game). Keyboard: Tab to a slot, Enter pick/place, Shift+Enter quick-move, Menu key pick half/place one.')
     : searchMatches
       ? `${searchMatches} match${searchMatches === 1 ? '' : 'es'} for “${q}”`
       : `No matches for “${q}”`;
@@ -10005,6 +10028,26 @@ function renderChest() {
     slots.map((s, i) => chestSlotHtml(s, 'chest', i, store)).join('');
   chestState.panel.querySelector('#chest-inv-grid').innerHTML =
     inventory.slots.map((s, i) => chestSlotHtml(s, 'inv', i)).join('');
+  // 465: empty-state truth — probe464c on 463: an
+  // empty chest and empty pack still offered
+  // enabled Take all / Put all (error sound only)
+  // with no empty copy. Buttons disable and the
+  // empty line names what is empty now.
+  const chestEmpty465 = !slots.some(Boolean);
+  const packEmpty465 = !inventory.slots.slice(0, 27).some(Boolean);
+  const takeBtn465 = chestState.panel.querySelector('#chest-take-all');
+  if (takeBtn465) takeBtn465.disabled = chestEmpty465;
+  const putBtn465 = chestState.panel.querySelector('#chest-put-all');
+  if (putBtn465) putBtn465.disabled = packEmpty465;
+  const emptyLine465 = chestState.panel.querySelector('#chest-empty');
+  if (emptyLine465) emptyLine465.textContent =
+    chestEmpty465 && packEmpty465
+      ? `This ${store.toLowerCase()} and your pack are both empty.`
+      : chestEmpty465
+      ? `This ${store.toLowerCase()} is empty — tap a pack stack to store it.`
+      : packEmpty465
+      ? 'Your pack is empty — tap a stack above to take it.'
+      : '';
 }
 // Move a stack between two slot arrays, merging onto same-id stacks
 // first; damaged tools/armour never merge. Returns items moved.
@@ -10064,11 +10107,13 @@ function openChest(hit) {
       #chest-panel .chest-slot .inv-icon{position:absolute;inset:3px;background-image:var(--atlas);
         background-size:400% 500%;image-rendering:pixelated}
       #chest-panel p{margin:8px 0 4px}
+      #chest-panel button:disabled{opacity:.45;cursor:default}
       </style>
       <div class="chest-card"><h2><span id="chest-title">🧰 Chest</span> <button id="chest-close" aria-label="Close chest">✕</button></h2>
       <div style="display:flex;gap:6px;margin:0 0 8px">
         <button id="chest-take-all" type="button">Take all</button>
         <button id="chest-put-all" type="button">Put all (pack)</button></div>
+      <p id="chest-empty" role="status"></p>
       <div class="chest-grid" id="chest-grid"></div>
       <p>Inventory — tap a stack to move it, right-click moves half</p>
       <div class="chest-grid" id="chest-inv-grid"></div></div>`;
