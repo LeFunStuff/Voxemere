@@ -1,3 +1,18 @@
+## 0.0.0.375 — quality overhaul CCX: ld-requirements truth
+
+- Probe-confirmed on 372 (probe373): the
+  `VideoGame` JSON-LD declares platform,
+  genre, playMode, players, free access and
+  publisher (354–372) but no
+  `browserRequirements`, so a
+  structured-data reader had no declared
+  statement of what the game needs to run,
+  even though the noscript path and the
+  canvas fallback (370) both say it in
+  prose. Declared now — "Requires
+  JavaScript and WebGL", matching them.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.374 — quality overhaul CCIX: not-found truth
 
 - Probe-confirmed on 372 (probe373): no
