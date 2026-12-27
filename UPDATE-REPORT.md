@@ -1,3 +1,24 @@
+## 0.0.0.391 — quality overhaul CCXXVI: not-found-manifest truth
+
+- Probe-confirmed on 390 (probe391 audit:
+  guest joined, zero page errors/console/
+  bad responses, no duplicate ids or broken
+  aria references): index.html declares
+  `rel="manifest"` (327) and 404.html ships
+  the app names and icons (385/388/389),
+  but no manifest link, so installing or
+  Add to Home Screen from a mistyped URL
+  had no manifest to read and the shortcut
+  pointed at the mistyped URL itself,
+  reopening the 404.
+- The absolute manifest link ships on the
+  404 now; its `start_url`/`scope` `./`
+  resolve against the manifest URL — the
+  plain live URL — from any serving depth.
+  Still no version number in 404.html.
+- No Jade files touched (404.html shell
+  only, plus the usual version anchors).
+
 ## 0.0.0.390 — quality overhaul CCXXV: ld-offer-url truth
 
 - Probe-confirmed on 387 (probe388 audit):
