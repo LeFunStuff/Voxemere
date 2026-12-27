@@ -1,3 +1,17 @@
+## 0.0.0.327 — quality overhaul CLXII: manifest truth
+
+- Probe-confirmed on 326: the web-app-capable metas
+  and apple-touch-icon shipped (320), but there was
+  no web app manifest at all, so Android Chrome had
+  no name/icon/display mode to install with and Add
+  to Home Screen fell back to a plain shortcut.
+  `manifest.webmanifest` ships now (standalone,
+  theme/background matching the page, original
+  full-bleed grass-block icons at 192/512, maskable
+  included; no copied assets).
+- No Jade files touched (index.html shell +
+  manifest + icons).
+
 ## 0.0.0.326 — quality overhaul CLXI: contrast truth
 
 - Probe-confirmed on 325 with `prefers-contrast:more`
