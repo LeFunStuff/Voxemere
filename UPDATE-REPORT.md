@@ -1,3 +1,17 @@
+## 0.0.0.308 — quality overhaul CXLIII: share truth
+
+- Probe-confirmed on 307: no favicon, no Open Graph or
+  Twitter card tags, no canonical URL, no web-app
+  capable meta and no `<noscript>` — a shared link
+  previewed blank, the tab had no icon, Add to Home
+  Screen got no app name, and with JavaScript off the
+  loading screen hung forever saying nothing. The tab
+  now has an inline grass-block icon, link previews
+  carry title/description/URL, home-screen installs
+  name themselves Voxemere, and JS-off gets an honest
+  full-screen message. Game visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.307 — quality overhaul CXLII: credential truth
 
 - Probe-confirmed on 306: username/email/password sat
