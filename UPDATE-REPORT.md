@@ -1,3 +1,23 @@
+## 0.0.0.380 — quality overhaul CCXV: camera-key truth
+
+- Probe-confirmed on 379 (probe380c, guest
+  joined, zero page errors): README's
+  "What's in the game" said the cameras are
+  "press **V** / **C**", but holding C set
+  `zoomHeld` and left the camera untouched,
+  while V cycled third person to third
+  person front. The HUD hint, start
+  controls, help and README's own Controls
+  list all say V camera / hold C zoom — the
+  feature list contradicted the game and
+  itself, so a reader following it pressed
+  C expecting a camera change and zoomed.
+- The feature list now says press V (or the
+  CAMERA button), hold C to zoom, matching
+  every other surface. No code change.
+- No Jade files touched (README.md only,
+  plus the usual version anchors).
+
 ## 0.0.0.379 — quality overhaul CCXIV: anvil-capital truth
 
 - Probe-confirmed on 378: every static text
