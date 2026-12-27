@@ -1,3 +1,21 @@
+## 0.0.0.406 — quality overhaul CCXLI: ld-keywords truth
+
+- Probe-confirmed on 405 (probe406): the
+  VideoGame JSON-LD declares genre
+  `Sandbox` and a description calling it a
+  browser voxel world playable solo or as
+  a guest, but no `keywords` member
+  shipped, so a structured-data reader
+  asking for the game's topic terms found
+  nothing beyond prose.
+- `keywords` ships in the JSON-LD now:
+  voxel, browser game, sandbox,
+  multiplayer, guest — every term taken
+  from the description, genre and
+  playMode already declared beside it.
+- No Jade files touched (index.html shell,
+  plus the usual version anchors).
+
 ## 0.0.0.405 — quality overhaul CCXL: related-apps truth
 
 - Probe-confirmed on 402 (probe403): the
