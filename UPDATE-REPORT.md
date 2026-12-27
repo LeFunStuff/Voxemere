@@ -1,3 +1,8 @@
+## 0.0.0.605 — baby animals get big heads
+
+Probe604 baby close-ups portrait+landscape (pig, cow, sheep and chicken bred in pens beside their parents): babies were exact 0.5× scaled adults, barely distinguishable from a distant adult — Minecraft babies have oversized heads. Animal babies now get a 1.5× head on top of the texture-pack head scale, and growing up restores the adult head exactly; hitboxes, growth and breeding unchanged. No baby-villager route exists in game (villagers don't breed), so none was invented. index.html (Crimson shell) only, no Jade files covered.
+cmd605 ALL PASS, guest join, zero errors, baby pig/cow/sheep/chicken screenshots portrait+landscape eyeballed beside adults. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.604 — squid readable in water
 
 Probe604/604b squid close-up in a glass tank portrait+landscape (front and side, above and inside the water): the 571-shaped squid's dark-blue mantle vanished against blue water — invisible at 2–5 blocks through the surface and a plain dark back underwater, beside the readable pig/sheep/cow/chicken. Now a lighter slate mantle, pale front panel and back stripe, bigger pale side spots and eye glints, so it reads in water (the 544 chicken readability pattern); behaviour unchanged. Baby animals probed the same run (pig/cow/sheep/chicken all breed and show as tiny scaled adults — big-head parity next); no baby-villager route exists in game (villagers don't breed), so none was invented. index.html (Crimson shell) only, no Jade files covered.
