@@ -1,3 +1,20 @@
+## 0.0.0.433 — quality overhaul CCLXVIII: ld-play-action truth
+
+- Probe-confirmed on 431 (probe432):
+  the VideoGame JSON-LD declares
+  `url`/`installUrl`/`offers` all
+  pointing at the live game, but no
+  `potentialAction`, so a
+  structured-data reader asking what
+  action this page affords found no
+  PlayAction beside the URLs.
+- `potentialAction` ships now as a
+  `PlayAction` whose target matches
+  `url` exactly.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.432 — quality overhaul CCLXVII: ld-interactivity truth
 
 - Probe-confirmed on 431 (probe432):
