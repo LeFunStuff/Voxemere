@@ -1,3 +1,23 @@
+## 0.0.0.444 — quality overhaul CCLXXIX: not-found-dcterms-creator truth
+
+- Probe-confirmed on 441 (probe442):
+  443 declared `dcterms.creator` on
+  index.html and 404.html matched
+  it on author, copyright and
+  (442) `dcterms.created`, but no
+  `dcterms.creator` shipped there,
+  so Dublin Core readers on a
+  mistyped URL found a creation
+  date with no creator.
+- The same credit ships now beside
+  `dcterms.created` on 404.html,
+  still noindex and no version
+  number there.
+- No Jade files touched (404.html
+  plus the usual version anchors
+  in index.html/README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.443 — quality overhaul CCLXXVIII: dcterms-creator truth
 
 - Probe-confirmed on 441 (probe442):
