@@ -1,3 +1,21 @@
+## 0.0.0.393 — quality overhaul CCXXVIII: prefer-related truth
+
+- Probe-confirmed on 390 (probe391 audit):
+  the manifest declares `display:
+  standalone`, shortcuts and
+  `launch_handler` (327-387) but no
+  `prefer_related_applications`, so whether
+  install UI may prefer a native related
+  app over this web app was left to browser
+  defaulting even though no related app
+  exists or is declared.
+- `prefer_related_applications: false`
+  ships in the manifest now: the web app
+  is the installable app.
+- No Jade files touched (index.html shell
+  + manifest.webmanifest, plus the usual
+  version anchors).
+
 ## 0.0.0.392 — quality overhaul CCXXVII: not-found-capable truth
 
 - Probe-confirmed on 390 (probe391 audit):
