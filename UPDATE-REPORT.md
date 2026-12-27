@@ -1,3 +1,21 @@
+## 0.0.0.373 — quality overhaul CCVIII: form-method truth
+
+- Probe-confirmed on 372 (probe373): both
+  forms report `method=get`, the default —
+  the JS-built auth form (307) with named
+  username/email/password fields, and the
+  chat form in plain markup. The submit
+  handlers call `preventDefault`, but the
+  declared method was still GET, so any
+  native submit path (e.g. `form.submit()`,
+  which bypasses the submit event entirely)
+  would put the named password in the URL
+  query — history and logs included — and
+  reload the game out from under chat. Both
+  forms declare `method="post"` now; the JS
+  handlers stay in charge exactly as before.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.372 — quality overhaul CCVII: ld-publisher truth
 
 - Probe-confirmed on 369 (probe370): the
