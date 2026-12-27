@@ -1,3 +1,15 @@
+## 0.0.0.359 — quality overhaul CXCIV: alternate truth
+
+- Probe-confirmed on 355: html `lang`, manifest
+  `lang` and `og:locale` all declare en-GB/en_GB
+  (342/344) and the canonical link declares the
+  plain live URL, but no `hreflang` alternate
+  shipped, so a crawler had no declared language
+  alternate for the canonical. Self-referencing
+  `en-GB` and `x-default` alternates ship now,
+  both the canonical URL exactly.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.358 — quality overhaul CXCIII: credit truth
 
 - Probe-confirmed on 355: the description meta
