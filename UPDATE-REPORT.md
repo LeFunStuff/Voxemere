@@ -1,3 +1,29 @@
+## 0.0.0.478 — quality overhaul CCCXIII: help-scroll truth
+
+- Probe-confirmed on 476
+  (probe477/477b): the Help
+  card is thousands of pixels
+  tall (scroll height 8315 in
+  portrait) and its absolute
+  close scrolled away with
+  the text — a touch player
+  at the end had to scroll
+  all the way back or find
+  the backdrop sliver. The
+  card also kept its scroll
+  position on reopen, so Help
+  reopened at the very end
+  with keyboard focus on the
+  invisible close.
+- The close sticks at the
+  top while the text scrolls
+  under it (the 477 Settings
+  pattern), and Help reopens
+  at the top. No Jade files
+  touched (index.html shell
+  plus the usual version
+  anchors).
+
 ## 0.0.0.477 — quality overhaul CCCXII: settings-scroll truth
 
 - Probe-confirmed on 476
