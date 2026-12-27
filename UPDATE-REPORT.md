@@ -1,3 +1,14 @@
+## 0.0.0.345 — quality overhaul CLXXX: app-name truth
+
+- Probe-confirmed on 342: the manifest
+  `name`/`short_name` and `apple-mobile-web-app-title`
+  are "Voxemere", but no `application-name` meta
+  shipped, so browsers/OS surfaces that read it fell
+  back to the full `<title>`, version suffix and all
+  ("Voxemere 0.0.0.342"). Declared now, matching the
+  manifest.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.344 — quality overhaul CLXXIX: lang truth
 
 - Probe-confirmed on 342: `og:locale` is `en_GB`
