@@ -1,3 +1,8 @@
+## 0.0.0.589 — zombie torn-shirt detail
+
+Probe589/589b/589c: open-daylight zombie+skeleton burn (correct), shaded-pen close-ups portrait+landscape, six villager professions (robe/hat/apron colours distinguishable), crafting GUI portrait+landscape and settings GUI (landscape list scrolls, 965px in 337px) all read fine — but the zombie was a flat teal slab with tiny eyes and bare stick arms beside the 587 spider / 588 enderman. Now brighter green skin, hair cap, brow, bigger sunken eyes with glints, nose, toothed mouth, collar band, torn-shirt patches, belt+buckle, shirt sleeves, grasping hands/fingers, patched pants and shoes; chase/burn behaviour unchanged. index.html (Crimson shell) only, no Jade files covered.
+cmd589 ALL PASS, guest join, zero errors, zombie portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.588 — enderman silhouette gets violet detail
 
 Mob-lineup probe: probe588 pens (zombie/skeleton/creeper/enderman/villager/sheep/cow) + probe588b open-platform creeper portrait+landscape — creeper face, villager robe and sheep read fine, but the enderman was a near-black silhouette with tiny purple eyes and limbs merging into shadow. Now a charcoal-violet body with rib stripes, glowing chest core, crown band, bigger emissive eyes and jaw, shoulder pads, lighter long limbs with pale-violet hands, long fingers and feet; teleport/aggro behaviour unchanged. index.html (Crimson shell) only, no Jade files covered.
