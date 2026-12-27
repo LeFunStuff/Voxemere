@@ -1,3 +1,31 @@
+## 0.0.0.523 — queue (4) PvP hurt feedback: directional tilt + flash
+
+- Probed clean first:
+  knockback impulse
+  (velocity halved-ish +
+  fixed impulse, caps,
+  no stacking, spawn
+  protection), death
+  screen portrait and
+  landscape, respawn at
+  spawn with protection.
+- Missing feedback:
+  hurt was a vertical
+  camera shake only —
+  no direction, no flash.
+  Now the camera rolls
+  away from the hit
+  direction (Minecraft
+  hurt tilt) and a red
+  edge vignette flashes
+  with the shake decay.
+- Caveat: headless;
+  two-player PvP feel is
+  Azure/Gold's verdict,
+  Jade late-join sync
+  still open. Next queue
+  (5) inventory/assets.
+
 ## 0.0.0.522 — queue (3) terrain: build height 96, real mountains
 
 - Honest audit first: no
