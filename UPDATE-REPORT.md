@@ -1,3 +1,60 @@
+## 0.0.0.501 — quality overhaul CCCXXXVI: overflow truth
+
+- Probe-confirmed on 500
+  (probe501/501b: long and
+  emoji usernames, 512-char
+  unbroken chat, chat-history
+  scroll retention, all nine
+  effect chips, 15-row
+  scoreboard with 20-char
+  names and int32 scores,
+  full 64-stacks): the effect
+  column had no cap or wrap,
+  so all nine chips ran
+  160→417 at 844x390 — the
+  Poison chip wholly below
+  the screen, Hunger clipped.
+  Chips wrap into a second
+  column before the hotbar
+  now (160→301, Poison
+  visible), very short
+  screens start the column
+  higher so two columns fit
+  480x270, and the sidebar
+  steps further left only
+  when the chips actually
+  wrap.
+- The scoreboard sidebar had
+  no size caps either: 15
+  long-name rows ran -29→299
+  at 480x270, title and edge
+  rows clipped, and two rows
+  spanned 371 of 390px in
+  portrait. It caps at
+  min(300px, 62vw) with
+  ellipsised names (scores
+  keep full width) and a
+  compact font under 340px
+  tall, so all 15 rows fit
+  480x270 (8→262).
+- Probed clean / left alone:
+  512-char unbroken and
+  emoji chat wraps with no
+  horizontal overflow, chat
+  history keeps its scroll
+  position when a message
+  arrives, full-stack counts
+  stay inside their slots,
+  and there is no sign or
+  writable-book text surface
+  to overflow. At 480x270
+  the wrapped chips still
+  overlap the hearts and
+  sidebar — everything is
+  on screen, but that size
+  cannot hold all three
+  clear of each other.
+
 ## 0.0.0.500 — quality overhaul CCCXXXV: ultrawide/split-screen truth
 
 - Probe-confirmed on 499
