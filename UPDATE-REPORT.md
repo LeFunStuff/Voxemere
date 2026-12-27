@@ -1,3 +1,22 @@
+## 0.0.0.284 — quality overhaul CXIX: station option truth
+
+- Probe-confirmed on 283 (trading panel): station
+  option buttons had no explicit labels — assistive
+  tech heard mashed emoji/float-span text, and why an
+  option was disabled was shown by colour/opacity and
+  a lock emoji only, the crafting defect (279) one
+  panel over. All six stations now carry clean spoken
+  labels naming the action, cost and have-count, with
+  the disabled reason in words: enchanting (lapis
+  and/or levels short), anvil (no material, levels
+  short, or the 40+ refusal), grindstone (clean label;
+  its options are never disabled), brewing (missing
+  ingredient or blaze-powder fuel), cartography (paper
+  / empty map short) and trading (locked until a
+  villager level, out of stock, or short on the goods).
+  Titles, visuals and click behaviour unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.283 — quality overhaul CXVIII: vitals meter truth
 
 - Probe-confirmed on 282: hearts, hunger and armour
