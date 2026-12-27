@@ -1,3 +1,7 @@
+## 0.0.0.536 — camera boom collision floor + model hide by actual distance
+
+Camera collision (Azure 15:07 video: boom through sand pillar, giant face at 12-13s): boom floor was 0.15 blocks from the eye — inside the head — and the player model hid by smoothed boom distance rather than actual camera distance, so lagged smoothing showed the face filling the screen. Boom now stops 0.45 before geometry with a 0.35 floor, and the model hides whenever the actual camera is within 1.1 blocks of the eye. Third-person walk animation verified mid-stride in screenshots (Education swing already existed; video stiffness was standing/flying on the pillar). Headless proof; Azure's phone is the verdict.
+
 ## 0.0.0.535 — hand bigger/in-frame, feather vanes not frond, block seated in fist
 
 Hand/feather pass (Azure 14:58, 15:02, 15:07 video): feather was a giant white chevron frond detached above the fist — rebuilt as two tapered vanes with tonal barb lines and a central shaft seated in the fist, diagonal like its hotbar icon, smaller; third-person/dropped feather matches. Empty fist was tiny and disembodied at the screen edge — viewmodel hand larger and pulled in from the edge in both orientations. Held blocks floated above the fist — cube slightly smaller and seated into the fist so it reads gripped. Screenshot proof empty/sand/feather/bow portrait+landscape, headless; Azure's phone is the verdict.
