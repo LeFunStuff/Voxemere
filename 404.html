@@ -20,6 +20,16 @@
 <meta name="theme-color" content="#12263a">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="That page does not exist — Voxemere, a tiny Alpha-style browser voxel world by Azure &amp; Gold, is this way.">
+<!-- 388: not-found-appname truth — probe388 on 387:
+     index.html declares apple-mobile-web-app-title
+     and application-name "Voxemere" (320/345) and
+     this page ships the same icons (385), but it
+     declared neither name, so Add to Home Screen
+     from a mistyped URL named the shortcut from
+     the title "Voxemere — page not found" instead
+     of Voxemere. Both names ship here now. -->
+<meta name="apple-mobile-web-app-title" content="Voxemere">
+<meta name="application-name" content="Voxemere">
 <link rel="icon" type="image/png" sizes="192x192" href="https://lefunstuff.github.io/Voxemere/icon-192.png">
 <!-- 385: not-found-icons truth — probe385 on 384:
      this page declared only the PNG favicon,
