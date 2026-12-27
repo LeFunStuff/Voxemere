@@ -1,3 +1,16 @@
+## 0.0.0.312 — quality overhaul CXLVII: placeholder truth
+
+- Probe-confirmed on 311: every placeholder (auth,
+  chat, inventory search) computed to the
+  browser-default `#757575` — 4.13:1 on the auth
+  fields' `#101010` and 3.45:1 on the search field's
+  `#222`, under the 4.5:1 text floor, with Firefox
+  fading it further by default. Placeholders are a
+  readable `#b0b0b0` at full opacity now (7.3:1 or
+  better on every field), still visibly dimmer than
+  typed text.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.311 — quality overhaul CXLVI: native truth
 
 - Probe-confirmed on 310: computed `color-scheme` was
