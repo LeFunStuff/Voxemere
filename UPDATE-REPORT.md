@@ -1,3 +1,19 @@
+## 0.0.0.398 — quality overhaul CCXXXIII: shortcut-icon truth
+
+- Probe-confirmed on 396 (probe397 audit):
+  the manifest Play shortcut (387/396)
+  declares only the 192x192 icon, while the
+  manifest itself ships a 512x512 `any`
+  icon (327), so shortcut surfaces rendering
+  larger than 192px had to upscale the small
+  icon even though the crisp file is already
+  on the site.
+- The 512 icon ships on the shortcut now
+  too; small surfaces keep picking the 192.
+- No Jade files touched (index.html shell
+  + manifest.webmanifest, plus the usual
+  version anchors).
+
 ## 0.0.0.397 — quality overhaul CCXXXII: not-found-author truth
 
 - Probe-confirmed on 396 (probe397 audit):
