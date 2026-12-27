@@ -43,6 +43,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Voxemere">
 <meta name="application-name" content="Voxemere">
+<!-- 395: not-found-tile truth — probe394 on
+     393: index.html declares the msapplication
+     tile trio (346) and this page ships the
+     app names, capable metas, manifest and
+     every icon (385-394), but no tile metas,
+     so pinning a mistyped URL on Windows got
+     a default tile. Trio here now, TileImage
+     absolute like the other icons here. -->
+<meta name="msapplication-TileColor" content="#12263a">
+<meta name="msapplication-TileImage" content="https://lefunstuff.github.io/Voxemere/icon-192.png">
+<meta name="msapplication-config" content="none">
 <!-- 391: not-found-manifest truth — probe391
      on 390: index.html declares rel=manifest
      (327) and this page ships the app names
