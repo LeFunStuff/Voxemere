@@ -1,3 +1,17 @@
+## 0.0.0.322 — quality overhaul CLVII: callout truth
+
+- Probe-confirmed on 321: computed
+  `-webkit-touch-callout` was the default everywhere
+  except the readable text 306 deliberately freed,
+  so on iOS a long press — hold-to-mine on the
+  canvas, a held joystick or jump button, a skin
+  thumbnail — raises the system callout (copy /
+  save-image / share sheet) over the game and steals
+  the gesture. The game surface refuses the callout
+  now; chat, help and the other readable text keep
+  theirs.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.321 — quality overhaul CLVI: drag truth
 
 - Probe-confirmed on 320: every image in the game
