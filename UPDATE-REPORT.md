@@ -1,3 +1,22 @@
+## 0.0.0.423 — quality overhaul CCLVIII: tile-tooltip truth
+
+- Probe-confirmed on 421 (probe422):
+  the `msapplication` tile set ships
+  TileColor/TileImage/config (346)
+  and starturl (420), and
+  `application-name` declares
+  "Voxemere" (345), but no
+  `msapplication-tooltip` shipped, so
+  a pinned tile's hover tooltip had no
+  declared text beside the tile image,
+  colour and start URL.
+- `msapplication-tooltip` ships on
+  index.html now, matching
+  `application-name` exactly.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.422 — quality overhaul CCLVII: chat-name truth
 
 - Probe-confirmed on 421 (probe422):
