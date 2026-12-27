@@ -1,3 +1,8 @@
+## 0.0.0.592 — /summon squid (Jade file covered)
+
+Probe592 pig/cow/creeper close-ups portrait+landscape read fine, but `/summon squid` was rejected with the usage wall even though squid is a real mob (MOB_TYPES, natural ocean spawn, drops cod). Covered Jade's js/game.js for this defect only: squid added to the summon icon map, usage string and command help; summonMob already handled the type. No other Jade changes.
+cmd592 ALL PASS, guest join, zero errors, squid in glass pool portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.591 — villager profession emblems
 
 Probe591 penned profession lineup + animals row portrait+landscape: pig/cow/chicken/sheep read fine, but farmer/toolsmith/butcher brown robes merge at phone distance and the trade only showed as robe hue. Now profession-colour hem and collar trim plus a chest emblem plate — wheat (farmer), arrow (fletcher), book (librarian), hammer (toolsmith), cleaver (butcher), gem (cleric) — so the trade reads front-on; trading/wander behaviour unchanged. index.html (Crimson shell) only, no Jade files covered.
