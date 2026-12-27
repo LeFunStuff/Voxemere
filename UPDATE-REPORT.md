@@ -1,3 +1,37 @@
+## 0.0.0.465 — quality overhaul CCC: empty-state truth
+
+- Probe-confirmed on 463
+  (probe464/464c): an empty
+  pack still said "Tap a stack
+  to pick it up..." with Sort
+  and Drop enabled (error sound
+  / no-op), and the Crafting
+  tab with Craftable only and
+  an empty pack showed only 16
+  disabled smelt rows under the
+  same generic hint.
+- An empty chest with an empty
+  pack still offered enabled
+  Take all / Put all with no
+  empty copy at all.
+- Empty states say so now: the
+  inventory hint names the
+  empty pack (and the Creative
+  tab in creative), nothing-
+  craftable, and the Creative
+  catalogue action; Sort
+  disables under two stacks and
+  Drop with nothing held or
+  selected; chest/barrel/ender
+  Take all and Put all disable
+  when their side is empty and
+  an empty line names what is
+  empty.
+- No Jade files touched
+  (index.html plus the usual
+  version anchors in README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.464 — quality overhaul CCXCIX: hud-contrast truth
 
 - Probe-confirmed on 463
