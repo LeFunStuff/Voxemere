@@ -1,3 +1,64 @@
+## 0.0.0.515 — quality overhaul CCCL: join-sync, persistence caps
+
+- Probe-confirmed on 514
+  (probe515: guest alive,
+  real submits, zero page
+  errors). Clean: a bossbar
+  you created persists
+  across reload, /place oak
+  on bedrock is blocked.
+- /defaultgamemode late
+  join fixed: a fresh guest
+  stayed survival after a
+  peer's creative default
+  synced in, because the
+  default was applied at
+  restore, before the
+  join-sync answer, and
+  never re-applied. A new
+  player now takes the
+  synced world default when
+  it lands (within a
+  minute, unless they
+  changed mode themselves);
+  a save with its own
+  gamemode is never
+  overridden.
+- Bossbar viewers: a bar
+  sent to you vanished on
+  reload while its creator
+  still listed you as a
+  viewer. On join, creators
+  now re-send bars you are
+  a viewer of; a bar removed
+  while you were away stays
+  removed.
+- /tellraw JSON: array,
+  translate and selector
+  components (all valid
+  Minecraft JSON) were
+  rejected, and click/hover
+  events silently dropped.
+  Arrays join, translate
+  substitutes its args,
+  selector resolves to
+  names, score reads the
+  objective, and click/hover
+  render as a visible hint.
+- /random sequences cap at
+  64 with a clear message:
+  creation was uncapped but
+  loading kept 64, so
+  sequence #70 silently
+  restarted after reload.
+- /place feature oak
+  respects the world
+  border: it grew 56 blocks
+  at 100,30,100 inside a
+  32-wide border. Trunk
+  outside refuses, leaves
+  crossing the border clip.
+
 ## 0.0.0.514 — quality overhaul CCCXLIX: bossbar stack, random persistence
 
 - Probe-confirmed on 513
