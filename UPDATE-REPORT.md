@@ -1,3 +1,56 @@
+## 0.0.0.520 — hand/held item own render pass (Azure 13:58)
+
+- Azure: "Now EVERYTHING
+  covers my hand and
+  stuff... Not just the
+  ocean. (Placeholder void
+  thing and lava also
+  covers my hand)".
+  Screenshots looking up:
+  blue placeholder/water
+  shapes and an orange
+  lava blob drawn over
+  the held feather/hand.
+- Root cause: the opaque
+  hand rendered in the
+  opaque pass, then every
+  transparent world thing
+  (water, lava, far
+  placeholder) blended
+  over it. renderOrder
+  cannot cross the opaque/
+  transparent lists, so
+  the 149/162 render-order
+  stack never fixed this.
+- Fix properly: hand +
+  held item + offhand now
+  live in their own scene
+  with their own camera
+  and lights, rendered
+  last after the world
+  with depth cleared.
+  Nothing world-side —
+  fluids, placeholder,
+  particles, fog, sky —
+  can draw over the hand.
+  Internal item-over-fist
+  order unchanged.
+- Feather a touch smaller
+  again (giant white
+  frond in his shots).
+- Verified looking up
+  through a water/lava
+  canopy, feather and bow,
+  portrait and landscape,
+  hand clearly on top;
+  planks/torch/stone/
+  chicken normal angle.
+- Caveat: headless only;
+  his phone verdict open.
+  Next queue (2)
+  visibility/placeholder
+  and fluid rendering.
+
 ## 0.0.0.519 — queue (1) hand/bow/held-item proportions and pose
 
 - Azure priority queue item
