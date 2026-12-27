@@ -1,3 +1,8 @@
+## 0.0.0.591 — villager profession emblems
+
+Probe591 penned profession lineup + animals row portrait+landscape: pig/cow/chicken/sheep read fine, but farmer/toolsmith/butcher brown robes merge at phone distance and the trade only showed as robe hue. Now profession-colour hem and collar trim plus a chest emblem plate — wheat (farmer), arrow (fletcher), book (librarian), hammer (toolsmith), cleaver (butcher), gem (cleric) — so the trade reads front-on; trading/wander behaviour unchanged. index.html (Crimson shell) only, no Jade files covered.
+cmd591 ALL PASS, guest join, zero errors, six professions portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.590 — skeleton bone contrast
 
 Probe589b shaded-pen skeleton close-up portrait+landscape: bow read, but the body was a white slab — ribs merged into the torso, no pelvis, joints or feet, face sockets small. Now a dark chest cavity behind four separated pale ribs with sternum knobs, spine, pelvis with gap, cranium band, bigger eye sockets and cheek bones, shoulder/elbow/knee joint knobs, hands, feet, and a back quiver with arrow fletchings; bow/aim/burn behaviour unchanged. index.html (Crimson shell) only, no Jade files covered.
