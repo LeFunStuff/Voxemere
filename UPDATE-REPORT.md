@@ -1,3 +1,8 @@
+## 0.0.0.582 — brewing stand bottles and blaze rod
+
+Brewing-detail probe: probe582 brewing stand close-ups south/north/east/top plus brew panel portrait+landscape — the panel read fine, but the stand itself was the generic shape mesher's single warm-grey tint over base/pole/cross arms with bare arm ends and no bottles, reading as a small stone cross. Now a cobble base and step, a glowing orange blaze rod with cap, dark iron arms, and magenta/teal/amber potion bottles (cork, glass neck, coloured liquid, glass base) hanging from three arm ends, matching the three-bottle brew. js/world.js (Crimson slice) only, no Jade files covered.
+cmd582 ALL PASS, guest join, zero errors, brewing screenshots south+north+east+top portrait+landscape eyeballed (bottles visible from every approach). Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.581 — cartography table sides carry the map
 
 Station south-approach probe: probe581 full station row (crafting/furnace/chest/barrel/ender/enchanting/bookshelf/anvil/grindstone/cartography/brewing) from south and north, portrait+landscape — every station read from both approaches except cartography, a plain plank box from the side with the map only on top. Now parchment map panels (land, river, red pin, matching the top) sit on all four sides. js/world.js (Crimson slice) only, no Jade files covered.
