@@ -1,3 +1,20 @@
+## 0.0.0.283 — quality overhaul CXVIII: vitals meter truth
+
+- Probe-confirmed on 282: hearts, hunger and armour
+  were bare emoji rows (ten red hearts, ten drumsticks,
+  shield icons with a title only) — no role, label or
+  value, so assistive tech read out emoji names or
+  nothing, unlike XP (268) and air (281). The shell's
+  existing 120ms health poll now annotates all three
+  as meters from the true VoxGame values: health of
+  20 plus absorption when present, hunger of 20, and
+  armour points with the damage-reduction percentage
+  (or "No armour"). Attributes update only when the
+  spoken value changes, so the poll does not churn AT.
+  Visuals unchanged.
+- No Jade files touched (index.html shell only; the
+  rows themselves are Jade's, annotated not edited).
+
 ## 0.0.0.282 — quality overhaul CXVII: inventory keyboard truth
 
 - Probe-confirmed on 281: all 41 inventory slots
