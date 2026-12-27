@@ -1,3 +1,8 @@
+## 0.0.0.577 — closed fence gate gets a latch
+
+Fence-gate readability: probe576 fence line with closed/open gates against a plank wall portrait+landscape — the open gate read as a gap, but the closed gate was indistinguishable from the fence segments either side. Now a dark-iron latch proud of both faces of the closed gate's centre stile (either span axis), so the gate you can open is findable at phone distance. js/world.js (Crimson slice) only, no Jade files covered.
+cmd577 ALL PASS, guest join, zero errors, gate-line screenshots portrait+landscape eyeballed (dark latch marks the closed gate). Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.576 — chest latch reads from both sides
 
 Chest readability: probe576/576b plank floor+wall matching backgrounds portrait+landscape — fence gate, ladder and chest body/lid all read, held torch/apple/bread/cooked beef/carrot viewmodels read clearly, night torch glow pools warmly and underwater glow stays visible; no sign block exists in the registry (finding, not added). One defect: the chest latch and ender-chest eye were north-face only and pale, so a south approach showed a plain crate / plain purple block. Now a bigger dark-iron latch on both z faces of the chest and the glowing eye on both z faces of the ender chest (no facing metadata, so both faces carry it). js/world.js (Crimson slice) only, no Jade files covered.
