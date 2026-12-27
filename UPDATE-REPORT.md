@@ -1,3 +1,7 @@
+## 0.0.0.531 — held-item proportions: feather/chicken/bucket/planks/torch readable at phone portrait
+
+Models-proportions pass (probe531 portrait+landscape vs Azure 13:38-13:58 shots): held feather was a tiny grey comb edge-on — bigger, brighter, thicker barbs, faced to camera; cooked/raw chicken was a sphere with the bone detached left of the fist (its tilt was commented out) — elongated drumstick, bone seated into the fist; bucket floated above the fist — seated lower and slightly larger so it reads gripped; held planks read as a flat brown slab — tilted to show board fronts and seams; torch coal head shrank so the flame reads. Third-person/dropped feather and chicken got the same readability treatment. Headless screenshots eyeballed portrait+landscape; no phone/FPS claim.
+
 ## 0.0.0.530 — phase two GUI: armour column fits, pixel ghosts
 
 - Inventory armour
