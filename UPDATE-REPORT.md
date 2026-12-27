@@ -1,3 +1,8 @@
+## 0.0.0.579 — ores are stone with flecks
+
+Ore readability: probe579 ores embedded in a stone wall portrait+landscape — coal/iron/gold/diamond/lapis/emerald/redstone read as flat whole-face colour squares, solid blocks rather than ore in stone; mineral-blocks row and wool/bed/glass/leaves/log/snow/gravel row probed readable, left alone. Now each ore is a stone cube with hashed coloured mineral flecks proud of the sides and top (pattern varies per block position), like Minecraft, so a cave face reads as stone with something in it. js/world.js (Crimson slice) only, no Jade files covered.
+cmd579 ALL PASS, guest join, zero errors, ore-wall screenshots portrait+landscape eyeballed (stone base + coloured flecks per ore). Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.578 — redstone lamp gets a frame
 
 Redstone-lamp readability: probe578 redstone row on stone portrait+landscape (lever/button/plate/repeater/dust/pistons all read, crops/cane/sapling/brewing read) and probe578b lamp row against glow/obsidian/bedrock/redstone-block references — the powered lamp glowed, but the unlit lamp was the bedrock tile tinted amber-brown and indistinguishable from bedrock, and the lit lamp read as a plain glow block. Now both states are amber panes in a dark frame (corner posts, top/bottom rims, mid band), dull unlit and bright lit, like Minecraft. Sim behaviour untouched (powered 211→212, unpowered 212→211, pressed button reverts — all probe-confirmed). js/world.js (Crimson slice) only, no Jade files covered.
