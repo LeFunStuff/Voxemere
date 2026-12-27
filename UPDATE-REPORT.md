@@ -1,3 +1,17 @@
+## 0.0.0.296 — quality overhaul CXXXI: forced-colours truth
+
+- Probe-confirmed on 295 with `forced-colors: active`:
+  the selected hotbar slot and the selected tab
+  computed identical to their unselected neighbours —
+  selection was colour/shadow only and forced colours
+  strips both, so a high-contrast player could not
+  see what was chosen. Selected tabs, the selected
+  hotbar slot and pressed toggles/cards now draw a
+  `Highlight` outline under forced colours, and
+  keyboard focus uses `Highlight` there too. Normal
+  visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.295 — quality overhaul CXXX: document truth
 
 - Probe-confirmed on 294: the viewport forbade zoom
