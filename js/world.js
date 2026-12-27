@@ -108,7 +108,7 @@ function persistSeed() {
     JSON.stringify({ seed: currentSeed, epoch: resetEpoch })); } catch {}
 }
 export const WORLD_ID = 'main'; // future world/dimension column value (unused in queries yet)
-export const WORLD_HEIGHT = 64; // 150: was 48 — roofs/builds hit the ceiling
+export const WORLD_HEIGHT = 96; // 522: was 64 — taller builds + mountains
 export const CHUNK_SIZE = 16;
 const REGION_CHUNKS = 8; // 128x128 blocks per DB fetch region
 const DEFAULT_RENDER_DISTANCE = 4;
@@ -644,12 +644,12 @@ export function terrainHeight(x, z) {
   const remap = (v) => clamp((v - 0.5) * 1.6 + 0.5, 0, 1);
   const continent = remap(fbm(x * 0.008 + 100, z * 0.008 - 100, 4, 11));
   const hills = remap(fbm(x * 0.03 - 50, z * 0.03 + 50, 3, 23));
-  let raw = 7 + continent * 19 + hills * 7; // ~7..33, median ~20
+  let raw = 7 + continent * 21 + hills * 9; // 522 more relief, median ~21
   // 150 mountains: high-continent areas rise into the new build
   // headroom (peaks ~44), fading in beyond 70 blocks so spawn and
   // the island ring keep their shape.
   const mtn = smooth(clamp((continent - 0.70) / 0.30, 0, 1));
-  raw += mtn * mtn * 17 * smooth(clamp((Math.hypot(x, z) - 70) / 60, 0, 1));
+  raw += mtn * mtn * 36 * smooth(clamp((Math.hypot(x, z) - 70) / 60, 0, 1)); // 522 peaks ~64
   // 148 rivers + lakes: carve channels/basins down to sea level so
   // real water bodies thread through land and connect to the ocean
   // (was: one fake ocean plane, no inland water at all).
@@ -695,8 +695,8 @@ function surfaceBlock(x, z, h) {
   if (h < SEA_LEVEL) // seabed: sand with gravel patches
     return fbm(x * 0.08 + 500, z * 0.08 - 500, 2, 37) > 0.68 ? 14 : 7;
   if (h <= 13) return 7;  // sand shores
-  if (h >= 38) return hash3(x, h, z, 39) < 0.45 ? 3 : 13; // 150 rocky peaks
-  if (h >= 33) return 13; // 150 snow line raised with mountains
+  if (h >= 52) return hash3(x, h, z, 39) < 0.45 ? 3 : 13; // 522 rocky peaks
+  if (h >= 44) return 13; // 522 snow line (was washing lowlands white)
   if (biomeAt(x, z) === 'desert') return 7; // desert sand (no trees: grass only)
   if (fbm(x * 0.06 + 500, z * 0.06 - 500, 2, 37) > 0.74) return 14; // gravel patches
   return 1; // grass
