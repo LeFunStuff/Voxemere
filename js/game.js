@@ -2346,12 +2346,26 @@ export function runCommand(raw) {
         target = resolveTarget(rest[0]); rest = rest.slice(1);
       }
       if (mode === 'query') {
-        say(target.self ? `XP: ${window.VoxXP?.total?.() ?? 0} points, level ${window.VoxXP?.level?.() ?? 0}`
-                        : 'XP query only works for yourself');
+        // 509: /xp query <target> points|levels (probe509: the unit
+        // and any extra word were ignored, both answered the same).
+        const unit = (rest[0] || '').toLowerCase();
+        if (rest.length > 1 || (unit && !['points', 'levels'].includes(unit))) {
+          say('Usage: /xp query [target] [points|levels]'); return true;
+        }
+        if (!target.self) { say('XP query only works for yourself'); return true; }
+        say(unit === 'levels' ? `XP level: ${window.VoxXP?.level?.() ?? 0}`
+          : unit === 'points' ? `XP points: ${window.VoxXP?.total?.() ?? 0}`
+          : `XP: ${window.VoxXP?.total?.() ?? 0} points, level ${window.VoxXP?.level?.() ?? 0}`);
         return true;
       }
       const amount = parseInt(rest[0], 10);
-      const levels = (rest[1] || '').toLowerCase().startsWith('level');
+      // 509: a bogus unit used to count as points and extra words
+      // were dropped (probe509: "10 bogus" gave 10 points).
+      const unit = (rest[1] || '').toLowerCase();
+      if (rest.length > 2 || (unit && !['points', 'levels', 'point', 'level'].includes(unit))) {
+        say('Usage: /xp add|set [target] <amount> [levels|points]'); return true;
+      }
+      const levels = unit.startsWith('level');
       if (!/^-?\d+$/.test(rest[0] || '')) { say('Usage: /xp add [target] <amount> [levels]'); return true; }
       if (mode === 'set' && amount < 0) { say('XP amount cannot be negative'); return true; }
       const applySelf = () => {
@@ -2375,7 +2389,7 @@ export function runCommand(raw) {
                      s: 'survival', survival: 'survival', '0': 'survival',
                      a: 'adventure', adventure: 'adventure', '2': 'adventure',
                      sp: 'spectator', spectator: 'spectator', '3': 'spectator' }[raw];
-      if (!mode) { say('Usage: /gamemode survival|creative|adventure|spectator [target]'); return true; }
+      if (!mode || args.length > 2) { say('Usage: /gamemode survival|creative|adventure|spectator [target]'); return true; } // 509 extra
       const target = args[1] ? resolveTarget(args[1]) : resolveTarget('@s');
       if (!target) { say(matchFail(args[1])); return true; }
       const result = applyToTarget(target, () => setGamemode(mode),
@@ -2393,7 +2407,7 @@ export function runCommand(raw) {
         return true;
       }
       if (args[1] !== undefined) {
-        if (!['true', 'false'].includes(args[1].toLowerCase())) {
+        if (args.length > 2 || !['true', 'false'].includes(args[1].toLowerCase())) { // 509 extra
           say(`Usage: /gamerule ${rule} true|false`); return true;
         }
         state.gamerules[rule] = args[1].toLowerCase() === 'true';
@@ -2406,8 +2420,8 @@ export function runCommand(raw) {
     }
     case 'difficulty': {
       const d = (args[0] || '').toLowerCase();
-      if (d && !['peaceful', 'easy', 'normal', 'hard'].includes(d)) {
-        say('Usage: /difficulty peaceful|easy|normal|hard'); return true;
+      if ((d && !['peaceful', 'easy', 'normal', 'hard'].includes(d)) || args.length > 1) {
+        say('Usage: /difficulty peaceful|easy|normal|hard'); return true; // 509 extra
       }
       if (d) { state.difficulty = d;
         if (d === 'peaceful') heal();
@@ -2537,7 +2551,7 @@ export function runCommand(raw) {
       const name = (args[1] || '').toLowerCase().replace(/^minecraft:/, '');
       const NAMES = window.VoxEnchant?.names?.() ||
         ['sharpness', 'efficiency', 'fortune', 'power', 'protection', 'unbreaking', 'lure', 'luck_of_the_sea'];
-      if (!target || !NAMES.includes(name)) {
+      if (!target || !NAMES.includes(name) || args.length > 3) { // 509 extra
         say(`Usage: /enchant <target> <${NAMES.join('|')}> [level]`);
         return true;
       }
@@ -2969,34 +2983,93 @@ export function runCommand(raw) {
     case 'worldborder': {
       const sub = (args[0] || '').toLowerCase();
       if (sub === 'set' || sub === 'add') {
+        // 509: a duration/extra word was dropped and add-negative
+        // (Minecraft shrink) was refused (probe509).
         const size = Number(args[1]);
-        if (!(size > 0)) { say('Usage: /worldborder set <size>'); return true; }
         const total = sub === 'add' ? (state.worldborder || 0) + size : size;
+        if (args.length > 2 || !Number.isFinite(size) || !(total > 0) ||
+            (sub === 'set' && !(size > 0))) {
+          say(`Usage: /worldborder ${sub} <size>`); return true;
+        }
         state.worldborder = total;
         try { localStorage.setItem('vox-worldborder', String(total)); } catch {}
         window.VoxWorld?.setWorldBorder?.(total);
         broadcastWorldSettings(); // shared border (0.0.0.79)
         say(`World border set to ${total} blocks wide`);
-      } else if (sub === 'get' || sub === '') {
+      } else if ((sub === 'get' && args.length === 1) || sub === '') {
         say(state.worldborder ? `World border: ${state.worldborder} blocks wide` : 'World border: not set');
-      } else say('Usage: /worldborder set|add|get <size>');
+      } else if (['center', 'damage', 'warning'].includes(sub)) {
+        say(`World border ${sub} is not supported — usage: /worldborder set|add <size> | /worldborder get`);
+      } else say('Usage: /worldborder set|add <size> | /worldborder get');
       return true;
     }
     case 'summon': {
+      // 509: /summon <mob> [profession] [x y z] — coords used to be
+      // dropped (mob appeared by the player), a profession on a
+      // sheep and NBT/extra words were silently ignored (probe509).
       const what = (args[0] || '').toLowerCase().replace(/^minecraft:/, '');
       const icons = { sheep: '🐑', pig: '🐷', cow: '🐄', chicken: '🐔', zombie: '🧟', skeleton: '💀', spider: '🕷️', creeper: '💥', enderman: '👁️', villager: '🧑‍🌾' };
-      if (!icons[what]) { say('Usage: /summon sheep|pig|cow|chicken|villager [farmer|fletcher|librarian|toolsmith|butcher|cleric]|zombie|skeleton|spider|creeper|enderman'); return true; }
-      const profession = what === 'villager' ? (args[1] || '').toLowerCase() : '';
-      if (profession && !['farmer','fletcher','librarian','toolsmith','butcher','cleric'].includes(profession)) {
-        say('Usage: /summon villager [farmer|fletcher|librarian|toolsmith|butcher|cleric]'); return true; }
+      const usage = 'Usage: /summon sheep|pig|cow|chicken|villager [farmer|fletcher|librarian|toolsmith|butcher|cleric]|zombie|skeleton|spider|creeper|enderman [x y z]';
+      if (!icons[what]) { say(usage); return true; }
+      const PROFS = ['farmer','fletcher','librarian','toolsmith','butcher','cleric'];
+      const coordLike = (v) => /^[~^]?-?\d*(\.\d+)?$/.test(v || '') &&
+        !['', '-', '~-', '^-'].includes(v || '');
+      let rest = args.slice(1), profession = '';
+      if (what === 'villager' && rest[0] && PROFS.includes(rest[0].toLowerCase())) {
+        profession = rest[0].toLowerCase(); rest = rest.slice(1);
+      } else if (what === 'villager' && rest[0] && !coordLike(rest[0]) &&
+                 !rest[0].startsWith('{')) {
+        say('Usage: /summon villager [farmer|fletcher|librarian|toolsmith|butcher|cleric] [x y z]'); return true;
+      }
+      if (rest.some((v) => v.startsWith('{') || v.startsWith('['))) {
+        say(`${usage} — entity NBT not supported`); return true;
+      }
+      if (rest.length !== 0 && rest.length !== 3) { say(usage); return true; }
+      let at;
+      if (rest.length === 3) {
+        if (!rest.every(coordLike)) { say(usage); return true; }
+        const me = state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
+        const yaw = window.VoxHandles?.player?.yaw || 0;
+        const local = rest.some((v) => v.startsWith('^'));
+        const nums = rest.map((v) => Number(String(v).slice(1)) || 0);
+        const parse = (v, base) => v.startsWith('~')
+          ? base + (Number(v.slice(1)) || 0) : Number(v);
+        at = local
+          ? { x: me.x + nums[0] * Math.cos(yaw) - nums[2] * Math.sin(yaw),
+              y: me.y + nums[1],
+              z: me.z - nums[0] * Math.sin(yaw) - nums[2] * Math.cos(yaw) }
+          : { x: parse(rest[0], me.x), y: parse(rest[1], me.y),
+              z: parse(rest[2], me.z) };
+        if (!inBounds(at)) { say('That position is outside the world'); return true; }
+      }
       if (['zombie', 'skeleton', 'spider', 'creeper', 'enderman'].includes(what) && state.difficulty === 'peaceful') {
         say(`${icons[what]} ${what[0].toUpperCase() + what.slice(1)}s cannot exist on peaceful difficulty.`); return true; }
-      const n = state.hooks.summonMob?.(what, profession || undefined) ?? state.hooks.summonSheep?.();
-      say(n ? `Summoned a ${profession ? profession + ' ' : ''}${what} ${icons[what]}` : `Could not summon a ${what} here.`);
+      const n = state.hooks.summonMob?.(what, profession || undefined, at) ?? state.hooks.summonSheep?.();
+      say(n ? `Summoned a ${profession ? profession + ' ' : ''}${what} ${icons[what]}` +
+          (at ? ` at ${Math.round(at.x)}, ${Math.round(at.y)}, ${Math.round(at.z)}` : '')
+        : `Could not summon a ${what} here.`);
       return true;
     }
     case 'locate': {
       const what = (args[0] || '').toLowerCase();
+      // 509: extra words were dropped; structure/biome hit the
+      // generic usage wall without saying they are unsupported.
+      if (['structure', 'biome'].includes(what)) {
+        say(`/locate ${what} is not supported — usage: /locate spawn|water|lava|tree|glow|sand|snow`);
+        return true;
+      }
+      if (args.length > 1) {
+        say('Usage: /locate spawn|water|lava|tree|glow|sand|snow'); return true;
+      }
+      // 509: extra words were dropped; structure/biome hit the
+      // generic usage wall without saying they are unsupported.
+      if (['structure', 'biome'].includes(what)) {
+        say(`/locate ${what} is not supported — usage: /locate spawn|water|lava|tree|glow|sand|snow`);
+        return true;
+      }
+      if (args.length > 1) {
+        say('Usage: /locate spawn|water|lava|tree|glow|sand|snow'); return true;
+      }
       const me = state.hooks.self?.()?.pos;
       if (!me || !window.VoxWorld?.getBlock) { say('World not ready yet'); return true; }
       if (what === 'spawn') {
@@ -3122,7 +3195,7 @@ export const COMMANDS = [
   ['title', '/title [@target] [title|subtitle|actionbar] <text> · times <fadeIn> <stay> <fadeOut> · clear|reset', 'Show a title/subtitle/actionbar'],
   ['playsound', '/playsound <sound> [source] [target] [x y z] [volume] [pitch]', 'Play a sound (click, levelup, baa…)'],
   ['damage', '/damage <target> <amount>', 'Damage a player'],
-  ['xp', '/xp add|set [target] <amount> [levels|points] | /xp query [target]', 'Give/query XP'],
+  ['xp', '/xp add|set [target] <amount> [levels|points] | /xp query [target] [points|levels]', 'Give/query XP'],
   ['gamemode', '/gamemode survival|creative|adventure|spectator [target]', 'Change game mode'],
   ['gamerule', '/gamerule <rule> [true|false]', 'View/set gamerules'],
   ['difficulty', '/difficulty [peaceful|easy|normal|hard]', 'View/set difficulty'],
@@ -3143,7 +3216,7 @@ export const COMMANDS = [
   ['team', '/team add|remove|join|leave|list|modify <team> color <colour> …', 'Manage teams & colours (selector-filterable)'],
   ['worldborder', '/worldborder set|add <size> | /worldborder get', 'World border'],
   ['locate', '/locate spawn|water|lava|tree|glow|sand|snow', 'Locate the nearest feature'],
-  ['summon', '/summon sheep|pig|cow|chicken|villager [profession]|zombie|skeleton|spider|creeper|enderman', 'Summon a mob'],
+  ['summon', '/summon sheep|pig|cow|chicken|villager [profession]|zombie|skeleton|spider|creeper|enderman [x y z]', 'Summon a mob'],
   ['version', '/version', 'Show Voxemere version']
 ].map(([name, usage, description]) => ({ name, usage, description }));
 
