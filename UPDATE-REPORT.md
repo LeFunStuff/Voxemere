@@ -1,3 +1,18 @@
+## 0.0.0.346 — quality overhaul CLXXXI: tile truth
+
+- Probe-confirmed on 345: `application-name` ships
+  (345) and `icon-192.png` plus the dark `#12263a`
+  theme exist, but no `msapplication-TileColor` /
+  `TileImage` metas, so a Windows/Edge pinned tile
+  fell back to a generic image on a default
+  background — and with no `msapplication-config`
+  the pinner also went looking for a
+  `browserconfig.xml` this site does not ship (at
+  the domain root, outside `/Voxemere/`). The tile
+  is declared from the existing icon and manifest
+  theme/background now, config lookup off.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.345 — quality overhaul CLXXX: app-name truth
 
 - Probe-confirmed on 342: the manifest
