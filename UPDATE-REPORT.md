@@ -1,3 +1,96 @@
+## 0.0.0.499 — quality overhaul CCCXXXIV: tablet/RTL/large-text truth
+
+- Probe-confirmed on 498
+  (probe499/499b/499c, fresh
+  page per pointer type:
+  coarse tablet 1024x768 +
+  768x1024 + 1180x820 +
+  820x1180 menu/HUD, fine
+  desktop 1280x800 +
+  1920x1080 + 1024x600
+  menu/HUD, RTL direction
+  HUD/inventory/chat/menu,
+  200% root text + WCAG text
+  spacing, colour-vision
+  deficiency emulation,
+  print emulation + PDF,
+  reduced-data + resource
+  list, frame-rate check):
+  the offhand slot overlapped
+  the hotbar — its left
+  formula predates the
+  hot-more tenth hotbar
+  child, so at slot 52
+  (tablet/desktop) it covered
+  14px of slot 1 and a tap
+  on that slot's left edge
+  hit offhand instead of
+  selecting it (6px at
+  700x500, 2px at 844x390).
+  The formula accounts for
+  ten children now, a 6px
+  gap at any slot size; the
+  raised portrait-phone
+  position is untouched.
+- A flipped document
+  direction (browser
+  translate to an RTL
+  language) reversed the
+  spatial controls: hotbar
+  slot 1 (key 1) sat
+  rightmost, inventory
+  hotbar/grid/tabs/tools
+  mirrored, chat send jumped
+  left and the top button
+  row swapped — while
+  hearts/hunger/joystick/
+  jump stayed fixed, a
+  half-mirrored HUD. Slot
+  rows are direction:ltr
+  now; translated text
+  still bidi-renders inside
+  them.
+- Large root text ballooned
+  only the inherited-font
+  buttons: .secondary-btn
+  was font:inherit, so at
+  200% root Sort/Drop/Close
+  rendered 32px (Close
+  pushed below the fold in
+  844x390 inventory) while
+  tabs/search/labels stayed
+  13-16px. Pinned to the
+  16px they already rendered
+  at default root; portrait
+  14px and account 13px
+  rules still win.
+- Probed clean / left
+  alone: coarse tablet and
+  fine desktop menus (no
+  overlaps, centres
+  reachable, touch UI only
+  when coarse), colour-
+  vision HUD (hearts/hunger
+  shape-distinct, selected
+  outline and XP number
+  survive achromatopsia,
+  durability encoded by
+  width), print (existing
+  summary card only, menu
+  and help-open), text
+  spacing (help scrolls, no
+  HUD overlap), reduced-data
+  (no decorative loads; the
+  atlas/world scripts are
+  the game), and frame cap
+  (no battery-saver claim
+  anywhere; display-rate
+  rAF plus adaptive pixel
+  ratio only). No Jade files
+  touched (index.html shell
+  plus the usual version
+  anchors).
+
 ## 0.0.0.498 — quality overhaul CCCXXXIII: small-viewport/square/safe-area truth
 
 - Probe-confirmed on 497
