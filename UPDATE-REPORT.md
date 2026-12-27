@@ -1,3 +1,20 @@
+## 0.0.0.293 — quality overhaul CXXVIII: canvas and loading truth
+
+- Probe-confirmed on 292: the game canvas, movement
+  joystick and crosshair carried no label and no AT
+  hiding, the loading stage changed silently while its
+  percentage duplicated the progressbar, and the skin
+  preview canvas could only be drag-rotated — never
+  reached by keyboard and never naming the skin it
+  showed. The world canvas and joystick are labelled
+  images, vignettes/crosshair/loading percentage and
+  rotating tip are AT-hidden, the loading status is a
+  polite live region the progressbar is described by,
+  the controls hint is a labelled note, and the preview
+  is focusable, names its skin, and Left/Right choose
+  the previous/next skin card. Visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.292 — quality overhaul CXXVII: menu control truth
 
 - Probe-confirmed on 291: the avatar button announced
