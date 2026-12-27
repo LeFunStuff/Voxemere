@@ -1,3 +1,18 @@
+## 0.0.0.273 — quality overhaul CVIII: input and status truth
+
+- Probe-confirmed on 272: inventory search and the chat
+  box were placeholder-only (the placeholder vanishes as
+  you type and is not a label), the auth and texture-pack
+  status lines changed silently (no live region, so
+  "logged in" / pack errors were never announced), and
+  the three hidden file inputs were unlabelled stops in
+  the tab order — Tab landed on an invisible 1px control.
+  Search/chat carry real labels now, both status lines
+  are polite live regions, and the file inputs are named
+  and out of the tab order (their buttons remain the
+  visible route in; programmatic open is unaffected).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.272 — quality overhaul CVII: HUD toggle truth
 
 - Probe-confirmed on 271: the chat toggle and help
