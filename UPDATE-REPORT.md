@@ -1,3 +1,69 @@
+## 0.0.0.521 — queue (2) visibility budget, checker placeholder killed
+
+- Measured before (code):
+  sim/always radius 3
+  chunks touch (2 crowd,
+  4 desktop), fluid sim
+  56 blocks, distant mesh
+  148 blocks (~9.25
+  chunks) of 4-block
+  cells with checker
+  brightness vary, fog
+  far day 96 / rain 68 /
+  thunder 55 blocks, and
+  night fog unchanged —
+  the blue checker ocean
+  sheet in Azure's aerial.
+- After: visual extent
+  256 blocks (16 chunks),
+  8-block distant cells
+  sampled from the same
+  generation, checker vary
+  killed, sea colour
+  matched to real water,
+  horizon alpha fade.
+  Terrain continues to
+  the fog horizon; no
+  water/checker sheet over
+  unloaded land.
+- Visibility budget: fog
+  far is the effective
+  visual distance —
+  day-clear 248 blocks
+  (~15.5 chunks), night
+  88 (5.5), rain 112 (7),
+  thunder 80 (5), crowd
+  112. Smooth lerp as
+  light/weather changes,
+  no popping cliff.
+- Outside the always
+  radius (3 chunks, real
+  chunks always rendered):
+  shader distance + view
+  cone discard on the
+  distant mesh; occlusion
+  by depth test against
+  real terrain. Distant
+  build sliced 500
+  cells/frame, cached,
+  one draw call (~4.1k
+  cells headless).
+- Fluid formation already
+  Minecraft-correct and
+  unchanged: lava source +
+  water = obsidian,
+  flowing lava + water =
+  cobblestone, lava
+  flowing down into water
+  = stone, water infinite
+  source, lava never.
+- Caveat: headless proxy;
+  phone FPS at 55-60 is
+  Azure's verdict. Next:
+  fluid rendering/lava
+  blob, then terrain
+  audit/overhaul queue (3).
+
 ## 0.0.0.520 — hand/held item own render pass (Azure 13:58)
 
 - Azure: "Now EVERYTHING
