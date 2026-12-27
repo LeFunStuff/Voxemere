@@ -1,3 +1,19 @@
+## 0.0.0.426 — quality overhaul CCLXI: ld-code-repository truth
+
+- Probe-confirmed on 424 (probe425):
+  the VideoGame JSON-LD declares the
+  public repo only as `sameAs`, so a
+  structured-data reader asking for
+  the `codeRepository` field
+  specifically found nothing beside
+  it.
+- `codeRepository` ships in the
+  JSON-LD now, matching `sameAs`
+  exactly.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.425 — quality overhaul CCLX: handle-links truth
 
 - Probe-confirmed on 424 (probe425):
