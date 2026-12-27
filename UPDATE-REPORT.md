@@ -1,3 +1,21 @@
+## 0.0.0.437 — quality overhaul CCLXXII: ld-discussion-url truth
+
+- Probe-confirmed on 434 (probe435):
+  the VideoGame JSON-LD declares
+  `codeRepository`, `releaseNotes`
+  and `softwareHelp` (436) but no
+  `discussionUrl`, so a
+  structured-data reader asking
+  where to discuss or report
+  problems with the game found
+  nothing.
+- `discussionUrl` ships now,
+  pointing at the repo issues
+  (enabled) beside `codeRepository`.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.436 — quality overhaul CCLXXI: ld-software-help truth
 
 - Probe-confirmed on 434 (probe435):
