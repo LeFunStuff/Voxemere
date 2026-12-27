@@ -1,3 +1,43 @@
+## 0.0.0.495 — quality overhaul CCCXXX: offline-pill-menu truth
+
+- Probe-confirmed on 494
+  (probe495, 390x844 +
+  844x390, zero page
+  errors): the offline pill
+  (z34/top56 since 492,
+  under in-game panels)
+  still sat over the menu —
+  portrait it covered the
+  menu sub/version line
+  (72-112) whole, landscape
+  it covered the Play solo
+  button (90-148) and the
+  account field top, and in
+  the avatar catalogue it
+  covered the tabs row.
+  Menu Settings was clean
+  (pill behind the dialog).
+  Settings/help focus after
+  Esc and reopen was clean
+  both ways, and the
+  toast/action-bar against
+  the chest bottom row in
+  short landscape (probe495b)
+  was the announcement
+  itself over slots with
+  taps passing through —
+  both left alone.
+- The pill hides while the
+  menu is up now (catalogue
+  and Settings included,
+  both menu states) and
+  returns on join if still
+  offline, like it returns
+  when a panel closes (492).
+  No Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.494 — quality overhaul CCCXXIX: blockname-death truth
 
 - Probe-confirmed on 491
