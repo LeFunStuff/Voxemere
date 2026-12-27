@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.502</title>
+<title>Voxemere 0.0.0.503</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.502","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.503","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -3148,6 +3148,30 @@ body.map-open #vox-dial{right:182px}
   #brew-panel button,#carto-panel p,
   #carto-panel button,#trade-panel p,
   #trade-panel button{overflow-wrap:anywhere}
+  /* 503: command-output truth — probe503 on 502:
+     /help collapsed to its last ellipsised line,
+     autocomplete's scoreboard usage row was 408px
+     in a 292px box at 320 wide, a 24-char killer
+     made the death card 371px wide at 320, dial/
+     map labels ran to x=350/342 on a 320 screen
+     far from their target, and F3 debug ended at
+     x=359. The action bar wraps (below, uncut);
+     the rest cap and wrap here. */
+  #action-bar{white-space:normal!important;width:max-content;
+    overflow-wrap:anywhere;text-overflow:clip!important}
+  #chat-suggest div{overflow-wrap:anywhere}
+  #vox-death-sub{max-width:calc(100vw - 32px);
+    overflow-wrap:anywhere;box-sizing:border-box;
+    margin-left:auto;margin-right:auto}
+  #vox-dial .dial-label,#vox-map .map-label{
+    white-space:normal;overflow-wrap:anywhere}
+  #debug-overlay{max-width:calc(100vw - 16px);
+    box-sizing:border-box;white-space:pre-wrap!important;
+    overflow-wrap:anywhere;
+    max-height:calc(100dvh - 60px);overflow:hidden}
+  @media (max-height:340px){
+    #debug-overlay{font-size:10px!important;
+      line-height:1.35!important}}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -3233,7 +3257,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.502</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.503</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -3332,7 +3356,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.502</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.503</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -3430,7 +3454,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.502</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.503</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -3478,7 +3502,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.502';
+<script>window.__VOX_VERSION='0.0.0.503';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -3521,7 +3545,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.502';
+const VOXEMERE_VERSION = '0.0.0.503';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -17947,7 +17971,7 @@ function blockIdFromName(name) {
 }
 const voxGameHooks = {
   isSpawnProtected: spawnProtected,
-  chat: (msg) => addChatMessage('Voxemere', msg),
+  chat: (msg) => addChatMessage('Voxemere', msg, { command: true }), // 503
   teleport: (x, y, z) => {
     dismountBoat(false); // never snap back onto the boat after /tp or respawn
     // 147: respawn/bed/worldspawn destinations arrive as floored
@@ -18723,12 +18747,17 @@ function refreshRemotePlate(remote) {
 }
 
 let _actionBarTimer = 0;
-function showActionBar(text) { // single replacing line, 2.5s (Minecraft action bar)
+function showActionBar(text) { // single replacing line (Minecraft action bar)
   const bar = document.getElementById('action-bar'); if (!bar || !text) return;
-  bar.textContent = String(text).slice(0, 140);
+  // 503: no 140-char cut — /help scoreboard ended
+  // mid-word and the bar ellipsised the rest. It
+  // wraps now (CSS above) and stays up longer the
+  // longer the message is, so it can be read.
+  bar.textContent = String(text);
   bar.style.opacity = 1;
   clearTimeout(_actionBarTimer);
-  _actionBarTimer = setTimeout(() => { bar.style.opacity = 0; }, 2500);
+  _actionBarTimer = setTimeout(() => { bar.style.opacity = 0; },
+    Math.min(7000, 2500 + bar.textContent.length * 25));
 }
 window.VoxActionBar = { show: showActionBar };
 setInterval(() => { const open = document.body.classList.contains('inventory-open') ||
@@ -18749,6 +18778,7 @@ function persistChat(m) {
   chatHistory.push(m); chatHistory = chatHistory.slice(-50);
   try { localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(chatHistory)); } catch {}
 }
+let _cmdOut503 = { at: 0, last: '', inChat: false }; // 503 burst tracker
 function addChatMessage(username, text, opts = {}) {
   // 0.0.0.122: chat log = player chat + real errors + player death/join/leave.
   // Routine Voxemere info (craft/eat/milk/baby/level/camera/...) goes to the
@@ -18758,7 +18788,32 @@ function addChatMessage(username, text, opts = {}) {
     username = String(username ?? 'Player').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 32) || 'Player';
   if (username === 'Voxemere') {
     const keepInChat = /joined the world|left the world|☠️|died|was slain|fell out|storage is full|connection hiccup|missing or obstructed|⚠|World reset/i.test(t); // 144: reset warning/confirm must stay readable in chat, not flash on the action bar
-    if (!keepInChat) { showActionBar(t); return; }
+    // 503: burst command output (/help's ~8 lines,
+    // /gamerule's pair) used to replace itself on
+    // the action bar line by line — only the last
+    // line, ellipsised, was ever readable and the
+    // chat log got nothing. Lines arriving in one
+    // burst go to the chat log instead (the first
+    // line is flushed there too) and chat stays
+    // open so they can be read and scrolled.
+    if (opts.command && !opts.forceChat) {
+      const now503 = performance.now();
+      const burst503 = now503 - _cmdOut503.at < 150;
+      if (burst503 && _cmdOut503.last && !_cmdOut503.inChat)
+        addChatMessage('Voxemere', _cmdOut503.last,
+          { command: true, forceChat: true });
+      _cmdOut503 = { at: now503, last: t,
+        inChat: burst503 || keepInChat };
+      if (burst503) {
+        const bar503 = document.getElementById('action-bar');
+        if (bar503) bar503.style.opacity = 0;
+        if (document.body.classList.contains('chat-open')) {
+          window.__voxKeepChatOpen = true;
+          setTimeout(() => { window.__voxKeepChatOpen = false; }, 400);
+        }
+      } else if (!keepInChat) { showActionBar(t); return; }
+    } else if (!keepInChat && !opts.forceChat) {
+      showActionBar(t); return; }
   }
   if (opts.id) { if (chatSeenIds.has(opts.id) && !opts.force) return;
     chatSeenIds.add(opts.id); if (chatSeenIds.size > 400)
@@ -20349,6 +20404,9 @@ for (const ev of ['fullscreenchange', 'webkitfullscreenchange', 'orientationchan
     input.removeAttribute('aria-activedescendant');
     if (window.__voxChatTooLong) { // 218: stay open to trim
       window.__voxChatTooLong = false; return;
+    }
+    if (window.__voxKeepChatOpen) { // 503: burst output to read
+      window.__voxKeepChatOpen = false; return;
     }
     setTimeout(() => document.body.classList.remove('chat-open'), 60);
   });
