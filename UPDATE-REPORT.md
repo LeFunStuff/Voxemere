@@ -1,3 +1,16 @@
+## 0.0.0.329 — quality overhaul CLXIV: storage truth
+
+- Probe-confirmed on 328: guest saves are local-only
+  by design (116: never Supabase), yet
+  `navigator.storage.persist()` was never requested
+  anywhere, so the browser treated save/settings/
+  skin data as best-effort and could evict it under
+  storage pressure with no warning. It is asked
+  once now, on the first Play/guest/log-in tap — a
+  real gesture, never on load — and any refusal is
+  swallowed silently.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.328 — quality overhaul CLXIII: print truth
 
 - Probe-confirmed on 327: zero print rules in any
