@@ -1,3 +1,17 @@
+## 0.0.0.266 — quality overhaul CI: inventory slot labels
+
+- Probe-confirmed on 265: inventory slots announced the
+  item name alone — a pack stack of 17 stone read as just
+  "stone", empty slots announced as blank, the in-panel
+  hotbar row said nothing about which slot or the current
+  selection, and an occupied armour slot dropped the slot
+  kind its empty label had. Pack and hotbar slots now
+  announce "Pack/Hotbar slot N: item ×count (selected)"
+  with aria-current (like the HUD hotbar in 264), empty
+  slots say so, and armour reads "Helmet slot: …".
+  Hover tooltips are unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.265 — quality overhaul C: volume readouts
 
 - Probe-confirmed on 261: the FOV slider showed its
