@@ -162,6 +162,67 @@ let bossbarEl = null; // 513: /bossbar container
 // own placements, not a big title with the keyword stripped
 // (probe507: "times 10 70 20" and "clear" were shown literally).
 let titleStayMs = 2600;
+// 517 (probe517): /tellraw resolved full JSON components
+// (515/516) but /title and /bossbar name only read text/flat
+// extra — text+extra lost the extra and selector/score/
+// translate/array/string components showed raw JSON or usage.
+// One walker for all three; hover/click hints only where the
+// surface can show them (tellraw), never in a title/bar name.
+function componentText(node, depth = 0, hints = false) {
+  if (depth > 32) return '';
+  if (typeof node === 'string') return node;
+  if (Array.isArray(node))
+    return node.map((n) => componentText(n, depth + 1, hints))
+      .join('');
+  if (!node || typeof node !== 'object') return '';
+  let out = typeof node.text === 'string' ? node.text : '';
+  if (!out && typeof node.translate === 'string') {
+    const withArgs = (Array.isArray(node.with)
+      ? node.with : []).map((n) =>
+        componentText(n, depth + 1, hints));
+    if (node.translate === 'chat.type.text' &&
+        withArgs.length >= 2)
+      out = `<${withArgs[0]}> ${withArgs.slice(1).join(' ')}`;
+    else if (/%(\d+\$)?s/.test(node.translate)) {
+      let i = 0;
+      out = node.translate.replace(/%(\d+)\$s|%s/g,
+        (m, n) => withArgs[n ? Number(n) - 1 : i++] ?? '');
+    } else out = withArgs.length
+      ? `${node.translate}: ${withArgs.join(' ')}`
+      : node.translate;
+  }
+  // 516: selector no-match/invalid and missing score are
+  // empty, never the raw selector or a fake 0.
+  if (!out && typeof node.selector === 'string')
+    out = resolveTargets(node.selector)
+      .map((t) => t.username).join(', ');
+  if (!out && node.score && typeof node.score === 'object') {
+    const nm = String(node.score.name || '');
+    const who = nm.startsWith('@')
+      ? resolveTargets(nm)[0]
+      : resolveTargets('@a').find((t) => t.username === nm);
+    const val = who ? objectiveScore(who,
+      String(node.score.objective || '')) : null;
+    out = val === null || val === undefined ? '' : String(val);
+  }
+  if (!out && typeof node.keybind === 'string')
+    out = node.keybind;
+  out += Array.isArray(node.extra)
+    ? node.extra.map((n) =>
+        componentText(n, depth + 1, hints)).join('')
+    : '';
+  if (hints) {
+    const hover = node.hoverEvent?.contents ??
+      node.hoverEvent?.value;
+    const hoverText = hover !== undefined
+      ? componentText(hover, depth + 1, hints) : '';
+    if (hoverText) out += ` [hover: ${hoverText}]`;
+    const click = node.clickEvent;
+    if (click && typeof click.value === 'string')
+      out += ` [click: ${click.value}]`;
+  }
+  return out;
+}
 export function showTitle(text, kind = 'title') {
   buildHud();
   if (!titleEl) return;
@@ -178,7 +239,9 @@ export function showTitle(text, kind = 'title') {
     return;
   }
   if (!text) return;
-  titleEl.textContent = text;
+  // 517 (probe517): a remote title was uncapped (5000 chars
+  // landed whole); titles cap at 240 like tellraw.
+  titleEl.textContent = String(text).slice(0, 240);
   titleEl.dataset.kind = kind;
   if (kind === 'subtitle') {
     titleEl.style.top = '36%'; titleEl.style.bottom = '';
@@ -2537,13 +2600,16 @@ export function runCommand(raw) {
         }
         kind = kw; text = '';
       }
-      if (text.startsWith('{')) {
-        try { const j = JSON.parse(text);
-          text = typeof j.text === 'string' ? j.text :
-            Array.isArray(j.extra) ? j.extra.map((e) => e.text || '').join('') : text;
-        } catch { /* show raw text */ }
+      // 517: full JSON components ({, [ or " forms) resolve
+      // through the shared walker; a component resolving to
+      // empty is usage, unparseable text stays plain words.
+      if (/^[{["]/.test(text)) {
+        try { text = componentText(JSON.parse(text)); }
+        catch { /* plain-text extension: show raw */ }
       }
-      if (!text && kind === 'title') {
+      text = text.slice(0, 240); // 517 cap, label + payload too
+      if (!text && kind !== 'times' &&
+          kind !== 'clear' && kind !== 'reset') {
         say('Usage: /title [@target] [title|subtitle|actionbar] <text> | /title <target> times <fadeIn> <stay> <fadeOut> | /title <target> clear|reset');
         return true;
       }
@@ -4533,14 +4599,17 @@ export function runCommand(raw) {
       const sub = (args[0] || '').toLowerCase();
       const parseName = (toks) => {
         const raw = toks.join(' ').trim();
-        if (raw.startsWith('{')) {
+        // 517: full JSON components via the shared walker
+        // (selector/score bake at set time; the stored name
+        // is plain text). Invalid {…} stays usage; other
+        // unparseable text stays a plain name.
+        if (/^[{["]/.test(raw)) {
           try {
-            const j = JSON.parse(raw);
-            const text = typeof j.text === 'string' ? j.text
-              : Array.isArray(j.extra)
-                ? j.extra.map((e) => e.text || '').join('') : '';
-            return text.slice(0, 120) || null;
-          } catch { return null; }
+            return componentText(JSON.parse(raw))
+              .slice(0, 120) || null;
+          } catch {
+            if (raw.startsWith('{')) return null;
+          }
         }
         return raw.replace(/^"(.*)"$/, '$1').slice(0, 120) || null;
       };
@@ -4815,63 +4884,9 @@ export function runCommand(raw) {
         // to names, score reads the objective, and click/hover
         // render as a visible hint (the action bar/feed cannot
         // be clicked, so nothing is silently lost).
-        const walk = (node, depth = 0) => {
-          if (depth > 32) return '';
-          if (typeof node === 'string') return node;
-          if (Array.isArray(node))
-            return node.map((n) => walk(n, depth + 1)).join('');
-          if (!node || typeof node !== 'object') return '';
-          let out = typeof node.text === 'string' ? node.text : '';
-          if (!out && typeof node.translate === 'string') {
-            const withArgs = (Array.isArray(node.with)
-              ? node.with : []).map((n) => walk(n, depth + 1));
-            if (node.translate === 'chat.type.text' &&
-                withArgs.length >= 2)
-              out = `<${withArgs[0]}> ${withArgs.slice(1).join(' ')}`;
-            else if (/%(\d+\$)?s/.test(node.translate)) {
-              let i = 0;
-              out = node.translate.replace(/%(\d+)\$s|%s/g,
-                (m, n) => withArgs[n ? Number(n) - 1 : i++] ?? '');
-            } else out = withArgs.length
-              ? `${node.translate}: ${withArgs.join(' ')}`
-              : node.translate;
-          }
-          // 516 (probe516): a selector matching nobody (or an
-          // invalid one) leaked the raw selector text; it is
-          // empty now, like Minecraft.
-          if (!out && typeof node.selector === 'string')
-            out = resolveTargets(node.selector)
-              .map((t) => t.username).join(', ');
-          if (!out && node.score &&
-              typeof node.score === 'object') {
-            const nm = String(node.score.name || '');
-            const who = nm.startsWith('@')
-              ? resolveTargets(nm)[0]
-              : resolveTargets('@a')
-                  .find((t) => t.username === nm);
-            // 516: missing objective/player/score showed a fake
-            // 0; empty now. A real score of 0 still shows 0.
-            const val = who ? objectiveScore(who,
-              String(node.score.objective || '')) : null;
-            out = val === null || val === undefined
-              ? '' : String(val);
-          }
-          if (!out && typeof node.keybind === 'string')
-            out = node.keybind;
-          out += Array.isArray(node.extra)
-            ? node.extra.map((n) => walk(n, depth + 1)).join('')
-            : '';
-          const hover = node.hoverEvent?.contents ??
-            node.hoverEvent?.value;
-          const hoverText = hover !== undefined
-            ? walk(hover, depth + 1) : '';
-          if (hoverText) out += ` [hover: ${hoverText}]`;
-          const click = node.clickEvent;
-          if (click && typeof click.value === 'string')
-            out += ` [click: ${click.value}]`;
-          return out;
-        };
-        text = walk(JSON.parse(args.slice(1).join(' ')))
+        // 517: shared walker (hints on for tellraw).
+        text = componentText(
+          JSON.parse(args.slice(1).join(' ')), 0, true)
           .slice(0, 240);
       } catch { /* usage below */ }
       if (!text) {
