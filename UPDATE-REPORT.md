@@ -1,3 +1,16 @@
+## 0.0.0.321 — quality overhaul CLVI: drag truth
+
+- Probe-confirmed on 320: every image in the game
+  (the 25 skin-catalogue thumbnails included) was
+  draggable with `-webkit-user-drag:auto`, so a
+  desktop mouse drag across a skin card started a
+  native image drag ghost instead of the game's own
+  gesture, stealing the click/scroll. Images refuse
+  native drag now — CSS `-webkit-user-drag:none`,
+  plus `draggable=false` set on existing and future
+  thumbnails for Firefox.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.320 — quality overhaul CLV: home-screen truth
 
 - Probe-confirmed on 319: the web-app-capable and
