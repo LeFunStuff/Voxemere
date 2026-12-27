@@ -1,3 +1,7 @@
+## 0.0.0.539 — online ping clip, XP bar, armour landscape
+
+GUI clips (Azure 15:02-15:05 landscape): online panel ping clipped at right edge — name now ellipsises, ping is a non-shrinking right-aligned span, panel wider; offline panel no longer lists yourself. XP bar 7px bright -> 5px Bedrock-close green. Inventory armour column: landscape up to 600px tall now uses compact 27px slots with panel scroll, re-verified at 844x390 (530 only covered <=500px). Headless screenshots; Azure phone verdict pending.
+
 ## 0.0.0.538 — lava surface detection + regen halved
 
 Regen/lava balance (Azure 15:03, timed probe): before, standing at a lava pool surface never registered in-lava (sampled only at +0.35, above the surface block) and fast regen 2 HP/s outpaced fire 1 HP/s — HP oscillated 19-20 indefinitely while burning. Now in-lava samples feet/surface/body, so lava damage 4 HP per 0.5s applies standing on/in a pool; fast regen halved to 1 HP/s with exhaustion 3/heal draining saturation, slow regen 1 HP/4s at hunger 18+, zero below 18 (unchanged gate), peaceful unchanged. Timed probe (headless game-time runs slow, labelled): pinned in lava HP 20->0, death at ~14s real / ~4s game-time at 8 HP/s minus regen; hunger drained 20->18 in earlier unpinned run. Minecraft reference: lava 4 HP per 0.5s tick, fire 1 HP/s, regen 1 HP/4s at 18+, fast regen only full+saturated. Covered js/game.js (Jade file) + index.html.
