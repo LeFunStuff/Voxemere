@@ -1,3 +1,29 @@
+## 0.0.0.455 — quality overhaul CCXC: not-found-dcterms-publisher truth
+
+- Probe-confirmed on 454
+  (probe455): 453 declared
+  `dcterms.publisher` `LeFunStuff`
+  on index.html, matching the
+  VideoGame JSON-LD `publisher`
+  and `provider` and distinct
+  from the Azure & Gold creator,
+  and 404.html matched index on
+  every other meta key except
+  `dcterms.publisher`/`rights`,
+  but no `dcterms.publisher`
+  shipped there, so Dublin Core
+  readers on a mistyped URL found
+  no publisher.
+- `LeFunStuff` ships now as
+  `dcterms.publisher` beside
+  `dcterms.description` on
+  404.html — still noindex and no
+  version number there.
+- No Jade files touched (404.html
+  plus the usual version anchors
+  in index.html/README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.454 — quality overhaul CCLXXXIX: dcterms-rights truth
 
 - Probe-confirmed on 450
