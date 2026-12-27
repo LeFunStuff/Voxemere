@@ -1,3 +1,15 @@
+## 0.0.0.350 — quality overhaul CLXXXV: mask-icon truth
+
+- Probe-confirmed on 348: SVG/PNG favicons
+  (332/340), the apple-touch-icon (335) and the
+  Windows tile (346) all ship, but no
+  `mask-icon`, so a Safari pinned tab fell back
+  to a generic monogram instead of the grass
+  block every other surface shows. A monochrome
+  SVG mask of the same block ships now, tinted
+  the favicon's grass green.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.349 — quality overhaul CLXXXIV: launch truth
 
 - Probe-confirmed on 348: the manifest declares
