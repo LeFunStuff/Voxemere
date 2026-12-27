@@ -1,3 +1,20 @@
+## 0.0.0.383 — quality overhaul CCXVIII: chat-shortcut truth
+
+- Probe-confirmed on 382 (probe382 audit):
+  the chat toggle carried
+  `aria-keyshortcuts="t"` only, but Enter
+  and `/` open chat too — Enter focusing
+  the chat input (381) and Slash opening it
+  with `/` already typed (382) — so
+  assistive tech was told one of the three
+  chat keys while every other HUD shortcut
+  (H, V, F, E, 1-9) is declared.
+- The chat toggle now declares
+  `aria-keyshortcuts="t Enter /"`, matching
+  the keys that actually open chat.
+- No Jade files touched (index.html shell
+  only, plus the usual version anchors).
+
 ## 0.0.0.382 — quality overhaul CCXVII: remaining-keys truth
 
 - Probe-confirmed on 381 (probe382, guest
