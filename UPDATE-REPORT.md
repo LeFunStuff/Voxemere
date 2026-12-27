@@ -1,3 +1,20 @@
+## 0.0.0.407 — quality overhaul CCXLII: meta-keywords truth
+
+- Probe-confirmed on 405 (probe406): no
+  `keywords` meta shipped at all, and
+  0.0.0.406 put the truthful topic list in
+  the JSON-LD only, so surfaces reading
+  the standard head keywords field
+  (bookmark, reader and catalogue tools
+  that never parse structured data) still
+  found no topic terms.
+- The same list ships as the `keywords`
+  meta now — voxel, browser game, sandbox,
+  multiplayer, guest — matching the
+  JSON-LD keywords exactly.
+- No Jade files touched (index.html shell,
+  plus the usual version anchors).
+
 ## 0.0.0.406 — quality overhaul CCXLI: ld-keywords truth
 
 - Probe-confirmed on 405 (probe406): the
