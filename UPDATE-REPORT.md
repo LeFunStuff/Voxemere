@@ -1,3 +1,7 @@
+## 0.0.0.544 — chicken readable at distance: contrast wings, bigger comb/beak
+
+Chicken readability honest pass (Azure video: chicken tiny at distance; probe542 chicken at 8/16 blocks was a white speck): fuller body, warm-grey wings and tail for contrast against sand/grass, larger comb/beak/wattle/eyes, thicker legs with feet. Visual only — hitbox, HP, drops and animation pivots unchanged. index.html shell Crimson slice, no Jade files. Headless screenshots portrait+landscape eyeballed; Azure phone is the verdict.
+
 ## 0.0.0.543 — reeds cluster with cattail, sugar cane 2-3 tall pale
 
 Reeds/cane honest pass (Azure 15:05 green reed sticks; probe542 shore): shore decor was a single saturated-green cross and sugar cane a single neon stick, both reading as green lines lying on sand. Decor reeds are now a cluster of three sage stalks with a brown cattail tip; sugar cane generates 2-3 tall like Minecraft (all three gen paths agree, support/growth already stack-aware), pale yellow-green, narrower with a second offset stalk. js/world.js Crimson slice, no Jade files. Headless screenshots portrait+landscape eyeballed; Azure phone is the verdict.
