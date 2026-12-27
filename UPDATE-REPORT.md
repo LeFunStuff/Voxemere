@@ -1,3 +1,22 @@
+## 0.0.0.396 — quality overhaul CCXXXI: shortcut-description truth
+
+- Probe-confirmed on 393 (probe394 audit):
+  the manifest Play shortcut (387) carries
+  name, short_name, url and icons but no
+  `description`, so shortcut surfaces that
+  show a longer explanation — and assistive
+  tech reading the shortcut — had only
+  "Play Voxemere" while the manifest itself
+  declares a full description including
+  guest play.
+- A truthful shortcut description ships in
+  the manifest now ("Play Voxemere solo or
+  as a guest — no account needed.");
+  unsupported browsers ignore the field.
+- No Jade files touched (index.html shell
+  + manifest.webmanifest, plus the usual
+  version anchors).
+
 ## 0.0.0.395 — quality overhaul CCXXX: not-found-tile truth
 
 - Probe-confirmed on 393 (probe394 audit):
