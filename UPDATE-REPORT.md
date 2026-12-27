@@ -1,3 +1,15 @@
+## 0.0.0.339 — quality overhaul CLXXIV: manifest-theme truth
+
+- Probe-confirmed on 338: page `theme-color` split
+  by colour scheme (338) and `color-scheme` is
+  `dark`, manifest `background_color` is `#12263a`,
+  but manifest `theme_color` stayed `#79b5e8` sky,
+  so installed splash/status chrome was bright sky
+  around a dark background. It matches the dark
+  background now.
+- No Jade files touched (index.html shell +
+  manifest.webmanifest).
+
 ## 0.0.0.338 — quality overhaul CLXXIII: theme-media truth
 
 - Probe-confirmed on 337: a single unmediated
