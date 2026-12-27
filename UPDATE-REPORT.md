@@ -1,3 +1,20 @@
+## 0.0.0.405 — quality overhaul CCXL: related-apps truth
+
+- Probe-confirmed on 402 (probe403): the
+  manifest declares
+  `prefer_related_applications: false` (393:
+  the web app is the installable app, no
+  native related app exists) but no
+  `related_applications` member at all, so
+  install UI could not tell "none exist"
+  from "not declared" while reading the
+  prefer flag beside it.
+- `related_applications: []` ships in the
+  manifest now; prefer stays false.
+- No Jade files touched (index.html shell +
+  manifest.webmanifest, plus the usual
+  version anchors).
+
 ## 0.0.0.404 — quality overhaul CCXXXIX: ld-main-entity truth
 
 - Probe-confirmed on 402 (probe403): the
