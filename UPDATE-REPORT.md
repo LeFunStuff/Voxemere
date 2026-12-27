@@ -1,3 +1,33 @@
+## 0.0.0.482 — quality overhaul CCCXVII: respawn-buzz truth
+
+- Probe-confirmed on 479
+  (probe480): sleep refusals
+  buzz with their reason —
+  paired, left alone. But
+  Settings Respawn while
+  alive refused with no buzz
+  and its reason on the
+  action bar at z-index 35,
+  behind the Settings panel
+  in both menu and in-game
+  settings: a silent,
+  invisible refusal. The bar
+  layer is the wider half —
+  every announcement a panel
+  action makes (smelt, craft,
+  station, chest; 479
+  included) landed behind
+  that panel.
+- The buzz joins the reason,
+  and the action bar sits
+  over panels (still under
+  the loading screen) so a
+  refusal reason is readable
+  where it was caused. No
+  Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.481 — quality overhaul CCCXVI: catalogue-scroll truth
 
 - Probe-confirmed on 479
