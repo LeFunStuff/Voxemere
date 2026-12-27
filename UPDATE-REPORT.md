@@ -1,3 +1,19 @@
+## 0.0.0.379 — quality overhaul CCXIV: anvil-capital truth
+
+- Probe-confirmed on 378: every static text
+  field carries `autocapitalize="off"` (301
+  username/email/chat/search, 317 password),
+  and guard324 gave the dynamically built
+  anvil rename field autocomplete, autocorrect,
+  spellcheck, enterkeyhint and dir — but not
+  autocapitalize, so a phone keyboard still
+  capitalised the first letter of an invented
+  item name.
+- One line in guard324; the other five guards
+  verified intact by the same probe.
+- No Jade files touched (index.html shell
+  guard only, plus the usual version anchors).
+
 ## 0.0.0.378 — quality overhaul CCXIII: title-order truth
 
 - Probe-confirmed on 377: the `<title>` sat
