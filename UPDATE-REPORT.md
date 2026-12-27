@@ -1,3 +1,33 @@
+## 0.0.0.459 — quality overhaul CCXCIV: og-alt-title truth
+
+- Probe-confirmed on 456
+  (probe457) and by eyeballing
+  `og.png`: the image is a
+  title card reading "VOXEMERE
+  / A tiny Alpha-style block
+  world" over pixel hills, but
+  every alt surface — index
+  og/twitter, 404 og/twitter,
+  the README image and the
+  manifest wide screenshot
+  label — described only the
+  hills, trees and flowers, so
+  screen-reader and install-UI
+  users never got the title
+  text the image exists to
+  show.
+- One fuller alt ships on all
+  six surfaces now, naming the
+  title-card text before the
+  scenery; 404 stays noindex
+  with no version number.
+- No Jade files touched
+  (index.html/404.html/
+  README.md/manifest.webmanifest
+  plus the usual version
+  anchors in UPDATE-REPORT.md/
+  version.json).
+
 ## 0.0.0.458 — quality overhaul CCXCIII: narrow-screenshot-refresh truth
 
 - Probe-confirmed on 456
