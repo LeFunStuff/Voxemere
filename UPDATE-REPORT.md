@@ -1,3 +1,16 @@
+## 0.0.0.351 — quality overhaul CLXXXVI: og-secure truth
+
+- Probe-confirmed on 348: `og:image` is the
+  https `og.png` with type, width, height and
+  alt declared (325/341), but no
+  `og:image:secure_url`, so a crawler requiring
+  the secure variant for an https page had to
+  fall back to (or skip) the plain `og:image`
+  while every other image field is declared
+  directly. Declared now, matching `og:image`
+  exactly.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.350 — quality overhaul CLXXXV: mask-icon truth
 
 - Probe-confirmed on 348: SVG/PNG favicons
