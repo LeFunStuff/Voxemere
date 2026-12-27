@@ -1,3 +1,21 @@
+## 0.0.0.427 — quality overhaul CCLXII: tile-navbutton truth
+
+- Probe-confirmed on 424 (probe425):
+  the `msapplication` tile set ships
+  TileColor/TileImage/config (346),
+  starturl (420) and tooltip (423),
+  but no
+  `msapplication-navbutton-color`, so
+  a pinned site's back/forward
+  buttons had no declared colour
+  beside the tile colour.
+- `msapplication-navbutton-color`
+  ships on index.html now, matching
+  `msapplication-TileColor` exactly.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.426 — quality overhaul CCLXI: ld-code-repository truth
 
 - Probe-confirmed on 424 (probe425):
