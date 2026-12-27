@@ -1,3 +1,17 @@
+## 0.0.0.315 — quality overhaul CL: inflation truth
+
+- Probe-confirmed on 314: computed `text-size-adjust`
+  was `auto`, so iOS Safari inflates text when the
+  phone rotates to landscape — the exact orientation
+  this game is played in, with panels fitted to a
+  390px-tall viewport. Inflated labels overflow
+  their rows and shove the account/settings layout
+  around (310 fixed the focus-zoom cousin of this).
+  Adjustment is pinned to 100%: text renders at its
+  authored size in both orientations; pinch zoom
+  the player asks for still works.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.314 — quality overhaul CXLIX: wake truth
 
 - Probe-confirmed on 313: the Wake Lock API is
