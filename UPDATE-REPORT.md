@@ -1,3 +1,25 @@
+## 0.0.0.428 — quality overhaul CCLXIII: not-found-tile-navbutton truth
+
+- Probe-confirmed on 424 (probe425):
+  427 declared
+  `msapplication-navbutton-color` on
+  index.html and this 404 page
+  matches it on the tile trio,
+  starturl and tooltip (395/420/424),
+  but no navbutton colour shipped
+  here, so pinning a mistyped URL got
+  back/forward buttons with no
+  declared colour.
+- The same
+  `msapplication-navbutton-color`
+  ships on 404.html now, matching
+  index.html and its own TileColor;
+  the page stays noindex with no
+  version number.
+- No Jade files touched (404.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.427 — quality overhaul CCLXII: tile-navbutton truth
 
 - Probe-confirmed on 424 (probe425):
