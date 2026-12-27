@@ -1,3 +1,8 @@
+## 0.0.0.574 — torch stick and flame
+
+Torch model: probe575 close-ups portrait+landscape showed the placed torch as a blown-out white card (crossed tile-13 quads at up to 2.48 colour, no stick, no flame shape). Now a real model like Minecraft: brown stick, charred head wrap, orange flame tapering to a yellow core and tip, colours below clipping. Held bow/shield/sword viewmodels and farmland top probed readable portrait+landscape, left alone. js/world.js (Crimson slice) only, no Jade files covered.
+cmd574 ALL PASS, guest join, zero errors, torch close-up screenshots portrait+landscape eyeballed (stick + orange flame read). Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.573 — door reads against plank wall
 
 Door readability: probe574 plank wall with a closed door, open door, closed/open gates, ladder and torch — the closed door vanished into the wall (same planks tile, panel tint only slightly darker, pale handle), while the open doorway and ladder read fine. Now the door slab is a deeper oak than plank walls, recessed panels are much darker, dark frame stiles run down both edges, and the handle is bigger dark iron, so a closed door reads at phone distance like Minecraft. Crops on farmland and the bed/sugar-cane/glow/TNT/glass row probed readable at their distances, left alone. js/world.js (Crimson slice) only, no Jade files covered.
