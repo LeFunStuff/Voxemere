@@ -1363,10 +1363,13 @@ export function createWorld(opts = {}) {
         float n1 = noise(p*2.6 + flow), n2 = noise(p*6.5 - flow*1.6); // 527 finer caustics
         float caustic = pow(max(0.0, 1.0-abs(n1-n2)*2.3), 3.0);
         float sparkle = step(0.992, hash(floor(p*12.0)+floor(uTime*2.5))); // 527
-        vec3 deep = vec3(0.02,0.22,0.58), lite = vec3(0.22,0.56,0.92);
-        vec3 col = mix(deep, lite, 0.3+0.45*n1+0.25*n2) + caustic*vec3(0.13,0.27,0.34) + sparkle*0.4; // 527
-        float top = abs(vN.y) > 0.5 ? 1.0 : 0.82;
-        gl_FragColor = vec4(col*top, 0.78); // 527
+        vec3 deep = vec3(0.03,0.20,0.52), lite = vec3(0.15,0.44,0.82); // 568 less neon
+        vec3 col = mix(deep, lite, 0.25+0.4*n1+0.2*n2) + caustic*vec3(0.05,0.11,0.14) + sparkle*0.18; // 568 caustics halved
+        float isTop = abs(vN.y) > 0.5 ? 1.0 : 0.0;
+        float top = isTop > 0.5 ? 1.0 : 0.82;
+        // 568: surface alpha 0.58 (sides 0.72) so floor/mobs read from
+        // above like Minecraft; was flat 0.78 = opaque plastic sheet.
+        gl_FragColor = vec4(col*top, isTop > 0.5 ? 0.58 : 0.72);
       }` }) : null;
   const lavaMaterial = scene ? new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
