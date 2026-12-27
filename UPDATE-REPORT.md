@@ -1,3 +1,23 @@
+## 0.0.0.418 — quality overhaul CCLIII: ld-copyright-holder truth
+
+- Probe-confirmed on 411/414
+  (probe412/probe415): the VideoGame
+  JSON-LD declares author and creator
+  as Azure + Gold and publisher as
+  the LeFunStuff org (354-401), and
+  416/417 declared the `copyright`
+  meta in both heads, but no
+  `copyrightHolder` member shipped,
+  so a structured-data reader asking
+  who holds the rights found the
+  publisher org and nothing else.
+- `copyrightHolder` ships in the
+  JSON-LD now, matching author and
+  creator exactly.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.417 — quality overhaul CCLII: not-found-copyright truth
 
 - Probe-confirmed on 414 (probe415):
