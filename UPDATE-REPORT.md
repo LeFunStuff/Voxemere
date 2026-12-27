@@ -1,3 +1,8 @@
+## 0.0.0.557 — mob burning flames
+
+Mob burning flames: flame-arrow burn, daylight zombie/skeleton burn and lava all dealt damage (and cooked drops) but the mob itself never showed fire — only a particle puff per tick. Now burning mobs render flickering flames sized to the mob (shared flame geometry/material), daylight/lava use a visual-only window so no extra damage tick sneaks in, and burning rides flock/state sync so remote mobs burn too. index.html shell only, no Jade files covered.
+cmd557 ALL PASS, guest join, zero errors, screenshots portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone verdict pending (incl. 534 LOD), Jade late-join/reset still held, explosion-cap/op-model still Azure/Gold decisions.
+
 ## 0.0.0.556 — sneak edge sink fix
 
 Physics probe (sneak-edge / auto-jump / swim-exit, portrait+landscape): auto-jump climbs a 1-block step and swim-exit onto a 1-block bank both work, left alone. Sneak edge-stop held x/z at the ledge but left y at the gravity-stepped value, so holding sneak+forward slowly sank the player into the block (probe y18 -> 17.36 grounded, head-only above the grass). Edge-stop now restores y and zeroes downward velocity; releasing sneak still walks off. index.html shell only, no Jade files covered.
