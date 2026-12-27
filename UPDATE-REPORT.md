@@ -1,3 +1,54 @@
+## 0.0.0.519 — queue (1) hand/bow/held-item proportions and pose
+
+- Azure priority queue item
+  (1). Probe screenshots
+  portrait 390x844 and
+  landscape 844x390 on 518
+  showed oversized held
+  items, bow tip clipped
+  at the portrait edge,
+  bow-draw fists floating
+  off grip/string, chicken
+  as a pink balloon,
+  feather as a white frond,
+  lava bucket perched on
+  the fist, arm a red slab.
+- Viewmodel smaller and
+  lower: portrait scale
+  0.46 to 0.40, landscape
+  0.56 to 0.50, portrait
+  base x 0.20 to 0.23,
+  y -0.30 to -0.34.
+  Slimmer fist/forearm/cuff,
+  arm less diagonal.
+- Bow 0.95 to 0.82 scale,
+  idle pose tip inside the
+  portrait frame, smaller
+  fletching, left fist on
+  the grip and right fist
+  on the string nock when
+  drawing (were floating).
+- Feather smaller, thinner
+  shaded barbs, darker
+  shaft. Chicken smaller
+  deeper-pink meat, bone
+  reads. Buckets: metal
+  body, dark rim/handle,
+  glowing lava / blue water
+  surface inside the rim.
+  Feather/chicken/bucket
+  seated into the fist.
+- Original geometry only,
+  no Mojang assets. Skin
+  preview pose untouched.
+- Caveat: headless
+  screenshots eyeballed
+  portrait+landscape;
+  fixed on Azure's phone
+  only when he sees it.
+  Next queue (2) fluids,
+  placeholder, visibility.
+
 ## 0.0.0.518 — quality overhaul CCCLIII: hand/fluid/DB border, live bossbar names
 
 - Probe-confirmed on 517
