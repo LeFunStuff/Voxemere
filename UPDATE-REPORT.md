@@ -1,3 +1,21 @@
+## 0.0.0.277 — quality overhaul CXII: hotbar and offhand truth
+
+- Probe-confirmed on 276: the offhand slot claimed
+  role="button" but was not focusable and only listened
+  to pointer events, so the control it advertised could
+  not be activated by keyboard or assistive tech; the
+  hotbar's labels sat on role-less divs (ignored), its
+  container had a label with no role, slots ignored AT
+  click activation, and the ··· inventory button was
+  title-only. The hotbar is a labelled toolbar of
+  buttons now (out of the tab order — 1–9 remains the
+  keyboard route, like a toolbar's items), slots and
+  offhand accept click/keyboard activation, the offhand
+  is focusable with Enter/Space swapping hands, and
+  ··· is named. Pointer tap/hold behaviour unchanged
+  (AT click is deduped against the tap that swapped).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.276 — quality overhaul CXI: player list truth
 
 - Probe-confirmed on 275: the player list's
