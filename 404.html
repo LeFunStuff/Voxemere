@@ -189,6 +189,17 @@
 <meta name="msapplication-TileColor" content="#12263a">
 <meta name="msapplication-TileImage" content="https://lefunstuff.github.io/Voxemere/icon-192.png">
 <meta name="msapplication-config" content="none">
+<!-- 420: tile-starturl truth — probe419
+     on 418: this page ships the tile
+     trio (395) but no
+     msapplication-starturl, so pinning
+     a mistyped URL made a tile that
+     reopened this 404 — the same trap
+     the manifest link fixed in 391.
+     Absolute like the other URLs here,
+     since a 404 can be served at any
+     depth; index.html declares "./". -->
+<meta name="msapplication-starturl" content="https://lefunstuff.github.io/Voxemere/">
 <!-- 391: not-found-manifest truth — probe391
      on 390: index.html declares rel=manifest
      (327) and this page ships the app names
