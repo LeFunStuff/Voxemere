@@ -1,3 +1,8 @@
+## 0.0.0.588 — enderman silhouette gets violet detail
+
+Mob-lineup probe: probe588 pens (zombie/skeleton/creeper/enderman/villager/sheep/cow) + probe588b open-platform creeper portrait+landscape — creeper face, villager robe and sheep read fine, but the enderman was a near-black silhouette with tiny purple eyes and limbs merging into shadow. Now a charcoal-violet body with rib stripes, glowing chest core, crown band, bigger emissive eyes and jaw, shoulder pads, lighter long limbs with pale-violet hands, long fingers and feet; teleport/aggro behaviour unchanged. index.html (Crimson shell) only, no Jade files covered.
+cmd588 ALL PASS, guest join, zero errors, enderman portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.587 — spider reads in its pen
 
 Spider close-up probe: cmd586 penned spider (glass south wall, plank floor) portrait+landscape — a black abdomen box, legs merging into shadow, red eyes invisible from side/above. Now a warmer brown-grey body with pale belly, rusty cross marking on the abdomen, lighter cephalothorax with dark brow, bigger emissive red eyes, fangs + pedipalps, and thicker legs with pale knee joints and feet; gait/climb animation unchanged. index.html (Crimson shell) only, no Jade files covered. Bed/chest/barrel/ender-chest/ladder row probed readable, left alone.
