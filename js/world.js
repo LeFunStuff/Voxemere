@@ -1862,6 +1862,47 @@ export function createWorld(opts = {}) {
             enderBox(0.40, 0.36, 0.9375, 0.60, 0.72, 1.0, 13, 0.85, 0.45, 1.60);          // glowing eye S (576)
             continue;
           }
+          if (b === 211 || b === 212) { // redstone lamp: framed amber
+            // panes (578: probe578b unlit lamp was bedrock tile tinted
+            // amber-brown, indistinguishable from bedrock/obsidian in
+            // the same row; lit lamp read as a plain glow block. Now
+            // both states carry a dark frame -- corner posts, top and
+            // bottom rims, mid band -- around amber panes, dull when
+            // unlit and bright when lit, like Minecraft)
+            const lampBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
+              const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            const lit = b === 212;
+            const pane = lit ? [1.90, 1.30, 0.66] : [1.05, 0.62, 0.34];
+            const frame = lit ? [0.52, 0.36, 0.24] : [0.40, 0.28, 0.20];
+            lampBox(0.03, 0.03, 0.03, 0.97, 0.97, 0.97, 13, pane[0], pane[1], pane[2]); // panes
+            for (const [cx, cz] of [[0, 0], [0.86, 0], [0, 0.86], [0.86, 0.86]])
+              lampBox(cx, 0, cz, cx + 0.14, 1, cz + 0.14, 11, frame[0], frame[1], frame[2]); // posts
+            lampBox(0, 0, 0, 1, 0.14, 1, 11, frame[0], frame[1], frame[2]);       // bottom rim
+            lampBox(0, 0.86, 0, 1, 1, 1, 11, frame[0], frame[1], frame[2]);       // top rim
+            lampBox(0, 0.45, 0, 1, 0.55, 1, 11, frame[0], frame[1], frame[2]);    // mid band
+            continue;
+          }
           if (b === 207) { // cartography table: plank body, parchment map top (original)
             const cartoBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
