@@ -1,3 +1,21 @@
+## 0.0.0.385 — quality overhaul CCXX: not-found-icons truth
+
+- Probe-confirmed on 384 (probe385 audit):
+  404.html declared only the PNG favicon,
+  while index.html also ships the
+  apple-touch-icon (335) and mask-icon
+  (350). iOS ignores `rel=icon` for the
+  home screen and Safari pinned tabs read
+  `mask-icon`, so saving or pinning from a
+  mistyped URL got a page screenshot or a
+  generic monogram instead of the grass
+  block every other surface shows.
+- Both icons ship on the 404 now, absolute
+  and data URIs so any serving depth works.
+  Still no version number in 404.html.
+- No Jade files touched (404.html only,
+  plus the usual version anchors).
+
 ## 0.0.0.384 — quality overhaul CCXIX: not-found title truth
 
 - Probe-confirmed on 383 (probe382 audit):
