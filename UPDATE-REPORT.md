@@ -1,3 +1,20 @@
+## 0.0.0.301 — quality overhaul CXXXVI: shortcut and input truth
+
+- Probe-confirmed on 300: H/T/V/F/E all worked in game
+  (help, chat, camera, swap hands, inventory) yet no
+  control carried `aria-keyshortcuts`, and the
+  username/email/password/chat/search fields had no
+  `enterkeyhint`, `autocapitalize` or `spellcheck`, so
+  a phone keyboard offered a generic return key and
+  could autocorrect a username or a `/command`.
+  Controls now name their key (hotbar slots 1–9 follow
+  re-renders, sprint Control, crouch Shift, jump
+  Space), fields name their return-key action
+  (next/next/go/send/search), and name/chat text is
+  `dir="auto"` for RTL names and messages. Visuals
+  unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.300 — quality overhaul CXXXV: hotbar toolbar keyboard truth
 
 - Probe-confirmed on 299: the hotbar claimed
