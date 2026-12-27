@@ -3836,8 +3836,8 @@ export function runCommand(raw) {
       // dropped (mob appeared by the player), a profession on a
       // sheep and NBT/extra words were silently ignored (probe509).
       const what = (args[0] || '').toLowerCase().replace(/^minecraft:/, '');
-      const icons = { sheep: '🐑', pig: '🐷', cow: '🐄', chicken: '🐔', zombie: '🧟', skeleton: '💀', spider: '🕷️', creeper: '💥', enderman: '👁️', villager: '🧑‍🌾' };
-      const usage = 'Usage: /summon sheep|pig|cow|chicken|villager [farmer|fletcher|librarian|toolsmith|butcher|cleric]|zombie|skeleton|spider|creeper|enderman [x y z]';
+      const icons = { sheep: '🐑', pig: '🐷', cow: '🐄', chicken: '🐔', zombie: '🧟', skeleton: '💀', spider: '🕷️', creeper: '💥', enderman: '👁️', villager: '🧑‍🌾', squid: '🦑' }; // 592 squid summonable
+      const usage = 'Usage: /summon sheep|pig|cow|chicken|villager [farmer|fletcher|librarian|toolsmith|butcher|cleric]|zombie|skeleton|spider|creeper|enderman|squid [x y z]';
       if (!icons[what]) { say(usage); return true; }
       const PROFS = ['farmer','fletcher','librarian','toolsmith','butcher','cleric'];
       const coordLike = (v) => /^[~^]?-?\d*(\.\d+)?$/.test(v || '') &&
@@ -5149,7 +5149,7 @@ export const COMMANDS = [
   ['team', '/team add|remove|join|leave|list [name]|empty|modify <team> color <colour> …', 'Manage teams & colours (selector-filterable)'],
   ['worldborder', '/worldborder set|add <size> | /worldborder get', 'World border'],
   ['locate', '/locate spawn|water|lava|tree|glow|sand|snow', 'Locate the nearest feature'],
-  ['summon', '/summon sheep|pig|cow|chicken|villager [profession]|zombie|skeleton|spider|creeper|enderman [x y z]', 'Summon a mob'],
+  ['summon', '/summon sheep|pig|cow|chicken|villager [profession]|zombie|skeleton|spider|creeper|enderman|squid [x y z]', 'Summon a mob'],
   ['item', '/item replace entity <target> weapon.mainhand|armor.head|hotbar.0|inventory.0 … with <item> [count]', 'Replace an equipment/inventory slot'],
   ['replaceitem', '/replaceitem entity <target> slot.hotbar.0 … <item> [count]', 'Replace a slot (legacy form)'],
   ['spreadplayers', '/spreadplayers <x> <z> <spreadDistance> <maxRange> <respectTeams> <targets>', 'Spread players around a centre'],
