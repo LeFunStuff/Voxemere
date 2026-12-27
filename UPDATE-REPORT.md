@@ -1,3 +1,25 @@
+## 0.0.0.412 — quality overhaul CCXLVII: not-found-share truth
+
+- Probe-confirmed on 411 (probe412):
+  `index.html` ships full Open Graph
+  (308-356) and the branded 404 page
+  matches it on author, keywords, app
+  names, capable metas, tile, manifest,
+  icons, format-detection and theme
+  split (385-411), but no `og:` property
+  shipped there, so a shared mistyped
+  URL previewed with no declared type,
+  title, description, URL, site name or
+  locale.
+- Core `og:` ships on `404.html` now:
+  title and description truthful to the
+  not-found page, type, locale, URL
+  (the plain live URL) and site name
+  matching `index.html`. The page stays
+  `noindex` with no version number.
+- No Jade files touched (404.html shell,
+  plus the usual version anchors).
+
 ## 0.0.0.411 — quality overhaul CCXLVI: not-found-keywords truth
 
 - Probe-confirmed on 408 (probe409):
