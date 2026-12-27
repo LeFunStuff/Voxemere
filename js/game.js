@@ -1137,9 +1137,11 @@ function effectTick() {
   // Natural regeneration: hunger >= 18 heals, costing exhaustion (MC).
   if (!state.dead && !state.creative && state.gamerules.naturalRegeneration &&
       state.hunger >= 18 && state.health < MAX_HEALTH &&
-      now - state.regenTick >= (state.hunger >= 20 && state.saturation > 0 ? 500 : 4000)) {
-    // Minecraft fast regen when full + saturated; slow regen at 18+.
-    state.regenTick = now; heal(1); addExhaustion(state.hunger >= 20 && state.saturation > 0 ? 1.5 : 6);
+      now - state.regenTick >= (state.hunger >= 20 && state.saturation > 0 ? 1000 : 4000)) {
+    // 538 Azure: passive regen way too strong vs lava/fire.
+    // Fast regen 1 HP/s (was 2), exhaustion 3/heal drains
+    // saturation fast; slow regen 1 HP/4s at hunger 18+; none below.
+    state.regenTick = now; heal(1); addExhaustion(state.hunger >= 20 && state.saturation > 0 ? 3 : 6);
   }
   // Starvation: empty hunger hurts, floored by difficulty (MC).
   if (!state.dead && !state.creative && state.hunger <= 0 &&
