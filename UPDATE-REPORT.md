@@ -1,3 +1,15 @@
+## 0.0.0.348 — quality overhaul CLXXXIII: card-url truth
+
+- Probe-confirmed on 345: `og:url` and the
+  canonical link declare the plain live URL and
+  the Twitter card declares its type, title,
+  description, image and image alt directly
+  (325/334/336), but no `twitter:url`, so the
+  card destination alone depended on Open Graph
+  fallback. Declared now, matching `og:url` and
+  the canonical exactly.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.347 — quality overhaul CLXXXII: referrer truth
 
 - Probe-confirmed on 345: no `referrer` meta, and
