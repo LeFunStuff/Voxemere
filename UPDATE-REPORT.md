@@ -1,3 +1,21 @@
+## 0.0.0.409 — quality overhaul CCXLIV: ld-app-subcategory truth
+
+- Probe-confirmed on 408 (probe409): the
+  VideoGame JSON-LD declares
+  `applicationCategory: "Game"` and
+  `genre: "Sandbox"`, but no
+  `applicationSubCategory` shipped, so a
+  structured-data reader filing the app
+  by the SoftwareApplication category
+  fields found the broad category only
+  and had to cross to the game-specific
+  genre field for the kind.
+- `applicationSubCategory: "Sandbox"`
+  ships in the JSON-LD now, matching
+  `genre` exactly.
+- No Jade files touched (index.html shell,
+  plus the usual version anchors).
+
 ## 0.0.0.408 — quality overhaul CCXLIII: ld-install-url truth
 
 - Probe-confirmed on 405 (probe406): the
