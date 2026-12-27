@@ -1,3 +1,8 @@
+## 0.0.0.553 — spectator remote hidden
+
+Spectator remote visibility: gamemode was broadcast and stored, but the remote visibility gate only checked range and death, so a spectator player was fully visible (body + nameplate) to everyone (probe553). Minecraft spectators are invisible to non-spectators — now hidden unless the local player is also a spectator; creative/survival remotes unchanged. index.html shell only, no Jade files covered.
+cmd553 ALL PASS, guest join, zero errors, screenshots portrait+landscape eyeballed. Caveat headless proxy with a simulated remote player, no phone/FPS/two-client claim; Azure phone verdict pending (incl. 534 LOD), Jade late-join/reset still held, explosion-cap/op-model still Azure/Gold decisions.
+
 ## 0.0.0.552 — remote fishing bobber
 
 Remote fishing: the bobber and line were local-only — nothing about fishing rode the state packet, so a remote fisher just stood holding a rod over empty water (probe551: no fish key outbound, no mesh inbound). Now the bobber position rides the state packet while cast (null otherwise, validated like other remote positions), cast/reel force a prompt send, and each remote renders its own red/white bobber with a line from its hand; reel, death, range-hide and leave all clear it. index.html shell only, no Jade files covered.
