@@ -1,3 +1,19 @@
+## 0.0.0.435 — quality overhaul CCLXX: ld-date-published truth
+
+- Probe-confirmed on 434 (probe435):
+  the VideoGame JSON-LD declares
+  `copyrightYear` 2026 (434) but no
+  `datePublished`, so a
+  structured-data reader asking the
+  exact day the game was first
+  published found only the year.
+- `datePublished:"2026-12-24"` ships
+  now, beside `copyrightYear` — the
+  public repo was created that day.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.434 — quality overhaul CCLXIX: ld-copyright-year truth
 
 - Probe-confirmed on 431 (probe432):
