@@ -1,3 +1,15 @@
+## 0.0.0.271 — quality overhaul CVI: station dialog truth
+
+- Probe-confirmed on 270: all seven station overlays
+  (chest/barrel/ender, enchanting, anvil, grindstone,
+  brewing, cartography, trading) opened as bare divs —
+  no role, no label — unlike inventory, catalogue, help
+  and now Settings. Each is a labelled dialog now; chest
+  and trading label by their live titles, so a barrel,
+  ender chest or named profession announces as itself,
+  not as a generic chest/trade.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.270 — quality overhaul CV: settings state truth
 
 - Probe-confirmed on 269: neither Settings button (menu
