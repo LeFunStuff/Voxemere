@@ -1,3 +1,14 @@
+## 0.0.0.364 — quality overhaul CXCIX: genre truth
+
+- Probe-confirmed on 362 (probe363): the
+  `VideoGame` JSON-LD declares
+  `applicationCategory` `Game` plus `playMode`
+  and player count (360/363), but no `genre`
+  shipped, so a structured-data reader filtering
+  games by kind had nothing to file this voxel
+  sandbox under. Declared `Sandbox` now.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.363 — quality overhaul CXCVIII: player-count truth
 
 - Probe-confirmed on 362 (probe363): the
