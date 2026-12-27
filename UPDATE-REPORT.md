@@ -1,3 +1,7 @@
+## 0.0.0.532 — player model limb separation, third-person sword diagonal
+
+Player/remote model proportions: geometry was already Minecraft-exact, but at phone portrait solid-colour legs touching at the centre and sleeves touching the torso merged into single blocks in third person and the skin preview (probe531; Azure 13:39). Legs/arms now a hair narrower with a hairline seam gap so limbs read as limbs, proportions unchanged. Third-person sword was foreshortened to a stub from front/back — held blade now diagonal so it reads from every side. Headless screenshots eyeballed portrait+landscape; no phone/FPS/two-client claim.
+
 ## 0.0.0.531 — held-item proportions: feather/chicken/bucket/planks/torch readable at phone portrait
 
 Models-proportions pass (probe531 portrait+landscape vs Azure 13:38-13:58 shots): held feather was a tiny grey comb edge-on — bigger, brighter, thicker barbs, faced to camera; cooked/raw chicken was a sphere with the bone detached left of the fist (its tilt was commented out) — elongated drumstick, bone seated into the fist; bucket floated above the fist — seated lower and slightly larger so it reads gripped; held planks read as a flat brown slab — tilted to show board fronts and seams; torch coal head shrank so the flame reads. Third-person/dropped feather and chicken got the same readability treatment. Headless screenshots eyeballed portrait+landscape; no phone/FPS claim.
