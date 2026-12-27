@@ -1,3 +1,15 @@
+## 0.0.0.363 — quality overhaul CXCVIII: player-count truth
+
+- Probe-confirmed on 362 (probe363): the
+  `VideoGame` JSON-LD `playMode` declares
+  `SinglePlayer` + `MultiPlayer` (360) but no
+  `numberOfPlayers` shipped, so a structured-data
+  reader knew multiplayer exists yet not that the
+  world is built for exactly one to two players,
+  the core shape of the game. Declared as a
+  `QuantitativeValue` of 1–2 now.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.362 — quality overhaul CXCVII: free-access truth
 
 - Probe-confirmed on 359: the `VideoGame` JSON-LD
