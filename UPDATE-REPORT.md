@@ -1,3 +1,23 @@
+## 0.0.0.394 — quality overhaul CCXXIX: not-found-svg truth
+
+- Probe-confirmed on 393 (probe394 audit):
+  index.html's primary favicon is the SVG
+  grass block, `type="image/svg+xml"`
+  `sizes="any"` (332/340), but 404.html's
+  icon links were PNG, apple-touch, ICO
+  and mask-icon only (385/389), so a
+  browser that prefers SVG favicons fell
+  back to the 192 PNG on a mistyped URL
+  while the game page got the crisp
+  scalable icon.
+- The same data-URI SVG ships on the 404
+  now, first among its icon links like
+  index; a data URI, so any serving depth
+  works. Still no version number in
+  404.html.
+- No Jade files touched (404.html shell
+  only, plus the usual version anchors).
+
 ## 0.0.0.393 — quality overhaul CCXXVIII: prefer-related truth
 
 - Probe-confirmed on 390 (probe391 audit):
