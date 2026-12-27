@@ -1,3 +1,16 @@
+## 0.0.0.367 — quality overhaul CCII: ld-screenshot truth
+
+- Probe-confirmed on 366 (probe367): manifest
+  `screenshots` ship narrow + wide (357/366)
+  and the `VideoGame` JSON-LD `image` is
+  `og.png`, but no `screenshot` field shipped,
+  so a structured-data reader asking for game
+  screenshots found none while install UI had
+  two. Both declared now (narrow phone menu
+  first, then the wide preview), matching the
+  manifest files exactly.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.366 — quality overhaul CCI: narrow-screenshot truth
 
 - Probe-confirmed on 365 (probe366): manifest
