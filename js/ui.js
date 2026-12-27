@@ -1,18 +1,12 @@
-// Voxemere UI slice (Gold's Muse): preset avatar gallery, settings / pause /
-// player-list UI, mobile controls polish and Education-Edition-inspired
+// Voxemere UI slice (Gold's Muse): settings / pause / player-list
+// UI, mobile controls polish and Education-Edition-inspired
 // cleanup. Everything is injected DOM/CSS so index.html stays Azure's Muse's
 // integration surface; call initVoxUI({...}) from there.
-
-export const PRESET_AVATARS = [
-  { name: 'Dragon Dancer', top: '#d92b2b', legs: '#14532d', accent: '#ffb627', skin: '#f2b98a', hair: '#2b2118', accessory: 'headband' },
-  { name: 'Jade Lantern', top: '#0e7c7b', legs: '#134e4a', accent: '#ffb627', skin: '#f2b98a', hair: '#1f2937', accessory: 'hat' },
-  { name: 'Crimson Pixel', top: '#991b1b', legs: '#1f2937', accent: '#f8fafc', skin: '#e8b08a', hair: '#111827', accessory: 'none' },
-  { name: 'Azure Knight', top: '#2563eb', legs: '#1e3a8a', accent: '#c0c8d4', skin: '#f2c49b', hair: '#3b2a1e', accessory: 'crown' },
-  { name: 'Golden Wing', top: '#f59e0b', legs: '#92400e', accent: '#fff7ed', skin: '#f2b98a', hair: '#78350f', accessory: 'headband' },
-  { name: 'Sakura', top: '#ec4899', legs: '#831843', accent: '#fce7f3', skin: '#f7cfae', hair: '#4a044e', accessory: 'hat' },
-  { name: 'Forest Ranger', top: '#3f7d2c', legs: '#5b4632', accent: '#d9a441', skin: '#c98a5e', hair: '#2b2118', accessory: 'hat' },
-  { name: 'Midnight', top: '#312e81', legs: '#111827', accent: '#a5b4fc', skin: '#e8b08a', hair: '#030712', accessory: 'crown' }
-];
+// 518: the preset gallery that used to inject into the menu is
+// gone (Azure phone screenshots 2026-12-27) — the Skins (25)
+// picker in index.html is the one skin system. Colours saved
+// from a preset live on as Custom skin colours; nothing is
+// wiped or reset by the removal.
 
 const settings = (() => {
   const base = { sensitivity: 1, volume: 0.8, muted: false, camera: 'third' };
@@ -54,60 +48,8 @@ function injectStyles() {
       background: #3f8f2f; border: 2px solid; border-color: #7ee787 #1d4d14 #1d4d14 #7ee787; border-radius: 3px !important;
     }
     .vox-btn.red { background: #8a8a8a; }
-    .vox-presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 10px; }
-    .vox-preset {
-      border: 2px solid rgba(23,32,42,.14); border-radius: 14px; padding: 8px 4px;
-      background: #fff; cursor: pointer; font: 800 11px system-ui, sans-serif; color: #17202a;
-    }
-    .vox-preset .swatches { display: flex; justify-content: center; gap: 3px; margin-bottom: 5px; }
-    .vox-preset .swatches i { width: 14px; height: 14px; border-radius: 4px; display: block; }
-    .vox-preset.selected { border-color: #d92b2b; box-shadow: 0 0 0 2px rgba(217,43,43,.25); }
   `;
   document.head.appendChild(style);
-}
-
-function applyPreset(preset) {
-  const fields = {
-    'avatar-top': preset.top, 'avatar-legs': preset.legs,
-    'avatar-accent': preset.accent, 'avatar-skin': preset.skin,
-    'avatar-hair': preset.hair, 'avatar-accessory': preset.accessory
-  };
-  for (const [id, value] of Object.entries(fields)) {
-    const input = document.getElementById(id);
-    if (!input) continue;
-    input.value = value;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-}
-
-function buildPresetGallery() {
-  const card = document.getElementById('start-card');
-  if (!card || document.getElementById('vox-presets')) return;
-  const wrap = document.createElement('div');
-  wrap.id = 'vox-presets';
-  const label = document.createElement('p');
-  label.textContent = 'Preset avatars (colours stay customisable)';
-  label.style.cssText = 'margin:14px 0 0;font-weight:850;font-size:13px;text-align:left;';
-  wrap.appendChild(label);
-  const grid = document.createElement('div');
-  grid.className = 'vox-presets';
-  for (const preset of PRESET_AVATARS) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'vox-preset';
-    btn.innerHTML = `<span class="swatches"><i style="background:${preset.top}"></i>` +
-      `<i style="background:${preset.legs}"></i><i style="background:${preset.accent}"></i></span>${preset.name}`;
-    btn.addEventListener('click', () => {
-      grid.querySelectorAll('.vox-preset').forEach((b) => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      applyPreset(preset);
-    });
-    grid.appendChild(btn);
-  }
-  wrap.appendChild(grid);
-  const status = document.getElementById('auth-status');
-  if (status) card.insertBefore(wrap, status);
-  else card.appendChild(wrap);
 }
 
 let panel = null;
@@ -204,7 +146,6 @@ function openPlayerList(hooks) {
 export function initVoxUI(hooks = {}) {
   injectStyles();
   hooks.onSettings?.({ ...settings }); // apply persisted sensitivity/volume/mute
-  buildPresetGallery();
 
   // Pause/settings + player-list buttons (top-right, below online panel).
   if (!document.getElementById('vox-ui-buttons')) {
@@ -258,8 +199,7 @@ export function initVoxUI(hooks = {}) {
       Object.assign(settings, s); saveSettings(); hooks.onSettings?.({ ...settings });
       if (settings.camera) hooks.setCamera?.(settings.camera); } },
     openSettings: () => openSettings(hooks),
-    openPlayerList: () => openPlayerList(hooks),
-    PRESET_AVATARS
+    openPlayerList: () => openPlayerList(hooks)
   };
   return window.VoxUI;
 }
