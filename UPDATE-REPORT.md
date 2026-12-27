@@ -1,3 +1,26 @@
+## 0.0.0.410 — quality overhaul CCXLV: ld-feature-list truth
+
+- Probe-confirmed on 408 (probe409): the
+  VideoGame JSON-LD declares category,
+  genre, keywords, players and free
+  access, but no `featureList` shipped,
+  so a structured-data reader asking
+  what the game actually does found only
+  the one-line description, while the
+  README "What's in the game" list
+  states it plainly.
+- `featureList` ships in the JSON-LD
+  now: procedural voxel terrain, break
+  and place blocks, hotbar/inventory/
+  crafting, day/night cycle, synthesised
+  sound and generative music, first- and
+  third-person cameras, and solo/guest
+  multiplayer with no account needed —
+  the README list condensed, nothing
+  promised that it does not already claim.
+- No Jade files touched (index.html shell,
+  plus the usual version anchors).
+
 ## 0.0.0.409 — quality overhaul CCXLIV: ld-app-subcategory truth
 
 - Probe-confirmed on 408 (probe409): the
