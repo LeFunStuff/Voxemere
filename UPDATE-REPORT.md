@@ -1,3 +1,15 @@
+## 0.0.0.264 — quality overhaul XCIX: hotbar slot labels
+
+- Probe-confirmed on 261: hotbar slots were unlabelled
+  divs — item name in title only (invisible on touch and
+  to assistive tech), selection by colour alone — unlike
+  inventory slots, which got aria labels in 211. Each
+  slot now announces "Hotbar slot N: item ×count
+  (selected)" with aria-current on the chosen slot, and
+  the offhand label names its contents instead of only
+  the swap gesture.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.263 — quality overhaul XCVIII: tab state truth
 
 - Probe-confirmed on 261: every tab strip — Inventory/
