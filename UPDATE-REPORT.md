@@ -1,3 +1,8 @@
+## 0.0.0.575 — trapdoor reads against plank floor
+
+Trapdoor readability: probe575 plank floor with closed/open trapdoors portrait+landscape — the closed slab vanished into the floor (same planks tile and pre-573 door tints, pale ring), open trapdoors read fine. Now deeper-oak slab, much darker frame rails and a bigger dark-iron ring, mirroring the 573 door, so a closed trapdoor reads at phone distance. js/world.js (Crimson slice) only, no Jade files covered.
+cmd575 ALL PASS, guest join, zero errors, trapdoor floor screenshots portrait+landscape eyeballed (closed outline + rails + ring visible). Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.574 — torch stick and flame
 
 Torch model: probe575 close-ups portrait+landscape showed the placed torch as a blown-out white card (crossed tile-13 quads at up to 2.48 colour, no stick, no flame shape). Now a real model like Minecraft: brown stick, charred head wrap, orange flame tapering to a yellow core and tip, colours below clipping. Held bow/shield/sword viewmodels and farmland top probed readable portrait+landscape, left alone. js/world.js (Crimson slice) only, no Jade files covered.
