@@ -1,3 +1,15 @@
+## 0.0.0.335 — quality overhaul CLXX: touch-icon truth
+
+- Probe-confirmed on 334: the `apple-touch-icon`
+  was still a 1,402-char inline base64 data URI
+  from 320, even though `icon-192.png` ships for
+  the manifest (327) and as the favicon fallback
+  (332), so every HTML download carried an
+  uncacheable duplicate of a file already on the
+  site. It points at the file now, like the other
+  icon links.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.334 — quality overhaul CLXIX: share-alt truth
 
 - Probe-confirmed on 333: `og:image` and
