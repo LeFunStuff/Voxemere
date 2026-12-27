@@ -296,6 +296,25 @@ function sendBossbar(bar) {
       state.hooks.sendCommandEffect?.(id, 'bossbar',
         { bar: { ...bar, mine: false, viewers: ['@self'] } });
 }
+// 515 (probe515): a viewer copy is session-only, so a viewer who
+// reloads lost the bar while the creator still listed them as a
+// viewer. The shell calls this on a join sync-request: bars I
+// created are re-sent to that joiner if they are a viewer. A bar
+// removed while they were away stays removed (not persisted
+// viewer-side, so nothing resurrects).
+function resendBossbarsTo(id) {
+  if (!id || id === '@self') return 0;
+  let sent = 0;
+  for (const raw of Object.values(state.bossbars)) {
+    const bar = cleanBossbar(raw);
+    if (bar?.mine && bar.viewers.includes(id)) {
+      state.hooks.sendCommandEffect?.(id, 'bossbar',
+        { bar: { ...bar, mine: false, viewers: ['@self'] } });
+      sent++;
+    }
+  }
+  return sent;
+}
 function buildHud() {
   if (heartsEl) return;
   heartsEl = el('div',
@@ -4349,6 +4368,15 @@ export function runCommand(raw) {
         if (!m || args.length > 3 || (seq && !seqOk(seq))) {
           say(usage); return true;
         }
+        // 515 (probe515): creation was uncapped but load keeps
+        // 64, so sequence #70 silently restarted after reload.
+        // Refuse a new sequence past the cap instead.
+        if (seq && !(seq in state.randomSeqs) &&
+            Object.keys(state.randomSeqs).length >= 64) {
+          say('Random sequence limit reached (64) — ' +
+            '/random reset * clears them');
+          return true;
+        }
         const lo = Number(m[1]), hi = Number(m[2]);
         if (!Number.isSafeInteger(lo) || !Number.isSafeInteger(hi) ||
             lo > hi || hi - lo > 1000000000) {
@@ -4402,6 +4430,12 @@ export function runCommand(raw) {
             ? `Reset all random sequences with seed ${seed}`
             : 'Reset all random sequences');
         } else if (seed !== undefined) {
+          if (!(seq in state.randomSeqs) &&
+              Object.keys(state.randomSeqs).length >= 64) {
+            say('Random sequence limit reached (64) — ' +
+              '/random reset * clears them'); // 515
+            return true;
+          }
           state.randomSeqs[seq] =
             (hash(seq) ^ (Number(seed) >>> 0)) >>> 0;
           persistRandomSeqs(); // 514
@@ -4610,6 +4644,19 @@ export function runCommand(raw) {
         say('That position is outside the world (build height 0-47)');
         return true;
       }
+      // 515 (probe515): oak grew 56 blocks at 100,30,100 with a
+      // 32-wide border. Trunk outside the border refuses; leaf
+      // cells crossing it are clipped below.
+      const halfBorder = state.worldborder
+        ? state.worldborder / 2 : null;
+      const outsideBorder = (bx, bz) => halfBorder !== null &&
+        (bx < -halfBorder || bx >= halfBorder ||
+         bz < -halfBorder || bz >= halfBorder);
+      if (outsideBorder(x, z)) {
+        say(`Could not place oak at ${x}, ${y}, ${z} — ` +
+          'outside the world border');
+        return true;
+      }
       const cells = new Map();
       const put = (cx, cy, cz, b) =>
         cells.set(`${cx},${cy},${cz}`, [cx, cy, cz, b]);
@@ -4637,7 +4684,8 @@ export function runCommand(raw) {
         }
         // Leaves only fill air/leaves, never eat a build.
         for (const [key, cell] of cells)
-          if (cell[3] === 6) {
+          if (outsideBorder(cell[0], cell[2])) cells.delete(key);
+          else if (cell[3] === 6) { // 515 border clip
             const prev = get(cell[0], cell[1], cell[2]) || 0;
             if (prev !== 0 && prev !== 6) cells.delete(key);
           }
@@ -4684,12 +4732,61 @@ export function runCommand(raw) {
       if (!args[0] || !args[1]) { say(usage); return true; }
       let text = '';
       try {
-        const walk = (node) => {
+        // 515 (probe515): array, translate and selector
+        // components — all valid Minecraft JSON — were rejected,
+        // and click/hover events silently dropped. Arrays join,
+        // translate substitutes its with-args, selector resolves
+        // to names, score reads the objective, and click/hover
+        // render as a visible hint (the action bar/feed cannot
+        // be clicked, so nothing is silently lost).
+        const walk = (node, depth = 0) => {
+          if (depth > 32) return '';
           if (typeof node === 'string') return node;
+          if (Array.isArray(node))
+            return node.map((n) => walk(n, depth + 1)).join('');
           if (!node || typeof node !== 'object') return '';
-          return (typeof node.text === 'string' ? node.text : '') +
-            (Array.isArray(node.extra)
-              ? node.extra.map(walk).join('') : '');
+          let out = typeof node.text === 'string' ? node.text : '';
+          if (!out && typeof node.translate === 'string') {
+            const withArgs = (Array.isArray(node.with)
+              ? node.with : []).map((n) => walk(n, depth + 1));
+            if (node.translate === 'chat.type.text' &&
+                withArgs.length >= 2)
+              out = `<${withArgs[0]}> ${withArgs.slice(1).join(' ')}`;
+            else if (/%(\d+\$)?s/.test(node.translate)) {
+              let i = 0;
+              out = node.translate.replace(/%(\d+)\$s|%s/g,
+                (m, n) => withArgs[n ? Number(n) - 1 : i++] ?? '');
+            } else out = withArgs.length
+              ? `${node.translate}: ${withArgs.join(' ')}`
+              : node.translate;
+          }
+          if (!out && typeof node.selector === 'string')
+            out = resolveTargets(node.selector)
+              .map((t) => t.username).join(', ') || node.selector;
+          if (!out && node.score &&
+              typeof node.score === 'object') {
+            const nm = String(node.score.name || '');
+            const who = nm.startsWith('@')
+              ? resolveTargets(nm)[0]
+              : resolveTargets('@a')
+                  .find((t) => t.username === nm);
+            out = String(objectiveScore(who || { scores: {} },
+              String(node.score.objective || '')) ?? 0);
+          }
+          if (!out && typeof node.keybind === 'string')
+            out = node.keybind;
+          out += Array.isArray(node.extra)
+            ? node.extra.map((n) => walk(n, depth + 1)).join('')
+            : '';
+          const hover = node.hoverEvent?.contents ??
+            node.hoverEvent?.value;
+          const hoverText = hover !== undefined
+            ? walk(hover, depth + 1) : '';
+          if (hoverText) out += ` [hover: ${hoverText}]`;
+          const click = node.clickEvent;
+          if (click && typeof click.value === 'string')
+            out += ` [click: ${click.value}]`;
+          return out;
         };
         text = walk(JSON.parse(args.slice(1).join(' ')))
           .slice(0, 240);
@@ -4830,6 +4927,7 @@ export function initVoxGame(hooks = {}) {
     defaultGamemode: () => state.defaultGamemode, // 513
     bossbars: () => Object.values(state.bossbars)
       .map((b) => cleanBossbar(b)).filter(Boolean),
+    resendBossbarsTo, // 515: join-sync viewer resend
     worldSettings, applyWorldSettings, syncWorldSettings: broadcastWorldSettings,
     // 154 shell resetworld called this but it never existed — the
     // old worldspawn stayed in memory after a reset.
