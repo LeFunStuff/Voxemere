@@ -1,3 +1,87 @@
+## 0.0.0.509 — quality overhaul CCCXLIV: command forms III
+
+- Probe-confirmed on 508
+  (probe509: guest plus
+  injected Spammy/Goldy
+  remotes at 390x844; real
+  submits for summon,
+  gamerule, worldborder,
+  locate, enchant, xp,
+  gamemode and difficulty):
+  /summon dropped its
+  coordinates (the mob
+  appeared in front of the
+  player), a profession on a
+  sheep, NBT and extra words.
+  Coordinates work now
+  (absolute, ~ relative, ^
+  local; villager profession
+  before them), NBT refuses
+  as unsupported, and bogus
+  forms refuse instead of
+  summoning anyway.
+- Extra words were silently
+  dropped by /gamerule,
+  /worldborder (including a
+  Minecraft shrink duration),
+  /locate, /enchant, /xp,
+  /gamemode and /difficulty;
+  they refuse now. /xp with
+  a bogus unit counted as
+  points; only levels/points
+  are accepted, and
+  /xp query <target>
+  points|levels answers the
+  question asked instead of
+  always both.
+- /worldborder add with a
+  negative size (Minecraft
+  shrink) was refused; it
+  shrinks now, refusing only
+  a non-positive result.
+  center/damage/warning and
+  /locate structure/biome say
+  they are not supported
+  instead of a bare usage
+  wall. Clean spot checks
+  left alone: unknown
+  gamerules list the real
+  ones, enchant level clamps
+  to the max in feedback,
+  /experience alias, bare
+  /xp <amount> levels.
+- Jade files touched, covered:
+  js/game.js (summon/gamerule/
+  worldborder/locate/enchant/
+  xp/gamemode/difficulty) and
+  the index.html shell
+  (summon-at-coords hook,
+  summon autocomplete), plus
+  the usual version anchors.
+  Headless cmd509 ALL PASS
+  at 390x844 (summon at
+  coords/relative/villager,
+  NBT/profession/extra
+  refusals, gamerule and
+  worldborder truth, locate
+  and enchant refusals, xp
+  unit/query truth, guest
+  join, zero page errors).
+  Caveats: headless
+  SwiftShader/fake Supabase
+  only; entity NBT, border
+  center/damage/warning and
+  locate structure/biome are
+  unsupported and refused, not
+  simulated; no phone FPS/
+  feel/sync claim. Live
+  Supabase/no-referrer, live
+  404, installed-app
+  handle_links and Azure/Gold
+  phone verdicts plus the
+  two-client check remain
+  open — update together.
+
 ## 0.0.0.508 — quality overhaul CCCXLIII: command forms II
 
 - Probe-confirmed on 507
