@@ -1,3 +1,31 @@
+## 0.0.0.530 — phase two GUI: armour column fits, pixel ghosts
+
+- Inventory armour
+  column fixed at phone
+  size: empty slots show
+  grey pixel silhouettes
+  (helmet/chest/legs/
+  boots/shield) instead
+  of overflowing words,
+  and the OFFHAND slot
+  fits inside the panel
+  in portrait and
+  landscape instead of
+  clipping below it.
+- Empty offhand HUD
+  slot is a pixel shield,
+  not an emoji.
+- Physics feel audit:
+  arrow gravity and drag,
+  knockback impulse with
+  velocity halving, walk/
+  sprint/sneak speeds and
+  gravity already match
+  Minecraft values; no
+  change shipped rather
+  than churn.
+- Caveat: headless.
+
 ## 0.0.0.529 — phase two animations: swim stroke, eat ramp, swing, gaits
 
 - Animations pass against
