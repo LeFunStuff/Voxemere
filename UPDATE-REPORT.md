@@ -1,3 +1,8 @@
+## 0.0.0.613 — portrait sidebar steps below effect chips
+
+Probe613 sidebar + all-9-effects portrait+landscape (from probe612b's combined HUD): landscape was clean, but in portrait the scoreboard sidebar sat at top308 (497's offset, sized for a short chip column) while nine effect chips run 160–417 at 390×844, so the sidebar covered the Absorption/Hunger/Poison chips. The portrait sidebar now steps below the chip column by chip count from six effects up (top336/365/394/423 for 6/7/8/9 chips); fewer effects and landscape are unchanged. index.html (Crimson shell) only, no Jade files covered.
+cmd613 ALL PASS, guest join, zero errors, sidebar/effects screenshots portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone door/FPS verdict pending, Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.612 — portrait bossbars clear the right HUD column
 
 Probe612 death/respawn + effects HUD worst case (all 9 effects infinite, 4 long-name bossbars, sidebar) and enchant/anvil/brew worst cases portrait+landscape under that HUD: enchanting (book, 15/15 shelves), anvil (renamed multi-enchant sword + six named books) and brewing (all 11 bottle types + ingredients, Brew/Extend/Enhance tabs 11/7/7) all fit both orientations with no off-screen buttons; death screen fit both orientations, effects cleared on death, and a real Respawn tap revived at spawn. But portrait bossbars (80vw centred) sat over the collapsed Online pill and half-hid the first effect chip (Speed) behind the fourth bar. Narrow portrait bossbars now left-align at calc(100vw - 144px) wide, clear of the right HUD column; long names already ellipsised. index.html (Crimson shell) only, no Jade files covered.
