@@ -454,6 +454,15 @@ export function createAudio() {
       tone({ freq: 150 * p, freqEnd: 70 * p, type: 'triangle', dur: 0.14, gain: 0.30 });
       tone({ freq: 420 * p, freqEnd: 260 * p, type: 'square', dur: 0.05, gain: 0.10, start: 0.02 });
     },
+    door() { // 610 wooden door creak + latch (was generic 'place')
+      const p = 1;
+      tone({ freq: 180 * p, freqEnd: 320 * p, type: 'sawtooth', dur: 0.28,
+        gain: 0.07, filterFreq: 700 });
+      noise({ dur: 0.3, gain: 0.08, filterType: 'bandpass', freq: 650,
+        freqEnd: 1100, q: 2 });
+      tone({ freq: 240 * p, freqEnd: 130 * p, type: 'triangle', dur: 0.09,
+        gain: 0.2, start: 0.24 });
+    },
     leverclick() { // 142 lever/button/plate mechanical clack; 507 pitch via _pitch
       const p = 1;
       tone({ freq: 520 * p, freqEnd: 300 * p, type: 'square', dur: 0.05, gain: 0.14 });
