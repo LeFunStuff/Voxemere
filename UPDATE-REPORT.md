@@ -1,3 +1,23 @@
+## 0.0.0.485 — quality overhaul CCCXX: block-name-layer truth
+
+- Probe-confirmed on 482
+  (probe483): picking a
+  block in the creative tab
+  flashed its name at
+  z-index 35, behind the
+  inventory panel — fully
+  opaque, overlapping the
+  panel, and invisible.
+  Same layer class as the
+  action bar in 482.
+- The block name sits over
+  panels now, just under
+  the action bar and still
+  under the loading screen.
+  No Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.484 — quality overhaul CCCXIX: pause-scroll truth
 
 - Probe-confirmed on 482
