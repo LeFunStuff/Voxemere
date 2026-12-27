@@ -1,3 +1,27 @@
+## 0.0.0.451 — quality overhaul CCLXXXVI: dcterms-description truth
+
+- Probe-confirmed on 450
+  (probe451): `description`,
+  `og:description`,
+  `twitter:description`, the
+  VideoGame JSON-LD `description`
+  and the manifest `description`
+  all declare the same text, and
+  `dcterms.created`/`creator`/
+  `language`/`title`/`subject`
+  opened the Dublin Core set
+  (441–450), but no
+  `dcterms.description` meta
+  shipped, so Dublin Core readers
+  found no description at all.
+- That exact text ships now as
+  `dcterms.description` beside
+  `dcterms.subject` on index.html.
+- No Jade files touched
+  (index.html shell plus the usual
+  version anchors in README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.450 — quality overhaul CCLXXXV: not-found-dcterms-subject truth
 
 - Probe-confirmed on 447 (probe448):
