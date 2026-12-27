@@ -1,3 +1,8 @@
+## 0.0.0.567 — hut door halves aligned
+
+Hut door halves aligned: probe568 shape row (stairs/slab/door/fence) showed the generated hut door as crossed planks — structure gen returned 101 for the bottom half and 103 for the top, but 101/103 are facings (thin-z vs thin-x), not halves, so every generated hut door had perpendicular halves, wrong panels/handle on top and a sideways pick/collision box up top. Player-placed doors already use one id for both cells. Now hut gen returns 101 for both halves. Station GUI probe (enchant/anvil/grind/carto/brew, portrait+landscape) all fit with no small or off-screen buttons, lava surface read molten and was left alone; water from above is too opaque to see floor/squid (next probe target). js/world.js (Crimson slice) only, no Jade files covered.
+cmd567 ALL PASS, guest join, zero errors, aligned door screenshots portrait+landscape eyeballed (panels top, handle lower). Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.566 — TNT deep red, not pink
 
 TNT colour: probe566 TNT read as pink cake — the red tint (2.3, 0.34, 0.28) over the pale tile clips the red channel and leaves green/blue high enough to wash pink under noon exposure. Now a deep red body (1.5, 0.15, 0.12), calmer white band and darker fuse cap, in both mesher tint paths, so TNT reads red/white at a glance like it should. js/world.js (Crimson slice) only, no Jade files covered; explosion behaviour untouched (still Azure/Gold decision).
