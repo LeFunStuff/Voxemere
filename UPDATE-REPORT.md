@@ -1,3 +1,19 @@
+## 0.0.0.387 — quality overhaul CCXXII: manifest-shortcuts truth
+
+- Probe-confirmed on 384 (probe385 audit):
+  the manifest declares name, icons,
+  screenshots and launch_handler
+  (327-366) but no `shortcuts`, so
+  long-pressing the installed app offered
+  no quick action at all.
+- One Play shortcut ships now: url `./`,
+  inside the declared scope (331), with
+  the 192 icon. Unsupported browsers
+  ignore the field.
+- No Jade files touched
+  (manifest.webmanifest only, plus the
+  usual version anchors).
+
 ## 0.0.0.386 — quality overhaul CCXXI: readme-image truth
 
 - Probe-confirmed on 384 (probe385 audit):
