@@ -1,3 +1,78 @@
+## 0.0.0.505 — quality overhaul CCCXL: chat-social truth
+
+- Probe-confirmed on 504
+  (probe505: guest plus
+  injected long-name and
+  spam remotes at 390x844;
+  real submits for /msg,
+  /w, /me, /say, /ignore,
+  /block, /mute, the /help
+  list, ArrowUp recall,
+  join/leave lines and an
+  XP level-up): /me
+  rendered double-named —
+  "Guest-x: * Guest-x waves
+  happily" — and persisted
+  in chat history that way.
+  Action lines render once
+  now, including restored
+  history, and the name must
+  match the sender so a peer
+  cannot fake another
+  player's action.
+- A long /me or /say was
+  silently cut mid-word at
+  the 180-character chat cap:
+  commands get a 512 input,
+  so a 320-character action
+  lost its tail with no sign,
+  while plain chat over 180
+  is refused honestly. They
+  refuse the same way now,
+  keeping the draft to trim.
+- There was no ignore,
+  block or mute at all — all
+  "Unknown command" — so a
+  spamming guest's chat and
+  whispers could not be
+  hidden. /ignore <player>
+  hides their chat,
+  whispers, sync-replayed
+  chat and join/leave lines,
+  persisted locally;
+  /ignore list shows who,
+  /unignore undoes it. It is
+  name-based (spaced names
+  work), so a namesake hides
+  too, and ignoring yourself
+  or double-ignoring says so.
+- A level-up milestone
+  flashed only on the action
+  bar and was gone in about
+  seven seconds, never in
+  the chat log. It stays in
+  the log now.
+- The /help list comes from
+  game.js and lacked the
+  shell-handled /r and
+  /reply since 504 (47
+  listed). Covered Jade-file
+  metadata entries for r,
+  reply, ignore and unignore
+  make the list and count
+  (51) truthful; the commands
+  themselves stay
+  shell-handled.
+- Probed clean: /msg and /w
+  aliases with honest
+  errors, join/leave lines
+  for a 24-character capped
+  long name in the log and
+  online panel, and ArrowUp
+  recall. Prefix-filtered
+  history search does not
+  exist; left as design.
+
 ## 0.0.0.504 — quality overhaul CCCXXXIX: whisper/list truth
 
 - Probe-confirmed on 503
