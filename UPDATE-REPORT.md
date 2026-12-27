@@ -1,3 +1,7 @@
+## 0.0.0.541 — lava pools smaller, stone rim, distant lava in LOD
+
+Lava terrain honest pass: 522 changed height/snow/clouds and 527 lava crust, but pools still read as orange blobs flush on sand. Now pools are smaller (fbm threshold 0.80->0.84), surface blocks beside a pool become stone rim so lava sits in terrain, and distant LOD sampling includes lava (was popping in only when real chunks loaded). Verified by scanning distantSample for a pool and screenshot from above, portrait+landscape. Existing generated chunks keep old pools until regenerated/reset (reset held pending Jade late-join check). js/world.js is Crimson slice.
+
 ## 0.0.0.540 — staged branching crack overlay + pickup toast aggregation
 
 Mining (Azure video): crack overlay was a dark spider/star (every line from centre) — now cumulative branching fractures from several origins across 10 stages, thinner. Pickup toasts aggregate rapid same-item pickups within 2.5s (+3 sand once, not +1 spam; the +2 jump was two drops toasting separately). Headless screenshot proof; phone verdict pending.
