@@ -1,3 +1,92 @@
+## 0.0.0.500 — quality overhaul CCCXXXV: ultrawide/split-screen truth
+
+- Probe-confirmed on 499
+  (probe500/500b/500c: fine
+  menu and HUD at 3440x1440
+  21:9, 5120x1440 32:9,
+  3840x2160 TV, 2560x1080,
+  split-screen 960x1080,
+  1920x540 and 720x1080,
+  picture-in-picture sizes
+  640x360, 480x270, 320x180
+  and 240x135, inventory and
+  chat at the extremes, touch
+  split-screen 412x458 and
+  844x195, stylus pen hover
+  and drag, gamepad presence,
+  and a version-anchor audit
+  for the 500 milestone): the
+  small-landscape menu
+  columns overlapped — the
+  short-landscape rules centre
+  the main menu at left 36%
+  width 52vw and put the
+  account panel at right width
+  40vw, so below about 660
+  wide they collide (5px at
+  640x360, 22px at 480x270,
+  fresh pages), the account
+  panel covering the right
+  edge of Play, Guest and
+  Settings and the subtitle,
+  and the fixed auth status
+  sat over the Settings label
+  at 480x270. A narrower pair
+  under 701
+  wide leaves a gap at any
+  width; wider short-landscape
+  menus are untouched.
+- The controls hint stretched
+  across the whole ultrawide
+  or 4K screen: left 392px,
+  right 12px and no max-width
+  made the one-line hint
+  3036px wide at 3440x1440,
+  4716px at 5120x1440 and
+  3436px at 3840x2160,
+  undoing the 880px cap
+  declared for it. The cap is
+  restored, still starting
+  clear of the bottom-left
+  chat log, and only bites
+  above about 1290 wide. At
+  short heights the wrapped
+  hint was 114px tall at
+  480x270 and 80px at 640x360,
+  covering the crosshair and
+  online panel for its first
+  12 seconds; it caps at
+  38dvh and scrolls now.
+- Probed clean / left alone:
+  ultrawide, 4K and split
+  menus and HUD (centred,
+  crosshair centred, hotbar
+  slots square, offhand
+  clear), inventory centred
+  at 5120 and 3840 wide,
+  touch split-screen 412x458
+  menu and HUD, stylus hover
+  showing the inventory
+  tooltip (hotbar is title
+  only, same as mouse), and
+  every version anchor agreeing
+  at the milestone (seven in
+  index.html including
+  softwareVersion, README,
+  version.json and this report;
+  the manifest and 404 carry
+  no version by design). No
+  gamepad support exists and
+  none is claimed in help, so
+  that stays a feature gap,
+  not a defect; extreme
+  picture-in-picture sizes
+  (240x135, roughly 10px
+  slots) are left alone. No
+  Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.499 — quality overhaul CCCXXXIV: tablet/RTL/large-text truth
 
 - Probe-confirmed on 498
