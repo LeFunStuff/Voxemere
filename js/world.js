@@ -650,6 +650,13 @@ export function terrainHeight(x, z) {
   // the island ring keep their shape.
   const mtn = smooth(clamp((continent - 0.70) / 0.30, 0, 1));
   raw += mtn * mtn * 36 * smooth(clamp((Math.hypot(x, z) - 70) / 60, 0, 1)); // 522 peaks ~64
+  // 542 detail octave (Azure sand terraces / probe542 spawn rings):
+  // continent+hills alone are so smooth that every 1-block contour
+  // runs in a long unbroken band — stepped amphitheatre, not land.
+  // A +-1.3 medium-frequency term breaks bands into irregular
+  // Minecraft-like steps; rivers/lakes/island/spawn flatten below
+  // still override it where they must.
+  raw += (fbm(x * 0.09 + 300, z * 0.09 - 300, 2, 97) - 0.5) * 2.2;
   // 148 rivers + lakes: carve channels/basins down to sea level so
   // real water bodies thread through land and connect to the ocean
   // (was: one fake ocean plane, no inland water at all).
@@ -664,13 +671,24 @@ export function terrainHeight(x, z) {
   // "no ocean randomly generated lightyears away"). Land falls to
   // sea in a ring around spawn, then continent resumes beyond.
   const dist0 = Math.hypot(x, z);
-  const island = smooth(clamp((dist0 - 46) / 34, 0, 1)) *
-    (1 - smooth(clamp((dist0 - 130) / 60, 0, 1)));
+  // 542 warp the radial distances with noise: pure distance made
+  // the island ring and spawn flatten into perfect concentric
+  // terraces (probe542 spawn amphitheatre). Centre stays flat:
+  // warped spawn distance at 0,0 is < 7, so t is still 0 there.
+  const warp = (fbm(x * 0.025 + 800, z * 0.025 - 800, 2, 99) - 0.5) * 16;
+  const island = smooth(clamp((dist0 + warp - 46) / 34, 0, 1)) *
+    (1 - smooth(clamp((dist0 + warp - 130) / 60, 0, 1)));
   if (island > 0) raw = lerp(raw, 9.2, island * 0.92);
   // Flatten near spawn so players don't start on a cliff.
-  const dist = Math.hypot(x, z);
-  const t = smooth(clamp((dist - 6) / 18, 0, 1));
+  const t = smooth(clamp((dist0 + warp * 0.6 - 6) / 11, 0, 1)); // 542 narrower pad
   raw = lerp(16, raw, t);
+  // 542 post-flatten detail: the flatten/island lerps above still
+  // ring at mid-radius (detail inside raw is scaled down by the
+  // lerp), so add a small term after them, faded out only on the
+  // spawn pad itself. Shore/island contours break up too; seabed
+  // 9.2+-0.7 stays under sea level.
+  raw += (fbm(x * 0.14 - 450, z * 0.14 + 450, 2, 101) - 0.5) * 1.4 *
+    smooth(clamp((dist0 - 5) / 12, 0, 1));
   h = clamp(Math.floor(raw), 6, WORLD_HEIGHT - 12);
   if (heightCache.size > 40000) heightCache.clear();
   heightCache.set(key, h);
@@ -2276,7 +2294,8 @@ export function createWorld(opts = {}) {
               // Shore gradient: wet dark sand at water level, pale dry above.
               if (y <= 12) { tr *= 0.70; tg *= 0.66; tb *= 0.60; }
               else if (y === 13) { tr *= 0.88; tg *= 0.85; tb *= 0.80; }
-              else { tr *= 1.07; tg *= 1.05; tb *= 0.98; }
+              else { const sv = 0.94 + patchAt(wx, wz, 857, 0.05, 600, -600) * 0.14; // 542 dry-sand patches break flat bands
+                tr *= 1.07 * sv; tg *= 1.05 * sv; tb *= 0.98 * sv; }
             } else if (b === 13 && face.kind === 'top') {
               const v = 0.96 + hash3(wx, y, wz, 835) * 0.10; tr *= v * 0.97; tg *= v; tb *= v * 1.08; // snow sparkle tint
             } else if (b === 6 && patchAt(wx, wz, 837, 0.03, -400, 400) > 0.87) { // 130 cached
@@ -4323,10 +4342,13 @@ export function createWorld(opts = {}) {
       // 528 match surfaceBlock grade (522 snow line): stale 33/38
       // thresholds made distant hills a grey/white checkerboard
       // where real terrain is green. 130 = rocky-snow blend.
+      const biome = biomeAt(x, z);
       const surf = lavaPoolAt(x, z, h) ? 20 // 541 distant lava no longer pops in
         : h < SEA_LEVEL ? 7 : h <= 13 ? 7 : h >= 52 ? 130
-        : h >= 44 ? 13 : 1;
-      return { h, surf, biome: surf === 1 ? biomeAt(x, z) : 'plains' }; },
+        : h >= 44 ? 13
+        : biome === 'desert' ? 7 // 542 distant desert is sand (was olive grass)
+        : 1;
+      return { h, surf, biome }; },
     renderDistanceValue: () => renderDistance,
     // 162 placeholder fills only where no real chunk is loaded
     isChunkLoaded: (x, z) => chunks.has(chunkKey(
