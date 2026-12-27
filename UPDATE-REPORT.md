@@ -1,3 +1,8 @@
+## 0.0.0.566 — TNT deep red, not pink
+
+TNT colour: probe566 TNT read as pink cake — the red tint (2.3, 0.34, 0.28) over the pale tile clips the red channel and leaves green/blue high enough to wash pink under noon exposure. Now a deep red body (1.5, 0.15, 0.12), calmer white band and darker fuse cap, in both mesher tint paths, so TNT reads red/white at a glance like it should. js/world.js (Crimson slice) only, no Jade files covered; explosion behaviour untouched (still Azure/Gold decision).
+cmd566 ALL PASS, guest join, zero errors, TNT stack screenshots portrait+landscape eyeballed (deep red, white band). Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.565 — particle visibility: chunky debris
 
 Particle visibility: probe566 spawned 4 bursts / 80 block-break particles in front of the camera and the screenshot showed nothing — size 0.085 world units with a punched chunk mask, alphaTest and a linear opacity fade is invisible at phone distance. Now debris is chunky and readable (size 0.2, dust 0.15, corner-notch mask instead of the sliver-eating chunk mask, 26 per burst, life 0.85s, hold-then-fade opacity), still burst-capped for phone cost. Station/shape blocks (chest, crafting, bookshelf, enchanting, barrel, ender chest) probed readable and left alone; TNT reads pink-washed (world.js tint, Jade's file — noted, not covered). index.html shell only, no Jade files covered.
