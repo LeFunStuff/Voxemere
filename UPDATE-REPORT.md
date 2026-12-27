@@ -1,3 +1,36 @@
+## 0.0.0.492 — quality overhaul CCCXXVII: offline-pill-layer truth
+
+- Probe-confirmed on 491
+  (probe492): the offline
+  pill sat at z-index 215,
+  top 52px, covering the
+  portrait player-list title
+  (37-70) and first rows,
+  the Help title, the online
+  panel and the top button
+  row's lower edge. Its
+  width also shrink-fitted
+  to the half-viewport right
+  of `left:50%`, so portrait
+  got a 195x92 oval instead
+  of the intended
+  `min(92vw,520px)` pill.
+  The chest station title
+  was clean against the top
+  row in portrait (card top
+  clear of it), left alone.
+- The pill sits under modal
+  panels and the death
+  screen now (z34, like the
+  update banner since 488;
+  it returns when the panel
+  closes, still offline),
+  below the top row, at its
+  intended width. No Jade
+  files touched (index.html
+  shell plus the usual
+  version anchors).
+
 ## 0.0.0.491 — quality overhaul CCCXXVI: account-reopen-scroll truth
 
 - Probe-confirmed on 488
