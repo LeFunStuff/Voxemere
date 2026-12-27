@@ -1,3 +1,97 @@
+## 0.0.0.498 — quality overhaul CCCXXXIII: small-viewport/square/safe-area truth
+
+- Probe-confirmed on 497
+  (probe498/498b, 320x568 +
+  320x320 + 360x360 + 600x600
+  + 280x653 + 717x512
+  menu/HUD/inventory,
+  safe-area inset simulation,
+  zoom 200%, forced-colours
+  emulation, pointer
+  coarse/fine, tooltip and
+  drag-ghost layers, guest
+  join): in short portrait
+  the absolute account panel
+  covered Settings at
+  320x568 and 600x600, and
+  Play, Guest and Settings
+  at 320x320/360x360 — a
+  real guest centre tap
+  stayed in the menu — while
+  the fixed auth-status text
+  sat over the Guest and
+  Settings labels. Short
+  portrait (max-height 700)
+  is one scrolling column
+  now: main, account, then
+  status, all in flow. Tall
+  portrait and landscape are
+  unchanged.
+- The inventory Drop button
+  was off-panel at 320 wide:
+  search (min 118px) + Sort
+  + Drop overflowed the
+  panel, Drop sat at
+  311-372 in a 320 viewport
+  and the search placeholder
+  clipped. The tools row
+  wraps at 380 and below,
+  search on its own row.
+- Jump/crouch sat on the
+  hotbar at 600x600 square:
+  the portrait raise only
+  applied up to 560 wide.
+  It applies in portrait at
+  any width now (identical
+  formula, so phones are
+  unchanged).
+- The menu ignored the
+  safe-area insets: account
+  panel right:12 and footer
+  left:10/bottom:6, so with
+  a 47px landscape notch
+  simulated the account
+  inputs ran to 819 in an
+  844 viewport, under the
+  notch. Insets honoured.
+- Forced colours stripped
+  the XP fill and durability
+  bars to transparent, and
+  picked/drop-target/
+  search-hit/inventory-
+  selected slots had no
+  Highlight outline (296
+  covered hotbar and tabs);
+  the crosshair lost its
+  white difference blend.
+  All kept now.
+- Esc mid-drag closed the
+  inventory but the drag
+  ghost stayed floating
+  over the game until
+  pointer-up. Ghost,
+  tooltip and cursor chip
+  are inventory-only layers
+  now and hide with the
+  panel.
+- Probed clean / left
+  alone: tooltip at 320
+  (flush to the right edge,
+  wraps, under the help
+  panel, hides on Esc),
+  guest centre reachable at
+  zoom 200% (422x195),
+  foldable 717x512 menu,
+  landscape HUD safe-area,
+  200% root text size, and
+  sprint's centre at
+  320x320 (its top 7px sits
+  under the Online pill;
+  centre tappable). No Jade
+  files touched (index.html
+  shell plus the usual
+  version anchors).
+
 ## 0.0.0.497 — quality overhaul CCCXXXII: hud-overlap/auth-tap/panel-keyboard truth
 
 - Probe-confirmed on 496
