@@ -1,3 +1,29 @@
+## 0.0.0.474 — quality overhaul CCCIX: settings-columns truth
+
+- Probe-confirmed on 473
+  (probe474/474b): menu
+  Settings is a flex column
+  that kept the base row's
+  `flex-wrap:wrap`, so rows
+  past the panel height
+  wrapped into extra columns
+  to the right instead of
+  scrolling down — scroll
+  width 688 vs 353 in
+  portrait (Music and FOV in
+  a second column), 1602–1998
+  vs 414 in landscape (four
+  to five columns), 810 vs
+  414 on desktop. Most
+  controls sat off-panel,
+  reachable only by sideways
+  scrolling.
+- One column now, vertical
+  scroll only. No Jade files
+  touched (index.html shell
+  CSS plus the usual version
+  anchors).
+
 ## 0.0.0.473 — quality overhaul CCCVIII: pause-label truth
 
 - Probe-confirmed on 470
