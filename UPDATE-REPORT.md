@@ -1,3 +1,8 @@
+## 0.0.0.595 — populated enchant/anvil panels fit short landscape
+
+Probe595 populated station panels portrait+landscape measured (enchant held diamond sword + 12 lapis + level 30, anvil enchanted sword + Mending book + rename, grindstone enchanted sword, cartography held map + paper, brew 3 filled bottles + wart, chest after put-all): grindstone/cartography/brew/chest fit both orientations, but populated enchant scrolled 387px and anvil 460px in the 353px short-landscape card, footer/rename below the fold. Wider cards with tighter rows/footer in short landscape only now fit both; portrait/desktop untouched. index.html (Crimson shell) only, no Jade files covered.
+cmd595 ALL PASS, guest join, zero errors, populated panel screenshots portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.594 — pig detail (belly, hooves, curly tail)
 
 Probe593/594 penned pig front/side close-ups portrait+landscape: the face read, but the pig was one flat pink slab beside the patched cow — ears, legs and snout merged into the body, tail a stub. Now a pale belly, deeper back stripe, snout rim with pale nose face, bigger eyes with glints, cheek patches, dark-pink inner ears, hoof bands and a three-segment curly tail; cow branch untouched, behaviour unchanged. index.html (Crimson shell) only, no Jade files covered.
