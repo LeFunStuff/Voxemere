@@ -1,3 +1,25 @@
+## 0.0.0.448 — quality overhaul CCLXXXIII: not-found-dcterms-title truth
+
+- Probe-confirmed on 447 (probe448):
+  447 declared `dcterms.title`
+  Voxemere on index.html and
+  404.html's own title, `og:title`
+  and `twitter:title` all declare
+  "Voxemere — page not found", but
+  no `dcterms.title` shipped there
+  (the only index-only meta key),
+  so Dublin Core readers on a
+  mistyped URL found created/
+  creator/language with no title.
+- Its own title ships now beside
+  `dcterms.language` on 404.html,
+  still noindex and no version
+  number there.
+- No Jade files touched (404.html
+  plus the usual version anchors
+  in index.html/README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.447 — quality overhaul CCLXXXII: dcterms-title truth
 
 - Probe-confirmed on 444 (probe445):
