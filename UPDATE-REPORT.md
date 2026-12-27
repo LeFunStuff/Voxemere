@@ -1,3 +1,17 @@
+## 0.0.0.306 — quality overhaul CXLI: copy truth
+
+- Probe-confirmed on 305: the chat log, help card,
+  auth/pack/catalogue status lines and player list all
+  computed `user-select:none` (inherited from the game
+  body), and the blanket context-menu block killed
+  right-click there too — a chat message, an error
+  worth reporting or a help line could not be selected
+  or copied at all. Readable text is selectable with a
+  text cursor, a visible selection colour and its
+  context menu back; the canvas, HUD buttons and
+  inventory right-click (split stack) are unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.305 — quality overhaul CXL: composition truth
 
 - Probe-confirmed on 304: a form submit arriving while
