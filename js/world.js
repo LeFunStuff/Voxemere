@@ -4317,8 +4317,11 @@ export function createWorld(opts = {}) {
       // Colour-grade surface only (exact height/sea boundary):
       // full surfaceBlock costs several extra fbm per cell and
       // gravel/lava-pool speckle is invisible at placeholder range.
-      const surf = h < SEA_LEVEL ? 7 : h <= 13 ? 7 : h >= 38 ? 3
-        : h >= 33 ? 13 : 1;
+      // 528 match surfaceBlock grade (522 snow line): stale 33/38
+      // thresholds made distant hills a grey/white checkerboard
+      // where real terrain is green. 130 = rocky-snow blend.
+      const surf = h < SEA_LEVEL ? 7 : h <= 13 ? 7 : h >= 52 ? 130
+        : h >= 44 ? 13 : 1;
       return { h, surf, biome: surf === 1 ? biomeAt(x, z) : 'plains' }; },
     renderDistanceValue: () => renderDistance,
     // 162 placeholder fills only where no real chunk is loaded
