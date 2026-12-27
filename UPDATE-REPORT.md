@@ -1,3 +1,26 @@
+## 0.0.0.377 — quality overhaul CCXII: play truth
+
+- Probe-confirmed on 376 (probe377b, CDN
+  stubbed locally so only the file origin
+  varied): README's Play section said "open
+  `index.html` locally", but `file://` hangs
+  on the loading screen — the game module
+  dynamically imports `./js/world.js`, which
+  Chrome blocks from a null origin (CORS),
+  pageerror "Failed to fetch dynamically
+  imported module", loading still visible
+  after 8s. The README also carried no live
+  URL at all, so the repo landing page had
+  no clickable route into the game.
+- The Play section now links the plain live
+  URL and gives the local route that works:
+  serve the folder over HTTP
+  (`python3 -m http.server`, then
+  `http://localhost:8000/`), with the
+  `file://` hang explained.
+- No Jade files touched (README.md only, plus
+  the usual version anchors).
+
 ## 0.0.0.376 — quality overhaul CCXI: readme truth
 
 - Probe-confirmed on 375 (probe376): README's
