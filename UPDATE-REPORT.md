@@ -1,3 +1,29 @@
+## 0.0.0.479 — quality overhaul CCCXIV: furnace-buzz truth
+
+- Probe-confirmed on 476
+  (probe477/477b): disabled
+  craft and smelt rows stay
+  silent with the reason in
+  their aria-label and
+  visible need chips —
+  paired, left alone. But a
+  smelt row enabled beside a
+  furnace that then goes away
+  (broken by the other
+  player, an explosion, or
+  knockback out of reach
+  while the panel is open —
+  menus do not pause danger)
+  refused with "stand beside
+  a placed furnace" as text
+  only, no error buzz, unlike
+  every station refusal and
+  the 476 anvil Enter.
+- The buzz joins the text.
+  No Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.478 — quality overhaul CCCXIII: help-scroll truth
 
 - Probe-confirmed on 476
