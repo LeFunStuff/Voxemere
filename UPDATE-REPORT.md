@@ -1,3 +1,18 @@
+## 0.0.0.279 — quality overhaul CXIV: crafting truth
+
+- Probe-confirmed on 278: craft buttons announced
+  mashed badge/name/needs text ("4planks ×4log
+  16/1"), missing materials were colour-only, every
+  bulk button was just "×10" with its recipe in the
+  title alone, and smelt rows had no title with
+  their disabled reasons (no input, no fuel, no
+  furnace nearby) shown by colour only. Craft, bulk
+  and smelt buttons now carry explicit labels naming
+  the output, needs with have/need counts, and the
+  missing-materials / furnace state. Titles and
+  click behaviour unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.278 — quality overhaul CXIII: touch toggle truth
 
 - Probe-confirmed on 277: the touch buttons were
