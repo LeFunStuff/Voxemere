@@ -1,3 +1,16 @@
+## 0.0.0.326 — quality overhaul CLXI: contrast truth
+
+- Probe-confirmed on 325 with `prefers-contrast:more`
+  emulated: every HUD surface computed exactly as
+  default (hint `rgba(0,0,0,.55)` with a .35-alpha
+  border, online panel `.5` at .35 element opacity,
+  title `.38`), so a player who asked their OS for
+  more contrast got none of it here. HUD surfaces go
+  opaque black with solid white borders and full
+  opacity under that preference; the default
+  translucent look is untouched (verified both ways).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.325 — quality overhaul CLX: preview truth
 
 - Probe-confirmed on 324: Open Graph
