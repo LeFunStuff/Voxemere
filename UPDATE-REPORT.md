@@ -1,3 +1,21 @@
+## 0.0.0.384 — quality overhaul CCXIX: not-found title truth
+
+- Probe-confirmed on 383 (probe382 audit):
+  404.html's title sat at byte 1107, after
+  the viewport/robots/referrer/theme/
+  description/icon metas — the same
+  late-title defect 378 fixed on index.html,
+  where the title lives in the first
+  kilobyte right after charset. A mistyped
+  URL's tab showed the raw URL until most
+  of the head had streamed in.
+- The 404 title now sits right after
+  charset, like the game's. Still no
+  version number in 404.html, so bumps
+  never need to touch it.
+- No Jade files touched (404.html only,
+  plus the usual version anchors).
+
 ## 0.0.0.383 — quality overhaul CCXVIII: chat-shortcut truth
 
 - Probe-confirmed on 382 (probe382 audit):
