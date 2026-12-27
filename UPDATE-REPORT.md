@@ -1,3 +1,20 @@
+## 0.0.0.307 — quality overhaul CXLII: credential truth
+
+- Probe-confirmed on 306: username/email/password sat
+  in no `<form>` at all, carried no `name` attributes,
+  and the password field claimed
+  `autocomplete="current-password"` even for Create
+  account — password managers could neither reliably
+  fill the fields nor offer to save a new account.
+  The fields and both auth buttons now live in a real
+  layout-transparent form (`noValidate`, so the custom
+  validation from 303 stays in charge), fields are
+  named, the buttons submit, and the password field
+  says `new-password` for signup and
+  `current-password` for login. Enter still logs in;
+  visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.306 — quality overhaul CXLI: copy truth
 
 - Probe-confirmed on 305: the chat log, help card,
