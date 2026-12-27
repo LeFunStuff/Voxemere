@@ -200,6 +200,16 @@
      since a 404 can be served at any
      depth; index.html declares "./". -->
 <meta name="msapplication-starturl" content="https://lefunstuff.github.io/Voxemere/">
+<!-- 424: not-found-tile-tooltip truth —
+     probe422 on 421: 423 declared
+     msapplication-tooltip on index.html
+     and this page matches it on the tile
+     trio and starturl (395/420), but no
+     tooltip shipped here, so pinning a
+     mistyped URL got a tile with no
+     declared hover text. Matching index
+     now; still noindex, no version. -->
+<meta name="msapplication-tooltip" content="Voxemere">
 <!-- 391: not-found-manifest truth — probe391
      on 390: index.html declares rel=manifest
      (327) and this page ships the app names
