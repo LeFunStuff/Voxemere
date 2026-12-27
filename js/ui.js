@@ -119,9 +119,9 @@ function openSettings(hooks) {
   panel.className = 'vox-panel';
   panel.innerHTML = `
     <button class="vox-btn" id="vox-x" type="button" style="float:right;padding:2px 10px">✕</button><h2>Settings</h2>
-    <label>Look sensitivity <span id="vox-sens-val">${settings.sensitivity.toFixed(1)}×</span></label>
+    <label for="vox-sens">Look sensitivity <span id="vox-sens-val">${settings.sensitivity.toFixed(1)}×</span></label>
     <input id="vox-sens" type="range" min="0.3" max="2.5" step="0.1" value="${settings.sensitivity}">
-    <label>Volume <span id="vox-vol-val">${Math.round(settings.volume * 100)}%</span></label>
+    <label for="vox-vol">Volume <span id="vox-vol-val">${Math.round(settings.volume * 100)}%</span></label>
     <input id="vox-vol" type="range" min="0" max="1" step="0.05" value="${settings.volume}">
     <label><input id="vox-mute" type="checkbox" ${settings.muted ? 'checked' : ''}> Mute sounds &amp; music</label>
     <label>Camera</label>
