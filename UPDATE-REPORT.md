@@ -1,3 +1,21 @@
+## 0.0.0.419 — quality overhaul CCLIV: robots-preview-caps truth
+
+- Probe-confirmed on 418 (probe419): the
+  `robots` meta declares `index, follow`
+  and `max-image-preview:large` (371),
+  but no `max-snippet` or
+  `max-video-preview`, so search
+  previews stayed capped at the default
+  snippet length while the image
+  preview alone was uncapped.
+- `max-snippet:-1` and
+  `max-video-preview:-1` ship now, the
+  unlimited values; indexing and
+  following are unchanged.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.418 — quality overhaul CCLIII: ld-copyright-holder truth
 
 - Probe-confirmed on 411/414
