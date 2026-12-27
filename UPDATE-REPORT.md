@@ -1,3 +1,21 @@
+## 0.0.0.290 — quality overhaul CXXV: modal background truth
+
+- Probe-confirmed on 289: Settings, the skin catalogue
+  and Help claimed `role=dialog` but nothing behind them
+  was inert — Tab walked out of Settings into Play,
+  Play as guest, the account form and the skin presets,
+  and joining by keyboard that way left `settings-open`
+  stuck on in game, its panel offscreen yet still in
+  the tab order and the in-game settings button hidden
+  by the same class. Background surfaces are inert
+  while Settings/catalogue/Help is open (chat stays
+  reachable over Settings, per 212), the dialogs carry
+  `aria-modal`, the texture-pack status moved into the
+  settings panel so its announcements survive the inert
+  menu, and Play/Guest clears every modal surface
+  before joining. Visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.289 — quality overhaul CXXIV: pause panel truth
 
 - Probe-confirmed on 288: Jade's pause/player-list panel
