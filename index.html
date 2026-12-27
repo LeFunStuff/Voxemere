@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Voxemere — a tiny Alpha-style browser voxel world by Azure &amp; Gold. Play solo or as a guest, no account needed.">
 <meta name="theme-color" content="#79b5e8">
-<title>Voxemere 0.0.0.296</title>
+<title>Voxemere 0.0.0.297</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1927,7 +1927,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.296</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.297</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · 1–9 hotbar · V camera · F swap hands · Q drop · hold C zoom · Enter/T chat (/ command) · H help</div>
@@ -2011,7 +2011,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.296</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.297</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2109,7 +2109,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.296</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.297</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2157,7 +2157,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.296';
+<script>window.__VOX_VERSION='0.0.0.297';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2200,7 +2200,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.296';
+const VOXEMERE_VERSION = '0.0.0.297';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -15178,7 +15178,7 @@ window.addEventListener('keydown', (e) => {
   // activate it, not open chat / jump (the countdown is
   // ticking; snooze has to be reachable by keyboard).
   if ((e.code === 'Enter' || e.code === 'Space') &&
-      document.activeElement?.closest?.('#update-banner,#vox-death-screen,#vox-tab-banner,#vox-error-banner,.vox-panel,#offhand-hud,.hot-slot,#jump-btn,#camera-btn,#sprint-btn,#crouch-btn,#pick-btn,#help-btn,#chat-toggle,#ingame-settings-btn,#fullscreen-btn,#settings-btn,#avatar-pick-btn')) return; // 287-291 banners/panel/HUD dialogs too
+      document.activeElement?.closest?.('#update-banner,#vox-death-screen,#vox-tab-banner,#vox-error-banner,.vox-panel,#offhand-hud,.hot-slot,#jump-btn,#camera-btn,#sprint-btn,#crouch-btn,#pick-btn,#help-btn,#chat-toggle,#ingame-settings-btn,#fullscreen-btn,#settings-btn,#avatar-pick-btn,#vox-ui-buttons')) return; // 287-291,297 banners/panel/HUD dialogs too
   // 190: probe — browser/OS shortcuts drove the game too:
   // Ctrl+E opened inventory, Ctrl+F swapped hands, Ctrl+R
   // placed a block on its way to reloading, Cmd/Alt combos
@@ -21209,7 +21209,20 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
         document.body.classList.contains('catalogue-open')||
         help?.classList.contains('open')||
         document.querySelector('.vox-panel #vox-resume')||
-        window.VoxPanels?.anyOpen?.())){e.stopPropagation();return;}
+        window.VoxPanels?.anyOpen?.())){
+      const panel297=document.querySelector('.vox-panel');
+      if(panel297){ const items297=[...panel297.querySelectorAll(
+          'button,input,select,[tabindex]')]
+          .filter(el=>!el.disabled&&el.tabIndex>=0
+            &&el.checkVisibility?.());
+        const i297=items297.indexOf(document.activeElement);
+        if(e.shiftKey&&i297<=0&&items297.length){
+          e.preventDefault();
+          items297[items297.length-1].focus(); }
+        else if(!e.shiftKey&&i297===items297.length-1
+          &&items297.length){ e.preventDefault();
+          items297[0].focus(); } }
+      e.stopPropagation();return;}
     // 195: probe — this H handler missed every guard the main
     // one has (189/190): Ctrl+H toggled help on its way to the
     // browser, holding H flickered it via key repeat, and H
@@ -21279,7 +21292,8 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
         document.body.classList.contains('settings-open');
       const cat=document.body.classList.contains('catalogue-open');
       const helpOpen=Boolean(help?.classList.contains('open'));
-      const modal=settings||helpOpen;
+      const modal=settings||helpOpen
+        ||Boolean(document.querySelector('.vox-panel')); // 297
       const card=$('start-card');
       if(card)card.inert=modal&&!cat;
       for(const id of bg290){ const el=$(id);
@@ -21328,7 +21342,9 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
           'offhand-hud','online-panel']){
         const el=$(id); if(!el)continue;
         if(st.inv)el.inert=true;
-        else if(!st.settings&&!st.help&&!st.cat)el.inert=false; }
+        else if(!st.settings&&!st.help&&!st.cat
+          &&!document.querySelector('.vox-panel'))
+          el.inert=false; } // 297
       const focusIn=(id,stillOpen)=>{ const el=$(id); if(!el)return;
         const go=()=>{ if(stillOpen()&&el.checkVisibility?.())
           el.focus({preventScroll:true}); };
@@ -21522,6 +21538,56 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
           :(i+((e.code==='ArrowRight'||e.code==='ArrowDown')
             ?1:-1)+tabs.length)%tabs.length;
         tabs[n].focus(); tabs[n].click(); syncTabs(); },true); }); }
+  // 297: Jade's pause/player panel (289) still opened
+  // like a bare div — probe on 296: no aria-modal,
+  // focus stayed on the body, and Tab walked thirteen
+  // HUD stops behind it before reaching its close
+  // button. The panel is modal now: focus moves to its
+  // close button, the HUD behind it is inert (290/291
+  // syncs respect it), closing returns focus to the
+  // Pause/Players button, and those buttons report
+  // expanded state and name the panel they control.
+  { let opener297=null;
+    const sync297=()=>{ const panel=
+        document.querySelector('.vox-panel');
+      for(const b of document.querySelectorAll(
+          '#vox-ui-buttons button')){
+        b.setAttribute('aria-controls','vox-panel');
+        const mine=panel&&((b.getAttribute('aria-label')
+          ==='Pause / settings'&&panel.querySelector('#vox-x'))
+          ||(b.getAttribute('aria-label')==='Players online'
+          &&panel.querySelector('#vox-close')));
+        b.setAttribute('aria-expanded',String(Boolean(mine))); }
+      const bar=$('vox-ui-buttons');
+      if(bar)bar.inert=Boolean(panel);
+      for(const id of ['fullscreen-btn','ingame-settings-btn',
+          'chat-toggle','help-btn','jump-btn','camera-btn',
+          'sprint-btn','crouch-btn','pick-btn','hotbar',
+          'offhand-hud','online-panel','account-reopen']){
+        const el=$(id); if(!el)continue;
+        if(panel)el.inert=true;
+        else if(!document.body.classList.contains('settings-open')
+          &&!document.body.classList.contains('catalogue-open')
+          &&!document.body.classList.contains('inventory-open')
+          &&!help?.classList.contains('open'))el.inert=false; }
+      if(panel&&!panel.dataset.modal297){
+        panel.dataset.modal297='1'; panel.id='vox-panel';
+        panel.setAttribute('aria-modal','true');
+        const ae=document.activeElement;
+        opener297=[...document.querySelectorAll(
+            '#vox-ui-buttons button')].find(b=>
+            b.getAttribute('aria-expanded')==='true')
+          ||(ae?.closest?.('#vox-ui-buttons')?ae:null);
+        (panel.querySelector('#vox-x,#vox-close'))
+          ?.focus({preventScroll:true}); }
+      if(!panel&&opener297){ const back=opener297;
+        opener297=null;
+        if(document.activeElement===document.body
+           &&back.checkVisibility?.()&&!back.inert)
+          back.focus({preventScroll:true}); } };
+    new MutationObserver(sync297).observe(document.body,
+      {childList:true});
+    sync297(); }
   window.VoxClose={toggleHelp};
 }
 </script>
