@@ -1,3 +1,43 @@
+## 0.0.0.467 — quality overhaul CCCII: name truth
+
+- Probe-confirmed on 463
+  (probe464): the creative
+  catalogue's 181 entries have
+  no duplicate names and
+  variant ids (open doors, lit
+  lamps, piston heads, double
+  slabs, repeater states) stay
+  out of it, but apple and
+  golden apple were the only
+  foods whose tooltip said
+  nothing about food — every
+  other food names its hunger
+  value, and the golden apple
+  also hid regeneration, its 2
+  gold absorption hearts and
+  being edible when full.
+- The known caveat closes too:
+  /execute as @s run
+  resetworld said "Unknown
+  command" because resetworld
+  is shell-handled and execute
+  re-enters the game switch.
+  The shell unwraps execute
+  layers itself now, only when
+  every as/at target resolves
+  to self; another player, an
+  unknown selector or a
+  malformed modifier still
+  falls through to the game's
+  honest refusal, and the
+  two-step confirm flow is
+  unchanged (either form can
+  confirm the armed reset).
+- No Jade files touched
+  (index.html plus the usual
+  version anchors in README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.466 — quality overhaul CCCI: focus-trap truth
 
 - Probe-confirmed on 463
