@@ -1,3 +1,26 @@
+## 0.0.0.471 — quality overhaul CCCVI: settings-rows truth
+
+- Probe-confirmed on 470
+  (probe471/471b, 390×844
+  portrait): the station, help,
+  pause and inventory panels
+  have no horizontal overflow,
+  but menu Settings' last rows
+  ballooned — Music 148px tall,
+  the three slider rows 154px
+  each, with sliders only
+  56–70px wide inside 329px
+  rows. The old
+  `.menu-row .ghost-btn{flex:1}`
+  made label rows grow to fill
+  the fixed panel.
+- Settings rows keep their
+  natural height now and the
+  sliders take the row width.
+  No Jade files touched
+  (index.html plus the usual
+  version anchors).
+
 ## 0.0.0.470 — quality overhaul CCCV: tab-spacing truth
 
 - Probe-confirmed on 467
