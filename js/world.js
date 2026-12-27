@@ -1867,9 +1867,9 @@ export function createWorld(opts = {}) {
                 indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
               }
             };
-            tntBox(0, 0, 0, 1, 1, 1, 14, 2.3, 0.34, 0.28);                 // red body
-            tntBox(-0.002, 0.36, -0.002, 1.002, 0.64, 1.002, 14, 1.38, 1.36, 1.30); // white band
-            tntBox(0.34, 0.99, 0.34, 0.66, 1.03, 0.66, 11, 0.55, 0.55, 0.62);      // fuse cap
+            tntBox(0, 0, 0, 1, 1, 1, 14, 1.5, 0.15, 0.12);                 // 566 deep red body (was 2.3/.34/.28 pink)
+            tntBox(-0.002, 0.36, -0.002, 1.002, 0.64, 1.002, 14, 0.98, 0.96, 0.90); // white band
+            tntBox(0.34, 0.99, 0.34, 0.66, 1.03, 0.66, 11, 0.4, 0.4, 0.46);      // fuse cap
             continue;
           }
 
@@ -2296,8 +2296,8 @@ export function createWorld(opts = {}) {
             } else if (b === 36) { // furnace: sooty warm brick
               tr *= 0.72; tg *= 0.58; tb *= 0.50;
             } else if (b === 147) { // TNT: red sides, pale top (original tint)
-              if (face.kind === 'top') { tr *= 1.25; tg *= 1.05; tb *= 0.80; }
-              else { tr *= 2.3; tg *= 0.48; tb *= 0.38; }
+              if (face.kind === 'top') { tr *= 1.1; tg *= 0.9; tb *= 0.68; } // 566
+              else { tr *= 1.5; tg *= 0.2; tb *= 0.16; } // 566 deep red, not pink
             } else if (b === 3 || b === 10 || b === 11) {
               const v = 0.92 + hash3(wx, y, wz, 817) * 0.14; tr *= v; tg *= v; tb *= v * 1.02;
               if (b === 3 && face.kind === 'side' && y % 5 === 0) { tr *= 0.86; tg *= 0.86; tb *= 0.90; } // cliff strata
