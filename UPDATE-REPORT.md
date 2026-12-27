@@ -1,3 +1,25 @@
+## 0.0.0.424 — quality overhaul CCLIX: not-found-tile-tooltip truth
+
+- Probe-confirmed on 421 (probe422):
+  423 declared `msapplication-tooltip`
+  on index.html and this 404 page
+  matches it on the tile trio,
+  starturl, app names, capable metas,
+  manifest, icons, format-detection,
+  theme split, cache trio and the full
+  og/twitter share set (385-423), but
+  no tooltip meta shipped here, so
+  pinning a mistyped URL got a tile
+  with no declared hover text.
+- The same `msapplication-tooltip`
+  ships on 404.html now, matching
+  index.html and its own
+  `application-name`; the page stays
+  noindex with no version number.
+- No Jade files touched (404.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.423 — quality overhaul CCLVIII: tile-tooltip truth
 
 - Probe-confirmed on 421 (probe422):
