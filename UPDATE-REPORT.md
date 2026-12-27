@@ -1,3 +1,14 @@
+## 0.0.0.336 — quality overhaul CLXXI: card-text truth
+
+- Probe-confirmed on 335: `twitter:card`,
+  `twitter:image` and `twitter:image:alt` ship
+  (325/334) but there was no `twitter:title` or
+  `twitter:description`, so the X card text
+  depended on Open Graph fallback while its image
+  is declared directly. The text is declared now
+  too, reusing the existing `og:` values.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.335 — quality overhaul CLXX: touch-icon truth
 
 - Probe-confirmed on 334: the `apple-touch-icon`
