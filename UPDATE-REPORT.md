@@ -1,3 +1,25 @@
+## 0.0.0.420 — quality overhaul CCLV: tile-starturl truth
+
+- Probe-confirmed on 418 (probe419):
+  both pages ship the `msapplication`
+  tile trio (346/395) but neither
+  declares `msapplication-starturl`,
+  so a pinned tile opens whatever URL
+  it was pinned from — on the 404,
+  the mistyped URL itself, reopening
+  the not-found page (the same trap
+  the manifest link fixed in 391).
+- `msapplication-starturl` ships on
+  both pages now: relative `./` on
+  index.html, like the manifest scope
+  (331), and the absolute plain live
+  URL on 404.html, which can be
+  served at any depth. The 404 stays
+  `noindex` and carries no version.
+- No Jade files touched (index.html
+  shell + 404.html, plus the usual
+  version anchors).
+
 ## 0.0.0.419 — quality overhaul CCLIV: robots-preview-caps truth
 
 - Probe-confirmed on 418 (probe419): the
