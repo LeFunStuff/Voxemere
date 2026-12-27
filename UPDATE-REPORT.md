@@ -1,3 +1,22 @@
+## 0.0.0.442 — quality overhaul CCLXXVII: not-found-dcterms-created truth
+
+- Probe-confirmed on 441 (probe442):
+  441 declared `dcterms.created`
+  2026-12-24 on index.html and
+  404.html matched it on every other
+  meta key, but no `dcterms.created`
+  shipped there, so Dublin Core
+  readers on a mistyped URL found no
+  creation date.
+- The same day ships now beside the
+  abstract on 404.html, mirroring
+  index.html, still noindex and no
+  version number there.
+- No Jade files touched (404.html
+  plus the usual version anchors
+  in index.html/README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.441 — quality overhaul CCLXXVI: dcterms-created truth
 
 - Probe-confirmed on 438 (probe439):
