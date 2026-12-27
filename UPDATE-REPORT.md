@@ -1,3 +1,61 @@
+## 0.0.0.496 — quality overhaul CCCXXXI: hud-meters/loading-focus/map-clip truth
+
+- Probe-confirmed on 495
+  (probe496/496b/496c,
+  390x844 + 844x390 +
+  844x240 + 568x320, guest
+  join, zero page errors):
+  hearts/hunger were
+  clipped in landscape —
+  the row is slot*4.5 wide
+  (126px at 844x390) but a
+  later rule fixed the font
+  at 15px, so 10 icons need
+  190px and overflow:hidden
+  ate the last 2-3 (6 of 10
+  at 844x240, ~0.6 even in
+  portrait). Armour/air
+  shared the sizing. Icons
+  scale with the slot now,
+  capped at the old 15px.
+- The opaque loading screen
+  left the whole menu
+  tabbable behind it: Tab
+  walked Play/Guest/
+  Settings/account/avatar
+  blind, and Enter on Guest
+  joined behind the loading
+  screen. The background is
+  visibility:hidden while
+  loading is up (out of the
+  tab order and AT tree, no
+  visual change behind the
+  opaque screen); error/tab/
+  offline/drop banners stay
+  live above it.
+- The held map clipped off
+  the top in short landscape
+  (top -36 at 844x240); its
+  canvas shrinks to fit the
+  height now, unchanged at
+  844x390 and taller.
+- Probed clean / left alone:
+  chat input + suggestions
+  on viewport shrink both
+  orientations, damage
+  vignette under inventory,
+  offline pill under death,
+  compass dial geometry, and
+  the update banner in the
+  menu (transient, actionable,
+  counting down to the reload
+  it announces, snooze route
+  present — unlike the
+  passive pill in 495).
+  No Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.495 — quality overhaul CCCXXX: offline-pill-menu truth
 
 - Probe-confirmed on 494
