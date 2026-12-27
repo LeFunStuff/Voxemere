@@ -1,3 +1,26 @@
+## 0.0.0.415 — quality overhaul CCL: not-found-cache truth
+
+- Probe-confirmed on 414 (probe415):
+  `index.html` ships the no-cache
+  http-equiv trio (Cache-Control /
+  Pragma / Expires) right after its
+  title, and the branded 404 page
+  matches it on every other meta
+  (385-414), but no http-equiv shipped
+  there, so a mistyped URL was the one
+  response on the site with no declared
+  no-cache instruction — a cached
+  not-found could outlive the page it
+  missed.
+- The same trio ships on `404.html`
+  now, in the same position after the
+  title. The page stays `noindex` with
+  no version number, so bumps still
+  never need to touch it for version
+  reasons.
+- No Jade files touched (404.html shell,
+  plus the usual version anchors).
+
 ## 0.0.0.414 — quality overhaul CCXLIX: not-found-card truth
 
 - Probe-confirmed on 411 (probe412):
