@@ -1,3 +1,8 @@
+## 0.0.0.552 — remote fishing bobber
+
+Remote fishing: the bobber and line were local-only — nothing about fishing rode the state packet, so a remote fisher just stood holding a rod over empty water (probe551: no fish key outbound, no mesh inbound). Now the bobber position rides the state packet while cast (null otherwise, validated like other remote positions), cast/reel force a prompt send, and each remote renders its own red/white bobber with a line from its hand; reel, death, range-hide and leave all clear it. index.html shell only, no Jade files covered.
+cmd552 ALL PASS, guest join, zero errors, screenshots portrait+landscape eyeballed. Caveat headless proxy with a simulated remote player, no phone/FPS/two-client claim; Azure phone verdict pending (incl. 534 LOD), Jade late-join/reset still held, explosion-cap/op-model still Azure/Gold decisions.
+
 ## 0.0.0.551 — remote eating + corpse hide
 
 Remote eating/death probe (portrait+landscape): eating was never broadcast — swing/hurt/emote had seq counters in the state packet, eating had none, so a remote eater stood idle (probe eatT 9.67, arm -0.34); golden apple and milk also skipped even the local eat/drink animation. Now triggerEat bumps eatSeq, forces a prompt state send (idle packets are 2s, the anim 1.6s), and receivers replay it (joining at eatSeq 0 fakes nothing, joining mid-eat shows it). Death: the 70-block range gate re-showed the remote group every frame after the death poof hid it, so the corpse lay visible (body -90deg) until respawn — now the fall shows, then the body stays hidden; respawn snap/upright was already clean. Far-LOD armour/held return probed clean (far hides 19/19 armour + held/offhand, return restores all) and left alone. index.html shell only, no Jade files covered.
