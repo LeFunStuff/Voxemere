@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.270**
+**Version 0.0.0.271**
 
 ## Play
 
@@ -16,7 +16,7 @@ device, and Settings → Export/Import save (JSON) is how a guest
 moves their data to another device or browser. Log in to save your
 avatar/profile and world edits across devices.
 
-## What's new in 0.0.0.270
+## What's new in 0.0.0.271
 
 World generation + entity spawning. The ocean is real water now:
 seas, lakes and carved rivers fill to sea level with actual water
