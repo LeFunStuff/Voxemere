@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.287</title>
+<title>Voxemere 0.0.0.288</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,7 +1905,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.287</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.288</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · 1–9 hotbar · V camera · F swap hands · Q drop · hold C zoom · Enter/T chat (/ command) · H help</div>
@@ -1989,7 +1989,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.287</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.288</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2087,7 +2087,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.287</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.288</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2135,7 +2135,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.287';
+<script>window.__VOX_VERSION='0.0.0.288';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2178,7 +2178,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.287';
+const VOXEMERE_VERSION = '0.0.0.288';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -15156,7 +15156,7 @@ window.addEventListener('keydown', (e) => {
   // activate it, not open chat / jump (the countdown is
   // ticking; snooze has to be reachable by keyboard).
   if ((e.code === 'Enter' || e.code === 'Space') &&
-      document.activeElement?.closest?.('#update-banner,#vox-death-screen,#offhand-hud,.hot-slot,#jump-btn,#camera-btn,#sprint-btn,#crouch-btn,#pick-btn')) return; // 287 death Respawn too
+      document.activeElement?.closest?.('#update-banner,#vox-death-screen,#vox-tab-banner,#vox-error-banner,#offhand-hud,.hot-slot,#jump-btn,#camera-btn,#sprint-btn,#crouch-btn,#pick-btn')) return; // 287/288 banners too
   // 190: probe — browser/OS shortcuts drove the game too:
   // Ctrl+E opened inventory, Ctrl+F swapped hands, Ctrl+R
   // placed a block on its way to reloading, Cmd/Alt combos
@@ -19825,6 +19825,7 @@ async function importSaveFile(f, confirmed = false) {
     'background:rgba(8,18,32,.72);color:#fff;font:600 20px system-ui,sans-serif;' +
     'text-align:center;padding:24px;box-sizing:border-box';
   overlay.textContent = 'Drop a texture pack (.zip / .mcpack / images) or a Voxemere save (.json)';
+  overlay.setAttribute('role', 'status'); // 288
   document.body.appendChild(overlay);
   let dragDepth = 0;
   const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
@@ -19891,7 +19892,14 @@ async function importSaveFile(f, confirmed = false) {
     'one save and will overwrite each other\'s player/inventory. ' +
     'Close one tab to be safe. (tap to dismiss)';
   banner.title = 'Dismiss';
+  banner.setAttribute('role', 'alert'); // 288
+  banner.tabIndex = 0;
+  banner.setAttribute('aria-label', banner.textContent +
+    ' Press Enter to dismiss.');
   banner.addEventListener('click', () => { banner.style.display = 'none'; });
+  banner.addEventListener('keydown', (e) => { // 288
+    if (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape') {
+      e.preventDefault(); banner.style.display = 'none'; } });
   document.body.appendChild(banner);
   let warned = false;
   const warn = () => { if (warned) return; warned = true;
@@ -19955,6 +19963,7 @@ async function importSaveFile(f, confirmed = false) {
     'background:transparent;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer';
   dismiss.addEventListener('click', () => { banner.style.display = 'none'; });
   banner.append(label, reload, dismiss);
+  banner.setAttribute('role', 'alert'); // 288
   document.body.appendChild(banner);
   let errorCount = 0, flushed = false;
   window.__voxErrorCount = () => errorCount;
@@ -19993,6 +20002,7 @@ async function importSaveFile(f, confirmed = false) {
     'padding:8px 14px;border-radius:999px;text-align:center;line-height:1.35';
   pill.textContent = '📴 You\'re offline — multiplayer paused, ' +
     'your world still saves on this device.';
+  pill.setAttribute('role', 'status'); // 288
   document.body.appendChild(pill);
   let wasOffline = false;
   const show = () => { wasOffline = true; pill.style.display = 'block'; };
