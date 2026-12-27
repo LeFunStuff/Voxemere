@@ -1,3 +1,28 @@
+## 0.0.0.453 — quality overhaul CCLXXXVIII: dcterms-publisher truth
+
+- Probe-confirmed on 450
+  (probe451): the VideoGame
+  JSON-LD declares `publisher` and
+  `provider` both as the
+  LeFunStuff organisation,
+  distinct from the Azure & Gold
+  creator/copyrightHolder, and
+  `dcterms.created`/`creator`/
+  `language`/`title`/`subject`/
+  `description` opened the Dublin
+  Core set (441–452), but no
+  `dcterms.publisher` meta
+  shipped, so Dublin Core readers
+  found no publisher at all.
+- `LeFunStuff` ships now as
+  `dcterms.publisher` beside
+  `dcterms.description` on
+  index.html.
+- No Jade files touched
+  (index.html shell plus the usual
+  version anchors in README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.452 — quality overhaul CCLXXXVII: not-found-dcterms-description truth
 
 - Probe-confirmed on 450
