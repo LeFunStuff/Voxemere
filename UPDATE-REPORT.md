@@ -1,3 +1,7 @@
+## 0.0.0.542 — terrain contour break: detail octave, warped spawn/island rings, distant desert sand
+
+Terrain contour honest pass (Azure 14:58-15:07 stepped sand terraces; probe542 fresh guest portrait+landscape): spawn was a concentric terraced amphitheatre — the spawn flatten and island ring were pure radial distance, and continent+hills noise was so smooth every 1-block contour ran in a long unbroken band. Now a +-1.3 medium detail octave breaks bands into irregular steps, both radial distances are noise-warped (spawn centre still flat h16), dry sand tops get patch variation, and distant LOD desert samples as sand instead of olive grass (aerial patchwork). Generation change: unloaded/regenerated terrain shifts by about a block in places; player edits overlay is untouched, reset still held pending Jade late-join. js/world.js Crimson slice, no Jade files. Headless screenshots eyeballed; Azure phone is the verdict.
+
 ## 0.0.0.541 — lava pools smaller, stone rim, distant lava in LOD
 
 Lava terrain honest pass: 522 changed height/snow/clouds and 527 lava crust, but pools still read as orange blobs flush on sand. Now pools are smaller (fbm threshold 0.80->0.84), surface blocks beside a pool become stone rim so lava sits in terrain, and distant LOD sampling includes lava (was popping in only when real chunks loaded). Verified by scanning distantSample for a pool and screenshot from above, portrait+landscape. Existing generated chunks keep old pools until regenerated/reset (reset held pending Jade late-join check). js/world.js is Crimson slice.
