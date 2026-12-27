@@ -1,3 +1,8 @@
+## 0.0.0.578 — redstone lamp gets a frame
+
+Redstone-lamp readability: probe578 redstone row on stone portrait+landscape (lever/button/plate/repeater/dust/pistons all read, crops/cane/sapling/brewing read) and probe578b lamp row against glow/obsidian/bedrock/redstone-block references — the powered lamp glowed, but the unlit lamp was the bedrock tile tinted amber-brown and indistinguishable from bedrock, and the lit lamp read as a plain glow block. Now both states are amber panes in a dark frame (corner posts, top/bottom rims, mid band), dull unlit and bright lit, like Minecraft. Sim behaviour untouched (powered 211→212, unpowered 212→211, pressed button reverts — all probe-confirmed). js/world.js (Crimson slice) only, no Jade files covered.
+cmd578 ALL PASS, guest join, zero errors, lamp-row screenshots portrait+landscape eyeballed (framed amber unlit, framed bright lit, distinct from bedrock/glow). Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.577 — closed fence gate gets a latch
 
 Fence-gate readability: probe576 fence line with closed/open gates against a plank wall portrait+landscape — the open gate read as a gap, but the closed gate was indistinguishable from the fence segments either side. Now a dark-iron latch proud of both faces of the closed gate's centre stile (either span axis), so the gate you can open is findable at phone distance. js/world.js (Crimson slice) only, no Jade files covered.
