@@ -1,3 +1,21 @@
+## 0.0.0.425 — quality overhaul CCLX: handle-links truth
+
+- Probe-confirmed on 424 (probe425):
+  the manifest declares scope,
+  standalone display and
+  `launch_handler: navigate-existing`,
+  but no `handle_links`, so tapping a
+  shared Voxemere link opened a
+  browser tab beside the installed
+  app instead of in it.
+- `handle_links: "preferred"` ships
+  in the manifest now: in-scope links
+  open in the installed app, and the
+  player can still override that.
+- No Jade files touched (index.html
+  shell + manifest.webmanifest, plus
+  the usual version anchors).
+
 ## 0.0.0.424 — quality overhaul CCLIX: not-found-tile-tooltip truth
 
 - Probe-confirmed on 421 (probe422):
