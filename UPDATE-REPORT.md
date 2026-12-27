@@ -1,3 +1,14 @@
+## 0.0.0.328 — quality overhaul CLXIII: print truth
+
+- Probe-confirmed on 327: zero print rules in any
+  stylesheet, so Ctrl+P / Share>Print dumped the
+  whole fixed-position game (canvas, HUD, menu,
+  account panel) across pages of mostly-black ink.
+  Printing shows a plain note with the title and
+  address instead; the screen game is untouched
+  (verified both ways).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.327 — quality overhaul CLXII: manifest truth
 
 - Probe-confirmed on 326: the web-app-capable metas
