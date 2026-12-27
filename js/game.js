@@ -278,8 +278,27 @@ function cleanBossbar(raw) {
   if (!id) return null;
   const int = (v, lo, hi, dflt) => Number.isFinite(v)
     ? Math.max(lo, Math.min(hi, Math.floor(v))) : dflt;
-  return { id,
-    name: String(raw.name || id).slice(0, 120),
+  // 518 (probe518): a JSON bossbar name baked at set time, so
+  // a score name stayed "Pts: 42" after the score became 99.
+  // The component is kept (capped, validated) and re-resolved
+  // on every clean — render/get/persist/send all stay live.
+  // Viewers never receive it (sendBossbar strips it; the
+  // remote handler drops it), so @s means the creator.
+  let name = String(raw.name || id).slice(0, 120);
+  let nameComponent = null;
+  if (typeof raw.nameComponent === 'string' &&
+      raw.nameComponent.length <= 512) {
+    try {
+      const parsed = JSON.parse(raw.nameComponent);
+      if (parsed && typeof parsed === 'object' ||
+          typeof parsed === 'string') {
+        nameComponent = raw.nameComponent;
+        const resolved = componentText(parsed).slice(0, 120);
+        if (resolved) name = resolved;
+      }
+    } catch {}
+  }
+  return { id, name, nameComponent,
     value: int(raw.value, 0, 1000000, 0),
     max: int(raw.max, 1, 1000000, 100),
     color: Object.hasOwn(BOSSBAR_COLOURS, raw.color)
@@ -313,7 +332,17 @@ function persistRandomSeqs() { // 514
       String(state.randomSeedBase >>> 0));
   } catch {}
 }
+const bossbarSentName518 = new Map(); // id -> last name sent
 function renderBossbars() {
+  // 518: a live component name that moved since the last send
+  // is re-sent to remote viewers (render ticks every second).
+  for (const raw of Object.values(state.bossbars)) {
+    const bar = cleanBossbar(raw);
+    if (bar?.mine && bar.nameComponent &&
+        bar.viewers.some((v) => v !== '@self') &&
+        bossbarSentName518.get(bar.id) !== bar.name)
+      sendBossbar(bar);
+  }
   if (!bossbarEl) return;
   const bars = Object.values(state.bossbars)
     .map(cleanBossbar)
@@ -367,10 +396,14 @@ function renderBossbars() {
     `+${bars.length - fit} more bossbars`)); // 514
 }
 function sendBossbar(bar) {
-  for (const id of bar.viewers)
+  const clean = cleanBossbar(bar);
+  if (!clean) return;
+  bossbarSentName518.set(clean.id, clean.name); // 518
+  for (const id of clean.viewers)
     if (id !== '@self')
       state.hooks.sendCommandEffect?.(id, 'bossbar',
-        { bar: { ...bar, mine: false, viewers: ['@self'] } });
+        { bar: { ...clean, nameComponent: null, // 518: resolved
+                 mine: false, viewers: ['@self'] } });
 }
 // 515 (probe515): a viewer copy is session-only, so a viewer who
 // reloads lost the bar while the creator still listed them as a
@@ -384,8 +417,10 @@ function resendBossbarsTo(id) {
   for (const raw of Object.values(state.bossbars)) {
     const bar = cleanBossbar(raw);
     if (bar?.mine && bar.viewers.includes(id)) {
+      bossbarSentName518.set(bar.id, bar.name); // 518
       state.hooks.sendCommandEffect?.(id, 'bossbar',
-        { bar: { ...bar, mine: false, viewers: ['@self'] } });
+        { bar: { ...bar, nameComponent: null, // 518: resolved
+                 mine: false, viewers: ['@self'] } });
       sent++;
     }
   }
@@ -1404,13 +1439,20 @@ export function handleRemoteEvent(event, payload = {}) {
           renderBossbars();
         }
       } else {
-        const bar = cleanBossbar(payload.bar);
+        // 518: drop any component BEFORE cleaning, or the
+        // viewer's own score/selector resolves into the name.
+        const rawBar518 = payload.bar &&
+          typeof payload.bar === 'object'
+          ? { ...payload.bar, nameComponent: null }
+          : payload.bar;
+        const bar = cleanBossbar(rawBar518);
         // 516: a peer flood past 64 total bars is ignored (an
         // update to a bar already held still lands).
         if (bar && !state.bossbars[bar.id]?.mine &&
             (state.bossbars[bar.id] ||
              Object.keys(state.bossbars).length < 64)) {
           bar.mine = false;
+          bar.nameComponent = null; // 518: creator resolves it
           bar.viewers = ['@self'];
           state.bossbars[bar.id] = bar;
           renderBossbars();
@@ -4599,19 +4641,25 @@ export function runCommand(raw) {
       const sub = (args[0] || '').toLowerCase();
       const parseName = (toks) => {
         const raw = toks.join(' ').trim();
-        // 517: full JSON components via the shared walker
-        // (selector/score bake at set time; the stored name
-        // is plain text). Invalid {…} stays usage; other
-        // unparseable text stays a plain name.
+        // 517: full JSON components via the shared walker.
+        // 518: the component is kept and re-resolved live
+        // (score/selector names follow the world); plain and
+        // quoted names stay plain. Invalid {…} stays usage;
+        // other unparseable text stays a plain name.
         if (/^[{["]/.test(raw)) {
           try {
-            return componentText(JSON.parse(raw))
-              .slice(0, 120) || null;
+            const name = componentText(JSON.parse(raw))
+              .slice(0, 120);
+            return name ? { name,
+              component: raw.length <= 512 ? raw : null }
+              : null;
           } catch {
             if (raw.startsWith('{')) return null;
           }
         }
-        return raw.replace(/^"(.*)"$/, '$1').slice(0, 120) || null;
+        const name = raw.replace(/^"(.*)"$/, '$1')
+          .slice(0, 120);
+        return name ? { name, component: null } : null;
       };
       if (sub === 'list' && args.length === 1) {
         const ids = Object.keys(state.bossbars);
@@ -4622,8 +4670,9 @@ export function runCommand(raw) {
       }
       if (sub === 'add') {
         const id = bossbarId(args[1]);
-        const name = args[2] ? parseName(args.slice(2)) : null;
-        if (!id || !name) { say(usage); return true; }
+        const parsed = args[2] ? parseName(args.slice(2)) : null;
+        if (!id || !parsed) { say(usage); return true; }
+        const name = parsed.name;
         if (state.bossbars[id]) {
           say(`Bossbar '${id}' already exists`); return true;
         }
@@ -4632,7 +4681,8 @@ export function runCommand(raw) {
             '/bossbar remove <id> frees one'); // 516
           return true;
         }
-        state.bossbars[id] = cleanBossbar({ id, name, value: 0,
+        state.bossbars[id] = cleanBossbar({ id, name,
+          nameComponent: parsed.component, value: 0,
           max: 100, color: 'pink', style: 'progress',
           visible: true, viewers: [], viewerNames: [],
           mine: true });
@@ -4680,9 +4730,10 @@ export function runCommand(raw) {
             Number(args[3]) > 1000000) { say(usage); return true; }
         bar[field] = Number(args[3]);
       } else if (field === 'name') {
-        const name = args[3] ? parseName(args.slice(3)) : null;
-        if (!name) { say(usage); return true; }
-        bar.name = name;
+        const parsed = args[3] ? parseName(args.slice(3)) : null;
+        if (!parsed) { say(usage); return true; }
+        bar.name = parsed.name;
+        bar.nameComponent = parsed.component; // 518 live
       } else if (field === 'color') {
         const colour = (args[3] || '').toLowerCase();
         if (args.length !== 4 ||
