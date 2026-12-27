@@ -22,7 +22,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Voxemere">
-<title>Voxemere 0.0.0.308</title>
+<title>Voxemere 0.0.0.309</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1948,7 +1948,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.308</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.309</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · 1–9 hotbar · V camera · F swap hands · Q drop · hold C zoom · Enter/T chat (/ command) · H help</div>
@@ -2032,7 +2032,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.308</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.309</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2130,7 +2130,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.308</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.309</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2178,7 +2178,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.308';
+<script>window.__VOX_VERSION='0.0.0.309';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2221,7 +2221,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.308';
+const VOXEMERE_VERSION = '0.0.0.309';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -21937,6 +21937,31 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
         b.addEventListener('pointerdown',set307,true);
         b.addEventListener('focus',set307);
         b.addEventListener('click',set307,true); } } }
+  // 309: target truth — probe on 308 (844x390 touch):
+  // the claimed 44px touch targets were not — close
+  // buttons 37-38px, online collapse 24px, fullscreen
+  // and in-game settings 34px, hotbar overflow 28px,
+  // Settings rows 37-41px, guest/settings menu buttons
+  // 40px, checkboxes 13px, sliders 16px tall. Icon
+  // buttons keep their look but gain a 44px+ hit area,
+  // menu/settings rows are 44px tall, and checkboxes
+  // and sliders are finger-sized.
+  { const st309=document.createElement('style');
+    st309.textContent=
+      '.vox-close::after,#fullscreen-btn::after,'
+      +'#ingame-settings-btn::after{content:"";'
+      +'position:absolute;inset:-9px}'
+      +'#online-panel .vox-close::after{inset:-13px}'
+      +'.hot-more{position:relative}'
+      +'.hot-more::after{content:"";position:absolute;'
+      +'inset:-11px}'
+      +'.menu-row .ghost-btn,.menu-row label.ghost-btn,'
+      +'#guest-btn,#settings-btn{min-height:46px}'
+      +'.menu-row label.ghost-btn{align-items:center}'
+      +'.menu-row input[type="checkbox"]{width:20px;'
+      +'height:20px;flex:none}'
+      +'.menu-row input[type="range"]{height:28px}';
+    document.head.appendChild(st309); }
   window.VoxClose={toggleHelp};
 }
 </script>
