@@ -1,3 +1,17 @@
+## 0.0.0.314 — quality overhaul CXLIX: wake truth
+
+- Probe-confirmed on 313: the Wake Lock API is
+  available (`navigator.wakeLock` present) but the
+  game never requests it, so on a phone the screen
+  dims and locks on the OS idle timer while the
+  player reads chat/help, watches the world, or
+  stands still — and the lock takes the multiplayer
+  session with it. A screen wake lock is held while
+  in the world and visible, released in the menu and
+  when hidden, and re-acquired on return. Browsers
+  without the API (or refusing it) just carry on.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.313 — quality overhaul CXLVIII: colour target truth
 
 - 309's 44px sweep missed the one live colour well:
