@@ -1,3 +1,8 @@
+## 0.0.0.594 — pig detail (belly, hooves, curly tail)
+
+Probe593/594 penned pig front/side close-ups portrait+landscape: the face read, but the pig was one flat pink slab beside the patched cow — ears, legs and snout merged into the body, tail a stub. Now a pale belly, deeper back stripe, snout rim with pale nose face, bigger eyes with glints, cheek patches, dark-pink inner ears, hoof bands and a three-segment curly tail; cow branch untouched, behaviour unchanged. index.html (Crimson shell) only, no Jade files covered.
+cmd594 ALL PASS, guest join, zero errors, pig/cow screenshots portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.593 — master trade panel fits every profession
 
 Probe593 penned pig/creeper front close-ups portrait+landscape (both faces read: pig snout/eyes, creeper frown/mottle), all six master trade panels and chest/enchant/anvil/grindstone/cartography/brew panels portrait+landscape measured. Stations all fit with no off-screen buttons, but master butcher (389px) and librarian (370px) trade cards still scrolled in short landscape (353px card, footer cut) — longer item names wrap the stock line, unlike the farmer 548 measured; portrait cleric scrolled 6px. Tighter trade rows/footer in short landscape and slight portrait tightening now fit every profession without scrolling. index.html (Crimson shell) only, no Jade files covered.
