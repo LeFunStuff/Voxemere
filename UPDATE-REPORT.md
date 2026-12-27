@@ -1,3 +1,17 @@
+## 0.0.0.324 — quality overhaul CLIX: anvil truth
+
+- Probe-confirmed on 323: every static text field
+  carries its keyboard guards, but the anvil rename
+  field is built on first use from a bare template
+  with none of them — on a phone autocorrect
+  rewrites invented item names, spellcheck
+  underlines them, the keyboard offers no Done key
+  for the Enter that renames, and an RTL name
+  renders left-to-right. It is guarded the moment
+  its panel is built now (autocomplete/autocorrect/
+  spellcheck off, `enterkeyhint="done"`, `dir="auto"`).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.323 — quality overhaul CLVIII: transparency truth
 
 - Probe-confirmed on 322 with
