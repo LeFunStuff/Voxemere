@@ -1,3 +1,8 @@
+## 0.0.0.585 — lever, button and pressure plate read on stone
+
+Redstone-detail probe: probe585 lever off/on, button off/on and pressure plate close-ups on a stone floor, portrait+landscape — the lever was a tiny brown stick on a cobble lump with on/off barely distinguishable, and button/plate were flat stone shapes invisible against stone. Now the lever has a cobble base, pivot housing, stepped wooden handle tilting to opposite sides off/on with a knob (lit red pivot when on); the button sits on a base plate with a bevelled cap, pressed flatter and darker; the plate has a border, raised centre and corner screws. js/world.js (Crimson slice) only, no Jade files covered.
+cmd585 ALL PASS, guest join, zero errors, redstone screenshots portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.584 — anvil iron and grindstone wheel
 
 Station-detail probe: probe584 anvil/grindstone/enchanting/furnace/crafting close row, drops close line, spider/skeleton pens — drops read as their items, but anvil and grindstone were the generic shape mesher's single tint (same defect as the pre-582 brewing stand): anvil a bedrock-grid T with no iron sheen or horn, grindstone a plain grey slab with barely-visible supports and no wheel or axle. Now the anvil has a pale iron top plate, polished face, stepped horn, heel, dark waist and base; the grindstone has plank supports with caps, a rimmed stone wheel, iron axle and crank handle. js/world.js (Crimson slice) only, no Jade files covered.
