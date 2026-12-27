@@ -1,3 +1,16 @@
+## 0.0.0.347 — quality overhaul CLXXXII: referrer truth
+
+- Probe-confirmed on 345: no `referrer` meta, and
+  the probe request log showed a `Referer` header
+  on both cross-origin CDN downloads (three.js
+  module + supabase-js). Nothing the game loads
+  needs one — the CDN files are public and
+  Supabase authenticates by key and `Origin`, not
+  `Referer` — so `no-referrer` is declared before
+  the viewport, governing every later request, and
+  the page URL stops being sent to third parties.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.346 — quality overhaul CLXXXI: tile truth
 
 - Probe-confirmed on 345: `application-name` ships
