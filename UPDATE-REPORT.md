@@ -1,3 +1,21 @@
+## 0.0.0.287 — quality overhaul CXXII: death screen and kill-feed truth
+
+- Probe-confirmed on 286: the death overlay was a bare
+  div — no dialog role or label, focus stayed on the page
+  body so keyboard/AT users were never taken to Respawn
+  (itself an implicit submit button) — and the kill feed
+  was a bare div, so kills, whispers, emotes and
+  world-sync notices appeared silently. The overlay is an
+  alert dialog now, labelled by "You died!" and described
+  by the cause/score line, Respawn is a real button and
+  takes focus once when the screen appears (never
+  re-stealing it; Enter/Space on it respawns instead of
+  opening chat/jumping, the 274 hijack one screen over),
+  and the feed is a polite log. The
+  overlay and feed are Jade's, annotated in the shell
+  poll, not edited. Visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.286 — quality overhaul CXXI: dial, map and locator truth
 
 - Probe-confirmed on 285: the compass/clock/recovery dial,
