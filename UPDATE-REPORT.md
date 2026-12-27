@@ -1,3 +1,14 @@
+## 0.0.0.259 — quality overhaul XCIV: online panel close recovers
+
+- Probe-confirmed on 257: the online panel ✕ hid it
+  with no way back solo — 209 re-showed it only when a
+  partner joined, so closing it alone lost Online (1)
+  until reload/rejoin, unlike the Account panel's
+  reopen pill (255). ✕ now collapses to the pill (aria
+  label says so); tapping the pill re-expands, and the
+  205/209 auto-expand on a partner joining still works.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.258 — quality overhaul XCIII: pause settings prompt-save
 
 - Probe-confirmed on 257: dragging Look sensitivity in
