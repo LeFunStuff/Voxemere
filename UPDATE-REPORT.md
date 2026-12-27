@@ -1,3 +1,28 @@
+## 0.0.0.472 — quality overhaul CCCVII: cursor-announce truth
+
+- Probe-confirmed on 470
+  (probe471/471b): inventory
+  cursor errors buzzed with no
+  reason — right-click
+  place-one onto a different
+  stack and onto a full same
+  stack both played the error
+  sound with no text (the
+  armour-slot refusal does
+  explain itself). Shift-click
+  quick-move with the other
+  half full played the success
+  click though nothing moved.
+- All three name the reason
+  now (full stack vs occupied
+  slot; pack vs hotbar full),
+  and shift-offhand into a full
+  pack, which already had text,
+  gains the error buzz. No Jade
+  files touched (index.html
+  plus the usual version
+  anchors).
+
 ## 0.0.0.471 — quality overhaul CCCVI: settings-rows truth
 
 - Probe-confirmed on 470
