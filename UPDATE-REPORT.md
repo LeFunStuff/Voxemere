@@ -1,3 +1,17 @@
+## 0.0.0.353 — quality overhaul CLXXXVIII: monochrome truth
+
+- Probe-confirmed on 351: the manifest icons
+  were `any` 192/512 + `maskable` 512 only, with
+  no `purpose=monochrome` entry, so Android
+  themed icons had no silhouette to tint and
+  fell back to the full-colour icon in a generic
+  shape while every other icon surface (favicon,
+  touch icon, tile, mask-icon 350) ships. The
+  same grass-block silhouette as the Safari mask
+  ships as `icon-monochrome.svg` now.
+- No Jade files touched (index.html shell +
+  manifest.webmanifest + icon-monochrome.svg).
+
 ## 0.0.0.352 — quality overhaul CLXXXVII: favicon-ico truth
 
 - Probe-confirmed on 351: `fetch("favicon.ico")`
