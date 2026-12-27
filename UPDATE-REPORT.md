@@ -1,3 +1,34 @@
+## 0.0.0.475 — quality overhaul CCCX: settings-focus truth
+
+- Probe-confirmed on 473
+  (probe474/474b): Back is
+  shown as the first Settings
+  row but sat sixth in the
+  DOM, so Tab reached it
+  fifth, after Fullscreen,
+  textures and Load pack.
+  And the focus trap exempted
+  every input/select, so Tab
+  from the last control (the
+  FOV slider) dropped focus
+  to the body instead of
+  wrapping inside Settings,
+  while shift-Tab from the
+  close button wrapped fine.
+- Back sits second in the
+  DOM now, matching its
+  place; the trap exemption
+  narrows to editable text
+  fields, so chat
+  autocomplete, search and
+  name entry keep their Tab
+  while sliders, checkboxes
+  and selects wrap like
+  buttons. No Jade files
+  touched (index.html shell
+  plus the usual version
+  anchors).
+
 ## 0.0.0.474 — quality overhaul CCCIX: settings-columns truth
 
 - Probe-confirmed on 473
