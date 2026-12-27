@@ -1,3 +1,18 @@
+## 0.0.0.297 — quality overhaul CXXXII: pause dialog focus truth
+
+- Probe-confirmed on 296: Jade's pause/player-list
+  panel (labelled in 289) still opened with no
+  `aria-modal`, focus stayed on the body, and Tab
+  walked thirteen HUD stops behind it before reaching
+  its close button. The panel is modal now — focus
+  moves to its close button on open, the HUD behind
+  it is inert, closing returns focus to the
+  Pause/Players button, and those buttons report
+  `aria-expanded` and `aria-controls`. Jade's panel
+  annotated in the shell, not edited; visuals
+  unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.296 — quality overhaul CXXXI: forced-colours truth
 
 - Probe-confirmed on 295 with `forced-colors: active`:
