@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.497</title>
+<title>Voxemere 0.0.0.498</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.497","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.498","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -2944,6 +2944,82 @@ body.map-open #vox-dial{right:182px}
   #vox-dial .dial-label,#vox-map .map-label{
     background:rgba(0,0,0,.68);padding:1px 6px;
     border-radius:2px;display:inline-block}
+  /* 498: short portrait/square menu is one scrolling
+     column — the absolute account panel covered
+     Settings at 320x568 and 600x600, and Play, Guest
+     and Settings at 320x320 (a real guest centre tap
+     stayed in the menu), while the fixed auth status
+     sat over the Guest/Settings labels. Main, then
+     account, then status, all in flow and scrollable;
+     tall portrait and landscape are unchanged. */
+  @media (orientation:portrait) and (max-height:700px){
+    #start-card{overflow-y:auto!important;overflow-x:hidden!important}
+    .menu-grid{height:auto!important;display:flex!important;
+      flex-direction:column;align-items:center;
+      padding:calc(var(--sat) + 6px) 8px 8px;box-sizing:border-box}
+    .menu-main{position:static!important;transform:none!important;
+      width:min(340px,94vw)!important;max-height:none!important;
+      overflow:visible!important}
+    .menu-account{position:static!important;transform:none!important;
+      left:auto!important;right:auto!important;bottom:auto!important;
+      width:min(340px,94vw)!important;max-height:none!important;
+      overflow:visible!important;margin-top:10px}
+    #auth-status{position:static!important;transform:none!important;
+      margin:10px auto calc(var(--sab) + 8px)!important;
+      max-width:94vw!important;width:fit-content}
+    body.account-collapsed #auth-status{
+      margin-bottom:calc(var(--sab) + 64px)!important}
+    #account-reopen{left:50%!important;right:auto!important;
+      transform:translateX(-50%);
+      bottom:calc(var(--sab) + 8px)!important}}
+  /* 498: inventory tools wrap at 320 — search (min
+     118px) + Sort + Drop overflowed the panel and
+     Drop sat at 311-372 in a 320 viewport, off-panel
+     and untappable. Search takes its own row. */
+  @media (max-width:380px){
+    .inv-tools{flex-wrap:wrap!important}
+    #inv-search{flex:1 1 100%!important;min-width:0!important}
+    .inv-tools .secondary-btn{flex:1}}
+  /* 498: square/portrait HUD buttons clear the
+     hotbar at any width — the portrait raise only
+     applied up to 560 wide, so at 600x600 jump and
+     crouch sat on the hotbar's right slots. */
+  @media (orientation:portrait){
+    #jump-btn,#crouch-btn{
+      bottom:calc(var(--sab) + var(--slot) + 30px)!important}
+    #sprint-btn{bottom:calc(var(--sab) + var(--slot) +
+      var(--btn)*1.25 + 42px)!important}}
+  /* 498: menu honours the safe-area insets — the
+     account panel (right:12) and footer (left:10,
+     bottom:6) ignored them, so with a landscape
+     notch the account inputs ran under it. */
+  .menu-account{right:max(12px,var(--sar))!important}
+  .menu-footer{left:max(10px,var(--sal))!important;
+    bottom:calc(var(--sab) - 2px)!important}
+  #account-reopen{right:max(12px,var(--sar))}
+  /* 498: forced colours keep the meters and slot
+     states — XP fill and durability bars stripped
+     to transparent, picked/drop-target/search-hit
+     and inventory-selected had no Highlight rule
+     (296 covered the hotbar and tabs), and the
+     crosshair lost its white difference blend. */
+  @media (forced-colors:active){
+    #xp-fill,.dur-bar i{background:Highlight!important}
+    .inv-slot.picked,.inv-slot.drop-target,
+    .inv-slot.search-hit,#inv-hotbar .inv-slot.selected{
+      outline:3px solid Highlight!important;
+      outline-offset:-3px!important}
+    #crosshair,#crosshair::before,#crosshair::after{
+      forced-color-adjust:none}}
+  /* 498: inventory layers die with the panel — Esc
+     mid-drag closed the inventory but the drag ghost
+     stayed floating over the game until pointer-up
+     (probe498 test: ghost still block at 398-442,
+     173-217 after Esc). Ghost, tooltip and cursor
+     chip are inventory-only layers. */
+  body:not(.inventory-open) #drag-ghost,
+  body:not(.inventory-open) #inv-tooltip,
+  body:not(.inventory-open) #inv-cursor{display:none!important}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -3029,7 +3105,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.497</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.498</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -3128,7 +3204,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.497</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.498</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -3226,7 +3302,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.497</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.498</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -3274,7 +3350,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.497';
+<script>window.__VOX_VERSION='0.0.0.498';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -3317,7 +3393,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.497';
+const VOXEMERE_VERSION = '0.0.0.498';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
