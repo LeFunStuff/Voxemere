@@ -1,3 +1,39 @@
+## 0.0.0.525 — queue (6) spawn/menu verified, panorama vista
+
+- Probe-confirmed queue
+  (6) truth: spawn cell
+  criteria already strict
+  (solid full support,
+  feet+head air only, no
+  water — flooding spawn
+  moves spawnPoint to a
+  legal cell), /setworld-
+  spawn and /resetworld-
+  spawn closest-valid-to-
+  origin work, menu has
+  no pre-join presence
+  (joined=false, no
+  channel), panorama at
+  world spawn with no
+  player model, crosshair
+  hidden in menu.
+- Panorama camera was
+  eye-height in the spawn
+  hollow reading dark and
+  flat; raised to a vista
+  over spawn with a
+  slight downward pitch.
+- Queue (1)-(6) now all
+  addressed in 519-525.
+  Phase two next: visual
+  overhaul cycle —
+  animations, GUI,
+  models, physics.
+- Caveat: headless;
+  Azure/Gold phone
+  verdicts + Jade
+  late-join sync open.
+
 ## 0.0.0.524 — queue (5) inventory layout + tooltip truth
 
 - Probe portrait and
