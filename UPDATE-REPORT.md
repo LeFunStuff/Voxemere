@@ -1,3 +1,21 @@
+## 0.0.0.434 — quality overhaul CCLXIX: ld-copyright-year truth
+
+- Probe-confirmed on 431 (probe432):
+  the VideoGame JSON-LD declares
+  `copyrightHolder` Azure + Gold
+  (418) and the copyright meta names
+  them too (416), but neither
+  declares a year, so a
+  structured-data reader asking when
+  the work was first published found
+  nothing beside the holders.
+- `copyrightYear:2026` ships now —
+  the game was made in December
+  2026.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.433 — quality overhaul CCLXVIII: ld-play-action truth
 
 - Probe-confirmed on 431 (probe432):
