@@ -1,3 +1,15 @@
+## 0.0.0.313 — quality overhaul CXLVIII: colour target truth
+
+- 309's 44px sweep missed the one live colour well:
+  probe-confirmed on 312 (844x390 touch), the locator
+  colour input measured 42x28px — the smallest target
+  in Settings, on a control a player taps repeatedly
+  while picking a colour (the old avatar colour row
+  is retired/hidden). It is a 44px+ target now, sized
+  to clear 44 after the settings panel's slight
+  scale.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.312 — quality overhaul CXLVII: placeholder truth
 
 - Probe-confirmed on 311: every placeholder (auth,
