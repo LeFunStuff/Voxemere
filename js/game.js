@@ -59,6 +59,20 @@ const state = {
       fallDamage: true, drowningDamage: true, fireDamage: true, naturalRegeneration: true, mobGriefing: true };
     try { return { ...base, ...JSON.parse(localStorage.getItem('vox-gamerules') || '{}') }; } catch { return base; } })(),
   difficulty: (() => { try { return localStorage.getItem('vox-difficulty') || 'normal'; } catch { return 'normal'; } })(),
+  // 513: /defaultgamemode — world setting, synced like difficulty;
+  // the shell applies it only to a save with no gamemode of its own
+  // (a new player), never to current players (Minecraft).
+  defaultGamemode: (() => { try {
+    const m = localStorage.getItem('vox-default-gamemode');
+    return ['survival', 'creative', 'adventure', 'spectator']
+      .includes(m) ? m : 'survival'; } catch { return 'survival'; } })(),
+  // 513: /bossbar store. Bars I created (mine) persist on this
+  // device; bars sent to me live for the session.
+  bossbars: (() => { try {
+    const b = JSON.parse(localStorage.getItem('vox-bossbars') || '{}');
+    return b && typeof b === 'object' && !Array.isArray(b) ? b : {};
+  } catch { return {}; } })(),
+  randomSeqs: {}, // 513: /random named sequences (seeded PRNG state)
   // Shared world settings (0.0.0.79): difficulty/gamerules/time/weather
   // belong to the world, not the client. updatedAt (epoch ms of the last
   // change) lets a join handshake pick the newest copy; 0 = never set
@@ -115,6 +129,7 @@ let feedEl = null;
 let deathEl = null;
 let titleEl = null;
 let titleTimer = null;
+let bossbarEl = null; // 513: /bossbar container
 // 507: /title times <fadeIn> <stay> <fadeOut> (ticks, Minecraft)
 // sets how long later titles stay; subtitle/actionbar are their
 // own placements, not a big title with the keyword stripped
@@ -155,6 +170,95 @@ export function showTitle(text, kind = 'title') {
     titleStayMs);
 }
 
+// 513: /bossbar. One validated shape for local, persisted and
+// remote bars; viewers holds '@self' and/or remote player ids.
+const BOSSBAR_COLOURS = { blue: '#5555ff', green: '#55ff55',
+  pink: '#ff55ff', purple: '#aa00aa', red: '#ff5555',
+  white: '#ffffff', yellow: '#ffff55' };
+const BOSSBAR_STYLES = ['progress', 'notched_6', 'notched_10',
+  'notched_12', 'notched_20'];
+const bossbarId = (raw) => {
+  const id = String(raw || '').toLowerCase()
+    .replace(/^minecraft:/, '');
+  return /^[a-z0-9_][a-z0-9_:\-./]{0,63}$/.test(id) ? id : null;
+};
+function cleanBossbar(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const id = bossbarId(raw.id);
+  if (!id) return null;
+  const int = (v, lo, hi, dflt) => Number.isFinite(v)
+    ? Math.max(lo, Math.min(hi, Math.floor(v))) : dflt;
+  return { id,
+    name: String(raw.name || id).slice(0, 120),
+    value: int(raw.value, 0, 1000000, 0),
+    max: int(raw.max, 1, 1000000, 100),
+    color: Object.hasOwn(BOSSBAR_COLOURS, raw.color)
+      ? raw.color : 'pink',
+    style: BOSSBAR_STYLES.includes(raw.style)
+      ? raw.style : 'progress',
+    visible: raw.visible !== false,
+    viewers: (Array.isArray(raw.viewers) ? raw.viewers : [])
+      .filter((v) => typeof v === 'string').slice(0, 32),
+    viewerNames: (Array.isArray(raw.viewerNames)
+      ? raw.viewerNames : [])
+      .filter((v) => typeof v === 'string').slice(0, 32),
+    mine: Boolean(raw.mine) };
+}
+function persistBossbars() {
+  try {
+    const mine = {};
+    for (const bar of Object.values(state.bossbars)) {
+      const clean = cleanBossbar(bar);
+      if (clean?.mine) mine[clean.id] = clean;
+    }
+    localStorage.setItem('vox-bossbars', JSON.stringify(mine));
+  } catch {}
+}
+function renderBossbars() {
+  if (!bossbarEl) return;
+  const bars = Object.values(state.bossbars)
+    .map(cleanBossbar)
+    .filter((b) => b && b.visible && b.viewers.includes('@self'));
+  bossbarEl.textContent = '';
+  bossbarEl.style.display =
+    bars.length && !document.body.classList.contains('menu-open')
+      ? 'flex' : 'none';
+  for (const bar of bars.slice(0, 4)) {
+    const wrap = el('div', 'width:100%;text-align:center;');
+    wrap.dataset.bossbar = bar.id;
+    wrap.appendChild(el('div',
+      'font:700 13px system-ui,sans-serif;color:#fff;' +
+      'text-shadow:2px 2px 0 rgba(0,0,0,.65);margin-bottom:2px;' +
+      'overflow-wrap:anywhere;', bar.name));
+    const track = el('div',
+      'position:relative;height:10px;background:rgba(0,0,0,.55);' +
+      'border:1px solid rgba(0,0,0,.8);border-radius:2px;' +
+      'overflow:hidden;');
+    const pct = Math.max(0, Math.min(100,
+      bar.value / bar.max * 100));
+    const fill = el('div',
+      `height:100%;width:${pct}%;` +
+      `background:${BOSSBAR_COLOURS[bar.color]};`);
+    fill.dataset.bossbarFill = String(Math.round(pct));
+    track.appendChild(fill);
+    const notches = bar.style.startsWith('notched_')
+      ? Number(bar.style.slice(8)) : 0;
+    if (notches) track.appendChild(el('div',
+      'position:absolute;inset:0;background:' +
+      `repeating-linear-gradient(90deg,transparent 0,` +
+      `transparent calc(100%/${notches} - 2px),` +
+      'rgba(0,0,0,.8) calc(100%/' + notches + ' - 2px),' +
+      'rgba(0,0,0,.8) calc(100%/' + notches + '));'));
+    wrap.appendChild(track);
+    bossbarEl.appendChild(wrap);
+  }
+}
+function sendBossbar(bar) {
+  for (const id of bar.viewers)
+    if (id !== '@self')
+      state.hooks.sendCommandEffect?.(id, 'bossbar',
+        { bar: { ...bar, mine: false, viewers: ['@self'] } });
+}
 function buildHud() {
   if (heartsEl) return;
   heartsEl = el('div',
@@ -203,6 +307,15 @@ function buildHud() {
     'max-width:92vw;overflow-wrap:anywhere;');
   titleEl.id = 'vox-title';
   document.body.appendChild(titleEl);
+  // 513: bossbars stack top-centre like Minecraft.
+  bossbarEl = el('div',
+    'position:fixed;left:50%;top:calc(max(10px,' +
+    'env(safe-area-inset-top)) + 44px);transform:translateX(-50%);' +
+    'z-index:35;width:min(420px,80vw);display:none;' +
+    'flex-direction:column;gap:6px;pointer-events:none;');
+  bossbarEl.id = 'vox-bossbars';
+  document.body.appendChild(bossbarEl);
+  renderBossbars();
   renderHearts();
 }
 
@@ -937,7 +1050,9 @@ export function setWeather(mode, seconds, endsAt) {
 // change broadcasts to everyone, and on join the shell asks peers for
 // a snapshot; the copy with the newest updatedAt wins.
 export function worldSettings() {
-  return { difficulty: state.difficulty, gamerules: { ...state.gamerules },
+  return { difficulty: state.difficulty,
+    defaultGamemode: state.defaultGamemode,
+    gamerules: { ...state.gamerules },
     weather: state.weather, weatherEndsAt: state.weatherEndsAt,
     updatedAt: state.worldUpdatedAt,
     worldspawn: state.worldspawn, worldborder: state.worldborder,
@@ -952,6 +1067,8 @@ export function worldSettings() {
 function persistWorldSettings() {
   try {
     localStorage.setItem('vox-difficulty', state.difficulty);
+    localStorage.setItem('vox-default-gamemode',
+      state.defaultGamemode); // 513
     localStorage.setItem('vox-gamerules', JSON.stringify(state.gamerules));
     localStorage.setItem('vox-world-updated', String(state.worldUpdatedAt));
     localStorage.setItem('vox-weather', JSON.stringify(
@@ -1003,6 +1120,11 @@ export function applyWorldSettings(p, opts = {}) {
       (at === state.worldUpdatedAt && at !== 0 && !opts.joinSync))) return false;
   if (['peaceful', 'easy', 'normal', 'hard'].includes(p.difficulty))
     state.difficulty = p.difficulty;
+  // 513: default gamemode syncs as a world setting; applying it
+  // never changes a current player's mode.
+  if (['survival', 'creative', 'adventure', 'spectator']
+      .includes(p.defaultGamemode))
+    state.defaultGamemode = p.defaultGamemode;
   if (p.gamerules && typeof p.gamerules === 'object')
     for (const k of Object.keys(state.gamerules))
       if (typeof p.gamerules[k] === 'boolean') state.gamerules[k] = p.gamerules[k];
@@ -1137,6 +1259,30 @@ export function handleRemoteEvent(event, payload = {}) {
         PARTICLE_TYPES[payload.particle],
         { count: Math.max(1, Math.min(200, payload.count || 10)) });
     }
+    else if (payload.effect === 'bossbar') {
+      // 513: a bossbar sent to me as a viewer. Same validation as
+      // the local form; a bar I created is never overwritten or
+      // removed by a peer's copy.
+      const removeId = bossbarId(payload.remove);
+      if (removeId) {
+        if (state.bossbars[removeId] &&
+            !state.bossbars[removeId].mine) {
+          delete state.bossbars[removeId];
+          renderBossbars();
+        }
+      } else {
+        const bar = cleanBossbar(payload.bar);
+        if (bar && !state.bossbars[bar.id]?.mine) {
+          bar.mine = false;
+          bar.viewers = ['@self'];
+          state.bossbars[bar.id] = bar;
+          renderBossbars();
+        }
+      }
+    }
+    else if (payload.effect === 'tellraw' &&
+        typeof payload.text === 'string' && payload.text)
+      killFeed(payload.text.slice(0, 240)); // 513
     else if (payload.effect === 'replace-slot' &&
         /^(mainhand|offhand|armor\.(head|chest|legs|feet)|hotbar\.[0-8]|inventory\.(?:[0-9]|1[0-9]|2[0-6]))$/
           .test(payload.slot || '')) {
@@ -4144,6 +4290,437 @@ export function runCommand(raw) {
       say(`/${c} is not supported — Voxemere has no permission/op model, so nobody can ${c} anyone`);
       return true;
     }
+    case 'random': {
+      // 513 (probe513): unknown command. value/roll draw for
+      // real; a named sequence is a seeded PRNG that advances,
+      // reset reseeds it (same seed, same sequence). roll is
+      // broadcast to everyone, value is yours alone (Minecraft).
+      const usage = 'Usage: /random value|roll <min>..<max> ' +
+        '[sequence] · /random reset <sequence|*> [seed]';
+      const sub = (args[0] || '').toLowerCase();
+      const hash = (str) => {
+        let h = 2166136261;
+        for (const ch of String(str))
+          h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+        return h >>> 0;
+      };
+      const seqOk = (s) => /^[a-z0-9_:\-./]{1,64}$/.test(s);
+      if (sub === 'value' || sub === 'roll') {
+        const m = (args[1] || '').match(/^(-?\d+)\.\.(-?\d+)$/);
+        const seq = args[2]?.toLowerCase();
+        if (!m || args.length > 3 || (seq && !seqOk(seq))) {
+          say(usage); return true;
+        }
+        const lo = Number(m[1]), hi = Number(m[2]);
+        if (!Number.isSafeInteger(lo) || !Number.isSafeInteger(hi) ||
+            lo > hi || hi - lo > 1000000000) {
+          say(`Invalid range '${args[1]}' — use <min>..<max> with min ≤ max`);
+          return true;
+        }
+        let r;
+        if (seq) {
+          let s = state.randomSeqs[seq] ?? hash(seq);
+          s = (s + 0x6D2B79F5) >>> 0;
+          state.randomSeqs[seq] = s;
+          let t = s;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          r = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        } else r = Math.random();
+        const result = lo + Math.floor(r * (hi - lo + 1));
+        if (sub === 'roll') {
+          const msg = `🎲 Rolled ${result} (${lo}..${hi})`;
+          if (!state.hooks.sendChat?.(msg)) say(msg);
+        } else {
+          say(`Random value from ${lo}..${hi}: ${result}` +
+            (seq ? ` (${seq})` : ''));
+        }
+        return true;
+      }
+      if (sub === 'reset') {
+        const seq = (args[1] || '').toLowerCase();
+        const seed = args[2];
+        if ((!seqOk(seq) && seq !== '*') || args.length > 5 ||
+            (seed !== undefined && !/^-?\d+$/.test(seed)) ||
+            !args.slice(3).every((f) =>
+              ['true', 'false'].includes(f.toLowerCase()))) {
+          say(usage); return true;
+        }
+        if (seq === '*') {
+          state.randomSeqs = {};
+          say('Reset all random sequences');
+        } else if (seed !== undefined) {
+          state.randomSeqs[seq] =
+            (hash(seq) ^ (Number(seed) >>> 0)) >>> 0;
+          say(`Reset random sequence ${seq} with seed ${seed}`);
+        } else {
+          delete state.randomSeqs[seq];
+          say(`Reset random sequence ${seq}`);
+        }
+        return true;
+      }
+      say(usage);
+      return true;
+    }
+    case 'bossbar': {
+      // 513 (probe513): unknown command, and no bossbar UI
+      // existed. Real now: add/list/get/set/remove with a
+      // top-centre bar; players picks the viewers (remote
+      // viewers get a validated bossbar effect).
+      const usage = 'Usage: /bossbar add <id> <name> · list · ' +
+        'get <id> value|max|name|players|visible|color|style · ' +
+        'set <id> value|max|name|color|style|visible|players … · ' +
+        'remove <id>';
+      const sub = (args[0] || '').toLowerCase();
+      const parseName = (toks) => {
+        const raw = toks.join(' ').trim();
+        if (raw.startsWith('{')) {
+          try {
+            const j = JSON.parse(raw);
+            const text = typeof j.text === 'string' ? j.text
+              : Array.isArray(j.extra)
+                ? j.extra.map((e) => e.text || '').join('') : '';
+            return text.slice(0, 120) || null;
+          } catch { return null; }
+        }
+        return raw.replace(/^"(.*)"$/, '$1').slice(0, 120) || null;
+      };
+      if (sub === 'list' && args.length === 1) {
+        const ids = Object.keys(state.bossbars);
+        say(ids.length
+          ? `Bossbars (${ids.length}): ${ids.join(', ')}`
+          : 'No bossbars — /bossbar add <id> <name>');
+        return true;
+      }
+      if (sub === 'add') {
+        const id = bossbarId(args[1]);
+        const name = args[2] ? parseName(args.slice(2)) : null;
+        if (!id || !name) { say(usage); return true; }
+        if (state.bossbars[id]) {
+          say(`Bossbar '${id}' already exists`); return true;
+        }
+        state.bossbars[id] = cleanBossbar({ id, name, value: 0,
+          max: 100, color: 'pink', style: 'progress',
+          visible: true, viewers: [], viewerNames: [],
+          mine: true });
+        persistBossbars(); renderBossbars();
+        say(`Created bossbar '${id}' (${name}) — ` +
+          `/bossbar set ${id} players @a to show it`);
+        return true;
+      }
+      const id = bossbarId(args[1]);
+      const bar = id ? cleanBossbar(state.bossbars[id]) : null;
+      if (!['get', 'set', 'remove'].includes(sub) || !id) {
+        say(usage); return true;
+      }
+      if (!bar) {
+        say(`No bossbar with id '${args[1]}' — /bossbar list`);
+        return true;
+      }
+      if (sub === 'remove') {
+        if (args.length !== 2) { say(usage); return true; }
+        for (const viewer of bar.viewers)
+          if (viewer !== '@self')
+            state.hooks.sendCommandEffect?.(viewer, 'bossbar',
+              { remove: id });
+        delete state.bossbars[id];
+        persistBossbars(); renderBossbars();
+        say(`Removed bossbar '${id}'`);
+        return true;
+      }
+      const field = (args[2] || '').toLowerCase();
+      if (sub === 'get') {
+        if (args.length !== 3) { say(usage); return true; }
+        const shown = { value: bar.value, max: bar.max,
+          name: bar.name, color: bar.color, style: bar.style,
+          visible: bar.visible,
+          players: bar.viewerNames.join(', ') || '(none)' }[field];
+        if (shown === undefined) { say(usage); return true; }
+        say(`Bossbar '${id}' ${field}: ${shown}`);
+        return true;
+      }
+      // set
+      const prevViewers = [...bar.viewers];
+      if (field === 'value' || field === 'max') {
+        if (args.length !== 4 || !/^\d+$/.test(args[3]) ||
+            (field === 'max' && Number(args[3]) < 1) ||
+            Number(args[3]) > 1000000) { say(usage); return true; }
+        bar[field] = Number(args[3]);
+      } else if (field === 'name') {
+        const name = args[3] ? parseName(args.slice(3)) : null;
+        if (!name) { say(usage); return true; }
+        bar.name = name;
+      } else if (field === 'color') {
+        const colour = (args[3] || '').toLowerCase();
+        if (args.length !== 4 ||
+            !Object.hasOwn(BOSSBAR_COLOURS, colour)) {
+          say(`Usage: /bossbar set ${id} color ` +
+            Object.keys(BOSSBAR_COLOURS).join('|'));
+          return true;
+        }
+        bar.color = colour;
+      } else if (field === 'style') {
+        const style = (args[3] || '').toLowerCase();
+        if (args.length !== 4 || !BOSSBAR_STYLES.includes(style)) {
+          say(`Usage: /bossbar set ${id} style ` +
+            BOSSBAR_STYLES.join('|'));
+          return true;
+        }
+        bar.style = style;
+      } else if (field === 'visible') {
+        if (args.length !== 4 ||
+            !['true', 'false'].includes(
+              (args[3] || '').toLowerCase())) {
+          say(usage); return true;
+        }
+        bar.visible = args[3].toLowerCase() === 'true';
+      } else if (field === 'players') {
+        const viewers = [], names = [];
+        for (const tok of args.slice(3)) {
+          const list = resolveTargets(tok);
+          if (!list.length) { say(matchFail(tok)); return true; }
+          for (const t of list) {
+            const viewer = t.self ? '@self' : t.id;
+            if (!viewers.includes(viewer)) {
+              viewers.push(viewer); names.push(t.username);
+            }
+          }
+        }
+        bar.viewers = viewers; bar.viewerNames = names;
+      } else { say(usage); return true; }
+      state.bossbars[id] = bar;
+      persistBossbars(); renderBossbars();
+      // Dropped remote viewers get a removal; current ones the
+      // updated bar.
+      for (const viewer of prevViewers)
+        if (viewer !== '@self' && !bar.viewers.includes(viewer))
+          state.hooks.sendCommandEffect?.(viewer, 'bossbar',
+            { remove: id });
+      sendBossbar(bar);
+      say(field === 'players'
+        ? `Bossbar '${id}' players: ` +
+          (bar.viewerNames.join(', ') || '(none)')
+        : `Bossbar '${id}' ${field} set to ${bar[field]}`);
+      return true;
+    }
+    case 'defaultgamemode': {
+      // 513 (probe513): unknown command. A synced world setting
+      // now; the shell applies it to a save with no gamemode of
+      // its own (new player) and never to current players.
+      const mode = (args[0] || '').toLowerCase();
+      if (!['survival', 'creative', 'adventure', 'spectator']
+          .includes(mode) || args.length > 1) {
+        say('Usage: /defaultgamemode survival|creative|' +
+          `adventure|spectator (current: ${state.defaultGamemode})`);
+        return true;
+      }
+      state.defaultGamemode = mode;
+      broadcastWorldSettings();
+      say(`Default game mode set to ${mode} ` +
+        '(new players; current players unchanged)');
+      return true;
+    }
+    case 'place': {
+      // 513 (probe513): unknown command. feature oak grows a
+      // real tree through setBlocks (broadcast like /fill);
+      // structure/jigsaw/template have no store to place from.
+      const usage = 'Usage: /place feature <feature> [x y z] · ' +
+        '/place structure|jigsaw|template …';
+      const sub = (args[0] || '').toLowerCase();
+      if (['structure', 'jigsaw', 'template'].includes(sub)) {
+        if (!args[1] || (sub === 'jigsaw' && args.length < 4)) {
+          say(usage); return true;
+        }
+        say(`/place ${sub} is not supported — Voxemere has no ` +
+          'structures, jigsaw pools or templates to place; ' +
+          '/place feature oak grows a tree');
+        return true;
+      }
+      if (sub !== 'feature' || !args[1] ||
+          ![2, 5].includes(args.length)) { say(usage); return true; }
+      const feature = args[1].toLowerCase()
+        .replace(/^minecraft:/, '');
+      if (feature !== 'oak') {
+        say(`Unknown feature '${args[1]}' — Voxemere can place: oak`);
+        return true;
+      }
+      const me = state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
+      const coord = (tok, base) => tok === undefined ? base
+        : tok === '~' ? base
+        : tok.startsWith('~') && Number.isFinite(Number(tok.slice(1)))
+          ? base + Number(tok.slice(1)) : Number(tok);
+      const [x, y, z] = [coord(args[2], me.x), coord(args[3], me.y),
+        coord(args[4], me.z)].map(Math.floor);
+      if (![x, y, z].every(Number.isFinite) ||
+          !blockInBounds(x, y, z) || y + 5 >= 48) {
+        say('That position is outside the world (build height 0-47)');
+        return true;
+      }
+      const cells = new Map();
+      const put = (cx, cy, cz, b) =>
+        cells.set(`${cx},${cy},${cz}`, [cx, cy, cz, b]);
+      for (let dy = 2; dy <= 3; dy++)
+        for (let dx = -2; dx <= 2; dx++)
+          for (let dz = -2; dz <= 2; dz++) {
+            if (Math.abs(dx) === 2 && Math.abs(dz) === 2 &&
+                (dx + dz + dy) % 2 === 0) continue; // ragged corners
+            put(x + dx, y + dy, z + dz, 6); // leaves
+          }
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dz = -1; dz <= 1; dz++)
+          if (Math.abs(dx) + Math.abs(dz) < 2 || dx === dz)
+            put(x + dx, y + 4, z + dz, 6);
+      put(x, y + 5, z, 6);
+      for (let dy = 0; dy <= 3; dy++) put(x, y + dy, z, 4); // trunk wins
+      const get = window.VoxWorld?.getBlock;
+      if (get) {
+        for (let dy = 0; dy <= 3; dy++) {
+          const prev = get(x, y + dy, z) || 0;
+          if (prev !== 0 && prev !== 6) {
+            say(`Could not place oak at ${x}, ${y}, ${z} — blocked`);
+            return true;
+          }
+        }
+        // Leaves only fill air/leaves, never eat a build.
+        for (const [key, cell] of cells)
+          if (cell[3] === 6) {
+            const prev = get(cell[0], cell[1], cell[2]) || 0;
+            if (prev !== 0 && prev !== 6) cells.delete(key);
+          }
+      }
+      const res = window.VoxWorld?.setBlocks?.([...cells.values()]);
+      say(res?.ok
+        ? `Placed oak feature at ${x}, ${y}, ${z} (${res.count} blocks)`
+        : 'Could not place oak there — world not ready');
+      return true;
+    }
+    case 'tick': {
+      // 513 (probe513): unknown command. There is no server tick
+      // loop to rate/freeze/step — the game runs in real time on
+      // your device — so query says that and the rest refuse.
+      const usage = 'Usage: /tick query · /tick rate <1-10000> · ' +
+        '/tick freeze|unfreeze · /tick step [ticks] · ' +
+        '/tick sprint <ticks>';
+      const sub = (args[0] || '').toLowerCase();
+      const intArg = (tok) => /^\d+$/.test(tok || '') &&
+        Number(tok) >= 1 && Number(tok) <= 100000;
+      if (sub === 'query' && args.length === 1) {
+        say('Tick: Voxemere runs in real time on your device — ' +
+          'there is no server tick rate to query ' +
+          '(Minecraft targets 20 TPS)');
+        return true;
+      }
+      const wellFormed =
+        (sub === 'rate' && args.length === 2 &&
+          intArg(args[1]) && Number(args[1]) <= 10000) ||
+        (['freeze', 'unfreeze'].includes(sub) &&
+          args.length === 1) ||
+        (sub === 'step' && args.length <= 2 &&
+          (args.length === 1 || intArg(args[1]))) ||
+        (sub === 'sprint' && args.length === 2 && intArg(args[1]));
+      if (!wellFormed) { say(usage); return true; }
+      say(`/tick ${sub} is not supported — there is no server ` +
+        'tick loop to control; the game runs in real time');
+      return true;
+    }
+    case 'tellraw': {
+      // 513 (probe513): unknown command. JSON text/extra
+      // components display for real, to the target only.
+      const usage = 'Usage: /tellraw <target> {"text":"…"}';
+      if (!args[0] || !args[1]) { say(usage); return true; }
+      let text = '';
+      try {
+        const walk = (node) => {
+          if (typeof node === 'string') return node;
+          if (!node || typeof node !== 'object') return '';
+          return (typeof node.text === 'string' ? node.text : '') +
+            (Array.isArray(node.extra)
+              ? node.extra.map(walk).join('') : '');
+        };
+        text = walk(JSON.parse(args.slice(1).join(' ')))
+          .slice(0, 240);
+      } catch { /* usage below */ }
+      if (!text) {
+        say(`${usage} — needs a JSON text component`);
+        return true;
+      }
+      const target = resolveTarget(args[0]);
+      if (!target) { say(matchFail(args[0])); return true; }
+      const result = applyToTarget(target, () => say(text),
+        'tellraw', { text });
+      if (result.remoteSent || result.remoteFailed)
+        reportTarget(say, target, result, text,
+          `Sent tellraw to ${target.username}: ${text}`);
+      return true;
+    }
+    case 'banlist':
+    case 'ban-ip':
+    case 'pardon-ip': {
+      // 513: unknown commands; same no-op-model truth as /ban.
+      const c = cmd.toLowerCase();
+      const usage = c === 'banlist'
+        ? 'Usage: /banlist [ips|players]'
+        : `Usage: /${c} <player|ip>${c === 'ban-ip' ? ' [reason]' : ''}`;
+      if ((c === 'banlist' &&
+            (args.length > 1 ||
+             (args[0] && !['ips', 'players'].includes(
+               args[0].toLowerCase())))) ||
+          (c !== 'banlist' && !args[0]) ||
+          (c === 'pardon-ip' && args.length > 1)) {
+        say(usage); return true;
+      }
+      say(`/${c} is not supported — Voxemere has no ` +
+        'permission/op model, so nobody can ban anyone');
+      return true;
+    }
+    case 'setidletimeout':
+    case 'publish':
+    case 'reload':
+    case 'perf':
+    case 'jfr':
+    case 'debug':
+    case 'return':
+    case 'dialog':
+    case 'structure':
+    case 'testfor': {
+      // 513 (probe513): unknown commands. Well-formed forms
+      // refuse with the actual reason; malformed get usage.
+      const c = cmd.toLowerCase();
+      const forms = {
+        setidletimeout: [/^\d+$/, 1, 1,
+          'Usage: /setidletimeout <minutes>',
+          'there is no server to kick idle players from'],
+        publish: [/^\d+$/, 0, 1, 'Usage: /publish [port]',
+          'the world is already shared — send the page link'],
+        reload: [null, 0, 0, 'Usage: /reload',
+          'there are no datapacks to reload'],
+        perf: [/^(start|stop)$/, 1, 1, 'Usage: /perf start|stop',
+          'there is no profiler — the FPS meter is in settings'],
+        jfr: [/^(start|stop)$/, 1, 1, 'Usage: /jfr start|stop',
+          'there is no Java profiler in a browser game'],
+        debug: [/^(start|stop|function)$/, 1, 2,
+          'Usage: /debug start|stop',
+          'there is no debug output — the FPS meter is in settings'],
+        return: [/^-?\d+$/, 0, 1, 'Usage: /return [value]',
+          'it only works inside a function, and there are none'],
+        dialog: [/^(show|clear)$/, 2, 3,
+          'Usage: /dialog show|clear <target> [dialog]',
+          'there are no dialogs'],
+        structure: [null, 0, 99, 'Usage: /place template <id>',
+          'it is not a Java command — /place feature oak ' +
+          'grows a tree'],
+        testfor: [null, 1, 99, 'Usage: /execute if entity <target>',
+          'it was removed from Minecraft — use /execute if entity'],
+      }[c];
+      const [argRe, min, max, usage, why] = forms;
+      if (args.length < min || args.length > max ||
+          (argRe && args[0] &&
+           !argRe.test(args[0].toLowerCase()))) {
+        say(usage); return true;
+      }
+      say(`/${c} is not supported — ${why}; nothing changed`);
+      return true;
+    }
     default:
       say(`Unknown command: /${cmd} — try /help`);
       return true;
@@ -4170,6 +4747,7 @@ export function initVoxGame(hooks = {}) {
   // (it double-counted spawn falls). Void is handled by onVoidRespawn.
   setInterval(effectTick, 250);
   setInterval(renderScoreboard, 1000); // sidebar follows remote scores
+  setInterval(renderBossbars, 1000); // 513: menu-open hide/show
   { // Restore world time/weather (0.0.0.128): anchored, not epoch-now.
     if (state.timeAnchor) {
       const f = state.gamerules.doDaylightCycle
@@ -4195,6 +4773,9 @@ export function initVoxGame(hooks = {}) {
     lastDeathLocation, setLastDeathLocation,
     recordMobKill, scoreboardInfo, teamColour, displayObjective, objectiveScore,
     difficulty: () => state.difficulty, gamerule: (k) => state.gamerules[k],
+    defaultGamemode: () => state.defaultGamemode, // 513
+    bossbars: () => Object.values(state.bossbars)
+      .map((b) => cleanBossbar(b)).filter(Boolean),
     worldSettings, applyWorldSettings, syncWorldSettings: broadcastWorldSettings,
     // 154 shell resetworld called this but it never existed — the
     // old worldspawn stayed in memory after a reset.
@@ -4288,6 +4869,25 @@ export const COMMANDS = [
   ['op', '/op <player>', 'Op (not supported — no op model)'],
   ['deop', '/deop <player>', 'Deop (not supported — no op model)'],
   ['whitelist', '/whitelist list|add|remove|on|off [player]', 'Whitelist (not supported — no op model)'],
+  ['random', '/random value|roll <min>..<max> [sequence] · /random reset <sequence|*> [seed]', 'Draw a random number (roll broadcasts)'], // 513
+  ['bossbar', '/bossbar add <id> <name> · list · get|set|remove <id> …', 'Boss bars (value/max/color/style/players)'],
+  ['defaultgamemode', '/defaultgamemode survival|creative|adventure|spectator', 'Game mode for new players'],
+  ['place', '/place feature oak [x y z]', 'Place a feature (oak tree)'],
+  ['tick', '/tick query', 'Tick rate (real-time — no server tick)'],
+  ['tellraw', '/tellraw <target> {"text":"…"}', 'Show a JSON text message'],
+  ['banlist', '/banlist [ips|players]', 'Ban list (not supported — no op model)'],
+  ['ban-ip', '/ban-ip <player|ip> [reason]', 'Ban IP (not supported — no op model)'],
+  ['pardon-ip', '/pardon-ip <ip>', 'Pardon IP (not supported — no op model)'],
+  ['setidletimeout', '/setidletimeout <minutes>', 'Idle timeout (not supported — no server)'],
+  ['publish', '/publish [port]', 'Publish world (already shared by link)'],
+  ['reload', '/reload', 'Reload datapacks (not supported — none)'],
+  ['perf', '/perf start|stop', 'Profiler (not supported)'],
+  ['jfr', '/jfr start|stop', 'Profiler (not supported)'],
+  ['debug', '/debug start|stop', 'Debug output (not supported)'],
+  ['return', '/return [value]', 'Return from function (not supported — none)'],
+  ['dialog', '/dialog show|clear <target> [dialog]', 'Dialogs (not supported)'],
+  ['structure', '/structure', 'Not a Java command — see /place'],
+  ['testfor', '/testfor <target>', 'Removed — use /execute if entity'],
   ['version', '/version', 'Show Voxemere version']
 ].map(([name, usage, description]) => ({ name, usage, description }));
 
