@@ -1,3 +1,31 @@
+## 0.0.0.458 — quality overhaul CCXCIII: narrow-screenshot-refresh truth
+
+- Probe-confirmed on 456
+  (probe457): the manifest
+  narrow screenshot
+  (`screenshot-narrow.png`,
+  540x960) still showed the
+  0.0.0.366 menu with its
+  version number visible — 90
+  versions stale in install UI
+  — while the current portrait
+  menu shows the current
+  version and the open Account
+  & avatar panel.
+- Recaptured at 0.0.0.458 at
+  the same 540x960; the
+  manifest label (Play solo,
+  Play as guest (multiplayer)
+  and Settings over the block
+  world) still matches the
+  buttons shown, so the
+  manifest itself is unchanged.
+- No Jade files touched
+  (screenshot-narrow.png plus
+  the usual version anchors in
+  index.html/README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.457 — quality overhaul CCXCII: readme-changelog-pointer truth
 
 - Probe-confirmed on 456
