@@ -1,3 +1,86 @@
+## 0.0.0.513 — quality overhaul CCCXLVIII: command forms VII
+
+- Probe-confirmed on 512
+  (probe513: guest alive
+  plus injected Spammy/Goldy
+  remotes at 390x844, real
+  submits, zero page
+  errors): /tick, /random,
+  /place, /bossbar,
+  /defaultgamemode,
+  /tellraw, /banlist,
+  /ban-ip, /pardon-ip,
+  /setidletimeout, /publish,
+  /reload, /perf, /jfr,
+  /debug, /return, /dialog,
+  /structure and /testfor
+  were all unknown
+  commands.
+- /random is real:
+  value|roll <min>..<max>
+  draws uniformly (roll
+  broadcasts to everyone,
+  value is yours alone), a
+  named sequence is a seeded
+  PRNG that advances, and
+  reset <sequence|*> [seed]
+  reseeds it — same seed,
+  same sequence. Reversed or
+  malformed ranges refuse.
+- /bossbar is real:
+  add/list/get/set/remove
+  with a top-centre bar
+  (name, value/max, colour,
+  progress/notched style,
+  visible, players).
+  Viewers are picked by
+  selector; remote viewers
+  get a validated bossbar
+  effect and a removal when
+  dropped. Bars you create
+  persist on your device;
+  a peer cannot overwrite
+  or remove your bar.
+- /defaultgamemode sets a
+  synced world setting; the
+  shell applies it only to a
+  save with no gamemode of
+  its own (a new player),
+  never to current players.
+  The bare form shows the
+  current default.
+- /place feature oak [x y z]
+  grows a real tree through
+  the broadcast block path
+  (trunk cell must be clear,
+  leaves never eat a build);
+  unknown features refuse
+  with the supported list,
+  and structure/jigsaw/
+  template refuse honestly —
+  there is no structure or
+  template store.
+- /tellraw <target> shows a
+  JSON text/extra component
+  to that target only;
+  non-JSON refuses with
+  usage.
+- /tick query says the game
+  runs in real time with no
+  server tick rate; rate/
+  freeze/unfreeze/step/
+  sprint and the legacy/
+  server set above refuse
+  honestly when well-formed
+  (no op model, no server,
+  no datapacks, no profiler,
+  no dialogs, /testfor
+  points at /execute if
+  entity) and get usage
+  when malformed.
+  Autocomplete and /help
+  cover all of them.
+
 ## 0.0.0.512 — quality overhaul CCCXLVII: command forms VI
 
 - Probe-confirmed on 511
