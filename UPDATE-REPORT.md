@@ -1,3 +1,27 @@
+## 0.0.0.417 — quality overhaul CCLII: not-found-copyright truth
+
+- Probe-confirmed on 414 (probe415):
+  416 declared the `copyright` meta
+  on `index.html`, and the branded
+  404 page matches it on author,
+  keywords, app names, capable metas,
+  tile, manifest, icons,
+  format-detection, theme split,
+  cache trio and the full og/twitter
+  share set (385-415), but no
+  `copyright` meta shipped there, so
+  reader modes and citation tools on
+  a mistyped URL found no rights
+  holder.
+- The same meta ships on `404.html`
+  now, matching `index.html` and its
+  own author meta exactly. The page
+  stays `noindex` with no version
+  number.
+- No Jade files touched (404.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.416 — quality overhaul CCLI: copyright truth
 
 - Probe-confirmed on 414 (probe415):
