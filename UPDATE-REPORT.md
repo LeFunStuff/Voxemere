@@ -1,3 +1,16 @@
+## 0.0.0.310 — quality overhaul CXLV: zoom truth
+
+- Probe-confirmed on 309 (844x390 touch): every
+  text-entry field sat under 16px — auth fields 14px,
+  chat 13-15px, inventory search 14px, texture-pack
+  select 13.5px, accessory select 11px in short
+  landscape — so iOS Safari auto-zooms the whole page
+  on focus and shoves the game layout sideways
+  mid-login or mid-chat. Text fields and selects are
+  16px now; pinch zoom the player asks for still
+  works (295).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.309 — quality overhaul CXLIV: target truth
 
 - Probe-confirmed on 308 (844x390 touch): the claimed
