@@ -1,3 +1,12 @@
+## 0.0.0.340 — quality overhaul CLXXV: icon-sizes truth
+
+- Probe-confirmed on 338: the SVG favicon (typed
+  in 332) declared no `sizes` while the PNG
+  fallback declared `192x192`, so icon selection
+  had no signal the SVG scales to any size.
+  `sizes="any"` now, the scalable value.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.339 — quality overhaul CLXXIV: manifest-theme truth
 
 - Probe-confirmed on 338: page `theme-color` split
