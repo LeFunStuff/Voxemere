@@ -686,12 +686,15 @@ function biomeAt(x, z) {
 }
 // 148 volcanic fields: surface lava pools in low hot areas.
 function lavaPoolAt(x, z, h) {
-  if (h > 15 || h < 10 || Math.hypot(x, z) < 30) return false;
-  return fbm(x * 0.03 + 1200, z * 0.03 - 1200, 2, 73) > 0.80;
+  if (h > 16 || h < 13 || Math.hypot(x, z) < 30) return false; // 541 land only, not seabed
+  return fbm(x * 0.03 + 1200, z * 0.03 - 1200, 2, 73) > 0.84; // 541 smaller pools, less blob
 }
 function surfaceBlock(x, z, h) {
   if (Math.hypot(x, z) < 14) return 1; // grass spawn clearing
   if (lavaPoolAt(x, z, h)) return 20; // lava pool surface
+  // 541 stone rim around pools so lava sits in terrain, not on it
+  if (lavaPoolAt(x + 1, z, h) || lavaPoolAt(x - 1, z, h) ||
+      lavaPoolAt(x, z + 1, h) || lavaPoolAt(x, z - 1, h)) return 3;
   if (h < SEA_LEVEL) // seabed: sand with gravel patches
     return fbm(x * 0.08 + 500, z * 0.08 - 500, 2, 37) > 0.68 ? 14 : 7;
   if (h <= 13) return 7;  // sand shores
@@ -4320,7 +4323,8 @@ export function createWorld(opts = {}) {
       // 528 match surfaceBlock grade (522 snow line): stale 33/38
       // thresholds made distant hills a grey/white checkerboard
       // where real terrain is green. 130 = rocky-snow blend.
-      const surf = h < SEA_LEVEL ? 7 : h <= 13 ? 7 : h >= 52 ? 130
+      const surf = lavaPoolAt(x, z, h) ? 20 // 541 distant lava no longer pops in
+        : h < SEA_LEVEL ? 7 : h <= 13 ? 7 : h >= 52 ? 130
         : h >= 44 ? 13 : 1;
       return { h, surf, biome: surf === 1 ? biomeAt(x, z) : 'plains' }; },
     renderDistanceValue: () => renderDistance,
