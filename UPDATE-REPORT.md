@@ -1,3 +1,21 @@
+## 0.0.0.440 — quality overhaul CCLXXV: not-found-abstract truth
+
+- Probe-confirmed on 438 (probe439):
+  439 declared the `abstract` meta
+  on index.html and 404.html
+  matched it on every other meta
+  key, but no abstract shipped
+  there, so catalogue and reader
+  tools on a mistyped URL found no
+  summary.
+- The 404 page's own description
+  text ships as its abstract now,
+  still no version number there.
+- No Jade files touched (404.html
+  plus the usual version anchors
+  in index.html/README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.439 — quality overhaul CCLXXIV: abstract truth
 
 - Probe-confirmed on 438 (probe439):
