@@ -1,3 +1,18 @@
+## 0.0.0.300 — quality overhaul CXXXV: hotbar toolbar keyboard truth
+
+- Probe-confirmed on 299: the hotbar claimed
+  `role="toolbar"` (277) but every slot was
+  `tabindex="-1"` — no toolbar tab stop at all — and
+  ArrowRight/End on a focused slot, or ArrowLeft on
+  Open inventory, did nothing. The selected slot is
+  the roving tab stop now (following 1–9/tap/wheel
+  selection), Left/Right/Up/Down/Home/End move focus
+  through the slots and Open inventory with wrap, and
+  Enter/Space still selects. The inventory hotbar and
+  armour labels sat on role-less divs and were ignored;
+  they are labelled groups now. Visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.299 — quality overhaul CXXXIV: heading truth
 
 - Probe-confirmed on 298: the only `h1` was the HUD
