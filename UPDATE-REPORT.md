@@ -1,3 +1,101 @@
+## 0.0.0.508 — quality overhaul CCCXLIII: command forms II
+
+- Probe-confirmed on 507
+  (probe508: guest plus
+  injected Spammy/Goldy
+  remotes at 390x844; real
+  submits for tp, fill,
+  setblock, clone, effect,
+  time, weather, give and
+  selectors): /tp rotation
+  was silently ignored in
+  the target form and the
+  bare form said "No player
+  matches ~". Rotation works
+  now in both forms, in
+  Minecraft degrees with ~
+  relative facing, locally
+  and over the wire.
+- /fill replace <filter> hit
+  the usage wall; setblock
+  keep overwrote anyway;
+  clone masked / replace
+  move / bogus all did a
+  plain replace clone. Fill
+  modes (destroy, hollow,
+  keep, outline, replace
+  with filter), setblock
+  modes and clone modes
+  (replace, masked, filtered,
+  force, move, normal) work
+  now; overlapping clones
+  need force, move clears
+  the source, bogus modes
+  refuse. Destroy drops are
+  not simulated and the
+  feedback says so.
+- /effect clear <target>
+  <effect> cleared every
+  effect, even for a bogus
+  name; infinite duration
+  was refused. Clear-one,
+  infinite and hideParticles
+  work now; bogus names and
+  extra words refuse.
+- /time query day, gametime
+  and bogus all reported
+  daytime. Day count and
+  gametime are not tracked
+  and now say so instead of
+  answering a different
+  question. Extra words on
+  time set/add refuse.
+- /give dropped NBT and
+  extra words silently,
+  giving a plain item for a
+  named-item command; those
+  refuse as unsupported now.
+  /weather extra words
+  refuse, a clear duration
+  refuses instead of being
+  ignored, and rain/thunder
+  feedback states the
+  duration. Selector spot
+  checks (distance, sort +
+  limit, type negation,
+  unknown argument, limit=0,
+  name negation) were clean.
+- Jade files touched, covered:
+  js/game.js (tp/fill/
+  setblock/clone/effect/time/
+  weather/give) and the
+  index.html shell (teleport
+  rotation, fill modes,
+  autocomplete), plus the
+  usual version anchors.
+  Headless cmd508 ALL PASS
+  at 390x844 (rotation local,
+  relative and in the remote
+  payload; fill replace/keep/
+  hollow/outline; setblock
+  keep; clone masked/
+  filtered/overlap/move;
+  effect clear-one/infinite;
+  time/weather/give refusal
+  truth; selector furthest;
+  guest join; zero page
+  errors). Caveats: headless
+  SwiftShader/fake Supabase
+  only; old clients ignore
+  tp rotation and effect
+  clear-one names (they clear
+  all), destroy drops not
+  simulated, day/gametime
+  still untracked, item
+  components/NBT still
+  unsupported (refused, not
+  dropped).
+
 ## 0.0.0.507 — quality overhaul CCCXLII: command truth
 
 - Probe-confirmed on 506
