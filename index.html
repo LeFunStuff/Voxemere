@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Voxemere">
-<title>Voxemere 0.0.0.313</title>
+<title>Voxemere 0.0.0.314</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1949,7 +1949,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.313</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.314</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · 1–9 hotbar · V camera · F swap hands · Q drop · hold C zoom · Enter/T chat (/ command) · H help</div>
@@ -2033,7 +2033,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.313</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.314</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2131,7 +2131,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.313</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.314</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2179,7 +2179,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.313';
+<script>window.__VOX_VERSION='0.0.0.314';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2222,7 +2222,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.313';
+const VOXEMERE_VERSION = '0.0.0.314';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -22017,6 +22017,39 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
       '#locator-colour{width:48px !important;'
       +'height:46px !important}';
     document.head.appendChild(st313); }
+  // 314: wake truth — probe on 313: the Wake Lock API
+  // is available (navigator.wakeLock present) but the
+  // game never requests it, so on a phone the screen
+  // dims and locks on the OS idle timer while the
+  // player reads chat/help, watches the world, or
+  // stands still — and the lock takes the multiplayer
+  // session with it. Hold a screen wake lock while in
+  // the world and visible; release it in the menu and
+  // when hidden, re-acquire on return. Browsers
+  // without the API (or refusing it) just carry on.
+  { let wl=null, wlPending=false;
+    const wlSync=async()=>{
+      try{
+        const want=!document.body.classList.contains('menu-open')
+          && !document.hidden
+          && 'wakeLock' in navigator;
+        if(want && !wl && !wlPending){
+          wlPending=true;
+          try{ wl=await navigator.wakeLock.request('screen');
+            wl.addEventListener('release',()=>{ wl=null; });
+          }catch{ wl=null; }
+          wlPending=false;
+        }else if(!want && wl){
+          const w=wl; wl=null;
+          try{ await w.release(); }catch{}
+        }
+        window.__voxWakeLock={want,held:!!wl};
+      }catch{ /* wake lock must never break the game */ }
+    };
+    window.__voxWakeSync=wlSync;
+    setInterval(wlSync,2000);
+    document.addEventListener('visibilitychange',wlSync);
+    wlSync(); }
   window.VoxClose={toggleHelp};
 }
 </script>
