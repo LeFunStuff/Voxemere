@@ -1,3 +1,34 @@
+## 0.0.0.477 — quality overhaul CCCXII: settings-scroll truth
+
+- Probe-confirmed on 476
+  (probe477/477b/477c, portrait,
+  landscape and desktop): the
+  base menu row centres its
+  content, so in the Settings
+  column the overflow spilled
+  above the scroll origin —
+  the "Settings" title and
+  Back sat above the panel
+  (Back top 11 vs panel 59 in
+  portrait, -51 vs 51 on
+  desktop) and no scrolling
+  could ever reach them. The
+  absolute close also scrolled
+  away with the rows, and the
+  panel kept its scroll
+  position on reopen, so
+  Settings reopened mid-panel
+  with keyboard focus on the
+  invisible close.
+- Start-aligned now, the
+  close sticks at the top
+  while the rows scroll under
+  it, and Settings reopens at
+  the top. No Jade files
+  touched (index.html shell
+  plus the usual version
+  anchors).
+
 ## 0.0.0.476 — quality overhaul CCCXI: anvil-enter truth
 
 - Probe-confirmed on 473
