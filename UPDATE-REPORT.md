@@ -1,3 +1,15 @@
+## 0.0.0.365 — quality overhaul CC: platform truth
+
+- Probe-confirmed on 362 (probe363): the
+  `VideoGame` JSON-LD declares `operatingSystem`
+  `Web browser` (the `SoftwareApplication`
+  field) but no `gamePlatform` shipped, the
+  `VideoGame`-specific field, so a reader asking
+  which platform the game runs on through the
+  game schema found nothing. Declared
+  `Web browser` now, matching exactly.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.364 — quality overhaul CXCIX: genre truth
 
 - Probe-confirmed on 362 (probe363): the
