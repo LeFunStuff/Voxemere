@@ -1,3 +1,8 @@
+## 0.0.0.559 — sprint landing dust
+
+Sprint/landing dust: sprinting kicked up nothing and hard landings had squash+sound but no dust, local or remote (Minecraft shows the block underfoot in both). Now a shared ground-dust helper samples the solid block under the feet and emits low, slow, short-lived particles of that block: local sprint (throttled, grounded/dry only), local hard landing scaled by fall distance, and remote sprint/landing (visible and within 32 blocks, landing from the airborne-to-grounded transition with the last airborne velY). Existing burst cap bounds the cost. index.html shell only, no Jade files covered.
+cmd559 ALL PASS, guest join, zero errors, screenshots portrait+landscape eyeballed. Caveat headless proxy with a simulated remote player, no phone/FPS/two-client claim; Azure phone verdict pending (incl. 534 LOD), Jade late-join/reset still held, explosion-cap/op-model still Azure/Gold decisions.
+
 ## 0.0.0.558 — baby nameplate
 
 Baby nameplate fix: a named baby's plate is a child of the 0.5-scaled baby group — its height was compensated but its scale was not, so it rendered half-size and floated at adult height; and grow-up (owned or remote) never reapplied the plate, leaving it floating a block too high on the adult. Plate scale/height now undo the baby scale (full-size, just above the baby's head), grow-up and remote baby toggles reapply it, and mob plates hide past 40 blocks like player plates instead of showing to 64. index.html shell only, no Jade files covered.
