@@ -1,3 +1,19 @@
+## 0.0.0.429 — quality overhaul CCLXIV: ld-available-language truth
+
+- Probe-confirmed on 428 (probe429):
+  the VideoGame JSON-LD declares
+  `inLanguage` en-GB, but no
+  `availableLanguage`, so a
+  structured-data reader asking
+  which languages the game is
+  available in found nothing
+  beside it.
+- `availableLanguage` ships now,
+  matching `inLanguage` exactly.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.428 — quality overhaul CCLXIII: not-found-tile-navbutton truth
 
 - Probe-confirmed on 424 (probe425):
