@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.285</title>
+<title>Voxemere 0.0.0.286</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,7 +1905,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.285</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.286</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · 1–9 hotbar · V camera · F swap hands · Q drop · hold C zoom · Enter/T chat (/ command) · H help</div>
@@ -1913,8 +1913,8 @@ window.VoxLoading = (() => {
 <div id="action-bar" aria-live="polite"></div><div id="damage-dir" aria-hidden="true"></div>
 <div class="hud" id="hotbar" role="toolbar" aria-label="Hotbar"></div>
 <div id="offhand-hud" class="empty" role="button" tabindex="0" aria-label="Offhand slot — press and hold to block with a shield, tap to swap hands" title="Offhand (F swaps hands; hold to block with shield; torches/blocks/food in the offhand are used with right-click when your main hand has no use)"></div>
-<div id="vox-dial" aria-hidden="true"><div class="dial-face"><div class="dial-needle"></div><div class="dial-pin"></div></div><div class="dial-label"></div></div>
-<div id="vox-map" aria-hidden="true"><canvas width="128" height="128"></canvas><div class="map-label"></div></div>
+<div id="vox-dial" role="img" aria-label="Compass"><div class="dial-face" aria-hidden="true"><div class="dial-needle"></div><div class="dial-pin"></div></div><div class="dial-label" aria-hidden="true"></div></div>
+<div id="vox-map" role="img" aria-label="Held map"><canvas width="128" height="128" aria-hidden="true"></canvas><div class="map-label" aria-hidden="true"></div></div>
 <div id="game-ui-root"></div>
 <button id="fullscreen-btn" type="button" title="Enter fullscreen" aria-label="Enter fullscreen" aria-pressed="false">⛶</button>
 <button id="ingame-settings-btn" type="button" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false">⚙</button>
@@ -1922,7 +1922,7 @@ window.VoxLoading = (() => {
 <button id="help-btn" type="button" title="Help (H)" aria-label="Help" aria-haspopup="dialog" aria-expanded="false">?</button>
 <div id="crack-bar" role="progressbar" aria-label="Mining progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="crack-fill" aria-hidden="true"></div></div>
 <div id="viewmodel" aria-hidden="true"><div id="vm-arm"></div></div><div id="drag-ghost" aria-hidden="true"></div>
-<div id="locator-bar" aria-hidden="true"><span class="loc-centre"></span></div>
+<div id="locator-bar" role="img" aria-label="Player locator"><span class="loc-centre" aria-hidden="true"></span></div>
 <div id="fps-meter" class="hidden" aria-hidden="true"></div>
 <div id="xp-wrap"><div id="xp-level" aria-hidden="true">0</div><div id="xp-bar" role="progressbar" aria-label="Experience" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" aria-valuetext="Level 0, 0 of 20 XP to next level"><div id="xp-fill"></div></div></div>
 <div id="update-banner" class="hidden"><button id="update-reload" type="button" style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0">Update available — tap to reload</button><button class="vox-close" id="update-close" type="button" aria-label="Dismiss update">✕</button></div>
@@ -1989,7 +1989,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.285</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.286</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2087,7 +2087,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.285</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.286</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2135,7 +2135,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.285';
+<script>window.__VOX_VERSION='0.0.0.286';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2178,7 +2178,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.285';
+const VOXEMERE_VERSION = '0.0.0.286';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -18999,10 +18999,19 @@ function locatorRel(yaw, dx, dz) {
   return rel;
 }
 window.VoxLocator = { rel: locatorRel };
+// 286: spoken relative direction for a locatorRel angle
+// (0 = ahead, + = right), 8-wind so AT hears where to turn.
+function relDir286(rel) {
+  const dirs = ['ahead','ahead-right','right','behind-right',
+    'behind','behind-left','left','ahead-left'];
+  const i = Math.round(rel / (Math.PI / 4));
+  return dirs[((i % 8) + 8) % 8];
+}
 function renderLocator() {
   const bar = document.getElementById('locator-bar');
   if (!bar) return;
   const pool = renderLocator.pool || (renderLocator.pool = []);
+  const spoken286 = []; // 286
   let i = 0;
   for (const remote of remotePlayers.values()) {
     const dx = remote.targetPos.x - player.pos.x;
@@ -19012,6 +19021,8 @@ function renderLocator() {
     let dot = pool[i];
     if (!dot) { dot = document.createElement('span'); dot.className = 'loc-dot'; pool[i] = dot; }
     dot.title = `${remote.username} · ${Math.round(dist)}m`;
+    dot.setAttribute('aria-hidden', 'true'); // 286: bar label speaks
+    spoken286.push(`${remote.username} ${Math.round(dist)} metres ${relDir286(rel)}`);
     dot.style.background = locatorColourFor(remote.username, remote.locatorColour); dot.style.boxShadow=`0 0 0 1px #000,0 0 6px ${dot.style.background}`;
     const clamped = Math.max(-1, Math.min(1, rel / (Math.PI * 0.75)));
     dot.style.left = `${50 + clamped * 47}%`;
@@ -19022,6 +19033,11 @@ function renderLocator() {
     i++;
   }
   for (let j = i; j < pool.length; j++) pool[j].style.display = 'none';
+  const _ll286 = spoken286.length
+    ? `Player locator: ${spoken286.join('; ')}`
+    : 'Player locator: nobody else online'; // 286
+  if (bar.getAttribute('aria-label') !== _ll286)
+    bar.setAttribute('aria-label', _ll286);
 }
 setInterval(() => { if (remotePlayers.size >= 6 && (renderLocator._n = (renderLocator._n || 0) + 1) % 2) return;
   renderLocator();
@@ -19089,12 +19105,22 @@ function renderDial() {
         ? (dist === null ? '💀 no death yet' : `💀 death ${dist}m`)
         : (dist === null ? '🧭 spawn' : `🧭 spawn ${dist}m`);
       if (label.textContent !== _lt) label.textContent = _lt; // 135
+      const _al286 = id === 204 // 286
+        ? (dist === null ? 'Recovery compass: no death yet, needle spinning'
+          : `Recovery compass: last death ${dist} metres ${relDir286(dialAngle(id))}`)
+        : (dist === null ? 'Compass: world spawn'
+          : `Compass: world spawn ${dist} metres ${relDir286(dialAngle(id))}`);
+      if (el.getAttribute('aria-label') !== _al286)
+        el.setAttribute('aria-label', _al286);
     } else {
       const t = world?.timeOfDay?.() ?? 0.25;
       const phase = t < 0.04 || t > 0.96 ? '🌅 dawn'
         : t < 0.46 ? '☀️ day' : t < 0.54 ? '🌇 dusk' : '🌙 night';
       const _lt = `🕐 ${phase}`;
       if (label.textContent !== _lt) label.textContent = _lt; // 135
+      const _al286 = `Clock: ${phase.replace(/^\S+\s/, '')}`; // 286
+      if (el.getAttribute('aria-label') !== _al286)
+        el.setAttribute('aria-label', _al286);
     }
   }
 }
@@ -19233,6 +19259,10 @@ function renderMap() {
     ? `🗺️ ${size}×${size} · ${centre.cx}, ${centre.cz}`
     : `🗺️ ${size}×${size} · ${centre.cx}, ${centre.cz} · off map`;
     if (label.textContent !== _lt) label.textContent = _lt; } // 135
+  const _ml286 = `Map: ${size} by ${size} blocks centred at ` + // 286
+    `${centre.cx}, ${centre.cz}${inside ? '' : ', you are off the map'}`;
+  if (el.getAttribute('aria-label') !== _ml286)
+    el.setAttribute('aria-label', _ml286);
   mapLastRender = { cx: centre.cx, cz: centre.cz, scale, size, inside,
     sampleMs: mapTerrainCache.ms, marker: [mx, mz] };
 }
