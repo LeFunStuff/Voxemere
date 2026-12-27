@@ -1,3 +1,23 @@
+## 0.0.0.376 — quality overhaul CCXI: readme truth
+
+- Probe-confirmed on 375 (probe376): README's
+  top section read "What's new in 0.0.0.375"
+  over the 148 ocean/world-gen text — matching
+  this report's 148 entry and sitting directly
+  above "Previously in 0.0.0.147" — because the
+  bump helper replaced every current-version
+  string in README, so the frozen heading
+  advanced each batch while 375 itself was a
+  JSON-LD field. Heading restored to 148 and
+  the bump helper now rewrites only the
+  anchored Version line, so historical version
+  mentions cannot drift again.
+- The roadmap's "Mobs, weather" box was still
+  unchecked while the same README describes
+  squid, cave hostiles and rain. Ticked.
+- No Jade files touched (README.md only, plus
+  the usual version anchors).
+
 ## 0.0.0.375 — quality overhaul CCX: ld-requirements truth
 
 - Probe-confirmed on 372 (probe373): the
