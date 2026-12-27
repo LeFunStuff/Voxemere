@@ -1,3 +1,36 @@
+## 0.0.0.488 — quality overhaul CCCXXIII: update-banner-layer truth
+
+- Probe-confirmed on 485
+  (probe486/486b): the update
+  banner sat at z-index 80
+  over the pause/player panel
+  (35), covering its title
+  and close at 844x390, while
+  help, catalogue and
+  stations already sat over
+  it. Its countdown also kept
+  ticking in the player list
+  (only the pause panel
+  paused it) and on the death
+  screen — 6s to 3s in both,
+  with a real intercepted
+  newer version.json. The
+  death screen itself was
+  clean: its card fits from
+  844x240 to 390x844 with no
+  scroll needed, left alone.
+- The banner sits under modal
+  panels and the death screen
+  now (still visible above a
+  short panel and in game),
+  and the countdown pauses in
+  the player list and while
+  dead, like chat, inventory,
+  help and stations already.
+  No Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.487 — quality overhaul CCCXXII: hint-layer truth
 
 - Probe-confirmed on 485
