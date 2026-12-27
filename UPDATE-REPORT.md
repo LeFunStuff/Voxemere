@@ -1,3 +1,14 @@
+## 0.0.0.265 — quality overhaul C: volume readouts
+
+- Probe-confirmed on 261: the FOV slider showed its
+  value (72) but Music vol and Sound vol showed nothing —
+  no way to tell 50% from 80%, or to return to a known
+  level on the other device. Both sliders now carry a
+  percentage readout like FOV, set at init and following
+  every input, including settings restore (which
+  dispatches input).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.264 — quality overhaul XCIX: hotbar slot labels
 
 - Probe-confirmed on 261: hotbar slots were unlabelled
