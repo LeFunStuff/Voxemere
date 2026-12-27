@@ -1,3 +1,20 @@
+## 0.0.0.303 — quality overhaul CXXXVIII: validation truth
+
+- Probe-confirmed on 302: empty/bad email, short
+  password and short username each set the auth status
+  text and focused the field, but no field was
+  `required`, none carried `aria-invalid`, and
+  `checkValidity()` called empty fields valid — AT
+  heard a message with no field marked wrong, and
+  nothing showed which field had failed once focus
+  moved on. The three fields are required with their
+  real minimums (username 3, password 6), the status
+  message marks its field `aria-invalid`
+  (`aria-describedby` already points at the status),
+  typing in the field clears the mark, and the
+  offending field gets a red outline.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.302 — quality overhaul CXXXVII: scroll truth
 
 - Probe-confirmed on 301: the open chat log was a flex
