@@ -1,3 +1,14 @@
+## 0.0.0.362 — quality overhaul CXCVII: free-access truth
+
+- Probe-confirmed on 359: the `VideoGame` JSON-LD
+  (354) offers price `0` and the description says
+  "no account needed", but `isAccessibleForFree`
+  was absent, so a structured-data reader
+  filtering for free content had no declared flag
+  and only a zero-price offer to infer it from.
+  Declared `true` now.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.361 — quality overhaul CXCVI: direction truth
 
 - Probe-confirmed on 359: the manifest declares
