@@ -1,3 +1,17 @@
+## 0.0.0.349 — quality overhaul CLXXXIV: launch truth
+
+- Probe-confirmed on 348: the manifest declares
+  standalone display (327) but no
+  `launch_handler`, so relaunching the installed
+  app opened a second window/instance of the
+  game instead of focusing the running one —
+  two live sessions of a two-player world from
+  one device. `navigate-existing` reuses the
+  open window now; browsers without support
+  ignore it.
+- No Jade files touched (index.html shell +
+  manifest.webmanifest).
+
 ## 0.0.0.348 — quality overhaul CLXXXIII: card-url truth
 
 - Probe-confirmed on 345: `og:url` and the
