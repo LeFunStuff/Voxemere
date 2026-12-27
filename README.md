@@ -3,7 +3,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.380**
+**Version 0.0.0.381**
 
 ## Play
 
@@ -2347,9 +2347,11 @@ silently diverge:
 - **Desktop:** WASD / arrows to move, mouse to look, Space to jump,
   Ctrl / double-tap W to sprint, Shift to crouch, left-click to mine,
   right-click to place (or block with an offhand shield), 1–9 / scroll for hotbar, **E** inventory, **F** swap hands (offhand),
-  **V** camera, **T** chat, **Q** drop, hold **C** zoom, **F3** debug
+  **V** camera, **Enter** / **T** chat (/ command), **Q** drop,
+  hold **C** zoom, **,** **.** turn, **;** **'** pitch, **H** help,
+  **Esc** pause / close menu, **F3** debug
 - **Mobile / tablet:** dynamic joystick, drag to look, tap to place,
-  tap-and-hold to mine, press-and-hold the offhand slot to block with a shield, on-screen jump/sprint/crouch/camera buttons
+  tap-and-hold to mine, pinch to zoom, press-and-hold the offhand slot to block with a shield, on-screen jump/sprint/crouch/camera buttons
 
 ## Multiplayer, accounts and avatars
 
