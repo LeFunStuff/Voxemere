@@ -890,7 +890,7 @@ function structureBlock(x, y, z) {
       if (dy === 2 && dx === 0 && dz === -1) return 38;   // torch
       return 0;
     }
-    if (dz === 2 && dx === 0 && dy <= 2) return dy === 1 ? 101 : 103; // door
+    if (dz === 2 && dx === 0 && dy <= 2) return 101; // 567 door: both halves same id (101 thin-z; was 101 bottom / 103 top = perpendicular halves, crossed planks)
     if (dy === 2 && ((adz === 2 && adx === 2) || (adx === 3 && dz === 0)))
       return 8; // glass windows
     return (adx === 3 && adz === 2) ? 4 : 5; // log corners, plank walls
