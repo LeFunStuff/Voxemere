@@ -2421,7 +2421,8 @@ export function createWorld(opts = {}) {
                 indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
               }
             };
-            const upper = local(lx, y - 1, lz) === b; // top half of the door
+            const belowB = local(lx, y - 1, lz);
+            const upper = belowB >= 101 && belowB <= 104; // 610 top half: any door below (legacy 101/103 halves both rendered as bottoms)
             const thinZ = b === 101 || b === 104; // slab plane runs along x
             const open = b === 102 || b === 104;
             // Slab bounds: closed = centred thin slab; open = swung flat
@@ -4193,11 +4194,22 @@ export function createWorld(opts = {}) {
     // blocks (stairs/slab) collide as their boxes; everything else is
     // one box, collisionHeight tall (fence 1.5, bed, trapdoor).
     const cellBoxes = (bx, by, bz) => {
-      const def = BLOCKS[getBlock(bx, by, bz)];
-      if (!def || !def.solid) return [];
+      const b = getBlock(bx, by, bz), def = BLOCKS[b];
+      if (!def) return [];
       if (def.shape) return def.shape.map(s =>
         [bx + s[0], by + s[1], bz + s[2], bx + s[3], by + s[4], bz + s[5]]);
-      return [[bx, by, bz, bx + 1, by + (def.collisionHeight || 1), bz + 1]];
+      // 610 door teleport (Azure house screenshots): closed doors
+      // collided as FULL cubes (invisible wall 0.4 in front of the
+      // slab) and open doors not at all. Collide as the pick slab;
+      // open door/gate/trapdoor slabs are physical too (Minecraft).
+      if (def.solid || b === 79 || b === 102 || b === 104 || b === 106 || b === 108) {
+        const pb = pickBoxes(b, bx, by, bz, true);
+        if (pb) return pb.map(s =>
+          [bx + s[0], by + s[1], bz + s[2], bx + s[3], by + s[4], bz + s[5]]);
+        if (!def.solid) return [];
+        return [[bx, by, bz, bx + 1, by + (def.collisionHeight || 1), bz + 1]];
+      }
+      return [];
     };
     const overlaps = () => {
       const x0 = Math.floor(p.x - radius), x1 = Math.floor(p.x + radius - EPS);
@@ -4285,11 +4297,17 @@ export function createWorld(opts = {}) {
       const z0 = Math.floor(p.z - radius), z1 = Math.floor(p.z + radius - EPS);
       for (let bx = x0; bx <= x1; bx++) for (let by = y0; by <= y1; by++)
         for (let bz = z0; bz <= z1; bz++) {
-          const def = BLOCKS[getBlock(bx, by, bz)];
-          if (!def || !def.solid) continue;
+          const b = getBlock(bx, by, bz), def = BLOCKS[b];
+          if (!def) continue;
+          // 610: same thin slabs as movement collision (see cellBoxes)
+          const pb = (def.solid || b === 79 || b === 102 || b === 104 ||
+            b === 106 || b === 108) ? pickBoxes(b, bx, by, bz, true) : null;
           const boxes = def.shape
             ? def.shape.map(sh => [bx+sh[0],by+sh[1],bz+sh[2],bx+sh[3],by+sh[4],bz+sh[5]])
-            : [[bx, by, bz, bx + 1, by + (def.collisionHeight || 1), bz + 1]];
+            : pb ? pb.map(sh => [bx+sh[0],by+sh[1],bz+sh[2],bx+sh[3],by+sh[4],bz+sh[5]])
+            : def.solid
+            ? [[bx, by, bz, bx + 1, by + (def.collisionHeight || 1), bz + 1]]
+            : [];
           for (const b of boxes)
             if (b[0] < p.x + radius - EPS && b[3] > p.x - radius + EPS &&
                 b[1] < p.y + height - EPS && b[4] > p.y + EPS &&
@@ -4309,7 +4327,11 @@ export function createWorld(opts = {}) {
         ];
         for (const c of cands) {
           if (c.up && c.d > 1.05) continue;
-          const score = c.d - (c.up ? 0.35 : 0); // bias upward escape
+          // 610: NO upward bias — it ejected a player overlapping a
+          // door centre UP through both halves and the lintel
+          // (probe610door: y25 -> y29, Azure's touch-teleport).
+          // Nearest face wins; up only when genuinely shallowest.
+          const score = c.d;
           if (!best || score < best.score) best = { ...c, score };
         }
       }
@@ -4368,10 +4390,14 @@ export function createWorld(opts = {}) {
       for (const [ox, oz] of [[0,0],[-radius,-radius],[radius,-radius],[-radius,radius],[radius,radius]]) {
         const sx = p.x + ox, sz = p.z + oz;
         for (let y = Math.floor(p.y - 0.01); y >= Math.floor(p.y - 1.51); y--) {
-          const def = BLOCKS[getBlock(Math.floor(sx), y, Math.floor(sz))];
+          const bb = getBlock(Math.floor(sx), y, Math.floor(sz));
+          const def = BLOCKS[bb];
           if (!def || !def.solid) continue;
+          const pb = pickBoxes(bb, Math.floor(sx), y, Math.floor(sz), true);
           const boxes = def.shape
             ? def.shape.map(s => [Math.floor(sx) + s[0], y + s[1], Math.floor(sz) + s[2],
+                                  Math.floor(sx) + s[3], y + s[4], Math.floor(sz) + s[5]])
+            : pb ? pb.map(s => [Math.floor(sx) + s[0], y + s[1], Math.floor(sz) + s[2],
                                   Math.floor(sx) + s[3], y + s[4], Math.floor(sz) + s[5]])
             : [[Math.floor(sx), y, Math.floor(sz), Math.floor(sx) + 1,
                 y + (def.collisionHeight || 1), Math.floor(sz) + 1]];
