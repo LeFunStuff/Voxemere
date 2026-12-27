@@ -1,3 +1,8 @@
+## 0.0.0.596 — sheep wool shading and face
+
+Probe596/596b cow/sheep/chicken detail parity portrait+landscape: chicken comb/beak/wings and cow patches/horns/udder read, but the sheep was one flat white blob — body, puffs and cap all one tone, tiny eyes, plain muzzle and legs. Now alternating wool tones with a shaded belly and lower side puffs (all hide when shorn), paler muzzle with nostrils, bigger eyes with glints, pink inner ears, woolly leg cuffs and dark hooves; behaviour unchanged. index.html (Crimson shell) only, no Jade files covered.
+cmd596 ALL PASS, guest join, zero errors, sheep/cow/chicken screenshots portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.595 — populated enchant/anvil panels fit short landscape
 
 Probe595 populated station panels portrait+landscape measured (enchant held diamond sword + 12 lapis + level 30, anvil enchanted sword + Mending book + rename, grindstone enchanted sword, cartography held map + paper, brew 3 filled bottles + wart, chest after put-all): grindstone/cartography/brew/chest fit both orientations, but populated enchant scrolled 387px and anvil 460px in the 353px short-landscape card, footer/rename below the fold. Wider cards with tighter rows/footer in short landscape only now fit both; portrait/desktop untouched. index.html (Crimson shell) only, no Jade files covered.
