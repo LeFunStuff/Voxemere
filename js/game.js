@@ -115,13 +115,44 @@ let feedEl = null;
 let deathEl = null;
 let titleEl = null;
 let titleTimer = null;
-export function showTitle(text) {
+// 507: /title times <fadeIn> <stay> <fadeOut> (ticks, Minecraft)
+// sets how long later titles stay; subtitle/actionbar are their
+// own placements, not a big title with the keyword stripped
+// (probe507: "times 10 70 20" and "clear" were shown literally).
+let titleStayMs = 2600;
+export function showTitle(text, kind = 'title') {
   buildHud();
-  if (!titleEl || !text) return;
+  if (!titleEl) return;
+  if (kind === 'clear' || kind === 'reset') {
+    clearTimeout(titleTimer);
+    titleEl.style.opacity = '0'; titleEl.textContent = '';
+    if (kind === 'reset') titleStayMs = 2600;
+    return;
+  }
+  if (kind === 'times') {
+    const t = Array.isArray(text) ? text : [];
+    if (t.length === 3 && t.every((n) => Number.isFinite(n) && n >= 0))
+      titleStayMs = Math.min(60000, (t[0] + t[1] + t[2]) * 50);
+    return;
+  }
+  if (!text) return;
   titleEl.textContent = text;
+  titleEl.dataset.kind = kind;
+  if (kind === 'subtitle') {
+    titleEl.style.top = '36%'; titleEl.style.bottom = '';
+    titleEl.style.fontSize = 'clamp(18px,4vmin,34px)';
+  } else if (kind === 'actionbar') {
+    titleEl.style.top = ''; titleEl.style.bottom =
+      'calc(max(16px,env(safe-area-inset-bottom)) + 150px)';
+    titleEl.style.fontSize = 'clamp(15px,3vmin,22px)';
+  } else {
+    titleEl.style.top = '26%'; titleEl.style.bottom = '';
+    titleEl.style.fontSize = 'clamp(26px,6vmin,52px)';
+  }
   titleEl.style.opacity = '1';
   clearTimeout(titleTimer);
-  titleTimer = setTimeout(() => { titleEl.style.opacity = '0'; }, 2600);
+  titleTimer = setTimeout(() => { titleEl.style.opacity = '0'; },
+    titleStayMs);
 }
 
 function buildHud() {
@@ -1101,7 +1132,11 @@ export function handleRemoteEvent(event, payload = {}) {
           Math.min(payload.updatedAt, Date.now()));
       persistWorldSettings(); // anchor survives reload (0.0.0.128)
     }
-    else if (payload.effect === 'title' && payload.text) showTitle(payload.text);
+    else if (payload.effect === 'title' &&
+        (payload.text || ['clear', 'reset', 'times'].includes(payload.kind)))
+      showTitle(payload.kind === 'times' ? payload.times : payload.text,
+        ['subtitle', 'actionbar', 'clear', 'reset', 'times']
+          .includes(payload.kind) ? payload.kind : 'title');
     else if (payload.effect === 'tag' && /^[\w-]{1,32}$/.test(payload.name || '')) {
       if (payload.op === 'add' && state.tags.size < 64) state.tags.add(payload.name);
       else if (payload.op === 'remove') state.tags.delete(payload.name);
@@ -1112,8 +1147,24 @@ export function handleRemoteEvent(event, payload = {}) {
       if (state.team) state.teams.add(state.team);
       persistMeta();
     }
-    else if (payload.effect === 'playsound' && payload.name)
-      window.VoxHandles?.audio?.play?.(String(payload.name).toLowerCase());
+    else if (payload.effect === 'playsound' && payload.name) {
+      // 507: volume/pitch/position ride the payload; a positioned
+      // sound fades with distance from me (Minecraft: audible to
+      // 16 x volume blocks). Old payloads (name only) still play.
+      const vol = Number.isFinite(payload.vol)
+        ? Math.max(0, Math.min(10, payload.vol)) : 1;
+      const pitch = Number.isFinite(payload.pitch)
+        ? Math.max(0.5, Math.min(2, payload.pitch)) : 1;
+      let eff = Math.min(1, vol);
+      const me = state.hooks.self?.()?.pos, at = payload.pos;
+      if (at && me && [at.x, at.y, at.z].every(Number.isFinite)) {
+        const d = Math.hypot(at.x - me.x, at.y - me.y, at.z - me.z);
+        eff = vol * Math.max(0, 1 - d / (16 * Math.max(vol, 0.01)));
+      }
+      if (eff > 0.01) window.VoxHandles?.audio?.play?.(
+        String(payload.name).toLowerCase(),
+        { vol: Math.min(1, eff), pitch });
+    }
     else if (payload.effect === 'score' && /^[\w-]{1,32}$/.test(payload.objective || '') &&
         state.objectives[payload.objective] === 'dummy') {
       // Defined dummy objectives only (0.0.0.110 audit): ghost scores
@@ -1139,7 +1190,8 @@ export function handleRemoteEvent(event, payload = {}) {
 function emoteText(name) {
   return {
     wave: 'waves 👋', dance: 'dances 💃', bow: 'bows 🙇',
-    cheer: 'cheers 🎉', sit: 'sits down 🪑', spin: 'spins 🌀'
+    cheer: 'cheers 🎉', sit: 'sits down 🪑', spin: 'spins 🌀',
+    clap: 'claps 👏' // 507: was missing — "You does clap" (probe507)
   }[name] || `does ${name}`;
 }
 
@@ -1965,7 +2017,8 @@ export function runCommand(raw) {
       return true;
     }
     case 'emote':
-      if (!emote((args[0] || 'wave').toLowerCase())) {
+      // 507: "/emote wave extra" silently waved; extra words refuse.
+      if (args.length > 1 || !emote((args[0] || 'wave').toLowerCase())) {
         say(`Emotes: ${EMOTES.join(', ')}`);
       }
       return true;
@@ -1980,69 +2033,167 @@ export function runCommand(raw) {
     case 'tell':
     case 'msg':
     case 'w': {
-      const target = resolveTarget(args[0]);
-      if (!target || target.id === 'all') {
-        say(state.selectorError || `No single player matches ${args[0]}`); return true;
+      // 507: /tell @a / @a[limit=2] said "No single player matches"
+      // (probe507b) — Minecraft tell takes a target selector.
+      // Everyone matched except me gets their own whisper packet;
+      // a match of only me still refuses.
+      if (!args[0] || !args[1]) {
+        say('Usage: /tell <player> <message>'); return true;
       }
-      if (!args[1]) { say('Usage: /tell <player> <message>'); return true; }
-      if (target.self) { say('You cannot whisper to yourself'); return true; }
-      say(state.hooks.sendEvent?.('tell',
-        { target: target.id, text: args.slice(1).join(' ') }) === true
-        ? `You whisper to ${target.username}: ${args.slice(1).join(' ')}`
-        : `Couldn't reach ${target.username} — message not sent`);
+      const list = resolveTargets(args[0]);
+      if (!list.length) { say(matchFail(args[0])); return true; }
+      const others = list.filter((t) => !t.self);
+      if (!others.length) { say('You cannot whisper to yourself'); return true; }
+      const text = args.slice(1).join(' ');
+      const sent = others.filter((t) => state.hooks.sendEvent?.('tell',
+        { target: t.id, text }) === true);
+      say(sent.length
+        ? `You whisper to ${sent.map((t) => t.username).join(', ')}: ${text}` +
+          (sent.length < others.length
+            ? ` (couldn't reach ${others.length - sent.length})` : '')
+        : `Couldn't reach ${others.map((t) => t.username).join(', ')} — message not sent`);
       return true;
     }
     case 'title': {
-      let target = null, text = args.join(' ');
+      // 507 (probe507): times/clear were shown as literal title
+      // text and subtitle/actionbar flattened to a big title.
+      // Minecraft forms now work: title|subtitle|actionbar <text>,
+      // times <fadeIn> <stay> <fadeOut> (ticks), clear, reset.
+      // No target still means everyone (local extension); a bare
+      // "/title clear" stays the word clear — clear/reset/times
+      // need a target, or times' three numbers, to be commands.
+      let target = null, rest = args;
       if (args[0] && (args[0].startsWith('@') || resolveTarget(args[0]))) {
         target = resolveTarget(args[0]);
         if (!target) { say(matchFail(args[0])); return true; }
-        text = args.slice(1).join(' ');
+        rest = args.slice(1);
       }
-      // Minecraft: /title <target> title|subtitle|actionbar <text|JSON>
-      text = text.replace(/^(title|subtitle|actionbar)\s+/i, '');
+      const kw = (rest[0] || '').toLowerCase();
+      let kind = 'title', text = rest.join(' '), times = null;
+      if (['title', 'subtitle', 'actionbar'].includes(kw) && rest[1]) {
+        kind = kw; text = rest.slice(1).join(' ');
+      } else if (kw === 'times' &&
+          (target || rest.length === 4)) {
+        if (rest.length !== 4 ||
+            !rest.slice(1).every((n) => /^\d+$/.test(n))) {
+          say('Usage: /title <target> times <fadeIn> <stay> <fadeOut> (ticks)');
+          return true;
+        }
+        kind = 'times'; times = rest.slice(1).map(Number); text = '';
+      } else if ((kw === 'clear' || kw === 'reset') && target) {
+        if (rest.length > 1) {
+          say(`Usage: /title <target> ${kw}`); return true;
+        }
+        kind = kw; text = '';
+      }
       if (text.startsWith('{')) {
         try { const j = JSON.parse(text);
           text = typeof j.text === 'string' ? j.text :
             Array.isArray(j.extra) ? j.extra.map((e) => e.text || '').join('') : text;
         } catch { /* show raw text */ }
       }
-      if (!text) { say('Usage: /title [@target] <text>'); return true; }
+      if (!text && kind === 'title') {
+        say('Usage: /title [@target] [title|subtitle|actionbar] <text> | /title <target> times <fadeIn> <stay> <fadeOut> | /title <target> clear|reset');
+        return true;
+      }
+      const data = kind === 'times' ? { kind, times } : { kind, text };
+      const label = kind === 'times'
+        ? `Title times set: ${times.join(' ')} ticks`
+        : kind === 'clear' ? 'Title cleared'
+        : kind === 'reset' ? 'Title reset'
+        : `${kind === 'title' ? 'Title' : kind} shown: ${text}`;
       if (!target) {
-        showTitle(text);
-        state.hooks.sendCommandEffect?.('all', 'title', { text });
-        say(`Title shown: ${text}`);
+        showTitle(kind === 'times' ? times : text, kind);
+        state.hooks.sendCommandEffect?.('all', 'title', data);
+        say(label);
       } else {
-        const result = applyToTarget(target, () => showTitle(text),
-          'title', { text });
-        reportTarget(say, target, result,
-          `Title shown: ${text}`, `Sent title to ${target.username}: ${text}`);
+        const result = applyToTarget(target,
+          () => showTitle(kind === 'times' ? times : text, kind),
+          'title', data);
+        reportTarget(say, target, result, label,
+          `Sent ${kind} to ${target.username}` +
+            (text ? `: ${text}` : ''));
       }
       return true;
     }
     case 'playsound': {
+      // 507 (probe507): the Minecraft form /playsound <sound>
+      // <source> <target> [x y z] [volume] [pitch] hit the usage
+      // wall, and "master" alone read as a player name. Both that
+      // and the short /playsound <sound> [target] [volume] [pitch]
+      // work now; volume/pitch/position ride the payload and a
+      // positioned sound fades with distance on the hearer.
+      // Source is accepted (one effects bus — no per-source mixer).
       const name = (args[0] || '').toLowerCase().replace(/^minecraft:/, '');
       const audio = window.VoxHandles?.audio;
-      if (!name || args.length > 2) {
-        say('Usage: /playsound <sound> [target]'); return true;
-      }
+      const usage = 'Usage: /playsound <sound> [source] [target] [x y z] [volume] [pitch]';
+      if (!name) { say(usage); return true; }
       if (audio?.has && !audio.has(name)) {
         say(`Unknown sound '${name}' — try: ${audio.sounds?.().join(', ') || 'click'}`);
         return true;
       }
-      if (args[1]) {
-        const target = resolveTarget(args[1]);
-        if (!target) { say(matchFail(args[1])); return true; }
-        const result = applyToTarget(target, () => audio?.play?.(name),
-          'playsound', { name });
-        reportTarget(say, target, result,
+      let rest = args.slice(1);
+      const SOURCES = ['master', 'music', 'record', 'weather', 'block',
+        'hostile', 'neutral', 'player', 'ambient', 'voice'];
+      if (rest[0] && SOURCES.includes(rest[0].toLowerCase()))
+        rest = rest.slice(1);
+      let target = null;
+      if (rest[0] && (rest[0].startsWith('@') || resolveTarget(rest[0]))) {
+        target = resolveTarget(rest[0]);
+        if (!target) { say(matchFail(rest[0])); return true; }
+        rest = rest.slice(1);
+      } else if (rest[0] && !/^[~\d.-]/.test(rest[0])) {
+        say(matchFail(rest[0])); return true;
+      }
+      let pos = null;
+      const coord = (tok, base) => tok === '~' ? base
+        : tok.startsWith('~') ? base + Number(tok.slice(1))
+        : Number(tok);
+      if (rest.length >= 3 &&
+          rest.slice(0, 3).every((t) => /^[~-]?\d*(\.\d+)?$/.test(t) &&
+            t !== '' && t !== '-')) {
+        const me = state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
+        const xyz = [coord(rest[0], me.x), coord(rest[1], me.y),
+          coord(rest[2], me.z)];
+        if (!xyz.every(Number.isFinite)) { say(usage); return true; }
+        pos = { x: xyz[0], y: xyz[1], z: xyz[2] };
+        rest = rest.slice(3);
+      }
+      if (rest.length > 2 ||
+          !rest.every((n) => /^\d*(\.\d+)?$/.test(n) && n !== '')) {
+        say(usage); return true;
+      }
+      const vol = rest[0] !== undefined
+        ? Math.max(0, Math.min(10, Number(rest[0]))) : 1;
+      const pitch = rest[1] !== undefined
+        ? Math.max(0.5, Math.min(2, Number(rest[1]))) : 1;
+      const data = { name, vol, pitch, ...(pos ? { pos } : {}) };
+      const playHere = () => {
+        let eff = Math.min(1, vol);
+        const me = state.hooks.self?.()?.pos;
+        if (pos && me) {
+          const d = Math.hypot(pos.x - me.x, pos.y - me.y, pos.z - me.z);
+          eff = vol * Math.max(0, 1 - d / (16 * Math.max(vol, 0.01)));
+        }
+        return eff > 0.01 &&
+          audio?.play?.(name, { vol: Math.min(1, eff), pitch });
+      };
+      if (target) {
+        let playedHere = false;
+        const result = applyToTarget(target,
+          () => { playedHere = playHere(); }, 'playsound', data);
+        // 507: a far/throttled sound to @s reported "Played" —
+        // applyToTarget ignores the self result, so check it.
+        if (result.self && !result.remoteSent && !playedHere)
+          say(`Sound '${name}' did not play (audio locked, too far away, or too soon after the last one)`);
+        else reportTarget(say, target, result,
           `Played sound ${name}`, `Sent sound ${name} to ${target.username}`);
         return true;
       }
       // play() returns false when unknown, locked or throttled; say so
       // instead of claiming success (0.0.0.107 audit).
-      say(audio?.play?.(name) ? `Played sound ${name}`
-        : `Sound '${name}' did not play (audio locked or too soon after the last one)`);
+      say(playHere() ? `Played sound ${name}`
+        : `Sound '${name}' did not play (audio locked, too far away, or too soon after the last one)`);
       return true;
     }
     case 'damage': {
@@ -2371,6 +2522,13 @@ export function runCommand(raw) {
       const sub = (args[0] || '').toLowerCase();
       if (sub === 'objectives') {
         const op = (args[1] || 'list').toLowerCase();
+        // 507: extra words were silently dropped — a display name
+        // vanished, "remove Kills extra" still deleted (probe507).
+        const maxArgs = { add: 4, remove: 3, list: 2, setdisplay: 4 }[op];
+        if (maxArgs !== undefined && args.length > maxArgs) {
+          say('Usage: /scoreboard objectives add <name> [criterion] | remove <name> | list | setdisplay <slot> [objective] (extra words not supported)');
+          return true;
+        }
         if (op === 'add') {
           const name = args[2];
           if (!validName(name)) {
@@ -2420,6 +2578,13 @@ export function runCommand(raw) {
         const op = (args[1] || '').toLowerCase();
         if (!['set', 'add', 'remove', 'get', 'list', 'reset'].includes(op)) {
           say('Usage: /scoreboard players set|add|remove|get|list|reset <target> <objective> [value]');
+          return true;
+        }
+        if (args.length > (op === 'list' ? 3
+            : ['get', 'reset'].includes(op) ? 4 : 5)) {
+          say(`Usage: /scoreboard players ${op} <target> <objective>` +
+            (['set', 'add', 'remove'].includes(op) ? ' <value>' : '') +
+            ' (extra words not supported)');
           return true;
         }
         if (op === 'list' && !args[2]) {
@@ -2749,9 +2914,9 @@ export const COMMANDS = [
   ['setblock', '/setblock x y z <block>', 'Place one block'],
   ['clone', '/clone x1 y1 z1 x2 y2 z2 x y z', 'Copy a region'],
   ['say', '/say <message>', 'Say in chat'],
-  ['tell', '/tell <player> <message>', 'Whisper'],
-  ['msg', '/msg <player> <message>', 'Whisper'],
-  ['w', '/w <player> <message>', 'Whisper'],
+  ['tell', '/tell <target> <message>', 'Whisper (selector ok, e.g. @a)'],
+  ['msg', '/msg <target> <message>', 'Whisper'],
+  ['w', '/w <target> <message>', 'Whisper'],
   // 505: shell-handled in index.html, listed here
   // so /help's list and count are truthful (probe505:
   // 47 listed, /r and /reply missing since 504).
@@ -2759,8 +2924,8 @@ export const COMMANDS = [
   ['reply', '/reply <message>', 'Reply to the last whisper'],
   ['ignore', '/ignore <player>', "Hide a player's chat and whispers"],
   ['unignore', '/unignore <player>', 'Stop ignoring a player'],
-  ['title', '/title [@target] <text>', 'Show a big title'],
-  ['playsound', '/playsound <sound> [target]', 'Play a sound (click, levelup, baa…)'],
+  ['title', '/title [@target] [title|subtitle|actionbar] <text> · times <fadeIn> <stay> <fadeOut> · clear|reset', 'Show a title/subtitle/actionbar'],
+  ['playsound', '/playsound <sound> [source] [target] [x y z] [volume] [pitch]', 'Play a sound (click, levelup, baa…)'],
   ['damage', '/damage <target> <amount>', 'Damage a player'],
   ['xp', '/xp add|set [target] <amount> [levels|points] | /xp query [target]', 'Give/query XP'],
   ['gamemode', '/gamemode survival|creative|adventure|spectator [target]', 'Change game mode'],
