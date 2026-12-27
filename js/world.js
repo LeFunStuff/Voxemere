@@ -2104,18 +2104,24 @@ export function createWorld(opts = {}) {
             else if (!open)          { x0 = 0.406; x1 = 0.594; z0 = 0.03; z1 = 0.97; }
             else if (thinZ)          { x0 = 0.03; x1 = 0.97; z0 = 0.03; z1 = 0.218; }
             else                     { x0 = 0.03; x1 = 0.218; z0 = 0.03; z1 = 0.97; }
-            box(x0, 0, z0, x1, 1, z1, 1.10, 0.92, 0.66); // door slab
+            box(x0, 0, z0, x1, 1, z1, 0.92, 0.70, 0.46); // 573 door slab: deeper oak than plank walls (probe574 closed door vanished into the wall)
             // Recessed panels (darker, proud of both faces) + handle.
-            const panel = (u0, u1, y0, y1) => {
-              if (thinZ) box(u0, y0, z0 - 0.012, u1, y1, z1 + 0.012, 0.78, 0.62, 0.42);
-              else box(x0 - 0.012, y0, u0, x1 + 0.012, y1, u1, 0.78, 0.62, 0.42);
+            const panel = (u0, u1, y0, y1) => { // 573 much darker recess
+              if (thinZ) box(u0, y0, z0 - 0.012, u1, y1, z1 + 0.012, 0.48, 0.34, 0.20);
+              else box(x0 - 0.012, y0, u0, x1 + 0.012, y1, u1, 0.48, 0.34, 0.20);
             };
+            // 573 dark frame stiles down both edges so the door outline
+            // reads against a plank wall at phone distance
+            if (thinZ) { box(0.03, 0, z0 - 0.014, 0.11, 1, z1 + 0.014, 0.42, 0.29, 0.17);
+              box(0.89, 0, z0 - 0.014, 0.97, 1, z1 + 0.014, 0.42, 0.29, 0.17); }
+            else { box(x0 - 0.014, 0, 0.03, x1 + 0.014, 1, 0.11, 0.42, 0.29, 0.17);
+              box(x0 - 0.014, 0, 0.89, x1 + 0.014, 1, 0.97, 0.42, 0.29, 0.17); }
             if (upper) { panel(0.16, 0.44, 0.30, 0.86); panel(0.56, 0.84, 0.30, 0.86); }
             else {
               panel(0.16, 0.84, 0.14, 0.52); panel(0.16, 0.84, 0.62, 0.94);
               // iron handle near the opening edge of the lower half
-              if (thinZ) box(0.80, 0.78, z0 - 0.05, 0.90, 0.88, z1 + 0.05, 1.5, 1.5, 1.55);
-              else box(x0 - 0.05, 0.78, 0.80, x1 + 0.05, 0.88, 0.90, 1.5, 1.5, 1.55);
+              if (thinZ) box(0.78, 0.74, z0 - 0.07, 0.92, 0.92, z1 + 0.07, 0.30, 0.30, 0.34);
+              else box(x0 - 0.07, 0.74, 0.78, x1 + 0.07, 0.92, 0.92, 0.30, 0.30, 0.34); // 573 dark iron, bigger
             }
             continue;
           }
