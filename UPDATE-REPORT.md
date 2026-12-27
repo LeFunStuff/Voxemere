@@ -1,3 +1,18 @@
+## 0.0.0.294 — quality overhaul CXXIX: tab keyboard truth
+
+- Probe-confirmed on 293: the inventory, creative
+  category and skin catalogue strips claimed `role=tab`
+  (263) but ArrowRight/End on a focused tab did
+  nothing, every tab stayed in the tab order, no tab
+  named the panel it controls and no `tabpanel`
+  existed. All three strips now rove (only the
+  selected tab is tabbable), Left/Right/Up/Down and
+  Home/End move and activate with wrap, tabs carry
+  `aria-controls`, and the inventory/crafting/skin
+  grids are tabpanels labelled by the selected tab.
+  Visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.293 — quality overhaul CXXVIII: canvas and loading truth
 
 - Probe-confirmed on 292: the game canvas, movement
