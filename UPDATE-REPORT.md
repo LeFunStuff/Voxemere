@@ -1,3 +1,31 @@
+## 0.0.0.469 — quality overhaul CCCIV: chest-announce truth
+
+- Probe-confirmed on 467
+  (probe468): sound/
+  announcement pairing —
+  station successes pair a
+  sound with an action-bar
+  announcement and station
+  failures pair the error
+  buzz with the reason, but a
+  chest move that could not
+  move anything (full pack or
+  chest) buzzed with no text
+  at all, and bulk Take all /
+  Put all clicked with no
+  count announced. A muted or
+  screen-reader player got no
+  reason and no result.
+- Failed moves name the full
+  side now (pack, chest or
+  ender chest; tapping an
+  empty slot stays a plain
+  buzz) and bulk moves
+  announce how many items
+  moved. No Jade files touched
+  (index.html plus the usual
+  version anchors).
+
 ## 0.0.0.468 — quality overhaul CCCIII: touch-target truth
 
 - Probe-confirmed on 467
