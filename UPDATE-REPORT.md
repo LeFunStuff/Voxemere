@@ -1,3 +1,25 @@
+## 0.0.0.486 — quality overhaul CCCXXI: player-list-close truth
+
+- Probe-confirmed on 485
+  (probe486/486b): with 15
+  players in landscape the
+  player-list panel scrolls
+  (671 vs 356) and its Close,
+  after the rows, sat below
+  the fold (top 623 vs panel
+  bottom 376); 30 players in
+  portrait likewise (1148 vs
+  830). Focus lands on that
+  invisible Close, and on
+  touch it is the only way
+  out of the panel.
+- The player-list Close row
+  sticks to the panel bottom
+  now, from shell CSS only.
+  No Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.485 — quality overhaul CCCXX: block-name-layer truth
 
 - Probe-confirmed on 482
