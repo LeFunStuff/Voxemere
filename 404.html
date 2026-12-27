@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <title>Voxemere — page not found</title>
+<!-- 415: not-found-cache truth —
+     probe415 on 414: index.html
+     ships the no-cache http-equiv
+     trio right after its title and
+     this page matches it on every
+     other meta (385-414), but no
+     http-equiv shipped here, so a
+     mistyped URL was the one
+     response on the site with no
+     declared no-cache instruction
+     — a cached not-found could
+     outlive the page it missed.
+     Same trio now, same position. -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <!-- 374: not-found truth — probe373 on 372: no
      404.html shipped, so a mistyped or stale path
      under /Voxemere/ got GitHub's default 404
