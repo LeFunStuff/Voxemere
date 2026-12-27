@@ -2158,6 +2158,56 @@ export function createWorld(opts = {}) {
             }
             continue;
           }
+          if (b === 234) { // brewing stand: cobble base, blaze rod,
+            // iron arms, three hanging potion bottles (582: probe582
+            // close-ups south/north/east/top -- the generic shape
+            // mesher painted base/pole/cross arms one warm-grey tint
+            // with bare arm ends, no bottles, reading as a small
+            // stone cross. Now the rod glows orange, the arms are
+            // dark iron, and magenta/teal/amber bottles hang from
+            // three arm ends like Minecraft's three-bottle brew)
+            const brewBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
+              const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            brewBox(0.08, 0, 0.08, 0.92, 0.14, 0.92, 11, 0.95, 0.90, 0.85); // cobble base
+            brewBox(0.16, 0.14, 0.16, 0.84, 0.22, 0.84, 11, 0.62, 0.58, 0.55); // base step
+            brewBox(0.44, 0.14, 0.44, 0.56, 0.92, 0.56, 13, 1.85, 0.95, 0.30); // blaze rod
+            brewBox(0.40, 0.86, 0.40, 0.60, 1.0, 0.60, 13, 1.55, 0.75, 0.25); // rod cap
+            brewBox(0.06, 0.72, 0.44, 0.94, 0.84, 0.56, 11, 0.34, 0.34, 0.38); // arm E-W
+            brewBox(0.44, 0.72, 0.06, 0.56, 0.84, 0.94, 11, 0.34, 0.34, 0.38); // arm N-S
+            // three hanging bottles (W, E, S ends): cork, glass neck,
+            // coloured liquid body, glass base
+            const bottle = (cx, cz, lr, lg, lb) => {
+              brewBox(cx - 0.045, 0.66, cz - 0.045, cx + 0.045, 0.74, cz + 0.045, 6, 0.85, 0.65, 0.42);
+              brewBox(cx - 0.06, 0.54, cz - 0.06, cx + 0.06, 0.66, cz + 0.06, 14, 0.75, 0.95, 1.05);
+              brewBox(cx - 0.11, 0.30, cz - 0.11, cx + 0.11, 0.54, cz + 0.11, 14, lr, lg, lb);
+              brewBox(cx - 0.11, 0.24, cz - 0.11, cx + 0.11, 0.30, cz + 0.11, 14, 0.75, 0.95, 1.05);
+            };
+            bottle(0.14, 0.50, 1.55, 0.35, 1.35); // magenta
+            bottle(0.86, 0.50, 0.25, 1.25, 1.45); // teal
+            bottle(0.50, 0.86, 1.75, 1.05, 0.25); // amber
+            continue;
+          }
           if (BLOCKS[b].shape) { // shaped block: render the collision sub-boxes
             const shapeTile = BLOCKS[b].shapeTile ?? 6; // stairs/slabs: planks
             const shapeTint = BLOCKS[b].shapeTint || [1.10, 0.92, 0.66];
