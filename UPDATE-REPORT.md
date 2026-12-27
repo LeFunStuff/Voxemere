@@ -1,3 +1,8 @@
+## 0.0.0.587 — spider reads in its pen
+
+Spider close-up probe: cmd586 penned spider (glass south wall, plank floor) portrait+landscape — a black abdomen box, legs merging into shadow, red eyes invisible from side/above. Now a warmer brown-grey body with pale belly, rusty cross marking on the abdomen, lighter cephalothorax with dark brow, bigger emissive red eyes, fangs + pedipalps, and thicker legs with pale knee joints and feet; gait/climb animation unchanged. index.html (Crimson shell) only, no Jade files covered. Bed/chest/barrel/ender-chest/ladder row probed readable, left alone.
+cmd587 ALL PASS, guest join, zero errors, spider pen portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.586 — inventory paper-doll wears equipped armour
 
 Inventory-avatar probe: probe586b inventory bare vs full diamond equipped, portrait+landscape — armour slots showed the diamond set (20 pts · 80%) but the paper-doll avatar was identical to bare (red top, no helmet/chestplate/leggings/boots), unlike Minecraft where the doll wears what you wear; the 3D body already did. Now material-coloured armour overlays (helmet cap + cheek flaps, chestplate, leggings, boots, trim shading, same palette as the 3D body) sit over the doll thumbnail and clear per-slot when unequipped. index.html (Crimson shell) only, no Jade files covered; skins catalogue preview untouched.
