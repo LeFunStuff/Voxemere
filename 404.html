@@ -30,6 +30,19 @@
      of Voxemere. Both names ship here now. -->
 <meta name="apple-mobile-web-app-title" content="Voxemere">
 <meta name="application-name" content="Voxemere">
+<!-- 391: not-found-manifest truth — probe391
+     on 390: index.html declares rel=manifest
+     (327) and this page ships the app names
+     and icons (385/388/389), but no manifest
+     link, so installing or Add to Home Screen
+     from a mistyped URL had no manifest to
+     read and the shortcut pointed at the
+     mistyped URL itself, reopening this 404.
+     Absolute like the icons here; the
+     manifest start_url/scope "./" resolve
+     against its own URL, the plain live URL,
+     from any serving depth. -->
+<link rel="manifest" href="https://lefunstuff.github.io/Voxemere/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="https://lefunstuff.github.io/Voxemere/icon-192.png">
 <!-- 385: not-found-icons truth — probe385 on 384:
      this page declared only the PNG favicon,
