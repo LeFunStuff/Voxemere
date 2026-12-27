@@ -1862,6 +1862,55 @@ export function createWorld(opts = {}) {
             enderBox(0.40, 0.36, 0.9375, 0.60, 0.72, 1.0, 13, 0.85, 0.45, 1.60);          // glowing eye S (576)
             continue;
           }
+          if (b === 34 || b === 39 || b === 52 || b === 46 || b === 149 ||
+              b === 180 || b === 199) { // ores: stone body, coloured
+            // flecks (579: probe579 ores embedded in a stone wall read
+            // as flat whole-face colour squares -- coal/iron/gold/
+            // diamond/lapis/emerald/redstone distinguishable only as
+            // solid blocks, no stone base. Now a stone cube with
+            // hashed mineral flecks proud of the sides and top, like
+            // Minecraft; mineral blocks row probed readable, untouched)
+            const oreBox = (x0b, y0b, z0b, x1b, y1b, z1b, tile, tr, tg, tb) => {
+              const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0b + (x1b - x0b) * c[0];
+                  positions[vi + 1] = y + y0b + (y1b - y0b) * c[1];
+                  positions[vi + 2] = lz + z0b + (z1b - z0b) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            const fleck = { 34: [0.10, 0.10, 0.12], 39: [1.85, 1.25, 0.85],
+              52: [1.90, 1.50, 0.35], 46: [0.55, 1.85, 1.90],
+              149: [0.35, 0.55, 1.90], 180: [0.35, 1.70, 0.60],
+              199: [1.90, 0.32, 0.28] }[b];
+            oreBox(0, 0, 0, 1, 1, 1, 3, 0.98, 0.98, 1.0); // stone body
+            const wxo = x0 + lx, wzo = z0 + lz;
+            for (let f = 0; f < 5; f++) for (let i = 0; i < 5; i++) {
+              const a = 0.06 + hash3(wxo, y, wzo, 900 + f * 17 + i * 3) * 0.64;
+              const c2 = 0.06 + hash3(wxo, y, wzo, 901 + f * 17 + i * 3) * 0.64;
+              const sz = 0.20 + hash3(wxo, y, wzo, 902 + f * 17 + i * 3) * 0.10;
+              if (f === 0) oreBox(a, c2, -0.012, a + sz, c2 + sz, 0.012, 11, fleck[0], fleck[1], fleck[2]);
+              else if (f === 1) oreBox(a, c2, 0.988, a + sz, c2 + sz, 1.012, 11, fleck[0], fleck[1], fleck[2]);
+              else if (f === 2) oreBox(-0.012, c2, a, 0.012, c2 + sz, a + sz, 11, fleck[0], fleck[1], fleck[2]);
+              else if (f === 3) oreBox(0.988, c2, a, 1.012, c2 + sz, a + sz, 11, fleck[0], fleck[1], fleck[2]);
+              else oreBox(a, 0.988, c2, a + sz, 1.012, c2 + sz, 11, fleck[0], fleck[1], fleck[2]);
+            }
+            continue;
+          }
           if (b === 211 || b === 212) { // redstone lamp: framed amber
             // panes (578: probe578b unlit lamp was bedrock tile tinted
             // amber-brown, indistinguishable from bedrock/obsidian in
