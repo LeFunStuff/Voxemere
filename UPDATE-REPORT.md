@@ -1,3 +1,25 @@
+## 0.0.0.446 — quality overhaul CCLXXXI: not-found-dcterms-language truth
+
+- Probe-confirmed on 444 (probe445):
+  445 declared `dcterms.language`
+  en-GB on index.html and 404.html
+  matched it on html lang en-GB,
+  `og:locale` en_GB,
+  `dcterms.created` and
+  `dcterms.creator`, but no
+  `dcterms.language` shipped there,
+  so Dublin Core readers on a
+  mistyped URL found a creation
+  date and creator with no language.
+- The same en-GB ships now beside
+  `dcterms.creator` on 404.html,
+  still noindex and no version
+  number there.
+- No Jade files touched (404.html
+  plus the usual version anchors
+  in index.html/README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.445 — quality overhaul CCLXXX: dcterms-language truth
 
 - Probe-confirmed on 444 (probe445):
