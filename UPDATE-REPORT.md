@@ -1,3 +1,23 @@
+## 0.0.0.392 — quality overhaul CCXXVII: not-found-capable truth
+
+- Probe-confirmed on 390 (probe391 audit):
+  index.html declares
+  `mobile-web-app-capable`,
+  `apple-mobile-web-app-capable` and the
+  apple status-bar style, and 404.html
+  ships the app names, icons and manifest
+  (385-391), but none of the capable
+  metas, so a home-screen save from a
+  mistyped URL still opened in browser
+  chrome with a default status bar on iOS
+  instead of the standalone presentation
+  the game declares.
+- All three metas ship on the 404 now,
+  matching index.html exactly. Still no
+  version number in 404.html.
+- No Jade files touched (404.html shell
+  only, plus the usual version anchors).
+
 ## 0.0.0.391 — quality overhaul CCXXVI: not-found-manifest truth
 
 - Probe-confirmed on 390 (probe391 audit:
