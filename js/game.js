@@ -1110,6 +1110,21 @@ export function handleRemoteEvent(event, payload = {}) {
         'the /damage command',
         { cause: 'command', attackerId: payload.id || null });
     else if (payload.effect === 'clear') state.hooks.clearInventory?.(payload.block || null, payload.maxCount ?? null);
+    else if (payload.effect === 'replace-slot' &&
+        /^(mainhand|offhand|armor\.(head|chest|legs|feet)|hotbar\.[0-8]|inventory\.(?:[0-9]|1[0-9]|2[0-6]))$/
+          .test(payload.slot || '')) {
+      // 511: /item replace sent to a remote. Same validation as
+      // the local form — ungiveable variants and armour in the
+      // wrong slot never land.
+      const gid = blockId(payload.block);
+      const armourAt = { 'armor.head': 0, 'armor.chest': 1,
+        'armor.legs': 2, 'armor.feet': 3 }[payload.slot];
+      if (gid !== null && !UNGIVEABLE_IDS.includes(gid) &&
+          (armourAt === undefined || gid === 0 ||
+           armourSlotOf(gid) === armourAt))
+        state.hooks.replaceSlot?.(payload.slot, payload.block,
+          Math.max(1, Math.min(64, payload.count || 1)));
+    }
     else if (payload.effect === 'xp') {
       if (payload.levels && payload.set) window.VoxXP?.setLevels?.(payload.amount || 0);
       else if (payload.levels) window.VoxXP?.addLevels?.(payload.amount || 0);
@@ -1403,6 +1418,18 @@ function blockId(name) {
   const id = parseInt(n, 10);
   return String(id) === n && id >= 0 && id <= 240 ? id : null; // 460: was 207, ids now run to 240
 }
+// 511: variants that exist in the world but are not items (the same
+// list /give and the remote give receiver refuse inline).
+const UNGIVEABLE_IDS = [16, 17, 20, 21, 79, 95, 96, 97, 102, 103, 104,
+  106, 107, 108, 110, 111, 112, 114, 115, 136, 137, 138, 139, 140, 141,
+  163, 164, 165, 167, 168, 170, 171, 173, 174, 175, 177, 178, 182, 183,
+  184, 186, 187, 210, 212, 214, 217, 218, 219, 221, 222, 223, 224, 226,
+  227, 228, 229, 230, 231, 232];
+// Armour ids run head/chest/legs/feet per material (511).
+const armourSlotOf = (id) =>
+  [[64, 67], [68, 71], [72, 75], [120, 123]]
+    .reduce((found, [lo, hi]) =>
+      id >= lo && id <= hi ? id - lo : found, -1);
 
 // Selector engine (0.0.0.108, Minecraft): @s/@p/@n/@r/@a/@e with
 // validated arguments. Unknown or malformed arguments are an ERROR,
@@ -1943,6 +1970,11 @@ export function runCommand(raw) {
       return true;
     }
     case 'kill': {
+      // 511 (probe511): "/kill Spammy extra" killed anyway.
+      if (args.length > 1) {
+        say('Usage: /kill [@target] (extra words not supported)');
+        return true;
+      }
       const target = resolveTarget(args[0]);
       if (!target) { say(matchFail(args[0])); return true; }
       if (allDead(target)) {
@@ -2089,11 +2121,20 @@ export function runCommand(raw) {
       if (targetForm) { target = resolveTarget(args[0]); itemName = args[1] || null; }
       else if (args[0]) itemName = args[0];
       const item = itemName ? blockId(itemName) : null;
+      if (itemName && /[[{]/.test(itemName)) {
+        say('Usage: /clear [target] [item] [maxCount] — item components/NBT not supported');
+        return true;
+      }
       if (itemName && (item === null || item === 0)) { say(`Unknown item: ${itemName}`); return true; }
       // Minecraft: /clear [target] [item] [maxCount] (0 = count only)
       const countArg = targetForm ? args[2] : args[1];
       if (countArg !== undefined && !/^\d+$/.test(countArg)) {
         say('Usage: /clear [target] [item] [maxCount]'); return true;
+      }
+      // 511 (probe511): "/clear @s stone 1 extra" cleared anyway.
+      if (args.length > (targetForm ? 3 : 2)) {
+        say('Usage: /clear [target] [item] [maxCount] (extra words not supported)');
+        return true;
       }
       const maxCount = countArg === undefined ? null : parseInt(countArg, 10);
       if (target.id === 'all') {
@@ -3595,6 +3636,228 @@ export function runCommand(raw) {
       say('Usage: /attribute <target> generic.max_health|generic.movement_speed get');
       return true;
     }
+    case 'item':
+    case 'replaceitem': {
+      // 511 (probe511): both were unknown commands. Entity slot
+      // replacement works (mainhand is the selected hotbar slot;
+      // air clears); block/container slots, item modify and the
+      // from-entity copy refuse — no container addressing or
+      // item-modifier store exists to honour them.
+      const usage = 'Usage: /item replace entity <target> ' +
+        'weapon.mainhand|weapon.offhand|armor.head|armor.chest|' +
+        'armor.legs|armor.feet|hotbar.0-8|inventory.0-26 with ' +
+        '<item> [count] · /replaceitem entity <target> ' +
+        'slot.weapon.mainhand|slot.armor.head|slot.hotbar.0 … <item> [count]';
+      let targetSel, slotRaw, itemName, countArg;
+      if (cmd.toLowerCase() === 'item') {
+        if ((args[0] || '').toLowerCase() === 'modify') {
+          say('/item modify is not supported — no item-modifier store, nothing changed');
+          return true;
+        }
+        if ((args[0] || '').toLowerCase() !== 'replace' ||
+            (args[1] || '').toLowerCase() !== 'entity') {
+          if ((args[1] || '').toLowerCase() === 'block')
+            say('/item replace block is not supported — containers are not addressable by command');
+          else say(usage);
+          return true;
+        }
+        if ((args[4] || '').toLowerCase() === 'from') {
+          say('/item replace … from is not supported — use with <item>');
+          return true;
+        }
+        if ((args[4] || '').toLowerCase() !== 'with' || !args[5] ||
+            args.length > 7) { say(usage); return true; }
+        [targetSel, slotRaw, itemName, countArg] =
+          [args[2], args[3], args[5], args[6]];
+      } else {
+        if ((args[0] || '').toLowerCase() === 'block') {
+          say('/replaceitem block is not supported — containers are not addressable by command');
+          return true;
+        }
+        if ((args[0] || '').toLowerCase() !== 'entity' || !args[3] ||
+            args.length > 5) { say(usage); return true; }
+        [targetSel, slotRaw, itemName, countArg] =
+          [args[1], args[2], args[3], args[4]];
+      }
+      const slot = String(slotRaw || '').toLowerCase()
+        .replace(/^slot\./, '')
+        .replace(/^weapon\.mainhand$/, 'mainhand')
+        .replace(/^weapon\.offhand$/, 'offhand');
+      if (!/^(mainhand|offhand|armor\.(head|chest|legs|feet)|hotbar\.[0-8]|inventory\.(?:[0-9]|1[0-9]|2[0-6]))$/
+          .test(slot)) {
+        say(`Unknown slot '${slotRaw}' — supported: weapon.mainhand, weapon.offhand, armor.head|chest|legs|feet, hotbar.0-8, inventory.0-26`);
+        return true;
+      }
+      if (/[[{]/.test(itemName)) {
+        say(`${usage} — item components/NBT not supported`);
+        return true;
+      }
+      const id = blockId(itemName);
+      if (id === null) { say(`Unknown item: ${itemName}`); return true; }
+      if (UNGIVEABLE_IDS.includes(id)) {
+        say(`Cannot put ${itemName} in a slot — it is a world variant, not an item`);
+        return true;
+      }
+      const armourAt = { 'armor.head': 0, 'armor.chest': 1,
+        'armor.legs': 2, 'armor.feet': 3 }[slot];
+      if (armourAt !== undefined && id !== 0 &&
+          armourSlotOf(id) !== armourAt) {
+        say(`${itemName} doesn't go in ${slotRaw} — armour slots take the matching piece`);
+        return true;
+      }
+      if (countArg !== undefined && !/^\d+$/.test(countArg)) {
+        say('Count must be a positive whole number'); return true;
+      }
+      const count = Math.max(1, Math.min(64,
+        parseInt(countArg, 10) || 1));
+      const target = resolveTarget(targetSel);
+      if (!target) { say(matchFail(targetSel)); return true; }
+      const result = applyToTarget(target,
+        () => state.hooks.replaceSlot?.(slot, itemName, count),
+        'replace-slot', { slot, block: itemName, count });
+      reportTarget(say, target, result,
+        id === 0 ? `Cleared ${slotRaw} for ${target.username}`
+          : `Replaced ${slotRaw} of ${target.username} with ${count} × ${itemName}`,
+        `Sent slot replacement (${slotRaw}: ${count} × ${itemName}) to ${target.username}`);
+      return true;
+    }
+    case 'spreadplayers': {
+      // 511 (probe511): unknown command. Players land at random
+      // points within maxRange of the centre, at least
+      // spreadDistance apart (best effort over 60 tries;
+      // respectTeams exempts same-team pairs, as in Minecraft).
+      // Height is the validated ground spawn, like /tp with no y.
+      const usage = 'Usage: /spreadplayers <x> <z> <spreadDistance> ' +
+        '<maxRange> <respectTeams true|false> <targets>';
+      if (args.length !== 6) { say(usage); return true; }
+      const me = state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
+      const coord = (tok, base) => tok === '~' ? base
+        : tok.startsWith('~') ? base + Number(tok.slice(1))
+        : Number(tok);
+      const cx = coord(args[0], me.x), cz = coord(args[1], me.z);
+      const spread = Number(args[2]), maxRange = Number(args[3]);
+      const respect = (args[4] || '').toLowerCase();
+      if (![cx, cz, spread, maxRange].every(Number.isFinite) ||
+          spread < 0 || maxRange <= 0 || spread >= maxRange ||
+          !['true', 'false'].includes(respect)) {
+        say(`${usage} — spreadDistance must be under maxRange`);
+        return true;
+      }
+      if (!inBounds({ x: cx, y: me.y, z: cz })) {
+        say('That position is outside the world'); return true;
+      }
+      const list = resolveTargets(args[5]);
+      if (!list.length) { say(matchFail(args[5])); return true; }
+      const placed = [];
+      let selfDone = false, sent = 0, failed = 0;
+      for (const t of list) {
+        let spot = null;
+        for (let tries = 0; tries < 60 && !spot; tries++) {
+          const ang = Math.random() * Math.PI * 2;
+          const r = Math.sqrt(Math.random()) * maxRange;
+          const x = cx + Math.cos(ang) * r;
+          const z = cz + Math.sin(ang) * r;
+          const clash = placed.some((p) =>
+            !(respect === 'true' && t.team && p.team === t.team) &&
+            Math.hypot(p.x - x, p.z - z) < spread);
+          if (!clash && inBounds({ x, y: me.y, z }))
+            spot = { x, z, team: t.team || null };
+        }
+        if (!spot) spot = { x: cx, z: cz, team: t.team || null };
+        placed.push(spot);
+        if (t.self) {
+          state.hooks.teleport?.(spot.x, null, spot.z);
+          selfDone = true;
+        } else if (state.hooks.sendCommandEffect?.(t.id, 'tp',
+            { pos: { x: spot.x, y: null, z: spot.z } }) === true)
+          sent++;
+        else failed++;
+      }
+      say(`Spread ${list.length} player(s) around ` +
+        `${Math.round(cx)}, ${Math.round(cz)} (within ${maxRange})` +
+        (sent ? ` — sent to ${sent}` : '') +
+        (failed ? ` — couldn't reach ${failed}` : ''));
+      return true;
+    }
+    case 'loot': {
+      // 511 (probe511): unknown command. No loot tables exist,
+      // so a well-formed form refuses honestly instead of
+      // inventing drops; malformed forms get the usage.
+      const sub = (args[0] || '').toLowerCase();
+      const usage = 'Usage: /loot give|spawn|insert|replace … ' +
+        'loot|fish|kill|mine <table>';
+      if (!['give', 'spawn', 'insert', 'replace'].includes(sub) ||
+          !args.some((a) => ['loot', 'fish', 'kill', 'mine']
+            .includes(a.toLowerCase()))) {
+        say(usage); return true;
+      }
+      say('/loot is not supported — Voxemere has no loot tables, nothing given or spawned');
+      return true;
+    }
+    case 'advancement': {
+      // 511 (probe511): unknown command; no advancement system
+      // exists to grant or test against.
+      const sub = (args[0] || '').toLowerCase();
+      const usage = 'Usage: /advancement grant|revoke <target> ' +
+        'everything|only|from|through|until <advancement> · ' +
+        '/advancement test <target> <advancement>';
+      if (!['grant', 'revoke', 'test'].includes(sub) || !args[1] ||
+          !args[2]) { say(usage); return true; }
+      const target = resolveTarget(args[1]);
+      if (!target) { say(matchFail(args[1])); return true; }
+      const form = args[2].toLowerCase();
+      if (sub !== 'test' && !['everything', 'only', 'from',
+          'through', 'until'].includes(form)) {
+        say(usage); return true;
+      }
+      if (form !== 'everything' && sub !== 'test' && !args[3]) {
+        say(usage); return true;
+      }
+      say('/advancement is not supported — Voxemere has no advancements, nothing granted or revoked');
+      return true;
+    }
+    case 'recipe': {
+      // 511 (probe511): unknown command. Crafting is never
+      // locked, so there is nothing to give or take.
+      const sub = (args[0] || '').toLowerCase();
+      if (!['give', 'take'].includes(sub) || !args[1] || !args[2] ||
+          args.length > 3) {
+        say('Usage: /recipe give|take <target> <recipe|*>');
+        return true;
+      }
+      const target = resolveTarget(args[1]);
+      if (!target) { say(matchFail(args[1])); return true; }
+      say('/recipe is not needed — every recipe is always unlocked in Voxemere, nothing changed');
+      return true;
+    }
+    case 'forceload': {
+      // 511 (probe511): unknown command. Chunks stream around
+      // players; nothing can be pinned, and query says so
+      // instead of listing an empty set as if pinning worked.
+      const sub = (args[0] || '').toLowerCase();
+      const usage = 'Usage: /forceload add|remove <x> <z> · ' +
+        '/forceload remove all · /forceload query [x z]';
+      const coordOk = (v) => /^[~-]?\d*(\.\d+)?$/.test(v || '') &&
+        v !== '' && v !== '-' && v !== '~';
+      if (sub === 'query') {
+        if (args.length !== 1 && args.length !== 3) {
+          say(usage); return true;
+        }
+        if (args.length === 3 &&
+            !(coordOk(args[1]) && coordOk(args[2]))) {
+          say(usage); return true;
+        }
+      } else if (sub === 'add' || sub === 'remove') {
+        const all = sub === 'remove' &&
+          (args[1] || '').toLowerCase() === 'all' && args.length === 2;
+        if (!all && !(args.length === 3 &&
+            coordOk(args[1]) && coordOk(args[2]))) {
+          say(usage); return true;
+        }
+      } else { say(usage); return true; }
+      say('/forceload is not supported — chunks stream around players in Voxemere, nothing pinned');
+      return true;
+    }
     default:
       say(`Unknown command: /${cmd} — try /help`);
       return true;
@@ -3716,6 +3979,13 @@ export const COMMANDS = [
   ['worldborder', '/worldborder set|add <size> | /worldborder get', 'World border'],
   ['locate', '/locate spawn|water|lava|tree|glow|sand|snow', 'Locate the nearest feature'],
   ['summon', '/summon sheep|pig|cow|chicken|villager [profession]|zombie|skeleton|spider|creeper|enderman [x y z]', 'Summon a mob'],
+  ['item', '/item replace entity <target> weapon.mainhand|armor.head|hotbar.0|inventory.0 … with <item> [count]', 'Replace an equipment/inventory slot'],
+  ['replaceitem', '/replaceitem entity <target> slot.hotbar.0 … <item> [count]', 'Replace a slot (legacy form)'],
+  ['spreadplayers', '/spreadplayers <x> <z> <spreadDistance> <maxRange> <respectTeams> <targets>', 'Spread players around a centre'],
+  ['loot', '/loot give|spawn|insert|replace … loot <table>', 'Loot tables (not supported — no tables)'],
+  ['advancement', '/advancement grant|revoke|test <target> …', 'Advancements (not supported — none exist)'],
+  ['recipe', '/recipe give|take <target> <recipe|*>', 'Recipes (always unlocked)'],
+  ['forceload', '/forceload add|remove|query [x z]', 'Force-loaded chunks (not supported)'],
   ['version', '/version', 'Show Voxemere version']
 ].map(([name, usage, description]) => ({ name, usage, description }));
 
