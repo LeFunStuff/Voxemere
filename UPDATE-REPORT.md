@@ -1,3 +1,7 @@
+## 0.0.0.537 — crafting grid with shaped patterns + flavour text cut
+
+Crafting real + flavour cut (Azure 15:09): crafting was a recipe list, no grid — now the Crafting tab shows a 3x3 grid with the shaped pattern (pickaxe/axe/shovel/sword/hoe, door, stairs, slab, table, chest, furnace, bed, boat, shield, bow, arrow, torch, armour shapes; shapeless fills row-wise), output preview with count, tap output to craft and ingredients are consumed; shift-click recipe/output crafts max, x10 bulk kept. Verified chain log->planks->sticks->table->wooden pickaxe with counts. Flavour text: item descriptions cut to name + key stat (food/armour/durability), 30 long help entries shortened to first sentence; controls/command help kept.
+
 ## 0.0.0.536 — camera boom collision floor + model hide by actual distance
 
 Camera collision (Azure 15:07 video: boom through sand pillar, giant face at 12-13s): boom floor was 0.15 blocks from the eye — inside the head — and the player model hid by smoothed boom distance rather than actual camera distance, so lagged smoothing showed the face filling the screen. Boom now stops 0.45 before geometry with a 0.35 floor, and the model hides whenever the actual camera is within 1.1 blocks of the eye. Third-person walk animation verified mid-stride in screenshots (Education swing already existed; video stiffness was standing/flying on the pillar). Headless proof; Azure's phone is the verdict.
