@@ -1,3 +1,43 @@
+## 0.0.0.529 — phase two animations: swim stroke, eat ramp, swing, gaits
+
+- Animations pass against
+  the Education reference
+  at the same phase:
+  swim arms now follow
+  the 1.3s keyframed
+  stroke (slow pull,
+  recovery lift, reach)
+  instead of a symmetric
+  windmill; swim flutter
+  legs at the reference
+  17 degrees.
+- Eating ramps the arm
+  up (use-item startup)
+  instead of snapping to
+  the mouth on frame one,
+  keeping the 11-degree
+  interval bob.
+- First-person swing is
+  a sqrt-eased strike:
+  fast chop, slow
+  recover, deeper arc.
+- Sprint arm pump eased
+  back toward the
+  reference arm/leg
+  ratio. Chicken stride
+  is the big reference
+  leg swing at a calmer
+  rate; grazing animals
+  drop their heads to
+  the grass, not just
+  pitch them.
+- Walk, bow draw and
+  mob gaits already
+  matched reference
+  timing/poses; left
+  alone.
+- Caveat: headless.
+
 ## 0.0.0.528 — phase two clouds/icons: flat white clouds, pixel item icons
 
 - Grey checkerboard at
