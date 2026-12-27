@@ -1,3 +1,17 @@
+## 0.0.0.317 — quality overhaul CLII: password truth
+
+- Probe-confirmed on 316: the password field had no
+  show/hide toggle and no autocapitalize/spellcheck
+  guard, so on a phone the password is typed
+  completely blind — one fat-fingered character and
+  login just fails, with no way to check what was
+  typed. A 44px Show/Hide toggle sits in the field
+  now (`aria-pressed`, value and focus kept), the
+  field refuses autocapitalise/autocorrect/
+  spellcheck, and the password re-hides the moment
+  Log in / Create account / panel-close is tapped.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.316 — quality overhaul CLI: handshake truth
 
 - Probe-confirmed on 315: the only links in `head`
