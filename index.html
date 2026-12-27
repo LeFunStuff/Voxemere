@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Voxemere — a tiny Alpha-style browser voxel world by Azure &amp; Gold. Play solo or as a guest, no account needed.">
 <meta name="theme-color" content="#79b5e8">
-<title>Voxemere 0.0.0.301</title>
+<title>Voxemere 0.0.0.302</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -723,7 +723,11 @@
     background:rgba(0,0,0,.38); z-index:45; display:flex; flex-direction:column;
     justify-content:flex-end; padding:12px; pointer-events:auto; }
   body.chat-open #chat-log { flex:1; overflow-y:auto; display:flex; flex-direction:column;
-    justify-content:flex-end; gap:3px; margin-bottom:8px; }
+    gap:3px; margin-bottom:8px; }
+  /* 302: bottom-anchor short history without the
+     justify-content:flex-end overflow trap */
+  body.chat-open #chat-log > div:first-child{margin-top:auto}
+  body.chat-open #chat-log > div{flex:none}
   body.chat-open #chat-log div { opacity:1 !important; }
   body.chat-open #chat-form { display:flex !important; gap:6px; }
   body.chat-open #chat-input { flex:1; padding:11px; font-size:15px; }
@@ -1927,7 +1931,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.301</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.302</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · 1–9 hotbar · V camera · F swap hands · Q drop · hold C zoom · Enter/T chat (/ command) · H help</div>
@@ -2011,7 +2015,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.301</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.302</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2109,7 +2113,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.301</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.302</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2157,7 +2161,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.301';
+<script>window.__VOX_VERSION='0.0.0.302';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2200,7 +2204,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.301';
+const VOXEMERE_VERSION = '0.0.0.302';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -21698,6 +21702,79 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
         $(id)?.setAttribute(k,v);
     for(const id of ['chat-log','online-list'])
       $(id)?.setAttribute('dir','auto'); }
+  // 302: scrolling told no truth — probe on 301: the
+  // open chat log was a flex column with
+  // justify-content:flex-end inside overflow-y:auto, so
+  // once history passed one screen the older messages
+  // overflowed the top, scrollHeight equalled
+  // clientHeight, and no scroll (touch, wheel or
+  // PageUp) could ever reach them; the log also had no
+  // tab stop. The help card (4930px in a 368px box) and
+  // the account panel scrolled too, neither focusable
+  // nor labelled, and Tab from Help's only button lost
+  // focus to the body. History is bottom-anchored by an
+  // auto top margin instead (collapses when it
+  // overflows), opening chat and new messages while
+  // near the bottom scroll to the latest, and the
+  // three scroll regions are labelled tab stops.
+  { const log302=$('chat-log');
+    if(log302){ log302.tabIndex=0;
+      let near302=true;
+      log302.addEventListener('scroll',()=>{ near302=
+        log302.scrollHeight-log302.scrollTop
+          -log302.clientHeight<160; },{passive:true});
+      const toEnd302=()=>{ log302.scrollTop=
+          log302.scrollHeight; near302=true; };
+      new MutationObserver(()=>{ if(near302
+          &&document.body.classList.contains('chat-open'))
+          toEnd302(); }).observe(log302,{childList:true});
+      new MutationObserver(()=>{ if(document.body
+          .classList.contains('chat-open'))toEnd302(); })
+        .observe(document.body,{attributes:true,
+          attributeFilter:['class']}); }
+    const help302=document.querySelector('.help-card');
+    if(help302){ help302.tabIndex=0;
+      help302.setAttribute('role','region');
+      help302.setAttribute('aria-label','Help contents'); }
+    const acct302=$('account-panel');
+    if(acct302){ acct302.tabIndex=0;
+      acct302.setAttribute('role','region');
+      acct302.setAttribute('aria-label','Account'); }
+    // The card wraps its close button, so forward Tab
+    // from Close still fell to the body; wrap inside
+    // Help, and let scroll keys reach the browser
+    // instead of the game's key handler when a scroll
+    // region has focus.
+    window.addEventListener('keydown',e=>{
+      const regions302=[log302,help302,acct302];
+      if(regions302.includes(document.activeElement)
+          &&['PageUp','PageDown','Home','End','ArrowUp',
+             'ArrowDown','Space'].includes(e.code)){
+        // Browser scroll keys reached the help card but
+        // not the chat log (PageUp/Home/End did nothing
+        // there on 302's first test), so scroll the
+        // focused region explicitly.
+        const el302=document.activeElement;
+        const page302=Math.max(80,el302.clientHeight*0.9);
+        el302.scrollTop=e.code==='Home'?0
+          :e.code==='End'?el302.scrollHeight
+          :el302.scrollTop+(e.code==='PageUp'?-page302
+            :e.code==='ArrowUp'?-40
+            :e.code==='ArrowDown'?40:page302);
+        e.preventDefault(); e.stopPropagation(); return; }
+      if(e.code!=='Tab'||!help?.classList.contains('open'))
+        return;
+      const items302=[...help.querySelectorAll(
+          'button,input,select,[tabindex]')]
+        .filter(el=>!el.disabled&&el.tabIndex>=0
+          &&el.checkVisibility?.());
+      const i302=items302.indexOf(document.activeElement);
+      if(!items302.length)return;
+      if(e.shiftKey&&i302<=0){ e.preventDefault();
+        items302[items302.length-1].focus(); }
+      else if(!e.shiftKey
+          &&i302===items302.length-1){ e.preventDefault();
+        items302[0].focus(); } },true); }
   window.VoxClose={toggleHelp};
 }
 </script>
