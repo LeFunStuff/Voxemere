@@ -1,3 +1,26 @@
+## 0.0.0.526 — phase two GUI: creative counts, badge plates
+
+- Phase-two visual cycle
+  (animations/GUI/models/
+  physics). GUI batch:
+  creative slots showed
+  an infinity count on
+  every stack; Minecraft
+  creative shows none.
+  Removed from hotbar,
+  inventory and creative
+  picker, tooltip too.
+- Badge item icons
+  (bucket/bow/tools) sit
+  on a subtle pixel plate
+  with drop shadow so
+  they read as item icons
+  beside atlas tiles;
+  stack counts get a
+  full outline.
+- Caveat: headless;
+  phone verdict open.
+
 ## 0.0.0.525 — queue (6) spawn/menu verified, panorama vista
 
 - Probe-confirmed queue
