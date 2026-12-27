@@ -1,3 +1,8 @@
+## 0.0.0.580 — mossy/cracked bricks keep their bricks
+
+Mossy/cracked stone-brick readability: probe580 embedded in a stone-brick wall portrait+landscape — both read as flat green/dark washes with the brick pattern lost (whole-face tint, same defect as the pre-579 ores); stairs and slabs of every material probed readable, left alone. Now the stone-brick tile stays as the body and hashed moss patches / long thin dark crack flecks sit proud of the sides and top, pattern varying per position. js/world.js (Crimson slice) only, no Jade files covered.
+cmd580 ALL PASS, guest join, zero errors, wall screenshots portrait+landscape eyeballed (bricks visible under moss/cracks). Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.579 — ores are stone with flecks
 
 Ore readability: probe579 ores embedded in a stone wall portrait+landscape — coal/iron/gold/diamond/lapis/emerald/redstone read as flat whole-face colour squares, solid blocks rather than ore in stone; mineral-blocks row and wool/bed/glass/leaves/log/snow/gravel row probed readable, left alone. Now each ore is a stone cube with hashed coloured mineral flecks proud of the sides and top (pattern varies per block position), like Minecraft, so a cave face reads as stone with something in it. js/world.js (Crimson slice) only, no Jade files covered.
