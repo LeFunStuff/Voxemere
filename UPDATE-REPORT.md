@@ -1,3 +1,15 @@
+## 0.0.0.356 — quality overhaul CXCI: og-url truth
+
+- Probe-confirmed on 355: `og:image`,
+  `og:image:secure_url`, type, width, height and
+  alt all ship (325/341/351), but the structured
+  `og:image:url` property was null, so a crawler
+  reading the structured form had the secure
+  variant and every sub-field yet not the plain
+  url sub-field. Declared now, matching
+  `og:image` exactly.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.355 — quality overhaul CXC: comment truth
 
 - Probe-confirmed on 351: the head carried 26
