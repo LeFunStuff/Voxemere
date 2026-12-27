@@ -1,3 +1,23 @@
+## 0.0.0.421 — quality overhaul CCLVI: ld-thumbnail truth
+
+- Probe-confirmed on 418 (probe419):
+  the VideoGame JSON-LD declares
+  `image` and `screenshot` as og.png
+  (354/367) and `og:image` /
+  `twitter:image` declare it in the
+  head (308-356), but no
+  `thumbnailUrl` member shipped, so
+  a structured-data reader asking
+  for the thumbnail field
+  specifically found nothing beside
+  `image`.
+- `thumbnailUrl` ships in the
+  JSON-LD now, matching `image`
+  exactly.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.420 — quality overhaul CCLV: tile-starturl truth
 
 - Probe-confirmed on 418 (probe419):
