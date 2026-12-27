@@ -1,3 +1,7 @@
+## 0.0.0.546 — landscape crafting fits
+
+Landscape crafting compact pass (probe546 at 844x390: panel taller than the screen scrolled, paper-doll centred in its tall column landed below the fold head/shoulders only, craft grid bottom row + result label clipped behind the hotbar, recipe list off-screen). Short-landscape only: flex-column panel pinned to viewport height with the recipe list/item grid scrolling inside it, 36px tabs/search and 28px craft cells in short landscape only, inventory hotbar slots capped at 46px, redundant Close row and hint hidden (X remains), avatar pinned to top of its column. Whole crafting view fits 390px height without scrolling. Portrait/desktop untouched. CSS only in index.html shell; no Jade files.
+
 ## 0.0.0.545 — portrait inventory reflow
 
 Portrait inventory reflow (probe545b at 390px: avatar + armour columns squeezed the 9-column grid to ~24px slots, icons and counts unreadable, while the hotbar below had ~38px). Bedrock-style portrait layout: paper-doll and armour slots in a row on top (armour labels hidden, 38px slots), inventory main full width below, grid slots now match hotbar size. Landscape and desktop layout untouched. CSS only in index.html shell; no Jade files.
