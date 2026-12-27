@@ -1,3 +1,19 @@
+## 0.0.0.390 — quality overhaul CCXXV: ld-offer-url truth
+
+- Probe-confirmed on 387 (probe388 audit):
+  the VideoGame JSON-LD `offers` block
+  declares price "0", GBP and InStock
+  (354) but no `url`, so a structured-data
+  reader following the offer had no
+  declared route to where the free game
+  is actually obtained, even though the
+  block's own `url` and the canonical
+  declare the plain live URL.
+- The offer `url` ships now, matching the
+  canonical exactly.
+- No Jade files touched (index.html shell
+  only, plus the usual version anchors).
+
 ## 0.0.0.389 — quality overhaul CCXXIV: not-found-ico truth
 
 - Probe-confirmed on 387 (probe388 audit):
