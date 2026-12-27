@@ -1,3 +1,8 @@
+## 0.0.0.584 — anvil iron and grindstone wheel
+
+Station-detail probe: probe584 anvil/grindstone/enchanting/furnace/crafting close row, drops close line, spider/skeleton pens — drops read as their items, but anvil and grindstone were the generic shape mesher's single tint (same defect as the pre-582 brewing stand): anvil a bedrock-grid T with no iron sheen or horn, grindstone a plain grey slab with barely-visible supports and no wheel or axle. Now the anvil has a pale iron top plate, polished face, stepped horn, heel, dark waist and base; the grindstone has plank supports with caps, a rimmed stone wheel, iron axle and crank handle. js/world.js (Crimson slice) only, no Jade files covered.
+cmd584 ALL PASS, guest join, zero errors, station screenshots south+north portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.583 — landscape inventory grid fills its panel
 
 Inventory portrait/landscape probe (probe582, measured probe583): portrait inventory read fine, but landscape items grid was capped at 117px (30dvh) with scrollHeight 157, the third row clipped, and 80px of empty panel between grid and hotbar — an older landscape `max-height:30dvh !important` cap beat the 546 flex-column rule that was meant to let the grid fill the head. The flex rule now carries `!important`, so the grid fills the available height and all three rows show above the pinned hotbar. index.html (Crimson shell) only, no Jade files covered.
