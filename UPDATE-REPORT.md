@@ -1,3 +1,23 @@
+## 0.0.0.389 — quality overhaul CCXXIV: not-found-ico truth
+
+- Probe-confirmed on 387 (probe388 audit):
+  index.html declares the `favicon.ico`
+  fallback (352) and 404.html ships the
+  PNG, apple-touch and mask icons (385),
+  but the 404 declared no ICO link, so a
+  client reading only the not-found page's
+  icon links (bookmark managers, feed
+  readers, older browsers) got no ICO
+  route from it even though favicon.ico
+  ships in the root.
+- The ICO link ships on the 404 now,
+  absolute like its other icons so any
+  serving depth works, sizes matching the
+  real 16/32/48 entries. Still no version
+  number in 404.html.
+- No Jade files touched (404.html only,
+  plus the usual version anchors).
+
 ## 0.0.0.388 — quality overhaul CCXXIII: not-found-appname truth
 
 - Probe-confirmed on 387 (probe388 audit):
