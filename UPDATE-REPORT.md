@@ -1,3 +1,8 @@
+## 0.0.0.599 — grindstone worst case fits
+
+Probe596 grindstone worst case portrait+landscape (renamed multi-enchant damaged held sword + six duplicates, three renamed/enchanted): the card scrolled 872px in a 353px short-landscape card and 990px in 770px portrait, most combine rows below the fold — the one station 595's populated pass had only measured with a single duplicate. Tighter option rows everywhere, and short landscape gets a wider card with options in two columns plus a smaller footer, so the six-duplicate worst case fits both orientations without scrolling; more duplicates than that still scroll (options are unbounded). index.html (Crimson shell) only, no Jade files covered.
+cmd599 ALL PASS, guest join, zero errors, grindstone worst-case + normal screenshots portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.598 — chest empty copy names hotbar stacks
 
 Probe596/596b chest put-all in creative portrait+landscape: with nine 64-stacks in the hotbar (the usual /give result) the panel read "This chest and your pack are both empty" over a visibly full bottom row, Put all disabled with no reason; after a pack put-all it read "Your pack is empty" while the hotbar stacks remained. Put-all stays pack-only by design, but the empty copy now names the hotbar stacks it leaves ("hotbar stacks (bottom row) stay put; tap one to store it") and the inventory caption labels the bottom row as the hotbar. Truly-empty copy unchanged. index.html (Crimson shell) only, no Jade files covered.
