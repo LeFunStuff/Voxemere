@@ -1,3 +1,34 @@
+## 0.0.0.481 — quality overhaul CCCXVI: catalogue-scroll truth
+
+- Probe-confirmed on 479
+  (probe480): the skin
+  catalogue head and foot
+  stay put — close and Done
+  always visible, focus
+  visible — but the grid
+  kept its scroll on
+  reopen: portrait reopened
+  at 774 with the selected
+  Crimson card off-grid,
+  landscape at the end too.
+  The account panel close
+  was the same
+  absolute-in-scroller
+  pattern as Settings, Help
+  and inventory: scrolled to
+  the Avatar button in
+  portrait it was clipped to
+  a sliver at the panel's
+  top edge.
+- The catalogue reopens at
+  the top with the selected
+  skin in the grid, and the
+  account close sticks while
+  the panel scrolls. No Jade
+  files touched (index.html
+  shell plus the usual
+  version anchors).
+
 ## 0.0.0.480 — quality overhaul CCCXV: invstation-scroll truth
 
 - Probe-confirmed on 479
