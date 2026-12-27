@@ -1,3 +1,19 @@
+## 0.0.0.386 — quality overhaul CCXXI: readme-image truth
+
+- Probe-confirmed on 384 (probe385 audit):
+  the README carried no image at all — only
+  two links, the live URL and supabase.com —
+  so the repo landing page was a wall of
+  text with no sight of the game, even
+  though og.png (1200x630, alt text declared
+  since 334) already ships in the repo root.
+- The README shows og.png under the title
+  now, relative path so GitHub and a local
+  checkout both resolve it, with the same
+  alt text as og:image.
+- No Jade files touched (README only, plus
+  the usual version anchors).
+
 ## 0.0.0.385 — quality overhaul CCXX: not-found-icons truth
 
 - Probe-confirmed on 384 (probe385 audit):
