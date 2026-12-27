@@ -1,3 +1,20 @@
+## 0.0.0.432 — quality overhaul CCLXVII: ld-interactivity truth
+
+- Probe-confirmed on 431 (probe432):
+  the VideoGame JSON-LD declares
+  `playMode` SinglePlayer/MultiPlayer
+  and `numberOfPlayers`, but no
+  `interactivityType`, so a
+  structured-data reader asking
+  whether this is active, mixed or
+  expositive content found nothing.
+- `interactivityType:"active"` ships
+  now — a playable game is active
+  content, not a passive page.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.431 — quality overhaul CCLXVI: ld-provider truth
 
 - Probe-confirmed on 428 (probe429):
