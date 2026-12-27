@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.606</title>
+<title>Voxemere 0.0.0.607</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.606","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.607","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -3321,6 +3321,37 @@ body.map-open #vox-dial{right:182px}
        so the whole panel fits (was 42dvh, panel scrolled) */
     #inventory-panel #craft-list{max-height:23dvh!important}
   }
+  /* 607: probe607c settings worst-case (pack-reset shown) —
+     one column scrolled 1017px in a 337px short-landscape
+     panel (6 of 19 controls visible, no scrollbar on touch)
+     and hid Music/FOV below the fold in portrait. Settings
+     is a grid now: two columns (pack select + sliders span
+     both in portrait), three in short landscape, so every
+     control fits without scrolling. Sleep overlay, bed and
+     boat close-ups probed the same run read fine; there is
+     no minecart in the game yet. */
+  body.settings-open .menu-row{display:grid!important;
+    grid-template-columns:1fr 1fr;width:min(560px,94vw)}
+  body.settings-open .menu-row::before{grid-column:1/-1;grid-row:1}
+  body.settings-open #settings-close{grid-column:1/-1;grid-row:1;
+    justify-self:end;align-self:start;margin-bottom:0!important}
+  body.settings-open .menu-row .ghost-btn,
+  body.settings-open .menu-row select{min-width:0}
+  @media (orientation:portrait) and (max-width:700px){
+    body.settings-open .menu-row{width:min(420px,94vw)}
+    body.settings-open #pack-select,
+    body.settings-open .menu-row label.ghost-btn:has(>input[type="range"]){
+      grid-column:1/-1}
+  }
+  @media (orientation:landscape) and (max-height:500px){
+    body.settings-open .menu-row{grid-template-columns:repeat(3,1fr);
+      width:min(780px,96vw);padding:8px;gap:5px;max-height:96dvh}
+    body.settings-open .menu-row .ghost-btn,
+    body.settings-open .menu-row select{
+      padding:4px 6px!important;font-size:12.5px!important;
+      min-height:0!important;line-height:1.15}
+    body.settings-open #locator-colour{height:22px!important}
+  }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -3406,7 +3437,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.606</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.607</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -3506,7 +3537,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.606</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.607</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -3604,7 +3635,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.606</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.607</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -3652,7 +3683,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 Brewing: 3 glass craft 3 glass bottles — use one on water to fill it. A brewing stand (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel.</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.606';
+<script>window.__VOX_VERSION='0.0.0.607';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -3695,7 +3726,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.606';
+const VOXEMERE_VERSION = '0.0.0.607';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
