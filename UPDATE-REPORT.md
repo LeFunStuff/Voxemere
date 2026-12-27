@@ -1,3 +1,30 @@
+## 0.0.0.454 — quality overhaul CCLXXXIX: dcterms-rights truth
+
+- Probe-confirmed on 450
+  (probe451): the `copyright` meta
+  and the VideoGame JSON-LD
+  `copyrightHolder`/`copyrightYear`
+  both credit Azure & Gold
+  (2026), distinct from the
+  LeFunStuff publisher (453), and
+  `dcterms.created`/`creator`/
+  `language`/`title`/`subject`/
+  `description`/`publisher` opened
+  the Dublin Core set (441–453),
+  but no `dcterms.rights` meta
+  shipped, so Dublin Core readers
+  found no rights statement at
+  all.
+- `Azure & Gold` ships now as
+  `dcterms.rights` beside
+  `dcterms.publisher` on
+  index.html, matching the
+  `copyright` meta exactly.
+- No Jade files touched
+  (index.html shell plus the usual
+  version anchors in README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.453 — quality overhaul CCLXXXVIII: dcterms-publisher truth
 
 - Probe-confirmed on 450
