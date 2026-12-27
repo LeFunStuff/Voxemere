@@ -1,3 +1,40 @@
+## 0.0.0.466 — quality overhaul CCCI: focus-trap truth
+
+- Probe-confirmed on 463
+  (probe464b/c): inventory Tab
+  was clean through search,
+  Sort, Drop and every slot,
+  but Tab past Close and
+  Shift+Tab before the X
+  dropped focus to the body
+  for a step before
+  re-entering the panel.
+- A station panel was worse:
+  the chest claimed dialog with
+  no aria-modal, focus stayed
+  on the body when it opened,
+  and Tab walked the HUD
+  behind it — hint-close,
+  hotbar, offhand, fullscreen,
+  settings, chat, help.
+- The pause-panel Tab wrap
+  (297) now covers inventory,
+  station, Settings and skin
+  catalogue panels, entering at
+  the near end when focus is
+  outside; station panels are
+  aria-modal and take focus on
+  their close button on open,
+  like Settings/Help (291).
+  Chat over Settings keeps its
+  own keyboard (212), and the
+  hold-Tab player list is not
+  trapped.
+- No Jade files touched
+  (index.html plus the usual
+  version anchors in README.md/
+  UPDATE-REPORT.md/version.json).
+
 ## 0.0.0.465 — quality overhaul CCC: empty-state truth
 
 - Probe-confirmed on 463
