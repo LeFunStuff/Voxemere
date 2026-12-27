@@ -1,3 +1,17 @@
+## 0.0.0.262 — quality overhaul XCVII: online panel choice persists
+
+- Probe-confirmed on 261: expanding the player list solo
+  lasted one page load — reload (auto-update included)
+  re-collapsed it, storing nothing — and the ✕ aria label
+  said "Collapse player list" while already collapsed.
+  The explicit expand/collapse choice now persists, syncs
+  and exports/imports (0/1 whitelist, like the Account
+  panel in 255), beats the solo/many auto-toggle (a
+  partner joining still unhides the panel), applies live
+  on restore, and the ✕ label/aria-expanded always name
+  the current state.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.261 — quality overhaul XCVI: enchant seed syncs
 
 - Probe-confirmed on 257: collectSettings carried no
