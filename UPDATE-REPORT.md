@@ -1,3 +1,21 @@
+## 0.0.0.416 — quality overhaul CCLI: copyright truth
+
+- Probe-confirmed on 414 (probe415):
+  the author meta (358), the
+  description and the VideoGame
+  JSON-LD all credit Azure & Gold,
+  but no `copyright` meta shipped,
+  so surfaces reading the standard
+  copyright field (reader modes,
+  citation and bookmark tools) found
+  no rights holder beside the author.
+- `copyright` ships on `index.html`
+  now, matching the author meta
+  exactly.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.415 — quality overhaul CCL: not-found-cache truth
 
 - Probe-confirmed on 414 (probe415):
