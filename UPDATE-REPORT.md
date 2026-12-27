@@ -1,3 +1,19 @@
+## 0.0.0.366 — quality overhaul CCI: narrow-screenshot truth
+
+- Probe-confirmed on 365 (probe366): manifest
+  `screenshots` held only the wide 1200×630
+  `og.png` (357), so richer install UI on a
+  portrait phone — the device this game is
+  played on — had no narrow-form-factor preview
+  to show and fell back to the plain prompt.
+  A real 540×960 portrait menu screenshot
+  (`screenshot-narrow.png`, captured headless
+  from the actual menu, account panel closed)
+  ships now, declared `form_factor: narrow`
+  with a label; the wide entry is unchanged.
+- No Jade files touched (index.html shell +
+  manifest.webmanifest + screenshot-narrow.png).
+
 ## 0.0.0.365 — quality overhaul CC: platform truth
 
 - Probe-confirmed on 362 (probe363): the
