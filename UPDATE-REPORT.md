@@ -1,3 +1,22 @@
+## 0.0.0.430 — quality overhaul CCLXV: ld-release-notes truth
+
+- Probe-confirmed on 428 (probe429):
+  the VideoGame JSON-LD declares
+  `softwareVersion` and the public
+  repo (`codeRepository`/`sameAs`),
+  but no `releaseNotes`, so a
+  structured-data reader asking
+  what changed in this build found
+  no declared route even though
+  `UPDATE-REPORT.md` ships in that
+  repo, one entry per version.
+- `releaseNotes` ships now,
+  pointing at that report on the
+  main branch.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.429 — quality overhaul CCLXIV: ld-available-language truth
 
 - Probe-confirmed on 428 (probe429):
