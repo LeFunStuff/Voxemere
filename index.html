@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.536</title>
+<title>Voxemere 0.0.0.537</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.536","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.537","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -1706,6 +1706,14 @@
   #inv-hotbar .inv-slot.selected{outline:3px solid #fff;outline-offset:-3px}
   .inv-hint{font-size:11px;color:#333;margin:8px 0 0}
   #craft-list{display:grid;gap:5px}
+  #craft-grid{display:flex;align-items:center;gap:10px;justify-content:center;padding:8px}
+  #craft-grid .cg-cells{display:grid;grid-template-columns:repeat(3,44px);gap:3px}
+  #craft-grid .cg-cell{width:44px;height:44px;background:#8b8b8b;border:2px solid;border-color:#373737 #fff #fff #373737;position:relative}
+  #craft-grid .cg-cell .inv-icon{position:absolute;inset:3px;background-image:var(--atlas);background-size:400% 500%;image-rendering:pixelated}
+  #craft-grid .cg-out{width:52px;height:52px;position:relative;cursor:pointer;background:#8b8b8b;border:2px solid;border-color:#373737 #fff #fff #373737}
+  #craft-grid .cg-out .inv-icon{position:absolute;inset:4px;background-image:var(--atlas);background-size:400% 500%;image-rendering:pixelated}
+  #craft-grid .cg-arrow{font-size:22px;font-weight:900;color:#333}
+  #craft-grid .cg-label{font-weight:800;color:#222;text-align:center}
   .craft-btn{padding:9px;text-align:left;font-weight:700;background:#e8e8e8;color:#222;
     border:2px solid;border-color:#fff #555 #555 #fff;cursor:pointer}
   /* Settings as its own screen, not crammed into the menu */
@@ -3262,7 +3270,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.536</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.537</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -3318,6 +3326,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
         <span style="font-weight:600;color:#555">(shift-click a recipe = craft max)</span></label>
       <div id="creative-cats" class="hidden" role="tablist" aria-label="Creative categories"></div>
       <div id="inventory-grid"></div>
+      <div id="craft-grid" class="hidden" aria-label="Crafting grid"></div>
       <div id="craft-list" class="hidden"></div>
       <p class="inv-hint" id="inv-hint">Tap a block, then tap a hotbar slot to move it there.</p>
     </div>
@@ -3361,7 +3370,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.536</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.537</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -3459,55 +3468,55 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.536</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.537</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
 <button class="vox-close" id="help-close" type="button" aria-label="Close help">✕</button>
 <h2>Help</h2><ul>
-<li>👤 Guests are anonymous local accounts (Guest-xxxxxx, unique per tab) and save on this device only — nothing guest is stored in the cloud, and guest block edits sync live while you play but live in your local save. To move a guest save to another device/browser, use Settings → <strong>Export save</strong> here and <strong>Import save</strong> there. Log in for cloud-saved profile/world edits</li>
-<li>Move: WASD or arrow keys / dynamic joystick · Look: click for pointer lock, or drag mouse (fallback if lock is blocked) · Turn: , and . · Pitch: ; and ' · Joining grants 8s spawn protection, respawning 6s (attacking ends it early; menus do not pause multiplayer)</li>
+<li>👤 Guests are anonymous local accounts (Guest-xxxxxx, unique per tab) and save on this device only — nothing guest is stored in the cloud, and guest block edits sync live while you play but live in your local save.</li>
+<li>Move: WASD or arrow keys / dynamic joystick · Look: click for pointer lock, or drag mouse (fallback if lock is blocked) · Turn: , and .</li>
 <li>☀️ Always day: <strong>/alwaysday on</strong> (sets day + freezes daylight cycle for everyone) · <strong>/alwaysday off</strong> resumes · equivalent: /time set day + /gamerule doDaylightCycle false</li>
 <li>Mine: hold left-click or tap-and-hold · Place/eat: right-click / R or tap</li>
-<li>Jump: Space (hold to keep jumping) · Sprint: Ctrl or double-tap W · Crouch: Shift · Drop: Q (Ctrl+Q stack). Dropped items are shared: the other player can see and pick up your drops, and you theirs. Death keeps your inventory/hotbar in Voxemere's two-player world</li>
+<li>Jump: Space (hold to keep jumping) · Sprint: Ctrl or double-tap W · Crouch: Shift · Drop: Q (Ctrl+Q stack).</li>
 <li>Inventory: E · Hotbar: 1–9 (or scroll) · Camera: V · Zoom: hold C (pinch on touch) · Chat: 💬, Enter or T (/ opens it ready for a command) · Help: H</li>
 <li>Creative: double-tap Jump to fly, hold Jump up / Crouch down</li>
-<li>Food: hold an apple and right-click / tap to eat — hunger drains as you sprint, full hunger heals you. A golden apple (8 gold ingots + apple) can be eaten even when full and grants regeneration + 2 gold absorption hearts</li>
-<li>Armour: craft leather (cap/tunic/pants/boots, from cow leather), iron, golden or diamond helmet, chestplate, leggings and boots (5/8/7/4 material) — right-click / tap while holding a piece to wear it, or use the armour slots in your inventory. Each armour point cuts damage by 4% (leather set = 28%, diamond set = 80%); armour wears as it protects you (kept on death, like the rest of your inventory)</li>
+<li>Food: hold an apple and right-click / tap to eat — hunger drains as you sprint, full hunger heals you.</li>
+<li>Armour: craft leather (cap/tunic/pants/boots, from cow leather), iron, golden or diamond helmet, chestplate, leggings and boots (5/8/7/4 material) — right-click / tap while holding a piece to wear it, or use the armour slots in your inventory.</li>
 <li>Tools: craft sticks, then wooden/stone pickaxe, axe, shovel and sword — right tool mines much faster, swords hit harder, tools wear out</li>
-<li>Shield + offhand: craft a shield from 6 planks + 1 iron ingot, then press <b>F</b> (or shift-click it / drag it to the OFFHAND slot in your inventory) to put it in your offhand — now hold right-click / R to block frontal melee and arrows <i>while your sword stays in your main hand</i> (on touch, press-and-hold the offhand slot beside the hotbar). F swaps hands, Minecraft-style. Hits from behind still land; an axe hit disables the shield for 5s; you move slowly while blocking. Torches, blocks and food work from the offhand too: with a sword/tool (or empty hand) in your main hand, right-click places the offhand torch/block or eats the offhand food — your main hand wins when it has a use of its own, Minecraft-style</li>
-<li>Bow: mine leaves for string and gravel for flint, craft a bow (3 sticks + 3 string) and arrows (flint + stick + feather from chickens = 4) — hold right-click / press-and-hold to draw, release to shoot; full draw hits hardest, stuck arrows can be picked back up</li>
-<li>Farming: mine grass blocks for wheat seeds (1-in-8; dirt also drops seeds about 1-in-25) and the odd carrot/potato, craft a hoe (2 planks/cobble/iron/gold/diamond + 2 sticks) and use it on grass/dirt to till farmland, plant seeds, carrots or potatoes on it, and harvest — wheat gives wheat + seeds (3 wheat crafts bread, +5 hunger), mature carrots/potatoes drop 2–5. Carrots eat for +3 hunger, potatoes +1 (bake one beside a furnace for +5). Crops grow faster with water nearby (within 4 blocks) and in rain; landing hard on farmland tramples it back to dirt</li>
-<li>Fishing: craft a rod (3 sticks + 2 string), right-click / tap water to cast, wait for the splash and bobber dip, then use the rod again quickly to reel in cod/salmon (+XP). Cook fish beside a furnace for much better food. Rain makes fish bite faster. Enchant the rod at a table: <strong>Lure</strong> makes bites come much sooner, <strong>Luck of the Sea</strong> trades junk for treasure (bows and enchanted books)</li>
+<li>Shield + offhand: craft a shield from 6 planks + 1 iron ingot, then press F (or shift-click it / drag it to the OFFHAND slot in your inventory) to put it in your offhand — now hold right-click / R to block frontal melee and arrows while your sword stays in your main hand (on touch, press-and-hold the offhand slot beside the hotbar).</li>
+<li>Bow: mine leaves for string and gravel for flint, craft a bow (3 sticks + 3 string) and arrows (flint + stick + feather from chickens = 4) — hold right-click / press-and-hold to draw, releas</li>
+<li>Farming: mine grass blocks for wheat seeds (1-in-8; dirt also drops seeds about 1-in-25) and the odd carrot/potato, craft a hoe (2 planks/cobble/iron/gold/diamond + 2 sticks) and use it on grass/dirt to till farmland, plant seeds, carrots or potatoes on it, and harvest — wheat gives wheat + seeds (3 wheat crafts bread, +5 hunger), mature carrots/potatoes drop 2–5.</li>
+<li>Fishing: craft a rod (3 sticks + 2 string), right-click / tap water to cast, wait for the splash and bobber dip, then use the rod again quickly to reel in cod/salmon (+XP).</li>
 <li>Door: craft 3 oak doors from 6 planks — place one in a doorway (it is 2 blocks tall and faces you), right-click / tap it to open or close it; axes chop doors fastest</li>
 <li>Trapdoor: craft 2 oak trapdoors from 6 planks — place one over a hole or against a wall, right-click / tap it to swing it open or closed; axes chop trapdoors fastest</li>
-<li>Stairs &amp; slabs: 6 planks craft 4 oak stairs, 3 planks craft 6 oak slabs — stairs face you and you walk up them without jumping; slabs are half blocks (click an underside or the top half of a side for a top slab, stack two in one cell for a double slab). Stone set too: 4 stone craft 4 stone bricks, then stone brick stairs/slabs; 3 stone craft 6 stone slabs; cobblestone stairs/slabs from cobblestone; brick stairs/slabs from brick blocks (6 brick craft 4 stairs, 3 craft 6 slabs) — pickaxe mines them all</li>
-<li>Animals: sheep, pigs, cows and chickens graze on grass in the daytime (/summon sheep|pig|cow|chicken works too). Craft shears (2 iron ingots) and use them on a sheep for 1–3 wool without killing it (wool regrows). Sheep drop mutton, pigs drop porkchops, cows drop beef + leather, chickens drop feathers + raw chicken and lay eggs (throw an egg — 1-in-8 hatches a baby chick) — cook meat beside a furnace. Use an empty bucket on a cow for a milk bucket: drinking it clears status effects. Breeding: feed wheat to sheep/cows, carrots or potatoes to pigs, or seeds to chickens — two in-love adults make a baby (babies grow up in about 5 minutes, feeding them speeds it up); animals follow you when you hold their food</li>
-<li>🧟 Zombies come out at night (not on peaceful): they chase and hit you — armour and a raised shield help, and they burn in daylight unless sheltered or raining. Killing one drops rotten flesh (edible, but it usually makes you hungry) and sometimes a carrot, potato or iron ingot. /summon zombie works too</li>
-<li>🕷️ Spiders come out at night too: fast, wide and low, they leap at you and climb straight up walls — a tower won't keep them out. In daylight they're neutral unless you hit them, and they don't burn. Killing one drops string and sometimes a spider eye (edible, +2 hunger, but it poisons you — poison never quite kills; milk clears it). /summon spider works too</li>
-<li>💥 Creepers come out at night too: green, silent and armless, they walk up to you, hiss, flash white and explode after about a second and a half — the blast hurts, knocks you back and tears a crater in the ground (bedrock survives; /gamerule mobGriefing false stops the block damage). Run away when you hear the fuse, get a solid wall between you and it (walls and water absorb blasts), or kill it first: it drops gunpowder. They don't burn in daylight. /summon creeper works too</li>
-<li>🧑‍🌾 Villagers wander by day, each with a profession — farmer, fletcher, librarian, toolsmith, butcher or cleric (robe colour and hat/apron show it). Use one (right-click / tap) to trade: each profession buys and sells its own goods for emeralds. Trading earns the villager XP too — as it levels up (Novice → Apprentice → Journeyman → Expert → Master) better trades unlock, like a toolsmith's diamond pickaxe or a cleric's ender pearl. Each trade has limited stock that restocks after a few minutes. Emerald ore also hides deep underground (iron pickaxe or better). /summon villager [profession] works too</li>
-<li>🏷️ Name tags: fish up treasure or buy one from a master librarian (20 emeralds), rename it on an <strong>anvil</strong> (1 XP level), then use it on any mob — the mob gets a nameplate and never despawns, even a zombie. Named villagers keep their name across reloads</li>
-<li>👁️ Endermen come out at night: tall, black, purple-eyed and neutral — until you look straight at their face, or hit one. Then it screams, teleports around you and hits hard. Water and rain hurt it (it blinks away). Killing one can drop an ender pearl: throw it to teleport where it lands (5 HP on arrival). /summon enderman works too</li>
-<li>🧨 TNT: craft it from 5 gunpowder (creepers) + 4 sand, place it, then light it with flint &amp; steel (1 iron ingot + 1 flint; flint &amp; steel also sets wood, leaves and wool alight — fire spreads and burns blocks away, rain and water put it out) — it flashes and hisses for 4 seconds, then blows a bigger crater than a creeper. TNT caught in a blast lights itself, so chains go off one after another. Mining unlit TNT just picks it back up. Mind the spawn tower…</li>
-<li>💀 Skeletons come out at night too: they keep their distance, strafe and shoot arrows at you — block with a shield or close in fast (they burn in daylight like zombies). Killing one drops bones and arrows, rarely its bow. Craft a bone into 3 bone meal and use it on crops to grow them a stage instantly, or on an oak sapling (leaves drop them) to grow a whole tree — fell a tree and its canopy decays away, dropping more saplings. XP drops as glowing orbs that drift to you. Melee swings have a cooldown now: spam-clicking hits weakly, timed swings hit full</li>
-<li>🛢️ Storage: a chest (8 planks) stores 27 stacks but its lid needs air above it — a <strong>barrel</strong> (6 planks + 2 oak slabs) stores the same 27 and opens even with a solid block on top, so barrels stack floor-to-ceiling. Use either to open it, tap a stack to move it; mining one spills everything. Sneak (Shift) + use to place a block against a chest/barrel/door face instead of opening it, Minecraft-style. An <strong>ender chest</strong> (8 obsidian + 1 ender pearl) opens your own personal 27 slots — every ender chest shares the same contents, only you can see them, and mining the block never spills them</li>
-<li>Bed: shear a sheep (or craft white wool from 4 string), then a red bed from 3 wool + 3 planks — use it to set your respawn point, and sleep in it at night (or in a thunderstorm) to skip to dawn; everyone online has to sleep. Move to get up</li>
+<li>Stairs &amp; slabs: 6 planks craft 4 oak stairs, 3 planks craft 6 oak slabs — stairs face you and you walk up them without jumping; slabs are half blocks (click an underside or the top half of a side for a top slab, stack two in one cell for a double slab).</li>
+<li>Animals: sheep, pigs, cows and chickens graze on grass in the daytime (/summon sheep|pig|cow|chicken works too).</li>
+<li>🧟 Zombies come out at night (not on peaceful): they chase and hit you — armour and a raised shield help, and they burn in daylight unless sheltered or raining.</li>
+<li>🕷️ Spiders come out at night too: fast, wide and low, they leap at you and climb straight up walls — a tower won't keep them out.</li>
+<li>💥 Creepers come out at night too: green, silent and armless, they walk up to you, hiss, flash white and explode after about a second and a half — the blast hurts, knocks you back and tears a crater in the ground (bedrock survives; /gamerule mobGriefing false stops the block damage).</li>
+<li>🧑‍🌾 Villagers wander by day, each with a profession — farmer, fletcher, librarian, toolsmith, butcher or cleric (robe colour and hat/apron show it).</li>
+<li>🏷️ Name tags: fish up treasure or buy one from a master librarian (20 emeralds), rename it on an anvil (1 XP level), then use it on any mob — the mob gets a nameplate and never despawns, even a zombie.</li>
+<li>👁️ Endermen come out at night: tall, black, purple-eyed and neutral — until you look straight at their face, or hit one.</li>
+<li>🧨 TNT: craft it from 5 gunpowder (creepers) + 4 sand, place it, then light it with flint &amp; steel (1 iron ingot + 1 flint; flint &amp; steel also sets wood, leaves and wool alight — fire spreads and burns blocks away, rain and water put it out) — it flashes and hisses for 4 seconds, then blows a bigger crater than a creeper.</li>
+<li>💀 Skeletons come out at night too: they keep their distance, strafe and shoot arrows at you — block with a shield or close in fast (they burn in daylight like zombies).</li>
+<li>🛢️ Storage: a chest (8 planks) stores 27 stacks but its lid needs air above it — a barrel (6 planks + 2 oak slabs) stores the same 27 and opens even with a solid block on top, so barrels stack floor-to-ceiling.</li>
+<li>Bed: shear a sheep (or craft white wool from 4 string), then a red bed from 3 wool + 3 planks — use it to set your respawn point, and sleep in it at night (or in a thunderstorm) to skip to dawn; everyone online has to sleep.</li>
 <li>Torches: craft 4 from 1 coal/charcoal + 1 stick — they light the dark (place on/against a solid block; mining the support pops them off)</li>
 <li>Ladders: craft 3 from 7 sticks and place them against a wall — hold W / joystick forward (or Jump) to climb, Crouch to hold on, let go to slide down slowly. Mining the wall pops them off</li>
 <li>Mining: coal ore hides underground — mine it with a pickaxe for coal, craft a furnace (8 cobblestone), place it, then smelt beside it in the Crafting tab (1 coal/charcoal = up to 8 items)</li>
-<li>🔮 Enchanting: mine lapis lazuli ore deep underground (stone pickaxe or better, drops 4–8 lapis), make obsidian by pouring water onto a lava source (flowing lava + water = cobblestone, lava dropping into water = stone; diamond pickaxe only to harvest obsidian), gather sugar cane from shores (3 cane = 3 paper, 3 paper + leather = a book), then craft an enchanting table from 4 obsidian + 2 diamonds + 1 book. Hold a tool, bow or armour piece and use the table: three offers costing 1/2/3 lapis + 1/2/3 XP levels (Sharpness/Smite/Bane of Arthropods, Knockback, Looting, Efficiency, Fortune or Silk Touch, Power/Punch/Flame/Infinity, Protection and its fire/blast/projectile variants, Feather Falling + Depth Strider on boots, Respiration + Aqua Affinity on helmets, Thorns, Unbreaking — fishing rods take Lure + Luck of the Sea; Fortune on a hoe boosts crop yields). <strong>Mending</strong> is treasure-only (enchanted books from fishing/librarians, never the table): XP you earn repairs worn Mending gear instead of levelling you, 2 durability per point. Conflicting enchantments (Fortune vs Silk Touch, Infinity vs Mending, the Protection family, Sharpness vs Smite/Bane) can't share an item — an anvil sacrifice's conflicting part is lost. Ring the table with bookshelves (6 planks + 3 books each, 2 blocks away with an air gap): 5 shelves raise offers by 1 level, 15 shelves reach level V. Enchant a plain <strong>book</strong> at the table to make an <strong>enchanted book</strong>, then hold gear and use an <strong>anvil</strong> to apply it — that's how shields, shears and flint &amp; steel get Unbreaking. A grindstone strips a book back to plain for XP. /enchant works too</li>
-<li>🧭 Compass &amp; clock: mine <strong>redstone ore</strong> deep underground (iron pickaxe or better, drops 4–5 redstone dust; a cleric also sells dust). 4 iron + 1 dust = a <strong>compass</strong> — hold it and the needle points at world spawn. 4 gold + 1 dust = a <strong>clock</strong> — hold it and the dial shows the time of day. 9 dust compacts into a block of redstone. A compass + 8 lapis lazuli crafts a <strong>recovery compass</strong> — hold it and the needle points at where you last died (it spins if you never have). 8 paper + a compass crafts an <strong>empty map</strong>: use it to fill it with the 128×128 area around you, then hold the map to see that area top-down with you (and your partner) marked. 4 planks + 2 paper crafts a <strong>cartography table</strong>: hold a filled map and use it to zoom the map out with paper (up to 2048×2048) or clone it with an empty map so you can both carry the same map. <strong>Redstone circuitry:</strong> place dust on a solid block as <strong>wire</strong> — a block of redstone, a flipped <strong>lever</strong> (stick + cobblestone), a pressed <strong>stone button</strong> (1 stone, 1-second pulse) or a stood-on <strong>stone pressure plate</strong> (2 stone) powers it at level 15, fading 1 per step. Wire lights <strong>redstone lamps</strong> (4 dust + glow block), opens and closes doors, trapdoors and fence gates, and primes TNT. Lever/button/plate mount on floors for now. <strong>Pistons</strong> (3 planks + 4 cobblestone + iron + dust) face you and push up to 12 blocks when powered — fragile redstone and crops break, bedrock and chests refuse, and anyone standing in the way gets shoved. A <strong>sticky piston</strong> (piston + slimeball; slimeballs fish up as junk) pulls one block back when the power stops. <strong>Repeaters</strong> (3 stone + 2 torches + dust) sit on a floor, read only the signal behind them, and after a short delay refresh it to full strength in the direction they point — chain them to carry a signal further than 15 wire.</li>
-<li><b>/resetworld [seed]</b> resets the whole world for everyone — same seed for fresh terrain, a number/word for a new world, or <b>random</b>. It asks you to type it again with <b>confirm</b> within 30 seconds. Edits, chests, drops and mobs clear and everyone respawns at spawn; inventories and XP are kept. <b>/seed</b> shows the current seed</li>
-<li>⚒️ Anvil: 9 iron ingots = an iron block; 3 iron blocks + 4 ingots = an anvil. Gold, diamond, emerald, lapis and coal also compact 9-to-1 into storage blocks (and back). Hold damaged/enchanted gear and use it — repair with its material (each unit restores 25%, 1 XP level), combine a duplicate (each candidate is listed with its durability/enchantments — you pick which one is consumed; two enchanted books merge too), or rename it (enchanted books can be renamed as well). Repeated anvil work costs more each time (+1, +3, +7… levels of prior-work penalty, refused at 40+ like Minecraft; a grindstone resets it). Renamed gear keeps its name through saves, chests and death drops</li>
-<li>⚙️ Grindstone: 2 sticks + 1 stone slab + 2 planks. Hold enchanted gear and use it to strip the enchantments (and name) back off for some XP — handy before re-enchanting at the table. Combining a duplicate on the grindstone repairs it (durabilities add + 5% bonus) but strips enchantments from both, also refunding XP. No XP cost, unlike the anvil</li>
-<li>🏖️ Sand &amp; gravel obey gravity: mine the block under a sand/gravel column (or place sand in mid-air) and it falls as a block, stacking up where it lands — it falls through water, and landing on a torch or bottom slab breaks it back into an item (the classic trick). Anvils fall too — and hurt whatever they land on. Don't stand under it: buried heads suffocate</li>
-<li>💧 Water: buckets pour where you aim (pouring into a source just empties the bucket; only a falling MLG pours at your feet), and an empty bucket scoops the sea only when you aim at its surface or swim in it — caves under the seabed are dry. Two water sources side by side make an infinite source — a flowing block touching two sources (with a solid block or source underneath) becomes a source itself, so a 2×2 pool never runs dry (lava never does this). Water and lava flow through open doors, gates and trapdoors, ladders and fences, and wash away torches, crops and sugar cane; closed doors and solid blocks dam them. <strong>Currents push you</strong> — flowing water carries players, animals, dropped items, boats and fishing bobbers downstream, and a waterfall drags you down (lava currents are slower); still pools and the sea don't push. Streams also <strong>slope downhill</strong> — the surface drops with the flow level, thinnest at the far end, like Minecraft</li>
-<li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off). Boats are <strong>shared</strong> now: your partner sees your boat, either of you can ride it, and it stays where you left it across reloads. Punch an empty boat to pick it back up</li>
-<li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
+<li>🔮 Enchanting: mine lapis lazuli ore deep underground (stone pickaxe or better, drops 4–8 lapis), make obsidian by pouring water onto a lava source (flowing lava + water = cobblestone, lava dropping into water = stone; diamond pickaxe only to harvest obsidian), gather sugar cane from shores (3 cane = 3 paper, 3 paper + leather = a book), then craft an enchanting table from 4 obsidian + 2 diamonds + 1 book.</li>
+<li>🧭 Compass &amp; clock: mine redstone ore deep underground (iron pickaxe or better, drops 4–5 redstone dust; a cleric also sells dust).</li>
+<li>/resetworld [seed] resets the whole world for everyone — same seed for fresh terrain, a number/word for a new world, or random.</li>
+<li>⚒️ Anvil: 9 iron ingots = an iron block; 3 iron blocks + 4 ingots = an anvil.</li>
+<li>⚙️ Grindstone: 2 sticks + 1 stone slab + 2 planks. Hold enchanted gear and use it to strip the enchantments (and name) back off for some XP — handy before re-enchanting at the table.</li>
+<li>🏖️ Sand &amp; gravel obey gravity: mine the block under a sand/gravel column (or place sand in mid-air) and it falls as a block, stacking up where it lands — it falls through water, and landing on a torch or bottom slab breaks it back into an item (the classic trick).</li>
+<li>💧 Water: buckets pour where you aim (pouring into a source just empties the bucket; only a falling MLG pours at your feet), and an empty bucket scoops the sea only when you aim at its surface or swim in it — caves under the seabed are dry.</li>
+<li>⛵ Boats: 5 planks craft one — place it on water, tap/right-click to ride (W go, A/D steer, S brake, Jump to get off).</li>
+<li>🧪 Brewing: 3 glass craft 3 glass bottles — use one on water to fill it. A brewing stand (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel.</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.536';
+<script>window.__VOX_VERSION='0.0.0.537';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -3550,7 +3559,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.536';
+const VOXEMERE_VERSION = '0.0.0.537';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -7317,95 +7326,56 @@ function itemBadge(id) { // 528 pixel icon, no emoji
   if (a) return `<span class="bucket-badge pixel-badge" style="background-image:url(${pixelIcon(ARMOUR_BADGE[a.slot], ARMOUR_BADGE_COLOUR[a.material])})"></span>`;
   return ITEM_BADGE[id] ? `<span class="bucket-badge pixel-badge" style="background-image:url(${pixelIconFor(id)})"></span>` : '';
 }
-function itemTitle(id) {
+function craftPattern(r) { // 537 shaped patterns (3x3), shapeless fills row-wise
+  const needs = Object.entries(r.needs).map(([id, n]) => [+id, n]);
+  const mat = needs.find(([id]) => id !== 25)?.[0];
+  const stick = 25;
+  const P = {
+    5: [4,0,0, 0,0,0, 0,0,0],
+    25: [0,5,0, 0,5,0, 0,0,0],
+    15: [5,5,0, 5,5,0, 0,0,0],
+    101: [5,5,0, 5,5,0, 5,5,0],
+    109: [5,0,0, 5,5,0, 5,5,5],
+    113: [0,0,0, 0,0,0, 5,5,5],
+    100: [5,5,5, 5,0,5, 5,5,5],
+    36: [10,10,10, 10,0,10, 10,10,10],
+    99: [98,98,98, 5,5,5, 0,0,0],
+    23: [5,0,5, 5,5,5, 0,0,0],
+    38: [0,35,0, 0,25,0, 0,0,0],
+    62: [0,63,0, 0,25,0, 0,129,0],
+    61: [0,25,60, 25,0,60, 0,25,60],
+    80: [5,41,5, 5,5,5, 0,5,0],
+  };
+  if (P[r.out]) {
+    // torch charcoal variant
+    if (r.out === 38 && r.needs[37]) return [0,37,0, 0,25,0, 0,0,0];
+    return P[r.out];
+  }
+  const tool = TOOL_INFO[r.out];
+  if (tool && mat) {
+    if (tool[0] === 'pickaxe') return [mat,mat,mat, 0,stick,0, 0,stick,0];
+    if (tool[0] === 'axe') return [mat,mat,0, mat,stick,0, 0,stick,0];
+    if (tool[0] === 'shovel') return [0,mat,0, 0,stick,0, 0,stick,0];
+    if (tool[0] === 'sword') return [0,mat,0, 0,mat,0, 0,stick,0];
+    if (tool[0] === 'hoe') return [mat,mat,0, 0,stick,0, 0,stick,0];
+  }
+  const a = armourInfo(r.out);
+  if (a && mat) {
+    if (a.slot === 0) return [mat,mat,mat, mat,0,mat, 0,0,0];
+    if (a.slot === 1) return [mat,0,mat, mat,mat,mat, mat,mat,mat];
+    if (a.slot === 2) return [mat,mat,mat, mat,0,mat, mat,0,mat];
+    if (a.slot === 3) return [0,0,0, mat,0,mat, mat,0,mat];
+  }
+  const cells = Array(9).fill(0); let i = 0;
+  for (const [id, n] of needs) for (let k = 0; k < n && i < 9; k++) cells[i++] = id;
+  return cells;
+}
+function itemTitle(id) { // 537 flavour cut: name + key stat only
   const a = armourInfo(id);
-  if (id === 80) return 'shield · hold use to block · 336 durability';
-  if (id === 81) return 'fishing rod · use to cast/reel · 64 durability · enchants: Lure, Luck of the Sea, Unbreaking';
-  if (id === 24) return 'apple · food +4 hunger';
-  if (id === 59) return 'golden apple · food +4 hunger · regeneration + 2 gold absorption hearts · edible even when full';
-  if (id >= 82 && id <= 85) return `${BLOCKS[id].name} · food +${BLOCKS[id].food} hunger`;
-  if (id === 99) return 'red bed · use to set respawn + sleep through the night';
-  if (id === 100) return 'chest · use to store 27 stacks (lid needs air above)';
-  if (id === 197) return 'barrel · use to store 27 stacks (opens under solid blocks)';
-  if (id === 198) return 'ender chest · your personal 27 slots, shared by every ender chest';
-  if (id === 101) return 'oak door · place in a doorway, use to open/close';
-  if (id === 105) return 'oak trapdoor · place over a hole, use to open/close';
-  if (id === 109) return 'oak stairs · faces you, walk up without jumping';
-  if (id === 113) return 'oak slab · half block, stack two for a double slab';
-  if (id === 161) return 'stone bricks · 4 stone craft 4 · stairs/slabs from these';
-  if (id === 162) return 'stone brick stairs · faces you, walk up without jumping';
-  if (id === 166) return 'stone brick slab · half block, stack two for a double slab';
-  if (id === 169) return 'stone slab · half block · grindstone = 2 sticks + stone slab + 2 planks';
-  if (id === 172) return 'cobblestone stairs · faces you, walk up without jumping';
-  if (id === 176) return 'cobblestone slab · half block, stack two for a double slab';
-  if (id === 181) return 'brick stairs · 6 brick blocks craft 4 · faces you, walk up without jumping';
-  if (id === 185) return 'brick slab · 3 brick blocks craft 6 · half block, stack two for a double slab';
-  if (id === 116) return 'shears · use on a sheep for 1–3 wool · 238 durability';
-  if (id === 117) return 'leather · dropped by cows · craft leather armour (5/8/7/4)';
-  if (id >= 118 && id <= 119 || id >= 124 && id <= 127) return `${BLOCKS[id].name} · food +${BLOCKS[id].food} hunger`;
-  if (id === 128) return 'milk bucket · drink to clear status effects';
-  if (id === 129) return 'feather · dropped by chickens · arrows = flint + stick + feather';
-  if (id === 130) return 'egg · laid by chickens · use to throw (1-in-8 hatches a chicken)';
-  if (id === 131 || id === 132) return `${BLOCKS[id].name} · food +${BLOCKS[id].food} hunger`;
-  if (id === 133) return 'carrot · food +3 hunger · plant on farmland · breeds pigs';
-  if (id === 134) return 'potato · food +1 hunger · plant on farmland · bake beside a furnace';
-  if (id === 135) return 'baked potato · food +5 hunger';
-  if (id === 142) return 'rotten flesh · food +4 hunger · usually gives Hunger';
-  if (id === 143) return 'bone · dropped by skeletons · craft into 3 bone meal';
-  if (id === 144) return 'bone meal · use on crops to grow them a stage';
-  if (id === 145) return 'spider eye · food +2 hunger · poisons you (milk clears it)';
-  if (id === 146) return 'gunpowder · dropped by creepers · 5 + 4 sand crafts TNT';
-  if (id === 147) return 'tnt · light it with flint & steel · 4s fuse, big boom';
-  if (id === 148) return 'flint and steel · use on TNT to light it · 64 durability';
-  if (id === 149) return 'lapis lazuli ore · deep underground · stone pickaxe or better';
-  if (id === 150) return 'lapis lazuli · enchanting fuel (1–3 per enchant)';
-  if (id === 151) return 'obsidian · water on a lava source · diamond pickaxe only';
-  if (id === 152) return 'sugar cane · grows on shores · 3 crafts 3 paper';
-  if (id === 208) return 'oak sapling · plant on grass/dirt · bone meal grows it · drops from leaves';
-  if (id === 209) return 'lever · place on a floor, use to flip · powers redstone wire';
-  if (id === 211) return 'redstone lamp · lights up when powered by wire, a lever or a button';
-  if (id === 213) return 'stone button · use for a 1-second redstone pulse';
-  if (id === 215) return 'stone pressure plate · powers wire while a player or animal stands on it';
-  if (id === 216) return 'piston · faces you · power it to push up to 12 blocks';
-  if (id === 220) return 'sticky piston · pushes blocks and pulls one back when power stops';
-  if (id === 225) return 'redstone repeater · place on a floor · refreshes a fading signal to full, one way only';
-  if (id === 233) return 'slimeball · fishes up as junk · piston + slimeball = sticky piston';
-  if (id === 234) return 'brewing stand · use it to brew potions (1 ingredient + 1 blaze powder, up to 3 bottles)';
-  if (id === 235) return 'glass bottle · use on water to fill it, then brew it at a brewing stand';
-  if (id === 236) return 'potion · drink with use · brew water + nether wart + an ingredient';
-  if (id === 237) return 'sugar · from sugar cane · brew into a Potion of Speed';
-  if (id === 238) return 'nether wart · clerics sell it, fishing treasure too · water bottle + wart = awkward potion';
-  if (id === 239) return 'blaze powder · from a glow block (no Nether yet) · brewing fuel + brewing stand';
-  if (id === 240) return 'fermented spider eye · corrupts potions: Speed→Slowness, Healing/Poison→Harming';
-  if (id === 153) return 'paper · 3 + leather crafts a book';
-  if (id === 154) return 'book · enchant it at a table, or 4 obsidian + 2 diamonds + book = enchanting table';
-  if (id === 190) return 'enchanted book · hold gear, use an anvil to apply it';
-  if (id === 155) return 'enchanting table · hold gear, use it, spend lapis + XP levels';
-  if (id === 156) return 'bookshelf · ring a table (2 away, air gap): 5 shelves +1 level, 15 shelves level V';
-  if (id === 157) return 'anvil · use while holding gear: repair, combine duplicates, rename';
-  if (id === 158) return 'iron block · 9 iron ingots · 3 + 4 ingots crafts an anvil';
-  if (id === 159) return 'grindstone · hold enchanted gear, use it: strip enchantments for XP, or combine a duplicate to repair';
-  if (id === 160) return 'ender pearl · dropped by endermen · throw to teleport where it lands (5 HP)';
-  if (id === 179) return 'emerald · villager currency · use a villager to trade';
-  if (id === 180) return 'emerald ore · deep and rare · iron pickaxe or better';
-  if (id >= 191 && id <= 195) return `${BLOCKS[id].name} · 9 minerals compacted · craft it back into 9`;
-  if (id === 196) return 'name tag · rename on an anvil, then use on a mob to name it (never despawns)';
-  if (id === 199) return 'redstone ore · deep underground · iron pickaxe or better · drops 4–5 redstone dust';
-  if (id === 200) return 'redstone dust · place on a solid block as wire · compass = 4 iron + dust · clock = 4 gold + dust';
-  if (id === 201) return 'compass · hold it: the needle points at world spawn';
-  if (id === 202) return 'clock · hold it: the dial shows the time of day (sun up = day)';
-  if (id === 203) return 'block of redstone · powers adjacent redstone wire · craft it back into 9 dust';
-  if (id === 204) return 'recovery compass · compass + 8 lapis · hold it: the needle points at where you last died';
-  if (id === 205) return 'empty map · 8 paper + compass · use it to fill it · clone a filled map with one at a cartography table';
-  if (id === 206) return 'map · hold it to see its area top-down · zoom/clone at a cartography table';
-  if (id === 207) return 'cartography table · 4 planks + 2 paper · hold a filled map, use it: zoom out with paper, clone with an empty map';
-  if (id === 98) return 'white wool · shear a sheep, or craft from 4 string · bed = 3 wool + 3 planks';
-  if (id === 89) return 'bread · food +5 hunger';
-  if (id === 87) return 'wheat seeds · plant on farmland';
-  if (id === 88) return 'wheat · craft 3 into bread';
-  if (id >= 90 && id <= 94) return `${BLOCKS[id].name} · use on grass/dirt to till farmland`;
-  return a ? `${BLOCKS[id].name} · ${a.points} armour · ${a.maxDur} durability`
-           : (BLOCKS[id]?.name || '');
+  if (a) return `${BLOCKS[id].name} · ${a.points} armour`;
+  if (BLOCKS[id]?.food) return `${BLOCKS[id].name} · food +${BLOCKS[id].food}`;
+  const dur = itemMaxDur(id);
+  return dur ? `${BLOCKS[id]?.name || ''} · ${dur} durability` : (BLOCKS[id]?.name || '');
 }
 function durBar(s) {
   if (!s || !itemMaxDur(s.id)) return '';
@@ -8345,7 +8315,7 @@ function renderInventory() {
       Object.entries(r.needs).map(([id, n]) =>
         `${BLOCKS[id]?.name || id} ${have(+id)}/${n}`).join(', ') +
       (ok ? '' : ' — missing materials'));
-    b.addEventListener('click', (ev) => craftTimes(r, ev.shiftKey ? Infinity : 1));
+    b.addEventListener('click', (ev) => { if (ev.shiftKey) craftTimes(r, Infinity); else { window.__voxGridRecipe = r; renderInventory(); } }); // 537 grid first
     const bulk = document.createElement('button');
     bulk.className = 'craft-btn craft-bulk'; bulk.type = 'button';
     bulk.dataset.out = r.out; bulk.textContent = '×10';
@@ -8431,6 +8401,24 @@ function renderInventory() {
       invFlush();
     });
     list.append(b); // smelting after recipes (0.0.0.122: was burying crafting)
+  }
+  { // 537 crafting grid: shaped pattern + output preview; tap output to craft (consumes)
+    const gridEl = document.getElementById('craft-grid');
+    if (gridEl) {
+      const r = window.__voxGridRecipe || RECIPES[0];
+      const cells = craftPattern(r);
+      const okG = Object.entries(r.needs).every(([id, n]) => have(+id) >= n);
+      gridEl.innerHTML = `<div><div class="cg-cells">${cells.map((id) =>
+        `<div class="cg-cell" data-id="${id || ''}">${id ? (armourInfo(id) || ITEM_BADGE[id] ? itemBadge(id) : `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>`) : ''}</div>`).join('')}</div>
+        <div class="cg-label">${r.label}</div></div>
+        <div class="cg-arrow">→</div>
+        <div><button type="button" class="cg-out" id="cg-output" ${okG ? '' : 'disabled'} aria-label="Craft ${BLOCKS[r.out]?.name || ''}">
+        ${armourInfo(r.out) || ITEM_BADGE[r.out] ? itemBadge(r.out) : `<span class="inv-icon" style="background-position:${tileBg(BLOCK_TILE[r.out] ?? 3)}"></span>`}
+        <span class="count">${r.outCount > 1 ? r.outCount : ''}</span></button>
+        <div class="cg-label">${BLOCKS[r.out]?.name || ''}${r.outCount > 1 ? ' ×' + r.outCount : ''}</div></div>`;
+      gridEl.querySelector('#cg-output')?.addEventListener('click', (ev) =>
+        craftTimes(r, ev.shiftKey ? Infinity : 1));
+    }
   }
   const hb = document.getElementById('inv-hotbar');
   if (hb) hb.replaceChildren(...inventory.slots.slice(27, 36).map((s, i) => {
@@ -8535,6 +8523,7 @@ function setInvTab(tab, persist = true) {
     el?.setAttribute('aria-selected', t === tab ? 'true' : 'false'); } // 263
   document.getElementById('inventory-grid')?.classList.toggle('hidden', tab === 'craft');
   document.getElementById('craft-list')?.classList.toggle('hidden', tab !== 'craft');
+  document.getElementById('craft-grid')?.classList.toggle('hidden', tab !== 'craft'); // 537
   document.getElementById('inv-search')?.classList.toggle('hidden', false); // search works in crafting too
   document.getElementById('craftable-wrap')?.classList.toggle('hidden', tab !== 'craft');
   if (tab !== 'items' && invCursor) returnCursor();
