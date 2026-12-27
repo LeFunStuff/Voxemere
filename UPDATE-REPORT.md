@@ -1,3 +1,21 @@
+## 0.0.0.436 — quality overhaul CCLXXI: ld-software-help truth
+
+- Probe-confirmed on 434 (probe435):
+  the VideoGame JSON-LD declares
+  `codeRepository` and
+  `releaseNotes` (repo and
+  UPDATE-REPORT) but no
+  `softwareHelp`, so a
+  structured-data reader asking
+  where the help documentation
+  lives found nothing.
+- `softwareHelp` ships now, pointing
+  at the repo README beside
+  `releaseNotes`.
+- No Jade files touched (index.html
+  shell, plus the usual version
+  anchors).
+
 ## 0.0.0.435 — quality overhaul CCLXX: ld-date-published truth
 
 - Probe-confirmed on 434 (probe435):
