@@ -1,3 +1,15 @@
+## 0.0.0.325 — quality overhaul CLX: preview truth
+
+- Probe-confirmed on 324: Open Graph
+  title/description/url shipped in 308, but there
+  was no `og:image` and the Twitter card was the
+  small summary, so a shared link previewed as bare
+  text. A 1200×630 original preview image (`og.png`
+  at the site root, no copied assets) ships now,
+  declared with its size and alt text, and the card
+  is `summary_large_image`.
+- No Jade files touched (index.html shell + og.png).
+
 ## 0.0.0.324 — quality overhaul CLIX: anvil truth
 
 - Probe-confirmed on 323: every static text field
