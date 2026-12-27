@@ -1,3 +1,8 @@
+## 0.0.0.569 — highlight outlines whole shape
+
+Block highlight outlines the whole shape: probe569 stairs from the side outlined only the lower step and a fence outlined only its post — the highlight used the single sub-box the ray hit. Now a small pool of outline boxes draws every pick box of the targeted shape (stairs both steps, fence post plus rails, anvil/gate/bed likewise), falling back to the hit box then the full cube, like Minecraft. Mob gait side-on portrait probe was inconclusive (mobs wandered out of frame) and was left alone, no churn. index.html shell only, no Jade files covered.
+cmd569 ALL PASS, guest join, zero errors, stairs portrait and fence portrait+landscape screenshots eyeballed (both steps and rails outlined). Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.568 — water readability from above
 
 Water readability from above: probe568 pool (sand floor, two squid, portrait+landscape) read as an opaque neon plastic sheet — flat alpha 0.78, bright caustic veins and sparkle hid the floor and mobs almost completely. Now the surface face is alpha 0.58 (sides stay 0.72 so underwater/edge views keep their tint), caustic and sparkle contributions are roughly halved and the blue is less neon, so floor, squid and depth read from above like Minecraft while the surface still shimmers. Lava beside it probed molten/readable and was left alone. js/world.js (Crimson slice) only, no Jade files covered.
