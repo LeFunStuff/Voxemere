@@ -1,3 +1,16 @@
+## 0.0.0.260 — quality overhaul XCV: hotbar selection prompt-saves
+
+- Probe-confirmed on 257: Digit5 moved the hotbar
+  selection, but the player store still said slot 0
+  400ms later — selectSlot saved nothing, so the chosen
+  slot reached the store and the account's other device
+  only on the 5s autosave, and an auto-update reload in
+  between re-equipped the old slot. A real selection
+  change now prompt-saves (1-9, scroll and tap all go
+  through selectSlot; re-selecting the same slot saves
+  nothing).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.259 — quality overhaul XCIV: online panel close recovers
 
 - Probe-confirmed on 257: the online panel ✕ hid it
