@@ -1,3 +1,15 @@
+## 0.0.0.333 — quality overhaul CLXVIII: decoding truth
+
+- Probe-confirmed on 332: 26 images in the menu DOM
+  (the 25 skin-catalogue thumbnails plus the
+  avatar), zero with a `decoding` hint, so the
+  browser may decode them synchronously on the
+  main thread when the catalogue first paints,
+  competing with the menu panorama for the frame.
+  Images decode `async` now, future thumbnails
+  included (same observer shape as 321).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.332 — quality overhaul CLXVII: icon truth
 
 - Probe-confirmed on 331: the only `rel=icon` was an
