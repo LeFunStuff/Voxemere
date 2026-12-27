@@ -27,6 +27,16 @@
      reader modes and citation tools on a
      mistyped URL found no creator.
      Matching index.html now. -->
+<!-- 402: not-found-format truth —
+     probe400 on 399: index.html declares
+     format-detection off (319) and this
+     page matches it on author, app names,
+     capable metas, tile, manifest and
+     icons (385-397), but no format-
+     detection shipped here, so iOS could
+     still auto-link text on a mistyped
+     URL. Matching index.html now. -->
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <meta name="author" content="Azure &amp; Gold">
 <meta name="description" content="That page does not exist — Voxemere, a tiny Alpha-style browser voxel world by Azure &amp; Gold, is this way.">
 <!-- 388: not-found-appname truth — probe388 on 387:
