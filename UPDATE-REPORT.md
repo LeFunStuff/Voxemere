@@ -1,3 +1,23 @@
+## 0.0.0.302 — quality overhaul CXXXVII: scroll truth
+
+- Probe-confirmed on 301: the open chat log was a flex
+  column with `justify-content:flex-end` inside
+  `overflow-y:auto`, so once history passed one screen
+  the older messages overflowed the top,
+  `scrollHeight` equalled `clientHeight`, and no
+  scroll — touch, wheel or PageUp — could ever reach
+  them; the log had no tab stop either. The help card
+  (4930px in a 368px box) and the account panel also
+  scrolled without being focusable or labelled, and
+  Tab from Help's only button lost focus to the body.
+  Short history is bottom-anchored by an auto top
+  margin now (it collapses when history overflows, so
+  the whole log scrolls), opening chat and new
+  messages while near the bottom scroll to the latest,
+  and chat/help/account are labelled scroll regions
+  with tab stops.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.301 — quality overhaul CXXXVI: shortcut and input truth
 
 - Probe-confirmed on 300: H/T/V/F/E all worked in game
