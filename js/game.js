@@ -72,7 +72,22 @@ const state = {
     const b = JSON.parse(localStorage.getItem('vox-bossbars') || '{}');
     return b && typeof b === 'object' && !Array.isArray(b) ? b : {};
   } catch { return {}; } })(),
-  randomSeqs: {}, // 513: /random named sequences (seeded PRNG state)
+  // 514: /random sequences persist on this device (probe514b:
+  // a seeded sequence restarted from scratch after reload).
+  randomSeqs: (() => { try {
+    const r = JSON.parse(
+      localStorage.getItem('vox-random-seqs') || '{}');
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return {};
+    const out = {};
+    for (const [k, v] of Object.entries(r).slice(0, 64))
+      if (/^[a-z0-9_:\-./]{1,64}$/.test(k) &&
+          Number.isFinite(v)) out[k] = v >>> 0;
+    return out;
+  } catch { return {}; } })(),
+  randomSeedBase: (() => { try {
+    return Number(localStorage.getItem(
+      'vox-random-seed-base')) >>> 0;
+  } catch { return 0; } })(), // 514: /random reset * <seed>
   // Shared world settings (0.0.0.79): difficulty/gamerules/time/weather
   // belong to the world, not the client. updatedAt (epoch ms of the last
   // change) lets a join handshake pick the newest copy; 0 = never set
@@ -214,6 +229,14 @@ function persistBossbars() {
     localStorage.setItem('vox-bossbars', JSON.stringify(mine));
   } catch {}
 }
+function persistRandomSeqs() { // 514
+  try {
+    localStorage.setItem('vox-random-seqs',
+      JSON.stringify(state.randomSeqs));
+    localStorage.setItem('vox-random-seed-base',
+      String(state.randomSeedBase >>> 0));
+  } catch {}
+}
 function renderBossbars() {
   if (!bossbarEl) return;
   const bars = Object.values(state.bossbars)
@@ -223,13 +246,23 @@ function renderBossbars() {
   bossbarEl.style.display =
     bars.length && !document.body.classList.contains('menu-open')
       ? 'flex' : 'none';
-  for (const bar of bars.slice(0, 4)) {
+  // 514 (probe514b): long names wrapped each bar to 3+ lines
+  // (6 bars = 210px of a 240px-tall landscape screen, over the
+  // crosshair and hotbar) and bars past the 4th silently never
+  // rendered. Names are one line with ellipsis now, up to 8
+  // bars render, and any beyond that are counted, not hidden.
+  const fit = Math.max(1, Math.min(8,
+    Math.floor((window.innerHeight - 140) / 28) || 1)); // 514
+  for (const bar of bars.slice(0, fit)) {
     const wrap = el('div', 'width:100%;text-align:center;');
     wrap.dataset.bossbar = bar.id;
-    wrap.appendChild(el('div',
-      'font:700 13px system-ui,sans-serif;color:#fff;' +
+    const nameEl = el('div',
+      'font:700 13px/1.15 system-ui,sans-serif;color:#fff;' +
       'text-shadow:2px 2px 0 rgba(0,0,0,.65);margin-bottom:2px;' +
-      'overflow-wrap:anywhere;', bar.name));
+      'white-space:nowrap;overflow:hidden;' +
+      'text-overflow:ellipsis;', bar.name);
+    nameEl.title = bar.name;
+    wrap.appendChild(nameEl);
     const track = el('div',
       'position:relative;height:10px;background:rgba(0,0,0,.55);' +
       'border:1px solid rgba(0,0,0,.8);border-radius:2px;' +
@@ -252,6 +285,10 @@ function renderBossbars() {
     wrap.appendChild(track);
     bossbarEl.appendChild(wrap);
   }
+  if (bars.length > fit) bossbarEl.appendChild(el('div',
+    'font:700 11px/1.15 system-ui,sans-serif;color:#fff;' +
+    'text-align:center;text-shadow:2px 2px 0 rgba(0,0,0,.65);',
+    `+${bars.length - fit} more bossbars`)); // 514
 }
 function sendBossbar(bar) {
   for (const id of bar.viewers)
@@ -312,7 +349,8 @@ function buildHud() {
     'position:fixed;left:50%;top:calc(max(10px,' +
     'env(safe-area-inset-top)) + 44px);transform:translateX(-50%);' +
     'z-index:35;width:min(420px,80vw);display:none;' +
-    'flex-direction:column;gap:6px;pointer-events:none;');
+    'flex-direction:column;gap:6px;pointer-events:none;' +
+    'max-height:calc(100dvh - 130px);overflow:hidden;'); // 514
   bossbarEl.id = 'vox-bossbars';
   document.body.appendChild(bossbarEl);
   renderBossbars();
@@ -4319,9 +4357,11 @@ export function runCommand(raw) {
         }
         let r;
         if (seq) {
-          let s = state.randomSeqs[seq] ?? hash(seq);
+          let s = state.randomSeqs[seq] ??
+            ((hash(seq) ^ state.randomSeedBase) >>> 0); // 514
           s = (s + 0x6D2B79F5) >>> 0;
           state.randomSeqs[seq] = s;
+          persistRandomSeqs(); // 514
           let t = s;
           t = Math.imul(t ^ (t >>> 15), t | 1);
           t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
@@ -4347,14 +4387,28 @@ export function runCommand(raw) {
           say(usage); return true;
         }
         if (seq === '*') {
-          state.randomSeqs = {};
-          say('Reset all random sequences');
+          // 514 (probe514): the seed was ignored — reset * 99
+          // and reset * 12345 drew identically. It now reseeds
+          // every known sequence and becomes the base new
+          // sequences start from.
+          state.randomSeedBase = seed !== undefined
+            ? Number(seed) >>> 0 : 0;
+          for (const k of Object.keys(state.randomSeqs))
+            state.randomSeqs[k] =
+              (hash(k) ^ state.randomSeedBase) >>> 0;
+          if (seed === undefined) state.randomSeqs = {};
+          persistRandomSeqs();
+          say(seed !== undefined
+            ? `Reset all random sequences with seed ${seed}`
+            : 'Reset all random sequences');
         } else if (seed !== undefined) {
           state.randomSeqs[seq] =
             (hash(seq) ^ (Number(seed) >>> 0)) >>> 0;
+          persistRandomSeqs(); // 514
           say(`Reset random sequence ${seq} with seed ${seed}`);
         } else {
           delete state.randomSeqs[seq];
+          persistRandomSeqs(); // 514
           say(`Reset random sequence ${seq}`);
         }
         return true;
