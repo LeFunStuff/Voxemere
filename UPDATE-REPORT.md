@@ -1,3 +1,23 @@
+## 0.0.0.476 — quality overhaul CCCXI: anvil-enter truth
+
+- Probe-confirmed on 473
+  (probe474): station option
+  refusals pair buzz and
+  reason — disabled options
+  stay silent with the reason
+  in their aria-label and
+  visible cost — but pressing
+  Enter in the anvil name
+  field with no XP level
+  announced "Need 1 XP level
+  to rename" with no error
+  buzz, unlike every station
+  click refusal.
+- The buzz joins the text.
+  No Jade files touched
+  (index.html shell plus the
+  usual version anchors).
+
 ## 0.0.0.475 — quality overhaul CCCX: settings-focus truth
 
 - Probe-confirmed on 473
