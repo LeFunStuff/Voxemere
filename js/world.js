@@ -1099,6 +1099,10 @@ export function createWorld(opts = {}) {
 
   // ---- chunks --------------------------------------------------------------
   const chunks = new Map(); // "cx,cz" -> {cx, cz, data:Uint8Array, mesh, dirty}
+  const gateDir = new THREE.Vector3(0, 0, -1); // 560 reused, no alloc
+  let gateAt = 0, culledChunks = 0;
+  const nowMsGate = () => { const t = performance.now();
+    if (t - gateAt < 200) return false; gateAt = t; return true; };
   const buildQueue = [];    // chunk keys, nearest first
   const queued = new Set();
   let lastPlayerChunk = null;
@@ -2553,7 +2557,8 @@ export function createWorld(opts = {}) {
       }
       return n ? sum / n : own;
     };
-    for (let y = 0; y < WORLD_HEIGHT; y++) for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+    const yCap = Math.min(WORLD_HEIGHT - 1, chunk.maxY ?? WORLD_HEIGHT - 1); // 560
+    for (let y = 0; y <= yCap; y++) for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
       const own = heightAt(lx, y, lz);
       if (own === null) continue;
       const corners = [0, 1].map(cx => [0, 1].map(cz => cornerHeight(lx, y, lz, cx, cz, own)));
@@ -4260,6 +4265,29 @@ export function createWorld(opts = {}) {
             { cx, cz, data: builtData.data, maxY: builtData.maxY, mesh: null, dirty: true });
       }
     }
+    // 560 occlusion/direction gate: chunks outside the always
+    // radius (2 chunks) and well behind the camera skip draw +
+    // shadow entirely (frustum culling alone still walks them).
+    // Shadow casting only within 40 blocks (shadow camera is ±24).
+    if (opts.camera && nowMsGate()) {
+      const cam = opts.camera;
+      cam.getWorldDirection(gateDir);
+      culledChunks = 0;
+      for (const c of chunks.values()) {
+        if (!c.mesh) continue;
+        const ccx = c.cx * CHUNK_SIZE + 8, ccz = c.cz * CHUNK_SIZE + 8;
+        const dx = ccx - cam.position.x, dz = ccz - cam.position.z;
+        const dist = Math.hypot(dx, dz);
+        const behind = dist > 34 &&
+          (dx * gateDir.x + dz * gateDir.z) / (dist || 1) < -0.45;
+        const vis = !behind;
+        if (!vis) culledChunks++;
+        c.mesh.visible = vis;
+        if (c.waterMesh) c.waterMesh.visible = vis;
+        if (c.lavaMesh) c.lavaMesh.visible = vis;
+        c.mesh.castShadow = dist <= 40;
+      }
+    }
     updateSky();
     // 130: never stack the fluid BFS sim on a heavy mesh frame.
     // 132: but guarantee it runs at least every 0.6s — at crowd
@@ -4402,6 +4430,9 @@ export function createWorld(opts = {}) {
       buildSlices, buildSliceMaxMs: Math.round(buildSliceMaxMs * 10) / 10,
       buildActive: Boolean(buildJob), // 167
       dirtyChunks: [...chunks.values()].filter((c) => c.dirty).length,
+      culledChunks, // 560
+      chunkTris: [...chunks.values()].reduce((a, c) => a +
+        (c.mesh?.geometry?.index ? c.mesh.geometry.index.count / 3 : 0), 0),
     }),
     dispose,
   };
