@@ -1,3 +1,34 @@
+## 0.0.0.489 — quality overhaul CCCXXIV: player-list-title truth
+
+- Probe-confirmed on 488
+  (probe489): portrait
+  390x844 with 30 players
+  the panel spans the width
+  (top 14, title 37-70) and
+  the top button row at
+  z-index 36 sat over the
+  z-index 35 panel — chat
+  covered the title's "Pl",
+  fullscreen, help and
+  settings covered its right
+  end, and camera/online
+  slivers showed at the
+  panel edge. The pause
+  panel was clear of the row
+  in portrait and landscape,
+  but it is the same modal
+  panel.
+- The top HUD row hides
+  while a vox-panel is up
+  now, like inventory-open
+  already hides the same row
+  and 487 hid the hint. It
+  returns when the panel
+  closes. No Jade files
+  touched (index.html shell
+  plus the usual version
+  anchors).
+
 ## 0.0.0.488 — quality overhaul CCCXXIII: update-banner-layer truth
 
 - Probe-confirmed on 485
