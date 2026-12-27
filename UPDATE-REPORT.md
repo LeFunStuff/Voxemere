@@ -1,3 +1,14 @@
+## 0.0.0.358 — quality overhaul CXCIII: credit truth
+
+- Probe-confirmed on 355: the description meta
+  and the `VideoGame` JSON-LD (354) both credit
+  Azure & Gold, but no `author` meta shipped,
+  so surfaces reading the standard author field
+  (reader modes, citation/bookmark tools) found
+  no creator at all. Declared now, matching the
+  existing credit.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.357 — quality overhaul CXCII: screenshot truth
 
 - Probe-confirmed on 355: the manifest declares
