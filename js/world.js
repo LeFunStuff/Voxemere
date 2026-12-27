@@ -1696,6 +1696,49 @@ export function createWorld(opts = {}) {
             shelfBox(0, 0.47, -0.012, 1, 0.53, 1.012, 6, 1.05, 0.9, 0.68); // middle shelf board
             continue;
           }
+          if (b === 36) { // furnace: cobble body, dark opening + ember
+            // slit on every side (572: probe573 read as plain brick --
+            // side tile is brick, no opening at all; no facing id, so
+            // like the bookshelf the detail goes on all four sides)
+            const furnBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
+              const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            furnBox(0, 0, 0, 1, 1, 1, 11, 0.62, 0.60, 0.64);              // cobble body, sooty grey
+            furnBox(0, 0.86, 0, 1, 1, 1, 11, 0.42, 0.40, 0.44);          // dark top rim
+            for (const side of [0, 1, 2, 3]) { // opening + ember slit, 4 sides
+              const rot = (a, b2) => side === 0 ? [a, b2] : side === 1 ? [1 - a, 1 - b2]
+                : side === 2 ? [b2, a] : [1 - b2, 1 - a];
+              const box4 = (a0, y0, a1, y1, d0, d1, tile, tr, tg, tb) => {
+                const [x0, z0] = rot(a0, d0), [x1, z1] = rot(a1, d1);
+                furnBox(Math.min(x0, x1), y0, Math.min(z0, z1),
+                  Math.max(x0, x1), y1, Math.max(z0, z1), tile, tr, tg, tb);
+              };
+              box4(0.22, 0.18, 0.78, 0.68, -0.012, 0.012, 12, 0.10, 0.09, 0.10); // dark mouth
+              box4(0.30, 0.24, 0.70, 0.36, -0.02, 0.02, 13, 1.9, 0.75, 0.22);   // ember slit
+              box4(0.18, 0.68, 0.82, 0.76, -0.012, 0.012, 11, 0.38, 0.36, 0.40); // lintel
+            }
+            continue;
+          }
           if (b === 99) { // bed: plank frame, white mattress/pillow, red blanket
             const bedBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
