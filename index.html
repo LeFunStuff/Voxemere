@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Voxemere — a tiny Alpha-style browser voxel world by Azure &amp; Gold. Play solo or as a guest, no account needed.">
 <meta name="theme-color" content="#79b5e8">
-<title>Voxemere 0.0.0.298</title>
+<title>Voxemere 0.0.0.299</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -30,11 +30,11 @@
   #title {
     top: max(14px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left));
   }
-  #title h1 {
+  #title .hud-title {
     margin: 0; font-size: clamp(26px, 5vw, 42px); line-height: 1; letter-spacing: .04em;
     font-weight: 900; color: #fff;
   }
-  #title h1 span { color: var(--gold); }
+  #title .hud-title span { color: var(--gold); }
   #title p { margin: 5px 0 0; font-size: clamp(12px, 2.4vw, 15px); font-weight: 700; opacity: .95; }
   #hint {
     left: 50%; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 58px); transform: translateX(-50%);
@@ -105,8 +105,8 @@
     border: 3px solid rgba(255,182,39,.9);
     box-shadow: 0 24px 60px rgba(10,35,60,.38);
   }
-  #start-card h2 { margin: 0 0 6px; font-size: 34px; letter-spacing: .03em; }
-  #start-card h2 span { color: var(--red); }
+  #start-card h1 { margin: 0 0 6px; font-size: 34px; letter-spacing: .03em; }
+  #start-card h1 span { color: var(--red); }
   #start-card p { margin: 7px 0; line-height: 1.45; font-weight: 650; }
   #play-btn {
     margin-top: 14px; border: 0; border-radius: 999px; padding: 14px 30px;
@@ -121,7 +121,7 @@
   body.menu-open .touch-ui, body.menu-open #chat-box, body.menu-open #online-panel { display: none !important; }
   @media (max-width: 560px) {
     #start-card { padding: 18px 16px 16px; border-radius: 20px; }
-    #start-card h2 { font-size: 28px; }
+    #start-card h1 { font-size: 28px; }
     .colour-row { grid-template-columns: repeat(2, 1fr); }
   }
   .auth-grid { display: grid; gap: 9px; margin-top: 14px; text-align: left; }
@@ -265,7 +265,7 @@
     background: rgba(18,38,58,.38); border: 1px solid rgba(255,255,255,.28);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
-  #title h1 { font-size: clamp(16px, 4.5vmin, 21px); }
+  #title .hud-title { font-size: clamp(16px, 4.5vmin, 21px); }
   #title p { margin: 1px 0 0; font-size: 10px; }
   #online-panel {
     top: var(--sat); right: var(--sar); min-width: 0; max-width: 168px;
@@ -351,12 +351,12 @@
     #mine-btn { bottom: calc(var(--sab) + var(--slot) + var(--btn) + 30px); }
     #place-btn { bottom: calc(var(--sab) + var(--slot) + var(--btn) * 2.18 + 42px); }
     #start-card { padding: 16px 14px 14px; }
-    #start-card h2 { font-size: 26px; }
+    #start-card h1 { font-size: 26px; }
   }
   /* Short landscape screens: compact menus so they fit without clipping */
   @media (max-height: 500px) {
     #start-card { width: min(560px, calc(100vw - 24px)); padding: 12px 16px; }
-    #start-card h2 { font-size: 22px; margin-bottom: 2px; }
+    #start-card h1 { font-size: 22px; margin-bottom: 2px; }
     #start-card p { margin: 3px 0; font-size: 12.5px; }
     .auth-grid { gap: 6px; margin-top: 8px; }
     .auth-grid input, .auth-grid select { padding: 7px 10px; }
@@ -381,7 +381,7 @@
   }
   .menu-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 22px; }
   .menu-main { text-align: center; display: flex; flex-direction: column; align-items: stretch; }
-  .menu-main h2 {
+  .menu-main h1 {
     font-size: clamp(34px, 7vmin, 52px); margin: 2px 0 0; letter-spacing: .02em;
     text-shadow: 0 3px 0 rgba(23,32,42,.25);
   }
@@ -420,7 +420,7 @@
   #pack-status { font-size: 11.5px; opacity: .8; margin: 8px 0 0; }
   #pack-select { flex: 1.4; font: inherit; font-weight: 900; cursor: pointer; }
   #start-controls { font-size: 12px; opacity: .8; margin: 8px 0 0; }
-  .menu-account h3 { margin: 4px 0 2px; font-size: 17px; }
+  .menu-account h2 { margin: 4px 0 2px; font-size: 17px; }
   .menu-account .auth-grid { margin-top: 6px; }
   .menu-note { font-size: 11.5px; opacity: .75; }
   #auth-status { text-align: center; margin: 10px 0 0; }
@@ -448,7 +448,7 @@
     #avatar-preview { transform: scale(.72); margin: -8px auto -4px; }
     #play-btn, .menu-btn { padding: 9px 14px; font-size: 15px; margin-top: 6px; }
     #pack-status, #start-controls { display: none; }
-    .menu-account h3 { font-size: 15px; }
+    .menu-account h2 { font-size: 15px; }
   }
 
   /* ---- iteration fixes + fullscreen ---- */
@@ -473,7 +473,7 @@
   }
   @media (max-height: 500px) {
     #start-card { padding: 10px 18px 8px; }
-    .menu-main h2 { font-size: 30px; }
+    .menu-main h1 { font-size: 30px; }
     #avatar-preview { transform: scale(.55); margin: -16px auto -12px; }
     .auth-grid { grid-template-columns: 1fr 1fr; }
     .auth-grid > label:first-child, .colour-row { grid-column: 1 / -1; }
@@ -578,7 +578,7 @@
   /* ---- 0.0.0.7: Bedrock/Education HUD restyle ---- */
   :root { --btn: clamp(46px, 11vmin, 58px); }
   body:not(.menu-open) #title { background:none; border:none; box-shadow:none; padding:2px 4px; opacity:.85; }
-  body:not(.menu-open) #title h1 { font-size:13px; letter-spacing:.5px; text-shadow:1px 1px 0 rgba(0,0,0,.55); }
+  body:not(.menu-open) #title .hud-title { font-size:13px; letter-spacing:.5px; text-shadow:1px 1px 0 rgba(0,0,0,.55); }
   body:not(.menu-open) #title p { font-size:10px; text-shadow:1px 1px 0 rgba(0,0,0,.55); }
   .round-btn, #chat-toggle, #fullscreen-btn, #vox-ui-buttons button {
     border-radius:3px !important; color:#fff !important; font-weight:700;
@@ -652,7 +652,7 @@
   .hot-slot { box-shadow:inset 2px 2px 0 rgba(0,0,0,.55),inset -2px -2px 0 rgba(255,255,255,.35) !important; }
   #start-card { background:rgba(38,38,38,.88) !important; color:#fff; border-radius:4px;
     border:2px solid; border-color:#8b8b8b #1c1c1c #1c1c1c #8b8b8b; backdrop-filter:none; }
-  #start-card h2,#start-card h3 { text-shadow:2px 2px 0 rgba(0,0,0,.6); letter-spacing:.5px; }
+  #start-card h1,#start-card h2 { text-shadow:2px 2px 0 rgba(0,0,0,.6); letter-spacing:.5px; }
   #start-card input,#start-card select { border-radius:2px !important; background:#1e1e1e; color:#fff;
     border:2px solid #5a5a5a !important; }
   #play-btn { background:#3c8527 !important; border-radius:3px !important; color:#fff;
@@ -680,9 +680,9 @@
   .menu-grid { display:block; height:100%; position:relative; }
   .menu-main { position:absolute; left:50%; top:6%; transform:translateX(-50%);
     width:min(340px,72vw); text-align:center; }
-  .menu-main h2 { font-size:clamp(38px,9vmin,58px); margin:0; color:#fff; letter-spacing:1px;
+  .menu-main h1 { font-size:clamp(38px,9vmin,58px); margin:0; color:#fff; letter-spacing:1px;
     text-shadow:3px 3px 0 #222, -1px -1px 0 #222; }
-  .menu-main h2 span { color:#4db2ff; }
+  .menu-main h1 span { color:#4db2ff; }
   .menu-sub { color:#fff; text-shadow:1px 1px 0 #000; margin:2px 0 10px; font-size:12px; }
   .menu-sub::after { content:"Tap, hold, mine!"; display:block; color:#ffff54; font-weight:700;
     transform:rotate(-4deg); margin-top:4px; font-size:14px; text-shadow:2px 2px 0 #3f3f00; }
@@ -698,7 +698,7 @@
   .menu-account { position:absolute; right:10px; bottom:34px; width:min(252px,44vw);
     background:rgba(20,20,20,.72); border:2px solid; border-color:#8b8b8b #1c1c1c #1c1c1c #8b8b8b;
     padding:9px 11px; color:#fff; max-height:62dvh; overflow:auto; }
-  .menu-account h3 { margin:0 0 6px; font-size:13px; }
+  .menu-account h2 { margin:0 0 6px; font-size:13px; }
   #avatar-preview { position:fixed; right:96px; bottom:calc(40px + 52dvh);
     transform:scale(1.35); transform-origin:bottom right; z-index:5; }
   @media (max-height:500px){ #avatar-preview{ display:none; } }
@@ -710,7 +710,7 @@
     .menu-account{left:50%;right:auto;transform:translateX(-50%);bottom:26px;width:min(320px,92vw);max-height:38dvh}
     #avatar-preview{display:none}
   }
-  @media (max-height:500px){ .menu-main{top:2%} .menu-main h2{font-size:36px}
+  @media (max-height:500px){ .menu-main{top:2%} .menu-main h1{font-size:36px}
     #play-btn,#guest-btn,#settings-btn{padding:8px;margin:5px auto;font-size:15px}
     .menu-sub::after{font-size:12px} }
   /* hearts above hotbar, left (Gold's hearts div) */
@@ -784,7 +784,7 @@
     text-align:left !important; }
   /* Title/version: tiny in-world, fades to near-invisible after start */
   body:not(.menu-open) #title { opacity:.55; }
-  body:not(.menu-open) #title h1 { font-size:11px; }
+  body:not(.menu-open) #title .hud-title { font-size:11px; }
   body:not(.menu-open) #title p { display:none; }
   /* Chat input stays above the on-screen keyboard (visual viewport) */
   body.chat-open #chat-box { height:100dvh; }
@@ -796,7 +796,7 @@
   @media (orientation:portrait) and (max-width:700px){
     .menu-account{ max-height:40dvh; overflow-y:auto; bottom:18px; }
     .menu-main{ top:1.5% !important; }
-    .menu-main h2{ font-size:34px !important; }
+    .menu-main h1{ font-size:34px !important; }
     #play-btn,#guest-btn{ padding:9px !important; margin:5px auto !important; }
     .menu-main .ghost-btn{ padding:7px 9px !important; }
     #music-volume{ width:56px !important; }
@@ -965,9 +965,9 @@
     padding:7px 14px; font-weight:800; cursor:pointer; }
   /* ---- Menu / login redesign (Education/Bedrock Ore) ---- */
   #menu-vignette{ background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 34%,transparent 58%,rgba(0,0,0,.55)); }
-  .menu-main h2{ font-size:clamp(42px,9.5vmin,64px); letter-spacing:2px; color:#fff;
+  .menu-main h1{ font-size:clamp(42px,9.5vmin,64px); letter-spacing:2px; color:#fff;
     text-shadow:4px 4px 0 rgba(0,0,0,.55), -2px -2px 0 rgba(0,0,0,.25); }
-  .menu-main h2 span{ color:#7ee787; }
+  .menu-main h1 span{ color:#7ee787; }
   .menu-sub{ font-size:12px; letter-spacing:.4px; }
   .menu-sub::after{ transform:rotate(-3deg); display:inline-block; margin-top:3px;
     text-shadow:2px 2px 0 rgba(0,0,0,.7); animation:splash-pulse 1.6s ease-in-out infinite; }
@@ -984,7 +984,7 @@
   .menu-account{ background:rgba(24,24,24,.86); border:2px solid;
     border-color:#8b8b8b #111 #111 #8b8b8b; border-radius:3px;
     overflow-x:hidden; overflow-y:auto; scrollbar-width:thin; }
-  .menu-account h3{ font-size:15px; text-align:center; letter-spacing:.5px;
+  .menu-account h2{ font-size:15px; text-align:center; letter-spacing:.5px;
     text-shadow:2px 2px 0 rgba(0,0,0,.7); margin-bottom:8px; }
   .menu-account label{ font-size:11px; font-weight:800; letter-spacing:.6px;
     text-transform:uppercase; color:#cfcfcf; display:block; }
@@ -1119,7 +1119,7 @@
     background:#c6c6c6; color:#222; border:2px solid; border-color:#fff #555 #555 #fff;
     border-radius:3px; padding:12px; }
   .cat-head{ display:flex; align-items:center; justify-content:space-between; }
-  .cat-head{ background:#c6c6c6; padding:2px 0 4px; } .cat-head h3{ margin:0; font-size:18px; line-height:1.25; }
+  .cat-head{ background:#c6c6c6; padding:2px 0 4px; } .cat-head h2{ margin:0; font-size:18px; line-height:1.25; }
   .cat-tabs{ display:flex; gap:4px; margin:10px 0; }
   .cat-tab{ flex:1; padding:8px; font-weight:800; background:#8b8b8b; color:#222;
     border:2px solid; border-color:#fff #555 #555 #fff; cursor:pointer; }
@@ -1165,13 +1165,13 @@
   #viewmodel{ width:58px; height:58px; }
 
   /* ---- 0.0.0.19 home + catalogue ---- */
-  #start-card h3,.cat-head h3{text-shadow:none !important;letter-spacing:0}
+  #start-card h2,.cat-head h2{text-shadow:none !important;letter-spacing:0}
   body.catalogue-open .menu-grid,body.catalogue-open .menu-footer,
   body.catalogue-open #auth-status{visibility:hidden}
-  .cat-head h3{font-size:20px;color:#222}
+  .cat-head h2{font-size:20px;color:#222}
   .menu-main{top:5%;width:min(360px,86vw)}
-  .menu-main h2{font-size:clamp(44px,10vmin,68px);text-shadow:4px 4px 0 #1c2b1a,-1px -1px 0 #1c2b1a}
-  .menu-main h2 span{color:#7ee787}
+  .menu-main h1{font-size:clamp(44px,10vmin,68px);text-shadow:4px 4px 0 #1c2b1a,-1px -1px 0 #1c2b1a}
+  .menu-main h1 span{color:#7ee787}
   #play-btn{background:linear-gradient(180deg,#57b83e,#357a1f) !important;color:#fff !important;
     border-color:#a8e063 #1c4d12 #1c4d12 #a8e063 !important;font-weight:800;text-shadow:1px 1px 0 rgba(0,0,0,.5)}
   .menu-account{right:12px;bottom:30px;width:min(248px,42vw);max-height:88dvh}
@@ -1185,7 +1185,7 @@
   }
   @media (orientation:landscape) and (max-height:520px){
     .menu-main{left:36%;top:2%;width:min(330px,52vw)}
-    .menu-main h2{font-size:40px}
+    .menu-main h1{font-size:40px}
     .menu-account{width:min(238px,40vw);max-height:90dvh;bottom:22px}
   }
 
@@ -1231,7 +1231,7 @@
   #help-panel.open{display:flex}
   .help-card{position:relative;width:min(560px,96vw);max-height:90dvh;overflow:auto;background:#c6c6c6;color:#222;
     border:3px solid #000;padding:18px 20px;box-shadow:inset 0 0 0 2px #fff}
-  .help-card h3{margin:0 44px 10px 0;font-size:22px}
+  .help-card h2{margin:0 44px 10px 0;font-size:22px}
   .help-card li{margin:6px 0;font-weight:600}
   #help-btn{position:fixed;z-index:36;top:var(--sat);right:calc(var(--sar,0px) + 92px);width:34px;height:34px}
   body.menu-open #help-btn{display:none}
@@ -1251,7 +1251,7 @@
   .cat-card.selected{outline:3px solid #3c8527 !important}
   .cat-preview{background:linear-gradient(180deg,#aebfc7 55%,#8b8b8b 55%) !important;color:#222}
   .menu-sub,.menu-footer,#auth-status{color:#e8e8e8 !important}
-  .menu-main h2 span,#loading-logo span{color:#7ee787 !important}
+  .menu-main h1 span,#loading-logo span{color:#7ee787 !important}
   #splash,.splash{color:#e8e8e8 !important}
   #loading-tip{color:#e8e8e8 !important}
   #loading-fill{background:#3c8527 !important}
@@ -1580,7 +1580,7 @@ body.map-open #vox-dial{right:182px}
   body.signed-in .auth-field,body.signed-in #signup-btn,
   body.signed-in #login-btn{display:none !important}
   .menu-account{box-sizing:border-box;padding-top:14px}
-  .menu-account h3{margin-top:2px;padding:0 44px}
+  .menu-account h2{margin-top:2px;padding:0 44px}
   @media (orientation:portrait){
     .menu-account{max-height:46dvh !important}
     /* status sits above the Account button, clear of Settings */
@@ -1926,8 +1926,8 @@ window.VoxLoading = (() => {
 </script>
 
 <div class="hud" id="title">
-  <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.298</span></p>
+  <div class="hud-title">VOXE<span>MERE</span></div>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.299</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · 1–9 hotbar · V camera · F swap hands · Q drop · hold C zoom · Enter/T chat (/ command) · H help</div>
@@ -2010,8 +2010,8 @@ window.VoxLoading = (() => {
 <main id="start-card" aria-label="Voxemere menu">
   <div class="menu-grid">
     <section class="menu-main">
-      <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.298</strong></p>
+      <h1>VOXE<span>MERE</span></h1>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.299</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2049,7 +2049,7 @@ window.VoxLoading = (() => {
       <p id="start-controls">WASD/arrows to move, click or drag mouse to look (drag works if pointer lock is blocked), , and . to turn, Space to jump, Ctrl / double-tap W to sprint, Shift to crouch.<br>Left-click mine, right-click place/eat, E inventory, 1–9 hotbar, V camera, F swap hands, Q drop, hold C to zoom, Enter/T chat (/ for a command), H help.</p>
     </section>
     <section class="menu-account"><button class="vox-close" id="account-close" type="button" aria-label="Close account panel">✕</button>
-      <h3>Account &amp; avatar</h3>
+      <h2>Account &amp; avatar</h2>
       <div class="auth-grid">
         <label>Username
           <input id="username-input" maxlength="20" autocomplete="username" placeholder="e.g. GoldWing">
@@ -2088,7 +2088,7 @@ window.VoxLoading = (() => {
   </div>
   <div id="avatar-catalogue" role="dialog" aria-label="Choose skin">
     <div class="cat-panel">
-      <div class="cat-head"><h3>Choose your skin</h3><button class="vox-close" id="cat-close" type="button" aria-label="Close skin catalogue">✕</button></div>
+      <div class="cat-head"><h2>Choose your skin</h2><button class="vox-close" id="cat-close" type="button" aria-label="Close skin catalogue">✕</button></div>
       <div class="cat-tabs" role="tablist" aria-label="Skin tabs">
         <button class="cat-tab active" data-cat="all" type="button" role="tab" aria-selected="true">Skins (25)</button>
         <button class="cat-tab" data-cat="custom" type="button" role="tab" aria-selected="false">Custom</button>
@@ -2109,12 +2109,12 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.298</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.299</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
 <button class="vox-close" id="help-close" type="button" aria-label="Close help">✕</button>
-<h3>Help</h3><ul>
+<h2>Help</h2><ul>
 <li>👤 Guests are anonymous local accounts (Guest-xxxxxx, unique per tab) and save on this device only — nothing guest is stored in the cloud, and guest block edits sync live while you play but live in your local save. To move a guest save to another device/browser, use Settings → <strong>Export save</strong> here and <strong>Import save</strong> there. Log in for cloud-saved profile/world edits</li>
 <li>Move: WASD or arrow keys / dynamic joystick · Look: click for pointer lock, or drag mouse (fallback if lock is blocked) · Turn: , and . · Pitch: ; and ' · Joining grants 8s spawn protection, respawning 6s (attacking ends it early; menus do not pause multiplayer)</li>
 <li>☀️ Always day: <strong>/alwaysday on</strong> (sets day + freezes daylight cycle for everyone) · <strong>/alwaysday off</strong> resumes · equivalent: /time set day + /gamerule doDaylightCycle false</li>
@@ -2157,7 +2157,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.298';
+<script>window.__VOX_VERSION='0.0.0.299';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2200,7 +2200,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.298';
+const VOXEMERE_VERSION = '0.0.0.299';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -9130,7 +9130,7 @@ function openChest(hit) {
       #chest-panel{position:fixed;inset:0;z-index:85;display:none;place-items:center;background:rgba(0,0,0,.45)}
       #chest-panel .chest-card{background:#c6c6c6;border:3px solid #555;box-shadow:inset 0 0 0 2px #fff;
         padding:12px;width:min(94vw,460px);max-height:92dvh;box-sizing:border-box;overflow:auto;color:#222;font:600 14px system-ui}
-      #chest-panel h3{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+      #chest-panel h2{margin:2px 0 8px;font-size:1.17em;display:flex;justify-content:space-between;align-items:center}
       #chest-panel .chest-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
       #chest-panel .chest-slot{position:relative;aspect-ratio:1;background:#8b8b8b;border:2px solid;
         border-color:#373737 #fff #fff #373737;cursor:pointer;padding:0;font-size:15px}
@@ -9141,7 +9141,7 @@ function openChest(hit) {
         background-size:400% 500%;image-rendering:pixelated}
       #chest-panel p{margin:8px 0 4px}
       </style>
-      <div class="chest-card"><h3><span id="chest-title">🧰 Chest</span> <button id="chest-close" aria-label="Close chest">✕</button></h3>
+      <div class="chest-card"><h2><span id="chest-title">🧰 Chest</span> <button id="chest-close" aria-label="Close chest">✕</button></h2>
       <div style="display:flex;gap:6px;margin:0 0 8px">
         <button id="chest-take-all" type="button">Take all</button>
         <button id="chest-put-all" type="button">Put all (pack)</button></div>
@@ -9410,10 +9410,10 @@ function openEnchant(hit) {
       #enchant-panel{position:fixed;inset:0;z-index:86;display:none;place-items:center;background:rgba(10,6,24,.55)}
       #enchant-panel .ench-card{background:#c6c6c6;border:3px solid #555;box-shadow:inset 0 0 0 2px #fff;
         padding:14px;width:min(94vw,440px);max-height:92dvh;box-sizing:border-box;overflow:auto;color:#222;font:600 14px system-ui}
-      #enchant-panel h3{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+      #enchant-panel h2{margin:2px 0 8px;font-size:1.17em;display:flex;justify-content:space-between;align-items:center}
       </style>
-      <div class="ench-card"><h3>🔮 Enchanting Table
-      <button id="ench-close" aria-label="Close enchanting table">✕</button></h3>
+      <div class="ench-card"><h2>🔮 Enchanting Table
+      <button id="ench-close" aria-label="Close enchanting table">✕</button></h2>
       <p id="ench-held"></p><div id="ench-opts"></div>
       <p id="ench-have"></p>
       <p style="opacity:.75">Offers reroll after each enchant. Bookshelves 2 blocks away (air gap) boost offer levels.</p></div>`;
@@ -9543,12 +9543,12 @@ function openAnvil(hit) {
       #anvil-panel{position:fixed;inset:0;z-index:86;display:none;place-items:center;background:rgba(8,10,14,.55)}
       #anvil-panel .anvil-card{background:#c6c6c6;border:3px solid #555;box-shadow:inset 0 0 0 2px #fff;
         padding:14px;width:min(94vw,440px);max-height:92dvh;box-sizing:border-box;overflow:auto;color:#222;font:600 14px system-ui}
-      #anvil-panel h3{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+      #anvil-panel h2{margin:2px 0 8px;font-size:1.17em;display:flex;justify-content:space-between;align-items:center}
       #anvil-name{width:100%;box-sizing:border-box;padding:9px;margin:4px 0 2px;
         border:2px solid #555;background:#fff;color:#222;font:600 15px system-ui}
       </style>
-      <div class="anvil-card"><h3>⚒️ Anvil
-      <button id="anvil-close" aria-label="Close anvil">✕</button></h3>
+      <div class="anvil-card"><h2>⚒️ Anvil
+      <button id="anvil-close" aria-label="Close anvil">✕</button></h2>
       <p id="anvil-held"></p>
       <input id="anvil-name" maxlength="40" placeholder="New name (blank clears)" aria-label="New item name">
       <div id="anvil-opts"></div>
@@ -9654,10 +9654,10 @@ function openGrindstone(hit) {
       #grind-panel{position:fixed;inset:0;z-index:86;display:none;place-items:center;background:rgba(10,8,6,.55)}
       #grind-panel .grind-card{background:#c6c6c6;border:3px solid #555;box-shadow:inset 0 0 0 2px #fff;
         padding:14px;width:min(94vw,440px);max-height:92dvh;box-sizing:border-box;overflow:auto;color:#222;font:600 14px system-ui}
-      #grind-panel h3{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+      #grind-panel h2{margin:2px 0 8px;font-size:1.17em;display:flex;justify-content:space-between;align-items:center}
       </style>
-      <div class="grind-card"><h3>⚙️ Grindstone
-      <button id="grind-close" aria-label="Close grindstone">✕</button></h3>
+      <div class="grind-card"><h2>⚙️ Grindstone
+      <button id="grind-close" aria-label="Close grindstone">✕</button></h2>
       <p id="grind-held"></p><div id="grind-opts"></div>
       <p style="opacity:.75">Stripping enchantments refunds some XP and frees the item to re-enchant at the table. Combining a duplicate repairs (+5% bonus) but strips enchantments from both. The anvil keeps enchantments — for a price.</p></div>`;
     document.body.appendChild(d);
@@ -9854,10 +9854,10 @@ function openBrew(hit) {
       #brew-panel{position:fixed;inset:0;z-index:86;display:none;place-items:center;background:rgba(24,8,18,.55)}
       #brew-panel .brew-card{background:#c6c6c6;border:3px solid #555;box-shadow:inset 0 0 0 2px #fff;
         padding:14px;width:min(94vw,460px);max-height:92dvh;box-sizing:border-box;overflow:auto;color:#222;font:600 14px system-ui}
-      #brew-panel h3{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+      #brew-panel h2{margin:2px 0 8px;font-size:1.17em;display:flex;justify-content:space-between;align-items:center}
       </style>
-      <div class="brew-card"><h3>🧪 Brewing Stand
-      <button id="brew-close" aria-label="Close brewing stand">✕</button></h3>
+      <div class="brew-card"><h2>🧪 Brewing Stand
+      <button id="brew-close" aria-label="Close brewing stand">✕</button></h2>
       <p id="brew-have"></p><div id="brew-opts"></div>
       <p style="opacity:.75">Each brew: 1 ingredient + 1 blaze powder fuel, up to 3 bottles at once. Drink with use — you keep the bottle.</p></div>`;
     document.body.appendChild(d);
@@ -9985,10 +9985,10 @@ function openCartography(hit) {
       #carto-panel{position:fixed;inset:0;z-index:86;display:none;place-items:center;background:rgba(10,8,6,.55)}
       #carto-panel .carto-card{background:#c6c6c6;border:3px solid #555;box-shadow:inset 0 0 0 2px #fff;
         padding:14px;width:min(94vw,440px);max-height:92dvh;box-sizing:border-box;overflow:auto;color:#222;font:600 14px system-ui}
-      #carto-panel h3{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+      #carto-panel h2{margin:2px 0 8px;font-size:1.17em;display:flex;justify-content:space-between;align-items:center}
       </style>
-      <div class="carto-card"><h3>📐 Cartography Table
-      <button id="carto-close" aria-label="Close cartography table">✕</button></h3>
+      <div class="carto-card"><h2>📐 Cartography Table
+      <button id="carto-close" aria-label="Close cartography table">✕</button></h2>
       <p id="carto-held"></p><div id="carto-opts"></div>
       <p style="opacity:.75">Zooming out re-centres the map on the bigger grid, like Minecraft — the old area stays inside. A clone is the same map, name and all: hand it to your partner.</p></div>`;
     document.body.appendChild(d);
@@ -10233,10 +10233,10 @@ function openTrade(sh) {
       #trade-panel{position:fixed;inset:0;z-index:86;display:none;place-items:center;background:rgba(8,20,12,.55)}
       #trade-panel .trade-card{background:#c6c6c6;border:3px solid #555;box-shadow:inset 0 0 0 2px #fff;
         padding:14px;width:min(94vw,460px);max-height:92dvh;box-sizing:border-box;overflow:auto;color:#222;font:600 14px system-ui}
-      #trade-panel h3{margin:2px 0 8px;display:flex;justify-content:space-between;align-items:center}
+      #trade-panel h2{margin:2px 0 8px;font-size:1.17em;display:flex;justify-content:space-between;align-items:center}
       </style>
-      <div class="trade-card"><h3><span id="trade-title">🧑‍🌾 Villager Trading</span>
-      <button id="trade-close" aria-label="Close trading">✕</button></h3>
+      <div class="trade-card"><h2><span id="trade-title">🧑‍🌾 Villager Trading</span>
+      <button id="trade-close" aria-label="Close trading">✕</button></h2>
       <div id="trade-opts"></div>
       <p id="trade-have"></p>
       <p style="opacity:.75">Emeralds are villager currency. Trades have limited stock and restock after a few minutes; trading earns you XP and levels the villager up, unlocking better trades.</p></div>`;
