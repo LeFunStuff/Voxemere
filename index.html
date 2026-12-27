@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Voxemere 0.0.0.288</title>
+<title>Voxemere 0.0.0.289</title>
 <style>
   :root {
     --red: #d92b2b;
@@ -1905,7 +1905,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <h1>VOXE<span>MERE</span></h1>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.288</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.289</span></p>
 </div>
 <div class="hud" id="crosshair"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · Shift crouch · Left-click mine · Right-click place/eat · E inventory · 1–9 hotbar · V camera · F swap hands · Q drop · hold C zoom · Enter/T chat (/ command) · H help</div>
@@ -1989,7 +1989,7 @@ window.VoxLoading = (() => {
   <div class="menu-grid">
     <section class="menu-main">
       <h2>VOXE<span>MERE</span></h2>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.288</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.289</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -2087,7 +2087,7 @@ window.VoxLoading = (() => {
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.288</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.289</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </div>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -2135,7 +2135,7 @@ window.VoxLoading = (() => {
 <li>🧪 <strong>Brewing:</strong> 3 glass craft 3 <strong>glass bottles</strong> — use one on water to fill it. A <strong>brewing stand</strong> (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel. Water bottle + <strong>nether wart</strong> (clerics sell it, fishing treasure too) = awkward potion, then: sugar = Speed, feather = Jump Boost, carrot = Night Vision, spider eye = Poison, apple = Healing, golden apple = Regeneration, glow block = Absorption. Brew again with <strong>redstone dust</strong> to extend the duration or a <strong>glow block</strong> to enhance to level II (not both). A <strong>fermented spider eye</strong> (spider eye + sugar + wheat) corrupts: Speed → Slowness, Healing/Poison → Harming. Drink a potion with use — you keep the empty bottle. Milk clears effects</li>
 <li>Commands: type /help in chat · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.288';
+<script>window.__VOX_VERSION='0.0.0.289';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -2178,7 +2178,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.288';
+const VOXEMERE_VERSION = '0.0.0.289';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -15156,7 +15156,7 @@ window.addEventListener('keydown', (e) => {
   // activate it, not open chat / jump (the countdown is
   // ticking; snooze has to be reachable by keyboard).
   if ((e.code === 'Enter' || e.code === 'Space') &&
-      document.activeElement?.closest?.('#update-banner,#vox-death-screen,#vox-tab-banner,#vox-error-banner,#offhand-hud,.hot-slot,#jump-btn,#camera-btn,#sprint-btn,#crouch-btn,#pick-btn')) return; // 287/288 banners too
+      document.activeElement?.closest?.('#update-banner,#vox-death-screen,#vox-tab-banner,#vox-error-banner,.vox-panel,#offhand-hud,.hot-slot,#jump-btn,#camera-btn,#sprint-btn,#crouch-btn,#pick-btn')) return; // 287-289 banners/panel too
   // 190: probe — browser/OS shortcuts drove the game too:
   // Ctrl+E opened inventory, Ctrl+F swapped hands, Ctrl+R
   // placed a block on its way to reloading, Cmd/Alt combos
@@ -20807,7 +20807,53 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
           ov287.dataset.focused287='1';
           ov287.querySelector('button')?.focus(); }
         else if(!shown287&&ov287.dataset.focused287)
-          delete ov287.dataset.focused287; } }
+          delete ov287.dataset.focused287; }
+      // 289: pause/player-list panel was a bare div, its
+      // ✕ unnamed, sliders' labels unassociated, camera
+      // choice and fullscreen state colour/text only.
+      const panel289=document.querySelector('.vox-panel');
+      if(panel289){ const h289=panel289.querySelector('h2')?.textContent||'Panel';
+        const lbl289=h289.replace(/\s*\(\d+\)\s*$/,'');
+        if(panel289.getAttribute('role')!=='dialog'){
+          panel289.setAttribute('role','dialog'); }
+        if(panel289.getAttribute('aria-label')!==lbl289)
+          panel289.setAttribute('aria-label',lbl289);
+        const x289=panel289.querySelector('#vox-x');
+        if(x289&&!x289.getAttribute('aria-label'))
+          x289.setAttribute('aria-label','Close '+lbl289.toLowerCase());
+        for(const [id289,name289,val289] of
+            [['vox-sens','Look sensitivity','vox-sens-val'],
+             ['vox-vol','Volume','vox-vol-val']]){
+          const in289=panel289.querySelector('#'+id289);
+          if(in289){ if(!in289.getAttribute('aria-label'))
+              in289.setAttribute('aria-label',name289);
+            const vt289=panel289.querySelector('#'+val289)?.textContent;
+            if(vt289&&in289.getAttribute('aria-valuetext')!==vt289)
+              in289.setAttribute('aria-valuetext',vt289); } }
+        const cam289=window.VoxUI?.settings?.()?.camera;
+        for(const [id289,val289] of [['vox-cam-first','first'],
+            ['vox-cam-third','third'],['vox-cam-front','front']]){
+          const b289=panel289.querySelector('#'+id289);
+          if(b289){ const pr289=String(cam289===val289);
+            if(b289.getAttribute('aria-pressed')!==pr289)
+              b289.setAttribute('aria-pressed',pr289); } }
+        const fs289=panel289.querySelector('#vox-fullscreen');
+        if(fs289){ const pr289=String(Boolean(document.fullscreenElement));
+          if(fs289.getAttribute('aria-pressed')!==pr289)
+            fs289.setAttribute('aria-pressed',pr289); } }
+      // 289: ⏸/👥 were emoji-only names, no dialog hint;
+      // preset cards showed selection by colour alone.
+      for(const b289 of document.querySelectorAll('#vox-ui-buttons button')){
+        const lbl289=b289.textContent.includes('⏸')?'Pause / settings'
+          :b289.textContent.includes('👥')?'Players online':null;
+        if(lbl289&&b289.getAttribute('aria-label')!==lbl289){
+          b289.setAttribute('aria-label',lbl289);
+          b289.setAttribute('aria-haspopup','dialog'); } }
+      for(const b289 of document.querySelectorAll('#vox-presets .vox-preset')){
+        const pr289=String(b289.classList.contains('selected'));
+        if(b289.getAttribute('aria-pressed')!==pr289)
+          b289.setAttribute('aria-pressed',pr289);
+        b289.querySelector('.swatches')?.setAttribute('aria-hidden','true'); } }
   }
 }catch{} },120);
 // ---- Avatar catalogue: 25 skins, real 3D preview/thumbnails ----
