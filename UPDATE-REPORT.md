@@ -1,3 +1,16 @@
+## 0.0.0.295 — quality overhaul CXXX: document truth
+
+- Probe-confirmed on 294: the viewport forbade zoom
+  (`maximum-scale=1, user-scalable=no`), the page had
+  no meta description or theme colour, no `main`
+  landmark existed anywhere, and the loading logo and
+  HUD title both claimed `h1` while loading. Zoom is
+  allowed again, description/theme-color are set, the
+  menu card is the labelled `main`, and the loading
+  logo is decorative text under the one true `h1`.
+  Visuals unchanged.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.294 — quality overhaul CXXIX: tab keyboard truth
 
 - Probe-confirmed on 293: the inventory, creative
