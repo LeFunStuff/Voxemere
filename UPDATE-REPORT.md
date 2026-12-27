@@ -1,3 +1,17 @@
+## 0.0.0.368 — quality overhaul CCIII: ld-version truth
+
+- Probe-confirmed on 366 (probe367): title,
+  menu, footer and `version.json` all declare
+  the live version, but the `VideoGame`
+  JSON-LD carried no `softwareVersion`, so a
+  structured-data reader could not tell which
+  build the page describes. Declared now,
+  matching `version.json` exactly; the bump
+  helper in `loop349/patch331.py` rewrites it
+  with every other version site so it cannot
+  silently go stale on later batches.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.367 — quality overhaul CCII: ld-screenshot truth
 
 - Probe-confirmed on 366 (probe367): manifest
