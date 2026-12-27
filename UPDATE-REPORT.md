@@ -1,3 +1,26 @@
+## 0.0.0.374 — quality overhaul CCIX: not-found truth
+
+- Probe-confirmed on 372 (probe373): no
+  `404.html` in the tree (fetch 404), so a
+  mistyped or stale path under `/Voxemere/`
+  got GitHub's default 404 page — unbranded,
+  with no route back into the game but the
+  back button — while every other surface
+  (icons, share card, install UI) is
+  declared. GitHub Pages serves a repo-root
+  `404.html` for unknown paths, so one ships
+  now: self-contained inline CSS/SVG (works
+  at any serving depth), `noindex`,
+  `no-referrer`, dark theme matching the
+  manifest, and its one link is the plain
+  live URL — absolute because a 404 can be
+  served at any depth, where a relative link
+  would point nowhere. No version number on
+  it, so future bumps never touch it. The
+  tree is 21 blobs from here.
+- No Jade files touched (new 404.html shell
+  page + version sites in index.html only).
+
 ## 0.0.0.373 — quality overhaul CCVIII: form-method truth
 
 - Probe-confirmed on 372 (probe373): both
