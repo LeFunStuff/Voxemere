@@ -1,3 +1,19 @@
+## 0.0.0.404 — quality overhaul CCXXXIX: ld-main-entity truth
+
+- Probe-confirmed on 402 (probe403): the
+  VideoGame JSON-LD declares `@id` and `url`
+  as the plain live URL and the canonical
+  link agrees, but no `mainEntityOfPage`
+  shipped, so a reader asking which page
+  this game is the main entity of found
+  nothing even though the page declares
+  itself canonical for exactly that URL.
+- `mainEntityOfPage` ships in the JSON-LD
+  now, the plain live URL matching
+  `@id`/`url`/canonical exactly.
+- No Jade files touched (index.html shell,
+  plus the usual version anchors).
+
 ## 0.0.0.403 — quality overhaul CCXXXVIII: not-found-theme truth
 
 - Probe-confirmed on 402 (probe403):
