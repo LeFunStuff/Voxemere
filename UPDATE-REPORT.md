@@ -1,3 +1,11 @@
+## 0.0.0.341 — quality overhaul CLXXVI: og-type truth
+
+- Probe-confirmed on 338: `og:image` declared
+  width/height/alt (325) but no `og:image:type`,
+  so a crawler had to fetch and sniff `og.png`
+  to learn it is a PNG. Declared `image/png` now.
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.340 — quality overhaul CLXXV: icon-sizes truth
 
 - Probe-confirmed on 338: the SVG favicon (typed
