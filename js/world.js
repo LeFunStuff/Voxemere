@@ -2158,6 +2158,68 @@ export function createWorld(opts = {}) {
             }
             continue;
           }
+          if (b === 209 || b === 210 || b === 213 || b === 214 || b === 215) {
+            // lever / button / pressure plate detail (585: probe585
+            // close-ups portrait+landscape on a stone floor -- lever
+            // was a tiny brown stick on a cobble lump, on/off barely
+            // distinguishable; button and plate were flat stone
+            // shapes invisible against stone. Now lever has a cobble
+            // base, stepped wooden handle tilting to opposite sides
+            // off/on with a knob; button sits on a base plate with a
+            // bevelled cap, pressed flatter and darker; plate has a
+            // border groove, raised centre and corner screws)
+            const rsBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
+              const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            if (b === 209 || b === 210) { // lever off / on
+              const on = b === 210, dir = on ? 1 : -1;
+              rsBox(0.26, 0, 0.26, 0.74, 0.16, 0.74, 11, 0.95, 0.92, 0.90);   // cobble base
+              rsBox(0.36, 0.16, 0.36, 0.64, 0.26, 0.64, 11, 0.62, 0.60, 0.58); // pivot housing
+              for (let i = 0; i < 3; i++) { // stepped handle tilting by state
+                const cx = 0.5 + dir * (0.04 + i * 0.09);
+                rsBox(cx - 0.055, 0.26 + i * 0.16, 0.445, cx + 0.055, 0.44 + i * 0.16, 0.555,
+                      6, 1.12, 0.86, 0.56);
+              }
+              const kx = 0.5 + dir * 0.30;
+              rsBox(kx - 0.09, 0.70, 0.41, kx + 0.09, 0.88, 0.59, 6, 0.85, 0.60, 0.36); // knob
+              if (on) rsBox(0.44, 0.26, 0.44, 0.56, 0.34, 0.56, 13, 1.90, 0.35, 0.30); // lit pivot
+            } else if (b === 213 || b === 214) { // stone button
+              const pressed = b === 214;
+              rsBox(0.24, 0, 0.24, 0.76, 0.06, 0.76, 3, 0.72, 0.72, 0.75);    // base plate
+              const top = pressed ? 0.13 : 0.22;
+              rsBox(0.32, 0.06, 0.32, 0.68, top, 0.68, 3,
+                    pressed ? 0.85 : 1.18, pressed ? 0.85 : 1.18, pressed ? 0.88 : 1.20);
+              rsBox(0.38, top, 0.38, 0.62, top + 0.04, 0.62, 3,
+                    pressed ? 0.95 : 1.32, pressed ? 0.95 : 1.32, pressed ? 0.98 : 1.34); // cap
+            } else { // stone pressure plate
+              rsBox(0.04, 0, 0.04, 0.96, 0.07, 0.96, 3, 0.78, 0.78, 0.81);    // border
+              rsBox(0.14, 0.07, 0.14, 0.86, 0.12, 0.86, 3, 1.12, 1.12, 1.15); // raised centre
+              for (const [cx, cz] of [[0.09, 0.09], [0.91, 0.09], [0.09, 0.91], [0.91, 0.91]])
+                rsBox(cx - 0.035, 0.07, cz - 0.035, cx + 0.035, 0.11, cz + 0.035,
+                      11, 0.36, 0.36, 0.40); // corner screws
+            }
+            continue;
+          }
           if (b === 157 || b === 159) { // anvil / grindstone detail
             // (584: probe584 close-ups portrait+landscape -- both were
             // the generic shape mesher's single tint: anvil a bedrock-
