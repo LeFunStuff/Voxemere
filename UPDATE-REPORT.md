@@ -1,3 +1,21 @@
+## 0.0.0.402 — quality overhaul CCXXXVII: not-found-format truth
+
+- Probe-confirmed on 399 (probe400 audit):
+  index.html declares `format-detection`
+  off (319) and 404.html matches it on
+  author, app names, capable metas, tile,
+  manifest and every icon (385-397), but
+  no format-detection shipped on the 404,
+  so iOS Safari could still auto-link
+  telephone/date/address/email-looking
+  text on a mistyped URL.
+- The same format-detection meta ships on
+  404.html now, matching index.html
+  exactly. Still no version number in
+  404.html.
+- No Jade files touched (404.html, plus
+  the usual version anchors).
+
 ## 0.0.0.401 — quality overhaul CCXXXVI: ld-creator truth
 
 - Probe-confirmed on 399 (probe400 audit):
