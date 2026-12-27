@@ -1,3 +1,19 @@
+## 0.0.0.401 — quality overhaul CCXXXVI: ld-creator truth
+
+- Probe-confirmed on 399 (probe400 audit):
+  the VideoGame JSON-LD declares `author`
+  as Azure + Gold Persons and `publisher`
+  as the LeFunStuff org (354/372), but no
+  `creator`, so a structured-data reader
+  asking who created the game through the
+  CreativeWork `creator` field found
+  nothing even though the answer ships in
+  `author`.
+- `creator` ships now, matching `author`
+  exactly (Azure + Gold Persons).
+- No Jade files touched (index.html shell,
+  plus the usual version anchors).
+
 ## 0.0.0.400 — quality overhaul CCXXXV: display-override truth
 
 - Probe-confirmed on 399 (probe400 audit):
