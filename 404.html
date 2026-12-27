@@ -56,6 +56,15 @@
      against its own URL, the plain live URL,
      from any serving depth. -->
 <link rel="manifest" href="https://lefunstuff.github.io/Voxemere/manifest.webmanifest">
+<!-- 394: not-found-svg truth — probe394 on
+     393: index.html primary favicon is the
+     SVG grass block (332/340), but this page
+     declared only PNG, apple-touch, ICO and
+     mask icons (385/389), so SVG-preferring
+     browsers fell back to the 192 PNG here.
+     Same data-URI SVG as index now, first
+     among the icon links; any depth works. -->
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%238a5a2b'/%3E%3Crect width='16' height='5' fill='%234caf50'/%3E%3Crect x='2' y='7' width='3' height='3' fill='%236d4420'/%3E%3Crect x='10' y='10' width='3' height='3' fill='%236d4420'/%3E%3Crect x='6' y='12' width='2' height='2' fill='%23a06a35'/%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="192x192" href="https://lefunstuff.github.io/Voxemere/icon-192.png">
 <!-- 385: not-found-icons truth — probe385 on 384:
      this page declared only the PNG favicon,
