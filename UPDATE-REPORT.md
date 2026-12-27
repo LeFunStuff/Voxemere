@@ -1,3 +1,16 @@
+## 0.0.0.263 — quality overhaul XCVIII: tab state truth
+
+- Probe-confirmed on 261: every tab strip — Inventory/
+  Crafting/Creative, the creative categories (already a
+  role=tablist) and the skin catalogue Skins/Custom —
+  showed the chosen tab by colour alone; no tab carried
+  role=tab or aria-selected, so assistive tech heard
+  three identical buttons. All three strips are real
+  tablists now and aria-selected follows the active tab
+  on every switch path (click, open-on-chosen, upload,
+  synced tab/category restore).
+- No Jade files touched (index.html shell only).
+
 ## 0.0.0.262 — quality overhaul XCVII: online panel choice persists
 
 - Probe-confirmed on 261: expanding the player list solo
