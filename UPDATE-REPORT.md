@@ -1,3 +1,8 @@
+## 0.0.0.598 — chest empty copy names hotbar stacks
+
+Probe596/596b chest put-all in creative portrait+landscape: with nine 64-stacks in the hotbar (the usual /give result) the panel read "This chest and your pack are both empty" over a visibly full bottom row, Put all disabled with no reason; after a pack put-all it read "Your pack is empty" while the hotbar stacks remained. Put-all stays pack-only by design, but the empty copy now names the hotbar stacks it leaves ("hotbar stacks (bottom row) stay put; tap one to store it") and the inventory caption labels the bottom row as the hotbar. Truly-empty copy unchanged. index.html (Crimson shell) only, no Jade files covered.
+cmd598 ALL PASS, guest join, zero errors, chest hotbar-only/after-put-all/empty screenshots portrait+landscape eyeballed. Caveat headless proxy, no phone/FPS/two-client claim; Azure phone FPS verdict pending (560 full-detail, target ~60, not below 44/60), Jade late-join/reset still held, explosion/op decisions still Azure/Gold.
+
 ## 0.0.0.597 — cow hooves, glints, inner ears
 
 Probe596/cmd596 cow front portrait+landscape: patches, horns, muzzle and udder read, but beside the 594 pig and 596 sheep the cow's legs were plain pale pillars with no hooves, eyes small and glintless, ears plain. Now dark hoof bands, bigger eyes with glints and pink inner ears; pig branch untouched, behaviour unchanged. Chicken probed readable (comb/wattle/beak/wings/tail), left alone. index.html (Crimson shell) only, no Jade files covered.
