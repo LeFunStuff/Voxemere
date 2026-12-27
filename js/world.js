@@ -2759,12 +2759,22 @@ export function createWorld(opts = {}) {
   function fireEdit(e) {
     for (const cb of [...listeners]) { try { cb(e); } catch (err) { /* listener's problem */ } }
   }
+  // 517 (probe517): local commands refuse/clip at the world
+  // border (515/516) but a peer's remote edits built straight
+  // through it. Remote-source cells outside the border are
+  // refused/clipped below; local edits, fluid sim and DB rows
+  // (pre-existing builds) are untouched. worldBorder is the
+  // half-width; inside is -half <= c < half, as in 516.
+  const outsideBorder517 = (x, z) => worldBorder !== null &&
+    (x < -worldBorder || x >= worldBorder ||
+     z < -worldBorder || z >= worldBorder);
   function applyEdit(x, y, z, b, { broadcast, persist, source, by,
                                    rev: inRev, actor: inActor, db: inDb }) {
     if (![x, y, z].every(Number.isFinite)) return false;
     if (!Number.isInteger(b)) return false; // NaN/null/float must not coerce to air
     x = Math.floor(x); y = Math.floor(y); z = Math.floor(z);
     if (Math.abs(x) > 100000 || Math.abs(z) > 100000) return false; // world border
+    if (source === 'remote' && outsideBorder517(x, z)) return false; // 517
     // flowing fluid only from the local fluid sim; items never enter the world
     if (y < 0 || y >= WORLD_HEIGHT || !(isWorldId(b) || ((b === 17 || b === 21) && source === 'water'))) return false;
     const prev = getBlock(x, y, z); // listeners reconcile chest/support state
@@ -2880,10 +2890,27 @@ export function createWorld(opts = {}) {
     if (![x1, y1, z1, x2, y2, z2].every(Number.isFinite) ||
         Math.max(Math.abs(x1), Math.abs(x2), Math.abs(z1), Math.abs(z2)) > 100000)
       return { ok: false, reason: 'outside the world border', count: 0 };
-    const xa = Math.floor(Math.min(x1, x2)), xb = Math.floor(Math.max(x1, x2));
+    let xa = Math.floor(Math.min(x1, x2)), xb = Math.floor(Math.max(x1, x2));
     const ya = Math.max(0, Math.floor(Math.min(y1, y2)));
     const yb = Math.min(WORLD_HEIGHT - 1, Math.floor(Math.max(y1, y2)));
-    const za = Math.floor(Math.min(z1, z2)), zb = Math.floor(Math.max(z1, z2));
+    let za = Math.floor(Math.min(z1, z2)), zb = Math.floor(Math.max(z1, z2));
+    // 517: a remote fill clips at the world border like the
+    // local command; entirely outside refuses.
+    let borderSkipped517 = 0;
+    if (source === 'remote' && worldBorder !== null) {
+      const fullVol = Math.max(0, xb - xa + 1) *
+        Math.max(0, yb - ya + 1) * Math.max(0, zb - za + 1);
+      xa = Math.max(xa, Math.ceil(-worldBorder));
+      xb = Math.min(xb, Math.ceil(worldBorder) - 1);
+      za = Math.max(za, Math.ceil(-worldBorder));
+      zb = Math.min(zb, Math.ceil(worldBorder) - 1);
+      const clipVol = Math.max(0, xb - xa + 1) *
+        Math.max(0, yb - ya + 1) * Math.max(0, zb - za + 1);
+      borderSkipped517 = fullVol - clipVol;
+      if (!clipVol)
+        return { ok: false, reason: 'outside the world border',
+                 count: 0, skipped: borderSkipped517 };
+    }
     const volume = (xb - xa + 1) * (yb - ya + 1) * (zb - za + 1);
     if (!(volume > 0)) return { ok: false, reason: 'empty region', count: 0 };
     if (volume > FILL_MAX_VOLUME) {
@@ -2989,7 +3016,8 @@ export function createWorld(opts = {}) {
       } catch (e) { /* shell's problem */ }
     }
     if (count) fireEdit({ fill: true, x1: xa, y1: ya, z1: za, x2: xb, y2: yb, z2: zb, b, count, cells, by: by ?? username(), source });
-    return { ok: true, count, claimed, volume };
+    return { ok: true, count, claimed, volume,
+             skipped: borderSkipped517 }; // 517
   }
   // Bulk multi-block edit (0.0.0.65, for /clone): diff-only, one
   // broadcast payload, one edit-listener event after every cell is
@@ -3023,7 +3051,8 @@ export function createWorld(opts = {}) {
       const x = Math.floor(cell[0]), y = Math.floor(cell[1]),
             z = Math.floor(cell[2]), b = cell[3];
       if (![x, y, z].every(Number.isFinite) || Math.abs(x) > 100000 ||
-          Math.abs(z) > 100000 || y < 0 || y >= WORLD_HEIGHT || !isWorldId(b)) {
+          Math.abs(z) > 100000 || y < 0 || y >= WORLD_HEIGHT || !isWorldId(b) ||
+          (source === 'remote' && outsideBorder517(x, z))) { // 517
         skipped++; continue;
       }
       const prev = getBlock(x, y, z);
@@ -3119,7 +3148,8 @@ export function createWorld(opts = {}) {
       const rev = Number.isFinite(c[4]) ? clampRev(Math.max(0, c[4])) : 0;
       if (![x, y, z].every(Number.isFinite) || y < 0 ||
           y >= WORLD_HEIGHT || !isWorldId(b) ||
-          Math.abs(x) > 100000 || Math.abs(z) > 100000) continue;
+          Math.abs(x) > 100000 || Math.abs(z) > 100000 ||
+          outsideBorder517(x, z)) continue; // 517
       if (resetEpoch && rev && rev <= Math.min(resetEpoch, Date.now()))
         continue; // pre-reset cell
       const k = key3(x, y, z);
