@@ -1105,11 +1105,38 @@ export function handleRemoteEvent(event, payload = {}) {
     if (payload.target !== 'all' && payload.target !== me) return;
     if (payload.effect === 'heal') heal(Math.min(MAX_HEALTH, payload.amount || MAX_HEALTH));
     else if (payload.effect === 'feed') feed(20, 5);
-    else if (payload.effect === 'damage')
-      damage(Math.max(0, Math.min(1000, payload.amount || 2)),
-        'the /damage command',
-        { cause: 'command', attackerId: payload.id || null });
+    else if (payload.effect === 'damage') {
+      // 512: at-position knockback rides the payload; amount is
+      // finite-checked so a crafted packet cannot send Infinity.
+      const amt = Number.isFinite(payload.amount)
+        ? Math.max(0, Math.min(1000, payload.amount)) : 0;
+      const before = state.health + state.absorption;
+      damage(amt, 'the /damage command',
+        { cause: 'command', bypassIframes: true,
+          attackerId: payload.id || null });
+      const at = Array.isArray(payload.at) &&
+        payload.at.every(Number.isFinite) ? payload.at : null;
+      const pos = state.hooks.self?.()?.pos;
+      if (at && pos && !state.dead &&
+          state.health + state.absorption < before) {
+        const dx = pos.x - at[0], dz = pos.z - at[2];
+        const len = Math.hypot(dx, dz);
+        if (len > 0.01) state.hooks.applyKnockback?.(
+          { x: dx / len * 6, z: dz / len * 6, y: 4.4 });
+      }
+    }
     else if (payload.effect === 'clear') state.hooks.clearInventory?.(payload.block || null, payload.maxCount ?? null);
+    else if (payload.effect === 'particle' &&
+        Object.hasOwn(PARTICLE_TYPES, payload.particle || '') &&
+        [payload.x, payload.y, payload.z].every(Number.isFinite) &&
+        Math.abs(payload.x) <= 100000 && Math.abs(payload.z) <= 100000 &&
+        payload.y >= -64 && payload.y <= 512) {
+      // 512: /particle sent to a viewer. Same name/bounds/count
+      // validation as the local form.
+      window.VoxParticles?.spawn?.(payload.x, payload.y, payload.z,
+        PARTICLE_TYPES[payload.particle],
+        { count: Math.max(1, Math.min(200, payload.count || 10)) });
+    }
     else if (payload.effect === 'replace-slot' &&
         /^(mainhand|offhand|armor\.(head|chest|legs|feet)|hotbar\.[0-8]|inventory\.(?:[0-9]|1[0-9]|2[0-6]))$/
           .test(payload.slot || '')) {
@@ -1430,6 +1457,14 @@ const armourSlotOf = (id) =>
   [[64, 67], [68, 71], [72, 75], [120, 123]]
     .reduce((found, [lo, hi]) =>
       id >= lo && id <= hi ? id - lo : found, -1);
+// 512: /particle names -> burst colour block ids (the shell's
+// PARTICLE_COLOURS). Only these names exist; anything else is
+// refused instead of spawning a generic burst under a false name.
+const PARTICLE_TYPES = { flame: 38, heart: 9, happy_villager: 6,
+  smoke: 3, cloud: 13, splash: 8, bubble: 8, crit: 12,
+  enchant: 12, lava: 20, snowflake: 13, note: 12, explosion: 3,
+  poof: 13, portal: 151, angry_villager: 9, falling_water: 8,
+  ash: 3, soul: 8, glow: 12, end_rod: 13, cherry_leaves: 6 };
 
 // Selector engine (0.0.0.108, Minecraft): @s/@p/@n/@r/@a/@e with
 // validated arguments. Unknown or malformed arguments are an ERROR,
@@ -2357,22 +2392,88 @@ export function runCommand(raw) {
       return true;
     }
     case 'damage': {
+      // 512 (probe512/512b): type/at/extra words were silently
+      // dropped (even a nonsense type), and 1e999 parsed to
+      // Infinity then capped to a lethal 1000. The full form is
+      // validated now; a known type is named in the feedback and
+      // an at-position knocks the target away from that point.
+      const usage = 'Usage: /damage <target> <amount> ' +
+        '[damageType] [at <x> <y> <z>]';
+      const TYPES = ['generic', 'generic_kill', 'fall', 'fire',
+        'lava', 'drowning', 'starve', 'magic', 'wither', 'freeze',
+        'lightning_bolt', 'explosion', 'player_explosion',
+        'mob_attack', 'player_attack', 'arrow', 'trident',
+        'fireball', 'thrown', 'falling_block', 'fly_into_wall',
+        'hot_floor', 'in_fire', 'on_fire', 'outside_border',
+        'sonic_boom', 'sting', 'thorns', 'indirect_magic',
+        'dragon_breath', 'dry_out', 'sweet_berry_bush',
+        'cactus', 'campfire'];
+      let type = null, at = null, rest = args.slice(2);
+      if (rest.length && rest[0].toLowerCase() !== 'at') {
+        type = rest[0].toLowerCase().replace(/^minecraft:/, '');
+        rest = rest.slice(1);
+        if (!TYPES.includes(type)) {
+          say(`Unknown damage type '${args[2]}' — e.g. minecraft:fall, minecraft:fire, minecraft:generic`);
+          return true;
+        }
+      }
+      if (rest.length) {
+        if (rest[0].toLowerCase() !== 'at' || rest.length !== 4) {
+          say(usage); return true;
+        }
+        const me = state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
+        const base = [me.x, me.y, me.z];
+        at = rest.slice(1).map((tok, k) => tok === '~' ? base[k]
+          : tok.startsWith('~') && Number.isFinite(Number(tok.slice(1)))
+            ? base[k] + Number(tok.slice(1)) : Number(tok));
+        if (!at.every(Number.isFinite) ||
+            Math.abs(at[0]) > 100000 || Math.abs(at[2]) > 100000 ||
+            at[1] < -64 || at[1] > 512) {
+          say(`${usage} — at-position must be in the world`);
+          return true;
+        }
+      }
+      const rawAmount = Number(args[1]);
+      if (!args[0] || !Number.isFinite(rawAmount) || !(rawAmount > 0)) {
+        say(usage); return true;
+      }
+      const amount = Math.min(1000, rawAmount);
       const target = resolveTarget(args[0]);
-      const amount = Math.min(1000, Number(args[1]));
-      if (!(amount > 0)) { say('Usage: /damage <target> <amount>'); return true; }
       if (!target) { say(matchFail(args[0])); return true; }
       if (allDead(target)) {
         say(target.self ? 'You are dead — respawn first'
           : `${target.username} is already dead`);
         return true;
       }
+      const modes = (target.list || [target])
+        .map((t) => t.self ? state.mode : t.gamemode);
+      if (modes.every((m) => m === 'creative' || m === 'spectator')) {
+        say(`${target.username} is in creative/spectator — /damage does nothing (use /kill)`);
+        return true;
+      }
+      const kbFrom = (pos) => {
+        if (!at || !pos) return null;
+        const dx = pos.x - at[0], dz = pos.z - at[2];
+        const len = Math.hypot(dx, dz);
+        return len > 0.01
+          ? { x: dx / len * 6, z: dz / len * 6, y: 4.4 } : null;
+      };
       const result = applyToTarget(target,
-        () => damage(amount, 'the /damage command',
-          { cause: 'command', attackerId: state.hooks.myId?.() || null }),
-        'damage', { amount });
+        () => {
+          const before = state.health + state.absorption;
+          damage(amount, 'the /damage command',
+            { cause: 'command', bypassIframes: true,
+              attackerId: state.hooks.myId?.() || null });
+          const kb = kbFrom(state.hooks.self?.()?.pos);
+          if (kb && (state.health + state.absorption < before ||
+              state.dead) && !state.dead)
+            state.hooks.applyKnockback?.(kb);
+        },
+        'damage', { amount, type, at });
+      const label = type ? ` (${type})` : '';
       reportTarget(say, target, result,
-        `Damaged ${target.username} for ${amount}`,
-        `Sent ${amount} damage to ${target.username}`);
+        `Damaged ${target.username} for ${amount}${label}`,
+        `Sent ${amount} damage${label} to ${target.username}`);
       return true;
     }
     case 'xp':
@@ -2522,9 +2623,26 @@ export function runCommand(raw) {
       return true;
     }
     case 'spectate': {
+      // 512 (probe512b): no arg spectated yourself (+2 blocks,
+      // repeatable levitation) and extra words were dropped.
+      // Minecraft: no target stops spectating. Voxemere's
+      // spectate is a teleport with no camera lock, so stopping
+      // just says so; yourself is refused for the same reason.
+      if (args.length > 1) {
+        say('Usage: /spectate [player] (extra words not supported)');
+        return true;
+      }
+      if (!args[0]) {
+        say('Stopped spectating (Voxemere spectate is a teleport — no camera lock to release)');
+        return true;
+      }
       const target = resolveTarget(args[0]);
       if (!target) { say(matchFail(args[0])); return true; }
       if (target.list) { say('Spectate one player at a time'); return true; }
+      if (target.self) {
+        say('You cannot spectate yourself — /spectate with no player stops spectating');
+        return true;
+      }
       if (!target.pos) { say(`No position for ${target.username}`); return true; }
       state.hooks.teleport?.(target.pos.x, target.pos.y + 2, target.pos.z);
       say(`Spectating ${target.username} (teleported to them)`);
@@ -3858,6 +3976,174 @@ export function runCommand(raw) {
       say('/forceload is not supported — chunks stream around players in Voxemere, nothing pinned');
       return true;
     }
+    case 'particle': {
+      // 512 (probe512b): unknown command, though the shell has a
+      // real burst system. Supported names spawn for real;
+      // delta/speed shape the burst; force|normal and a viewer
+      // selector send a validated effect to those viewers.
+      const usage = 'Usage: /particle <name> [x y z] ' +
+        '[dx dy dz] [speed] [count] [force|normal] [viewers] — ' +
+        'names: ' + Object.keys(PARTICLE_TYPES).join(', ');
+      const name = (args[0] || '').toLowerCase()
+        .replace(/^minecraft:/, '');
+      if (!Object.hasOwn(PARTICLE_TYPES, name)) {
+        say(args[0] ? `Unknown particle '${args[0]}' — ${usage}`
+          : usage);
+        return true;
+      }
+      const me = state.hooks.self?.()?.pos || { x: 0, y: 0, z: 0 };
+      const coord = (tok, base) => tok === undefined ? base
+        : tok === '~' ? base
+        : tok.startsWith('~') && Number.isFinite(Number(tok.slice(1)))
+          ? base + Number(tok.slice(1)) : Number(tok);
+      let i = 1;
+      const pos = [coord(args[i], me.x), coord(args[i + 1], me.y + 1),
+        coord(args[i + 2], me.z)];
+      if (args[i] !== undefined) {
+        if (args[i + 1] === undefined || args[i + 2] === undefined ||
+            !pos.every(Number.isFinite)) { say(usage); return true; }
+        i += 3;
+      }
+      if (Math.abs(pos[0]) > 100000 || Math.abs(pos[2]) > 100000 ||
+          pos[1] < -64 || pos[1] > 512) {
+        say('That position is outside the world'); return true;
+      }
+      let delta = [0, 0, 0], speed = 0, count = 10, viewers = null;
+      if (args[i] !== undefined) {
+        delta = [Number(args[i]), Number(args[i + 1]),
+          Number(args[i + 2])];
+        if (args[i + 2] === undefined ||
+            !delta.every((v) => Number.isFinite(v) && v >= 0 && v <= 10)) {
+          say(usage); return true;
+        }
+        i += 3;
+      }
+      if (args[i] !== undefined) {
+        speed = Number(args[i]);
+        if (!Number.isFinite(speed) || speed < 0 || speed > 10) {
+          say(usage); return true;
+        }
+        i += 1;
+      }
+      if (args[i] !== undefined) {
+        if (!/^\d+$/.test(args[i])) { say(usage); return true; }
+        count = Math.max(1, Math.min(200, Number(args[i])));
+        i += 1;
+      }
+      if (args[i] !== undefined &&
+          ['force', 'normal'].includes(args[i].toLowerCase())) i += 1;
+      if (args[i] !== undefined) { viewers = args[i]; i += 1; }
+      if (i !== args.length) { say(usage); return true; }
+      const spawnHere = () => window.VoxParticles?.spawn?.(
+        pos[0] - 0.5, pos[1] - 0.5, pos[2] - 0.5,
+        PARTICLE_TYPES[name],
+        { count, spread: Math.max(...delta), speed });
+      if (!viewers) {
+        spawnHere();
+        say(`Spawned ${count} ${name} particle(s) at ` +
+          `${Math.round(pos[0])}, ${Math.round(pos[1])}, ${Math.round(pos[2])}`);
+        return true;
+      }
+      const target = resolveTarget(viewers);
+      if (!target) { say(matchFail(viewers)); return true; }
+      const result = applyToTarget(target, spawnHere, 'particle',
+        { particle: name, x: pos[0] - 0.5, y: pos[1] - 0.5,
+          z: pos[2] - 0.5, count });
+      reportTarget(say, target, result,
+        `Spawned ${count} ${name} particle(s) for ${target.username}`,
+        `Sent ${count} ${name} particle(s) to ${target.username}`);
+      return true;
+    }
+    case 'save-all': {
+      // 512: unknown command. A real save exists (device-local,
+      // plus the account row when signed in), so run it and say
+      // exactly that — the account write is not acked here.
+      if (args.length > 1 ||
+          (args[0] && args[0].toLowerCase() !== 'flush')) {
+        say('Usage: /save-all [flush]'); return true;
+      }
+      if (typeof window.VoxSave?.save !== 'function') {
+        say('/save-all could not run — save system not ready yet');
+        return true;
+      }
+      window.VoxSave.save(true);
+      say('Saved your player state on this device (account save sent too if you are signed in)');
+      return true;
+    }
+    case 'schedule':
+    case 'function':
+    case 'datapack': {
+      // 512: unknown commands. No datapack/function store
+      // exists, so well-formed forms refuse honestly.
+      const usage = {
+        schedule: 'Usage: /schedule function <id> <time> [append|replace] · /schedule clear <id>',
+        function: 'Usage: /function <id>',
+        datapack: 'Usage: /datapack list [available|enabled] · /datapack enable|disable <name>',
+      }[cmd.toLowerCase()];
+      const sub = (args[0] || '').toLowerCase();
+      const wellFormed = cmd.toLowerCase() === 'function'
+        ? args.length === 1
+        : cmd.toLowerCase() === 'schedule'
+          ? (sub === 'function' && args.length >= 3) ||
+            (sub === 'clear' && args.length === 2)
+          : (sub === 'list' && args.length <= 2) ||
+            (['enable', 'disable'].includes(sub) && args.length >= 2);
+      if (!wellFormed) { say(usage); return true; }
+      say(`/${cmd.toLowerCase()} is not supported — Voxemere has no datapacks or functions, nothing changed`);
+      return true;
+    }
+    case 'ride': {
+      // 512: unknown command. Boats are ridden by tapping them;
+      // mounting players/mobs does not exist.
+      const sub = (args[1] || '').toLowerCase();
+      if (!args[0] || !['mount', 'dismount'].includes(sub) ||
+          (sub === 'mount' && !args[2]) || args.length > 3) {
+        say('Usage: /ride <target> mount <vehicle> · /ride <target> dismount');
+        return true;
+      }
+      say('/ride is not supported — tap a boat to ride it (Jump gets off); mounting players or mobs does not exist');
+      return true;
+    }
+    case 'transfer': {
+      if (!args[0] || args.length > 3) {
+        say('Usage: /transfer <host> [port] [target]'); return true;
+      }
+      say('/transfer is not supported — there is one Voxemere world and no other server to transfer to');
+      return true;
+    }
+    case 'stop': {
+      if (args.length) { say('Usage: /stop'); return true; }
+      say('/stop is not supported — there is no server to stop; your state autosaves, close the tab to leave');
+      return true;
+    }
+    case 'save-off':
+    case 'save-on': {
+      if (args.length) {
+        say(`Usage: /${cmd.toLowerCase()}`); return true;
+      }
+      say(`/${cmd.toLowerCase()} is not supported — autosave cannot be paused (that would risk your progress); /save-all saves now`);
+      return true;
+    }
+    case 'kick':
+    case 'ban':
+    case 'pardon':
+    case 'op':
+    case 'deop':
+    case 'whitelist': {
+      // 512: unknown commands. There is no permission/op model
+      // (owner decision still open), so nobody can kick, ban or
+      // op anyone — say so instead of pretending.
+      const c = cmd.toLowerCase();
+      const usage = c === 'whitelist'
+        ? 'Usage: /whitelist list|add|remove|on|off [player]'
+        : `Usage: /${c} <player>${c === 'kick' || c === 'ban' ? ' [reason]' : ''}`;
+      if (!args[0] || (c !== 'kick' && c !== 'ban' &&
+          c !== 'whitelist' && args.length > 1)) {
+        say(usage); return true;
+      }
+      say(`/${c} is not supported — Voxemere has no permission/op model, so nobody can ${c} anyone`);
+      return true;
+    }
     default:
       say(`Unknown command: /${cmd} — try /help`);
       return true;
@@ -3954,7 +4240,7 @@ export const COMMANDS = [
   ['unignore', '/unignore <player>', 'Stop ignoring a player'],
   ['title', '/title [@target] [title|subtitle|actionbar] <text> · times <fadeIn> <stay> <fadeOut> · clear|reset', 'Show a title/subtitle/actionbar'],
   ['playsound', '/playsound <sound> [source] [target] [x y z] [volume] [pitch]', 'Play a sound (click, levelup, baa…)'],
-  ['damage', '/damage <target> <amount>', 'Damage a player'],
+  ['damage', '/damage <target> <amount> [damageType] [at <x> <y> <z>]', 'Damage a player'], // 512 type/at
   ['xp', '/xp add|set [target] <amount> [levels|points] | /xp query [target] [points|levels]', 'Give/query XP'],
   ['gamemode', '/gamemode survival|creative|adventure|spectator [target]', 'Change game mode'],
   ['gamerule', '/gamerule <rule> [true|false]', 'View/set gamerules'],
@@ -3966,7 +4252,7 @@ export const COMMANDS = [
   // missing here, so /help resetworld said
   // "Unknown command" for a working command.
   ['resetworld', '/resetworld [seed|random] [confirm]', 'Reset the whole world (asks to confirm)'],
-  ['spectate', '/spectate <player>', 'Go to a player'],
+  ['spectate', '/spectate [player]', 'Go to a player (no player: stop)'], // 512
   ['effect', '/effect give <target> <effect> [seconds|infinite] [amplifier] | /effect clear [target] [effect]', 'Apply/clear a status effect'],
   ['enchant', '/enchant <target> <enchantment> [level]', 'Enchant held item'], 
   ['weather', '/weather [clear|rain|thunder] [seconds]', 'View/set the weather'],
@@ -3986,6 +4272,22 @@ export const COMMANDS = [
   ['advancement', '/advancement grant|revoke|test <target> …', 'Advancements (not supported — none exist)'],
   ['recipe', '/recipe give|take <target> <recipe|*>', 'Recipes (always unlocked)'],
   ['forceload', '/forceload add|remove|query [x z]', 'Force-loaded chunks (not supported)'],
+  ['particle', '/particle <name> [x y z] [dx dy dz] [speed] [count] [force|normal] [viewers]', 'Spawn particles'], // 512
+  ['save-all', '/save-all [flush]', 'Save your player state now'],
+  ['schedule', '/schedule function|clear …', 'Scheduled functions (not supported — no datapacks)'],
+  ['function', '/function <id>', 'Datapack functions (not supported)'],
+  ['datapack', '/datapack list|enable|disable …', 'Datapacks (not supported)'],
+  ['ride', '/ride <target> mount|dismount …', 'Mounting (not supported — tap a boat)'],
+  ['transfer', '/transfer <host> [port] [target]', 'Transfer server (not supported — one world)'],
+  ['stop', '/stop', 'Stop server (not supported — no server)'],
+  ['save-off', '/save-off', 'Pause autosave (not supported)'],
+  ['save-on', '/save-on', 'Resume autosave (not supported)'],
+  ['kick', '/kick <player> [reason]', 'Kick (not supported — no op model)'],
+  ['ban', '/ban <player> [reason]', 'Ban (not supported — no op model)'],
+  ['pardon', '/pardon <player>', 'Pardon (not supported — no op model)'],
+  ['op', '/op <player>', 'Op (not supported — no op model)'],
+  ['deop', '/deop <player>', 'Deop (not supported — no op model)'],
+  ['whitelist', '/whitelist list|add|remove|on|off [player]', 'Whitelist (not supported — no op model)'],
   ['version', '/version', 'Show Voxemere version']
 ].map(([name, usage, description]) => ({ name, usage, description }));
 
