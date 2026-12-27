@@ -221,6 +221,11 @@ export function createAudio() {
   }
 
   // --- small synthesis helpers (all assume ctx exists) ----------------
+  // 507: per-play pitch factor — only piston/leverclick/xporb used
+  // to honour opts.pitch, every other sound ignored it (probe507
+  // /playsound pitch). tone/noise scale by it; those three now
+  // rely on it instead of multiplying again.
+  let _pitch = 1;
 
   function tone(opts) {
     const {
@@ -237,9 +242,9 @@ export function createAudio() {
     const t0 = ctx.currentTime + start;
     const osc = ctx.createOscillator();
     osc.type = type;
-    osc.frequency.setValueAtTime(Math.max(20, freq), t0);
+    osc.frequency.setValueAtTime(Math.max(20, freq * _pitch), t0);
     if (freqEnd) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t0 + dur);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd * _pitch), t0 + dur);
     }
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, t0);
@@ -249,7 +254,7 @@ export function createAudio() {
     if (filterFreq) {
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.value = filterFreq;
+      filter.frequency.value = filterFreq * _pitch;
       osc.connect(filter);
       head = filter;
     }
@@ -278,8 +283,8 @@ export function createAudio() {
     src.loop = true;
     const filter = ctx.createBiquadFilter();
     filter.type = filterType;
-    filter.frequency.setValueAtTime(freq, t0);
-    if (freqEnd) filter.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
+    filter.frequency.setValueAtTime(freq * _pitch, t0); // 507
+    if (freqEnd) filter.frequency.exponentialRampToValueAtTime(freqEnd * _pitch, t0 + dur);
     filter.Q.value = q;
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, t0);
@@ -443,20 +448,20 @@ export function createAudio() {
         tone({ freq: 640 - i * 90, freqEnd: 380 - i * 60, type: 'sine',
           dur: 0.13, gain: 0.2, start }));
     },
-    piston(pitch = 1) { // 143 piston extend (1) / retract (0.78) thunk
-      const p = Math.max(0.5, Math.min(2, pitch || 1));
+    piston() { // 143 piston extend (1) / retract (0.78) thunk; 507 pitch via _pitch
+      const p = 1;
       noise({ dur: 0.16, gain: 0.20, filterType: 'bandpass', freq: 900 * p });
       tone({ freq: 150 * p, freqEnd: 70 * p, type: 'triangle', dur: 0.14, gain: 0.30 });
       tone({ freq: 420 * p, freqEnd: 260 * p, type: 'square', dur: 0.05, gain: 0.10, start: 0.02 });
     },
-    leverclick(pitch = 1) { // 142 lever/button/plate mechanical clack
-      const p = Math.max(0.5, Math.min(2, pitch || 1));
+    leverclick() { // 142 lever/button/plate mechanical clack; 507 pitch via _pitch
+      const p = 1;
       tone({ freq: 520 * p, freqEnd: 300 * p, type: 'square', dur: 0.05, gain: 0.14 });
       noise({ dur: 0.04, gain: 0.22, filterType: 'bandpass', freq: 1800 * p });
       tone({ freq: 210 * p, freqEnd: 140 * p, type: 'triangle', dur: 0.07, gain: 0.18, start: 0.03 });
     },
-    xporb(pitch = 1) { // 141 orb pop; shell raises pitch per orb (MC)
-      const p = Math.max(0.5, Math.min(2, pitch || 1));
+    xporb() { // 141 orb pop; shell raises pitch per orb (MC); 507 pitch via _pitch
+      const p = 1;
       tone({ freq: 1320 * p, freqEnd: 1980 * p, type: 'sine', dur: 0.09, gain: 0.16 });
       tone({ freq: 2640 * p, type: 'triangle', dur: 0.05, gain: 0.05 });
     },
@@ -840,17 +845,21 @@ export function createAudio() {
         const pan = opts && Number.isFinite(opts.pan)
           ? Math.max(-1, Math.min(1, opts.pan)) : 0;
         if (vol <= 0.01) return false;
-        if (vol < 0.999 || pan !== 0) {
-          const g = ctx.createGain(); g.gain.value = vol;
-          let head = g;
-          if (pan !== 0 && ctx.createStereoPanner) {
-            const p = ctx.createStereoPanner(); p.pan.value = pan;
-            g.connect(p); head = p;
-          }
-          head.connect(sfxGain);
-          _dest = g;
-          try { fn(opts?.pitch); } finally { _dest = null; }
-        } else fn(opts?.pitch);
+        _pitch = Number.isFinite(opts?.pitch)
+          ? Math.max(0.5, Math.min(2, opts.pitch)) : 1;
+        try {
+          if (vol < 0.999 || pan !== 0) {
+            const g = ctx.createGain(); g.gain.value = vol;
+            let head = g;
+            if (pan !== 0 && ctx.createStereoPanner) {
+              const p = ctx.createStereoPanner(); p.pan.value = pan;
+              g.connect(p); head = p;
+            }
+            head.connect(sfxGain);
+            _dest = g;
+            try { fn(); } finally { _dest = null; }
+          } else fn();
+        } finally { _pitch = 1; }
         return true;
       } catch (_) {
         return false;
