@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.672</title>
+<title>Voxemere 0.0.0.673</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.672","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.673","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -2213,6 +2213,15 @@
   #drag-ghost::after{content:attr(data-count);position:absolute;right:-4px;
     bottom:-6px;font:800 15px system-ui;color:#fff;
     text-shadow:2px 2px 0 #000}
+  /* 673: probe675 outcomes inside Settings (fancy-leaves
+     reload line, respawn refusal) went to the action bar,
+     which is display:none in menu/settings-open -- the
+     reason was invisible where it was needed. */
+  #settings-toast{display:none;grid-column:1/-1;margin:2px 0 0;
+    padding:7px 10px;background:#222;color:#fff;border-radius:3px;
+    font:700 13px system-ui;text-align:center}
+  #settings-toast.show{display:block}
+  #cat-status{color:#b91c1c!important;font-weight:700} /* 673 pink on grey was unreadable */
   #inv-toast{display:none;margin:6px 0 0;padding:6px 9px;background:#222;
     color:#fff;border:2px solid #fff;font:700 13px system-ui}
   #inv-toast.show{display:block}
@@ -4020,7 +4029,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.672</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.673</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -4121,7 +4130,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.672</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.673</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -4153,6 +4162,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center">Music&nbsp;vol <input id="music-volume" type="range" min="0" max="100" value="50" style="width:70px"> <span id="music-vol-val">50%</span></label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center">Sound&nbsp;vol <input id="sfx-volume" type="range" min="0" max="100" value="25" style="width:70px"> <span id="sfx-vol-val">25%</span></label>
         <label class="ghost-btn" style="display:inline-flex;gap:5px;align-items:center">FOV <input id="fov-slider" type="range" min="60" max="100" step="1" value="72" style="width:70px"> <span id="fov-val">72</span></label>
+        <p id="settings-toast" role="status" aria-live="polite"></p>
       </div>
       <input id="pack-input" class="file-input-hidden" type="file" tabindex="-1" aria-label="Texture pack files" accept=".zip,.mcpack,application/zip,application/octet-stream,image/*" multiple>
       <p id="pack-status" role="status" aria-live="polite">Default Voxemere textures. A pack you pick stays on this device only — never uploaded.</p>
@@ -4219,7 +4229,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.672</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.673</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -4268,7 +4278,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 Brewing: 3 glass craft 3 glass bottles — use one on water to fill it. A brewing stand (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel.</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.672';
+<script>window.__VOX_VERSION='0.0.0.673';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -4311,7 +4321,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.672';
+const VOXEMERE_VERSION = '0.0.0.673';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -7615,8 +7625,10 @@ function setCreative(on, quiet) {
 }
 {
   document.getElementById('respawn-btn')?.addEventListener('click', () => {
-    if (!window.VoxGame?.isDead?.()) { voxAudio.play?.('error'); // 482: buzz with the reason
-      addChatMessage('Voxemere', 'Respawn is only for when you are dead.'); return; }
+    if (!window.VoxGame?.isDead?.()) { // 482 reason, 673 soft + visible in Settings
+      voxAudio.play?.('error', { vol: 0.5, pitch: 0.8 });
+      addChatMessage('Voxemere', 'Respawn is only for when you are dead.');
+      window.__voxSettingsToast?.('Respawn is only for when you are dead.'); return; }
     window.VoxHandles?.respawnAtSpawn?.();
     window.VoxGame?.respawn?.();
     // 239: respawn protection is 6s (147, onRespawn) — the
@@ -20003,6 +20015,7 @@ function updateFpsMeter(now, dt) {
     t.addEventListener('change', () => {
       try { localStorage.setItem('vox-fancy', t.checked ? '1' : '0'); } catch {}
       addChatMessage?.('Voxemere', 'Fancy leaves ' + (t.checked ? 'on' : 'off') + ' — reload to apply.');
+      window.__voxSettingsToast?.('Fancy leaves ' + (t.checked ? 'on' : 'off') + ' — reload to apply.'); // 673
       window.__voxSettingsPromptSave?.();
     }); }
 }
@@ -27835,6 +27848,97 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
       {childList:true,subtree:true,characterData:true,
        attributes:true,attributeFilter:['style','data-kind']}); }
   $('settings-close')?.addEventListener('click',()=>document.body.classList.remove('settings-open'));
+  // 673: probe675 settings sliders/toggles, the skin picker,
+  // menu buttons, help and the pause panel (ui.js, Jade's
+  // slice) all operated in complete silence -- every open,
+  // close, tab, card, toggle and slider drag, both aspects.
+  // The shell cues them by watching the state classes and
+  // delegating events, so no Jade file is touched. Opening
+  // pitches up, closing down, on/up higher than off/down,
+  // slider ticks rise with the value, re-taps answer soft.
+  { const play673=(pitch,vol=0.5)=>{ const a=window.VoxHandles?.audio;
+      a?.unlock?.(); a?.play?.('click',{vol,pitch}); };
+    let toastTimer673=0;
+    window.__voxSettingsToast=text=>{ const el=$('settings-toast');
+      if(!el||!text)return; el.textContent=text;
+      el.classList.add('show'); clearTimeout(toastTimer673);
+      toastTimer673=setTimeout(()=>el.classList.remove('show'),5200); };
+    // open/close transitions, every route (button, X, Esc, H,
+    // backdrop): settings, catalogue, account, help, pause.
+    const prev673={};
+    const sync673=()=>{ const st={
+        settings:document.body.classList.contains('settings-open'),
+        cat:document.body.classList.contains('catalogue-open'),
+        acct:document.body.classList.contains('account-collapsed'),
+        help:Boolean($('help-panel')?.classList.contains('open'))};
+      for(const k of ['settings','cat','help'])
+        if(prev673[k]!==undefined&&st[k]!==prev673[k])
+          play673(st[k]?1.15:0.9);
+      if(prev673.acct!==undefined&&st.acct!==prev673.acct)
+        play673(st.acct?0.9:1.1); // collapsed=close, reopen=open
+      Object.assign(prev673,st); };
+    new MutationObserver(sync673).observe(document.body,
+      {attributes:true,attributeFilter:['class']});
+    if($('help-panel'))new MutationObserver(sync673)
+      .observe($('help-panel'),{attributes:true,attributeFilter:['class']});
+    sync673();
+    let pause673=false;
+    new MutationObserver(muts=>{ let touched=false;
+      for(const m of muts)for(const n of [...m.addedNodes,...m.removedNodes])
+        if(n.nodeType===1&&(n.classList?.contains('vox-panel')||
+           n.querySelector?.('.vox-panel')))touched=true;
+      if(!touched)return;
+      const open=Boolean(document.querySelector('.vox-panel #vox-resume'));
+      if(open!==pause673){ pause673=open; play673(open?1.15:0.9); }
+    }).observe(document.body,{childList:true});
+    // skin tabs/cards: capture, so re-tap state is pre-handler.
+    document.addEventListener('click',e=>{
+      const tab=e.target.closest?.('.cat-tab');
+      if(tab){ play673(tab.classList.contains('active')?0.85:1.05,
+        tab.classList.contains('active')?0.35:0.5); return; }
+      const card=e.target.closest?.('.cat-card');
+      if(card){ if(/Upload below/.test(card.textContent)){
+          // 673: the empty Custom card was a dead click.
+          play673(1.05); window.__voxUploadCue673=1; const st=$('cat-status');
+          if(st)st.textContent='Pick an image for your custom skin.';
+          setTimeout(()=>$('cat-upload-btn')?.click(),0); }
+        else if(card.classList.contains('selected'))play673(0.8,0.35);
+        else play673(1.2); return; }
+      const cam=e.target.closest?.('#vox-cam-first,#vox-cam-third,#vox-cam-front');
+      if(cam){ const want=cam.id.replace('vox-cam-','');
+        const same=window.VoxUI?.settings?.()?.camera===want;
+        play673(same?0.8:1.15,same?0.35:0.5); return; }
+      const id=e.target.closest?.('button')?.id;
+      if(id==='play-btn'||id==='guest-btn')play673(1.25);
+      else if(id==='hint-close')play673(0.9);
+      else if(['signup-btn','login-btn','logout-btn','pack-btn',
+          'pack-reset','save-export','save-import','fullscreen-btn',
+          'fullscreen-menu-btn','cat-upload-btn','vox-fullscreen']
+          .includes(id)){ if(id==='cat-upload-btn'&&
+            window.__voxUploadCue673)window.__voxUploadCue673=0;
+            else play673(1.05); }
+    },true);
+    // toggles, selects, colours: on/up higher than off/down.
+    document.addEventListener('change',e=>{ const id=e.target?.id;
+      if(['fps-toggle','fancy-toggle','music-toggle',
+          'autojump-toggle','creative-toggle','vox-mute']
+          .includes(id))play673(e.target.checked?1.2:0.85);
+      else if(['pack-select','avatar-accessory','locator-colour',
+          'avatar-top','avatar-legs','avatar-accent','avatar-skin',
+          'avatar-hair'].includes(id))play673(1.1);
+    });
+    // sliders tick as they move, pitch rising with the value;
+    // the sound-volume tick is itself the level preview.
+    const tick673={};
+    document.addEventListener('input',e=>{ const el=e.target;
+      if(!['music-volume','sfx-volume','fov-slider','vox-sens',
+          'vox-vol'].includes(el?.id))return;
+      const now=performance.now();
+      if(now-(tick673[el.id]||0)<90)return;
+      tick673[el.id]=now;
+      const min=Number(el.min)||0,max=Number(el.max)||100;
+      const frac=max>min?(Number(el.value)-min)/(max-min):0;
+      play673(0.8+0.6*Math.min(1,Math.max(0,frac)),0.35); }); }
   // 270: settings buttons advertise the dialog + its state
   { const syncSettings=()=>{ const open=document.body.classList.contains('settings-open');
       for(const id of ['settings-btn','ingame-settings-btn'])
