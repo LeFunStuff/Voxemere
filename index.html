@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.669</title>
+<title>Voxemere 0.0.0.670</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.669","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.670","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -2316,6 +2316,12 @@ body:not(.chat-open) #chat-log div{max-width:100%}
 #damage-vignette.flash{animation:dmg .5s ease-out both!important}
 body.hurt #vox-hearts{animation:heart-shake .35s ease}
 body.low-health #vox-hearts{animation:heart-shake .8s ease infinite}
+/* 670: probe672 poison ticked with plain red hearts, regen healed
+   in silence, hungry drumsticks sat still. */
+body.poisoned #vox-hearts{filter:hue-rotate(70deg) saturate(1.5)}
+body.heal-pulse #vox-hearts{animation:heal-pulse .45s ease}
+@keyframes heal-pulse{35%{transform:scale(1.18)}}
+body.hungry #vox-hunger{animation:heart-shake .8s ease infinite}
 #vox-air{position:fixed;z-index:34;right:calc(50% - var(--slot)*4.5 - 16px);
  bottom:calc(var(--sab) + var(--slot) + 14px);font-size:15px;letter-spacing:1px;
  white-space:nowrap;pointer-events:none;text-shadow:1px 1px 0 rgba(0,0,0,.8);display:none}
@@ -3993,7 +3999,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.669</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.670</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -4093,7 +4099,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.669</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.670</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -4191,7 +4197,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.669</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.670</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -4240,7 +4246,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 Brewing: 3 glass craft 3 glass bottles — use one on water to fill it. A brewing stand (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel.</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.669';
+<script>window.__VOX_VERSION='0.0.0.670';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -4283,7 +4289,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.669';
+const VOXEMERE_VERSION = '0.0.0.670';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -12232,13 +12238,16 @@ function placeBlock(repeat = false) {
     const had = window.VoxGame?.clearEffects?.() || 0;
     window.__voxMilkClearAt = performance.now(); // 656 no expiry sigh
     triggerEat(localCharacter); // 551 drink anim
-    if (had) spawnParticles(Math.floor(player.pos.x),
+    // 670: milk with nothing to clear splashed zero particles
+    // (probe672) -- always a white splash, bigger when it cleared.
+    spawnParticles(Math.floor(player.pos.x),
       Math.floor(player.pos.y) + 1, Math.floor(player.pos.z), 98,
-      { count: 20, size: .14, spread: .55, dust: true, life: 1.0 }); // 656
+      { count: had ? 20 : 10, size: .14, spread: .55, dust: true,
+        life: 1.0, colour: '#ffffff' });
     if (!creativeMode) { invAdd(128, -1); invAdd(18, 1); }
     voxAudio.play?.('drink'); // 652 was generic craft
     showBlockName(128);
-    addChatMessage('Voxemere', had ? '🥛 Drank milk — status effects cleared' : '🥛 Drank milk');
+    addChatMessage('Voxemere', had ? '🥛 Drank milk — status effects cleared' : '🥛 Drank milk — no effects to clear'); // 670 truthful
     return;
   }
   if (FOOD_VALUES[id]) { // apple/fish/meat: right-click / tap to eat (Minecraft food)
@@ -12262,9 +12271,25 @@ function placeBlock(repeat = false) {
         Math.floor(player.pos.z), id, { count: 14, size: .13, spread: .35, dust: true });
       showBlockName(id);
       addChatMessage('Voxemere', `${icon} Ate ${BLOCKS[id].name} (+${pts} hunger)`);
-    } else if (!creativeMode) {
-      voxAudio.play?.('error');
-      addChatMessage('Voxemere', 'You are full — no need to eat yet.');
+    } else if (creativeMode) {
+      // 670: creative eating was a silent no-op (eat() refuses,
+      // refusal branch skipped creative). Animate/crunch/crumb,
+      // consume nothing (Minecraft creative).
+      triggerEat(localCharacter);
+      voxAudio.play?.('eat', { vol: 0.8 });
+      spawnParticles(Math.floor(player.pos.x), Math.floor(player.pos.y) + 1,
+        Math.floor(player.pos.z), id,
+        { count: 14, size: .13, spread: .35, dust: true });
+      showBlockName(id);
+    } else {
+      // 670: full-hunger refusal was a full-volume error on
+      // every tap, zero particles (probe672). Soft + throttled.
+      const t670 = performance.now();
+      if (t670 - (placeBlock._fullAt || 0) > 4000) {
+        placeBlock._fullAt = t670;
+        voxAudio.play?.('error', { vol: 0.5 });
+        addChatMessage('Voxemere', 'You are full — no need to eat yet.');
+      }
     }
     return;
   }
@@ -13865,6 +13890,7 @@ function drinkPotion() {
     window.VoxGame?.damage?.(slot.potion.lvl ? def.iiAmount : def.amount, 'magic',
       { bypassIframes: true, bypassArmour: true }); // magic ignores armour (Minecraft)
   const label = potionName(slot.potion);
+  const hpBefore670 = window.VoxGame?.health?.();
   if (!creativeMode) {
     inventory.slots[27 + inventory.selected] = { id: 235, count: 1 };
     syncInv(); saveInventory(); renderHotbar(); renderInventory();
@@ -13878,7 +13904,10 @@ function drinkPotion() {
       colour: '#' + (POTION_TINT639[slot.potion.type] ?? 0xb03fd9)
         .toString(16).padStart(6, '0') });
   if (def.effect || def.instant) voxAudio.play?.('effect');
-  addChatMessage('Voxemere', `${def.icon} Drank ${label}`);
+  // 670: healing at full health read as a heal (probe672).
+  addChatMessage('Voxemere', `${def.icon} Drank ${label}` +
+    (def.instant === 'heal' && hpBefore670 >= 20
+      ? ' — already at full health' : ''));
   return true;
 }
 const brewState = { open: null, panel: null, tab: 'base' }; // 603 tabs
@@ -22460,8 +22489,47 @@ const voxGameHooks = {
       gearBreakFx(s.id); } // 654 boots break was silent
     syncInv(); saveInventory(); renderHotbar(); renderInventory();
   },
-  onHurt: (info, by) => { window.__voxLastFlashAt = performance.now(); voxAudio.play?.('hurt'); triggerHurt(localCharacter); player.squash = 0.4;
+  onHurt: (info, by) => { window.__voxLastFlashAt = performance.now();
       if (typeof info === 'number') info = { amount: info, by }; // legacy callers
+      // 670: probe672 -- 1 dmg and 8 dmg both full-volume hurt;
+      // a hit fully soaked by gold hearts flashed red exactly
+      // like health loss; starve/poison ticks gave no reason.
+      const amt670 = Math.max(0.5, Number(info?.amount) || 1);
+      const hpNow670 = window.VoxGame?.health?.();
+      const absNow670 = window.VoxGame?.absorption?.() || 0;
+      const absorbedOnly670 = typeof hpNow670 === 'number' &&
+        typeof __voxPrevHealth === 'number' &&
+        hpNow670 >= __voxPrevHealth - 0.001 &&
+        (window.__voxPrevAbs || 0) > absNow670;
+      if (absorbedOnly670) {
+        voxAudio.play?.('shield', { vol: 0.55, pitch: 1.15 });
+        spawnParticles(Math.floor(player.pos.x),
+          Math.floor(player.pos.y) + 1, Math.floor(player.pos.z), 59,
+          { count: 12, size: .13, spread: .45, dust: true, life: .8,
+            colour: '#ffd94d' });
+        document.body.classList.add('heal-pulse');
+        setTimeout(() => document.body.classList.remove('heal-pulse'), 480);
+      } else {
+        voxAudio.play?.('hurt', {
+          vol: Math.min(1, 0.45 + 0.07 * amt670),
+          pitch: Math.max(0.8, 1.08 - 0.03 * amt670) });
+      }
+      const reason670 = { starved: 'You are starving — eat something',
+        poison: 'Poisoned — milk clears it',
+        drowning: 'You are drowning — get air',
+        fire: 'You are burning', lava: 'You are burning in lava',
+        suffocation: 'You are suffocating' }[by];
+      if (reason670) {
+        const t670 = performance.now();
+        window.__voxHurtReasonAt = window.__voxHurtReasonAt || {};
+        if (t670 - (window.__voxHurtReasonAt[by] || 0) > 4000) {
+          window.__voxHurtReasonAt[by] = t670;
+          showActionBar(reason670);
+        }
+      }
+      window.__voxAbsorbedOnly = absorbedOnly670;
+      triggerHurt(localCharacter);
+      player.squash = Math.min(0.6, 0.25 + 0.03 * amt670);
       { const ind = document.getElementById('damage-dir');
         let ang = null;
         const kb = info?.knockback;
@@ -22475,9 +22543,12 @@ const voxGameHooks = {
           const rel = (player.yaw + Math.PI) - ang;
           ind.style.transform = `rotate(${rel}rad)`; ind.style.opacity = 1;
           clearTimeout(ind._t); ind._t = setTimeout(() => { ind.style.opacity = 0; }, 900); } }
-      const v = document.getElementById('damage-vignette');
-      if (v) { v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); }
-      document.body.classList.add('hurt'); setTimeout(() => document.body.classList.remove('hurt'), 380); },
+      // 670: no red flash when gold hearts soaked the whole hit
+      if (!window.__voxAbsorbedOnly) {
+        const v = document.getElementById('damage-vignette');
+        if (v) { v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); }
+        document.body.classList.add('hurt'); setTimeout(() => document.body.classList.remove('hurt'), 380);
+      } },
   onEmote: (name) => { voxAudio.play?.('chat'); triggerEmote(localCharacter,name);
     localCharacter.anim.emoteSeq=(localCharacter.anim.emoteSeq||0)+1; },
   onDeath: (by, keepInventory) => { voxAudio.play?.('death'); // 653 was hurt only
@@ -27187,10 +27258,40 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
       document.body.classList.add('hurt'); setTimeout(()=>document.body.classList.remove('hurt'),380);
       triggerHurt(localCharacter);
     }
+    // 670: natural regen healed in complete silence (probe672
+    // health 10->16, audio empty). Small heal ticks sparkle,
+    // chime soft and pulse the hearts; instant heals (>1.5,
+    // potion) already have their own cue, respawn excluded.
+    if(__voxPrevHealth!==null && h>__voxPrevHealth &&
+       h-__voxPrevHealth<=1.5 && __voxPrevHealth>0 && started &&
+       !creativeMode && performance.now()-(window.__voxHealCueAt||0)>900){
+      window.__voxHealCueAt=performance.now();
+      voxAudio.play?.('effect',{vol:0.3,pitch:1.35});
+      spawnParticles(Math.floor(player.pos.x),
+        Math.floor(player.pos.y)+1,Math.floor(player.pos.z),59,
+        {count:8,size:.12,spread:.4,dust:true,life:.8,colour:'#ff9ecf'});
+      document.body.classList.add('heal-pulse');
+      setTimeout(()=>document.body.classList.remove('heal-pulse'),480);
+    }
     __voxPrevHealth=h;
     if(h<=0&&started) killCharacter(localCharacter);
     else if(h>0&&localCharacter.anim.dead&&started&&!window.VoxGame?.isDead?.()) reviveCharacter(localCharacter);
     document.body.classList.toggle('low-health', h>0&&h<=6&&started&&!creativeMode);
+    // 670: poisoned hearts tint, hungry drumsticks shake, and
+    // crossing to 6 hunger (sprint stops) says so once.
+    document.body.classList.toggle('poisoned', started&&!creativeMode&&h>0&&
+      (window.VoxGame?.effects?.()||[]).includes('poison'));
+    { const hun670=window.VoxGame?.hunger?.();
+      if(typeof hun670==='number'){
+        document.body.classList.toggle('hungry',
+          started&&!creativeMode&&h>0&&hun670<=6);
+        if(window.__voxPrevHunger>6&&hun670<=6&&started&&!creativeMode)
+          showActionBar(hun670<=0?'You are starving — eat something'
+            :'Hungry — eat to keep sprinting');
+        window.__voxPrevHunger=hun670;
+      }
+      window.__voxPrevAbs=window.VoxGame?.absorption?.()||0;
+    }
     const hearts=document.getElementById('vox-hearts');
     if(hearts&&started&&!creativeMode&&window.VoxGame?.gamemode?.()!=='spectator'&&!document.body.classList.contains('menu-open')&&h>0) hearts.style.display='block'; else if(hearts&&(creativeMode||window.VoxGame?.gamemode?.()==='spectator')) hearts.style.display='none';
     { const abs=window.VoxGame?.absorption?.()||0; // 283 vitals meters
