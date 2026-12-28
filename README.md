@@ -5,7 +5,7 @@
 A simple browser voxel game inspired by early Alpha-era block games.
 Working title and game :P
 
-**Version 0.0.0.656**
+**Version 0.0.0.657**
 
 Batches since 0.0.0.148 are logged in
 [UPDATE-REPORT.md](UPDATE-REPORT.md).
@@ -23,7 +23,7 @@ disk (`file://`) hangs on the loading screen: browsers block
 the game's module scripts from a `file://` origin.
 
 Guests join multiplayer too — no account needed. Guest block edits
-are saved to the shared world like everyone else's (0.0.0.656), but
+are saved to the shared world like everyone else's (0.0.0.655), but
 guest location, inventory and other player data are not saved to an
 account — they live on that device only, and Settings →
 Export/Import save (JSON) is how a guest moves player data to
