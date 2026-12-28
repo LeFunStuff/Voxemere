@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.671</title>
+<title>Voxemere 0.0.0.672</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.671","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.672","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -3533,6 +3533,16 @@ body.map-open #vox-dial{right:182px}
       grid-template-columns:1fr 1fr;column-gap:14px}
     #online-panel:not(.collapsed) #online-list li{min-width:0}
   }
+  /* 672: probe674 chat/whisper/join lines fade in 4s with no
+     unread sign on the chat button, and the player-list ping
+     sat clipped under the panel close button in both aspects. */
+  #chat-toggle{position:relative}
+  #chat-toggle[data-unread]::after{content:attr(data-unread);
+    position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;
+    padding:0 4px;box-sizing:border-box;border-radius:9px;
+    background:#d92b2b;color:#fff;border:2px solid #fff;
+    font:800 11px/14px system-ui;text-align:center;pointer-events:none}
+  #online-panel #online-list{padding-right:32px!important;box-sizing:border-box}
   /* 612: probe612 death/effects/stations worst case — enchant,
      anvil (6 books) and brew (all tabs) fit both orientations
      under all-9-effects + 4 bossbars, death/respawn clean, but
@@ -4010,7 +4020,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.671</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.672</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -4111,7 +4121,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.671</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.672</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -4209,7 +4219,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.671</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.672</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -4258,7 +4268,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 Brewing: 3 glass craft 3 glass bottles — use one on water to fill it. A brewing stand (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel.</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.671';
+<script>window.__VOX_VERSION='0.0.0.672';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -4301,7 +4311,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.671';
+const VOXEMERE_VERSION = '0.0.0.672';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -20263,7 +20273,10 @@ document.getElementById('fullscreen-btn')?.addEventListener('click', toggleFulls
 document.getElementById('chat-toggle')?.addEventListener('click', () => {
   const open = document.body.classList.toggle('chat-open');
   document.getElementById('chat-box')?.classList.remove('chat-hidden');
-  if (open) document.getElementById('chat-input')?.focus();
+  // 672: opening/closing chat was silent; opening clears unread.
+  voxAudio.play?.('click', { vol: 0.5, pitch: open ? 1.15 : 0.9 });
+  if (open) { chatUnread672(0);
+    document.getElementById('chat-input')?.focus(); }
 });
 document.getElementById('fullscreen-menu-btn')?.addEventListener('click', toggleFullscreen);
 // 262: probe — expanding the player list solo lasted one
@@ -20274,7 +20287,12 @@ document.getElementById('fullscreen-menu-btn')?.addEventListener('click', toggle
 // the label always names what the \u2715 will do next.
 window.__voxOnlineCollapsed = (v, save = true) => {
   const panel = document.getElementById('online-panel');
+  const was672 = panel?.classList.contains('collapsed');
   panel?.classList.toggle('collapsed', v);
+  // 672: manual expand/collapse was silent (auto toggles pass
+  // save=false and stay silent); pitches tell the direction.
+  if (save && was672 !== v)
+    voxAudio.play?.('click', { vol: 0.5, pitch: v ? 0.9 : 1.1 });
   if (!v && panel) panel.scrollTop = 0; // 483: re-expand at the top
   document.getElementById('online-close')?.setAttribute(
     'aria-expanded', v ? 'false' : 'true');
@@ -22469,8 +22487,13 @@ const voxGameHooks = {
     try {
       // Payload fields win for attribution (attacker/killer/by on
       // damage/death must survive); shell only fills identity defaults.
+      // 672: whispers carry a msgId like chat does -- probe674 a
+      // redelivered whisper printed and dinged a second time.
+      const extra672 = event === 'tell' && !payload?.msgId
+        ? { msgId: myNetId() + ':tell:' + Date.now().toString(36) +
+            ':' + Math.random().toString(36).slice(2, 8) } : {};
       worldChannel.send({ type: 'broadcast', event,
-        payload: { id: myNetId(), username: myUsername, by: myUsername, ...payload } });
+        payload: { id: myNetId(), username: myUsername, by: myUsername, ...extra672, ...payload } });
       return true;
     } catch { return false; }
   },
@@ -23241,6 +23264,23 @@ function persistChat(m) {
   try { localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(chatHistory)); } catch {}
 }
 let _cmdOut503 = { at: 0, last: '', inChat: false }; // 503 burst tracker
+// 672: probe674 a chat/whisper/join line faded after 4s and
+// nothing anywhere said a message had arrived -- look away
+// once and it was simply gone until chat was opened on spec.
+// Log lines arriving while chat is closed now count on the
+// chat button; opening chat clears the count. Own lines and
+// the restored history never count.
+let _chatUnread672 = 0;
+function chatUnread672(n) {
+  _chatUnread672 = Math.max(0, Math.min(99, n));
+  const tg = document.getElementById('chat-toggle'); if (!tg) return;
+  if (_chatUnread672) tg.dataset.unread =
+    _chatUnread672 > 9 ? '9+' : String(_chatUnread672);
+  else delete tg.dataset.unread;
+  tg.setAttribute('aria-label', _chatUnread672
+    ? `Toggle chat, ${_chatUnread672} unread` : 'Toggle chat');
+}
+window.__voxChatUnread = () => _chatUnread672;
 function addChatMessage(username, text, opts = {}) {
   // 0.0.0.122: chat log = player chat + real errors + player death/join/leave.
   // Routine Voxemere info (craft/eat/milk/baby/level/camera/...) goes to the
@@ -23273,7 +23313,7 @@ function addChatMessage(username, text, opts = {}) {
           window.__voxKeepChatOpen = true;
           setTimeout(() => { window.__voxKeepChatOpen = false; }, 400);
         }
-      } else if (!keepInChat) { showActionBar(t); return; }
+      } else if (!keepInChat) { showActionBar(t); return false; }
       else if (document.body.classList.contains('chat-open')) {
         // 504: log-kept command output stays readable/
         // copyable — chat does not close under it.
@@ -23281,9 +23321,9 @@ function addChatMessage(username, text, opts = {}) {
         setTimeout(() => { window.__voxKeepChatOpen = false; }, 400);
       }
     } else if (!keepInChat && !opts.forceChat) {
-      showActionBar(t); return; }
+      showActionBar(t); return false; }
   }
-  if (opts.id) { if (chatSeenIds.has(opts.id) && !opts.force) return;
+  if (opts.id) { if (chatSeenIds.has(opts.id) && !opts.force) return false;
     chatSeenIds.add(opts.id); if (chatSeenIds.size > 400)
       chatSeenIds.delete(chatSeenIds.values().next().value); }
   const div = document.createElement('div');
@@ -23308,6 +23348,14 @@ function addChatMessage(username, text, opts = {}) {
   if (!opts.noPersist && username !== 'Voxemere')
     persistChat({ id: opts.id || null, username, text: t, at: opts.at || Date.now() });
   setTimeout(() => div.classList.add('fading'), 4000);
+  // 672 unread (see above): not own lines, not restored history
+  // (force+noPersist), not while chat is already open or in menu.
+  if (!document.body.classList.contains('chat-open') &&
+      !document.body.classList.contains('menu-open') &&
+      username !== myUsername && !(opts.force && opts.noPersist) &&
+      !/^You (whisper to|joined)/.test(t))
+    chatUnread672(_chatUnread672 + 1);
+  return true;
 }
 // 126: restore chat history across reloads (was lost every refresh)
 // 244: restore all 50 stored messages — slice(-30) silently
@@ -23496,6 +23544,7 @@ function voxSendChat(text) {
     msgId: myNetId() + ':' + Date.now().toString(36) + ':' +
       Math.random().toString(36).slice(2, 8), at: Date.now() };
   addChatMessage(myUsername, clean, { id: payload.msgId, at: payload.at });
+  voxAudio.play?.('click', { vol: 0.5, pitch: 1.25 }); // 672 own send was silent
   chatOutbox.push(payload); flushChatOutbox();
   if (!joinedWorld) addChatMessage('Voxemere', '⚠️ Chat queued — reconnecting…');
   return true;
@@ -23621,8 +23670,10 @@ function ensureRemotePlayer(state) {
     if (recentRemoteSeen.size > 128) // 169 bound churn memory
       recentRemoteSeen.delete(recentRemoteSeen.keys().next().value);
     if (joinedWorld && !_reconnect && !isIgnored(remote.username) &&
-        performance.now() - (window.__voxJoinedAt || 0) > 8000)
+        performance.now() - (window.__voxJoinedAt || 0) > 8000) {
       addChatMessage('Voxemere', `${remote.username} joined the world.`);
+      voxAudio.play?.('chat', { vol: 0.7, pitch: 0.8 }); // 672 join was silent
+    }
   }
   return remote;
 }
@@ -23632,7 +23683,10 @@ function removeRemotePlayer(id, quiet) {
   const remote = remotePlayers.get(id);
   if (!remote) return;
   recentRemoteSeen.set(id, { username: remote.username, at: performance.now() });
-  if (!quiet && joinedWorld && !isIgnored(remote.username)) addChatMessage('Voxemere', `${remote.username} left the world.`); // 505 ignored: no join/leave churn either
+  if (!quiet && joinedWorld && !isIgnored(remote.username)) {
+    addChatMessage('Voxemere', `${remote.username} left the world.`); // 505 ignored: no join/leave churn either
+    voxAudio.play?.('chat', { vol: 0.6, pitch: 0.62 }); // 672 leave was silent, lower than join
+  }
   disposeCharacter(remote.character);
   if (remote.fishMesh) { scene.remove(remote.fishMesh); // 552
     remote.fishMesh.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
@@ -23781,12 +23835,16 @@ async function joinWorldOnce() {
           !isIgnored(cleanRemoteName(payload.username))) { // 505
         // 155 sender caps at 180; receiver now does too (unbounded
         // peer text was persisted x50 into localStorage).
-        addChatMessage(cleanRemoteName(payload.username),
+        // 672: a redelivered chat (outbox retry) deduped its
+        // line but dinged again like a new message.
+        const added672 = addChatMessage(cleanRemoteName(payload.username),
           String(payload.text).slice(0, 180),
           { id: typeof payload.msgId === 'string'
               ? payload.msgId.slice(0, 128) : null, at: payload.at });
-        voxAudio.play?.('chat');
-        window.VoxGame?.onChat?.(payload);
+        if (added672) {
+          voxAudio.play?.('chat');
+          window.VoxGame?.onChat?.(payload);
+        }
       }
     })
     .on('broadcast', { event: 'block' }, ({ payload }) => { if (!live()) return;
@@ -24014,8 +24072,13 @@ async function joinWorldOnce() {
       if (payload.target === myNetId()) {
         if (!text504 || isIgnored(name504)) return; // 505
         window.__voxLastWhisper = name504;
-        addChatMessage(name504, `💬 whispers: ${text504}`);
-        voxAudio.play?.('chat');
+        // 672: whisper dinged exactly like public chat, and a
+        // redelivery printed twice. Higher/softer, deduped.
+        const added672 = addChatMessage(name504,
+          `💬 whispers: ${text504}`,
+          { id: typeof payload.msgId === 'string'
+              ? payload.msgId.slice(0, 128) : null });
+        if (added672) voxAudio.play?.('chat', { vol: 0.9, pitch: 1.35 });
         return;
       }
       window.VoxGame?.handleRemoteEvent?.('tell', { ...payload,
@@ -27746,7 +27809,31 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
   // cat-done already removes classes; avoid recursion by direct handler below
   $('cat-close')?.addEventListener('click',()=>$('cat-done-btn')?.click()); // 0.0.0.121: cancels preview RAF
   $('inventory-x')?.addEventListener('click',()=>$('inventory-close')?.click());
-  $('chat-close')?.addEventListener('click',()=>document.body.classList.remove('chat-open'));
+  $('chat-close')?.addEventListener('click',()=>{
+    document.body.classList.remove('chat-open');
+    window.VoxHandles?.audio?.play?.('click',{vol:0.5,pitch:0.9});}); // 672
+  // 672: probe674 /title, subtitle, actionbar and a partner's
+  // title all appeared in complete silence. game.js owns the
+  // element (Jade's slice), so the shell watches it and cues by
+  // kind: title chimes, subtitle softer/higher, actionbar a
+  // click, clear a low click. Same text re-shown cues again
+  // only after it has faded/cleared.
+  { let sig672='';
+    const cue672=()=>{ const ti=document.getElementById('vox-title');
+      if(!ti)return;
+      const text=ti.textContent||'',kind=ti.dataset.kind||'title';
+      const shown=text&&ti.style.opacity!=='0';
+      const sig=shown?kind+':'+text:'';
+      if(sig===sig672)return;
+      const was=sig672;sig672=sig;
+      const play=(n,o)=>window.VoxHandles?.audio?.play?.(n,o);
+      if(shown&&kind==='title')play('levelup',{vol:0.45,pitch:1});
+      else if(shown&&kind==='subtitle')play('levelup',{vol:0.3,pitch:1.2});
+      else if(shown)play('click',{vol:0.45,pitch:1.05});
+      else if(was&&!text)play('click',{vol:0.35,pitch:0.8}); };
+    new MutationObserver(cue672).observe(document.body,
+      {childList:true,subtree:true,characterData:true,
+       attributes:true,attributeFilter:['style','data-kind']}); }
   $('settings-close')?.addEventListener('click',()=>document.body.classList.remove('settings-open'));
   // 270: settings buttons advertise the dialog + its state
   { const syncSettings=()=>{ const open=document.body.classList.contains('settings-open');
@@ -27796,7 +27883,11 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
   // target the panel already had); tapping it re-expands.
   $('online-close')?.addEventListener('click',e=>{e.stopPropagation();
     $('online-panel')?.classList.remove('hidden');
-    window.__voxOnlineCollapsed?.(true);}); // 262 persist+label
+    // 672: probe674 the button labelled "Expand player list"
+    // while collapsed still only collapsed -- a no-op. Toggle,
+    // like tapping the panel itself does.
+    window.__voxOnlineCollapsed?.(
+      !$('online-panel')?.classList.contains('collapsed'));}); // 262 persist+label
   // 234: probe — dismissing the controls hint lasted one
   // page load; every reload (auto-update included) brought
   // it back over the HUD. An explicit dismiss sticks now;
