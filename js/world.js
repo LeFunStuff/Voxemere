@@ -1576,11 +1576,15 @@ export function createWorld(opts = {}) {
               ? [[0.65, 1.40, 0.55], [0.85, 1.45, 0.52], [1.35, 1.25, 0.55]]
               : [[0.70, 1.45, 0.55], [1.35, 1.55, 0.50], [1.25, 1.05, 0.50]])[stage];
             const cropTile = stage === 2 && cropBase !== 139 ? 13 : 7; // mature wheat/carrot: warm tile; else leaves
+            // 650: three offset narrow crossed stalks -- one wide
+            // crossed slab read as a solid golden/green block.
+            for (const [sox, soz] of [[0, 0], [-0.24, 0.18], [0.24, -0.18]])
             for (const [dx, dz] of [[1, 0], [0, 1]]) {
               if (vCount + 4 > cap) grow();
               const ndx = vCount, tCol = cropTile % 4, tRow = Math.floor(cropTile / 4);
-              const cs = [[-dx * wid, 0, -dz * wid, 0, 0], [dx * wid, 0, dz * wid, 1, 0],
-                          [dx * wid, hgt, dz * wid, 1, 1], [-dx * wid, hgt, -dz * wid, 0, 1]];
+              const sw = wid * 0.55;
+              const cs = [[sox - dx * sw, 0, soz - dz * sw, 0, 0], [sox + dx * sw, 0, soz + dz * sw, 1, 0],
+                          [sox + dx * sw, hgt, soz + dz * sw, 1, 1], [sox - dx * sw, hgt, soz - dz * sw, 0, 1]];
               for (const c of cs) {
                 const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
                 positions[vi] = lx + 0.5 + c[0]; positions[vi + 1] = y + c[1]; positions[vi + 2] = lz + 0.5 + c[2];
