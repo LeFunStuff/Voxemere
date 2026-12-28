@@ -1351,35 +1351,58 @@ export function createWorld(opts = {}) {
   // 0.0.0.121 procedural fluid shaders (original; no Mojang pixels):
   // water = flow noise + caustic sparkle + depth-ish tint by world y,
   // lava = slow molten flow, bright cracks, dark crust patches, glow.
-  const fluidUniforms = { uTime: { value: 0 } };
-  const fluidVert = `varying vec3 vW; varying vec3 vN;
+  // 635: fluids grade with the sky like terrain does. The shaders
+  // were unlit and unfogged, so pools/ocean stayed noon-bright blue
+  // at midnight and in thunder, and distant water/lava punched
+  // through the horizon fog as a hard saturated sheet while the
+  // terrain behind it fogged out. uDay/uGrey + scene fog fix both;
+  // lava stays emissive (no day dim), only fog applies to it.
+  const fluidUniforms = { uTime: { value: 0 }, uDay: { value: 1 },
+    uGrey: { value: 0 }, uFogColor: { value: new THREE.Color(0xbfe6ff) },
+    uFogNear: { value: 36 }, uFogFar: { value: 80 } };
+  const fluidVert = `varying vec3 vW; varying vec3 vN; varying float vDepth;
     void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz;
-      vN = normal; gl_Position = projectionMatrix * viewMatrix * w; }`;
+      vN = normal; vec4 mv = viewMatrix * w; vDepth = -mv.z;
+      gl_Position = projectionMatrix * mv; }`;
+  const fluidFogGLSL = `uniform vec3 uFogColor;
+    uniform float uFogNear; uniform float uFogFar; varying float vDepth;
+    vec3 applyFluidFog(vec3 col){
+      float f = smoothstep(uFogNear, uFogFar, vDepth);
+      return mix(col, uFogColor, f); }`;
   const noiseGLSL = `float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
     float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
       return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }`;
   const waterMaterial = scene ? new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: fluidUniforms, vertexShader: fluidVert,
-    fragmentShader: `varying vec3 vW; varying vec3 vN; uniform float uTime; ${noiseGLSL}
+    fragmentShader: `varying vec3 vW; varying vec3 vN; uniform float uTime;
+      uniform float uDay; uniform float uGrey; ${noiseGLSL} ${fluidFogGLSL}
       void main(){
         vec2 p = abs(vN.y) > 0.5 ? vW.xz : (abs(vN.x) > 0.5 ? vW.zy : vW.xy);
         vec2 flow = vec2(uTime*0.45, uTime*0.28);
         float n1 = noise(p*2.6 + flow), n2 = noise(p*6.5 - flow*1.6); // 527 finer caustics
         float caustic = pow(max(0.0, 1.0-abs(n1-n2)*2.3), 3.0);
         float sparkle = step(0.992, hash(floor(p*12.0)+floor(uTime*2.5))); // 527
-        vec3 deep = vec3(0.03,0.20,0.52), lite = vec3(0.15,0.44,0.82); // 568 less neon
-        vec3 col = mix(deep, lite, 0.25+0.4*n1+0.2*n2) + caustic*vec3(0.05,0.11,0.14) + sparkle*0.18; // 568 caustics halved
+        // 635 night palette matches the retired sea plane's uDay mix;
+        // rain/thunder grey desaturates toward the storm sky.
+        vec3 deep = mix(vec3(0.01,0.05,0.16), vec3(0.03,0.20,0.52), uDay);
+        vec3 lite = mix(vec3(0.05,0.13,0.30), vec3(0.15,0.44,0.82), uDay); // 568 less neon
+        vec3 col = mix(deep, lite, 0.25+0.4*n1+0.2*n2)
+          + (caustic*vec3(0.05,0.11,0.14) + sparkle*0.18) * uDay; // 568 caustics halved
+        float lum = dot(col, vec3(0.333));
+        col = mix(col, vec3(lum)*vec3(0.85,0.95,1.1), uGrey*0.55);
+        col *= 1.0 - uGrey*0.22;
         float isTop = abs(vN.y) > 0.5 ? 1.0 : 0.0;
         float top = isTop > 0.5 ? 1.0 : 0.82;
         // 568: surface alpha 0.58 (sides 0.72) so floor/mobs read from
         // above like Minecraft; was flat 0.78 = opaque plastic sheet.
-        gl_FragColor = vec4(col*top, isTop > 0.5 ? 0.58 : 0.72);
+        gl_FragColor = vec4(applyFluidFog(col*top), isTop > 0.5 ? 0.58 : 0.72);
       }` }) : null;
   const lavaMaterial = scene ? new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: fluidUniforms, vertexShader: fluidVert,
-    fragmentShader: `varying vec3 vW; varying vec3 vN; uniform float uTime; ${noiseGLSL}
+    fragmentShader: `varying vec3 vW; varying vec3 vN; uniform float uTime;
+      ${noiseGLSL} ${fluidFogGLSL}
       void main(){
         vec2 p = abs(vN.y) > 0.5 ? vW.xz : (abs(vN.x) > 0.5 ? vW.zy : vW.xy);
         vec2 flow = vec2(uTime*0.07, uTime*0.045); // lava creeps (Minecraft)
@@ -1390,7 +1413,8 @@ export function createWorld(opts = {}) {
         vec3 col = molten + crack*vec3(1.0,0.72,0.24)*0.85; // 162 toned-down glow
         col = mix(col, vec3(0.24,0.10,0.06), crust*0.7); // 527 crust reads molten, not black blob
         float pulse = 0.92 + 0.08*sin(uTime*1.7 + n1*9.0);
-        gl_FragColor = vec4(col*pulse, 0.94);
+        // 635 emissive at night like Minecraft; fog only, no day dim.
+        gl_FragColor = vec4(applyFluidFog(col*pulse), 0.94);
       }` }) : null;
 
   // ---- material / atlas ----------------------------------------------------
@@ -4533,6 +4557,17 @@ export function createWorld(opts = {}) {
     }
     // 138: shell dome reads its own colours; scene.background/fog above
     // still track for anything the dome doesn't cover.
+    // 635 fluid grading: day factor + storm grey + the scene fog the
+    // shell lerped last frame (near/far/colour), so water darkens at
+    // night, greys in rain, and both fluids fog into the horizon.
+    fluidUniforms.uDay.value = dayF;
+    fluidUniforms.uGrey.value =
+      (typeof window !== 'undefined' && window.__voxSkyGrey) || 0;
+    if (scene && scene.fog) {
+      fluidUniforms.uFogColor.value.copy(scene.fog.color);
+      fluidUniforms.uFogNear.value = scene.fog.near;
+      fluidUniforms.uFogFar.value = scene.fog.far;
+    }
     if (waterMaterial) waterMaterial.opacity = 0.68;
     if (lavaMaterial) lavaMaterial.emissiveIntensity = 1.5 + Math.sin(Date.now()/300)*0.35;
     if (stars) {
