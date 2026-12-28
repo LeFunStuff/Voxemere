@@ -68,6 +68,7 @@ const THROTTLE_MS = {
   chat: 90,
   click: 35,
   craft: 150,
+  enchant: 700,
   error: 200,
   pickup: 70,
   levelup: 400,
@@ -436,6 +437,11 @@ export function createAudio() {
     },
     pickup() {
       tone({ freq: 740, freqEnd: 1180, type: 'sine', dur: 0.1, gain: 0.2 });
+    },
+    enchant() { // 651 enchanting table: rising glyph chime, original synth
+      [880, 1174, 1568, 2093].forEach((freq, i) =>
+        tone({ freq, type: 'sine', dur: 0.34, gain: 0.16, start: i * 0.09 }));
+      tone({ freq: 440, freqEnd: 660, type: 'triangle', dur: 0.5, gain: 0.08 });
     },
     brew() { // 145 brewing stand: rising bubbles + soft fizz
       [0, 0.09, 0.18, 0.3].forEach((start, i) =>
