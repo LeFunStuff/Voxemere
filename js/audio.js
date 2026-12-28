@@ -115,6 +115,7 @@ const THROTTLE_MS = {
   villager: 350,
   teleport: 350,
   swing: 90,
+  sweep: 200, // 663
   hit: 90,
   crit: 150,
   thunder: 1200,
@@ -692,6 +693,12 @@ export function createAudio() {
     swing() { // 138 melee whoosh (was the UI click!)
       noise({ dur: 0.14, gain: 0.20, filterType: 'bandpass',
         freq: 500, freqEnd: 1600, q: 1.4 });
+    },
+    sweep() { // 663 sword sweep: broader, lower arc whoosh + edge ring
+      noise({ dur: 0.26, gain: 0.3, filterType: 'bandpass',
+        freq: 380, freqEnd: 1900, q: 1.1 });
+      tone({ freq: 2350, freqEnd: 1650, type: 'triangle', start: 0.06,
+        dur: 0.16, gain: 0.06 });
     },
     hit() { // 138 melee connect thud
       noise({ dur: 0.09, gain: 0.5, filterType: 'lowpass', freq: 700, freqEnd: 200 });
