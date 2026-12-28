@@ -69,6 +69,9 @@ const THROTTLE_MS = {
   click: 35,
   craft: 150,
   enchant: 700,
+  eat: 250,
+  gate: 180,
+  smelt: 500,
   error: 200,
   pickup: 70,
   levelup: 400,
@@ -448,6 +451,28 @@ export function createAudio() {
         tone({ freq: 420 + i * 160, freqEnd: 760 + i * 220, type: 'sine',
           dur: 0.14, gain: 0.14, start }));
       noise({ dur: 0.5, gain: 0.05, filterType: 'bandpass', freq: 2400 });
+    },
+    eat() { // 652 food crunch + gulp, original synth
+      [0, 0.14, 0.28].forEach((start) =>
+        noise({ dur: 0.09, gain: 0.30, filterType: 'bandpass',
+          freq: rand(650, 1050), q: 1.4, start }));
+      tone({ freq: 420, freqEnd: 240, type: 'sine', dur: 0.16,
+        gain: 0.12, start: 0.42 });
+    },
+    gate() { // 652 fence-gate / trapdoor wooden clack, original synth
+      tone({ freq: 150, freqEnd: 230, type: 'sawtooth', dur: 0.16,
+        gain: 0.05, filterFreq: 650 });
+      noise({ dur: 0.07, gain: 0.28, filterType: 'bandpass', freq: 900, q: 1.2 });
+      tone({ freq: 260, freqEnd: 150, type: 'triangle', dur: 0.08,
+        gain: 0.20, start: 0.13 });
+    },
+    smelt() { // 652 furnace fire whoosh + crackle, original synth
+      noise({ dur: 0.55, gain: 0.20, filterType: 'bandpass',
+        freq: 480, freqEnd: 1100, q: 0.8 });
+      [0.05, 0.18, 0.33].forEach((start) =>
+        noise({ dur: 0.05, gain: 0.16, filterType: 'highpass',
+          freq: rand(2600, 3800), start }));
+      tone({ freq: 180, freqEnd: 95, type: 'triangle', dur: 0.4, gain: 0.10 });
     },
     drink() { // 145 potion gulp: three descending blips
       [0, 0.16, 0.32].forEach((start, i) =>
