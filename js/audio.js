@@ -72,6 +72,11 @@ const THROTTLE_MS = {
   eat: 250,
   gate: 180,
   smelt: 500,
+  anvil: 300,
+  grind: 350,
+  carto: 300,
+  chest: 250,
+  sleep: 500,
   error: 200,
   pickup: 70,
   levelup: 400,
@@ -473,6 +478,44 @@ export function createAudio() {
         noise({ dur: 0.05, gain: 0.16, filterType: 'highpass',
           freq: rand(2600, 3800), start }));
       tone({ freq: 180, freqEnd: 95, type: 'triangle', dur: 0.4, gain: 0.10 });
+    },
+    anvil() { // 653 anvil clang: struck metal partials, original synth
+      [1244, 1866, 2489, 3322].forEach((freq, i) =>
+        tone({ freq, type: 'triangle', dur: 0.55 - i * 0.09,
+          gain: 0.20 - i * 0.035 }));
+      noise({ dur: 0.05, gain: 0.30, filterType: 'highpass', freq: 3200 });
+      tone({ freq: 622, type: 'sine', start: 0.16, dur: 0.3, gain: 0.08 });
+    },
+    grind() { // 653 grindstone: stone scrape + rumble, original synth
+      noise({ dur: 0.55, gain: 0.26, filterType: 'bandpass',
+        freq: 1100, freqEnd: 420, q: 1.6 });
+      noise({ dur: 0.4, gain: 0.14, filterType: 'lowpass', freq: 300 });
+      [0.08, 0.24, 0.4].forEach((start) =>
+        noise({ dur: 0.05, gain: 0.12, filterType: 'highpass',
+          freq: rand(2000, 3000), start }));
+    },
+    carto() { // 653 cartography: paper rustle, original synth
+      [0, 0.12, 0.26].forEach((start, i) =>
+        noise({ dur: 0.16, gain: 0.16 - i * 0.03, filterType: 'highpass',
+          freq: 2600 + i * 500, start }));
+      tone({ freq: 740, freqEnd: 990, type: 'sine', start: 0.3,
+        dur: 0.14, gain: 0.05 });
+    },
+    chest() { // 653 chest/barrel/ender lid creak + latch, original synth
+      tone({ freq: 140, freqEnd: 260, type: 'sawtooth', dur: 0.3,
+        gain: 0.055, filterFreq: 620 });
+      noise({ dur: 0.28, gain: 0.09, filterType: 'bandpass',
+        freq: 560, freqEnd: 980, q: 2 });
+      tone({ freq: 330, freqEnd: 190, type: 'triangle', start: 0.26,
+        dur: 0.1, gain: 0.22 });
+      noise({ start: 0.26, dur: 0.05, gain: 0.2,
+        filterType: 'bandpass', freq: 1500, q: 1.2 });
+    },
+    sleep() { // 653 bed: soft descending settle (pitch up = waking)
+      [523, 440, 349].forEach((freq, i) =>
+        tone({ freq, freqEnd: freq * 0.94, type: 'sine',
+          start: i * 0.22, dur: 0.42, gain: 0.13 }));
+      noise({ dur: 0.5, gain: 0.035, filterType: 'lowpass', freq: 500 });
     },
     drink() { // 145 potion gulp: three descending blips
       [0, 0.16, 0.32].forEach((start, i) =>
