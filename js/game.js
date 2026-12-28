@@ -498,10 +498,17 @@ function renderHearts() {
   const half = state.health - full * 2 > 0; // armour makes fractional HP
   const absFull = Math.floor(state.absorption / 2);
   const absHalf = state.absorption - absFull * 2 > 0;
-  heartsEl.textContent = '❤️'.repeat(Math.max(0, full)) + (half ? '💔' : '') +
-    '🖤'.repeat(Math.max(0, 10 - full - (half ? 1 : 0))) +
-    (state.absorption > 0
-      ? ' ' + '💛'.repeat(absFull) + (absHalf ? '💛' : '') : '');
+  // 642 (Crimson cover, probe642b): gold hearts on their own row
+  // above health -- appended to the 10-heart row they clipped in
+  // portrait and spilled over hunger/XP in landscape. Capped at
+  // 10 icons with a count so amp-9 absorption stays one row.
+  const absIcons = absFull + (absHalf ? 1 : 0);
+  heartsEl.textContent = (state.absorption > 0
+      ? '💛'.repeat(absIcons > 10 ? 9 : absIcons) +
+        (absIcons > 10 ? '×' + absIcons : '') + '\n' : '') +
+    '❤️'.repeat(Math.max(0, full)) + (half ? '💔' : '') +
+    '🖤'.repeat(Math.max(0, 10 - full - (half ? 1 : 0)));
+  heartsEl.classList.toggle('has-abs', state.absorption > 0);
   heartsEl.style.display = (state.dead || state.creative) ? 'none' : 'block'; // 124 creative/spectator no hearts
   if (armourEl) {
     // Minecraft: armour icons sit above the hearts, half icon = odd point.
