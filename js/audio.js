@@ -119,6 +119,8 @@ const THROTTLE_MS = {
   strip: 220, // 664 axe strips log bark
   till: 220, // 664 hoe tills farmland
   path: 220, // 664 shovel flattens dirt path
+  lead: 220, // 665 lead clip / rope creak
+  saddle: 220, // 665 saddle leather thump + buckle
   hit: 90,
   crit: 150,
   thunder: 1200,
@@ -394,6 +396,20 @@ export function createAudio() {
         freq: 1100, freqEnd: 500, q: 0.7 });
       tone({ freq: 130, freqEnd: 80, type: 'sine', dur: 0.13,
         gain: 0.26, start: 0.08 });
+    },
+    lead() { // 665 lead clip: rope creak + metal clip click
+      noise({ dur: 0.18, gain: 0.26, filterType: 'bandpass',
+        freq: 620, freqEnd: 340, q: 1.6 });
+      tone({ freq: 1900, freqEnd: 1250, type: 'square', dur: 0.05,
+        gain: 0.10, start: 0.04 });
+    },
+    saddle() { // 665 saddle on: leather thump + buckle jingle
+      tone({ freq: 150, freqEnd: 85, type: 'sine', dur: 0.16,
+        gain: 0.34 });
+      noise({ dur: 0.14, gain: 0.18, filterType: 'lowpass',
+        freq: 900, freqEnd: 380 });
+      tone({ freq: 2300, freqEnd: 1750, type: 'triangle', dur: 0.07,
+        gain: 0.08, start: 0.07 });
     },
     ignite() { // flint & steel strike: metallic click + spark
       tone({ freq: 2600, freqEnd: 1500, type: 'square', dur: 0.07, gain: 0.16 });
