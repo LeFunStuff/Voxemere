@@ -95,6 +95,25 @@ create policy "Logged-in players can remove blocks"
   to authenticated
   using (true);
 
+-- 0.0.0.655 (Azure correction): guests can change the shared world
+-- too. Guest block edits persist via anon insert/update (the client
+-- sends updated_by null); only guest player data (location,
+-- inventory, etc.) is not saved to an account/Supabase. No anon
+-- delete: breaking a block upserts an air tombstone, and pre-reset
+-- row cleanup stays authenticated-only.
+drop policy if exists "Guests can place blocks" on public.world_blocks;
+create policy "Guests can place blocks"
+  on public.world_blocks for insert
+  to anon
+  with check (updated_by is null);
+
+drop policy if exists "Guests can change blocks" on public.world_blocks;
+create policy "Guests can change blocks"
+  on public.world_blocks for update
+  to anon
+  using (true)
+  with check (updated_by is null);
+
 -- 0.0.0.42: live client stores block_type text (numeric block id as
 -- text, e.g. '1'; air tombstone '0'), not legacy b. Migrate existing
 -- installs:
@@ -158,4 +177,5 @@ create policy "Users can delete their own player state"
 grant select on public.profiles to anon, authenticated;
 grant insert, update, delete on public.profiles to authenticated;
 grant select on public.world_blocks to anon, authenticated;
+grant insert, update on public.world_blocks to anon;
 grant insert, update, delete on public.world_blocks to authenticated;
