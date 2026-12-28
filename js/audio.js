@@ -116,6 +116,9 @@ const THROTTLE_MS = {
   teleport: 350,
   swing: 90,
   sweep: 200, // 663
+  strip: 220, // 664 axe strips log bark
+  till: 220, // 664 hoe tills farmland
+  path: 220, // 664 shovel flattens dirt path
   hit: 90,
   crit: 150,
   thunder: 1200,
@@ -371,6 +374,26 @@ export function createAudio() {
     },
     tntfuse() { // lit TNT: long quiet hiss over the 4s fuse
       noise({ dur: 3.9, gain: 0.20, filterType: 'highpass', freq: 3600 });
+    },
+    strip() { // 664 axe strips bark: woody scrape + bark chips
+      noise({ dur: 0.22, gain: 0.34, filterType: 'bandpass',
+        freq: 900, freqEnd: 380, q: 0.8 });
+      noise({ dur: 0.12, gain: 0.20, filterType: 'highpass',
+        freq: 2600, start: 0.03 });
+      tone({ freq: 240, freqEnd: 150, type: 'triangle', dur: 0.16,
+        gain: 0.16 });
+    },
+    till() { // 664 hoe tills: soft earth scrape + crumb patter
+      noise({ dur: 0.26, gain: 0.30, filterType: 'lowpass',
+        freq: 700, freqEnd: 260 });
+      noise({ dur: 0.16, gain: 0.14, filterType: 'bandpass',
+        freq: 1500, freqEnd: 800, q: 0.7, start: 0.05 });
+    },
+    path() { // 664 shovel flattens a path: flat scrape + pat down
+      noise({ dur: 0.20, gain: 0.30, filterType: 'bandpass',
+        freq: 1100, freqEnd: 500, q: 0.7 });
+      tone({ freq: 130, freqEnd: 80, type: 'sine', dur: 0.13,
+        gain: 0.26, start: 0.08 });
     },
     ignite() { // flint & steel strike: metallic click + spark
       tone({ freq: 2600, freqEnd: 1500, type: 'square', dur: 0.07, gain: 0.16 });
