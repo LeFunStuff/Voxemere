@@ -100,6 +100,10 @@ const THROTTLE_MS = {
   ignite: 200,
   explosion: 900,
   shear: 150,
+  effect: 300, // 656 potion/effect sparkle
+  effectend: 300,
+  fishbite: 200,
+  eggcrack: 150,
   enderman: 600,
   enderscream: 900,
   villager: 350,
@@ -390,6 +394,30 @@ export function createAudio() {
     teleport() { // pearl/enderman blink: soft whoosh + blip
       noise({ dur: 0.3, gain: 0.22, filterType: 'bandpass', freq: 1600, freqEnd: 500, q: 2 });
       tone({ freq: 880, freqEnd: 440, type: 'sine', dur: 0.25, gain: 0.10 });
+    },
+    effect() { // 656 potion/effect sparkle: rising glassy arpeggio
+      [880, 1174, 1568].forEach((f, i) =>
+        tone({ freq: f, freqEnd: f * 1.12, type: 'sine', dur: 0.16,
+          gain: 0.10, start: i * 0.07 }));
+      noise({ dur: 0.22, gain: 0.05, filterType: 'highpass', freq: 5200 });
+    },
+    effectend() { // 656 effect wore off: soft descending sigh
+      [1174, 880, 659].forEach((f, i) =>
+        tone({ freq: f, freqEnd: f * 0.92, type: 'sine', dur: 0.16,
+          gain: 0.07, start: i * 0.08 }));
+    },
+    fishbite() { // 656 fishing bite: double plip + bubble spray
+      tone({ freq: 520, freqEnd: 190, type: 'sine', dur: 0.11, gain: 0.30 });
+      tone({ freq: 760, freqEnd: 260, type: 'sine', dur: 0.10, gain: 0.22,
+        start: 0.09 });
+      noise({ dur: 0.24, gain: 0.20, filterType: 'bandpass', freq: 2100,
+        freqEnd: 800, q: 0.8 });
+    },
+    eggcrack() { // 656 egg splat: soft shell crack, not a block break
+      noise({ dur: 0.09, gain: 0.42, filterType: 'highpass', freq: 3400 });
+      noise({ dur: 0.16, gain: 0.30, filterType: 'lowpass', freq: 620,
+        freqEnd: 240, start: 0.03 });
+      tone({ freq: 420, freqEnd: 190, type: 'sine', dur: 0.10, gain: 0.10 });
     },
     shear() { // shears snip
       noise({ dur: 0.07, gain: 0.5, filterType: 'highpass', freq: 2400 });
