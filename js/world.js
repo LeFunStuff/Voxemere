@@ -2328,11 +2328,18 @@ export function createWorld(opts = {}) {
               rsBox(0.38, top, 0.38, 0.62, top + 0.04, 0.62, 3,
                     pressed ? 0.95 : 1.32, pressed ? 0.95 : 1.32, pressed ? 0.98 : 1.34); // cap
             } else { // stone pressure plate
-              rsBox(0.04, 0, 0.04, 0.96, 0.07, 0.96, 3, 0.78, 0.78, 0.81);    // border
-              rsBox(0.14, 0.07, 0.14, 0.86, 0.12, 0.86, 3, 1.12, 1.12, 1.15); // raised centre
+              // 666: pressed plate sinks its centre and warms red
+              // (probe668 pressed/unpressed were pixel-identical);
+              // state arrives via __voxPlatePressed like wire power.
+              const down = typeof window !== 'undefined' &&
+                window.__voxPlatePressed?.has((x0 + lx) + ',' + y + ',' + (z0 + lz));
+              rsBox(0.04, 0, 0.04, 0.96, 0.07, 0.96, 3,
+                    down ? 1.05 : 0.78, down ? 0.62 : 0.78, down ? 0.60 : 0.81);
+              rsBox(0.14, 0.07, 0.14, 0.86, down ? 0.085 : 0.12, 0.86, 3,
+                    down ? 1.45 : 1.12, down ? 0.85 : 1.12, down ? 0.80 : 1.15);
               for (const [cx, cz] of [[0.09, 0.09], [0.91, 0.09], [0.09, 0.91], [0.91, 0.91]])
                 rsBox(cx - 0.035, 0.07, cz - 0.035, cx + 0.035, 0.11, cz + 0.035,
-                      11, 0.36, 0.36, 0.40); // corner screws
+                      11, down ? 1.6 : 0.36, down ? 0.45 : 0.36, down ? 0.40 : 0.40);
             }
             continue;
           }
