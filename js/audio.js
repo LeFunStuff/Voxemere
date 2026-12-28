@@ -107,6 +107,9 @@ const THROTTLE_MS = {
   bonemeal: 220, // 657 crop/sapling fertilise sparkle
   grow: 500, // 657 sapling -> oak whoosh
   rustle: 240, // 657 harvest / leaf decay / grass spread
+  fallland: 160, // 658 sand/gravel landing thud
+  sizzle: 350, // 658 water+lava rock formation steam
+  snowcrunch: 200, // 658 mining snow
   enderman: 600,
   enderscream: 900,
   villager: 350,
@@ -443,6 +446,30 @@ export function createAudio() {
           freq: rand(1400, 2200), q: 0.9, start }));
       tone({ freq: 520, freqEnd: 300, type: 'sine', dur: 0.09,
         gain: 0.05 });
+    },
+    fallland() { // 658 falling sand/gravel lands: soft thud + grain hiss
+      noise({ dur: 0.16, gain: 0.42, filterType: 'lowpass',
+        freq: 520, freqEnd: 150 });
+      noise({ dur: 0.22, gain: 0.18, filterType: 'highpass',
+        freq: 2400, start: 0.02 });
+      tone({ freq: 110, freqEnd: 55, type: 'sine', dur: 0.14,
+        gain: 0.32 });
+    },
+    sizzle() { // 658 water meets lava: steam hiss cooling to rock
+      noise({ dur: 0.65, gain: 0.30, filterType: 'highpass',
+        freq: 5200, freqEnd: 2600 });
+      noise({ dur: 0.45, gain: 0.16, filterType: 'bandpass',
+        freq: 1800, freqEnd: 900, q: 0.8, start: 0.05 });
+      [0.08, 0.22, 0.38].forEach((start) =>
+        noise({ dur: 0.05, gain: 0.14, filterType: 'highpass',
+          freq: rand(3200, 4600), start }));
+    },
+    snowcrunch() { // 658 snow block mined: packed-snow crunch
+      [0, 0.06, 0.13].forEach((start, i) =>
+        noise({ dur: 0.11, gain: 0.30 - i * 0.06, filterType: 'bandpass',
+          freq: rand(900, 1400), q: 0.7, start }));
+      noise({ dur: 0.18, gain: 0.12, filterType: 'highpass',
+        freq: 3600 });
     },
     shear() { // shears snip
       noise({ dur: 0.07, gain: 0.5, filterType: 'highpass', freq: 2400 });
