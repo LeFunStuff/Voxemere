@@ -597,12 +597,21 @@ export const BLOCKS = {
   239: { name: 'blaze powder', tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, item: true },
   240: { name: 'fermented spider eye', tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true },
   207: { name: 'cartography table', tiles: { top: 6, side: 6, bottom: 6 }, solid: true, opaque: false },
+  // Tool-use blocks (0.0.0.664, Minecraft): axe strips a log's bark
+  // (241, pale smooth side, ring top; crafts planks / smelts charcoal
+  // / burns like a log shell-side), shovel flattens grass/dirt into a
+  // dirt path (242, 15/16 tall shaped block, drops dirt). Probe666:
+  // both uses were silent no-ops -- no block, sound, particles or wear.
+  241: { name: 'stripped oak log', tiles: { top: 5, side: 4, bottom: 5 }, solid: true, opaque: true },
+  242: { name: 'dirt path', tiles: { top: 2, side: 2, bottom: 2 }, solid: true, opaque: false,
+         collisionHeight: 0.9375, shapeTile: 2, shapeTint: [1.22, 1.04, 0.76],
+         shape: [[0,0,0,1,0.9375,1]] },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
 // ghost blocks, so every entry path (remote, DB, local, fill, clone)
 // rejects them; flowing cells are derived locally by simulateFluid.
-export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203, 207, 208, 200, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 234].includes(b));
+export const isWorldId = (b) => Number.isInteger(b) && ((b >= 0 && b <= 15) || [16, 20, 34, 36, 38, 39, 46, 52, 76, 77, 78, 79, 86, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 136, 137, 138, 139, 140, 141, 147, 149, 151, 152, 155, 156, 157, 158, 159, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 191, 192, 193, 194, 195, 197, 198, 199, 203, 207, 208, 200, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 234, 241, 242].includes(b));
 
 // ---- deterministic noise ---------------------------------------------------
 function hash2(x, z, salt = 0) {
@@ -2747,6 +2756,9 @@ export function createWorld(opts = {}) {
               tr *= 1.28; tg *= 1.28; tb *= 1.26;
             } else if (b === 86) { // farmland: dirt darkened to moist tilled soil
               tr *= 0.52; tg *= 0.40; tb *= 0.32;
+            } else if (b === 241) { // 664 stripped log: bark tile bleached pale-smooth
+              if (face.kind === 'side') { tr *= 1.85; tg *= 1.55; tb *= 1.05; }
+              else { tr *= 1.25; tg *= 1.12; tb *= 0.85; }
             } else if (b === 4) { // occasional pale birch-like trunk column
               if (hash2(wx, wz, 819) < 0.16) { tr *= 1.55; tg *= 1.48; tb *= 1.32; }
             } else if (b === 34) { // coal ore: stone darkened toward black flecks
