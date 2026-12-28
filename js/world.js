@@ -1910,12 +1910,21 @@ export function createWorld(opts = {}) {
               }
             };
             chestBox(0.0625, 0, 0.0625, 0.9375, 0.5625, 0.9375, 6, 1.35, 1.02, 0.62);   // body
-            chestBox(0.0625, 0.5625, 0.0625, 0.9375, 0.875, 0.9375, 6, 0.72, 0.50, 0.30); // lid
-            // 576 latch on BOTH z faces, bigger dark iron: probe576b
-            // south approach showed a plain crate (latch was north-only
-            // and pale); no facing metadata, so both faces carry it
-            chestBox(0.40, 0.36, 0.0, 0.60, 0.72, 0.0625, 11, 0.30, 0.30, 0.34);         // latch N
-            chestBox(0.40, 0.36, 0.9375, 0.60, 0.72, 1.0, 11, 0.30, 0.30, 0.34);         // latch S
+            // 667 open lid: probe669b lid stayed shut while open.
+            // State via __voxChestLids (wire-power pattern); lid
+            // swings up/back over a dark mouth, latch rides with it.
+            const lidUp667 = typeof window !== 'undefined' &&
+              window.__voxChestLids?.has((x0 + lx) + ',' + y + ',' + (z0 + lz));
+            if (lidUp667) {
+              chestBox(0.14, 0.50, 0.14, 0.86, 0.60, 0.86, 11, 0.16, 0.12, 0.08); // dark mouth
+              chestBox(0.0625, 0.82, -0.10, 0.9375, 1.14, 0.42, 6, 0.85, 0.60, 0.36); // lid up
+              chestBox(0.40, 0.62, 0.40, 0.60, 0.92, 0.47, 11, 0.30, 0.30, 0.34); // latch up
+            } else {
+              chestBox(0.0625, 0.5625, 0.0625, 0.9375, 0.875, 0.9375, 6, 0.72, 0.50, 0.30); // lid
+              // 576 latch on BOTH z faces, bigger dark iron
+              chestBox(0.40, 0.36, 0.0, 0.60, 0.72, 0.0625, 11, 0.30, 0.30, 0.34);         // latch N
+              chestBox(0.40, 0.36, 0.9375, 0.60, 0.72, 1.0, 11, 0.30, 0.30, 0.34);         // latch S
+            }
             continue;
           }
           if (b === 197) { // barrel: plank staves, dark hoops, inset top (original)
@@ -1945,7 +1954,14 @@ export function createWorld(opts = {}) {
             barrelBox(0.03, 0, 0.03, 0.97, 1, 0.97, 6, 1.02, 0.78, 0.50);              // staves
             barrelBox(0.0, 0.10, 0.0, 1, 0.24, 1, 11, 0.42, 0.40, 0.44);               // lower hoop
             barrelBox(0.0, 0.72, 0.0, 1, 0.86, 1, 11, 0.42, 0.40, 0.44);               // upper hoop
-            barrelBox(0.14, 0.97, 0.14, 0.86, 1.0, 0.86, 6, 1.30, 1.00, 0.64);         // top boards
+            // 667 open barrel: top boards lift over a dark mouth
+            const barrelUp667 = typeof window !== 'undefined' &&
+              window.__voxChestLids?.has((x0 + lx) + ',' + y + ',' + (z0 + lz));
+            if (barrelUp667) {
+              barrelBox(0.14, 0.90, 0.14, 0.86, 0.97, 0.86, 11, 0.16, 0.12, 0.08);
+              barrelBox(0.14, 1.16, -0.02, 0.86, 1.22, 0.58, 6, 1.30, 1.00, 0.64);
+            } else
+              barrelBox(0.14, 0.97, 0.14, 0.86, 1.0, 0.86, 6, 1.30, 1.00, 0.64);         // top boards
             continue;
           }
           if (b === 198) { // ender chest: obsidian body, purple lid band, glowing eye (original)
@@ -1973,9 +1989,17 @@ export function createWorld(opts = {}) {
               }
             };
             enderBox(0.0625, 0, 0.0625, 0.9375, 0.5625, 0.9375, 12, 0.34, 0.22, 0.52); // obsidian body
-            enderBox(0.0625, 0.5625, 0.0625, 0.9375, 0.875, 0.9375, 12, 0.78, 0.42, 1.18); // purple lid
-            enderBox(0.40, 0.36, 0.0, 0.60, 0.72, 0.0625, 13, 0.85, 0.45, 1.60);           // glowing eye N
-            enderBox(0.40, 0.36, 0.9375, 0.60, 0.72, 1.0, 13, 0.85, 0.45, 1.60);          // glowing eye S (576)
+            const enderUp667 = typeof window !== 'undefined' &&
+              window.__voxChestLids?.has((x0 + lx) + ',' + y + ',' + (z0 + lz));
+            if (enderUp667) { // 667 lid up over a glowing mouth
+              enderBox(0.14, 0.50, 0.14, 0.86, 0.60, 0.86, 13, 0.55, 0.30, 1.10);
+              enderBox(0.0625, 0.82, -0.10, 0.9375, 1.14, 0.42, 12, 0.92, 0.52, 1.35);
+              enderBox(0.40, 0.62, 0.40, 0.60, 0.92, 0.47, 13, 0.85, 0.45, 1.60);
+            } else {
+              enderBox(0.0625, 0.5625, 0.0625, 0.9375, 0.875, 0.9375, 12, 0.78, 0.42, 1.18); // purple lid
+              enderBox(0.40, 0.36, 0.0, 0.60, 0.72, 0.0625, 13, 0.85, 0.45, 1.60);           // glowing eye N
+              enderBox(0.40, 0.36, 0.9375, 0.60, 0.72, 1.0, 13, 0.85, 0.45, 1.60);          // glowing eye S (576)
+            }
             continue;
           }
           if (b === 188 || b === 189) { // mossy / cracked stone bricks:
