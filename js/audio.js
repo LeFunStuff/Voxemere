@@ -104,6 +104,9 @@ const THROTTLE_MS = {
   effectend: 300,
   fishbite: 200,
   eggcrack: 150,
+  bonemeal: 220, // 657 crop/sapling fertilise sparkle
+  grow: 500, // 657 sapling -> oak whoosh
+  rustle: 240, // 657 harvest / leaf decay / grass spread
   enderman: 600,
   enderscream: 900,
   villager: 350,
@@ -418,6 +421,28 @@ export function createAudio() {
       noise({ dur: 0.16, gain: 0.30, filterType: 'lowpass', freq: 620,
         freqEnd: 240, start: 0.03 });
       tone({ freq: 420, freqEnd: 190, type: 'sine', dur: 0.10, gain: 0.10 });
+    },
+    bonemeal() { // 657 fertilise: powder shaker + rising sparkle
+      noise({ dur: 0.28, gain: 0.16, filterType: 'highpass', freq: 4200 });
+      [988, 1318, 1760].forEach((f, i) =>
+        tone({ freq: f, freqEnd: f * 1.1, type: 'sine', dur: 0.15,
+          gain: 0.08, start: i * 0.06 }));
+    },
+    grow() { // 657 sapling grows: leafy whoosh sweeping up + soft creak
+      noise({ dur: 0.7, gain: 0.24, filterType: 'bandpass',
+        freq: 500, freqEnd: 1800, q: 0.7 });
+      tone({ freq: 220, freqEnd: 440, type: 'triangle', dur: 0.55,
+        gain: 0.10 });
+      [0.1, 0.28, 0.46].forEach((start) =>
+        noise({ dur: 0.12, gain: 0.10, filterType: 'highpass',
+          freq: rand(2800, 3800), start }));
+    },
+    rustle() { // 657 crop harvest / leaves / grass: dry leaf rustle
+      [0, 0.07, 0.15].forEach((start, i) =>
+        noise({ dur: 0.13, gain: 0.20 - i * 0.04, filterType: 'bandpass',
+          freq: rand(1400, 2200), q: 0.9, start }));
+      tone({ freq: 520, freqEnd: 300, type: 'sine', dur: 0.09,
+        gain: 0.05 });
     },
     shear() { // shears snip
       noise({ dur: 0.07, gain: 0.5, filterType: 'highpass', freq: 2400 });
