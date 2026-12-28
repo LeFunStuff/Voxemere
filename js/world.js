@@ -1656,6 +1656,51 @@ export function createWorld(opts = {}) {
             }
             continue;
           }
+          if (b === 8) { // glass: framed pane (641: probe641b 5x3 wall
+            // was a faint dashed outline, near-invisible by day -- a
+            // solid wall reading as air. Pale edge bars on all 12
+            // edges + a diagonal streak per side; no pane fill, so
+            // windows stay see-through and adjacent panes read as a
+            // grid like Minecraft)
+            const glassBox = (x0, y0, z0, x1, y1, z1, tr, tg, tb) => {
+              const tCol = 14 % 4, tRow = Math.floor(14 / 4);
+              for (const face of FACES) {
+                if (vCount + 4 > cap) grow();
+                const ndx = vCount;
+                for (const c of face.corners) {
+                  const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                  positions[vi] = lx + x0 + (x1 - x0) * c[0];
+                  positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
+                  positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
+                  normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
+                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                  uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
+                  colours[vi + 2] = face.shade * tb;
+                  vCount++;
+                }
+                indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+                indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
+              }
+            };
+            const fr = [1.45, 1.85, 1.95], e = 0.055; // pale cyan-white frame
+            for (const a of [0, 1 - e]) for (const c of [0, 1 - e]) {
+              glassBox(a, 0, c, a + e, 1, c + e, fr[0], fr[1], fr[2]);       // verticals
+              glassBox(0, a, c, 1, a + e, c + e, fr[0], fr[1], fr[2]);       // x-bars
+              glassBox(c, a, 0, c + e, a + e, 1, fr[0], fr[1], fr[2]);       // z-bars
+            }
+            // diagonal streaks, stepped, on the four sides
+            for (let i = 0; i < 3; i++) {
+              const t = 0.18 + i * 0.16;
+              glassBox(t, 0.62 - i * 0.16, -0.008, t + 0.20, 0.70 - i * 0.16, 0.008, 1.9, 2.1, 2.1);
+              glassBox(t, 0.62 - i * 0.16, 0.992, t + 0.20, 0.70 - i * 0.16, 1.008, 1.9, 2.1, 2.1);
+              glassBox(-0.008, 0.62 - i * 0.16, t, 0.008, 0.70 - i * 0.16, t + 0.20, 1.9, 2.1, 2.1);
+              glassBox(0.992, 0.62 - i * 0.16, t, 1.008, 0.70 - i * 0.16, t + 0.20, 1.9, 2.1, 2.1);
+            }
+            continue;
+          }
           if (b === 155) { // enchanting table: obsidian base, diamond corners, open book (original)
             const tableBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
@@ -2172,12 +2217,12 @@ export function createWorld(opts = {}) {
               const [dx, dz] = DIRS[(b - 225) % 4];
               const powered = b >= 229;
               box(0.02, 0, 0.02, 0.98, 0.125, 0.98, 3, 1.05, 1.05, 1.05);
-              const torch = powered ? [2.0, 0.45, 0.35] : [0.85, 0.30, 0.28];
+              const torch = powered ? [2.2, 0.38, 0.28] : [1.05, 0.24, 0.20];
               for (const t of [0.24, 0.74]) { // input + output torches
-                boxA(dx, dz, t - 0.045, t + 0.045, 0.455, 0.545,
-                     0.125, 0.34, 6, 0.80, 0.62, 0.42);
-                boxA(dx, dz, t - 0.07, t + 0.07, 0.43, 0.57,
-                     0.34, 0.48, 13, torch[0], torch[1], torch[2]);
+                boxA(dx, dz, t - 0.035, t + 0.035, 0.465, 0.535,
+                     0.125, 0.32, 6, 0.80, 0.62, 0.42);
+                boxA(dx, dz, t - 0.05, t + 0.05, 0.45, 0.55,
+                     0.32, 0.43, 13, torch[0], torch[1], torch[2]);
               }
               const arrow = powered ? [1.7, 0.35, 0.30] : [0.95, 0.32, 0.30];
               boxA(dx, dz, 0.36, 0.64, 0.46, 0.54, 0.125, 0.15,
