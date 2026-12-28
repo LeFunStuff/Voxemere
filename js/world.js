@@ -36,8 +36,10 @@
 //   on the client. Supabase stores ONLY player edit diffs, never generated
 //   blocks. Edits live in an overlay Map keyed "x,y,z" on top of generation.
 //   - localStorage 'voxemere-edits-v1' is loaded synchronously at startup
-//     and rewritten (debounced) on every edit, so edits survive offline /
-//     guest play (world_blocks writes require an authenticated user).
+//     and rewritten (debounced) on every edit, so edits survive offline.
+//     Guest world edits persist to world_blocks too (0.0.0.655, Azure
+//     correction): only guest player data (location/inventory/etc.)
+//     is not saved to an account/Supabase.
 //   - DB reads are REGION-SCOPED, never a whole-table fetch: the world is
 //     divided into 128x128-block regions (8x8 chunks); regions overlapping
 //     the render-distance square around the player are queried with an
@@ -961,12 +963,13 @@ export function createWorld(opts = {}) {
   let renderDistance = Math.max(1, opts.renderDistance ?? DEFAULT_RENDER_DISTANCE); // 129 crowd mode adjusts live
   const fancyLeaves = opts.fancyLeaves !== false;
   const supabase = opts.supabase || null;
-  // 648 guest world read: direct anon PostgREST GET, independent of
-  // the supabase-js CDN script, any stored/expired auth session in
-  // localStorage, and Realtime join state. Guests must load shared
-  // signed-in edits (RLS select is public, grant select to anon in
-  // supabase/schema.sql) while never writing: this route is GET-only
-  // with the publishable key, and queueDb stays account-gated.
+  // 648 guest world read + 655 guest world write: direct anon
+  // PostgREST, independent of the supabase-js CDN script, any
+  // stored/expired auth session in localStorage, and Realtime join
+  // state. Guests load shared edits (RLS select is public) and
+  // persist their own world edits (anon insert/update policies +
+  // grants in supabase/schema.sql, updated_by null). Guest player
+  // data never rides this route: no player_state writes for guests.
   const dbRest = (opts.dbRest && opts.dbRest.url && opts.dbRest.key)
     ? opts.dbRest : null;
   const canReadDb = () => Boolean(dbRest || supabase);
@@ -992,11 +995,13 @@ export function createWorld(opts = {}) {
   // a resync must never overwrite them either.
   const editAt = new Map();       // "x,y,z" -> epoch ms of last edit here
   const dirtyDb = new Set();      // "x,y,z" local edits not in the DB
-  // Guest-origin cells (0.0.0.116): a winning edit whose sender did
-  // not persist it (guest) is local-only on every client — never
-  // queued to the DB by an account receiver, and the region-fetch
-  // repair path must not write it either. A later account edit of
-  // the same cell clears the mark and persists normally.
+  // Unpersisted-origin cells: a winning edit whose sender did not
+  // persist it (legacy pre-655 guest, offline/no-config client, or
+  // an unverified join snapshot) is local-only on receivers — never
+  // queued to the DB by a receiver, and the region-fetch repair
+  // path must not write it either. A later persisted edit (guest
+  // or account) of the same cell clears the mark. 655: guest
+  // senders persist their own edits, so their cells are unmarked.
   const localOnlyEdits = new Set();
   // Per-cell edit revisions (0.0.0.111 audit P0): concurrent edits to
   // the same cell used to swap and stay diverged (each client applied
@@ -1011,10 +1016,16 @@ export function createWorld(opts = {}) {
     try { return String(opts.actorId?.() || username() || 'local'); }
     catch { return 'local'; }
   };
-  const dbPersisted = () => {
-    try { return opts.dbPersisted ? Boolean(opts.dbPersisted()) : true; }
-    catch { return true; }
+  // 655 writer mode: 'account' (supabase-js, authenticated RLS),
+  // 'guest' (direct anon REST, updated_by null), or false (no
+  // multiplayer config: edits stay in the local overlay only).
+  const dbMode = () => {
+    try {
+      const v = opts.dbPersisted ? opts.dbPersisted() : true;
+      return v === true ? 'account' : (v || false);
+    } catch { return 'account'; }
   };
+  const dbPersisted = () => Boolean(dbMode());
   // A peer clock far ahead must not win forever: clamp incoming revs
   // to 60s of slack (chest-rev precedent, wider so the next local
   // edit's rev+1 still beats a slightly-fast peer).
@@ -1062,8 +1073,8 @@ export function createWorld(opts = {}) {
       const obj = {};
       for (const [k, b] of edits) if (b !== 17 && b !== 21) obj[k] = b; // flowing fluid is derived, never saved
       localStorage.setItem(LS_KEY, JSON.stringify(obj));
-      // Guest-origin marks persist too, so an account receiver
-      // still won't DB-repair a guest edit after a reload.
+      // Unpersisted-origin marks persist too, so a receiver still
+      // won't DB-repair an unverified edit after a reload.
       localStorage.setItem('voxemere-local-only-edits-v1',
         JSON.stringify([...localOnlyEdits]));
     } catch (e) { // quota / unavailable: warn once, don't lose edits silently (audit)
@@ -3331,10 +3342,10 @@ export function createWorld(opts = {}) {
         const pend = pendingDb.get(k);
         if (pend && (pend.rev === undefined || !revBeats(pend.rev, pend.actor || '', [rev, actor])))
           pendingDb.delete(k);
-        // Guest edits are local-only (0.0.0.116): a remote edit is
-        // never queued to the DB here. Account senders persist their
-        // own edits (db:true); db:false means a guest sender, whose
-        // edit lives in the local overlay only.
+        // A remote edit is never queued to the DB here: the sender
+        // persists its own edit (db:true, guest or account since
+        // 655); db:false means a legacy/offline sender whose edit
+        // is unverified, so it stays local-only on receivers.
         queueForDb = false;
         if (inDb === true) localOnlyEdits.delete(k);
         else localOnlyEdits.add(k);
@@ -3356,8 +3367,9 @@ export function createWorld(opts = {}) {
         // the cell back on reload.
         if (prev === b && edits.has(k)) return true;
         rev = nextRev(x, y, z); actor = actorId();
-        // Our own edit: account edits persist (clear any guest mark);
-        // guest edits stay local-only even if this device later logs in.
+        // Our own edit: guest and account edits both persist to
+        // world_blocks (655), clearing any unpersisted mark; only a
+        // no-config/offline client keeps the edit local-only.
         if (dbPersisted()) localOnlyEdits.delete(k);
         else localOnlyEdits.add(k);
       }
@@ -3395,7 +3407,7 @@ export function createWorld(opts = {}) {
     if (persist) { saveLocalSoon(); if (queueForDb) queueDb(x, y, z, b, rev, actor); }
     if (broadcast && opts.sendBlockEdit) {
       try { opts.sendBlockEdit({ x, y, z, b, by: by ?? username(),
-        rev, actor, db: Boolean(persist && supabase && dbPersisted()),
+        rev, actor, db: Boolean(persist && (supabase || dbRest) && dbPersisted()),
         ...(fluidDerived ? { source: 'fluid' } : {}) }); }
       catch (e) { /* shell's problem */ }
     }
@@ -3497,10 +3509,9 @@ export function createWorld(opts = {}) {
       : source === 'remote' ? null
       : Math.max(Date.now(), maxStored + 1);
     const opActor = source === 'remote' ? String(inActor || by || '') : actorId();
-    // Remote bulk edits are never DB-queued here (0.0.0.116):
-    // account senders persist their own, guest fills/clones are
-    // local-only. Local bulk edits queue only for accounts
-    // (queueDb itself is gated on dbPersisted).
+    // Remote bulk edits are never DB-queued here: senders persist
+    // their own (guest or account, 655). Local bulk edits queue
+    // through queueDb, gated on the writer mode.
     const queueDbCells = persist && db && source !== 'remote';
     for (const [x, y, z, prev] of entries) {
       const k = key3(x, y, z);
@@ -3549,7 +3560,7 @@ export function createWorld(opts = {}) {
     if (persist && (count || claimed)) saveLocalSoon();
     if (broadcast && (count || claimed)) {
       const payload = { x1: xa, y1: ya, z1: za, x2: xb, y2: yb, z2: zb, b, by: by ?? username(),
-        rev: opRev, actor: opActor, db: Boolean(persist && db && supabase && dbPersisted()) };
+        rev: opRev, actor: opActor, db: Boolean(persist && db && (supabase || dbRest) && dbPersisted()) };
       try {
         if (opts.sendFillEdit) opts.sendFillEdit(payload);
         else if (opts.sendBlockEdit) opts.sendBlockEdit({ fill: payload, ...payload });
@@ -3608,7 +3619,7 @@ export function createWorld(opts = {}) {
     const opRev = remoteOrdered ? clampRev(inRev)
       : source === 'remote' ? null
       : Math.max(Date.now(), maxStored + 1);
-    const queueDbCells = persist && db && source !== 'remote'; // remote never DB-queued (0.0.0.116)
+    const queueDbCells = persist && db && source !== 'remote'; // remote never DB-queued; sender persists (655)
     for (const [x, y, z, b, prev] of todo) {
       const k = key3(x, y, z);
       if (opRev !== null) stampRev(x, y, z, opRev, opActor);
@@ -3646,7 +3657,7 @@ export function createWorld(opts = {}) {
     if (persist && count) saveLocalSoon();
     if (broadcast && count) {
       const payload = { cells: changed, by: by ?? username(),
-        rev: opRev, actor: opActor, db: Boolean(persist && db && supabase && dbPersisted()) };
+        rev: opRev, actor: opActor, db: Boolean(persist && db && (supabase || dbRest) && dbPersisted()) };
       try {
         if (opts.sendBlocksEdit) opts.sendBlocksEdit(payload);
         else if (opts.sendBlockEdit) for (const [x, y, z, b] of changed)
@@ -3893,17 +3904,18 @@ export function createWorld(opts = {}) {
   }
 
   function queueDb(x, y, z, b, rev, actor) {
-    // Central gate (0.0.0.116): only a logged-in account client
-    // ever queues world_blocks writes. Guests (incl. restored
-    // anonymous sessions) keep edits in the local overlay only.
-    if (!supabase || !dbPersisted()) return;
+    // Central gate (655): guest and account clients both queue
+    // world_blocks writes (guest via anon REST in flushDb, account
+    // via supabase-js). No-config clients keep edits local-only.
+    // This queue is world edits only — never guest player data.
+    if ((!supabase && !dbRest) || !dbPersisted()) return;
     pendingDb.set(key3(x, y, z), { x, y, z, b, rev, actor }); // coalesce: last wins
     if (pendingDb.size >= FLUSH_MAX) flushDb();
     else if (!flushTimer) flushTimer = setTimeout(flushDb, FLUSH_MS);
   }
   async function flushDb(attempt = 0) {
     if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
-    if (!supabase || pendingDb.size === 0 || disposed) return;
+    if ((!supabase && !dbRest) || pendingDb.size === 0 || disposed) return;
     const batch = [...pendingDb.values()];
     // Don't clear pendingDb up front (0.0.0.80): a region fetch landing
     // mid-upsert would see these edits as unprotected and overwrite
@@ -3911,10 +3923,36 @@ export function createWorld(opts = {}) {
     // success, only if unchanged since the batch was taken.
     try {
       // Chunk large batches (e.g. /fill) into 1000-row upserts.
+      const mode = dbMode();
       for (let i = 0; i < batch.length; i += 1000) {
-        const { error } = await supabase.from(DB_TABLE)
-          .upsert(batch.slice(i, i + 1000).map(buildEditRow), { onConflict: 'x,y,z' });
-        if (error) throw error;
+        const rows = batch.slice(i, i + 1000).map(buildEditRow);
+        if (mode === 'account' && supabase) {
+          const { error } = await supabase.from(DB_TABLE)
+            .upsert(rows, { onConflict: 'x,y,z' });
+          if (error) throw error;
+        } else if (dbRest && typeof fetch === 'function') {
+          // 655 guest write: direct anon PostgREST upsert (no auth
+          // session is read, so a stale account session on this
+          // device is never credited). updated_by is sent null:
+          // the anon RLS policies require it, and it clears a
+          // previous account attribution on cells a guest changes.
+          const r = await fetch(dbRest.url.replace(/\/+$/, '') +
+            '/rest/v1/' + DB_TABLE + '?on_conflict=x,y,z', {
+            method: 'POST',
+            headers: { apikey: dbRest.key,
+              Authorization: 'Bearer ' + dbRest.key,
+              'Content-Type': 'application/json',
+              Prefer: 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify(rows.map((row) =>
+              ({ ...row, updated_by: null }))) });
+          if (!r.ok) {
+            let msg = 'world_blocks write HTTP ' + r.status;
+            try { const j = await r.json();
+              if (j?.code) msg += ' (' + j.code + ')';
+              if (j?.message) msg += ' ' + j.message; } catch {}
+            throw new Error(msg);
+          }
+        } else throw new Error('no world_blocks writer available');
       }
       for (const it of batch) {
         const k = key3(it.x, it.y, it.z);
