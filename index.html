@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.670</title>
+<title>Voxemere 0.0.0.671</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.670","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.671","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -2205,6 +2205,17 @@
     text-shadow:2px 2px 0 #3f3f3f;pointer-events:none;z-index:2}
   .inv-slot:hover{filter:brightness(1.18)} .inv-slot.picked{outline:3px solid #fff;outline-offset:-3px}
   .inv-slot.empty{cursor:default} .inv-slot.drop-target{outline:3px solid #57c84a;outline-offset:-3px}
+  /* 671: probe673 a stone dragged over the helmet slot lit the
+     same green as a legal drop, then errored full-volume with
+     its reason on the action bar the panel hides. */
+  .inv-slot.drop-target.invalid{outline-color:#e23b3b}
+  .inv-slot.drop-target.same{outline-color:#fff;outline-style:dashed}
+  #drag-ghost::after{content:attr(data-count);position:absolute;right:-4px;
+    bottom:-6px;font:800 15px system-ui;color:#fff;
+    text-shadow:2px 2px 0 #000}
+  #inv-toast{display:none;margin:6px 0 0;padding:6px 9px;background:#222;
+    color:#fff;border:2px solid #fff;font:700 13px system-ui}
+  #inv-toast.show{display:block}
   #inv-hotbar{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-top:8px;
     padding-top:8px;border-top:2px solid #9a9a9a}
   #inv-hotbar .inv-slot.selected{outline:3px solid #fff;outline-offset:-3px}
@@ -3999,7 +4010,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.670</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.671</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -4050,6 +4061,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
         <button class="secondary-btn" id="inv-sort" type="button" title="Merge and sort the pack (hotbar stacks topped up, order kept)">Sort</button>
         <button class="secondary-btn" id="inv-drop" type="button" title="Drop the held stack (or one of the selected hotbar item; long-press drops the whole stack)">Drop</button>
       </div>
+      <p id="inv-toast" role="status" aria-live="polite"></p>
       <label id="craftable-wrap" class="hidden" style="display:flex;gap:6px;align-items:center;font-weight:700;color:#333;margin:4px 0">
         <input id="craftable-only" type="checkbox"> Craftable only
         <span style="font-weight:600;color:#555">(shift-click a recipe = craft max)</span></label>
@@ -4099,7 +4111,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.670</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.671</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -4197,7 +4209,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.670</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.671</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -4246,7 +4258,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 Brewing: 3 glass craft 3 glass bottles — use one on water to fill it. A brewing stand (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel.</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.670';
+<script>window.__VOX_VERSION='0.0.0.671';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -4289,7 +4301,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.670';
+const VOXEMERE_VERSION = '0.0.0.671';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -9140,6 +9152,24 @@ function invAdd(id, n, opts = {}) {
   invChanged();
   return n + left;
 }
+// 671: probe673 sort/drop/armour-error lines went to the action
+// bar, which inventory-open hides (616) -- the player saw a click
+// and nothing else, in both orientations, day and night. Panel
+// outcomes now toast inside the panel; outside, the action bar.
+let _invToastTimer671 = 0;
+function invToast671(text) {
+  const el = document.getElementById('inv-toast'); if (!el || !text) return;
+  el.textContent = String(text); el.classList.add('show');
+  clearTimeout(_invToastTimer671);
+  _invToastTimer671 = setTimeout(() => el.classList.remove('show'), 5200);
+}
+function invSay671(text) {
+  if (document.body.classList.contains('inventory-open')) invToast671(text);
+  else showActionBar(text);
+}
+function invError671(text) { // soft, and the reason where it can be read
+  voxAudio.play?.('error', { vol: 0.5 }); invSay671(text);
+}
 function swapSlots(a, b) {
   if (a === b) return;
   const A = inventory.slots[a], B = inventory.slots[b];
@@ -9181,9 +9211,9 @@ function swapRefs(a, b) {
   const A = getRef(a), B = getRef(b);
   if (!refAccepts(a, B) || !refAccepts(b, A)) {
     const bad = !refAccepts(b, A) ? A : B;
-    if (bad) addChatMessage('Voxemere',
+    if (bad) invError671( // 671 was full error, reason behind panel
       `${BLOCKS[bad.id].name} doesn't go in that armour slot.`);
-    voxAudio.play?.('error');
+    else voxAudio.play?.('error', { vol: 0.5 });
     return false;
   }
   if (typeof a === 'number' && typeof b === 'number' && A && B && A.id === B.id &&
@@ -9233,7 +9263,7 @@ window.VoxArmour = {
   unequip: (slot) => { // to first empty inventory slot
     if (!inventory.armour[slot]) return false;
     const empty = inventory.slots.findIndex((s) => !s);
-    if (empty < 0) { addChatMessage('Voxemere', 'Inventory full — free a slot first.'); return false; }
+    if (empty < 0) { invError671('Inventory full — free a slot first.'); return false; } // 671
     return swapRefs('a' + slot, empty);
   }
 };
@@ -9241,10 +9271,31 @@ function swapHands() { // Minecraft F: main hand <-> offhand
   if (!started || inventoryOpen || window.VoxGame?.isDead?.()) return false;
   if (document.body.classList.contains('sleeping')) return false; // 623 no swap in bed
   if (window.VoxGame?.gamemode?.() === 'spectator') return false; // 625 spectators swap nothing
+  const main671 = inventory.slots[27 + inventory.selected];
+  const off671 = inventory.offhand;
+  if (!main671 && !off671) { // 671: F on two empty hands clicked
+    const t671 = performance.now(); // like a successful swap
+    if (t671 - (swapHands._emptyAt || 0) > 4000) {
+      swapHands._emptyAt = t671;
+      voxAudio.play?.('error', { vol: 0.5 });
+      showActionBar('Both hands empty — nothing to swap');
+    }
+    return false;
+  }
   stopShieldBlock(); cancelBowDraw();
   const ok = swapRefs(27 + inventory.selected, 'off');
-  if (ok) { voxAudio.play?.('click');
-    showBlockName(inventory.hotbar[inventory.selected]); }
+  if (ok) { voxAudio.play?.('click', { pitch: off671 ? 0.92 : 1.18 });
+    showBlockName(inventory.hotbar[inventory.selected]);
+    // 671: main->offhand cleared the name (apple vanished from
+    // the readout); both-filled named only the new main hand.
+    showActionBar(!off671 ? `${slotName(main671)} → offhand`
+      : !main671 ? `${slotName(off671)} → main hand`
+      : `${slotName(off671)} ⇄ ${slotName(main671)} (offhand)`);
+    spawnParticles(Math.floor(player.pos.x),
+      Math.floor(player.pos.y) + 1, Math.floor(player.pos.z),
+      (off671 || main671).id,
+      { count: 8, size: .11, spread: .35, dust: true, life: .7 });
+  }
   return ok;
 }
 window.VoxOffhand = {
@@ -9285,7 +9336,15 @@ function selectSlot(i) {
   if (changed) saveInventory();
   renderHotbar();
   showBlockName(inventory.hotbar[inventory.selected], heldSlot());
-  voxAudio.play?.('click');
+  if (!inventory.hotbar[inventory.selected]) { // 671 empty read as nothing
+    blockNameEl.textContent = 'Empty hand'; blockNameEl.style.opacity = 1;
+    clearTimeout(blockNameTimer);
+    blockNameTimer = setTimeout(() => { blockNameEl.style.opacity = 0; }, 1200);
+  }
+  // 671: re-tapping the selected slot clicked exactly like a
+  // real change; empty slots clicked like filled ones.
+  voxAudio.play?.('click', !changed ? { vol: 0.35, pitch: 0.8 }
+    : !inventory.hotbar[inventory.selected] ? { pitch: 0.85 } : {});
 }
 const _hotEls = [], _hotKeys = [];
 function renderHotbar() {
@@ -9367,15 +9426,18 @@ function invSlotClick(ref, ev, right = false) {
       if (swapRefs(ref, 'a' + armourInfo(s.id).slot)) equipFx(s.id);
       return; } // 654 was UI click
     if (typeof ref === 'number' && s.id === 80) {
-      swapRefs(ref, 'off'); voxAudio.play?.('click'); return; }
+      if (swapRefs(ref, 'off')) { voxAudio.play?.('click', { pitch: 1.2 });
+        invToast671('Shield → offhand — hold use to block'); }
+      return; } // 671 named destination
     if (isArmourRef(ref)) { const worn = s;
       if (window.VoxArmour.unequip(armourRefSlot(ref)))
         equipFx(worn.id, false);
       return; } // 654 was UI click
     if (ref === 'off') {
       const empty = inventory.slots.findIndex((sl) => !sl);
-      if (empty < 0) { addChatMessage('Voxemere', 'Inventory full — free a slot first.'); voxAudio.play?.('error'); return; }
-      swapRefs('off', empty); voxAudio.play?.('click'); return; }
+      if (empty < 0) { invError671('Inventory full — free a slot first.'); return; }
+      swapRefs('off', empty); voxAudio.play?.('click', { pitch: 0.9 });
+      invToast671(`${slotName(s)} → pack`); return; } // 671
     if (typeof ref === 'number') { // hotbar <-> main
       const range = ref >= 27 ? [0, 27] : [27, 36];
       let left = s.count;
@@ -9395,10 +9457,11 @@ function invSlotClick(ref, ev, right = false) {
       afterArmourChange();
       // 472: nothing moved (other half full) was a
       // success click with no reason.
-      if (left === s.count) { addChatMessage('Voxemere',
+      if (left === s.count) invError671( // 671 reason was behind panel
           `${ref >= 27 ? 'Pack' : 'Hotbar'} full — nowhere for that stack to go.`);
-        voxAudio.play?.('error'); }
-      else voxAudio.play?.('click');
+      else { voxAudio.play?.('click', { pitch: ref >= 27 ? 0.9 : 1.1 });
+        invToast671(`${slotName(s)} → ${ref >= 27 ? 'pack' : 'hotbar'}` +
+          (left > 0 ? ` (${left} left behind)` : '')); }
       return; }
   }
   if (!invCursor) {
@@ -9413,7 +9476,7 @@ function invSlotClick(ref, ev, right = false) {
     }
     afterArmourChange();
     if (isArmourRef(ref)) equipFx(s.id, false); // 654 armour off
-    else voxAudio.play?.('click');
+    else voxAudio.play?.('click', { pitch: 1.18, vol: 0.8 }); // 671 pick up
     return;
   }
   // Double-click the source slot: gather every matching plain stack.
@@ -9429,12 +9492,15 @@ function invSlotClick(ref, ev, right = false) {
         const take = Math.min(room, t.count);
         invCursor.slot.count += take; t.count -= take; room -= take;
         if (t.count <= 0) inventory.slots[i] = null; } }
-    invCursor.at = 0; afterArmourChange(); voxAudio.play?.('click'); return;
+    invCursor.at = 0; afterArmourChange();
+    voxAudio.play?.('click', { pitch: 1.05 }); // 671 gather
+    invToast671(`Gathered ${slotName(invCursor.slot)} ×${invCursor.slot.count}`);
+    return;
   }
   if (!refAccepts(ref, invCursor.slot)) {
-    addChatMessage('Voxemere',
+    invError671( // 671
       `${BLOCKS[invCursor.slot.id].name} doesn't go in that armour slot.`);
-    voxAudio.play?.('error'); return;
+    return;
   }
   invCursor.acted = true;
   const t = getRef(ref);
@@ -9442,11 +9508,11 @@ function invSlotClick(ref, ev, right = false) {
     if (!t) { setRef(ref, { ...invCursor.slot, count: 1 }); invCursor.slot.count--; }
     else if (invMergeable(t, invCursor.slot) && t.count < stackMax(t.id)) {
       t.count++; invCursor.slot.count--; }
-    else { // 472: buzz named no reason
-      addChatMessage('Voxemere', invMergeable(t, invCursor.slot)
+    else { // 472: buzz named no reason; 671: reason behind panel
+      invError671(invMergeable(t, invCursor.slot)
         ? `That stack is full (${stackMax(t.id)}) — no room for one more.`
         : `That slot holds ${BLOCKS[t.id].name} — place-one needs an empty or matching slot.`);
-      voxAudio.play?.('error'); return; }
+      return; }
     if (invCursor.slot.count <= 0) invCursor = null;
   } else if (!t) { setRef(ref, invCursor.slot); invCursor = null; }
   else if (invMergeable(t, invCursor.slot) && t.count < stackMax(t.id)) {
@@ -9457,7 +9523,11 @@ function invSlotClick(ref, ev, right = false) {
     invCursor = { slot: t, from: ref, at: performance.now() }; }
   afterArmourChange();
   if (isArmourRef(ref) && getRef(ref)) equipFx(getRef(ref).id);
-  else voxAudio.play?.('click'); // 654 armour on was UI click
+  // 671: place/merge/swap all clicked identically to pick-up.
+  else voxAudio.play?.('click', { pitch: right ? 0.95
+    : !t ? 0.88 : invMergeable(t, { id: getRef(ref)?.id }) ? 1.05 : 1.0 });
+  if (ref === 'off' && getRef(ref))
+    invToast671(`${slotName(getRef(ref))} → offhand`); // 671
 }
 // 137 cursor stack (Minecraft): left-click picks the whole stack,
 // right-click picks half / places one, double-click gathers.
@@ -9497,6 +9567,8 @@ function returnCursor() {
   afterArmourChange();
 }
 function sortInventory() {
+  const before671 = JSON.stringify(inventory.slots.map(
+    (s) => s ? [s.id, s.count] : null));
   returnCursor();
   const cat = (s) => armourInfo(s.id) ? 2 : TOOL_INFO[s.id] ? 1
     : FOOD_VALUES[s.id] ? 3 : BLOCKS[s.id]?.item ? 4 : 0;
@@ -9544,8 +9616,15 @@ function sortInventory() {
   const out = [...kept, ...special].sort(byName).slice(0, 27);
   while (out.length < 27) out.push(null);
   inventory.slots.splice(0, 27, ...out);
-  afterArmourChange(); voxAudio.play?.('click');
-  showActionBar('Inventory sorted' +
+  afterArmourChange();
+  // 671: sorting an already-sorted pack clicked and claimed
+  // 'Inventory sorted' with identical slots, and the line sat
+  // on the hidden action bar either way (probe673).
+  const changed671 = JSON.stringify(inventory.slots.map(
+    (s) => s ? [s.id, s.count] : null)) !== before671;
+  if (!changed671) { invError671('Already sorted — nothing moved'); return; }
+  voxAudio.play?.('click', { pitch: 1.12 });
+  invSay671('Inventory sorted' +
     (freed > 0 ? ` — ${freed} slot${freed === 1 ? '' : 's'} freed` : '') +
     (topped > 0 ? `, hotbar +${topped}` : ''));
 }
@@ -10146,16 +10225,23 @@ invDropBtn?.addEventListener('click', () => {
       dur: slot.dur, ench: slot.ench, name: slot.name, map: slot.map,
       uses: slot.uses, potion: slot.potion,
       vel: new THREE.Vector3(d.x * 5, d.y * 5 + 2.2, d.z * 5) });
-  if (invCursor?.slot) { toss(invCursor.slot, invCursor.slot.count);
+  let dropped671 = null, cursor671 = false;
+  if (invCursor?.slot) { dropped671 = { ...invCursor.slot }; cursor671 = true;
+    toss(invCursor.slot, invCursor.slot.count);
     invCursor = null; }
   else { const idx = 27 + inventory.selected, slot = inventory.slots[idx];
-    if (!slot) { showActionBar('Nothing to drop — pick a stack up first'); return; }
+    if (!slot) { invError671('Nothing to drop — pick a stack up first'); return; }
     const n = dropAll ? slot.count : 1; // 165
+    dropped671 = { ...slot, count: n };
     toss(slot, n);
     if (!creativeMode) { slot.count -= n;
       if (slot.count <= 0) inventory.slots[idx] = null; } }
   syncInv(); saveInventory(); renderHotbar(); renderInventory();
-  voxAudio.play?.('click');
+  // 671: Drop clicked like every other button and named
+  // nothing; the item landed behind the panel unseen.
+  voxAudio.play?.('swing', { pitch: dropped671.count > 1 ? 0.85 : 1.1 });
+  invToast671(`Dropped ${slotName(dropped671)} ×${dropped671.count}` +
+    (creativeMode && !cursor671 ? ' (creative — stack kept)' : ''));
 });
 // 231: probe — Craftable only reset on every reload and
 // never travelled in settings sync or save export, unlike
@@ -10207,6 +10293,11 @@ inventoryPanel?.addEventListener('pointermove', (e) => {
     if(Math.hypot(e.clientX-startX,e.clientY-startY) > 8) dragMoved = true;
     if(!dragMoved || !ghost) return;
     ghost.style.display='block'; ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px';
+    { const ds671 = typeof dragFromHotbar === 'number'
+        ? inventory.slots[dragFromHotbar]
+        : dragFromHotbar === 'off' ? inventory.offhand
+        : inventory.armour[+String(dragFromHotbar).slice(1)];
+      ghost.dataset.count = ds671 && ds671.count > 1 ? ds671.count : ''; } // 671
     // 165: badge items show their badge, not the atlas tile behind
     // it (the bow's tile is planks — dragging "turned it into planks").
     const badge = ITEM_BADGE[dragId];
@@ -10219,16 +10310,25 @@ inventoryPanel?.addEventListener('pointermove', (e) => {
     ghost.style.backgroundPosition = 'center';
     ghost.style.imageRendering = 'pixelated';
     if (!badge) ghost.style.backgroundPosition = tileBg(BLOCK_TILE[dragId] ?? 3);
-    document.querySelectorAll('.inv-slot').forEach(el=>el.classList.remove('drop-target'));
+    document.querySelectorAll('.inv-slot').forEach(el=>el.classList.remove('drop-target','invalid','same'));
     const under = document.elementFromPoint(e.clientX,e.clientY)
       ?.closest?.('.inv-slot[data-slot],.inv-slot[data-armour-slot],.inv-slot[data-offhand]');
-    under?.classList.add('drop-target');
+    if (under) { under.classList.add('drop-target');
+      const ref671 = under.dataset.slot!==undefined ? +under.dataset.slot
+        : under.dataset.armourSlot!==undefined ? 'a' + under.dataset.armourSlot : 'off';
+      const dragSlot671 = typeof dragFromHotbar === 'number'
+        ? inventory.slots[dragFromHotbar]
+        : dragFromHotbar === 'off' ? inventory.offhand
+        : inventory.armour[+String(dragFromHotbar).slice(1)];
+      if (ref671 === dragFromHotbar) under.classList.add('same'); // 671
+      else if (dragSlot671 && !refAccepts(ref671, dragSlot671))
+        under.classList.add('invalid'); } // 671 red, not green
   });
   panel?.addEventListener('pointerup', (e) => {
     if(dragId===null) return;
     const wasDrag = dragMoved, id = dragId, from = dragFromHotbar;
     dragId = null; dragMoved = false; if(ghost) ghost.style.display='none';
-    document.querySelectorAll('.inv-slot').forEach(el=>el.classList.remove('drop-target'));
+    document.querySelectorAll('.inv-slot').forEach(el=>el.classList.remove('drop-target','invalid','same'));
     if(!wasDrag) return; // tap handled by click
     const under = document.elementFromPoint(e.clientX,e.clientY)
       ?.closest?.('.inv-slot[data-slot],.inv-slot[data-armour-slot],.inv-slot[data-offhand]');
@@ -10236,11 +10336,23 @@ inventoryPanel?.addEventListener('pointermove', (e) => {
     if(under && from!==-1){
       const i = under.dataset.slot!==undefined ? +under.dataset.slot
         : under.dataset.armourSlot!==undefined ? 'a' + under.dataset.armourSlot : 'off';
-      if (invCursor) returnCursor();
-      if (swapRefs(from, i)) {
-        if (typeof i === 'number' && i >= 27) inventory.selected = i - 27;
-        renderHotbar(); renderInventory(); voxAudio.play?.('click');
-      } else renderInventory();
+      if (i === from) { // 671 drag back home clicked like a move
+        voxAudio.play?.('click', { vol: 0.35, pitch: 0.8 });
+        invToast671('Same slot — nothing moved');
+      } else {
+        if (invCursor) returnCursor();
+        const tgt671 = getRef(i), src671 = getRef(from);
+        if (swapRefs(from, i)) {
+          if (typeof i === 'number' && i >= 27) inventory.selected = i - 27;
+          renderHotbar(); renderInventory();
+          if (isArmourRef(i) && getRef(i)) equipFx(getRef(i).id); // 671
+          else voxAudio.play?.('click', { pitch: i === 'off' ? 1.2
+            : !tgt671 ? 0.88
+            : src671 && tgt671.id === src671.id ? 1.05 : 1.0 });
+          if (i === 'off' && getRef(i))
+            invToast671(`${slotName(getRef(i))} → offhand`);
+        } else renderInventory();
+      }
     }
     e.preventDefault(); e.stopPropagation();
   }, true);
@@ -10249,7 +10361,7 @@ inventoryPanel?.addEventListener('pointermove', (e) => {
     dragId = null; dragMoved = false;
     if (ghost) ghost.style.display = 'none';
     document.querySelectorAll('.inv-slot').forEach(el =>
-      el.classList.remove('drop-target'));
+      el.classList.remove('drop-target','invalid','same'));
     window.__voxSuppressInvClickUntil = performance.now() + 350;
   };
   panel?.addEventListener('pointercancel', cancelDrag);
@@ -11018,13 +11130,29 @@ function dropHeld(all = false) { // Minecraft Q / Ctrl+Q
   if (window.VoxGame?.isDead?.()) return false; // 624 no drop while dead
   if (window.VoxGame?.gamemode?.() === 'spectator') return false; // 625 spectators drop nothing
   const idx = 27 + inventory.selected, slot = inventory.slots[idx];
-  if (!slot || slot.count <= 0) return false;
+  if (!slot || slot.count <= 0) { // 671: Q on an empty hand was silent
+    const t671 = performance.now();
+    if (t671 - (dropHeld._emptyAt || 0) > 4000) {
+      dropHeld._emptyAt = t671;
+      voxAudio.play?.('error', { vol: 0.5 });
+      showActionBar('Nothing to drop — hand is empty');
+    }
+    return false;
+  }
   const n = all ? slot.count : 1, id = slot.id;
+  const name671 = slotName(slot);
   if (!creativeMode) { slot.count -= n; if (slot.count <= 0) inventory.slots[idx] = null; syncInv(); saveInventory(); renderHotbar(); }
   const d = lookDir(), e = eyePos();
   spawnDrop(e.x + d.x*0.6, e.y - 0.25 + d.y*0.6, e.z + d.z*0.6, id, n,
     { thrown: true, pickupDelay: 1.2, dur: slot.dur, ench: slot.ench, name: slot.name, map: slot.map, uses: slot.uses, potion: slot.potion, uses: slot.uses, potion: slot.potion, vel: new THREE.Vector3(d.x*5, d.y*5 + 2.2, d.z*5) });
-  swingViewmodel(); voxAudio.play?.('swing'); return true; // 648 throw whoosh, was UI click
+  swingViewmodel();
+  // 671: Q one and Ctrl+Q whole stack whooshed identically and
+  // named nothing; stack throws lower, both name the drop.
+  voxAudio.play?.('swing', { pitch: n > 1 ? 0.85 : 1.1 });
+  showActionBar(`Dropped ${name671} ×${n}` +
+    (all && n > 1 ? ' (whole stack)' : '') +
+    (creativeMode ? ' (creative — stack kept)' : ''));
+  return true; // 648 throw whoosh, was UI click
 }
 function mineBlock() { if (window.VoxGame?.isDead?.() || noBuildMode()) return; swingViewmodel();
   const hit = currentTarget();
