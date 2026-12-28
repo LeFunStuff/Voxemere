@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.640</title>
+<title>Voxemere 0.0.0.641</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.640","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.641","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -2258,6 +2258,10 @@ body.hud-idle .round-btn,body.hud-idle #online-panel{opacity:.35!important}
      probe640) -- contain keeps the square icon square, centred. */
   .pixel-badge{background-size:contain!important}
   .inv-slot .pixel-badge,.hot-slot .pixel-badge,.chest-slot .pixel-badge{inset:8%!important}
+  /* 641: inline item icon in station panel rows */
+  .station-ico{display:inline-block;width:20px;height:20px;vertical-align:-5px;
+    margin:0 3px 0 0!important;background-size:contain;background-repeat:no-repeat;
+    background-position:center;image-rendering:pixelated}
   /* 640: atlas-tile icons stretched the same way in wide slots */
   .inv-slot .inv-icon,.chest-slot .inv-icon{position:absolute!important;inset:auto!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%);height:calc(100% - 6px);width:auto;aspect-ratio:1}
 .count,.slot-count{text-shadow:1px 1px 0 #222,-1px 1px 0 #222,1px -1px 0 #222,-1px -1px 0 #222!important;font-weight:800!important}
@@ -3974,7 +3978,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.640</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.641</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -4074,7 +4078,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.640</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.641</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -4172,7 +4176,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.640</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.641</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -4220,7 +4224,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 Brewing: 3 glass craft 3 glass bottles — use one on water to fill it. A brewing stand (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel.</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.640';
+<script>window.__VOX_VERSION='0.0.0.641';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -4263,7 +4267,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.640';
+const VOXEMERE_VERSION = '0.0.0.641';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -8268,15 +8272,18 @@ function pixelIconFor(id, potionType) { // 640: potion kind tints the bottle
   const mat = name.includes('diamond') ? '#4fe3d0'
     : name.includes('gold') ? '#ffd94d'
     : name.includes('iron') ? '#dfe6ee'
+    // 641: redstone/mossy before stone -- 'block of redstone' and
+    // 'mossy stone bricks' both contain 'stone', so both fell to the
+    // same grey block icon (probe641b identical hash).
+    : name.includes('redstone') ? '#e02b20'
+    : name.includes('mossy') ? '#5f7a4a'
+    : name.includes('emerald') ? '#2ecc71' // 640: gem blocks were brown
+    : name.includes('lapis') ? '#2b5fd9'
+    : name.includes('coal') ? '#2b2b2b'
+    : name.includes('brick') ? '#a85a4a'
     : name.includes('stone') || name.includes('cobble') ? '#8d8d8d'
     : name.includes('wooden') || name.includes('oak') ? '#b0894f'
     : name.includes('leather') ? '#c98d54'
-    : name.includes('emerald') ? '#2ecc71' // 640: gem blocks were brown
-    : name.includes('lapis') ? '#2b5fd9'
-    : name.includes('redstone') ? '#e02b20'
-    : name.includes('coal') ? '#2b2b2b'
-    : name.includes('brick') ? '#a85a4a'
-    : name.includes('mossy') ? '#6a7a5f'
     : name.includes('obsidian') ? '#2b1f3d' : null;
   const S = (shape, main, accent) => pixelIcon(shape, main || mat || '#b0894f', accent);
   if (name.includes('pickaxe')) return S('pickaxe');
@@ -8393,6 +8400,13 @@ function itemBadge(id, slot) { // 528 pixel icon, no emoji; 640 slot = potion ki
   const a = armourInfo(id);
   if (a) return `<span class="bucket-badge pixel-badge" style="background-image:url(${pixelIcon(ARMOUR_BADGE[a.slot], ARMOUR_BADGE_COLOUR[a.material])})"></span>`;
   return ITEM_BADGE[id] ? `<span class="bucket-badge pixel-badge" style="background-image:url(${pixelIconFor(id, slot?.potion?.type)})"></span>` : '';
+}
+function stationIcon641(id, potionType) { // 641 station row item icon
+  const a = armourInfo(id);
+  const bg = a ? pixelIcon(ARMOUR_BADGE[a.slot], ARMOUR_BADGE_COLOUR[a.material])
+    : ITEM_BADGE[id] ? pixelIconFor(id, potionType) : null;
+  if (bg) return `<span class="station-ico" style="background-image:url(${bg})"></span>`;
+  return `<span class="station-ico" style="background-image:var(--atlas);background-size:400% 500%;background-position:${tileBg(BLOCK_TILE[id] ?? 3)}"></span>`;
 }
 function craftPattern(r) { // 537 shaped patterns (3x3), shapeless fills row-wise
   const needs = Object.entries(r.needs).map(([id, n]) => [+id, n]);
@@ -12532,7 +12546,7 @@ function renderEnchant() {
           background:${afford ? '#3b2d5c' : '#555'};color:#e9e2ff;border:2px solid #7c5cff;
           cursor:${afford ? 'pointer' : 'not-allowed'};font:700 15px system-ui">
           🔮 ${ENCHANTS[o.name].label} ${roman[o.level]}${o.bonusEnch ? ` + ${ENCHANTS[o.bonusEnch.name].label} ${roman[o.bonusEnch.level]}` : ''}
-          <span style="float:right">${o.lapis} 🔷 · ${o.levels} level${o.levels > 1 ? 's' : ''}</span></button>`;
+          <span style="float:right">${o.lapis} ${stationIcon641(150)}· ${o.levels} level${o.levels > 1 ? 's' : ''}</span></button>`;
       }).join('')
     : '<p>Nothing to enchant in your hand. Hold unenchanted gear or a plain book (already-enchanted gear and shields/shears/flint &amp; steel need an enchanted book + anvil).</p>';
   const shelves = countBookshelves(enchantState.open);
@@ -12643,7 +12657,7 @@ function renderAnvil() {
     const full = Math.min(info.unitsNeeded, have);
     const pen = info.penalty || 0;
     html += btn('repair1',
-      `⚒️ Repair 1× ${BLOCKS[info.material].name} (+${info.perUnit})` + // 600 shorter: wrapped cost in two-column landscape
+      `⚒️ Repair 1× ${stationIcon641(info.material)}${BLOCKS[info.material].name} (+${info.perUnit})` + // 600 shorter: wrapped cost in two-column landscape
       `<span style="float:right">${1 + pen} levels · have ${info.materialHave}</span>`,
       have >= 1 && (creativeMode || (info.level >= 1 + pen && 1 + pen < 40)),
       undefined,
@@ -12651,7 +12665,7 @@ function renderAnvil() {
         : 1 + pen >= 40 ? 'cost too high — 40+ levels is refused'
         : `need ${1 + pen} levels, you are level ${info.level}`);
     if (full > 1) html += btn('repairFull',
-      `⚒️ Repair fully with ${full}× ${BLOCKS[info.material].name}` +
+      `⚒️ Repair fully with ${full}× ${stationIcon641(info.material)}${BLOCKS[info.material].name}` +
       `<span style="float:right">${full + pen} levels</span>`,
       creativeMode || (info.level >= full + pen && full + pen < 40),
       undefined,
@@ -12671,8 +12685,8 @@ function renderAnvil() {
   for (const d of info.duplicates || []) {
     html += btn('combine',
       (d.isBook
-        ? `⚒️ ${info.isBook ? 'Combine' : 'Apply'} 🔮📖 ${d.slot.name ? `“${d.slot.name.replace(/[<>&]/g, '')}” ` : ''}book (${enchText(d.slot)}${d.lost ? ', incompatible part lost' : ''}, ${d.where.replace('inventory slot', 'slot')})`
-        : `⚒️ Combine ${d.slot.name ? `“${d.slot.name.replace(/[<>&]/g, '')}” ` : ''}${BLOCKS[s.id].name} ` +
+        ? `⚒️ ${info.isBook ? 'Combine' : 'Apply'} ${stationIcon641(190)}${d.slot.name ? `“${d.slot.name.replace(/[<>&]/g, '')}” ` : ''}book (${enchText(d.slot)}${d.lost ? ', incompatible part lost' : ''}, ${d.where.replace('inventory slot', 'slot')})`
+        : `⚒️ Combine ${stationIcon641(s.id)}${d.slot.name ? `“${d.slot.name.replace(/[<>&]/g, '')}” ` : ''}${BLOCKS[s.id].name} ` +
           `(${d.slot.dur ?? info.max}/${info.max}${enchText(d.slot) ? ` · 🔮 ${enchText(d.slot)}` : ''}, ${d.where})`) +
       // 600: a book adds no durability, and repeating its own
       // enchantments as the "result" doubled every book row.
@@ -12828,7 +12842,7 @@ function renderGrindstone() {
     html += '<p>No enchantments to strip. Enchant at a table first, or combine a duplicate to repair.</p>';
   for (const d of info.duplicates || []) {
     html += btn('combine',
-      `⚙️ Combine ${d.slot.name ? `“${d.slot.name.replace(/[<>&]/g, '')}” ` : ''}${BLOCKS[s.id].name} ` +
+      `⚙️ Combine ${stationIcon641(s.id)}${d.slot.name ? `“${d.slot.name.replace(/[<>&]/g, '')}” ` : ''}${BLOCKS[s.id].name} ` +
       `(${d.slot.dur ?? info.max}/${info.max}${enchText(d.slot) ? ` · 🔮 ${enchText(d.slot)}` : ''}, ${d.where.replace('inventory slot', 'slot')})` +
       ` → ${d.resultDur}/${info.max}` + // 599 footer carries the strips-enchantments note
       `<span style="float:right">${d.xp ? `+${d.xp} XP` : 'free'}</span>`, true, d.ref);
@@ -13074,9 +13088,9 @@ function renderBrew() {
         style="display:block;width:100%;text-align:left;margin:0;padding:5px 8px;min-height:44px;
         background:${o.afford ? '#4a2d3b' : '#555'};color:#ffe9f2;border:2px solid #c86a9a;
         cursor:${o.afford ? 'pointer' : 'not-allowed'};font:700 12.5px system-ui;line-height:1.22">
-        ${o.n}× ${short(potionName({ type: o.from, lvl: 0, secs: POTION_TYPES[o.from].secs || 0 }))}
-        + ${BLOCKS[o.ing].name.replace('fermented spider eye', 'fermented eye')
-          .replace('nether wart', 'wart')} → ${short(potionName({ type: o.to, lvl: o.lvl, secs: o.secs }))}
+        ${stationIcon641(236, o.from)}${o.n}× ${short(potionName({ type: o.from, lvl: 0, secs: POTION_TYPES[o.from].secs || 0 }))}
+        + ${stationIcon641(o.ing)}${BLOCKS[o.ing].name.replace('fermented spider eye', 'fermented eye')
+          .replace('nether wart', 'wart')} → ${stationIcon641(236, o.to)}${short(potionName({ type: o.to, lvl: o.lvl, secs: o.secs }))}
         <span style="opacity:.8">· have ${creativeMode ? '∞' : invCount(o.ing)}</span></button>`).join('')
     : '<p>Nothing brewable yet. Chain: water bottle + nether wart = awkward, ' +
       'then sugar/feather/carrot/spider eye/apple/golden apple/glow. ' +
@@ -13102,8 +13116,11 @@ function openBrew(hit) {
       #brew-panel .brew-tab:disabled{opacity:.45;cursor:not-allowed}
       #brew-panel .brew-card>p{margin:6px 0}
       #brew-panel .brew-card>p:last-child{font-size:12.5px}
+      #brew-panel .station-ico{width:16px;height:16px;vertical-align:-3px}
       @media (orientation:landscape) and (max-height:520px){
         #brew-panel .brew-card{width:min(97vw,820px);padding:6px 10px}
+        #brew-panel .brew-opt{font-size:11.5px!important;line-height:1.15!important;
+          padding:4px 6px!important}
         #brew-panel #brew-opts{grid-template-columns:1fr 1fr 1fr}
         #brew-panel .brew-card>p{margin:3px 0;font-size:13px}
         #brew-panel .brew-card>p:last-child{display:none}
@@ -13228,11 +13245,11 @@ function renderCartography() {
   html += info.scale >= 4
     ? '<p>Already zoomed out fully (2048×2048).</p>'
     : btn('zoom', `📐 Zoom out to ${mapSize(info.scale + 1)}×${mapSize(info.scale + 1)}` +
-        `<span style="float:right">1 paper · have ${info.paper}</span>`,
+        `<span style="float:right">1 ${stationIcon641(153)}paper · have ${info.paper}</span>`,
         creativeMode || info.paper >= 1,
         `need 1 paper, have ${info.paper}`);
   html += btn('clone', '🗺️ Clone this map' +
-      `<span style="float:right">1 empty map · have ${info.empty}</span>`,
+      `<span style="float:right">1 ${stationIcon641(205)}empty map · have ${info.empty}</span>`,
       creativeMode || info.empty >= 1,
       `need 1 empty map, have ${info.empty}`);
   optsEl.innerHTML = html;
@@ -13476,7 +13493,7 @@ function renderTrade() {
       style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px;
       background:${afford ? '#2e5d3a' : '#555'};color:#eafff2;border:2px solid #57b978;
       cursor:${afford ? 'pointer' : 'not-allowed'};font:700 15px system-ui;${locked ? 'opacity:.65' : ''}">
-      ${locked ? '🔒 ' : ''}${t.giveN}× ${BLOCKS[t.give].name} → ${t.getN}× ${BLOCKS[t.get].name}${t.get === 190 && cleanEnch(190, sh.bookEnch) ? ` (🔮 ${enchText({ ench: sh.bookEnch })})` : ''}
+      ${locked ? '🔒 ' : ''}${stationIcon641(t.give)}${t.giveN}× ${BLOCKS[t.give].name} → ${stationIcon641(t.get)}${t.getN}× ${BLOCKS[t.get].name}${t.get === 190 && cleanEnch(190, sh.bookEnch) ? ` (🔮 ${enchText({ ench: sh.bookEnch })})` : ''}
       <span style="float:right">${locked ? VILLAGER_LEVEL_NAMES[t.lvl - 1] : left > 0 ? `${left} left` : 'out of stock'} · have ${invCount(t.give)}</span></button>`;
   }).join('');
   const restockIn = sh.restockAt ? Math.max(0, Math.ceil((sh.restockAt - performance.now()) / 1000)) : 0;
@@ -13511,15 +13528,17 @@ function openTrade(sh) {
            548 measured. Tighter rows/footer fit every
            profession; portrait cleric (776 in 770) likewise. */
         #trade-panel .trade-opt{margin:0!important;
-          padding:5px 10px!important;font-size:14px!important;
-          line-height:1.3!important}
+          padding:4px 8px!important;font-size:13px!important;
+          line-height:1.22!important}
         /* 638: master butcher/cleric scrolled 354px in a 353px
            card in short landscape (probe638) — 1px, footer cut. */
         #trade-panel .trade-card>p{margin:6px 0!important}
         #trade-panel .trade-card>p:last-child{font-size:12.5px}
       }
+      #trade-panel .station-ico{width:16px;height:16px;vertical-align:-3px}
       @media (orientation:portrait) and (max-height:900px){
-        #trade-panel .trade-opt{padding:9px 10px!important}
+        #trade-panel .trade-opt{padding:6px 8px!important;
+          font-size:14px!important;line-height:1.25!important}
         #trade-panel .trade-card>p{margin:8px 0!important}
       }
       </style>
