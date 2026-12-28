@@ -1303,10 +1303,15 @@ export function createWorld(opts = {}) {
       vx /= maxLevel * 0.5; vz /= maxLevel * 0.5;
       const mag = Math.hypot(vx, vz);
       if (mag > 1) { vx /= mag; vz /= mag; }
-      // Waterfall: fluid above and nothing solid below drags you down.
+      // Waterfall: falling (flowing) fluid with fluid above and
+      // nothing solid below drags you down. 634: probe634 swim in a
+      // still source pool sank to the floor (velY -1.9) because any
+      // submerged column counted as a waterfall; source cells in a
+      // lake/pool are still water, only the flowing stream falls.
       const above = levels.has(key3(cx, cy + 1, cz));
       const belowB = getBlock(cx, cy - 1, cz);
-      const down = above && !(BLOCKS[belowB]?.solid) ? 1 : 0;
+      const down = above && getBlock(cx, cy, cz) === flowId &&
+        !(BLOCKS[belowB]?.solid) ? 1 : 0;
       if (!vx && !vz && !down) return null;
       return { x: vx, z: vz, down, lava, level: my };
     }
