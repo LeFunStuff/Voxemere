@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.641</title>
+<title>Voxemere 0.0.0.642</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.641","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.642","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -3527,6 +3527,21 @@ body.map-open #vox-dial{right:182px}
     #vox-bossbars{left:max(8px,var(--sal))!important;transform:none!important;
       width:min(420px,calc(100vw - 144px))!important}
   }
+  /* 642: probe642b HUD worst case -- absorption gold hearts ran
+     on the health row: clipped away in portrait, spilling over
+     hunger/XP in landscape (even a golden apple's 2 gold hearts
+     overflow the 10-heart row). Gold hearts get their own row
+     above health (Minecraft) and armour steps up clear of it;
+     portrait bossbars also sat with the first label under the
+     top button row. */
+  #vox-hearts{white-space:pre-line!important;line-height:1.1!important}
+  body:has(#vox-hearts.has-abs) #vox-armour{
+    bottom:calc(var(--sab) + var(--slot) + 52px)!important}
+  @media (orientation:portrait){
+    body:has(#vox-hearts.has-abs) #vox-armour{
+      bottom:calc(var(--sab) + var(--slot) + 72px)!important}
+    #vox-bossbars{top:calc(var(--sat) + 58px)!important}
+  }
   /* 613: probe613 sidebar+effects portrait — 497 put the sidebar
      at top308 assuming a short chip column, but 9 chips run
      160-417 at 390x844, so the sidebar (z40) covered the
@@ -3978,7 +3993,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.641</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.642</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -4078,7 +4093,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.641</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.642</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -4176,7 +4191,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.641</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.642</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -4224,7 +4239,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 Brewing: 3 glass craft 3 glass bottles — use one on water to fill it. A brewing stand (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel.</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.641';
+<script>window.__VOX_VERSION='0.0.0.642';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -4267,7 +4282,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.641';
+const VOXEMERE_VERSION = '0.0.0.642';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -6033,12 +6048,22 @@ function buildItemModel164(id) {
   }
   return grp;
 }
+// 642: held/drop cubes carried no world tint -- block of redstone
+// was a grey cobble cube in hand/offhand/third-person/on the
+// ground (world: deep red), mossy stone bricks identical grey to
+// stone bricks (world: green), cracked the same again, and glass
+// an opaque pale cube (world since 641: framed see-through pane).
+// Shared tint table matching the world mesher; glass alpha-tests
+// its transparent tile interior so only frame + streak render.
+const BLOCK_TINT642 = { 203: [1.55, 0.30, 0.28], 188: [0.62, 1.08, 0.58],
+  189: [0.62, 0.62, 0.65] };
 function vmBlockMats(id, inWorld = false) { // 560 per-face tiles + face shading; 638 world copies depth-test
   const tiles = BLOCKS[id]?.tiles || {};
   const side = tiles.side ?? BLOCK_TILE[id] ?? 3;
   const faceTiles = [side, side, tiles.top ?? side,
     tiles.bottom ?? side, side, side];
   const shade = [0.82, 0.68, 1.0, 0.55, 0.92, 0.74];
+  const tint = BLOCK_TINT642[id] || [1, 1, 1];
   return faceTiles.map((tile, i) => {
     const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
     tex.repeat.set(1/4, 1/5);
@@ -6047,8 +6072,15 @@ function vmBlockMats(id, inWorld = false) { // 560 per-face tiles + face shading
     tex.colorSpace = THREE.SRGBColorSpace;
     const g = shade[i];
     return new THREE.MeshLambertMaterial({ map: tex, depthTest: inWorld,
-      color: new THREE.Color(g, g, g) });
+      ...(id === 8 ? { transparent: true, alphaTest: 0.08, depthWrite: false } : {}),
+      color: new THREE.Color(g * tint[0], g * tint[1], g * tint[2]) });
   });
+}
+function glassEdges642(size) { // 642 held glass frame read (tile frame alone = empty fist)
+  const e = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(size, size, size)),
+    new THREE.LineBasicMaterial({ color: 0xe8fbff, transparent: true, opacity: 0.95 }));
+  return e;
 }
 function vmSetHeld(id){
   if(id === vmHeldId && vmBlock) return;
@@ -6540,6 +6572,7 @@ function vmSetHeld(id){
   } else {
     vmBlock = new THREE.Mesh(new THREE.BoxGeometry(0.22,0.22,0.22), // 560 smaller, per-face
       vmBlockMats(id));
+    if (id === 8) vmBlock.add(glassEdges642(0.225)); // 642 framed, not empty fist
   }
   vmBlock.position.set(-0.02,0.16,-0.06); // 535 seated IN the fist
   vmBlock.rotation.set(0.14,-0.55,0.06);
@@ -6953,7 +6986,8 @@ function tpBuildHeld(id) { // third-person held model (136, original)
     const tex = vmAtlasTex.clone(); tex.needsUpdate = true;
     tex.repeat.set(1/4, 1/5); tex.offset.set((tile%4)/4, 1-(Math.floor(tile/4)+1)/5);
     tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
-    part(box(0.28, 0.28, 0.28), vmBlockMats(id, true), 0, 0.14, 0.04); // 560; 638 not through the holder
+    const cube642 = part(box(0.28, 0.28, 0.28), vmBlockMats(id, true), 0, 0.14, 0.04); // 560; 638 not through the holder
+    if (id === 8) cube642.add(glassEdges642(0.285)); // 642
     grp.rotation.set(0.25, -0.5, 0);
   }
   grp.scale.setScalar(0.82);
@@ -8148,7 +8182,7 @@ window.VoxEnchant = { options: (pos) => enchantOptions(heldSlot(), pos),
   names: () => Object.keys(ENCHANTS),
   max: (n) => ENCHANTS[n]?.max || 0 };
 
-const ITEM_BADGE = { 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎', 25:'🪵',
+const ITEM_BADGE = { 8:'🪟', 18:'🪣', 19:'💧🪣', 22:'🔥🪣', 23:'⛵', 24:'🍎', 25:'🪵',
   26:'⛏️', 27:'⛏️', 28:'🪓', 29:'🪓', 30:'🪏', 31:'🪏', 32:'🗡️', 33:'🗡️',
   34:'⚫', 35:'⚫', 36:'🔥', 37:'⚫', 38:'🔥',
   39:'🟠', 40:'🟠', 41:'⬜', 42:'⛏️', 43:'🪓', 44:'🪏', 45:'🗡️',
@@ -8237,6 +8271,10 @@ const PIXEL_SHAPES = {
  gate:['.#....AA....#.','.#....AA....#.','##############','.#....AA....#.','.#....AA....#.','##############','.#....AA....#.'],
  repeater:['..A........A..','..A........A..','.############.','##############','##############'],
  flintsteel:['....######....','...##....##...','..##......##..','..##......##..','...##....##...','....######....','..........AA..','.........AAAA.'],
+ // 642: glass had no badge -- its transparent atlas tile was a
+ // near-invisible diagonal in the hotbar (probe642b slot 1).
+ glass:['.############.','#..........#','#....A.....#','#...A......#',
+        '#..A.......#','#..........#','#..........#','.############.'],
 };
 const _pixCache = new Map();
 function _shade(hex, f) { const n = parseInt(hex.slice(1), 16);
@@ -8355,6 +8393,7 @@ function pixelIconFor(id, potionType) { // 640: potion kind tints the bottle
       || name === 'gunpowder')
     return S('dust', name.includes('redstone') ? '#e02b20'
       : name === 'blaze powder' ? '#f7b733' : name === 'sugar' ? '#ffffff' : '#4a4a4a');
+  if (name === 'glass') return S('glass', '#bfe8f2', '#ffffff'); // 642
   if (name.includes('bottle') || name === 'potion') // 640: tint by kind (639 hand/drop)
     return S('bottle', '#cfe8f2', name === 'potion'
       ? '#' + (POTION_TINT639[potionType] ?? 0xb03fd9).toString(16).padStart(6, '0')
@@ -10291,8 +10330,10 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
       const t = tile ?? BLOCK_TILE[id] ?? 3;
       tex.repeat.set(1/4, 1/5); tex.offset.set((t%4)/4, 1-(Math.floor(t/4)+1)/5);
       tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+      const tint = BLOCK_TINT642[id] || [1, 1, 1]; // 642 drop = held = world
       return new THREE.MeshLambertMaterial({ map: tex,
-        color: new THREE.Color(shade, shade, shade),
+        ...(id === 8 ? { transparent: true, alphaTest: 0.08, depthWrite: false } : {}),
+        color: new THREE.Color(shade * tint[0], shade * tint[1], shade * tint[2]),
         emissive: id === 20 || id === 22 ? 0xff4400 : 0x000000, emissiveIntensity: 0.8 });
     };
     const side = faceMat(tiles.side, 0.82), sideD = faceMat(tiles.side, 0.66);
