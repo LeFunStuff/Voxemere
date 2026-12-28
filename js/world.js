@@ -606,6 +606,15 @@ export const BLOCKS = {
   242: { name: 'dirt path', tiles: { top: 2, side: 2, bottom: 2 }, solid: true, opaque: false,
          collisionHeight: 0.9375, shapeTile: 2, shapeTint: [1.22, 1.04, 0.76],
          shape: [[0,0,0,1,0.9375,1]] },
+  // Lead + saddle (0.0.0.665, Minecraft): probe667 found neither
+  // existed -- /give lead and /give saddle gave nothing, no recipe,
+  // no icon. Items only; shell owns attach/follow/rope and pig
+  // saddle/ride. Lead crafts 4 string + slimeball -> 2 (Minecraft);
+  // saddle crafts leather + iron here (Minecraft loot-only, but
+  // Voxemere has no dungeon loot yet -- same substitute rule as the
+  // cobble bucket).
+  243: { name: 'lead', tiles: { top: 11, side: 11, bottom: 11 }, solid: false, opaque: false, item: true },
+  244: { name: 'saddle', tiles: { top: 6, side: 6, bottom: 6 }, solid: false, opaque: false, item: true },
 };
 // Ids that may exist as world cells (0.0.0.51): blocks + fluid sources.
 // Items and flowing fluid in the overlay render invisible/unmineable
