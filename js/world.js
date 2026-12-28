@@ -961,6 +961,15 @@ export function createWorld(opts = {}) {
   let renderDistance = Math.max(1, opts.renderDistance ?? DEFAULT_RENDER_DISTANCE); // 129 crowd mode adjusts live
   const fancyLeaves = opts.fancyLeaves !== false;
   const supabase = opts.supabase || null;
+  // 648 guest world read: direct anon PostgREST GET, independent of
+  // the supabase-js CDN script, any stored/expired auth session in
+  // localStorage, and Realtime join state. Guests must load shared
+  // signed-in edits (RLS select is public, grant select to anon in
+  // supabase/schema.sql) while never writing: this route is GET-only
+  // with the publishable key, and queueDb stays account-gated.
+  const dbRest = (opts.dbRest && opts.dbRest.url && opts.dbRest.key)
+    ? opts.dbRest : null;
+  const canReadDb = () => Boolean(dbRest || supabase);
   const lights = opts.lights || { sun: opts.sun, hemi: opts.hemi };
   let disposed = false;
   let timeOffset = null; // setTimeOfDay override (seconds), null = epoch
@@ -3753,9 +3762,30 @@ export function createWorld(opts = {}) {
   const fetchingRegions = new Set();
   const regionRetryAt = new Map();
 
+  async function fetchRegionRows(rx, rz, from) {
+    if (dbRest && typeof fetch === 'function') {
+      const size = REGION_CHUNKS * CHUNK_SIZE;
+      const q = new URLSearchParams({
+        select: 'x,y,z,block_type,updated_at',
+        order: 'x,y,z', offset: String(from), limit: String(DB_PAGE) });
+      q.append('x', 'gte.' + (rx * size)); q.append('x', 'lt.' + (rx * size + size));
+      q.append('z', 'gte.' + (rz * size)); q.append('z', 'lt.' + (rz * size + size));
+      q.append('y', 'gte.0'); q.append('y', 'lt.' + WORLD_HEIGHT);
+      const r = await fetch(dbRest.url.replace(/\/+$/, '') +
+        '/rest/v1/' + DB_TABLE + '?' + q.toString(), {
+        headers: { apikey: dbRest.key, Authorization: 'Bearer ' + dbRest.key } });
+      if (!r.ok) throw new Error('world_blocks read HTTP ' + r.status);
+      const data = await r.json();
+      return Array.isArray(data) ? data : [];
+    }
+    const { data, error } = await buildEditQuery(rx, rz)
+      .range(from, from + DB_PAGE - 1);
+    if (error) throw error;
+    return data || [];
+  }
   async function fetchRegion(rx, rz) {
     const rk = rx + ',' + rz;
-    if (!supabase || fetchedRegions.has(rk) || fetchingRegions.has(rk)) return;
+    if (!canReadDb() || fetchedRegions.has(rk) || fetchingRegions.has(rk)) return;
     if ((regionRetryAt.get(rk) || 0) > Date.now()) return;
     fetchingRegions.add(rk);
     const fetchStart = Date.now();
@@ -3763,9 +3793,7 @@ export function createWorld(opts = {}) {
     try {
       let from = 0, total = 0;
       for (;;) {
-        const { data, error } = await buildEditQuery(rx, rz).range(from, from + DB_PAGE - 1);
-        if (error) throw error;
-        const rows = data || [];
+        const rows = await fetchRegionRows(rx, rz, from);
         for (const row of rows) {
           const b = row.block_type === 'air' ? 0 : parseInt(row.block_type, 10);
           // 518 (probe518): a DB row at x=1000000 loaded into
@@ -3834,7 +3862,7 @@ export function createWorld(opts = {}) {
     }
   }
   function ensureRegionsAround(pcx, pcz) {
-    if (!supabase) return;
+    if (!canReadDb()) return;
     const rMinX = Math.floor((pcx - renderDistance) / REGION_CHUNKS);
     const rMaxX = Math.floor((pcx + renderDistance) / REGION_CHUNKS);
     const rMinZ = Math.floor((pcz - renderDistance) / REGION_CHUNKS);
@@ -3848,7 +3876,7 @@ export function createWorld(opts = {}) {
   // pendingDb / dirtyDb guards keep newer local edits safe.
   let lastResyncAt = 0;
   function resync() {
-    if (!supabase || disposed) return false;
+    if (!canReadDb() || disposed) return false;
     const now = Date.now();
     if (now - lastResyncAt < 5000) return false; // debounce reconnect flaps
     lastResyncAt = now;
@@ -4667,6 +4695,11 @@ export function createWorld(opts = {}) {
       lastPlayerChunk = pk;
       refreshChunkQueue(pcx, pcz);
       ensureRegionsAround(pcx, pcz);
+    } else if (regionRetryAt.size &&
+        Date.now() - (update._retryCheckAt || 0) > 5000) { // 648
+      update._retryCheckAt = Date.now();
+      for (const at of regionRetryAt.values())
+        if (at <= Date.now()) { ensureRegionsAround(pcx, pcz); break; }
     }
     const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     const budgetMs = Math.max(2.5, Math.min(10, (dt || 0.016) * 250));
