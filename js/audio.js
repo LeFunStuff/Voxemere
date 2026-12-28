@@ -77,6 +77,9 @@ const THROTTLE_MS = {
   carto: 300,
   chest: 250,
   sleep: 500,
+  gearbreak: 250,
+  equip: 200,
+  shield: 200,
   error: 200,
   pickup: 70,
   levelup: 400,
@@ -516,6 +519,33 @@ export function createAudio() {
         tone({ freq, freqEnd: freq * 0.94, type: 'sine',
           start: i * 0.22, dur: 0.42, gain: 0.13 }));
       noise({ dur: 0.5, gain: 0.035, filterType: 'lowpass', freq: 500 });
+    },
+    gearbreak() { // 654 tool/armour/shield snap, original synth
+      noise({ dur: 0.09, gain: 0.42, filterType: 'bandpass',
+        freq: 1900, freqEnd: 700, q: 1.3 });
+      tone({ freq: 880, freqEnd: 330, type: 'triangle', dur: 0.22,
+        gain: 0.22 });
+      [0.05, 0.12, 0.2].forEach((start) =>
+        noise({ dur: 0.04, gain: 0.16, filterType: 'highpass',
+          freq: rand(2600, 3800), start }));
+      tone({ freq: 220, freqEnd: 110, type: 'sine', start: 0.03,
+        dur: 0.18, gain: 0.2 });
+    },
+    equip() { // 654 armour on/off: strap rustle + material clink
+      noise({ dur: 0.2, gain: 0.14, filterType: 'bandpass',
+        freq: 900, freqEnd: 1600, q: 1.1 });
+      tone({ freq: 1180, freqEnd: 940, type: 'triangle', start: 0.1,
+        dur: 0.16, gain: 0.14 });
+      tone({ freq: 1760, type: 'sine', start: 0.16, dur: 0.12,
+        gain: 0.07 });
+    },
+    shield() { // 654 shield raise/lower/axe-disable, original synth
+      noise({ dur: 0.16, gain: 0.2, filterType: 'bandpass',
+        freq: 620, freqEnd: 980, q: 1.2 });
+      tone({ freq: 240, freqEnd: 150, type: 'triangle', dur: 0.14,
+        gain: 0.24 });
+      tone({ freq: 1320, freqEnd: 1040, type: 'triangle', start: 0.05,
+        dur: 0.12, gain: 0.08 });
     },
     drink() { // 145 potion gulp: three descending blips
       [0, 0.16, 0.32].forEach((start, i) =>
