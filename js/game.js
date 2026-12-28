@@ -1768,6 +1768,10 @@ const BLOCK_IDS = {
   'glass bottle': 235, potion: 236, sugar: 237,
   'nether wart': 238, 'blaze powder': 239,
   'fermented spider eye': 240,
+  // 665 (Crimson cover, announced in Ember): 664 stripped log /
+  // dirt path and 665 lead / saddle were missing here, so /give
+  // said "Unknown block" though the items exist.
+  'stripped oak log': 241, 'dirt path': 242, lead: 243, saddle: 244,
   'leather helmet': 120, 'leather chestplate': 121, 'leather leggings': 122,
   // Minecraft Java ids people actually type:
   'grass block': 1, 'oak log': 4, 'oak planks': 5, 'oak leaves': 6,
@@ -1777,7 +1781,7 @@ function blockId(name) {
   const n = String(name || '').toLowerCase().replace(/^minecraft:/, '').replace(/_/g, ' ');
   if (Object.hasOwn(BLOCK_IDS, n)) return BLOCK_IDS[n];
   const id = parseInt(n, 10);
-  return String(id) === n && id >= 0 && id <= 240 ? id : null; // 460: was 207, ids now run to 240
+  return String(id) === n && id >= 0 && id <= 244 ? id : null; // 665: ids now run to 244
 }
 // 511: variants that exist in the world but are not items (the same
 // list /give and the remote give receiver refuse inline).
