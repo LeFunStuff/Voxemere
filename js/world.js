@@ -5918,14 +5918,40 @@ export function createWorld(opts = {}) {
   }
 
   // ---- streaming -------------------------------------------------------------
+  // 725: queue/mesh order was pure distance with west/north tie-breaks
+  // (loop order), so after a teleport facing east every mirrored
+  // behind chunk meshed before the chunk in view (probe727: 0/7
+  // ahead-first pairs) and the hole you were staring at filled last
+  // in its ring. Score = distance^2 minus a facing bias (camera
+  // direction blended with travel velocity, so strafing/backpedalling
+  // still streams where you are heading): the ahead chunk in a ring
+  // goes first, the behind chunk last, ring order otherwise intact.
+  const streamDir = new THREE.Vector3(0, 0, -1);
+  let queueSortAt725 = 0;
+  function streamFacing725() { // computed once per sort, not per compare
+    let fx = 0, fz = -1;
+    if (opts.camera) { opts.camera.getWorldDirection(streamDir);
+      fx = streamDir.x; fz = streamDir.z; }
+    const v = playerVel(), sp = Math.hypot(v.x, v.z);
+    if (sp > 1.5) { fx += (v.x / sp) * 0.75; fz += (v.z / sp) * 0.75; }
+    const fl = Math.hypot(fx, fz) || 1;
+    return [fx / fl, fz / fl];
+  }
+  function streamScore725(dx, dz, f) {
+    const d2 = dx * dx + dz * dz;
+    if (!d2) return 0;
+    return d2 - 0.9 * ((dx * f[0] + dz * f[1]) / Math.sqrt(d2));
+  }
   function refreshChunkQueue(pcx, pcz) {
     buildQueue.length = 0; queued.clear();
+    const facing725 = streamFacing725();
     const wanted = [];
     for (let dx = -renderDistance; dx <= renderDistance; dx++) {
       for (let dz = -renderDistance; dz <= renderDistance; dz++) {
         if (dx * dx + dz * dz > (renderDistance + 0.5) ** 2) continue; // circular
         const cx = pcx + dx, cz = pcz + dz;
-        if (!chunks.has(chunkKey(cx, cz))) wanted.push([dx * dx + dz * dz, cx, cz]);
+        if (!chunks.has(chunkKey(cx, cz)))
+          wanted.push([streamScore725(dx, dz, facing725), cx, cz]);
       }
     }
     wanted.sort((a, b) => a[0] - b[0]);
@@ -5972,9 +5998,10 @@ export function createWorld(opts = {}) {
     // no longer queues behind far chunks or stacks with fluid sim.
     const dirtyList = [];
     for (const c of chunks.values()) if (c.dirty) dirtyList.push(c);
-    dirtyList.sort((a, b) =>
-      ((a.cx - pcx) ** 2 + (a.cz - pcz) ** 2 + (a.mesh ? 0 : 0.5)) -
-      ((b.cx - pcx) ** 2 + (b.cz - pcz) ** 2 + (b.mesh ? 0 : 0.5)));
+    { const f725 = streamFacing725(); // 725 facing bias, as build queue
+      dirtyList.sort((a, b) =>
+        (streamScore725(a.cx - pcx, a.cz - pcz, f725) + (a.mesh ? 0 : 0.5)) -
+        (streamScore725(b.cx - pcx, b.cz - pcz, f725) + (b.mesh ? 0 : 0.5))); }
     // 131 sliced meshing: drive one generator job per chunk inside
     // the budget (hole chunks get a bigger slice so terrain appears
     // fast; remeshes of visible chunks slice thin so edits never
@@ -6040,6 +6067,14 @@ export function createWorld(opts = {}) {
     // the elapsed gate below could defer chunk-data builds
     // indefinitely and streaming holes never filled. After 8
     // starved frames one cheap build slice runs regardless.
+    // 725: re-sort pending builds toward the current facing about
+    // once a second while streaming (cheap: <= ~113 keys).
+    if (buildQueue.length > 1 &&
+        t0 - queueSortAt725 > 1000) { queueSortAt725 = t0;
+      const f725 = streamFacing725();
+      buildQueue.sort((a, b) =>
+        streamScore725(a[0] - pcx, a[1] - pcz, f725) -
+        streamScore725(b[0] - pcx, b[1] - pcz, f725)); }
     const buildStarved723 = buildStarve723 > 8;
     if (!buildJob && buildQueue.length &&
         (elapsed() <= budgetMs || buildStarved723)) {
