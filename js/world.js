@@ -1703,9 +1703,17 @@ export function createWorld(opts = {}) {
   const fluidUniforms = { uTime: { value: 0 }, uDay: { value: 1 },
     uGrey: { value: 0 }, uFogColor: { value: new THREE.Color(0xbfe6ff) },
     uFogNear: { value: 36 }, uFogFar: { value: 80 } };
-  const fluidVert = `varying vec3 vW; varying vec3 vN; varying float vDepth;
+  // 708: aFlow = (flow dir x, flow dir z, falling, shore-edge) per
+  // vertex from meshWater. probe710: the surface pattern drifted
+  // fixed north-west on every cell, so an east-flowing stream (and
+  // lava) visibly ran backwards, waterfall faces had the same blob
+  // caustics as a still pool, shores were a hard plastic edge with
+  // no foam, and the surface from below was the same dark blue as
+  // from above (no bright Snell window at noon, invisible at night).
+  const fluidVert = `attribute vec4 aFlow;
+    varying vec3 vW; varying vec3 vN; varying float vDepth; varying vec4 vFlow;
     void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz;
-      vN = normal; vec4 mv = viewMatrix * w; vDepth = -mv.z;
+      vN = normal; vFlow = aFlow; vec4 mv = viewMatrix * w; vDepth = -mv.z;
       gl_Position = projectionMatrix * mv; }`;
   const fluidFogGLSL = `uniform vec3 uFogColor;
     uniform float uFogNear; uniform float uFogFar; varying float vDepth;
@@ -1718,12 +1726,29 @@ export function createWorld(opts = {}) {
   const waterMaterial = scene ? new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: fluidUniforms, vertexShader: fluidVert,
-    fragmentShader: `varying vec3 vW; varying vec3 vN; uniform float uTime;
+    fragmentShader: `varying vec3 vW; varying vec3 vN; varying vec4 vFlow;
+      uniform float uTime;
       uniform float uDay; uniform float uGrey; ${noiseGLSL} ${fluidFogGLSL}
       void main(){
         vec2 p = abs(vN.y) > 0.5 ? vW.xz : (abs(vN.x) > 0.5 ? vW.zy : vW.xy);
-        vec2 flow = vec2(uTime*0.45, uTime*0.28);
-        float n1 = noise(p*2.6 + flow), n2 = noise(p*6.5 - flow*1.6); // 527 finer caustics
+        float isTop = abs(vN.y) > 0.5 ? 1.0 : 0.0;
+        vec2 dir = vFlow.xy;
+        float mag = clamp(length(dir), 0.0, 1.0);
+        // 708 flowmap: two noise layers scroll downstream along the
+        // cell's real flow dir and crossfade on a cycle, so the phase
+        // never tears at a bend and still water keeps its old drift.
+        float cyc = fract(uTime*0.22), cyc2 = fract(cyc+0.5);
+        float w1 = 1.0 - abs(cyc-0.5)*2.0;
+        vec2 base = vec2(uTime*0.45, uTime*0.28) * (1.0-mag*0.85);
+        float n1 = mix(noise(p*2.6 + base - dir*(cyc2*4.0)),
+                       noise(p*2.6 + base - dir*(cyc*4.0)), w1);
+        float n2 = mix(noise(p*6.5 - base*1.6 - dir*(cyc2*6.0)),
+                       noise(p*6.5 - base*1.6 - dir*(cyc*6.0)), w1);
+        // 708 falling face: vertical streaks racing down, not blobs.
+        if (isTop < 0.5 && vFlow.z > 0.5) {
+          n1 = noise(vec2(p.x*6.0, p.y*1.3 + uTime*2.2));
+          n2 = noise(vec2(p.x*13.0, p.y*2.6 + uTime*3.4));
+        }
         float caustic = pow(max(0.0, 1.0-abs(n1-n2)*2.3), 3.0);
         float sparkle = step(0.992, hash(floor(p*12.0)+floor(uTime*2.5))); // 527
         // 635 night palette matches the retired sea plane's uDay mix;
@@ -1735,26 +1760,64 @@ export function createWorld(opts = {}) {
         float lum = dot(col, vec3(0.333));
         col = mix(col, vec3(lum)*vec3(0.85,0.95,1.1), uGrey*0.55);
         col *= 1.0 - uGrey*0.22;
-        float isTop = abs(vN.y) > 0.5 ? 1.0 : 0.0;
+        float alpha = isTop > 0.5 ? 0.62 : 0.72; // 568/695
+        // 708 shore foam: pale animated lace where the surface meets
+        // a bank (or a fall splashes in), graded by hour so midnight
+        // shores stay dark. vFlow.w is 1 at bank corners, 0 inside.
+        if (isTop > 0.5 && vFlow.w > 0.01) {
+          float lace = noise(p*7.0 - uTime*0.35);
+          float foam = smoothstep(0.52, 0.92, vFlow.w + (lace-0.5)*0.38);
+          vec3 foamCol = mix(vec3(0.10,0.14,0.20), vec3(0.82,0.90,0.94), uDay)
+            * (1.0-uGrey*0.35);
+          col = mix(col, foamCol, foam*0.75);
+          alpha = mix(alpha, 0.88, foam*0.7);
+        }
+        // 708 surface from below: the backface of the surface sheet
+        // brightens toward the sky (Snell window), day-scaled so a
+        // midnight surface stays a dark lid, not a glowing ceiling.
+        if (isTop > 0.5 && !gl_FrontFacing) {
+          vec3 skyCol = mix(vec3(0.03,0.06,0.13), vec3(0.45,0.68,0.92), uDay)
+            * (1.0-uGrey*0.4);
+          col = mix(col, skyCol, 0.48);
+          alpha = 0.52;
+        }
         float top = isTop > 0.5 ? 1.0 : 0.82;
-        // 568: surface alpha 0.58 (sides 0.72) so floor/mobs read from
-        // above like Minecraft; was flat 0.78 = opaque plastic sheet.
-        gl_FragColor = vec4(applyFluidFog(col*top), isTop > 0.5 ? 0.62 : 0.72); // 695
+        gl_FragColor = vec4(applyFluidFog(col*top), alpha);
       }` }) : null;
   const lavaMaterial = scene ? new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: fluidUniforms, vertexShader: fluidVert,
-    fragmentShader: `varying vec3 vW; varying vec3 vN; uniform float uTime;
+    fragmentShader: `varying vec3 vW; varying vec3 vN; varying vec4 vFlow;
+      uniform float uTime;
       ${noiseGLSL} ${fluidFogGLSL}
       void main(){
         vec2 p = abs(vN.y) > 0.5 ? vW.xz : (abs(vN.x) > 0.5 ? vW.zy : vW.xy);
-        vec2 flow = vec2(uTime*0.07, uTime*0.045); // lava creeps (Minecraft)
-        float n1 = noise(p*1.3 + flow), n2 = noise(p*3.4 - flow*2.0);
+        float isTop = abs(vN.y) > 0.5 ? 1.0 : 0.0;
+        vec2 dir = vFlow.xy;
+        float mag = clamp(length(dir), 0.0, 1.0);
+        // 708 lava creeps downstream along its real flow dir (was a
+        // fixed drift, so east lava ran backwards like the water).
+        float cyc = fract(uTime*0.06), cyc2 = fract(cyc+0.5);
+        float w1 = 1.0 - abs(cyc-0.5)*2.0;
+        vec2 base = vec2(uTime*0.07, uTime*0.045) * (1.0-mag*0.85);
+        float n1 = mix(noise(p*1.3 + base - dir*(cyc2*3.0)),
+                       noise(p*1.3 + base - dir*(cyc*3.0)), w1);
+        float n2 = mix(noise(p*3.4 - base*2.0 - dir*(cyc2*4.0)),
+                       noise(p*3.4 - base*2.0 - dir*(cyc*4.0)), w1);
+        // 708 falling lava: slow vertical streaks, not pool blobs.
+        if (isTop < 0.5 && vFlow.z > 0.5) {
+          n1 = noise(vec2(p.x*5.0, p.y*1.1 + uTime*0.55));
+          n2 = noise(vec2(p.x*10.0, p.y*2.2 + uTime*0.8));
+        }
         float crack = pow(max(0.0, 1.0-abs(n1-0.5)*3.2), 2.0);
-        float crust = smoothstep(0.62, 0.78, noise(p*2.2 + 7.0 - flow));
+        float crust = smoothstep(0.62, 0.78, noise(p*2.2 + 7.0 - base));
         vec3 molten = mix(vec3(0.58,0.13,0.0), vec3(0.88,0.38,0.04), n2);
         vec3 col = molten + crack*vec3(1.0,0.72,0.24)*0.85; // 162 toned-down glow
         col = mix(col, vec3(0.24,0.10,0.06), crust*0.7); // 527 crust reads molten, not black blob
+        // 708 cooled crust rim where lava meets stone/obsidian.
+        if (isTop > 0.5 && vFlow.w > 0.01)
+          col = mix(col, vec3(0.16,0.07,0.04),
+            smoothstep(0.52, 0.92, vFlow.w)*0.65);
         float pulse = 0.92 + 0.08*sin(uTime*1.7 + n1*9.0);
         // 635 emissive at night like Minecraft; fog only, no day dim.
         gl_FragColor = vec4(applyFluidFog(col*pulse), 0.94);
@@ -3671,7 +3734,7 @@ export function createWorld(opts = {}) {
       if (!any) return;
     }
     const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE;
-    const pos = [], nor = [], idx = [];
+    const pos = [], nor = [], idx = [], flo = []; // 708 aFlow
     const at = (lx, y, lz) => (lx >= 0 && lx < CHUNK_SIZE && lz >= 0 && lz < CHUNK_SIZE && y >= 0 && y < WORLD_HEIGHT)
       ? data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] : getBlock(x0 + lx, y, z0 + lz);
     // Wet = source/flowing, or a flow-through cell (open door/ladder…)
@@ -3711,6 +3774,35 @@ export function createWorld(opts = {}) {
     for (let y = 0; y <= yCap; y++) for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
       const own = heightAt(lx, y, lz);
       if (own === null) continue;
+      // 708 flow vector from the level gradient (same rule as
+      // flowAt: open air pulls, a solid bank doesn't), falling flag
+      // for stream cells with nothing solid under them.
+      const myLevel = levels.get(key3(x0 + lx, y, z0 + lz)) ?? maxLevel;
+      let fvx = 0, fvz = 0;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nb = at(lx + dx, y, lz + dz);
+        const nl = wet(lx + dx, y, lz + dz)
+          ? (levels.get(key3(x0 + lx + dx, y, z0 + lz + dz)) ?? maxLevel)
+          : (nb === 0 || nb === flowId ? 0 : myLevel);
+        fvx += (myLevel - nl) * dx; fvz += (myLevel - nl) * dz;
+      }
+      fvx /= maxLevel * 0.5; fvz /= maxLevel * 0.5;
+      const fmag = Math.hypot(fvx, fvz);
+      if (fmag > 1) { fvx /= fmag; fvz /= fmag; }
+      const falling = at(lx, y, lz) === flowId &&
+        !(BLOCKS[at(lx, y - 1, lz)]?.solid) ? 1 : 0;
+      // 708 shore corner: a bank cell sharing the corner at this
+      // level, or falling fluid above it (splash ring at a fall's
+      // foot). Interpolated across the top quad, so foam/crust
+      // feathers from the edge instead of banding per cell.
+      const cornerShore = (cx, cz) => {
+        for (const dx of [cx - 1, cx]) for (const dz of [cz - 1, cz]) {
+          const b = at(lx + dx, y, lz + dz);
+          if (b && BLOCKS[b]?.opaque) return 1;
+          if (at(lx + dx, y + 1, lz + dz) === flowId) return 1;
+        }
+        return 0;
+      };
       const corners = [0, 1].map(cx => [0, 1].map(cz => cornerHeight(lx, y, lz, cx, cz, own)));
       for (const face of FACES) {
         const nx = lx + face.dir[0], ny = y + face.dir[1], nz = lz + face.dir[2];
@@ -3727,6 +3819,8 @@ export function createWorld(opts = {}) {
           const bottom = seal ? cornerHeight(lx, y, lz, c[0], c[2], 0) : 0;
           pos.push(lx + c[0], y + (c[1] ? top : bottom), lz + c[2]);
           nor.push(face.dir[0], face.dir[1], face.dir[2]);
+          flo.push(fvx, fvz, falling,
+            face.dir[1] === 1 ? cornerShore(c[0], c[2]) : 0); // 708
         }
         idx.push(ndx, ndx + 1, ndx + 2, ndx + 2, ndx + 1, ndx + 3);
       }
@@ -3738,6 +3832,7 @@ export function createWorld(opts = {}) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute('aFlow', new THREE.Float32BufferAttribute(flo, 4)); // 708
     geo.setIndex(idx);
     const bsTop2 = Math.max(8, (chunk.maxY ?? 24) + 2); // 150 culling
     geo.boundingSphere = new THREE.Sphere(
