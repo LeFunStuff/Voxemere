@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.721</title>
+<title>Voxemere 0.0.0.722</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.721","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.722","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -4097,6 +4097,49 @@ body.hud-idle .round-btn.active{opacity:.9!important}
 body.hud-idle #joystick.dynamic{opacity:.95!important}
 body.flying #jump-btn,body.flying #crouch-btn{
   outline:3px solid #7ee8fa;outline-offset:2px}
+/* 722: settings/accessibility visuals (probe724 on 721,
+   shell + pause settings, all rows/sliders/toggles,
+   fancy, reduced-motion, forced-colours, portrait+
+   landscape). The pause Camera buttons were identical
+   green whichever mode was live -- aria-pressed existed
+   (289, forced-colours outlined it) but normal colours
+   showed nothing, and the pressed sync rode a 120ms
+   poll that lagged seconds under load, so a fresh panel
+   often had no pressed state at all. Unpressed camera
+   choices are grey now, the live one stays green with a
+   white inset ring, and the shell syncs pressed state
+   the moment the panel lands or a choice is tapped
+   (js/ui.js untouched). Fullscreen pressed gets the
+   same green tell in both settings surfaces. Worst-case
+   shell Settings (Reset pack shown + toast up) scrolled
+   in short landscape (395px in a 368px panel, pack
+   status off-view) and clipped the pack status in
+   portrait; the transient toast replaces the pack
+   status line while it shows instead of stacking over
+   the fold, portrait status spans the full width, and
+   portrait slider rows/gaps compact so Reset-pack-only
+   fits too. Reduced-motion and forced-colours already
+   read clean and are unchanged. */
+body .vox-panel .vox-btn[id^="vox-cam-"]{
+  transition:transform .08s ease,filter .12s ease}
+body .vox-panel .vox-btn[id^="vox-cam-"][aria-pressed="false"]{
+  background:#8a8a8a!important}
+body .vox-panel .vox-btn[id^="vox-cam-"][aria-pressed="true"]{
+  background:#3f8f2f!important;outline:3px solid #fff;
+  outline-offset:-6px}
+body .vox-panel #vox-fullscreen[aria-pressed="true"],
+body.settings-open #fullscreen-menu-btn[aria-pressed="true"]{
+  background:#3f8f2f!important;color:#fff!important;
+  outline:3px solid #fff;outline-offset:-6px}
+body.settings-open .menu-row #pack-status{margin:0}
+body.settings-open .menu-row:has(>#settings-toast.show)
+  #pack-status{display:none!important}
+@media (orientation:portrait) and (max-width:700px){
+  body.settings-open .menu-row{gap:5px}
+  body.settings-open #pack-status{grid-column:1/-1}
+  body.settings-open .menu-row
+    label.ghost-btn:has(>input[type="range"]){
+    padding-top:5px!important;padding-bottom:5px!important}}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -4182,7 +4225,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.721</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.722</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -4283,7 +4326,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.721</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.722</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -4382,7 +4425,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.721</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.722</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -4431,7 +4474,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 Brewing: 3 glass craft 3 glass bottles — use one on water to fill it. A brewing stand (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel.</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.721';
+<script>window.__VOX_VERSION='0.0.0.722';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -4474,7 +4517,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.721';
+const VOXEMERE_VERSION = '0.0.0.722';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -30330,6 +30373,31 @@ setInterval(()=>{ try{ const h=window.VoxGame?.health?.();
     new MutationObserver(sync297).observe(document.body,
       {childList:true});
     sync297(); }
+  // 722: pressed-state truth for the pause Camera choice
+  // (and its Fullscreen) the moment the panel lands or a
+  // choice is tapped -- the 289 poll alone left a fresh
+  // panel with no aria-pressed (hence no 722 visual mark)
+  // for seconds under load. Shell only; js/ui.js keeps
+  // owning the settings themselves.
+  { const sync722=()=>{ const panel=
+        document.querySelector('.vox-panel');
+      if(!panel)return;
+      const cam=window.VoxUI?.settings?.()?.camera;
+      for(const [id,val] of [['vox-cam-first','first'],
+          ['vox-cam-third','third'],['vox-cam-front','front']]){
+        const b=panel.querySelector('#'+id);
+        if(b)b.setAttribute('aria-pressed',String(cam===val)); }
+      const fs=panel.querySelector('#vox-fullscreen');
+      if(fs)fs.setAttribute('aria-pressed',
+        String(Boolean(document.fullscreenElement))); };
+    new MutationObserver(sync722).observe(document.body,
+      {childList:true});
+    document.addEventListener('click',e=>{
+      if(e.target.closest?.(
+        '#vox-cam-first,#vox-cam-third,#vox-cam-front,'+
+        '#vox-fullscreen'))setTimeout(sync722,0); });
+    document.addEventListener('fullscreenchange',sync722);
+    sync722(); }
   // 466: station panels claimed dialog with no
   // aria-modal and took no focus (probe464c:
   // chest opened with focus on the body, Tab
