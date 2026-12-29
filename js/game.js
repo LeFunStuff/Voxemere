@@ -545,11 +545,16 @@ function renderHearts() {
   const halfIcon = (fullI, emptyI) =>
     '<span class="half-icon"><span class="half-empty">' + emptyI +
     '</span><span class="half-full">' + fullI + '</span></span>';
+  // 719 (Crimson cover, probe721): rows wrapped so the poison
+  // hue filter greens health only -- gold absorption stayed gold
+  // in Minecraft but turned bright green under the whole-row filter.
   heartsEl.innerHTML = (state.absorption > 0
-      ? '💛'.repeat(absIcons > 10 ? 9 : absIcons) +
-        (absIcons > 10 ? '×' + absIcons : '') + '<br>' : '') +
+      ? '<span class="abs-row719">' +
+        '💛'.repeat(absIcons > 10 ? 9 : absIcons) +
+        (absIcons > 10 ? '×' + absIcons : '') + '</span><br>' : '') +
+    '<span class="hp-row719">' +
     '❤️'.repeat(Math.max(0, full)) + (half ? halfIcon('❤️', '🖤') : '') +
-    '🖤'.repeat(Math.max(0, 10 - full - (half ? 1 : 0)));
+    '🖤'.repeat(Math.max(0, 10 - full - (half ? 1 : 0))) + '</span>';
   heartsEl.classList.toggle('has-abs', state.absorption > 0);
   heartsEl.style.display = (state.dead || state.creative) ? 'none' : 'block'; // 124 creative/spectator no hearts
   if (armourEl) {
