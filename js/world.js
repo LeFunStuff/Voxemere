@@ -1147,7 +1147,7 @@ function structureBlock(x, y, z) {
     // apron ring, terrain cleared above it, full slab roof with a
     // pitched cap, glow hanging over the water.
     if (adx > 3 || adz > 3 || dy < -1 || dy > 4) return -1;
-    if (dy === -1) return 10;
+    if (dy === -1) return adx <= 1 && adz <= 1 ? 3 : 10; // 717 dark well bottom (cobble showed through as tiles)
     if (dy === 0) {
       if (adx === 3 || adz === 3)
         return hash3(x, y, z, 921) < 0.3 ? 14 : 10; // apron
@@ -1214,7 +1214,7 @@ function structureBlock(x, y, z) {
       if (dy === 1 && dx === 2 && dz === 1) return 100;   // chest
       if (dy === 1 && dx === -2 && dz === 1) return 15;   // crafting table
       if (dy === 2 && dx === 0 && dz === -1) return 38;   // torch
-      if (dy === 3 && dz === 0) return 4; // 691 ceiling beam
+      if (dy === 3 && dz === 0) return 5; // 691 beam; 717 planks (log underside was end-rings)
       return 0;
     }
     if (dz === 2 && dx === 0 && dy <= 2) return 101; // 567 door: both halves same id (101 thin-z; was 101 bottom / 103 top = perpendicular halves, crossed planks)
@@ -1816,7 +1816,7 @@ export function createWorld(opts = {}) {
         }
         // 716 baked torch/lava glow warms the surface (point
         // lights never reached this ShaderMaterial).
-        col += vec3(1.0, 0.60, 0.28) * vLight.y * 0.34;
+        col += vec3(1.0, 0.60, 0.28) * vLight.y * 0.20; // 717 was 0.34: well water washed white under its glow block
         float top = isTop > 0.5 ? 1.0 : 0.82;
         gl_FragColor = vec4(applyFluidFog(col*top), alpha);
       }` }) : null;
@@ -3291,11 +3291,45 @@ export function createWorld(opts = {}) {
                 indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
               }
             };
-            box(6, 0.44, 0, 0.44, 0.56, 0.36, 0.56, 0.92, 0.68, 0.44); // stick 696 brighter
-            box(6, 0.42, 0.36, 0.42, 0.58, 0.46, 0.58, 0.55, 0.40, 0.27); // charred head
-            box(13, 0.40, 0.46, 0.40, 0.60, 0.62, 0.60, 1.90, 0.86, 0.22, true); // flame 696 emissive-flat
-            box(13, 0.45, 0.62, 0.45, 0.55, 0.74, 0.55, 2.00, 1.35, 0.45, true); // core
-            box(13, 0.475, 0.74, 0.475, 0.525, 0.82, 0.525, 1.80, 1.05, 0.36, true); // tip
+            // 717 wall sconce: probe719 hut torch (dy2, air below,
+            // plank wall behind -- every hut) rendered as a floor
+            // stick floating a block over the floor, gap to the wall
+            // in profile. Placement allows beside-support, so mesh
+            // that case as a bracket + stepped diagonal stick.
+            const below717 = local(lx, y - 1, lz);
+            let wall717 = null;
+            if (!(below717 && BLOCKS[below717].solid))
+              for (const [ax, az] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+                const nb717 = local(lx + ax, y, lz + az);
+                if (nb717 && BLOCKS[nb717].solid) { wall717 = [ax, az]; break; }
+              }
+            if (!wall717) {
+              box(6, 0.44, 0, 0.44, 0.56, 0.36, 0.56, 0.92, 0.68, 0.44); // stick 696 brighter
+              box(6, 0.42, 0.36, 0.42, 0.58, 0.46, 0.58, 0.55, 0.40, 0.27); // charred head
+              box(13, 0.40, 0.46, 0.40, 0.60, 0.62, 0.60, 1.90, 0.86, 0.22, true); // flame 696 emissive-flat
+              box(13, 0.45, 0.62, 0.45, 0.55, 0.74, 0.55, 2.00, 1.35, 0.45, true); // core
+              box(13, 0.475, 0.74, 0.475, 0.525, 0.82, 0.525, 1.80, 1.05, 0.36, true); // tip
+            } else {
+              const [wx, wz] = wall717;
+              const at717 = (tile, off, y0, y1, half, tr, tg, tb, flat = false) => {
+                const cx = 0.5 + wx * off, cz = 0.5 + wz * off;
+                box(tile, cx - half, y0, cz - half, cx + half, y1, cz + half,
+                  tr, tg, tb, flat);
+              };
+              // iron bracket plate flat on the wall face
+              if (wz) box(11, 0.38, 0.02, wz < 0 ? 0 : 0.94, 0.62, 0.36,
+                wz < 0 ? 0.06 : 1, 0.34, 0.32, 0.36);
+              else box(11, wx < 0 ? 0 : 0.94, 0.02, 0.38,
+                wx < 0 ? 0.06 : 1, 0.36, 0.62, 0.34, 0.32, 0.36);
+              // stepped diagonal: foot at the wall, head out in the room
+              at717(6, 0.38, 0.04, 0.22, 0.06, 0.92, 0.68, 0.44);
+              at717(6, 0.27, 0.18, 0.38, 0.06, 0.92, 0.68, 0.44);
+              at717(6, 0.16, 0.34, 0.54, 0.06, 0.92, 0.68, 0.44);
+              at717(6, 0.13, 0.50, 0.60, 0.08, 0.55, 0.40, 0.27); // charred head
+              at717(13, 0.11, 0.58, 0.76, 0.10, 1.90, 0.86, 0.22, true); // flame
+              at717(13, 0.11, 0.74, 0.88, 0.05, 2.00, 1.35, 0.45, true); // core
+              at717(13, 0.11, 0.86, 0.95, 0.025, 1.80, 1.05, 0.36, true); // tip
+            }
             continue;
           }
           const def = BLOCKS[b];
@@ -4004,12 +4038,22 @@ export function createWorld(opts = {}) {
       // foot). Interpolated across the top quad, so foam/crust
       // feathers from the edge instead of banding per cell.
       const cornerShore = (cx, cz) => {
+        // 717: a bank touching only diagonally (well centre cell:
+        // ring at every diagonal) made the whole 3x3 surface shore
+        // foam -- probe719 well water read as pale tiled ice over
+        // cobble. Edge-sharing bank = full foam, diagonal = weak.
+        if (at(lx, y + 1, lz) === flowId) return 1; // splash under a fall
+        let weak = 0;
         for (const dx of [cx - 1, cx]) for (const dz of [cz - 1, cz]) {
+          if (!dx && !dz) continue;
           const b = at(lx + dx, y, lz + dz);
-          if (b && BLOCKS[b]?.opaque) return 1;
-          if (at(lx + dx, y + 1, lz + dz) === flowId) return 1;
+          const bank = (b && BLOCKS[b]?.opaque) ||
+            at(lx + dx, y + 1, lz + dz) === flowId;
+          if (!bank) continue;
+          if (!dx || !dz) return 1;
+          weak = 0.3;
         }
-        return 0;
+        return weak;
       };
       const corners = [0, 1].map(cx => [0, 1].map(cz => cornerHeight(lx, y, lz, cx, cz, own)));
       const cellLight = lightAt(lx, y, lz); // 716
