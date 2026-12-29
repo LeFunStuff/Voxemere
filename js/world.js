@@ -709,7 +709,13 @@ export function terrainHeight(x, z) {
   // 9.2+-0.7 stays under sea level.
   raw += (fbm(x * 0.14 - 450, z * 0.14 + 450, 2, 101) - 0.5) * 1.4 *
     smooth(clamp((dist0 - 5) / 12, 0, 1));
-  h = clamp(Math.floor(raw), 6, WORLD_HEIGHT - 12);
+  // 687 ocean depth (probe689: max depth 4 in 72,812 water cols,
+  // 398 of them, the rest 1-3 — no deep sea anywhere). Stretch
+  // only below sea level: shore contour unchanged, river/lake
+  // beds carved to ~11.2 stay 2-deep streams, island-ring sea
+  // (9.2) falls to ~6.7 and low continent to a real basin.
+  if (raw < 12) raw = 12 - (12 - raw) * 1.9;
+  h = clamp(Math.floor(raw), 3, WORLD_HEIGHT - 12);
   if (heightCache.size > 40000) heightCache.clear();
   heightCache.set(key, h);
   return h;
@@ -1229,6 +1235,7 @@ export function createWorld(opts = {}) {
         data[idx(lx, h, lz)] = caveMouth(x, z, h, surf) ? 0 : surf; // 686
         for (let y = h + 1; y <= SEA_LEVEL; y++)
           data[idx(lx, y, lz)] = 16; // 148 sea/lake/river water
+        if (h < SEA_LEVEL && SEA_LEVEL > maxY) maxY = SEA_LEVEL; // 687 water top
         if (h >= 11 && h <= 13 && (surf === 1 || surf === 7) &&
             hash3(x, h + 1, z, 48) < 0.03 && !isTreeAt(x, z))
           for (let cy = h + 1; cy <= h + caneHeight(x, z) && cy < WORLD_HEIGHT; cy++)
@@ -2928,9 +2935,14 @@ export function createWorld(opts = {}) {
               // Gentle grass tint variation only, never dirt tile.
               const pv = patchAt(wx, wz, 855, 0.04, -500, 500); // 130 cached
               const gv = 0.94 + pv * 0.12; tr *= gv; tg *= 0.97 + pv * 0.08; tb *= gv;
+            } else if (b === 14 && y <= 11) {
+              // 687 seabed gravel: pale blue-grey, not a black trench
+              // wall (probe689 lookdown: patch edges near-black).
+              tr *= 1.18; tg *= 1.24; tb *= 1.38;
             } else if (b === 7 && face.kind === 'top') {
               // Shore gradient: wet dark sand at water level, pale dry above.
-              if (y <= 12) { tr *= 0.70; tg *= 0.66; tb *= 0.60; }
+              if (y <= 11) { tr *= 0.80; tg *= 0.86; tb *= 0.86; } // 687 seabed sand
+              else if (y === 12) { tr *= 0.70; tg *= 0.66; tb *= 0.60; }
               else if (y === 13) { tr *= 0.88; tg *= 0.85; tb *= 0.80; }
               else { const sv = 0.94 + patchAt(wx, wz, 857, 0.05, 600, -600) * 0.14; // 542 dry-sand patches break flat bands
                 tr *= 1.07 * sv; tg *= 1.05 * sv; tb *= 0.98 * sv; }
@@ -3038,7 +3050,12 @@ export function createWorld(opts = {}) {
         if (top < 0 || top >= WORLD_HEIGHT - 1) continue;
         const topBlock = data[(top * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
         if (topBlock !== 1 && topBlock !== 7 && topBlock !== 14) continue;
-        if (local(lx, top + 1, lz) !== 0) continue;
+        const aboveTop = local(lx, top + 1, lz);
+        // 687 seabed decor needs water above, land decor air above
+        // (probe689: above-seabed census was water only, no plants).
+        const submerged = aboveTop === 16 && top < 12 &&
+          (topBlock === 7 || topBlock === 14);
+        if (aboveTop !== 0 && !submerged) continue;
         const wx = x0 + lx, wz = z0 + lz;
         const h = hash3(wx, top, wz, 821);
         const ox = 0.25 + hash3(wx, top, wz, 823) * 0.5;
@@ -3049,7 +3066,43 @@ export function createWorld(opts = {}) {
         const flowerP = (meadow > 0.62 ? 0.14 : 0.035) *
           (wet ? 0.3 : 1); // 685 wetland: reeds, not meadow
         const tuftP = wet ? 0.20 : 0.11; // 685 denser wetland cover
-        if (topBlock === 7 && top <= 13 && h < 0.13) { // shore reeds
+        if (submerged && h < 0.20) { // 687 seagrass / kelp / shells
+          decorCount++;
+          const v = 0.85 + hash3(wx, top, wz, 867) * 0.35;
+          if (top <= 7 && meadow > 0.58 && h < 0.10) {
+            // kelp: segmented stalk rising toward the surface,
+            // never poking through it (top+segs <= 12).
+            const segs = Math.min(2 + Math.floor(hash3(wx, top, wz, 869) * 3),
+              11 - top);
+            for (let sg = 0; sg < segs; sg++) {
+              const sway = Math.sin(sg * 1.1 + hash3(wx, top, wz, 871) * 6) * 0.07 * sg;
+              const ww = 0.13 - sg * 0.015;
+              quad(lx + ox + sway, top + 1 + sg * 0.92, lz + oz, 1, 0, ww, 0.98, 7,
+                0.16 * v, 0.52 * v, 0.30 * v, 1.05);
+              quad(lx + ox + sway, top + 1 + sg * 0.92, lz + oz, 0, 1, ww, 0.98, 7,
+                0.16 * v, 0.52 * v, 0.30 * v, 1.05);
+            }
+          } else if (h < 0.16) { // seagrass tuft cluster
+            const stalks = [[0, 0, 0.62], [0.15, 0.09, 0.45], [-0.12, 0.13, 0.36]];
+            stalks.forEach(([sox, soz, sh], si) => {
+              const hh = sh * (0.85 + hash3(wx + si, top, wz, 873) * 0.35);
+              quad(lx + ox + sox, top + 1, lz + oz + soz, 1, 0, 0.075, hh, 7,
+                0.14 * v, 0.58 * v, 0.38 * v, 1.1);
+              quad(lx + ox + sox, top + 1, lz + oz + soz, 0, 1, 0.075, hh * 0.92, 7,
+                0.14 * v, 0.58 * v, 0.38 * v, 1.1);
+            });
+          } else { // shell cluster on the seabed
+            flatQuad(lx + ox, top + 1.03, lz + oz, 0.11, 13, 1.25 * v, 0.95 * v, 0.85 * v);
+            flatQuad(lx + 1 - ox, top + 1.02, lz + 1 - oz, 0.08, 13, 1.15 * v, 0.80 * v, 0.78 * v);
+          }
+        } else if (topBlock === 7 && top >= 12 && top <= 13 &&
+            h >= 0.13 && h < 0.18) { // 687 shells on shore sand
+          decorCount++;
+          const v = 0.9 + hash3(wx, top, wz, 875) * 0.3;
+          flatQuad(lx + ox, top + 1.03, lz + oz, 0.11, 13, 1.3 * v, 1.0 * v, 0.88 * v);
+          if (hash3(wx, top, wz, 877) > 0.45)
+            flatQuad(lx + 1 - ox, top + 1.02, lz + 1 - oz, 0.08, 13, 1.2 * v, 0.85 * v, 0.82 * v);
+        } else if (topBlock === 7 && top <= 13 && h < 0.13) { // shore reeds
           // 543 cluster of three sage stalks + brown cattail tip:
           // single saturated cross read as a neon green stick
           // lying on the sand (Azure 15:05).
@@ -3196,7 +3249,8 @@ export function createWorld(opts = {}) {
       }
       return n ? sum / n : own;
     };
-    const yCap = Math.min(WORLD_HEIGHT - 1, chunk.maxY ?? WORLD_HEIGHT - 1); // 560
+    const yCap = Math.min(WORLD_HEIGHT - 1, Math.max(chunk.maxY ?? 0,
+      srcId === 16 ? SEA_LEVEL : 0)); // 560, 687 sea surface always meshes
     for (let y = 0; y <= yCap; y++) for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
       const own = heightAt(lx, y, lz);
       if (own === null) continue;
