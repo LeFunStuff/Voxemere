@@ -709,6 +709,16 @@ export function terrainHeight(x, z) {
   // 9.2+-0.7 stays under sea level.
   raw += (fbm(x * 0.14 - 450, z * 0.14 + 450, 2, 101) - 0.5) * 1.4 *
     smooth(clamp((dist0 - 5) / 12, 0, 1));
+  // 691 spawn bowl (probe693: pad h16 ringed by h22-26 terraces
+  // within 20 blocks — a dirt crater, not a clearing). Cap the
+  // rise at ~0.3/block out of the pad, fading by 44 so the island
+  // ring and far hills keep their shape; low ground untouched.
+  const spawnD = dist0 + warp * 0.5;
+  if (spawnD < 44 && raw > 16) {
+    const cap = 16 + Math.max(0, spawnD - 7) * 0.30;
+    const k = 1 - smooth(clamp((spawnD - 28) / 16, 0, 1));
+    if (raw > cap) raw = lerp(raw, cap, k * 0.92);
+  }
   // 689 volcanic basin: flatten the field core toward pool level
   // (probe691 lava terraced down a slope; basin gate alone left
   // rim terraces with lava strips). Same field lavaPoolAt reads.
@@ -835,7 +845,15 @@ function lavaPoolAt(x, z, h) {
   return true;
 }
 function surfaceBlock(x, z, h) {
-  if (Math.hypot(x, z) < 14) return 1; // grass spawn clearing
+  if (Math.hypot(x, z) < 14) { // grass spawn clearing
+    // 691 worn dirt-path cross (probe693: featureless lawn, no
+    // landmark or way out of the bowl). Centre worn solid, edges
+    // ragged; path is the 242 block shovels make.
+    if (h >= 15 && Math.abs(x) <= 11 && Math.abs(z) <= 11 &&
+        (Math.abs(x) <= 1 || Math.abs(z) <= 1) &&
+        (x === 0 || z === 0 || hash2(x, z, 915) < 0.30)) return 242;
+    return 1;
+  }
   if (lavaPoolAt(x, z, h)) return 20; // lava pool surface
   // 541 stone rim around pools so lava sits in terrain, not on it
   // (689 rim test reads each neighbour at its own height)
@@ -967,7 +985,11 @@ function treeCandidate(cellX, cellZ) {
     const dry = dryAt(x, z);
     const taper = (1 - 0.75 * smooth(clamp((dry - 0.56) / 0.14, 0, 1))) *
       (1 + 0.25 * smooth(clamp((0.46 - dry) / 0.16, 0, 1)));
-    const density = clamp((0.26 + (forest - 0.5) * 1.9) * taper, 0.01, 0.72);
+    let density = clamp((0.26 + (forest - 0.5) * 1.9) * taper, 0.01, 0.72);
+    // 691 spawn ring trees (probe693: 0 trees within 14, 1 within
+    // 20 — bare lawn in a bowl). Trunks stay >=10 from spawn.
+    const spawnD = Math.hypot(x, z);
+    if (spawnD >= 11 && spawnD <= 19) density = 0.36; // framed, not closed
     if (hash2(cellX, cellZ, 703) < density)
       c = { x, z, prio: hash2(cellX, cellZ, 715) };
   }
@@ -1100,18 +1122,40 @@ function structureBlock(x, y, z) {
   const dx = x - st.sx, dz = z - st.sz, dy = y - st.baseY;
   const adx = Math.abs(dx), adz = Math.abs(dz);
   if (st.kind === 'well') {
-    if (adx > 2 || adz > 2 || dy < -1 || dy > 4) return -1;
+    // 691 grounded (probe693: base 1 below surrounding grass, ring
+    // and water buried, open slab ring read as a table). Cobble
+    // apron ring, terrain cleared above it, full slab roof with a
+    // pitched cap, glow hanging over the water.
+    if (adx > 3 || adz > 3 || dy < -1 || dy > 4) return -1;
     if (dy === -1) return 10;
-    if (dy === 0) return (adx === 2 || adz === 2) ? 10 : 16; // water centre
-    if (dy === 1) return (adx === 2 && adz === 2) ? 4 : -1;  // posts
-    if (dy === 2) return (adx === 2 && adz === 2) ? 4 : -1;
-    if (dy === 3) return (adx <= 2 && adz <= 2 && (adx === 2 || adz === 2)) ? 113 : -1;
+    if (dy === 0) {
+      if (adx === 3 || adz === 3)
+        return hash3(x, y, z, 921) < 0.3 ? 14 : 10; // apron
+      return (adx === 2 || adz === 2) ? 10 : 16; // ring / water
+    }
+    if (dy === 1 || dy === 2) {
+      if (adx === 2 && adz === 2) return 4; // posts
+      if (dy === 2 && dx === 0 && dz === 0) return 12; // hanging glow
+      return 0; // clear terrain burying the well
+    }
+    if (dy === 3) return adx <= 2 && adz <= 2 ? 113 : -1; // roof slab
+    if (dy === 4 && adx <= 2) // pitched cap: stairs to a ridge
+      return dz === 0 ? 115 : adz === 1 ? (dz > 0 ? 110 : 109) : -1;
     return -1;
   }
   if (st.kind === 'ruin') {
-    if (adx > 3 || adz > 3 || dy < -1 || dy > 4) return -1;
-    if (dy === -1) return 161;
-    if (dy === 0) return (adx === 3 || adz === 3) ? 161 : -1; // floor ring
+    // 691 floor + apron (probe693: interior floor was bare sand,
+    // walls rose straight out of unlevelled terrain).
+    if (adx > 4 || adz > 4 || dy < -1 || dy > 4) return -1;
+    if (dy === -1) return adx <= 3 && adz <= 3 ? 161 : -1;
+    if (dy === 0) {
+      if (adx === 4 || adz === 4) // broken apron ring
+        return hash3(x, y, z, 923) < 0.45 ? 14 : 10;
+      if (adx === 3 || adz === 3) return 161; // wall foot
+      const fh = hash3(x, y, z, 925); // worn stone floor
+      return fh < 0.22 ? 188 : fh < 0.45 ? 189 : 161;
+    }
+    if (adx === 4 || adz === 4) return dy === 1 ? 0 : -1; // clear apron
     const wall = adx === 3 || adz === 3;
     if (wall && dy <= 3) {
       if (dz === 3 && dx === 0 && dy <= 2) return 0; // doorway gap
@@ -1121,11 +1165,25 @@ function structureBlock(x, y, z) {
     }
     if (dx === 0 && dz === 0 && dy === 1) return 12; // glow heart
     if (dx === 2 && dz === -2 && dy === 1) return 100; // chest
+    if (dy === 1 && ((dx === -2 && dz === 0) || (dx === 1 && dz === 2) ||
+        (dx === -1 && dz === -2))) return 188; // fallen rubble
     if (adx <= 2 && adz <= 2 && dy >= 1) return 0; // cleared interior
     return -1;
   }
   // hut 7x5, door on +z
-  if (adx > 3 || adz > 2 || dy < -2 || dy > 5) return -1;
+  // 691 apron + pitched roof (probe693: flat plank ceiling with a
+  // floating ridge strip, no step or path at the door, terrain
+  // unlevelled against the walls).
+  if (adx > 4 || adz > 3 || dy < -2 || dy > 6) return -1;
+  if (adx === 4 || adz === 3) { // apron ring outside the walls
+    if (dy === -1) return 10; // foundation skirt
+    if (dy === 0)
+      return dz === 3 && adx <= 1 ? 242 // door path
+        : hash3(x, y, z, 927) < 0.4 ? 14 : 10;
+    if (dy === 1) return 0; // clear terrain against the walls
+    if (dy === 2 && dz === 3 && adx <= 1) return 0; // door headroom
+    return -1;
+  }
   if (dy === -2 || dy === -1) return (adx === 3 || adz === 2) ? 10 : -1;
   if (dy === 0) return 5; // plank floor
   if (dy >= 1 && dy <= 3) {
@@ -1136,6 +1194,7 @@ function structureBlock(x, y, z) {
       if (dy === 1 && dx === 2 && dz === 1) return 100;   // chest
       if (dy === 1 && dx === -2 && dz === 1) return 15;   // crafting table
       if (dy === 2 && dx === 0 && dz === -1) return 38;   // torch
+      if (dy === 3 && dz === 0) return 4; // 691 ceiling beam
       return 0;
     }
     if (dz === 2 && dx === 0 && dy <= 2) return 101; // 567 door: both halves same id (101 thin-z; was 101 bottom / 103 top = perpendicular halves, crossed planks)
@@ -1143,8 +1202,12 @@ function structureBlock(x, y, z) {
       return 8; // glass windows
     return (adx === 3 && adz === 2) ? 4 : 5; // log corners, plank walls
   }
-  if (dy === 4) return (adx === 3 || adz === 2) ? 113 : 5; // roof edge slab
-  if (dy === 5) return adz === 0 ? 115 : -1; // ridge
+  if (dy === 4) // eave stairs over a plank ceiling
+    return adz === 2 ? (dz > 0 ? 110 : 109) : 5;
+  if (dy === 5) // upper slope + gable infill at the ends
+    return adz === 1 ? (dz > 0 ? 110 : 109)
+      : dz === 0 && adx === 3 ? 5 : -1;
+  if (dy === 6) return dz === 0 ? 115 : -1; // ridge
   return -1;
 }
 
@@ -1455,7 +1518,7 @@ export function createWorld(opts = {}) {
             for (let z = st.sz - 4; z <= st.sz + 4; z++) {
               const lx = x - x0, lz = z - z0;
               if (lx < 0 || lx >= CHUNK_SIZE || lz < 0 || lz >= CHUNK_SIZE) continue;
-              for (let y = st.baseY - 2; y <= st.baseY + 5; y++) {
+              for (let y = st.baseY - 2; y <= st.baseY + 6; y++) { // 691 ridge
                 if (y < 1 || y >= WORLD_HEIGHT) continue;
                 const sb = structureBlock(x, y, z);
                 if (sb >= 0) { data[idx(lx, y, lz)] = sb;
@@ -3273,9 +3336,11 @@ export function createWorld(opts = {}) {
         const wetF = smooth(clamp((0.46 - decorDry) / 0.16, 0, 1));
         const dryF = smooth(clamp((decorDry - 0.52) / 0.16, 0, 1));
         const wet = wetF > 0.5;
+        const spawnMeadow = Math.hypot(wx, wz) < 15 ? 1 : 0; // 691
         const flowerP = (meadow > 0.62 ? 0.14 : 0.035) *
-          (1 - 0.7 * wetF) * (1 - 0.85 * dryF);
-        const tuftP = Math.max(0.035, 0.11 + 0.09 * wetF - 0.065 * dryF);
+          (1 - 0.7 * wetF) * (1 - 0.85 * dryF) * (1 + 2.4 * spawnMeadow);
+        const tuftP = Math.max(0.035,
+          0.11 + 0.09 * wetF - 0.065 * dryF + 0.15 * spawnMeadow);
         if (submerged && h < 0.20) { // 687 seagrass / kelp / shells
           decorCount++;
           const v = 0.85 + hash3(wx, top, wz, 867) * 0.35;
