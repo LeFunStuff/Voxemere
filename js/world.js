@@ -5928,6 +5928,44 @@ export function createWorld(opts = {}) {
   // goes first, the behind chunk last, ring order otherwise intact.
   const streamDir = new THREE.Vector3(0, 0, -1);
   let queueSortAt725 = 0;
+  // 731 traversal: the wanted circle was centred on the player's
+  // current chunk, so the ahead column only entered the queue
+  // when the player crossed into the next chunk — probe733b at
+  // true speeds (headless proxy) showed holes within 1 chunk
+  // ahead at sprint (2), fly (4) and sprint-fly (7), and the
+  // queue spent its budget on behind/side edge chunks first.
+  // Estimate travel velocity from position deltas (works for
+  // every movement mode, teleport-safe) and shift the wanted
+  // circle one chunk toward travel at speed, so the ahead
+  // column builds ~1.6s before it is needed. Unload stays
+  // centred on the player. Also: unload was a Chebyshev square
+  // (RD+1) around a circular wanted set, so diagonal traversal
+  // and governor RD sheds left 12-29 meshed chunks beyond the
+  // wanted circle drawn forever (probe733: 66 loaded vs 37
+  // wanted after an RD shed, 79k extra tris; probe733b diag:
+  // 52 vs 37). Unload is circular now, an RD shrink trims to
+  // the new wanted circle at once, and a settled player
+  // (queue empty, same chunk 6s) trims the hysteresis ring —
+  // boundary oscillation keeps its anti-churn ring while moving.
+  const streamVel731 = { x: 0, z: 0 };
+  let streamPrev731 = null, streamPrevAt731 = 0;
+  let streamOff731 = [0, 0], streamCentre731 = [0, 0];
+  let trimOnRefresh731 = false, lastChunkAt731 = 0, lastTrimAt731 = 0;
+  let trimmed731 = 0;
+  function unloadChunk731(k, c) {
+    if (meshJob && meshJob.chunk === c) meshJob = null;
+    if (_gbChunk === c) { _gbChunk = null; _gbCx = _gbCz = 1e9; }
+    if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); }
+    if (c.waterMesh) { scene && scene.remove(c.waterMesh); c.waterMesh.geometry.dispose(); }
+    if (c.lavaMesh) { scene && scene.remove(c.lavaMesh); c.lavaMesh.geometry.dispose(); }
+    chunks.delete(k); trimmed731++;
+  }
+  function streamOffset731() {
+    const sp = Math.hypot(streamVel731.x, streamVel731.z);
+    if (sp <= 5) return [0, 0];
+    const cl = (v) => Math.max(-1, Math.min(1, Math.round(v * 1.6 / CHUNK_SIZE)));
+    return [cl(streamVel731.x), cl(streamVel731.z)];
+  }
   function streamFacing725() { // computed once per sort, not per compare
     let fx = 0, fz = -1;
     if (opts.camera) { opts.camera.getWorldDirection(streamDir);
@@ -5945,25 +5983,33 @@ export function createWorld(opts = {}) {
   function refreshChunkQueue(pcx, pcz) {
     buildQueue.length = 0; queued.clear();
     const facing725 = streamFacing725();
+    // 731 wanted circle shifted toward travel (see above)
+    streamOff731 = streamOffset731();
+    const qcx = pcx + streamOff731[0], qcz = pcz + streamOff731[1];
+    streamCentre731 = [qcx, qcz];
     const wanted = [];
     for (let dx = -renderDistance; dx <= renderDistance; dx++) {
       for (let dz = -renderDistance; dz <= renderDistance; dz++) {
         if (dx * dx + dz * dz > (renderDistance + 0.5) ** 2) continue; // circular
-        const cx = pcx + dx, cz = pcz + dz;
+        const cx = qcx + dx, cz = qcz + dz;
         if (!chunks.has(chunkKey(cx, cz)))
           wanted.push([streamScore725(dx, dz, facing725), cx, cz]);
       }
     }
     wanted.sort((a, b) => a[0] - b[0]);
     for (const [, cx, cz] of wanted) { buildQueue.push([cx, cz]); queued.add(chunkKey(cx, cz)); }
-    // Unload far chunks (edits overlay + procedural gen make this lossless).
+    // Unload far chunks (edits overlay + procedural gen make this
+    // lossless). 731 circular hysteresis ring (RD+1.5) around the
+    // player — was a Chebyshev square that kept corner chunks
+    // ~1.4x farther than the wanted edge. After an RD shrink,
+    // trim straight to the new wanted circle: shedding distance
+    // while keeping the old ring drawn defeats the governor.
+    const unloadR2 = trimOnRefresh731
+      ? (renderDistance + 0.5) ** 2 : (renderDistance + 1.5) ** 2;
+    trimOnRefresh731 = false;
     for (const [k, c] of [...chunks]) {
-      if (Math.max(Math.abs(c.cx - pcx), Math.abs(c.cz - pcz)) > renderDistance + 1) {
-        if (meshJob && meshJob.chunk === c) meshJob = null; // 131
-        if (_gbChunk === c) { _gbChunk = null; _gbCx = _gbCz = 1e9; } // 138
-        if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); } if (c.waterMesh) { scene && scene.remove(c.waterMesh); c.waterMesh.geometry.dispose(); } if (c.lavaMesh) { scene && scene.remove(c.lavaMesh); c.lavaMesh.geometry.dispose(); }
-        chunks.delete(k);
-      }
+      const dx = c.cx - pcx, dz = c.cz - pcz;
+      if (dx * dx + dz * dz > unloadR2) unloadChunk731(k, c);
     }
   }
 
@@ -5971,9 +6017,35 @@ export function createWorld(opts = {}) {
     if (disposed) return;
     const p = playerPos();
     const pcx = Math.floor(p.x / CHUNK_SIZE), pcz = Math.floor(p.z / CHUNK_SIZE);
-    const pk = pcx + ',' + pcz;
+    // 731 travel-velocity estimate from position deltas;
+    // teleports (>32 blocks in a frame) reset it, never spike it
+    { const now731 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      if (streamPrev731 && now731 > streamPrevAt731) {
+        const dts = (now731 - streamPrevAt731) / 1000;
+        const ddx = p.x - streamPrev731.x, ddz = p.z - streamPrev731.z;
+        // implied speed >32 b/s is a jump (pearl/knockback/
+        // boundary teleport), not travel — probe733c edge
+        // oscillation flipped the lookahead offset every swing
+        if (dts > 0.001 && dts < 0.5 && Math.hypot(ddx, ddz) < 32 &&
+            Math.hypot(ddx, ddz) / dts <= 32) {
+          const k731 = 1 - Math.exp(-dts * 3);
+          streamVel731.x += (ddx / dts - streamVel731.x) * k731;
+          streamVel731.z += (ddz / dts - streamVel731.z) * k731;
+        } else if (Math.hypot(ddx, ddz) >= 32 ||
+            (dts > 0.001 && Math.hypot(ddx, ddz) / dts > 32)) {
+          streamVel731.x = 0; streamVel731.z = 0;
+        }
+      }
+      streamPrev731 = { x: p.x, z: p.z }; streamPrevAt731 = now731;
+    }
+    const off731 = streamOffset731();
+    const pk = pcx + ',' + pcz + ',' + off731[0] + ',' + off731[1];
     if (pk !== lastPlayerChunk) {
+      const chunkChanged731 = !lastPlayerChunk ||
+        lastPlayerChunk.split(',').slice(0, 2).join(',') !== pcx + ',' + pcz;
       lastPlayerChunk = pk;
+      if (chunkChanged731) lastChunkAt731 =
+        (typeof performance !== 'undefined' ? performance.now() : Date.now());
       refreshChunkQueue(pcx, pcz);
       ensureRegionsAround(pcx, pcz);
     } else if (regionRetryAt.size &&
@@ -5999,9 +6071,12 @@ export function createWorld(opts = {}) {
     const dirtyList = [];
     for (const c of chunks.values()) if (c.dirty) dirtyList.push(c);
     { const f725 = streamFacing725(); // 725 facing bias, as build queue
+      // 731 score from the lookahead centre so the prefetch
+      // column meshes before the behind edge it replaces
+      const qx731 = streamCentre731[0], qz731 = streamCentre731[1];
       dirtyList.sort((a, b) =>
-        (streamScore725(a.cx - pcx, a.cz - pcz, f725) + (a.mesh ? 0 : 0.5)) -
-        (streamScore725(b.cx - pcx, b.cz - pcz, f725) + (b.mesh ? 0 : 0.5))); }
+        (streamScore725(a.cx - qx731, a.cz - qz731, f725) + (a.mesh ? 0 : 0.5)) -
+        (streamScore725(b.cx - qx731, b.cz - qz731, f725) + (b.mesh ? 0 : 0.5))); }
     // 131 sliced meshing: drive one generator job per chunk inside
     // the budget (hole chunks get a bigger slice so terrain appears
     // fast; remeshes of visible chunks slice thin so edits never
@@ -6055,8 +6130,8 @@ export function createWorld(opts = {}) {
     // the same budget — it used to run whole and spike the frame
     // no matter how thin meshing sliced. At least one slice runs
     // when meshing left any budget, so streaming never stalls.
-    if (buildJob && (Math.abs(buildJob.cx - pcx) > renderDistance + 1 ||
-        Math.abs(buildJob.cz - pcz) > renderDistance + 1 ||
+    if (buildJob && (Math.abs(buildJob.cx - streamCentre731[0]) > renderDistance + 1 ||
+        Math.abs(buildJob.cz - streamCentre731[1]) > renderDistance + 1 ||
         chunks.has(chunkKey(buildJob.cx, buildJob.cz)))) {
       queued.delete(chunkKey(buildJob.cx, buildJob.cz));
       buildJob = null; // walked away / chunk appeared: abandon
@@ -6073,8 +6148,8 @@ export function createWorld(opts = {}) {
         t0 - queueSortAt725 > 1000) { queueSortAt725 = t0;
       const f725 = streamFacing725();
       buildQueue.sort((a, b) =>
-        streamScore725(a[0] - pcx, a[1] - pcz, f725) -
-        streamScore725(b[0] - pcx, b[1] - pcz, f725)); }
+        streamScore725(a[0] - streamCentre731[0], a[1] - streamCentre731[1], f725) -
+        streamScore725(b[0] - streamCentre731[0], b[1] - streamCentre731[1], f725)); }
     const buildStarved723 = buildStarve723 > 8;
     if (!buildJob && buildQueue.length &&
         (elapsed() <= budgetMs || buildStarved723)) {
@@ -6106,6 +6181,22 @@ export function createWorld(opts = {}) {
     if ((buildJob || buildQueue.length) && !buildStarved723 &&
         elapsed() > budgetMs + 2) buildStarve723++; // 723
     else if (!buildJob && !buildQueue.length) buildStarve723 = 0;
+    // 731 settled trim: queue drained, no jobs, same chunk for
+    // 6s — drop the hysteresis ring beyond the wanted circle
+    // (it exists for boundary oscillation while moving, not as
+    // permanent extra draw/tris once stopped; probe733b diag
+    // settle kept 15 beyond-wanted chunks / 47k tris forever).
+    { const now731 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      if (!buildQueue.length && !buildJob && !meshJob &&
+          now731 - lastChunkAt731 > 6000 && now731 - lastTrimAt731 > 1000) {
+        lastTrimAt731 = now731;
+        const keepR2 = (renderDistance + 0.5) ** 2;
+        for (const [k, c] of [...chunks]) {
+          const dx = c.cx - pcx, dz = c.cz - pcz;
+          if (dx * dx + dz * dz > keepR2) unloadChunk731(k, c);
+        }
+      }
+    }
     // 560 occlusion/direction gate: chunks outside the always
     // radius (2 chunks) and well behind the camera skip draw +
     // shadow entirely (frustum culling alone still walks them).
@@ -6261,6 +6352,7 @@ export function createWorld(opts = {}) {
     update, timeOfDay, setTimeOfDay, setAtlasUrl, setDaylightCycle, setWorldBorder,
     setRenderDistance: (r) => { const v = Math.max(1, Math.min(6, Math.floor(r) || 1));
       if (v === renderDistance) return renderDistance;
+      if (v < renderDistance) trimOnRefresh731 = true; // 731 shed trims ring
       renderDistance = v; lastPlayerChunk = null; return renderDistance; },
     loadedRadius, isReadyAtSpawn,
     flushEdits: () => flushDb(),
@@ -6277,6 +6369,9 @@ export function createWorld(opts = {}) {
       buildActive: Boolean(buildJob), // 167
       dirtyChunks: [...chunks.values()].filter((c) => c.dirty).length,
       culledChunks, // 560
+      stream731: { vx: Math.round(streamVel731.x * 10) / 10,
+        vz: Math.round(streamVel731.z * 10) / 10,
+        off: streamOff731, centre: streamCentre731, trimmed: trimmed731 },
       chunkTris: [...chunks.values()].reduce((a, c) => a +
         (c.mesh?.geometry?.index ? c.mesh.geometry.index.count / 3 : 0), 0),
     }),
