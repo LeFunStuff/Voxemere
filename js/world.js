@@ -5282,8 +5282,19 @@ export function createWorld(opts = {}) {
       }
     } catch (e) { console.info('[VoxWorld] sky extras unavailable:', e && e.message); }
   }
+  // 706 display-matched horizon colours: the shell dome shader
+  // outputs its horizon uniform raw, so the sky the player sees
+  // at the horizon is that uniform's linear components shown as
+  // pixels. These are those displayed values encoded back to
+  // linear (day horizon 0xd8f2ff, night 0x16283f, dusk blend),
+  // so background/fog render to the same pixel as the dome.
+  // The old values (night 0.13/0.18/0.36, sunset orange) were
+  // read as linear by setRGB and displayed far brighter —
+  // midnight fog was a glowing periwinkle disc, dusk a peach
+  // slab, both silhouetting the chunk edge (probe708).
   const SKY = {
-    day: [0.42, 0.72, 1.0], sunset: [0.98, 0.55, 0.30], night: [0.13, 0.18, 0.36],
+    day: [0.430, 0.770, 1.0], sunset: [0.106, 0.052, 0.046],
+    night: [0.001, 0.002, 0.004],
   };
   let daylightCycle = true, frozenTime = null, worldBorder = null;
   function timeOfDay() {
@@ -5359,7 +5370,11 @@ export function createWorld(opts = {}) {
     fluidUniforms.uGrey.value =
       (typeof window !== 'undefined' && window.__voxSkyGrey) || 0;
     if (scene && scene.fog) {
-      fluidUniforms.uFogColor.value.copy(scene.fog.color);
+      // 706 fluid shader outputs raw pixels: give it the
+      // displayed fog colour, not the linear scene fog value,
+      // or distant water fogs a gamma step darker than terrain.
+      fluidUniforms.uFogColor.value.copy(scene.fog.color)
+        .convertLinearToSRGB();
       fluidUniforms.uFogNear.value = scene.fog.near;
       fluidUniforms.uFogFar.value = scene.fog.far;
     }
