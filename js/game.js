@@ -503,10 +503,16 @@ function renderHearts() {
   // portrait and spilled over hunger/XP in landscape. Capped at
   // 10 icons with a count so amp-9 absorption stays one row.
   const absIcons = absFull + (absHalf ? 1 : 0);
-  heartsEl.textContent = (state.absorption > 0
+  // 702 (Crimson cover, probe704): a half heart was 💔, which at HUD
+  // size reads as a full heart; render a true left-half heart over
+  // the empty slot instead. Same for armour/hunger below.
+  const halfIcon = (fullI, emptyI) =>
+    '<span class="half-icon"><span class="half-empty">' + emptyI +
+    '</span><span class="half-full">' + fullI + '</span></span>';
+  heartsEl.innerHTML = (state.absorption > 0
       ? '💛'.repeat(absIcons > 10 ? 9 : absIcons) +
-        (absIcons > 10 ? '×' + absIcons : '') + '\n' : '') +
-    '❤️'.repeat(Math.max(0, full)) + (half ? '💔' : '') +
+        (absIcons > 10 ? '×' + absIcons : '') + '<br>' : '') +
+    '❤️'.repeat(Math.max(0, full)) + (half ? halfIcon('❤️', '🖤') : '') +
     '🖤'.repeat(Math.max(0, 10 - full - (half ? 1 : 0)));
   heartsEl.classList.toggle('has-abs', state.absorption > 0);
   heartsEl.style.display = (state.dead || state.creative) ? 'none' : 'block'; // 124 creative/spectator no hearts
@@ -515,7 +521,7 @@ function renderHearts() {
     const pts = armourPoints();
     const fullI = Math.floor(pts / 2), halfI = pts % 2 === 1;
     armourEl.innerHTML = '🛡️'.repeat(fullI) +
-      (halfI ? '<span style="display:inline-block;clip-path:inset(0 50% 0 0)">🛡️</span>' : '');
+      (halfI ? halfIcon('🛡️', '🛡️') : ''); // 702 true half, slot width kept
     armourEl.title = pts ? `Armour ${pts} (${pts * 4}% damage reduction)` : '';
     armourEl.style.display = (!state.dead && !state.creative && pts > 0) ? 'block' : 'none';
   }
@@ -525,8 +531,10 @@ function renderHunger() {
   if (!hungerEl) return;
   const full = Math.floor(state.hunger / 2), half = state.hunger % 2 === 1;
   // Minecraft: drumsticks mirror hearts on the right of the hotbar.
-  hungerEl.textContent = '🦴'.repeat(Math.max(0, 10 - full - (half ? 1 : 0))) +
-    (half ? '🍖' : '') + '🍗'.repeat(Math.max(0, full));
+  hungerEl.innerHTML = '🦴'.repeat(Math.max(0, 10 - full - (half ? 1 : 0))) +
+    (half ? '<span class="half-icon"><span class="half-empty">🦴</span>' +
+      '<span class="half-full">🍗</span></span>' : '') +
+    '🍗'.repeat(Math.max(0, full)); // 702 true half drumstick
   hungerEl.style.display = (state.dead || state.creative) ? 'none' : 'block';
 }
 export function hunger() { return state.hunger; }
@@ -1165,6 +1173,13 @@ function effectTick() {
 window.VoxEffects = {
   active: (n) => Boolean(activeEffect(n)),
   list: () => Object.keys(state.effects).filter((n) => activeEffect(n)),
+  // 702 (Crimson cover): amplifier + seconds left for HUD chips.
+  detail: () => Object.fromEntries(
+    Object.keys(state.effects).filter((n) => activeEffect(n))
+      .map((n) => { const e = state.effects[n]; return [n, {
+        amplifier: e.amplifier,
+        secsLeft: e.until === Infinity ? Infinity
+          : Math.max(0, Math.ceil((e.until - performance.now()) / 1000)) }]; })),
   speedMultiplier: () => { let m = 1; const s = activeEffect('speed'), sl = activeEffect('slowness');
     if (s) m *= 1 + 0.2 * (s.amplifier + 1);
     if (sl) m *= Math.max(0.1, 1 - 0.15 * (sl.amplifier + 1));
