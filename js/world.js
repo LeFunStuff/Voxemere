@@ -2027,6 +2027,46 @@ export function createWorld(opts = {}) {
     }
     const yTop = Math.min(chunk.maxY ?? WORLD_HEIGHT - 1, WORLD_HEIGHT - 1);
     yield; // 131 slice: glow/colTop setup done
+    // 724 perf follow-up (probe726 census + probe726b synth/walls):
+    // every special mesher branch (decor crops/cane, stations,
+    // redstone, glass, door/fence/torch, shape stairs/slabs) emitted
+    // every sub-box face unconditionally -- a buried bookshelf cost
+    // its full exposed triangles, a 3-thick bookshelf wall ~485
+    // tris/block, glass wall ~163, lamp wall ~170, and every station
+    // sitting on a floor or against a wall emitted its hidden
+    // boundary faces. Natural chunks carry no buried specials
+    // (census: 0 at spawn/forest/ocean/desert/hut), so this is
+    // player-build waste, culled exactly like generic faces: a
+    // sub-box face on the cell boundary facing an opaque neighbour
+    // is invisible and skipped, a sub-box entirely in the boundary
+    // slab facing one (book spines, furnace mouth, glass streaks)
+    // is skipped whole, and a fully buried special emits nothing.
+    // Inset faces keep emitting (the gap slot beside a chest is
+    // visible), exposed faces keep every detail box.
+    let hide724 = null; // hidden dir strings for the current special cell
+    const isSpecial724 = (b) => (b >= 95 && b <= 97) ||
+      (b >= 136 && b <= 141) || b === 200 || b === 152 || b === 208 ||
+      b === 8 || b === 155 || b === 156 || b === 36 || b === 99 ||
+      b === 100 || b === 197 || b === 198 || b === 211 || b === 212 ||
+      b === 207 || b === 147 || (b >= 216 && b <= 232) || b === 209 ||
+      b === 210 || b === 213 || b === 214 || b === 215 || b === 157 ||
+      b === 159 || b === 234 || !!BLOCKS[b].shape ||
+      (b >= 105 && b <= 108) || (b >= 101 && b <= 104) ||
+      (b >= 77 && b <= 79) || b === 76 || b === 38;
+    const faceHidden724 = (face, x0, y0, z0, x1, y1, z1) => {
+      if (!hide724 || !hide724.has(face.dir.join(','))) return false;
+      const d = face.dir;
+      if (d[0]) return d[0] > 0 ? x1 >= 0.98 : x0 <= 0.02;
+      if (d[1]) return d[1] > 0 ? y1 >= 0.98 : y0 <= 0.02;
+      return d[2] > 0 ? z1 >= 0.98 : z0 <= 0.02;
+    };
+    const boxBuried724 = (x0, y0, z0, x1, y1, z1) => !!hide724 && (
+      (hide724.has('-1,0,0') && x1 <= 0.02) ||
+      (hide724.has('1,0,0') && x0 >= 0.98) ||
+      (hide724.has('0,-1,0') && y1 <= 0.02) ||
+      (hide724.has('0,1,0') && y0 >= 0.98) ||
+      (hide724.has('0,0,-1') && z1 <= 0.02) ||
+      (hide724.has('0,0,1') && z0 >= 0.98));
     for (let y = 0; y <= yTop; y++) {
       if (y > 0) yield; // 723 slice per y-row (167 per 2: slice max still 31-62ms headless)
       for (let lz = 0; lz < CHUNK_SIZE; lz++) {
@@ -2034,6 +2074,19 @@ export function createWorld(opts = {}) {
           const idx = (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
           const b = data[idx];
           if (!b || BLOCKS[b].item || BLOCKS[b].liquid) continue; // items/fluids never cube-meshed (0.0.0.50: was b>=16, which made coal ore/furnace invisible)
+          hide724 = null; // 724: hidden dirs for special branches
+          if (isSpecial724(b)) {
+            hide724 = new Set();
+            for (const face of FACES) {
+              const n724 = local(lx + face.dir[0], y + face.dir[1],
+                lz + face.dir[2]);
+              if (n724 && BLOCKS[n724].opaque &&
+                  !(fancyLeaves && n724 === 6))
+                hide724.add(face.dir.join(','));
+            }
+            if (hide724.size === 6) continue; // fully buried: no tris
+            if (!hide724.size) hide724 = null;
+          }
           if ((b >= 95 && b <= 97) || (b >= 136 && b <= 141)) { // crops: crossed stalks (wheat/carrot/potato)
             const cropBase = b <= 97 ? 95 : b <= 138 ? 136 : 139;
             const stage = b - cropBase; // 0 young, 1 growing, 2 mature
@@ -2227,7 +2280,9 @@ export function createWorld(opts = {}) {
             // grid like Minecraft)
             const glassBox = (x0, y0, z0, x1, y1, z1, tr, tg, tb) => {
               const tCol = 14 % 4, tRow = Math.floor(14 / 4);
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2267,7 +2322,9 @@ export function createWorld(opts = {}) {
           if (b === 155) { // enchanting table: obsidian base, diamond corners, open book (original)
             const tableBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2299,7 +2356,9 @@ export function createWorld(opts = {}) {
           if (b === 156) { // bookshelf: plank frame + coloured book spines (original)
             const shelfBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2339,7 +2398,9 @@ export function createWorld(opts = {}) {
             // like the bookshelf the detail goes on all four sides)
             const furnBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2379,7 +2440,9 @@ export function createWorld(opts = {}) {
           if (b === 99) { // bed: plank frame, white mattress/pillow, red blanket
             const bedBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2409,7 +2472,9 @@ export function createWorld(opts = {}) {
           if (b === 100) { // chest: plank body, darker lid band, iron latch
             const chestBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2457,7 +2522,9 @@ export function createWorld(opts = {}) {
           if (b === 197) { // barrel: plank staves, dark hoops, inset top (original)
             const barrelBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2494,7 +2561,9 @@ export function createWorld(opts = {}) {
           if (b === 198) { // ender chest: obsidian body, purple lid band, glowing eye (original)
             const enderBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2673,7 +2742,9 @@ export function createWorld(opts = {}) {
             // unlit and bright when lit, like Minecraft)
             const lampBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2716,7 +2787,9 @@ export function createWorld(opts = {}) {
           if (b === 207) { // cartography table: plank body, parchment map top (original)
             const cartoBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2764,7 +2837,9 @@ export function createWorld(opts = {}) {
           if (b === 147) { // TNT: bright red body, white band, dark fuse cap (original)
             const tntBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2794,8 +2869,10 @@ export function createWorld(opts = {}) {
 
           if (b >= 216 && b <= 232) { // 143 piston / sticky / head / repeater
             const box = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2889,7 +2966,9 @@ export function createWorld(opts = {}) {
             // border groove, raised centre and corner screws)
             const rsBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2956,7 +3035,9 @@ export function createWorld(opts = {}) {
             // stone wheel, iron axle and crank handle)
             const stBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -3009,7 +3090,9 @@ export function createWorld(opts = {}) {
             // three arm ends like Minecraft's three-bottle brew)
             const brewBox = (x0, y0, z0, x1, y1, z1, tile, tr, tg, tb) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -3054,7 +3137,9 @@ export function createWorld(opts = {}) {
             const shapeTint = BLOCKS[b].shapeTint || [1.10, 0.92, 0.66];
             const tCol = shapeTile % 4, tRow = Math.floor(shapeTile / 4);
             for (const [sx0, sy0, sz0, sx1, sy1, sz1] of BLOCKS[b].shape) {
+              if (boxBuried724(sx0, sy0, sz0, sx1, sy1, sz1)) continue; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, sx0, sy0, sz0, sx1, sy1, sz1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -3082,7 +3167,9 @@ export function createWorld(opts = {}) {
           if (b >= 105 && b <= 108) { // oak trapdoor: 3/16 slab, frame + handle
             const tCol = 6 % 4, tRow = Math.floor(6 / 4); // planks tile
             const box = (x0, y0, z0, x1, y1, z1, tr, tg, tb) => {
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -3130,7 +3217,9 @@ export function createWorld(opts = {}) {
           if (b >= 101 && b <= 104) { // oak door: thin slab, panels + handle
             const tCol = 6 % 4, tRow = Math.floor(6 / 4); // planks tile
             const box = (x0, y0, z0, x1, y1, z1, tr, tg, tb) => {
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -3190,7 +3279,9 @@ export function createWorld(opts = {}) {
             };
             const tCol = 6 % 4, tRow = Math.floor(6 / 4); // planks tile
             const box = (x0, y0, z0, x1, y1, z1, tr = 1.08, tg = 0.94, tb = 0.74) => {
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -3302,8 +3393,10 @@ export function createWorld(opts = {}) {
             // tile-13 quads at up to 2.48 colour — a blown-out white card
             // close up, probe575 portrait+landscape, no stick or flame shape)
             const box = (tile, x0, y0, z0, x1, y1, z1, tr, tg, tb, flat = false) => {
+              if (boxBuried724(x0, y0, z0, x1, y1, z1)) return; // 724
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
               for (const face of FACES) {
+                if (faceHidden724(face, x0, y0, z0, x1, y1, z1)) continue; // 724
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -4051,6 +4144,29 @@ export function createWorld(opts = {}) {
     for (let y = 0; y <= yCap; y++) for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
       const own = heightAt(lx, y, lz);
       if (own === null) continue;
+      // 724: enclosed fluid cell (every neighbour wet or opaque,
+      // no waterfall seal to emit) produces zero faces -- skip the
+      // flow/corner/light work below. Probe726 census: 79% of ocean
+      // water cells and ~all underground lava cells are enclosed.
+      {
+        let enclosed724 = true;
+        for (const face of FACES) {
+          const nx = lx + face.dir[0], ny = y + face.dir[1],
+            nz = lz + face.dir[2];
+          if (wet(nx, ny, nz)) {
+            if (face.dir[1] === 0 && own >= 1 &&
+                (heightAt(nx, ny, nz) ?? 1) < 1) {
+              enclosed724 = false; break; // seal quad needed
+            }
+          } else {
+            const n = at(nx, ny, nz);
+            if (!(n && BLOCKS[n] && BLOCKS[n].opaque)) {
+              enclosed724 = false; break;
+            }
+          }
+        }
+        if (enclosed724) continue;
+      }
       // 708 flow vector from the level gradient (same rule as
       // flowAt: open air pulls, a solid bank doesn't), falling flag
       // for stream cells with nothing solid under them.
