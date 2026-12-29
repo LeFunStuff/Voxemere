@@ -5106,23 +5106,35 @@ export function createWorld(opts = {}) {
       stars.frustumCulled = false;
       scene.add(stars);
       if (typeof document !== 'undefined') {
-        const disc = (inner, outer) => {
+        // 694: sun/moon were tiny washed squares (28/64 of a 36/22
+        // sprite at 165) lost inside the dome glow. Bigger discs,
+        // warm sun core, cratered moon with a shaded limb.
+        const disc = (inner, outer, paint) => {
           const cv = document.createElement('canvas'); cv.width = cv.height = 64;
           const ctx = cv.getContext('2d');
-          const grad = ctx.createRadialGradient(32, 32, 4, 32, 32, 32);
+          const grad = ctx.createRadialGradient(32, 32, 10, 32, 32, 32);
           grad.addColorStop(0, outer); grad.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = grad; ctx.fillRect(0, 0, 64, 64);
-          ctx.fillStyle = inner; ctx.fillRect(18, 18, 28, 28); // square sun/moon
+          ctx.fillStyle = inner; ctx.fillRect(13, 13, 38, 38); // square sun/moon
+          if (paint) paint(ctx);
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({
             map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, fog: false,
           }));
-          sp.scale.set(36, 36, 1);
+          sp.renderOrder = 1; // 694 under clouds (2), over dome/stars
           scene.add(sp);
           return sp;
         };
-        sunSprite = disc('rgba(255,244,200,1)', 'rgba(255,190,80,0.55)');
-        moonSprite = disc('rgba(232,240,255,1)', 'rgba(160,180,255,0.35)');
-        moonSprite.scale.set(22, 22, 1);
+        sunSprite = disc('rgba(255,236,170,1)', 'rgba(255,180,70,0.50)', ctx => {
+          ctx.fillStyle = 'rgba(255,250,220,1)'; ctx.fillRect(19, 19, 26, 26);
+        });
+        sunSprite.scale.set(48, 48, 1);
+        moonSprite = disc('rgba(226,234,248,1)', 'rgba(150,175,255,0.30)', ctx => {
+          ctx.fillStyle = 'rgba(178,192,216,1)';
+          for (const [x, y, s] of [[20,20,7],[36,17,5],[27,34,8],[42,36,6],[18,42,5]])
+            ctx.fillRect(x, y, s, s); // craters
+          ctx.fillStyle = 'rgba(140,158,190,0.55)'; ctx.fillRect(45, 13, 6, 38); // limb
+        });
+        moonSprite.scale.set(32, 32, 1);
       }
     } catch (e) { console.info('[VoxWorld] sky extras unavailable:', e && e.message); }
   }
@@ -5215,15 +5227,19 @@ export function createWorld(opts = {}) {
       stars.material.opacity = clamp((-elev - 0.05) / 0.4, 0, 1) * 0.9 * (1 - grey);
       stars.visible = stars.material.opacity > 0.01;
     }
+    const skyGrey = (typeof window !== 'undefined' && window.__voxSkyGrey) || 0;
     if (sunSprite) {
       sunSprite.position.set(p.x + sunDir.x * 165, p.y + sunDir.y * 165, p.z + sunDir.z * 165);
-      sunSprite.visible = elev > -0.12 &&
-        !((typeof window !== 'undefined' && window.__voxSkyGrey) > 0.3); // 138
+      sunSprite.visible = elev > -0.12 && !(skyGrey > 0.3); // 138
+      // 694 fade + redden into the horizon instead of popping out
+      sunSprite.material.opacity = clamp((elev + 0.12) / 0.22, 0, 1);
+      const low = clamp(1 - Math.max(elev, 0) / 0.35, 0, 1);
+      sunSprite.material.color.setRGB(1, lerp(1, 0.55, low), lerp(1, 0.30, low));
     }
     if (moonSprite) {
       moonSprite.position.set(p.x - sunDir.x * 165, p.y - sunDir.y * 165, p.z - sunDir.z * 165);
-      moonSprite.visible = elev < 0.12 &&
-        !((typeof window !== 'undefined' && window.__voxSkyGrey) > 0.3); // 138
+      moonSprite.visible = elev < 0.12 && !(skyGrey > 0.3); // 138
+      moonSprite.material.opacity = clamp((0.12 - elev) / 0.22, 0, 1); // 694
     }
     return t;
   }
