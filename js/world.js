@@ -709,6 +709,13 @@ export function terrainHeight(x, z) {
   // 9.2+-0.7 stays under sea level.
   raw += (fbm(x * 0.14 - 450, z * 0.14 + 450, 2, 101) - 0.5) * 1.4 *
     smooth(clamp((dist0 - 5) / 12, 0, 1));
+  // 689 volcanic basin: flatten the field core toward pool level
+  // (probe691 lava terraced down a slope; basin gate alone left
+  // rim terraces with lava strips). Same field lavaPoolAt reads.
+  const volc = fbm(x * 0.03 + 1200, z * 0.03 - 1200, 2, 73);
+  if (volc > 0.80 && dist0 > 30 && raw > 12.4 && raw < 17.5)
+    raw = lerp(raw, 14.15,
+      smooth(clamp((volc - 0.80) / 0.09, 0, 1)) * 0.94);
   // 687 ocean depth (probe689: max depth 4 in 72,812 water cols,
   // 398 of them, the rest 1-3 — no deep sea anywhere). Stretch
   // only below sea level: shore contour unchanged, river/lake
@@ -728,23 +735,94 @@ function biomeAt(x, z) {
   if (dry < 0.38) return 'wetland';
   return 'plains';
 }
+// 689 steepness of a column (probe691: surface ignored slope, so
+// cliff tops were grass/sand and faces were dirt/sand walls).
+function slopeAt(x, z, h) {
+  let s = 0;
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
+    s = Math.max(s, Math.abs(h - terrainHeight(x + dx, z + dz)));
+  return s;
+}
+// 689 cliff waterfalls (probe691: 2 elevated-water cols in the
+// census, both wells — no fall existed). Rare spring on a wet
+// cliff top, water lip at the surface, fall down the low
+// neighbour to a splash pool. Gen water is static like the sea
+// (not a registered source), so no flow-sim cost.
+const springCache = new Map(), fallCache = new Map();
+function waterfallSpring(x, z) {
+  const key = x + ',' + z;
+  let r = springCache.get(key);
+  if (r !== undefined) return r;
+  r = null;
+  const h = terrainHeight(x, z);
+  if (h >= 20 && h <= 43 && Math.hypot(x, z) >= 35 &&
+      hash2(x, z, 893) < 0.035 && biomeAt(x, z) !== 'desert') {
+    let drop = 0, dir = null, bottom = 0;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nh = terrainHeight(x + dx, z + dz);
+      if (h - nh > drop) { drop = h - nh; dir = [dx, dz]; bottom = nh; }
+    }
+    if (drop >= 4 && bottom >= 12 && !structureNear(x, z, 9))
+      r = { x, z, h, dir, drop, bottom };
+  }
+  if (springCache.size > 12000) springCache.clear();
+  springCache.set(key, r);
+  return r;
+}
+function waterfallFall(x, z) { // fall column receiving a spring
+  const key = x + ',' + z;
+  let r = fallCache.get(key);
+  if (r !== undefined) return r;
+  r = null;
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const sp = waterfallSpring(x + dx, z + dz);
+    if (sp && sp.x + sp.dir[0] === x && sp.z + sp.dir[1] === z) {
+      r = { top: sp.h, bottom: terrainHeight(x, z), spring: sp };
+      break;
+    }
+  }
+  if (fallCache.size > 12000) fallCache.clear();
+  fallCache.set(key, r);
+  return r;
+}
 // 148 volcanic fields: surface lava pools in low hot areas.
 function lavaPoolAt(x, z, h) {
   if (h > 16 || h < 13 || Math.hypot(x, z) < 30) return false; // 541 land only, not seabed
-  return fbm(x * 0.03 + 1200, z * 0.03 - 1200, 2, 73) > 0.84; // 541 smaller pools, less blob
+  if (fbm(x * 0.03 + 1200, z * 0.03 - 1200, 2, 73) <= 0.84) return false; // 541 smaller pools, less blob
+  // 689 a pool sits in a basin (probe691: the near pool terraced
+  // down a slope to the shore like orange stairs, every column
+  // painting lava at its own height). No neighbour may be lower
+  // than the lava surface, so only flat/basin cores stay lava
+  // and the slope around them is stone rim and land again.
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
+    if (terrainHeight(x + dx, z + dz) < h) return false;
+  return true;
 }
 function surfaceBlock(x, z, h) {
   if (Math.hypot(x, z) < 14) return 1; // grass spawn clearing
   if (lavaPoolAt(x, z, h)) return 20; // lava pool surface
   // 541 stone rim around pools so lava sits in terrain, not on it
-  if (lavaPoolAt(x + 1, z, h) || lavaPoolAt(x - 1, z, h) ||
-      lavaPoolAt(x, z + 1, h) || lavaPoolAt(x, z - 1, h)) return 3;
+  // (689 rim test reads each neighbour at its own height)
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
+    if (lavaPoolAt(x + dx, z + dz, terrainHeight(x + dx, z + dz))) return 3;
+  if (waterfallSpring(x, z)) return 16; // 689 spring lip
+  if (waterfallFall(x, z)) return 16; // 689 splash pool
   if (h < SEA_LEVEL) // seabed: sand with gravel patches
     return fbm(x * 0.08 + 500, z * 0.08 - 500, 2, 37) > 0.68 ? 14 : 7;
   if (h <= 13) return 7;  // sand shores
-  if (h >= 52) return hash3(x, h, z, 39) < 0.45 ? 3 : 13; // 522 rocky peaks
-  if (h >= 44) return 13; // 522 snow line (was washing lowlands white)
-  if (biomeAt(x, z) === 'desert') return 7; // desert sand (no trees: grass only)
+  const slope = slopeAt(x, z, h); // 689 rock where land is steep
+  const scree = fbm(x * 0.07 - 900, z * 0.07 + 900, 2, 897);
+  if (h >= 52) // rocky peaks in patches, not a checkerboard
+    return slope >= 3 || scree > 0.54 ? 3 : 13;
+  if (h >= 44) // snow line; only the steepest faces shed to rock
+    return slope >= 4 || (slope === 3 && scree > 0.52) ? 3 : 13;
+  if (slope >= 3) return scree > 0.55 ? 14 : 3; // cliff top rock/scree
+  if (h >= 40 && slope <= 1 && scree < 0.38) return 13; // snow hollows
+  if (h >= 36 && slope >= 2) return scree > 0.60 ? 14 : 3; // high rock
+  if (biomeAt(x, z) === 'desert') {
+    if (h >= 28) return scree > 0.52 ? 14 : 3; // dry highland rock
+    return 7; // desert sand (no trees: grass only)
+  }
   if (fbm(x * 0.06 + 500, z * 0.06 - 500, 2, 37) > 0.74) return 14; // gravel patches
   return 1; // grass
 }
@@ -792,8 +870,11 @@ function undergroundBlock(x, y, z, h, surf) {
   // every snow block read as a dirt mountain with white icing).
   if (y >= h - 4 && caveMouth(x, z, h, surf)) return 0; // 686 shaft
   if (y >= h - 3) {
-    return surf === 7 ? 7
-      : surf === 13 ? (y >= h - 1 ? 13 : 3) : 2; // dirt under grass
+    if (surf === 13) return y >= h - 1 ? 13 : 3; // snow over stone
+    if (surf === 3 || surf === 20 || surf === 16) return 3; // 689 rock/pool bed
+    if (surf === 14) return y >= h - 2 ? 14 : 3; // scree over stone
+    if (surf === 7) return h >= 20 && y <= h - 2 ? 3 : 7; // sand over rock high up
+    return 2; // dirt under grass
   }
   if (y >= 3 && y <= h - 5 && Math.hypot(x, z) > 10 && caveAt(x, y, z)) {
     // 686 cave-floor pools (probe688: zero underground water, lava
@@ -1050,6 +1131,8 @@ function genBlock(x, y, z) {
       [1, 7].includes(surfaceBlock(x, z, h)) &&
       hash3(x, h + 1, z, 48) < 0.03 && !isTreeAt(x, z)) return 152;
   if (y <= SEA_LEVEL) return 16; // 148 real sea/lake/river water
+  const fall = waterfallFall(x, z); // 689 fall column
+  if (fall && y <= fall.top) return 16;
   // Above ground: this column's trunk, then neighbours' leaves.
   if (isTreeAt(x, z) && y <= h + trunkHeight(x, z)) return 4;
   for (let dx = -2; dx <= 2; dx++) {
@@ -1282,6 +1365,12 @@ export function createWorld(opts = {}) {
             hash3(x, h + 1, z, 48) < 0.03 && !isTreeAt(x, z))
           for (let cy = h + 1; cy <= h + caneHeight(x, z) && cy < WORLD_HEIGHT; cy++)
             data[idx(lx, cy, lz)] = 152; // 543 cane stack (genBlock agrees)
+        const fall = waterfallFall(x, z); // 689 fall column
+        if (fall) {
+          for (let y = h + 1; y <= fall.top && y < WORLD_HEIGHT; y++)
+            data[idx(lx, y, lz)] = 16;
+          if (fall.top > maxY) maxY = fall.top;
+        }
         if (h > maxY) maxY = h;
       }
     }
@@ -1380,6 +1469,8 @@ export function createWorld(opts = {}) {
     }
     const h = terrainHeight(x, z);
     let gen = { id: surfaceBlock(x, z, h), y: h };
+    const fallTop = waterfallFall(x, z); // 689
+    if (fallTop) gen = { id: 16, y: fallTop.top };
     if (isTreeAt(x, z)) {
       // Own canopy top (0.0.0.114 audit): distant trees sampled brown
       // log while loaded ones sampled green leaf — check the leaf
@@ -2967,7 +3058,16 @@ export function createWorld(opts = {}) {
               else { tr *= 1.5; tg *= 0.2; tb *= 0.16; } // 566 deep red, not pink
             } else if (b === 3 || b === 10 || b === 11) {
               const v = 0.92 + hash3(wx, y, wz, 817) * 0.14; tr *= v; tg *= v; tb *= v * 1.02;
-              if (b === 3 && face.kind === 'side' && y % 5 === 0) { tr *= 0.86; tg *= 0.86; tb *= 0.90; } // cliff strata
+              if (b === 3 && y >= 14) { // 689 sunlit cliff rock
+                const patch = patchAt(wx, wz, 899, 0.05, 700, -700);
+                const lift = 1.14 + patch * 0.22;
+                tr *= lift; tg *= lift; tb *= lift * 0.98;
+                if (biomeOf(wx, wz) === 'desert') { // warm sandstone rock
+                  tr *= 1.22; tg *= 1.05; tb *= 0.80; }
+                if (face.kind === 'side' && y % 4 === 0) {
+                  tr *= 0.88; tg *= 0.88; tb *= 0.92; } // strata band
+                if (face.kind === 'top') { tr *= 1.06; tg *= 1.06; tb *= 1.04; }
+              }
               if (b === 3 && y <= 6) { const dk = 0.60 + y * 0.055; // 686 deep stone
                 tr *= dk; tg *= dk; tb *= dk * 1.08; }
             }
@@ -5228,6 +5328,7 @@ export function createWorld(opts = {}) {
     lavaSources.clear(); lavaFlowing.clear(); fluidDirty();
     heightCache.clear();
     treeCandCache.clear(); treeKindCache.clear(); // 688 seed-keyed
+    springCache.clear(); fallCache.clear(); // 689 seed-keyed
     for (const c of chunks.values()) {
       if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); }
       if (c.waterMesh) { scene && scene.remove(c.waterMesh); c.waterMesh.geometry.dispose(); }
@@ -5270,6 +5371,7 @@ export function createWorld(opts = {}) {
       const surf = lavaPoolAt(x, z, h) ? 20 // 541 distant lava no longer pops in
         : h < SEA_LEVEL ? 7 : h <= 13 ? 7 : h >= 52 ? 130
         : h >= 44 ? 13
+        : biome === 'desert' && h >= 28 ? 14 // 689 dry highland rock
         : biome === 'desert' ? 7 // 542 distant desert is sand (was olive grass)
         : 1;
       return { h, surf, biome }; },
