@@ -5379,6 +5379,12 @@ export function createWorld(opts = {}) {
       fluidUniforms.uFogFar.value = scene.fog.far;
     }
     if (waterMaterial) waterMaterial.opacity = 0.68;
+    // 707 wet ground: shell soak amount darkens/saturates terrain
+    // (chunk material only; held items/mobs keep their own grade).
+    if (material) { const wet707 =
+        (typeof window !== 'undefined' && window.__voxWet) || 0;
+      material.color.setRGB(1 - wet707 * 0.20, 1 - wet707 * 0.16,
+        1 - wet707 * 0.07); }
     if (lavaMaterial) lavaMaterial.emissiveIntensity = 1.5 + Math.sin(Date.now()/300)*0.35;
     const uw695 = typeof window !== 'undefined' && window.__voxUnderwater;
     if (stars) {
@@ -5392,16 +5398,20 @@ export function createWorld(opts = {}) {
     const skyGrey = (typeof window !== 'undefined' && window.__voxSkyGrey) || 0;
     if (sunSprite) {
       sunSprite.position.set(p.x + sunDir.x * 165, p.y + sunDir.y * 165, p.z + sunDir.z * 165);
-      sunSprite.visible = elev > -0.12 && !(skyGrey > 0.3) && !uw695; // 138/695
-      // 694 fade + redden into the horizon instead of popping out
-      sunSprite.material.opacity = clamp((elev + 0.12) / 0.22, 0, 1);
+      // 707 fade through overcast instead of hard-hiding at
+      // skyGrey>0.3 (probe709: opacity stayed 1 while visible
+      // flipped in one frame mid-transition, both start and stop).
+      sunSprite.material.opacity = clamp((elev + 0.12) / 0.22, 0, 1) *
+        clamp(1 - skyGrey / 0.55, 0, 1);
+      sunSprite.visible = elev > -0.12 && sunSprite.material.opacity > 0.01 && !uw695;
       const low = clamp(1 - Math.max(elev, 0) / 0.35, 0, 1);
       sunSprite.material.color.setRGB(1, lerp(1, 0.55, low), lerp(1, 0.30, low));
     }
     if (moonSprite) {
       moonSprite.position.set(p.x - sunDir.x * 165, p.y - sunDir.y * 165, p.z - sunDir.z * 165);
-      moonSprite.visible = elev < 0.12 && !(skyGrey > 0.3) && !uw695; // 138/695
-      moonSprite.material.opacity = clamp((0.12 - elev) / 0.22, 0, 1); // 694
+      moonSprite.material.opacity = clamp((0.12 - elev) / 0.22, 0, 1) *
+        clamp(1 - skyGrey / 0.55, 0, 1); // 694/707 grey fade, no pop
+      moonSprite.visible = elev < 0.12 && moonSprite.material.opacity > 0.01 && !uw695;
     }
     return t;
   }
