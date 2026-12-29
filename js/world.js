@@ -1957,6 +1957,7 @@ export function createWorld(opts = {}) {
     // the same fbm patch value for every face of a column.
     const colNoise = new Map();
     const colDry = new Map(); // 690 dryness tint, per column
+    const farmWetCache = new Map(); // 710 farmland hydration, per cell
     const dryOf = (wx, wz) => {
       const k = wx + ',' + wz;
       let v = colDry.get(k);
@@ -1999,36 +2000,53 @@ export function createWorld(opts = {}) {
             const cropBase = b <= 97 ? 95 : b <= 138 ? 136 : 139;
             const stage = b - cropBase; // 0 young, 1 growing, 2 mature
             const hgt = (cropBase === 95 ? [0.34, 0.62, 0.92] : cropBase === 136 ? [0.28, 0.46, 0.64] : [0.30, 0.55, 0.80])[stage];
-            const wid = [0.16, 0.22, 0.28][stage];
-            const tint = (cropBase === 136 // carrots: green tops, orange showing when mature
-              ? [[0.70, 1.45, 0.55], [1.10, 1.45, 0.50], [1.85, 1.05, 0.42]]
-              : cropBase === 139 // potatoes: leafy green, yellowing when mature
-              ? [[0.65, 1.40, 0.55], [0.85, 1.45, 0.52], [1.35, 1.25, 0.55]]
-              : [[0.70, 1.45, 0.55], [1.35, 1.55, 0.50], [1.25, 1.05, 0.50]])[stage];
-            const cropTile = stage === 2 && cropBase !== 139 ? 13 : 7; // mature wheat/carrot: warm tile; else leaves
+            const wid = [0.14, 0.18, 0.21][stage];
+            // 710: probe712 mature carrot field was indistinguishable
+            // from wheat (same warm tile, whole stalk orange) and
+            // mature wheat was pale-cream fins by day, glowing orange
+            // at midnight; young crops were neon lime. Vertex gradient
+            // base->top now: carrot tops stay green with orange only
+            // at the base, wheat heads golden over straw, potato
+            // yellows at the tips, all toned down for night.
+            const tintPair = (cropBase === 136
+              ? [[[0.34,0.72,0.30],[0.48,1.02,0.38]], [[0.36,0.74,0.30],[0.58,1.04,0.36]],
+                 [[1.45,0.72,0.28],[0.52,1.00,0.38]]]
+              : cropBase === 139
+              ? [[[0.32,0.70,0.30],[0.46,0.98,0.38]], [[0.36,0.72,0.30],[0.54,0.98,0.36]],
+                 [[0.42,0.66,0.30],[0.82,0.92,0.42]]]
+              : [[[0.34,0.72,0.30],[0.50,1.02,0.38]], [[0.48,0.78,0.30],[0.78,0.98,0.36]],
+                 [[0.58,0.52,0.26],[1.02,0.80,0.34]]])[stage];
+            const cropTile = stage === 2 && cropBase === 95 ? 13 : 7; // mature wheat warm tile; carrot/potato leafy
             // 650: three offset narrow crossed stalks -- one wide
             // crossed slab read as a solid golden/green block.
-            for (const [sox, soz] of [[0, 0], [-0.24, 0.18], [0.24, -0.18]])
+            // 710: per-stalk height jitter so a field is not a row
+            // of identical fins.
+            let stalkI = 0;
+            for (const [sox, soz] of [[0, 0], [-0.24, 0.18], [0.24, -0.18]]) { stalkI++;
+              const sh = hgt * (0.82 + hash3(x0 + lx, y, z0 + lz, 853 + stalkI) * 0.30);
             for (const [dx, dz] of [[1, 0], [0, 1]]) {
               if (vCount + 4 > cap) grow();
               const ndx = vCount, tCol = cropTile % 4, tRow = Math.floor(cropTile / 4);
               const sw = wid * 0.55;
               const cs = [[sox - dx * sw, 0, soz - dz * sw, 0, 0], [sox + dx * sw, 0, soz + dz * sw, 1, 0],
-                          [sox + dx * sw, hgt, soz + dz * sw, 1, 1], [sox - dx * sw, hgt, soz - dz * sw, 0, 1]];
+                          [sox + dx * sw, sh, soz + dz * sw, 1, 1], [sox - dx * sw, sh, soz - dz * sw, 0, 1]];
               for (const c of cs) {
                 const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
                 positions[vi] = lx + 0.5 + c[0]; positions[vi + 1] = y + c[1]; positions[vi + 2] = lz + 0.5 + c[2];
                 normals[vi] = 0; normals[vi + 1] = 1; normals[vi + 2] = 0;
                 uvs[ui] = (tCol + inset + c[3] * (1 - 2 * inset)) / 4;
                 uvs[ui + 1] = 1 - (tRow + 1 - (inset + c[4] * (1 - 2 * inset))) / 5;
-                colours[vi] = tint[0]; colours[vi + 1] = tint[1]; colours[vi + 2] = tint[2];
+                const tg2 = c[4]; // 710 base->top gradient
+                colours[vi] = tintPair[0][0] + (tintPair[1][0] - tintPair[0][0]) * tg2;
+                colours[vi + 1] = tintPair[0][1] + (tintPair[1][1] - tintPair[0][1]) * tg2;
+                colours[vi + 2] = tintPair[0][2] + (tintPair[1][2] - tintPair[0][2]) * tg2;
                 vCount++;
               }
               indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
               indices[iCount++] = ndx; indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 3;
               indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx;
               indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2; indices[iCount++] = ndx;
-            }
+            } }
             continue;
           }
           if (b === 200) { // 142 redstone wire: flat dust, arms to neighbours
@@ -3318,8 +3336,23 @@ export function createWorld(opts = {}) {
               tr *= 0.90; tg *= 0.97; tb *= 1.12;
             } else if (b === 7 && y >= 14) { // 698 dry sand warm gold; shore/seabed grades below keep theirs
               tr *= 1.10; tg *= 0.96; tb *= 0.74;
-            } else if (b === 86) { // farmland: dirt darkened to moist tilled soil
-              tr *= 0.52; tg *= 0.40; tb *= 0.32;
+            } else if (b === 86) { // farmland: wet dark, dry dusty
+              // 710: probe712 wet (water-adjacent, hydrated) and dry
+              // farmland were pixel-identical dark brown, so a player
+              // could not tell a hydrated field from a thirsty one.
+              // Same hydration rule as farmHydrated (water within 4,
+              // same level or one above), cached per cell per mesh.
+              const fk = lx + ',' + y + ',' + lz;
+              let wetFarm = farmWetCache.get(fk);
+              if (wetFarm === undefined) { wetFarm = false;
+                for (let fdx = -4; fdx <= 4 && !wetFarm; fdx++)
+                for (let fdz = -4; fdz <= 4; fdz++) {
+                  const wb = local(lx + fdx, y, lz + fdz);
+                  const wb2 = local(lx + fdx, y + 1, lz + fdz);
+                  if (wb === 16 || wb === 17 || wb2 === 16 || wb2 === 17) { wetFarm = true; break; } }
+                farmWetCache.set(fk, wetFarm); }
+              if (wetFarm) { tr *= 0.50; tg *= 0.38; tb *= 0.30; }
+              else { tr *= 0.92; tg *= 0.74; tb *= 0.55; }
             } else if (b === 241) { // 664 stripped log: bark tile bleached pale-smooth
               if (face.kind === 'side') { tr *= 1.85; tg *= 1.55; tb *= 1.05; }
               else { tr *= 1.25; tg *= 1.12; tb *= 0.85; }
