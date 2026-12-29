@@ -124,7 +124,7 @@ const inBounds = (p) => p && [p.x, p.y, p.z].every(Number.isFinite) &&
   Math.abs(p.x) <= BOUND_XZ && Math.abs(p.z) <= BOUND_XZ &&
   p.y >= BOUND_Y_MIN && p.y <= BOUND_Y_MAX;
 const blockInBounds = (x, y, z) => Math.abs(x) <= BOUND_XZ &&
-  Math.abs(z) <= BOUND_XZ && y >= 0 && y < 48; // WORLD_HEIGHT
+  Math.abs(z) <= BOUND_XZ && y >= 0 && y < 96; // WORLD_HEIGHT (712: was stale 48)
 // 516 (probe516): /place oak respected the world border (515)
 // but /setblock, /fill and /clone built straight through it.
 // One helper, same edge rule as place (inside is -half <= c < half).
@@ -2249,7 +2249,7 @@ export function runCommand(raw) {
         return true;
       }
       if (!blockInBounds(x1, y1, z1) || !blockInBounds(x2, y2, z2)) {
-        say('Fill position is outside the world (build height 0-47)');
+        say('Fill position is outside the world (build height 0-95)');
         return true;
       }
       const volume = (Math.abs(x2 - x1) + 1) * (Math.abs(y2 - y1) + 1) *
@@ -2361,7 +2361,7 @@ export function runCommand(raw) {
         return true;
       }
       if (!blockInBounds(Math.floor(x), Math.floor(y), Math.floor(z))) {
-        say('That position is outside the world (build height 0-47)');
+        say('That position is outside the world (build height 0-95)');
         return true;
       }
       if (outsideWorldBorder(Math.floor(x), Math.floor(z))) {
@@ -3235,7 +3235,7 @@ export function runCommand(raw) {
           !blockInBounds(dx, dy, dz) ||
           !blockInBounds(dx + Math.abs(x2 - x1), dy + Math.abs(y2 - y1),
                          dz + Math.abs(z2 - z1))) {
-        say('Clone position is outside the world (build height 0-47)');
+        say('Clone position is outside the world (build height 0-95)');
         return true;
       }
       if (volume > 32768) { say(`Clone too big: ${volume} (max 32768)`); return true; }
@@ -4900,8 +4900,8 @@ export function runCommand(raw) {
       const [x, y, z] = [coord(args[2], me.x), coord(args[3], me.y),
         coord(args[4], me.z)].map(Math.floor);
       if (![x, y, z].every(Number.isFinite) ||
-          !blockInBounds(x, y, z) || y + 5 >= 48) {
-        say('That position is outside the world (build height 0-47)');
+          !blockInBounds(x, y, z) || y + 5 >= 96) { // 712
+        say('That position is outside the world (build height 0-95)');
         return true;
       }
       // 515 (probe515): oak grew 56 blocks at 100,30,100 with a
