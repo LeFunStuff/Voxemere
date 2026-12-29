@@ -830,12 +830,26 @@ function undergroundBlock(x, y, z, h, surf) {
 // suppressed when a higher-priority candidate in a neighbouring
 // cell sits within 3 blocks — deterministic on every client, so
 // genBlock/buildChunkData still agree and sync is unaffected.
+const treeCandCache = new Map(); // 688 candidate + forest field
 function treeCandidate(cellX, cellZ) {
+  const key = cellX + ',' + cellZ;
+  let c = treeCandCache.get(key);
+  if (c !== undefined) return c;
   const x = cellX * 6 + Math.floor(hash2(cellX, cellZ, 701) * 6);
   const z = cellZ * 6 + Math.floor(hash2(cellX, cellZ, 702) * 6);
-  if (Math.hypot(x, z) < 9) return null; // keep spawn clear
-  if (hash2(cellX, cellZ, 703) > 0.24) return null; // sparser woods
-  return { x, z, prio: hash2(cellX, cellZ, 715) };
+  c = null;
+  if (Math.hypot(x, z) >= 9) { // keep spawn clear
+    // 688 forest stands and clearings (probe690: uniform 6.56/1000
+    // grass cols everywhere, densest near tile 6 trees in 36x36).
+    const forest = fbm(x * 0.010 - 1100, z * 0.010 + 1100, 2, 717);
+    // mean near the old 0.24 sprinkle, spread into stands/clearings
+    const density = clamp(0.26 + (forest - 0.5) * 1.9, 0.02, 0.70);
+    if (hash2(cellX, cellZ, 703) < density)
+      c = { x, z, prio: hash2(cellX, cellZ, 715) };
+  }
+  if (treeCandCache.size > 12000) treeCandCache.clear();
+  treeCandCache.set(key, c);
+  return c;
 }
 function isTreeAt(x, z) {
   const cellX = Math.floor(x / 6), cellZ = Math.floor(z / 6);
@@ -859,8 +873,26 @@ function isTreeAt(x, z) {
   }
   return true;
 }
-const trunkHeight = (x, z) => 4 + Math.floor(hash2(x, z, 704) * 3); // 4..6, varied
-const treeKind = (x, z) => { const h = hash2(x, z, 708); return h < 0.22 ? 1 : h > 0.82 ? 2 : 0; }; // 1 pine, 2 wide round
+const treeKindCache = new Map(); // 688 kind by biome/grove
+const treeKind = (x, z) => { // 0 oak, 1 pine, 2 wide drooping
+  const key = x + ',' + z;
+  let k = treeKindCache.get(key);
+  if (k !== undefined) return k;
+  const h = hash2(x, z, 708);
+  if (biomeAt(x, z) === 'wetland') k = h < 0.68 ? 2 : h < 0.92 ? 0 : 1;
+  else {
+    const grove = fbm(x * 0.014 + 1500, z * 0.014 - 1500, 2, 719);
+    k = grove > 0.63 && h < 0.65 ? 1 : h > 0.86 ? 2 : h < 0.05 ? 1 : 0;
+  }
+  if (treeKindCache.size > 12000) treeKindCache.clear();
+  treeKindCache.set(key, k);
+  return k;
+};
+// 688 pines stand taller than oaks (probe690: every kind shared
+// trunk 4..6, pine canopy ring at feet/head level).
+const trunkHeight = (x, z) => treeKind(x, z) === 1
+  ? 6 + Math.floor(hash2(x, z, 704) * 3) // pine 6..8
+  : 4 + Math.floor(hash2(x, z, 704) * 3); // oak/wide 4..6
 
 // Is (dx,dz) a leaf at height y for the tree whose trunk column is (tx,tz)?
 function leafAt(tx, tz, x, y, z) {
@@ -868,37 +900,47 @@ function leafAt(tx, tz, x, y, z) {
   const dy = y - top, dx = x - tx, dz = z - tz;
   const adx = Math.abs(dx), adz = Math.abs(dz);
   const kind = treeKind(tx, tz);
-  if (kind === 1) { // pine: narrow cone + spike, darker silhouette
+  // 688 canopies lifted a layer (probe690: 185/439 skirts at or
+  // below head level, trunk hidden, cube silhouette). Shortest
+  // trunk of each kind now clears the head; stamp range
+  // top-3..top+2 in buildChunkData still covers every dy here.
+  if (kind === 1) { // pine: tiered cone + spike on a tall trunk
     if (dy === -3) return adx + adz <= 2 && !(adx === 1 && adz === 1 && hash3(x, y, z, 709) < 0.4);
-    if (dy === -2 || dy === -1) return adx + adz <= 1 || (adx === 1 && adz === 1 && hash3(x, y, z, 710) > 0.6);
+    if (dy === -2) return adx + adz <= 1 || (adx === 1 && adz === 1 && hash3(x, y, z, 710) > 0.6);
+    if (dy === -1) return adx + adz <= 2 && !(adx === 2 && adz === 2) &&
+      !(adx + adz >= 3 && hash3(x, y, z, 720) < 0.45);
     if (dy === 0) return adx + adz <= 1;
-    if (dy === 1 || dy === 2) return adx === 0 && adz === 0;
+    if (dy === 1) return adx + adz <= 1 && hash3(x, y, z, 721) > 0.35;
+    if (dy === 2) return adx === 0 && adz === 0;
     return false;
   }
-  if (kind === 2) { // wide round: fuller lower canopy, soft top
-    if (dy === -2 || dy === -1) {
+  if (kind === 2) { // wide drooping: full crown, hanging rim fringe
+    if (dy === -2) // sparse fringe at the rim only, walk under the rest
+      return trunkHeight(tx, tz) >= 5 && (adx === 2 || adz === 2) &&
+        adx <= 2 && adz <= 2 && hash3(x, y, z, 711) > 0.68;
+    if (dy === -1 || dy === 0) {
       if (adx > 2 || adz > 2) return false;
-      if (adx === 2 && adz === 2) return hash3(x, y, z, 711) > 0.55;
-      if (adx + adz >= 3 && hash3(x, y, z, 712) < 0.25) return false;
+      if (adx === 2 && adz === 2) return hash3(x, y, z, 712) > 0.55;
+      if (adx + adz >= 3 && hash3(x, y, z, 713) < 0.22) return false;
       return true;
     }
-    if (dy === 0) return adx <= 1 && adz <= 1 && !(adx === 1 && adz === 1 && hash3(x, y, z, 713) < 0.25);
-    if (dy === 1) return adx + adz <= 1 && hash3(x, y, z, 714) > 0.2;
+    if (dy === 1) return adx <= 1 && adz <= 1 && !(adx === 1 && adz === 1 && hash3(x, y, z, 714) < 0.25);
+    if (dy === 2) return adx + adz <= 1 && hash3(x, y, z, 722) > 0.2;
     return false;
   }
-  if (dy === -2 || dy === -1) {
+  if (dy === -1 || dy === 0) { // oak crown above a visible trunk
     if (adx > 2 || adz > 2) return false;
     if (adx === 2 && adz === 2) return false; // no square corners
-    if (adx + adz >= 3 && hash3(x, y, z, 705) < 0.28) return false; // ragged edges, fuller canopy (0.0.0.122)
-    if (dy === -2 && adx + adz === 2 && hash3(x, y, z, 707) < 0.12) return false;
+    if (adx + adz >= 3 && hash3(x, y, z, 705) < 0.28) return false; // ragged edges
+    if (dy === -1 && adx + adz === 2 && hash3(x, y, z, 707) < 0.12) return false;
     return true;
   }
-  if (dy === 0) {
+  if (dy === 1) {
     if (adx > 1 || adz > 1) return false;
     if (adx === 1 && adz === 1 && hash3(x, y, z, 706) < 0.5) return false;
     return true;
   }
-  if (dy === 1) return adx + adz <= 1;
+  if (dy === 2) return adx + adz <= 1 && hash3(x, y, z, 723) > 0.25;
   return false;
 }
 
@@ -2869,6 +2911,7 @@ export function createWorld(opts = {}) {
                 tr *= 0.42; tg *= 0.92; tb *= 0.98;
               }
               if (b === 6) { const v = 0.94 + hash3(wx, y, wz, 815) * 0.12; tr *= v; tg *= v; tb *= v;
+                if (face.kind === 'top') { tr *= 1.22; tg *= 1.30; tb *= 1.05; } // 688 sunlit crown
                 if (patch > 0.80) { tr *= 1.9; tg *= 0.95; tb *= 0.45; } } // autumn canopy patches
             } else if (b === 98) { // white wool: snow tile brightened, fluffy
               tr *= 1.28; tg *= 1.28; tb *= 1.26;
@@ -3046,9 +3089,20 @@ export function createWorld(opts = {}) {
       yield; // 131 slice before decor
       for (let lz = 0; lz < CHUNK_SIZE; lz++) { if (lz % 2 === 0) yield; for (let lx = 0; lx < CHUNK_SIZE; lx++) { // 167
         if (decorCount >= 110) break; // hard cap: phone triangle budget
-        const top = colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)];
+        let top = colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)];
         if (top < 0 || top >= WORLD_HEIGHT - 1) continue;
-        const topBlock = data[(top * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
+        let topBlock = data[(top * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
+        let underCanopy = false;
+        if (topBlock === 6 || topBlock === 4) { // 688 forest floor
+          for (let y = top - 1; y >= Math.max(1, top - 11); y--) {
+            const b = data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
+            if (b === 1 && data[((y + 1) * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] === 0) {
+              top = y; topBlock = 1; underCanopy = true; break;
+            }
+            if (b && b !== 6 && b !== 4) break;
+          }
+          if (!underCanopy) continue;
+        }
         if (topBlock !== 1 && topBlock !== 7 && topBlock !== 14) continue;
         const aboveTop = local(lx, top + 1, lz);
         // 687 seabed decor needs water above, land decor air above
@@ -3138,6 +3192,29 @@ export function createWorld(opts = {}) {
             flatQuad(lx + 1 - ox, top + 1.02, lz + 1 - oz, 0.10, 11, v * 0.85, v * 0.85, v * 0.9);
         } else if (topBlock !== 1) {
           // sand/gravel: no tufts/flowers
+        } else if (underCanopy && h < 0.30) { // 688 fern / mushroom / litter
+          decorCount++;
+          const v = 0.85 + hash3(wx, top, wz, 879) * 0.3;
+          if (h < 0.16) { // fern: three arching blade clusters, deep green
+            const stalks = [[0, 0, 0.52], [0.17, 0.08, 0.38], [-0.14, 0.12, 0.30]];
+            stalks.forEach(([sox, soz, sh], si) => {
+              const hh = sh * (0.85 + hash3(wx + si, top, wz, 881) * 0.35);
+              quad(lx + ox + sox, top + 1, lz + oz + soz, 1, 0, 0.11, hh, 7,
+                0.16 * v, 0.52 * v, 0.24 * v, 1.1);
+              quad(lx + ox + sox, top + 1, lz + oz + soz, 0, 1, 0.11, hh * 0.9, 7,
+                0.16 * v, 0.52 * v, 0.24 * v, 1.1);
+            });
+          } else if (h < 0.22) { // mushroom pair: pale stem, red cap
+            quad(lx + ox, top + 1, lz + oz, 1, 0, 0.045, 0.20, 13, 1.25, 1.15, 0.95, 1.0);
+            quad(lx + ox, top + 1, lz + oz, 0, 1, 0.045, 0.20, 13, 1.25, 1.15, 0.95, 1.0);
+            flatQuad(lx + ox, top + 1.22, lz + oz, 0.13, 13, 1.45 * v, 0.30 * v, 0.26 * v);
+            flatQuad(lx + 1 - ox, top + 1.13, lz + 1 - oz, 0.09, 13, 1.30 * v, 0.34 * v, 0.30 * v);
+          } else { // leaf litter slabs in autumn browns
+            flatQuad(lx + ox, top + 1.03, lz + oz, 0.17, 13, 0.85 * v, 0.52 * v, 0.24 * v);
+            flatQuad(lx + 1 - ox, top + 1.02, lz + 1 - oz, 0.13, 13, 0.70 * v, 0.58 * v, 0.22 * v);
+          }
+        } else if (underCanopy) {
+          // shaded ground: no meadow tufts/flowers under a crown
         } else if (h < tuftP) { // tuft, varied height/width/hue; some tall grass
           decorCount++;
           const v = 0.85 + hash3(wx, top, wz, 827) * 0.35;
@@ -3145,18 +3222,30 @@ export function createWorld(opts = {}) {
           const hh = (tall ? 0.78 : 0.34 + hash3(wx, top, wz, 851) * 0.2) +
             (wet ? 0.14 : 0); // 685 wetland tufts stand taller
           const ww = tall ? 0.10 : 0.12 + hash3(wx, top, wz, 853) * 0.05;
-          const tc = wet ? [0.20, 0.60, 0.40] : [0.34, 0.78, 0.32];
-          quad(lx + ox, top + 1, lz + oz, 1, 0, ww, hh, 7,
-            tc[0] * v, tc[1] * v, tc[2] * v, 1.08);
-          quad(lx + ox, top + 1, lz + oz, 0, 1, ww, hh * 0.92, 7,
-            tc[0] * v, tc[1] * v, tc[2] * v, 1.08);
+          const tc = wet ? [0.20, 0.60, 0.40] : [0.40, 0.86, 0.34];
+          // 688 blade cluster (probe690: one solid slab read as a
+          // dark cactus stick); narrow stalks, varied heights.
+          const blades = [[0, 0, 1], [0.14, 0.07, 0.72], [-0.11, 0.12, 0.55]];
+          blades.forEach(([sox, soz, sf], si) => {
+            const bh = hh * sf * (0.85 + hash3(wx + si, top, wz, 883) * 0.3);
+            const bw = Math.min(ww, 0.075);
+            quad(lx + ox + sox, top + 1, lz + oz + soz, 1, 0, bw, bh, 7,
+              tc[0] * v, tc[1] * v, tc[2] * v, 1.12);
+            quad(lx + ox + sox, top + 1, lz + oz + soz, 0, 1, bw, bh * 0.92, 7,
+              tc[0] * v, tc[1] * v, tc[2] * v, 1.12);
+          });
         } else if (h < tuftP + flowerP) { // flower: green stem cross + coloured head
           decorCount++;
-          quad(lx + ox, top + 1, lz + oz, 1, 0, 0.07, 0.34, 0, 0.35, 0.85, 0.30, 1.1);
+          const fh = 0.30 + hash3(wx, top, wz, 885) * 0.16;
+          quad(lx + ox, top + 1, lz + oz, 1, 0, 0.05, fh, 0, 0.35, 0.85, 0.30, 1.1);
+          quad(lx + ox, top + 1, lz + oz, 0, 1, 0.05, fh, 0, 0.35, 0.85, 0.30, 1.1); // 688 crossed stem
           const cols = [[1.5,0.35,0.35],[1.5,1.25,0.30],[1.45,1.45,1.45],[1.25,0.55,1.35]];
-          const c = cols[Math.floor(hash3(wx, top, wz, 829) * 4) % 4];
-          quad(lx + ox, top + 1.30, lz + oz, 1, 0, 0.16, 0.20, 13, c[0], c[1], c[2], 1.15);
-          quad(lx + ox, top + 1.30, lz + oz, 0, 1, 0.16, 0.20, 13, c[0], c[1], c[2], 1.15);
+          // 688 species by meadow patch, not per-block confetti
+          const c = cols[Math.floor(fbm(wx * 0.03 - 300, wz * 0.03 + 300, 2, 887) * 4) % 4];
+          quad(lx + ox, top + 1 + fh - 0.04, lz + oz, 1, 0, 0.16, 0.20, 13, c[0], c[1], c[2], 1.15);
+          quad(lx + ox, top + 1 + fh - 0.04, lz + oz, 0, 1, 0.16, 0.20, 13, c[0], c[1], c[2], 1.15);
+          flatQuad(lx + ox, top + 1 + fh + 0.17, lz + oz, 0.09, 13,
+            c[0] * 1.1, c[1] * 1.1, c[2] * 1.1); // sunlit petal top
         }
       } }
     }
@@ -5138,6 +5227,7 @@ export function createWorld(opts = {}) {
     waterSources.clear(); waterFlowing.clear();
     lavaSources.clear(); lavaFlowing.clear(); fluidDirty();
     heightCache.clear();
+    treeCandCache.clear(); treeKindCache.clear(); // 688 seed-keyed
     for (const c of chunks.values()) {
       if (c.mesh) { scene && scene.remove(c.mesh); c.mesh.geometry.dispose(); }
       if (c.waterMesh) { scene && scene.remove(c.waterMesh); c.waterMesh.geometry.dispose(); }
