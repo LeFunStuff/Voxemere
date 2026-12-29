@@ -1854,6 +1854,32 @@ export function createWorld(opts = {}) {
           glowPts.push([lx + 0.5, y + 0.5, lz + 0.5, 0.55, 0.62, 0.3, 1]);
         if (glowPts.length >= 160) break;
       }
+    // 696: glow from neighbouring chunks lights this chunk's border
+    // faces too (probe696 border corridor: torch at lx15 left the
+    // floor across the border with no warm pool at all — glowPts
+    // only ever scanned the chunk's own data). Band scan of loaded
+    // neighbours only, own points first so caps keep local priority.
+    for (let dcx = -1; dcx <= 1 && glowPts.length < 224; dcx++)
+    for (let dcz = -1; dcz <= 1 && glowPts.length < 224; dcz++) {
+      if (!dcx && !dcz) continue;
+      const nc = chunks.get(chunkKey(cx + dcx, cz + dcz));
+      if (!nc) continue;
+      const lx0 = dcx < 0 ? CHUNK_SIZE - 9 : 0, lx1 = dcx > 0 ? 8 : CHUNK_SIZE - 1;
+      const lz0 = dcz < 0 ? CHUNK_SIZE - 9 : 0, lz1 = dcz > 0 ? 8 : CHUNK_SIZE - 1;
+      const ny = Math.min(nc.maxY ?? 0, WORLD_HEIGHT - 1);
+      for (let y = 0; y <= ny && glowPts.length < 224; y++)
+        for (let lz = lz0; lz <= lz1; lz++) for (let lx = lx0; lx <= lx1; lx++) {
+          const gb = nc.data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
+          const px = dcx * CHUNK_SIZE + lx + 0.5, pz = dcz * CHUNK_SIZE + lz + 0.5;
+          if (gb === 12 || gb === 38 || gb === 212)
+            glowPts.push([px, y + 0.5, pz, 1, 1, 0.72, 0.38]);
+          else if (gb === 20 || gb === 21)
+            glowPts.push([px, y + 0.5, pz, 1.25, 1, 0.45, 0.16]);
+          else if (gb === 198)
+            glowPts.push([px, y + 0.5, pz, 0.55, 0.62, 0.3, 1]);
+          if (glowPts.length >= 224) break;
+        }
+    }
     // 130: bucket glow points into 8-block cells. The old per-face
     // loop over up to 96 torches/glow blocks made a torch-lit
     // village chunk remesh cost faces x 96 — the streaming spike
@@ -3030,7 +3056,7 @@ export function createWorld(opts = {}) {
           if (b === 38) { // torch: stick + tapered flame (574; was crossed
             // tile-13 quads at up to 2.48 colour — a blown-out white card
             // close up, probe575 portrait+landscape, no stick or flame shape)
-            const box = (tile, x0, y0, z0, x1, y1, z1, tr, tg, tb) => {
+            const box = (tile, x0, y0, z0, x1, y1, z1, tr, tg, tb, flat = false) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
               for (const face of FACES) {
                 if (vCount + 4 > cap) grow();
@@ -3045,19 +3071,20 @@ export function createWorld(opts = {}) {
                   const v = face.dir[1] !== 0 ? c[2] : c[1];
                   uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
                   uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
-                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
-                  colours[vi + 2] = face.shade * tb;
+                  const fs696 = flat ? 1 : Math.max(face.shade, 0.72); // 696
+                  colours[vi] = fs696 * tr; colours[vi + 1] = fs696 * tg;
+                  colours[vi + 2] = fs696 * tb;
                   vCount++;
                 }
                 indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
                 indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
               }
             };
-            box(6, 0.44, 0, 0.44, 0.56, 0.36, 0.56, 0.55, 0.40, 0.26); // stick
-            box(6, 0.42, 0.36, 0.42, 0.58, 0.46, 0.58, 0.38, 0.27, 0.18); // charred head
-            box(13, 0.40, 0.46, 0.40, 0.60, 0.62, 0.60, 1.45, 0.66, 0.18); // flame
-            box(13, 0.45, 0.62, 0.45, 0.55, 0.74, 0.55, 1.50, 1.08, 0.38); // core
-            box(13, 0.475, 0.74, 0.475, 0.525, 0.82, 0.525, 1.35, 0.82, 0.30); // tip
+            box(6, 0.44, 0, 0.44, 0.56, 0.36, 0.56, 0.92, 0.68, 0.44); // stick 696 brighter
+            box(6, 0.42, 0.36, 0.42, 0.58, 0.46, 0.58, 0.55, 0.40, 0.27); // charred head
+            box(13, 0.40, 0.46, 0.40, 0.60, 0.62, 0.60, 1.90, 0.86, 0.22, true); // flame 696 emissive-flat
+            box(13, 0.45, 0.62, 0.45, 0.55, 0.74, 0.55, 2.00, 1.35, 0.45, true); // core
+            box(13, 0.475, 0.74, 0.475, 0.525, 0.82, 0.525, 1.80, 1.05, 0.36, true); // tip
             continue;
           }
           const def = BLOCKS[b];
@@ -3090,9 +3117,31 @@ export function createWorld(opts = {}) {
             // Depth gradient: underground/cave faces darken with depth;
             // glow blocks stay warm-bright (emissive feel, no extra lights).
             const topHere = colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)];
-            const depthBelow = Math.max(0, topHere - y);
-            const skyF = b === 12 ? 1 : Math.max(0.42, 1 - depthBelow * 0.075); // smoother step shading
-            const shade = (b === 12 ? 1.4 : face.shade) * skyF;
+            // 696 interior/cave lighting: a side face's sky exposure is
+            // the NEIGHBOUR column's top (cliff/slope faces stay bright,
+            // cave/hut walls darken by how far the roof is above them);
+            // top/bottom faces use their own column. Deeper floor and
+            // steeper falloff — probe696 sealed room at noon was bright
+            // blue-grey (wall 52,59,60, floor 62,71,78) and the deep
+            // cave floor read 75,57,56 at noon vs 31,16,18 at midnight.
+            const nbTop696 = face.kind === 'side'
+              ? colTop[(lz + face.dir[2] + 1) * (CHUNK_SIZE + 2) + (lx + face.dir[0] + 1)]
+              : topHere;
+            // 696b ceiling underside: own column top is the roof
+            // itself (depth 0, sealed-room ceiling stayed noon-bright
+            // 55,62,63). Enclosed ceilings have roofed neighbours;
+            // an open overhang/canopy edge has low neighbours and
+            // keeps its bounce light.
+            const depthBelow = face.kind === 'bottom'
+              ? Math.max(0, topHere - y, Math.min(
+                  colTop[(lz + 1) * (CHUNK_SIZE + 2) + lx],
+                  colTop[(lz + 1) * (CHUNK_SIZE + 2) + lx + 2],
+                  colTop[lz * (CHUNK_SIZE + 2) + lx + 1],
+                  colTop[(lz + 2) * (CHUNK_SIZE + 2) + lx + 1]) - y + 3)
+              : Math.max(0, nbTop696 - y);
+            const skyF = (b === 12 || b === 212) ? 1
+              : Math.max(0.18, 1 - depthBelow * 0.11);
+            const shade = b === 12 ? (face.kind === 'bottom' ? 2.6 : 2.0) : face.shade;
             // Per-block tint: subtle deterministic jitter kills the flat
             // tiled look; grass/leaves get biome patch hue (yellow-green
             // to deep green) from low-frequency noise.
@@ -3228,6 +3277,7 @@ export function createWorld(opts = {}) {
                 tr *= lift * 0.92; tg *= lift; tb *= lift * 1.04;
               }
             }
+            tr *= skyF; tg *= skyF; tb *= skyF; // 696 daylight occluded, block light is not
             if (glowPts.length && b !== 12) {
               let glow = 0, glowR = 1, glowG = 0.72, glowB = 0.38;
               const gx = Math.floor((lx + 0.5) / 8), gy = Math.floor((y + 0.5) / 8), gz = Math.floor((lz + 0.5) / 8);
@@ -3239,11 +3289,45 @@ export function createWorld(opts = {}) {
                 for (const gp of bucket) {
                   const dx = gp[0] - (lx + 0.5), dy = gp[1] - (y + 0.5), dz = gp[2] - (lz + 0.5);
                   const d2 = dx * dx + dy * dy + dz * dz;
-                  if (d2 < 81) { const gv = (1 - Math.sqrt(d2) / 9) * gp[3];
-                    if (gv > glow) { glow = gv; glowR = gp[4]; glowG = gp[5]; glowB = gp[6]; } }
+                  if (d2 < 81) { let gv = (1 - Math.sqrt(d2) / 9) * gp[3];
+                    if (gv > glow) {
+                      // 696 through-wall attenuation: sample the segment
+                      // glow->face; an opaque cell between (endpoints
+                      // excluded) cuts the baked light to a spill.
+                      // 696b aim at the face centre, not the block
+                      // centre: block-centre segments dipped into the
+                      // floor/ceiling plane and attenuated the torch
+                      // pool itself (floor 81->52 at midnight).
+                      const fx696 = lx + 0.5 + face.dir[0] * 0.5;
+                      const fy696 = y + 0.5 + face.dir[1] * 0.5;
+                      const fz696 = lz + 0.5 + face.dir[2] * 0.5;
+                      const steps696 = Math.max(2, Math.ceil(Math.sqrt(d2) * 2));
+                      for (let si = 1; si < steps696; si++) {
+                        const tt = si / steps696;
+                        if (tt < 0.15 || tt > 0.88) continue;
+                        const sy696 = Math.floor(gp[1] + (fy696 - gp[1]) * tt);
+                        // light travels under a ceiling plane / over
+                        // a floor plane: same-row samples are the
+                        // plane itself, not a wall between.
+                        if (face.kind === 'bottom' && sy696 === y) continue;
+                        if (face.kind === 'top' && sy696 === Math.floor(gp[1])) continue;
+                        const oc = local(Math.floor(gp[0] + (fx696 - gp[0]) * tt),
+                          sy696,
+                          Math.floor(gp[2] + (fz696 - gp[2]) * tt));
+                        if (oc && BLOCKS[oc]?.opaque &&
+                            !(oc === 12 || oc === 212)) { gv *= 0.16; break; }
+                      }
+                      if (gv > glow) { glow = gv; glowR = gp[4]; glowG = gp[5]; glowB = gp[6]; } } }
                 }
               }
-              if (glow > 0) { const g = Math.min(1.15, glow * glow * 1.15);
+              if (glow > 0) {
+                // 696 baked glow is vertex tint multiplied by night
+                // lighting, so at 1.15 a ceiling beside a glow block
+                // read 20,19,18 at midnight and a torch 12 blocks
+                // away left no pool. Stronger, and bottom faces
+                // (ceilings over torches/glow) lift most.
+                const g = Math.min(1.9, glow * glow * 1.9) *
+                  (face.kind === 'bottom' ? 1.7 : 1);
                 tr += g * glowR; tg += g * glowG; tb += g * glowB; }
             }
             if (vCount + 4 > cap) grow();
@@ -3640,14 +3724,24 @@ export function createWorld(opts = {}) {
     }
   }
 
-  function markDirtyAround(x, z) {
+  function markDirtyAround(x, z, glowRadius = false) {
     const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
     const lx = x - cx * CHUNK_SIZE, lz = z - cz * CHUNK_SIZE;
     const targets = [[cx, cz]];
-    if (lx === 0) targets.push([cx - 1, cz]);
-    if (lx === CHUNK_SIZE - 1) targets.push([cx + 1, cz]);
-    if (lz === 0) targets.push([cx, cz - 1]);
-    if (lz === CHUNK_SIZE - 1) targets.push([cx, cz + 1]);
+    // 696 baked glow reaches 9 blocks: placing/removing a torch,
+    // glow, lamp or lava near a border must relight the neighbour
+    // chunk's border faces, not just the adjacent cell's chunk.
+    const reach = glowRadius ? 9 : 1;
+    if (lx < reach) targets.push([cx - 1, cz]);
+    if (lx >= CHUNK_SIZE - reach) targets.push([cx + 1, cz]);
+    if (lz < reach) targets.push([cx, cz - 1]);
+    if (lz >= CHUNK_SIZE - reach) targets.push([cx, cz + 1]);
+    if (glowRadius) {
+      if (lx < reach && lz < reach) targets.push([cx - 1, cz - 1]);
+      if (lx < reach && lz >= CHUNK_SIZE - reach) targets.push([cx - 1, cz + 1]);
+      if (lx >= CHUNK_SIZE - reach && lz < reach) targets.push([cx + 1, cz - 1]);
+      if (lx >= CHUNK_SIZE - reach && lz >= CHUNK_SIZE - reach) targets.push([cx + 1, cz + 1]);
+    }
     // Corner-averaged fluid surfaces (0.0.0.106) also reach the
     // diagonal chunk from a chunk-corner cell.
     if ((lx === 0 || lx === CHUNK_SIZE - 1) && (lz === 0 || lz === CHUNK_SIZE - 1))
@@ -3946,7 +4040,9 @@ export function createWorld(opts = {}) {
     const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
     const c = chunks.get(chunkKey(cx, cz));
     if (c) { c.data[(y * CHUNK_SIZE + (z - cz * CHUNK_SIZE)) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = b; if (b && y > c.maxY) c.maxY = y; }
-    markDirtyAround(x, z);
+    markDirtyAround(x, z,
+      [12, 20, 21, 38, 198, 212].includes(b) ||
+      [12, 20, 21, 38, 198, 212].includes(prev)); // 696
     if (persist) { saveLocalSoon(); if (queueForDb) queueDb(x, y, z, b, rev, actor); }
     if (broadcast && opts.sendBlockEdit) {
       try { opts.sendBlockEdit({ x, y, z, b, by: by ?? username(),
