@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.701</title>
+<title>Voxemere 0.0.0.702</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.701","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.702","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -3950,6 +3950,20 @@ body.map-open #vox-dial{right:182px}
   body:is(.dead,.sleeping,.chat-open,.inventory-open)
     :is(#fps-meter,#vox-dial,#vox-map){
     display:none!important}
+  /* 702: true half icons (probe704) -- a half heart was the broken-
+     heart emoji, near-identical to a full heart at HUD size in
+     landscape; half hunger/armour likewise read as full/sliver.
+     The empty icon holds the slot width, the full icon clips to
+     its left half over it, like Minecraft. */
+  .half-icon{position:relative;display:inline-block}
+  .half-icon .half-full{position:absolute;left:0;top:0;
+    clip-path:inset(0 50% 0 0)}
+  .half-icon .half-empty{opacity:.55}
+  /* 702: spent air bubbles were full-size white discs, brighter
+     and larger than the remaining bubbles -- a nearly-drowned row
+     read as full at a glance. Spent bubbles shrink and dim. */
+  #vox-air .air-spent{display:inline-block;opacity:.32;
+    transform:scale(.62)}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -4035,7 +4049,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.701</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.702</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -4136,7 +4150,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.701</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.702</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -4235,7 +4249,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.701</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.702</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -4284,7 +4298,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 Brewing: 3 glass craft 3 glass bottles — use one on water to fill it. A brewing stand (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel.</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.701';
+<script>window.__VOX_VERSION='0.0.0.702';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -4327,7 +4341,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.701';
+const VOXEMERE_VERSION = '0.0.0.702';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -8005,11 +8019,16 @@ const TOOL_INFO = { 26:['pickaxe','wood'], 27:['pickaxe','stone'], 28:['axe','wo
   90:['hoe','wood'], 91:['hoe','stone'], 92:['hoe','iron'], 93:['hoe','diamond'], 94:['hoe','gold'] };
 const TOOL_MAX_DUR = { wood: 59, stone: 131, iron: 250, diamond: 1561, gold: 32, bow: 384, shield: 336, rod: 64, shears: 238, flint: 64 }; // Minecraft durability
 const TOOL_BLOCKS = { pickaxe: [3,9,10,12,34,36,39,46,52,149,151,180,199,203,155,157,158,159,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,181,182,183,184,185,186,187,188,189,191,192,193,194,195,198,216,217,218,219,220,221,222,223,224,234], axe: [4,241,5,15,77,78,79,99,100,197,207,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,156], // 664 stripped log
-  shovel: [1,2,7,13,14,86,242], // 664 dirt path sword: [6,98], bow: [], shield: [], fishing_rod: [],
+  shovel: [1,2,7,13,14,86,242], // 664 dirt path
+  // 702: this comment used to swallow the rest of its line, so
+  // sword/bow/shield/fishing_rod had no entry and toolSpeed threw
+  // every frame while mining with one held (probe704c) -- crack
+  // stages never advanced and the glitch banner counted up.
+  sword: [6,98], bow: [], shield: [], fishing_rod: [],
   hoe: [6,95,96,97,136,137,138,139,140,141], shears: [6,98], flint_and_steel: [] }; // shears cut leaves/wool fast (Minecraft) // hoes clear leaves/crops fast (Minecraft)
 function toolSpeed(id, block) {
   const t = TOOL_INFO[id]; if (!t) return 1;
-  if (!TOOL_BLOCKS[t[0]].includes(block)) return 1;
+  if (!TOOL_BLOCKS[t[0]]?.includes(block)) return 1; // 702 guard
   const base = t[1] === 'gold' ? 12 : t[1] === 'diamond' ? 8 : t[1] === 'iron' ? 6 : t[1] === 'stone' ? 4 : 2; // 139 stone 4 (Minecraft) // Minecraft-ish speed multipliers
   const eff = heldEnch('efficiency'); // Efficiency adds level^2+1 (Minecraft)
   return eff ? base + eff * eff + 1 : base;
@@ -12170,7 +12189,9 @@ function updateSurvival(dt) {
     if (player.air < airMax && started) {
       airEl.style.display = 'block';
       const txt = '🫧'.repeat(bubbles) + '⚪'.repeat(Math.max(0, 10 - bubbles));
-      if (airEl.textContent !== txt) { airEl.textContent = txt;
+      if (airEl.dataset.txt !== txt) { airEl.dataset.txt = txt; // 702
+        airEl.innerHTML = '🫧'.repeat(bubbles) +
+          '<span class="air-spent">⚪</span>'.repeat(Math.max(0, 10 - bubbles));
         airEl.setAttribute('aria-valuenow', String(bubbles)); // 281
         airEl.setAttribute('aria-valuetext',
           `${Math.ceil(player.air)} seconds of air`); }
@@ -14938,13 +14959,22 @@ function updateEffectsHud(now) {
   if (now < effectsHudAt) return;
   effectsHudAt = now + 250;
   const list = (started && window.VoxEffects?.list?.()) || [];
-  const key = list.join(',');
+  // 702: chips named the effect only -- Speed II for 65s and Speed I
+  // about to expire read identically (probe704b). Level + remaining
+  // time ride the chip now; the key ticks once a second.
+  const detail = (started && window.VoxEffects?.detail?.()) || {};
+  const fmtSecs = (n) => !Number.isFinite(n) ? '∞'
+    : n >= 60 ? Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0')
+    : n + 's';
+  const key = list.map((n) => n + ':' + (detail[n]?.amplifier ?? 0) +
+    ':' + fmtSecs(detail[n]?.secsLeft ?? 0)).join(',');
   if (key === effectsHudKey) return;
   // 656: an effect wearing off was silent (probe657) -- soft sigh +
   // pale puffs, unless milk just cleared them (its own cue above).
   if (started && effectsHudKey &&
       performance.now() - (window.__voxMilkClearAt || 0) > 1500 &&
-      effectsHudKey.split(',').some((n) => n && !list.includes(n))) {
+      effectsHudKey.split(',').some((n) => n &&
+        !list.includes(n.split(':')[0]))) { // 702 key carries level/time
     voxAudio.play?.('effectend');
     spawnParticles(Math.floor(player.pos.x), Math.floor(player.pos.y) + 1,
       Math.floor(player.pos.z), 98,
@@ -14961,11 +14991,16 @@ function updateEffectsHud(now) {
       'pointer-events:none;font:700 12px system-ui;color:#fff';
     document.body.appendChild(effectsHudEl);
   }
+  const ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII',
+    ' VIII', ' IX', ' X'];
   effectsHudEl.innerHTML = list.map((n) => {
     const [icon, label] = EFFECT_HUD[n] || ['✨', n];
+    const d = detail[n] || {};
+    const lvl = ROMAN[Math.min(9, d.amplifier || 0)] || '';
+    const when = d.secsLeft === undefined ? '' : ' · ' + fmtSecs(d.secsLeft);
     return `<span style="background:rgba(10,16,24,.62);border:1px solid ` +
       `rgba(255,255,255,.35);border-radius:6px;padding:3px 8px">` +
-      `<span aria-hidden="true">${icon}</span> ${label}</span>`; // 285
+      `<span aria-hidden="true">${icon}</span> ${label}${lvl}${when}</span>`; // 285
   }).join('');
   effectsHudEl.style.display = list.length ? 'flex' : 'none';
 }
