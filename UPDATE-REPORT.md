@@ -1,3 +1,49 @@
+## 0.0.0.732 — Hand fix + mob spawning ecology (final update for now)
+
+Azure 2026-12-29: this is the last Voxemere update for now while a
+new project is worked on; the auto loop pauses after this batch.
+Probe735 on 731 (390x844 + 844x390, noon+midnight, guest join,
+zero page errors) plus probe734 timed ecology. Hand: the arm was
+a thin flat-red diagonal stick, the accent cuff a huge yellow
+block wider than the forearm, knuckles read as toes and the fist
+gripped nothing — feather shaft beside the fist and huge,
+chicken bone across a pink egg, held block a plain flat cube
+floating above the fist, drawn bow oversized with floating fists
+and a barely-visible arrow. Now: procedural pixel textures from
+the chosen skin's palette (sleeve weave + accent cuff stripe,
+skin tonal pixels), thicker forearm to the corner with a thin
+cuff band, fingers wrapping over the held grip with thumb
+inner-front, held items seated down into the fist (feather and
+chicken smaller, bone/shaft through the grip), held blocks
+resampled to a speckled 16x16 pixel texture instead of a plain
+cube, bow smaller rest+drawn with tips in frame, bigger grip
+fists and a thicker nocked arrow. Nothing drew over the hand
+underwater or looking up through lava (own scene/pass, depth
+cleared — verified, unchanged). Mob ecology: a torch grid
+(spacing 10) spawned hostiles 2.2-6.4 blocks from torches — the
+light scan box was +-4 against a claimed radius of 7, and lit
+redstone lamps were missing from the counted lights; scan is
++-7 and counts torch/glow/lava/lit lamp. (Staged unpowered
+lamps correctly went unlit and did not block spawns.) Cave hostiles spawned
+on the surface above the cave (chamber y9 at noon: hostiles at
+y24-25 burning in daylight); they now need a real cave floor
+near the player's level or the try is skipped, and a cave
+enderman's blink lands at cave level instead of the surface
+above. Squid were
+nested inside the daytime/passive-cap block (ocean midnight:
+0 squid); they spawn in open water at any hour, cap 3. Clean
+and unchanged: noon passives at cap 8 with no hostiles, midnight
+hostiles 1 per 10s to cap 5 in band 17.9-26, peaceful clears
+and blocks, despawn >72 (plain goes, named/leashed/saddled
+stay), remote mob spawn/state/death sync, daylight burn.
+Shell only (index.html; js/game.js, js/ui.js, js/world.js
+untouched, nothing of Jade's covered). Headless proxy only;
+Azure's phone is the real hand verdict. Open gates: Azure phone
+door/FPS/hand verdict, Jade late-join/fresh-guest retest (world
+and terrace not reset/cleared), explosion-cap/op decisions.
+Guest world edits persist/share via world_blocks; guest player
+data unsaved. Night stays dark, no menu pause, skins untouched.
+
 ## 0.0.0.731 — Chunk streaming while moving: lookahead queue + trim
 
 Traversal batch (probe733/733b on 730, probe733c/d verification after; RD3 unless stated, noon and midnight, portrait and landscape, screenshots eyeballed, guest join). Clean: turn-west facing radius2 filled in 2.3s after a teleport facing east (only 2 east chunks meshed after the turn), edit at the player chunk remeshed in 516ms under a full streaming queue (901ms settled), fall into an unloaded area landed on solid ground (minY 15 vs ground 14, centre chunk meshed at 427ms before landing at 2128ms), boundary oscillation ±2 blocks caused no unload/remesh, midnight shrank the budget (RD5→4, fog pulled in) and dawn/clear recovered RD5, geometry count returned to baseline after long traversal. Confirmed defects fixed, world only (js/world.js; js/game.js, js/ui.js untouched, nothing of Jade's to cover): (1) the wanted circle was centred on the player's current chunk, so the ahead column only entered the queue on chunk crossing — at true speeds headless holes within 1 chunk ahead measured sprint 2 / fly 4 / sprint-fly 7, max ahead holes 7/12/15. Travel velocity is now estimated from position deltas (teleport/jump-safe) and the wanted circle shifts one chunk toward travel above 5 b/s, so the ahead column builds ~1.6s early and meshes before the behind edge; after (two verification runs, headless variance): sprint max ahead holes 7→3-5 with centre-ahead (dx1-2, centre row) holes 0; fly/sprint-fly centre-ahead holes 0-2 and edge holes still bounded by headless meshing throughput — proxy only, no phone FPS claim. (2) Unload was a Chebyshev square around a circular wanted set and the hysteresis ring never trimmed: diagonal traversal settled at 52 loaded vs 37 wanted (15 beyond, 47k extra tris), an RD shed left 66 vs 37 (79k tris) drawn forever, defeating the governor. Unload is circular (RD+1.5) now, an RD shrink trims to the new wanted circle immediately (69→37 verified), and a settled player (queue empty, same chunk 6s) trims the ring (52→37, beyond 0) while boundary oscillation keeps its anti-churn ring. Full-detail only, no LOD; night stays dark, no menu pause, skins untouched. Guest world edits persist/share via world_blocks, guest player data unsaved.
