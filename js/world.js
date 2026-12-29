@@ -1729,9 +1729,9 @@ export function createWorld(opts = {}) {
         // 635 night palette matches the retired sea plane's uDay mix;
         // rain/thunder grey desaturates toward the storm sky.
         vec3 deep = mix(vec3(0.01,0.05,0.16), vec3(0.03,0.20,0.52), uDay);
-        vec3 lite = mix(vec3(0.05,0.13,0.30), vec3(0.15,0.44,0.82), uDay); // 568 less neon
+        vec3 lite = mix(vec3(0.04,0.10,0.24), vec3(0.10,0.38,0.78), uDay); // 568/695 deeper
         vec3 col = mix(deep, lite, 0.25+0.4*n1+0.2*n2)
-          + (caustic*vec3(0.05,0.11,0.14) + sparkle*0.18) * uDay; // 568 caustics halved
+          + (caustic*vec3(0.10,0.20,0.24) + sparkle*0.22) * uDay; // 695 caustics read from below too
         float lum = dot(col, vec3(0.333));
         col = mix(col, vec3(lum)*vec3(0.85,0.95,1.1), uGrey*0.55);
         col *= 1.0 - uGrey*0.22;
@@ -1739,7 +1739,7 @@ export function createWorld(opts = {}) {
         float top = isTop > 0.5 ? 1.0 : 0.82;
         // 568: surface alpha 0.58 (sides 0.72) so floor/mobs read from
         // above like Minecraft; was flat 0.78 = opaque plastic sheet.
-        gl_FragColor = vec4(applyFluidFog(col*top), isTop > 0.5 ? 0.58 : 0.72);
+        gl_FragColor = vec4(applyFluidFog(col*top), isTop > 0.5 ? 0.62 : 0.72); // 695
       }` }) : null;
   const lavaMaterial = scene ? new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -3197,10 +3197,10 @@ export function createWorld(opts = {}) {
             } else if (b === 14 && y <= 11) {
               // 687 seabed gravel: pale blue-grey, not a black trench
               // wall (probe689 lookdown: patch edges near-black).
-              tr *= 1.18; tg *= 1.24; tb *= 1.38;
+              tr *= 0.95; tg *= 1.05; tb *= 1.25; // 695 was pale plain
             } else if (b === 7 && face.kind === 'top') {
               // Shore gradient: wet dark sand at water level, pale dry above.
-              if (y <= 11) { tr *= 0.80; tg *= 0.86; tb *= 0.86; } // 687 seabed sand
+              if (y <= 11) { tr *= 0.62; tg *= 0.74; tb *= 0.82; } // 687/695 seabed sand, not snow
               else if (y === 12) { tr *= 0.70; tg *= 0.66; tb *= 0.60; }
               else if (y === 13) { tr *= 0.88; tg *= 0.85; tb *= 0.80; }
               else { const sv = 0.94 + patchAt(wx, wz, 857, 0.05, 600, -600) * 0.14; // 542 dry-sand patches break flat bands
@@ -3209,6 +3209,24 @@ export function createWorld(opts = {}) {
               const v = 0.96 + hash3(wx, y, wz, 835) * 0.10; tr *= v * 0.97; tg *= v; tb *= v * 1.08; // snow sparkle tint
             } else if (b === 6 && patchAt(wx, wz, 837, 0.03, -400, 400) > 0.87) { // 130 cached
               tr *= 2.1; tg *= 0.95; tb *= 1.55; // rare blossom canopy patch
+            }
+            // 695 seabed depth grade + caustic web (probe695 lookdown:
+            // deep sand/gravel washed pale as snow, centre 156,173,175,
+            // no light pattern on the floor at all). Faces exposed to
+            // water darken/blue with depth; top faces get a baked
+            // caustic web (the animated surface shader sells motion).
+            if (y <= 11 && (n === 16 || n === 17)) {
+              // 695b first pass still saturated pale under noon sun
+              // (centre unchanged 155,172,171): grade harder, and the
+              // web needs a dark base to read against.
+              const depF = clamp((12 - y) / 7, 0, 1);
+              tr *= 1 - 0.66 * depF; tg *= 1 - 0.48 * depF; tb *= 1 - 0.24 * depF; // 695c
+              if (face.kind === 'top') {
+                const c = patchAt(wx, wz, 907, 0.55, 300, 300);
+                const web = Math.pow(Math.max(0, 1 - Math.abs(c - 0.5) * 3.2), 2);
+                const lift = 0.72 + web * 0.62 * (1 - depF * 0.45);
+                tr *= lift * 0.92; tg *= lift; tb *= lift * 1.04;
+              }
             }
             if (glowPts.length && b !== 12) {
               let glow = 0, glowR = 1, glowG = 0.72, glowB = 0.38;
@@ -3343,7 +3361,8 @@ export function createWorld(opts = {}) {
           0.11 + 0.09 * wetF - 0.065 * dryF + 0.15 * spawnMeadow);
         if (submerged && h < 0.20) { // 687 seagrass / kelp / shells
           decorCount++;
-          const v = 0.85 + hash3(wx, top, wz, 867) * 0.35;
+          const v = (0.85 + hash3(wx, top, wz, 867) * 0.35) *
+            (1 - 0.45 * clamp((12 - top) / 7, 0, 1)); // 695 deep kelp/seagrass dimmer
           if (top <= 7 && meadow > 0.58 && h < 0.10) {
             // kelp: segmented stalk rising toward the surface,
             // never poking through it (top+segs <= 12).
@@ -5221,16 +5240,19 @@ export function createWorld(opts = {}) {
     }
     if (waterMaterial) waterMaterial.opacity = 0.68;
     if (lavaMaterial) lavaMaterial.emissiveIntensity = 1.5 + Math.sin(Date.now()/300)*0.35;
+    const uw695 = typeof window !== 'undefined' && window.__voxUnderwater;
     if (stars) {
       stars.position.set(p.x, p.y, p.z);
       const grey = (typeof window !== 'undefined' && window.__voxSkyGrey) || 0; // 138
-      stars.material.opacity = clamp((-elev - 0.05) / 0.4, 0, 1) * 0.9 * (1 - grey);
+      // 695 stars were crisp through the surface at midnight (probe695)
+      stars.material.opacity = uw695 ? 0
+        : clamp((-elev - 0.05) / 0.4, 0, 1) * 0.9 * (1 - grey);
       stars.visible = stars.material.opacity > 0.01;
     }
     const skyGrey = (typeof window !== 'undefined' && window.__voxSkyGrey) || 0;
     if (sunSprite) {
       sunSprite.position.set(p.x + sunDir.x * 165, p.y + sunDir.y * 165, p.z + sunDir.z * 165);
-      sunSprite.visible = elev > -0.12 && !(skyGrey > 0.3); // 138
+      sunSprite.visible = elev > -0.12 && !(skyGrey > 0.3) && !uw695; // 138/695
       // 694 fade + redden into the horizon instead of popping out
       sunSprite.material.opacity = clamp((elev + 0.12) / 0.22, 0, 1);
       const low = clamp(1 - Math.max(elev, 0) / 0.35, 0, 1);
@@ -5238,7 +5260,7 @@ export function createWorld(opts = {}) {
     }
     if (moonSprite) {
       moonSprite.position.set(p.x - sunDir.x * 165, p.y - sunDir.y * 165, p.z - sunDir.z * 165);
-      moonSprite.visible = elev < 0.12 && !(skyGrey > 0.3); // 138
+      moonSprite.visible = elev < 0.12 && !(skyGrey > 0.3) && !uw695; // 138/695
       moonSprite.material.opacity = clamp((0.12 - elev) / 0.22, 0, 1); // 694
     }
     return t;
