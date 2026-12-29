@@ -997,6 +997,26 @@ function treeCandidate(cellX, cellZ) {
   treeCandCache.set(key, c);
   return c;
 }
+// 716: a trunk within canopy radius (2) of a mouth column drapes
+// leaves over the shaft — probe718 mouth approach/shaft were a solid
+// wall of leaves, and 28/262 mouths in a 440x440 scan had leaves
+// directly overhead (33 a trunk within 2). 686 only suppressed the
+// trunk IN the mouth column. Cached per candidate column.
+const mouthNearCache = new Map();
+function mouthNear(x, z) {
+  const key = x + ',' + z;
+  let v = mouthNearCache.get(key);
+  if (v !== undefined) return v;
+  v = false;
+  for (let dx = -2; dx <= 2 && !v; dx++)
+    for (let dz = -2; dz <= 2 && !v; dz++) {
+      const mx = x + dx, mz = z + dz, h = terrainHeight(mx, mz);
+      if (caveMouth(mx, mz, h, surfaceBlock(mx, mz, h))) v = true;
+    }
+  if (mouthNearCache.size > 12000) mouthNearCache.clear();
+  mouthNearCache.set(key, v);
+  return v;
+}
 function isTreeAt(x, z) {
   const cellX = Math.floor(x / 6), cellZ = Math.floor(z / 6);
   const me = treeCandidate(cellX, cellZ);
@@ -1007,7 +1027,7 @@ function isTreeAt(x, z) {
   // were invisible inside canopies, 37/84 leaf blocks within 6
   // of centre; canopy wall against the hut).
   if (structureNear(x, z, 8.5)) return false;
-  if (caveMouth(x, z, h, 1)) return false; // 686 no tree in a mouth
+  if (mouthNear(x, z)) return false; // 686/716 no canopy over a mouth
   for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
     if (!dx && !dz) continue;
     const other = treeCandidate(cellX + dx, cellZ + dz);
@@ -1710,16 +1730,27 @@ export function createWorld(opts = {}) {
   // caustics as a still pool, shores were a hard plastic edge with
   // no foam, and the surface from below was the same dark blue as
   // from above (no bright Snell window at noon, invisible at night).
-  const fluidVert = `attribute vec4 aFlow;
+  // 716: aLight = (sky exposure, baked glow) per vertex from
+  // meshWater, same depth model as terrain skyF (696). probe718:
+  // the fluid shaders graded only by global uDay, so a sealed
+  // tunnel pool and a natural aquifer at y3 were noon-bright
+  // saturated blue inside near-black caves, and torches/lava lit
+  // the walls but never the water surface.
+  const fluidVert = `attribute vec4 aFlow; attribute vec2 aLight;
     varying vec3 vW; varying vec3 vN; varying float vDepth; varying vec4 vFlow;
+    varying vec2 vLight;
     void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz;
-      vN = normal; vFlow = aFlow; vec4 mv = viewMatrix * w; vDepth = -mv.z;
+      vN = normal; vFlow = aFlow; vLight = aLight;
+      vec4 mv = viewMatrix * w; vDepth = -mv.z;
       gl_Position = projectionMatrix * mv; }`;
   const fluidFogGLSL = `uniform vec3 uFogColor;
     uniform float uFogNear; uniform float uFogFar; varying float vDepth;
+    varying vec2 vLight;
     vec3 applyFluidFog(vec3 col){
       float f = smoothstep(uFogNear, uFogFar, vDepth);
-      return mix(col, uFogColor, f); }`;
+      // 716: fog colour is sky colour — underground it washed
+      // distant fluid toward noon blue; scale by sky exposure.
+      return mix(col, uFogColor * (0.08 + 0.92 * vLight.x), f); }`;
   const noiseGLSL = `float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
     float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
       return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }`;
@@ -1729,6 +1760,8 @@ export function createWorld(opts = {}) {
     fragmentShader: `varying vec3 vW; varying vec3 vN; varying vec4 vFlow;
       uniform float uTime;
       uniform float uDay; uniform float uGrey; ${noiseGLSL} ${fluidFogGLSL}
+      // 716 effective daylight at this cell (sky exposure baked in)
+      float dayEff() { return uDay * vLight.x; }
       void main(){
         vec2 p = abs(vN.y) > 0.5 ? vW.xz : (abs(vN.x) > 0.5 ? vW.zy : vW.xy);
         float isTop = abs(vN.y) > 0.5 ? 1.0 : 0.0;
@@ -1753,10 +1786,10 @@ export function createWorld(opts = {}) {
         float sparkle = step(0.992, hash(floor(p*12.0)+floor(uTime*2.5))); // 527
         // 635 night palette matches the retired sea plane's uDay mix;
         // rain/thunder grey desaturates toward the storm sky.
-        vec3 deep = mix(vec3(0.01,0.05,0.16), vec3(0.03,0.20,0.52), uDay);
-        vec3 lite = mix(vec3(0.04,0.10,0.24), vec3(0.10,0.38,0.78), uDay); // 568/695 deeper
+        vec3 deep = mix(vec3(0.01,0.05,0.16), vec3(0.03,0.20,0.52), dayEff());
+        vec3 lite = mix(vec3(0.04,0.10,0.24), vec3(0.10,0.38,0.78), dayEff()); // 568/695 deeper
         vec3 col = mix(deep, lite, 0.25+0.4*n1+0.2*n2)
-          + (caustic*vec3(0.10,0.20,0.24) + sparkle*0.22) * uDay; // 695 caustics read from below too
+          + (caustic*vec3(0.10,0.20,0.24) + sparkle*0.22) * dayEff(); // 695 caustics read from below too
         float lum = dot(col, vec3(0.333));
         col = mix(col, vec3(lum)*vec3(0.85,0.95,1.1), uGrey*0.55);
         col *= 1.0 - uGrey*0.22;
@@ -1767,7 +1800,7 @@ export function createWorld(opts = {}) {
         if (isTop > 0.5 && vFlow.w > 0.01) {
           float lace = noise(p*7.0 - uTime*0.35);
           float foam = smoothstep(0.52, 0.92, vFlow.w + (lace-0.5)*0.38);
-          vec3 foamCol = mix(vec3(0.10,0.14,0.20), vec3(0.82,0.90,0.94), uDay)
+          vec3 foamCol = mix(vec3(0.10,0.14,0.20), vec3(0.82,0.90,0.94), dayEff())
             * (1.0-uGrey*0.35);
           col = mix(col, foamCol, foam*0.75);
           alpha = mix(alpha, 0.88, foam*0.7);
@@ -1776,11 +1809,14 @@ export function createWorld(opts = {}) {
         // brightens toward the sky (Snell window), day-scaled so a
         // midnight surface stays a dark lid, not a glowing ceiling.
         if (isTop > 0.5 && !gl_FrontFacing) {
-          vec3 skyCol = mix(vec3(0.03,0.06,0.13), vec3(0.45,0.68,0.92), uDay)
+          vec3 skyCol = mix(vec3(0.03,0.06,0.13), vec3(0.45,0.68,0.92), dayEff())
             * (1.0-uGrey*0.4);
           col = mix(col, skyCol, 0.48);
           alpha = 0.52;
         }
+        // 716 baked torch/lava glow warms the surface (point
+        // lights never reached this ShaderMaterial).
+        col += vec3(1.0, 0.60, 0.28) * vLight.y * 0.34;
         float top = isTop > 0.5 ? 1.0 : 0.82;
         gl_FragColor = vec4(applyFluidFog(col*top), alpha);
       }` }) : null;
@@ -3850,7 +3886,63 @@ export function createWorld(opts = {}) {
       if (!any) return;
     }
     const x0 = cx * CHUNK_SIZE, z0 = cz * CHUNK_SIZE;
-    const pos = [], nor = [], idx = [], flo = []; // 708 aFlow
+    const pos = [], nor = [], idx = [], flo = [], lit = []; // 708/716
+    // 716 sky exposure per column (highest opaque, own chunk data;
+    // a fluid column's roof is always in its own chunk) + baked
+    // glow points for water (torch/glow/lamp/lava in this chunk).
+    const colTopF = new Int16Array(CHUNK_SIZE * CHUNK_SIZE).fill(-1);
+    const glowGridF = new Map();
+    {
+      const maxYF = Math.min(chunk.maxY ?? 0, WORLD_HEIGHT - 1);
+      let glowN = 0;
+      for (let lz = 0; lz < CHUNK_SIZE; lz++)
+        for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+          for (let y = maxYF; y >= 0; y--) {
+            const b = data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
+            if (b && BLOCKS[b].opaque) { colTopF[lz * CHUNK_SIZE + lx] = y; break; }
+          }
+        }
+      if (srcId === 16) for (let y = 0; y <= maxYF && glowN < 160; y++)
+        for (let lz = 0; lz < CHUNK_SIZE && glowN < 160; lz++)
+          for (let lx = 0; lx < CHUNK_SIZE && glowN < 160; lx++) {
+            const b = data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx];
+            const str = (b === 38 || b === 12 || b === 212) ? 1
+              : (b === 20 || b === 21) ? 1.25 : 0;
+            if (!str) continue;
+            const gp = [lx + 0.5, y + 0.5, lz + 0.5, str];
+            const k = Math.floor(gp[0] / 8) + ',' + Math.floor(gp[1] / 8) +
+              ',' + Math.floor(gp[2] / 8);
+            const arr = glowGridF.get(k);
+            if (arr) arr.push(gp); else glowGridF.set(k, [gp]);
+            glowN++;
+          }
+    }
+    const lightAt = (lx, y, lz) => {
+      const depth = colTopF[lz * CHUNK_SIZE + lx] - y;
+      // Steeper than terrain skyF: the shader is unlit, so
+      // terrain's 0.11/depth + 0.18 floor left aquifer slabs
+      // glowing blue against black cave walls (probe718c).
+      const sky = depth <= 0 ? 1 : Math.max(0.05, 1 - depth * 0.17);
+      let glow = 0;
+      if (glowGridF.size) {
+        const gx = Math.floor((lx + 0.5) / 8), gy = Math.floor((y + 0.5) / 8),
+          gz = Math.floor((lz + 0.5) / 8);
+        for (let ax = gx - 1; ax <= gx + 1 && glow < 1; ax++)
+        for (let ay = gy - 1; ay <= gy + 1 && glow < 1; ay++)
+        for (let az = gz - 1; az <= gz + 1 && glow < 1; az++) {
+          const bucket = glowGridF.get(ax + ',' + ay + ',' + az);
+          if (!bucket) continue;
+          for (const gp of bucket) {
+            const dx = gp[0] - (lx + 0.5), dy = gp[1] - (y + 0.5),
+              dz = gp[2] - (lz + 0.5), d2 = dx * dx + dy * dy + dz * dz;
+            if (d2 < 81) glow = Math.max(glow,
+              (1 - Math.sqrt(d2) / 9) * gp[3]);
+          }
+        }
+        glow = Math.min(1, glow * glow * 1.9); // terrain 696 curve
+      }
+      return [sky, glow];
+    };
     const at = (lx, y, lz) => (lx >= 0 && lx < CHUNK_SIZE && lz >= 0 && lz < CHUNK_SIZE && y >= 0 && y < WORLD_HEIGHT)
       ? data[(y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx] : getBlock(x0 + lx, y, z0 + lz);
     // Wet = source/flowing, or a flow-through cell (open door/ladder…)
@@ -3920,6 +4012,7 @@ export function createWorld(opts = {}) {
         return 0;
       };
       const corners = [0, 1].map(cx => [0, 1].map(cz => cornerHeight(lx, y, lz, cx, cz, own)));
+      const cellLight = lightAt(lx, y, lz); // 716
       for (const face of FACES) {
         const nx = lx + face.dir[0], ny = y + face.dir[1], nz = lz + face.dir[2];
         const n = at(nx, ny, nz);
@@ -3937,6 +4030,7 @@ export function createWorld(opts = {}) {
           nor.push(face.dir[0], face.dir[1], face.dir[2]);
           flo.push(fvx, fvz, falling,
             face.dir[1] === 1 ? cornerShore(c[0], c[2]) : 0); // 708
+          lit.push(cellLight[0], cellLight[1]); // 716
         }
         idx.push(ndx, ndx + 1, ndx + 2, ndx + 2, ndx + 1, ndx + 3);
       }
@@ -3949,6 +4043,7 @@ export function createWorld(opts = {}) {
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
     geo.setAttribute('aFlow', new THREE.Float32BufferAttribute(flo, 4)); // 708
+    geo.setAttribute('aLight', new THREE.Float32BufferAttribute(lit, 2)); // 716
     geo.setIndex(idx);
     const bsTop2 = Math.max(8, (chunk.maxY ?? 24) + 2); // 150 culling
     geo.boundingSphere = new THREE.Sphere(
