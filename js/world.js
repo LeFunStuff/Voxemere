@@ -744,28 +744,76 @@ function surfaceBlock(x, z, h) {
 }
 // 148 shared underground: caves + lava pockets + ores. genBlock and
 // buildChunkData MUST agree, so both call this.
+// 686 cave field (probe688: threshold 1.02 carved 251 air cells in
+// 14,641 columns — pinprick pockets, not tunnels, and no mouth ever
+// breached the skin, so caves were unfindable without blind digging).
+// Two crossing diagonal tunnel fields at ~7% of underground cells.
+function caveField(x, y, z) {
+  return fbm(x * 0.055 + y * 0.045, z * 0.055 - y * 0.03, 3, 79) +
+    0.35 * fbm(x * 0.16 - y * 0.1, z * 0.16 + y * 0.08, 2, 83);
+}
+function caveAt(x, y, z) {
+  return caveField(x, y, z) > 0.935 ||
+    fbm(x * 0.04 - y * 0.05 + 500, z * 0.04 + y * 0.035 - 500, 3, 131) > 0.79;
+}
+// 686 rare grass mouth where the main field peaks through the skin:
+// dry land only, clear of spawn and structures, so a mouth is a
+// findable entrance, never a sinkhole under a hut or the seabed
+// (seabed caves stay dry, 0.0.0.101).
+function caveMouth(x, z, h, surf) {
+  return surf === 1 && h >= 15 && h <= 30 && Math.hypot(x, z) > 18 &&
+    caveField(x, h - 1, z) > 1.03 && caveField(x, h - 2, z) > 0.95 &&
+    caveAt(x, h - 5, z) && !structureNear(x, z, 9); // shaft meets cave
+}
+// 686 compact ore veins (probe688: every ore was a single-block
+// hash scatter, mean vein 1.0, 13 of 2,914 exposed to cave air).
+// One seeded blob per 5x4x5 cell with type probability/radius, so
+// densities stay near the old scatter but a cave wall shows a vein
+// you can follow. One hash per block per type, like the scatter.
+function veinAt(x, y, z, salt, prob, radius) {
+  const cx = Math.floor(x / 5), cy = Math.floor(y / 4),
+    cz = Math.floor(z / 5);
+  if (hash3(cx, cy, cz, salt) >= prob) return false;
+  const ox = cx * 5 + hash3(cx, cy, cz, salt + 1) * 5;
+  const oy = cy * 4 + hash3(cx, cy, cz, salt + 2) * 4;
+  const oz = cz * 5 + hash3(cx, cy, cz, salt + 3) * 5;
+  const dx = x + 0.5 - ox, dy = y + 0.5 - oy, dz = z + 0.5 - oz;
+  return dx * dx + dy * dy + dz * dz <= radius * radius &&
+    hash3(x, y, z, salt + 50) < 0.82; // ragged edge
+}
 function undergroundBlock(x, y, z, h, surf) {
   // 685 snow sits on snow over stone (probe687: 3 dirt under
   // every snow block read as a dirt mountain with white icing).
-  if (y >= h - 3) return surf === 7 ? 7
-    : surf === 13 ? (y >= h - 1 ? 13 : 3) : 2; // dirt under grass
-  // Caves: 3D-ish noise tunnels, never breaching the surface skin.
-  if (y >= 3 && y <= h - 5 && Math.hypot(x, z) > 10) {
-    const cave = fbm(x * 0.055 + y * 0.045, z * 0.055 - y * 0.03, 3, 79) +
-      0.35 * fbm(x * 0.16 - y * 0.1, z * 0.16 + y * 0.08, 2, 83);
-    if (cave > 1.02) return 0;
+  if (y >= h - 4 && caveMouth(x, z, h, surf)) return 0; // 686 shaft
+  if (y >= h - 3) {
+    return surf === 7 ? 7
+      : surf === 13 ? (y >= h - 1 ? 13 : 3) : 2; // dirt under grass
+  }
+  if (y >= 3 && y <= h - 5 && Math.hypot(x, z) > 10 && caveAt(x, y, z)) {
+    // 686 cave-floor pools (probe688: zero underground water, lava
+    // only buried at y<=3). Aquifer regions pool water on land,
+    // volcanic regions pool lava deep; gen sources sit still like
+    // the sea, so no flow sim cost. Floor cell only, 1 deep.
+    if (y <= 7 && !caveAt(x, y - 1, z)) {
+      const aq = fbm(x * 0.02 + 1400, z * 0.02 - 1400, 2, 137);
+      const vo = fbm(x * 0.02 - 1400, z * 0.02 + 1400, 2, 139);
+      if (y <= 4 && vo > 0.74 && vo >= aq) return 20;
+      if (h >= 14 && aq > 0.65 && (y > 4 || aq > vo)) return 16;
+    }
+    return 0;
   }
   if (y <= 3 && fbm(x * 0.14 + 2000, z * 0.14 - 2000, 2, 89) > 0.78)
     return 20; // deep lava pockets (mine carefully)
-  if (hash3(x, y, z, 41) < 0.025) return 14;
-  if (hash3(x, y, z, 42) < 0.012) return 10;
-  if (y <= 5 && hash3(x, y, z, 45) < 0.0016) return 46;
-  if (y <= 8 && hash3(x, y, z, 46) < 0.003) return 52;
-  if (y <= 9 && hash3(x, y, z, 47) < 0.004) return 149;
-  if (y <= 8 && hash3(x, y, z, 49) < 0.0012) return 180;
-  if (y <= 10 && hash3(x, y, z, 50) < 0.005) return 199;
-  if (y <= 11 && hash3(x, y, z, 44) < 0.005) return 39;
-  if (hash3(x, y, z, 43) < 0.010) return 34;
+  // 686 veins, rarest first so overlaps never eat a diamond.
+  if (y <= 5 && veinAt(x, y, z, 45, 0.045, 1.15)) return 46;
+  if (y <= 8 && veinAt(x, y, z, 49, 0.035, 1.15)) return 180;
+  if (y <= 8 && veinAt(x, y, z, 46, 0.04, 1.35)) return 52;
+  if (y <= 9 && veinAt(x, y, z, 47, 0.05, 1.35)) return 149;
+  if (y <= 10 && veinAt(x, y, z, 50, 0.06, 1.35)) return 199;
+  if (y <= 11 && veinAt(x, y, z, 44, 0.055, 1.5)) return 39;
+  if (veinAt(x, y, z, 43, 0.11, 1.55)) return 34;
+  if (veinAt(x, y, z, 42, 0.105, 1.7)) return 10;
+  if (veinAt(x, y, z, 41, 0.15, 2.0)) return 14;
   return 3;
 }
 
@@ -793,6 +841,7 @@ function isTreeAt(x, z) {
   // were invisible inside canopies, 37/84 leaf blocks within 6
   // of centre; canopy wall against the hut).
   if (structureNear(x, z, 8.5)) return false;
+  if (caveMouth(x, z, h, 1)) return false; // 686 no tree in a mouth
   for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
     if (!dx && !dz) continue;
     const other = treeCandidate(cellX + dx, cellZ + dz);
@@ -940,7 +989,10 @@ function genBlock(x, y, z) {
   if (sb >= 0) return sb; // 148 structures override terrain/trees
   const h = terrainHeight(x, z);
   if (y < h) return undergroundBlock(x, y, z, h, surfaceBlock(x, z, h));
-  if (y === h) return surfaceBlock(x, z, h);
+  if (y === h) {
+    const surf = surfaceBlock(x, z, h);
+    return caveMouth(x, z, h, surf) ? 0 : surf; // 686 mouth
+  }
   // Sugar cane on shores (Minecraft): sparse stalks on sand/grass at
   // water level, deterministic so both gen paths agree. 543 cane
   // before water: at h=11 the stalk base sits at sea level and
@@ -1174,7 +1226,7 @@ export function createWorld(opts = {}) {
         data[idx(lx, 0, lz)] = 11;
         for (let y = 1; y < h; y++)
           data[idx(lx, y, lz)] = undergroundBlock(x, y, z, h, surf);
-        data[idx(lx, h, lz)] = surf;
+        data[idx(lx, h, lz)] = caveMouth(x, z, h, surf) ? 0 : surf; // 686
         for (let y = h + 1; y <= SEA_LEVEL; y++)
           data[idx(lx, y, lz)] = 16; // 148 sea/lake/river water
         if (h >= 11 && h <= 13 && (surf === 1 || surf === 7) &&
@@ -2866,6 +2918,8 @@ export function createWorld(opts = {}) {
             } else if (b === 3 || b === 10 || b === 11) {
               const v = 0.92 + hash3(wx, y, wz, 817) * 0.14; tr *= v; tg *= v; tb *= v * 1.02;
               if (b === 3 && face.kind === 'side' && y % 5 === 0) { tr *= 0.86; tg *= 0.86; tb *= 0.90; } // cliff strata
+              if (b === 3 && y <= 6) { const dk = 0.60 + y * 0.055; // 686 deep stone
+                tr *= dk; tg *= dk; tb *= dk * 1.08; }
             }
             // 0.0.0.20 terrain variety (visual only, no block/gen change):
             if (b === 1 && face.kind === 'top') {
