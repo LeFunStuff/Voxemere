@@ -11119,6 +11119,15 @@ function spawnDrop(x, y, z, id, count = 1, opts = {}) {
     }
   }
   if (id === 236) tintPotion639(mesh, cleanPotion(236, opts.potion)?.type); // 639
+  { // 702: probe702 drops hovered/sank by model origin — wrap and
+    // shift so every model's bottom is 0.14 under the drop pos
+    const bb702 = new THREE.Box3().setFromObject(mesh);
+    if (Number.isFinite(bb702.min.y)) {
+      const inner702 = mesh; mesh = new THREE.Group();
+      inner702.position.y -= bb702.min.y + 0.14;
+      mesh.add(inner702);
+    }
+  }
   const pos = new THREE.Vector3(x, y, z);
   mesh.position.copy(pos); scene.add(mesh);
   const d = { uid: opts.uid || `${owner}:drop${++dropSeq}-${Date.now().toString(36)}`,
@@ -11184,7 +11193,7 @@ function updateDrops(dt) {
       ground = d._groundY;
     else {
       ground = world?.floorHeight
-        ? world.floorHeight(d.pos.x, d.pos.y - 0.2, d.pos.z) + 1.22 : 0.22;
+        ? world.floorHeight(d.pos.x, d.pos.y - 0.2, d.pos.z) + 1.16 : 0.16; // 702 was +1.22: drops floated
       d._groundY = ground; d._groundAt = performance.now();
     }
     if (dropInWater) {
@@ -11200,14 +11209,14 @@ function updateDrops(dt) {
         }
       }
       d.pos.addScaledVector(d.vel, dt);
-      if (oceanDrop) d.pos.y = Math.min(d.pos.y, 12.60); // bob on the ocean plane
-      else if (!world?.isWater?.(d.pos.x, d.pos.y + 0.35, d.pos.z)) d.pos.y = Math.min(d.pos.y, Math.floor(d.pos.y) + 0.72); // bob at surface
+      if (oceanDrop) d.pos.y = Math.min(d.pos.y, 12.80); // 702 bob at the ocean surface (was 12.60, submerged)
+      else if (!world?.isWater?.(d.pos.x, d.pos.y + 0.35, d.pos.z)) d.pos.y = Math.min(d.pos.y, Math.floor(d.pos.y) + 0.94); // 702 bob at surface (was +0.72, hidden underwater)
     }
     else if (d.pos.y > ground || d.vel.y > 0) { d.vel.y -= 18 * dt; d.vel.x *= 1 - 0.6*dt; d.vel.z *= 1 - 0.6*dt; d.pos.addScaledVector(d.vel, dt); if (d.pos.y < ground) { d.pos.y = ground; d.vel.set(0,0,0); } }
     else { d.pos.y = ground; d.vel.set(0,0,0);
       if (!d.settledSynced) { d.settledSynced = true; broadcastDrop('update', d); } }
-    d.mesh.position.set(d.pos.x, d.pos.y + Math.sin(performance.now()*0.004 + i) * 0.06, d.pos.z);
-    d.mesh.rotation.y += dt * 2.2; d.mesh.rotation.x = Math.sin(performance.now()*0.003 + i) * 0.18;
+    d.mesh.position.set(d.pos.x, d.pos.y + Math.sin(performance.now()*0.004 + i) * 0.035, d.pos.z); // 702
+    d.mesh.rotation.y += dt * 2.2; d.mesh.rotation.x = Math.sin(performance.now()*0.003 + i) * 0.08; // 702 was 0.18: corners dipped through floor
     const dist = Math.hypot(d.pos.x-player.pos.x, d.pos.y-(player.pos.y+0.8), d.pos.z-player.pos.z);
     // 669: a full pack refused in silence under a stale toast while
     // the drop kept magnetising into the player (probe671). If it
