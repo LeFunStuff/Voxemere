@@ -26479,7 +26479,6 @@ function frame(now) {
       }
       renderer.toneMappingExposure = window.VoxEffects?.active?.('night_vision') ? 1.7
         : 1.04 + day * 0.24 - _wxDimExp; // 0.0.0.120 bright noon, 564/650 storm dim
-      if (!frame._fogUw) scene.fog.color.copy(sky.material.uniforms.horizon.value); // sky-matched fog
       sky.material.uniforms.sunCol.value.setHex(0xfff2c4).lerp(SUN_DUSK, dusk * 0.8);
     }
     if ((frame._n = (frame._n || 0) + 1) % 2 === 0) { const a = moteGeo.attributes.position; // motes at half rate
@@ -26498,6 +26497,23 @@ function frame(now) {
     if (frame._uwOp === undefined || Math.abs(frame._uwOp - uwOp) > 0.02) {
       frame._uwOp = uwOp;
       document.getElementById('underwater').style.opacity = String(uwOp); }
+    // 706 sky-matched fog, every frame (probe708: the bucket-only
+    // copy above was overwritten next frame by world.js updateSky's
+    // bright linear SKY lerp, so fog never matched the dome horizon
+    // — dusk aerials were a peach slab, midnight a glowing
+    // periwinkle disc brighter than the sky, chunk edge silhouetted
+    // in both). Shell runs after world.update, so this copy wins;
+    // underwater override below still takes the fog after it.
+    // convertSRGBToLinear: the dome shader outputs its horizon
+    // uniform raw (no output colour conversion in a custom
+    // ShaderMaterial), while fogged terrain is tone-mapped and
+    // sRGB-encoded — copying the uniform straight across made
+    // the fogged disc a full gamma step brighter than the sky
+    // behind it (708b midnight navy disc on black, dusk pale
+    // mauve on brown). Encoding the displayed horizon value
+    // back to linear makes fog land on the sky colour.
+    scene.fog.color.copy(sky.material.uniforms.horizon.value)
+      .convertSRGBToLinear();
     // 560 visibility budget: fog far = real chunk edge, so distant
     // terrain is full-detail and fogged at the boundary — nothing
     // beyond it is faked. Night/weather pull fog in; the governor
@@ -26505,8 +26521,22 @@ function frame(now) {
     const nightK = 1 - day;
     const rdNow = world.renderDistanceValue?.() ?? 5;
     const visR = rdNow * 16 + 8;
-    let fogNearT = Math.max(18, visR * 0.42 - nightK * 16);
+    let fogNearT = Math.max(18, visR * 0.60 - nightK * 16); // 706 was 0.42: fog ate terrain from 37 blocks at rd5 — hut at 52 a ghost, peak at 75 washed out at noon (probe708)
     let fogFarT = visR + 4 - nightK * 28;
+    // 706 altitude floor (probe708c: with fog finally matching
+    // the sky, dusk/midnight aerials were seamless but the
+    // ground below had vanished entirely — night fog far 48 at
+    // rd4 vs a 55-block slant to the ground from fly height).
+    // Fog far never drops below altitude-above-ground + 34,
+    // capped at the chunk edge, so terrain below stays dimly
+    // readable at night while the ground-level horizon and
+    // night shrink are unchanged. Rain/crowd/underwater below
+    // still pull fog in past this floor.
+    { const _gc = Math.floor(player.pos.x) + ',' + Math.floor(player.pos.z);
+      if (frame._fogGroundCol !== _gc) { frame._fogGroundCol = _gc;
+        frame._fogGroundY = world.groundHeight?.(player.pos.x, player.pos.z) ?? 16; }
+      const _alt = Math.max(0, _eyeY - frame._fogGroundY);
+      fogFarT = Math.max(fogFarT, Math.min(visR + 4, _alt + 34)); }
     if (_wxRain > 0.004) { // 650 fog pulls in with the blend, not the mode flip
       const wetNear = _wxLastWet === 'thunder' ? 22 : 30;
       const wetFar = Math.min(fogFarT, _wxLastWet === 'thunder' ? 68 : 84);
@@ -26525,8 +26555,7 @@ function frame(now) {
       farCells: 0, weather: weatherMode,
       day: Math.round(day * 100) / 100 };
     if (uw) { scene.fog.color.copy(_uwCol); frame._fogUw = true; } // 695 graded
-    else if (frame._fogUw) { frame._fogUw = false; // 135 restore sky fog
-      scene.fog.color.copy(sky.material.uniforms.horizon.value); }
+    else if (frame._fogUw) { frame._fogUw = false; } // 706 per-frame copy above restores sky fog
     if (now - (frame._musicMoodAt || 0) > 2000) { frame._musicMoodAt = now; voxAudio.setDayNight?.(t); }
   if (now - (frame._sizeAt || 0) > 500) { frame._sizeAt = now;
     window.__voxResizeCheck?.(); }
