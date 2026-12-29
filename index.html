@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.719</title>
+<title>Voxemere 0.0.0.720</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.719","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.720","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -4071,6 +4071,32 @@ body.map-open #vox-dial{right:182px}
     #vox-title-action{
       bottom:calc(max(16px,env(safe-area-inset-bottom))
         + 168px)!important}}
+/* 720: touch-controls visuals (probe722 on 719, portrait+
+   landscape, noon+midnight). Portrait jump/crouch sat over
+   the hunger row (9px, drumsticks hidden behind the grey
+   buttons) and the joystick base crossed the hearts row;
+   the portrait cluster + joystick now clear the vitals row.
+   Creative Pick overlapped Crouch (7x5 landscape, ~9x33
+   portrait); it sits a full button clear of Crouch now, on
+   the crouch row in portrait. Idle fade dimmed an active
+   Sprint/Crouch toggle to the same .35 as inactive buttons
+   (and a dragging joystick to .22), so a latched toggle
+   read as off; active/dynamic controls stay readable.
+   Flying had no touch tell at all (body.flying existed but
+   no CSS used it): Jump/Crouch get a cyan outline in fly.
+   Portrait joystick left was a hardcoded 12px, ignoring
+   the safe-area inset every other control honours. */
+@media (orientation:portrait){
+  #jump-btn,#crouch-btn{bottom:calc(var(--sab) + var(--slot) + 46px)!important}
+  #sprint-btn{bottom:calc(var(--sab) + var(--slot) + var(--btn)*1.25 + 58px)!important}
+  #joystick{left:max(12px,var(--sal))!important;
+    bottom:calc(var(--sab) + var(--slot) + 50px)!important}
+  body.touch.creative #pick-btn{bottom:calc(var(--sab) + var(--slot) + 46px)!important}}
+#pick-btn{right:calc(var(--sar) + var(--btn)*2.25 + 24px)!important}
+body.hud-idle .round-btn.active{opacity:.9!important}
+body.hud-idle #joystick.dynamic{opacity:.95!important}
+body.flying #jump-btn,body.flying #crouch-btn{
+  outline:3px solid #7ee8fa;outline-offset:2px}
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
@@ -4156,7 +4182,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.719</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.720</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -4257,7 +4283,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.719</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.720</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -4356,7 +4382,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.719</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.720</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -4405,7 +4431,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 Brewing: 3 glass craft 3 glass bottles — use one on water to fill it. A brewing stand (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel.</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.719';
+<script>window.__VOX_VERSION='0.0.0.720';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -4448,7 +4474,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.719';
+const VOXEMERE_VERSION = '0.0.0.720';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -21481,7 +21507,15 @@ canvas.addEventListener('pointerdown', (e) => {
       e.clientX < window.innerWidth * 0.42 && e.clientY > window.innerHeight * 0.32) {
     joy.active = true; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY;
     joystickEl.classList.add('dynamic');
-    joystickEl.style.left = e.clientX + 'px'; joystickEl.style.top = e.clientY + 'px';
+    // 720: clamp the dynamic base on-screen -- a thumb near
+    // the left/bottom edge spawned it half off-screen with
+    // the stick itself outside the viewport (probe722).
+    // Movement origin stays at the real touch point.
+    const _jr = Math.max(joystickEl.offsetWidth, joystickEl.offsetHeight) / 2;
+    joystickEl.style.left = Math.min(Math.max(e.clientX, _jr + 4),
+      window.innerWidth - _jr - 4) + 'px';
+    joystickEl.style.top = Math.min(Math.max(e.clientY, _jr + 4),
+      window.innerHeight - _jr - 4) + 'px';
     joystickEl.style.bottom = 'auto';
     setStick(0, 0); return;
   }
@@ -21595,9 +21629,18 @@ const jumpBtn = document.getElementById('jump-btn');
 // chat instead. Click now activates too, deduped against
 // the pointer tap that already fired; sprint/crouch carry
 // aria-pressed synced with their .active colour.
-const _touchTapAt = {};
+const _touchTapAt = {}; const _touchUpAt = {};
+// 720: dedupe window ran from pointerdown, so a press held
+// over 600ms (slow device, deliberate long press) fired the
+// click activation on release too -- Sprint/Crouch toggled
+// on at press and straight back off at release (probe722c
+// mid-hold active, released inactive). Dedupe from release.
+document.addEventListener('pointerup', (e) => {
+  const b = e.target.closest?.('#jump-btn,#camera-btn,#pick-btn,#sprint-btn,#crouch-btn');
+  if (b) _touchUpAt[b.id] = performance.now(); }, true);
 const touchActivate = (id, fn) => (e) => {
-  if (e.type === 'click' && performance.now() - (_touchTapAt[id] || 0) < 600) return;
+  if (e.type === 'click' && (performance.now() - (_touchTapAt[id] || 0) < 600 ||
+      performance.now() - (_touchUpAt[id + '-btn'] || 0) < 600)) return;
   if (e.type === 'pointerdown') { e.preventDefault(); _touchTapAt[id] = performance.now(); }
   if (!started || uiOwnsPointer()) return; // 194
   fn();
