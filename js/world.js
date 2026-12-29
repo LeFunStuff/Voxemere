@@ -2139,25 +2139,39 @@ export function createWorld(opts = {}) {
             }
             continue;
           }
-          if (b === 152 || b === 208) { // sugar cane / sapling: crossed stalks, no collision
-            // 543 cane pale yellow-green (was neon 0.75/1.55/0.55),
-            // narrower with a second offset stalk so a stack reads
-            // as cane, not a green stick. Sapling keeps fresh green.
-            const stalks = b === 152 ? [[0, 0, 0.15], [0.22, -0.18, 0.11]] : [[0, 0, 0.20]];
-            for (const [sox, soz, sw] of stalks)
+          if (b === 152 || b === 208) { // sugar cane / sapling, no collision
+            // 711: probe713d clean stage -- sapling and cane were the
+            // same neon-green crossed fin (sapling had no trunk or
+            // canopy, cane had no segment joints), told apart only
+            // by height. Sapling is now a brown trunk cross under a
+            // wider leaf canopy cross; cane is two narrower stalks
+            // in three jointed segments, pale yellow-green with a
+            // darker joint at each segment base. Tints toned so
+            // midnight stays dark.
+            // parts: [ox, oz, halfWidth, y0, y1, tile, baseRGB, topRGB]
+            const parts = b === 152
+              ? [[0, 0, 0.11], [0.22, -0.18, 0.08]].flatMap(([ox, oz, sw]) =>
+                  [0, 1, 2].map(seg => [ox, oz, sw, seg / 3, (seg + 1) / 3 - 0.012, 7,
+                    [0.40, 0.62, 0.30], [0.78, 1.02, 0.50]]))
+              : [[0, 0, 0.055, 0, 0.48, 4, [0.85, 0.62, 0.42], [1.05, 0.78, 0.52]],
+                 [0, 0, 0.34, 0.34, 0.88, 7, [0.34, 0.68, 0.30], [0.52, 0.98, 0.38]],
+                 [0, 0, 0.22, 0.72, 1.0, 7, [0.44, 0.82, 0.34], [0.60, 1.04, 0.42]]];
+            for (const [sox, soz, sw, y0, y1, tile, cBase, cTop] of parts)
             for (const [dx, dz] of [[1, 0], [0, 1]]) {
               if (vCount + 4 > cap) grow();
-              const ndx = vCount, tCol = 7 % 4, tRow = Math.floor(7 / 4);
-              const cs = [[sox - dx * sw, 0, soz - dz * sw, 0, 0], [sox + dx * sw, 0, soz + dz * sw, 1, 0],
-                          [sox + dx * sw, 0.98, soz + dz * sw, 1, 1], [sox - dx * sw, 0.98, soz - dz * sw, 0, 1]];
+              const ndx = vCount, tCol = tile % 4, tRow = Math.floor(tile / 4);
+              const cs = [[sox - dx * sw, y0, soz - dz * sw, 0, 0], [sox + dx * sw, y0, soz + dz * sw, 1, 0],
+                          [sox + dx * sw, y1, soz + dz * sw, 1, 1], [sox - dx * sw, y1, soz - dz * sw, 0, 1]];
               for (const c of cs) {
                 const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
                 positions[vi] = lx + 0.5 + c[0]; positions[vi + 1] = y + c[1]; positions[vi + 2] = lz + 0.5 + c[2];
                 normals[vi] = 0; normals[vi + 1] = 1; normals[vi + 2] = 0;
                 uvs[ui] = (tCol + inset + c[3] * (1 - 2 * inset)) / 4;
                 uvs[ui + 1] = 1 - (tRow + 1 - (inset + c[4] * (1 - 2 * inset))) / 5;
-                if (b === 152) { colours[vi] = 0.74; colours[vi + 1] = 0.98; colours[vi + 2] = 0.50; }
-                else { colours[vi] = 0.62; colours[vi + 1] = 1.25; colours[vi + 2] = 0.50; }
+                const gt = c[4]; // base -> top gradient (cane joint at base)
+                colours[vi] = cBase[0] + (cTop[0] - cBase[0]) * gt;
+                colours[vi + 1] = cBase[1] + (cTop[1] - cBase[1]) * gt;
+                colours[vi + 2] = cBase[2] + (cTop[2] - cBase[2]) * gt;
                 vCount++;
               }
               indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
@@ -3353,9 +3367,14 @@ export function createWorld(opts = {}) {
                 farmWetCache.set(fk, wetFarm); }
               if (wetFarm) { tr *= 0.50; tg *= 0.38; tb *= 0.30; }
               else { tr *= 0.92; tg *= 0.74; tb *= 0.55; }
-            } else if (b === 241) { // 664 stripped log: bark tile bleached pale-smooth
-              if (face.kind === 'side') { tr *= 1.85; tg *= 1.55; tb *= 1.05; }
-              else { tr *= 1.25; tg *= 1.12; tb *= 0.85; }
+            } else if (b === 241) { // stripped log: pale smooth wood
+              // 711: probe713d log/stripped/planks columns -- stripped
+              // was indistinguishable from log (same dark bark grain,
+              // 1.85 tint lost to tone mapping). Bleach much harder
+              // and warm it toward plank tan so the side reads as
+              // bare pale wood at noon and midnight alike.
+              if (face.kind === 'side') { tr *= 3.10; tg *= 2.55; tb *= 1.70; }
+              else { tr *= 1.45; tg *= 1.30; tb *= 1.00; }
             } else if (b === 4) { // occasional pale birch-like trunk column
               if (hash2(wx, wz, 819) < 0.16) { tr *= 1.55; tg *= 1.48; tb *= 1.32; }
               else if (face.kind === 'side') { tr *= 1.28; tg *= 1.16; tb *= 1.00; } // 698 bark grain readable
