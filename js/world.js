@@ -1463,6 +1463,7 @@ export function createWorld(opts = {}) {
   let meshMsEma = 0, streamDeferred = 0; // 130 streaming diagnostics
   let meshJob = null, meshSlices = 0, meshSliceMaxMs = 0; // 131 sliced meshing
   let buildJob = null, buildSlices = 0, buildSliceMaxMs = 0; // 167 sliced data build
+  let buildStarve723 = 0; // 723 frames build queue waited behind remeshing
 
   // 167: generator form — chunk-data generation (256 columns of
   // terrain/underground/trees/structures) ran unsliced in one
@@ -2006,6 +2007,7 @@ export function createWorld(opts = {}) {
       if (v === undefined) { v = fbm(wx * scale + ox, wz * scale + oz, 2, salt); colNoise.set(k, v); }
       return v;
     };
+    yield; // 723 split setup slice: glow scan done, colTop next
     const colTop = new Int16Array((CHUNK_SIZE + 2) * (CHUNK_SIZE + 2));
     for (let lz = -1; lz <= CHUNK_SIZE; lz++) for (let lx = -1; lx <= CHUNK_SIZE; lx++) {
       let top = -1;
@@ -2026,7 +2028,7 @@ export function createWorld(opts = {}) {
     const yTop = Math.min(chunk.maxY ?? WORLD_HEIGHT - 1, WORLD_HEIGHT - 1);
     yield; // 131 slice: glow/colTop setup done
     for (let y = 0; y <= yTop; y++) {
-      if (y > 0 && y % 2 === 0) yield; // 167 slice per 2 y-rows (was 4: still a spike)
+      if (y > 0) yield; // 723 slice per y-row (167 per 2: slice max still 31-62ms headless)
       for (let lz = 0; lz < CHUNK_SIZE; lz++) {
         for (let lx = 0; lx < CHUNK_SIZE; lx++) {
           const idx = (y * CHUNK_SIZE + lz) * CHUNK_SIZE + lx;
@@ -2535,9 +2537,10 @@ export function createWorld(opts = {}) {
             // brick tile stays and hashed moss patches / dark crack
             // flecks sit proud of the sides and top. Stairs/slabs of
             // every material probed readable, untouched)
-            const brickBox = (x0b, y0b, z0b, x1b, y1b, z1b, tile, tr, tg, tb) => {
+            const brickBox = (x0b, y0b, z0b, x1b, y1b, z1b, tile, tr, tg, tb, dirs723) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
               for (const face of FACES) {
+                if (dirs723 && !dirs723.has(face.dir.join(','))) continue; // 723
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2560,9 +2563,23 @@ export function createWorld(opts = {}) {
             };
             const mossy = b === 188;
             const fleck = mossy ? [0.42, 1.22, 0.48] : [0.20, 0.20, 0.22];
-            brickBox(0, 0, 0, 1, 1, 1, 19, mossy ? 0.94 : 0.88, mossy ? 0.98 : 0.88, mossy ? 0.92 : 0.90);
+            // 723 perf: body + 30 fleck boxes (372 tris) emitted for
+            // every brick even fully buried in a wall. Cull exactly
+            // like generic faces: exposed sides keep every fleck,
+            // buried sides emit nothing (probe725 census).
+            const exp723 = new Set();
+            for (const face of FACES) {
+              const n723 = local(lx + face.dir[0], y + face.dir[1], lz + face.dir[2]);
+              if (!(n723 && ((BLOCKS[n723].opaque && !(fancyLeaves && n723 === 6)) ||
+                  (n723 === b && !(fancyLeaves && b === 6)))))
+                exp723.add(face.dir.join(','));
+            }
+            if (!exp723.size) continue;
+            brickBox(0, 0, 0, 1, 1, 1, 19, mossy ? 0.94 : 0.88, mossy ? 0.98 : 0.88, mossy ? 0.92 : 0.90, exp723);
             const wxb = x0 + lx, wzb = z0 + lz;
-            for (let f = 0; f < 5; f++) for (let i = 0; i < 6; i++) {
+            const fleckDir723 = ['0,0,-1', '0,0,1', '-1,0,0', '1,0,0', '0,1,0'];
+            for (let f = 0; f < 5; f++) { if (!exp723.has(fleckDir723[f])) continue;
+              for (let i = 0; i < 6; i++) {
               const a = 0.04 + hash3(wxb, y, wzb, 950 + f * 19 + i * 3) * 0.62;
               const c2 = 0.04 + hash3(wxb, y, wzb, 951 + f * 19 + i * 3) * 0.62;
               const sz = mossy ? 0.22 + hash3(wxb, y, wzb, 952 + f * 19 + i * 3) * 0.14
@@ -2573,7 +2590,7 @@ export function createWorld(opts = {}) {
               else if (f === 2) brickBox(-0.012, c2, a, 0.012, c2 + th, a + sz, 11, fleck[0], fleck[1], fleck[2]);
               else if (f === 3) brickBox(0.988, c2, a, 1.012, c2 + th, a + sz, 11, fleck[0], fleck[1], fleck[2]);
               else brickBox(a, 0.988, c2, a + sz, 1.012, c2 + th, 11, fleck[0], fleck[1], fleck[2]);
-            }
+              } }
             continue;
           }
           if (b === 34 || b === 39 || b === 52 || b === 46 || b === 149 ||
@@ -2584,9 +2601,10 @@ export function createWorld(opts = {}) {
             // solid blocks, no stone base. Now a stone cube with
             // hashed mineral flecks proud of the sides and top, like
             // Minecraft; mineral blocks row probed readable, untouched)
-            const oreBox = (x0b, y0b, z0b, x1b, y1b, z1b, tile, tr, tg, tb) => {
+            const oreBox = (x0b, y0b, z0b, x1b, y1b, z1b, tile, tr, tg, tb, dirs723) => {
               const tCol = tile % 4, tRow = Math.floor(tile / 4);
               for (const face of FACES) {
+                if (dirs723 && !dirs723.has(face.dir.join(','))) continue; // 723
                 if (vCount + 4 > cap) grow();
                 const ndx = vCount;
                 for (const c of face.corners) {
@@ -2611,9 +2629,25 @@ export function createWorld(opts = {}) {
               52: [1.85, 1.45, 0.40], 46: [0.55, 1.72, 1.78],
               149: [0.36, 0.58, 1.80], 180: [0.40, 1.68, 0.62],
               199: [1.85, 0.36, 0.30] }[b]; // 698 flat mineral colours, iron tan not cream
-            oreBox(0, 0, 0, 1, 1, 1, 3, 0.98, 0.98, 1.0); // stone body
+            // 723 perf: body + 60 fleck boxes (732 tris) emitted for
+            // every ore even fully buried underground -- probe725
+            // census: 79,366 tris in spawn chunk vs 2,722 exposed,
+            // ~88% below y14, streaming starved by remesh cost.
+            // Cull exactly like generic faces: an exposed ore face
+            // keeps every fleck, a buried ore emits nothing.
+            const exp723 = new Set();
+            for (const face of FACES) {
+              const n723 = local(lx + face.dir[0], y + face.dir[1], lz + face.dir[2]);
+              if (!(n723 && ((BLOCKS[n723].opaque && !(fancyLeaves && n723 === 6)) ||
+                  (n723 === b && !(fancyLeaves && b === 6)))))
+                exp723.add(face.dir.join(','));
+            }
+            if (!exp723.size) continue;
+            oreBox(0, 0, 0, 1, 1, 1, 3, 0.98, 0.98, 1.0, exp723); // stone body
             const wxo = x0 + lx, wzo = z0 + lz;
-            for (let f = 0; f < 5; f++) for (let i = 0; i < 6; i++) {
+            const fleckDir723 = ['0,0,-1', '0,0,1', '-1,0,0', '1,0,0', '0,1,0'];
+            for (let f = 0; f < 5; f++) { if (!exp723.has(fleckDir723[f])) continue;
+              for (let i = 0; i < 6; i++) {
               const a = 0.05 + hash3(wxo, y, wzo, 900 + f * 17 + i * 3) * 0.72;
               const c2 = 0.05 + hash3(wxo, y, wzo, 901 + f * 17 + i * 3) * 0.72;
               const sz = 0.11 + hash3(wxo, y, wzo, 902 + f * 17 + i * 3) * 0.08;
@@ -2627,7 +2661,7 @@ export function createWorld(opts = {}) {
                 else if (f === 3) oreBox(0.988, cc, aa, 1.012, cc + ss, aa + ss, 14, fleck[0], fleck[1], fleck[2]);
                 else oreBox(aa, 0.988, cc, aa + ss, 1.012, cc + ss, 14, fleck[0], fleck[1], fleck[2]);
               }
-            }
+              } }
             continue;
           }
           if (b === 211 || b === 212) { // redstone lamp: framed amber
@@ -3683,7 +3717,8 @@ export function createWorld(opts = {}) {
       };
       let decorCount = 0;
       yield; // 131 slice before decor
-      for (let lz = 0; lz < CHUNK_SIZE; lz++) { if (lz % 2 === 0) yield; for (let lx = 0; lx < CHUNK_SIZE; lx++) { // 167
+      for (let lz = 0; lz < CHUNK_SIZE; lz++) { yield; // 723 decor slice per row
+        for (let lx = 0; lx < CHUNK_SIZE; lx++) {
         if (decorCount >= 110) break; // hard cap: phone triangle budget
         let top = colTop[(lz + 1) * (CHUNK_SIZE + 2) + (lx + 1)];
         if (top < 0 || top >= WORLD_HEIGHT - 1) continue;
@@ -5883,13 +5918,21 @@ export function createWorld(opts = {}) {
       queued.delete(chunkKey(buildJob.cx, buildJob.cz));
       buildJob = null; // walked away / chunk appeared: abandon
     }
-    if (!buildJob && buildQueue.length && elapsed() <= budgetMs) {
+    // 723 build starvation: remesh slices overshoot the budget on
+    // most loaded frames (probe725: queued stuck at 28 for 75s at
+    // forest/hut while grass-spread edits kept chunks dirty), so
+    // the elapsed gate below could defer chunk-data builds
+    // indefinitely and streaming holes never filled. After 8
+    // starved frames one cheap build slice runs regardless.
+    const buildStarved723 = buildStarve723 > 8;
+    if (!buildJob && buildQueue.length &&
+        (elapsed() <= budgetMs || buildStarved723)) {
       const [cx, cz] = buildQueue.shift();
       if (!chunks.has(chunkKey(cx, cz)))
         buildJob = { cx, cz, gen: buildChunkDataGen(cx, cz) };
       else queued.delete(chunkKey(cx, cz));
     }
-    if (buildJob && elapsed() <= budgetMs + 2) {
+    if (buildJob && (elapsed() <= budgetMs + 2 || buildStarved723)) {
       let done = false, builtData = null;
       while (!done) {
         const s0 = elapsed();
@@ -5899,6 +5942,7 @@ export function createWorld(opts = {}) {
         buildSliceMaxMs = Math.max(buildSliceMaxMs * 0.98, elapsed() - s0);
         if (!done && elapsed() > budgetMs) break;
       }
+      buildStarve723 = 0; // 723 a slice ran: starvation clock resets
       if (done) {
         const { cx, cz } = buildJob;
         buildJob = null;
@@ -5908,6 +5952,9 @@ export function createWorld(opts = {}) {
             { cx, cz, data: builtData.data, maxY: builtData.maxY, mesh: null, dirty: true });
       }
     }
+    if ((buildJob || buildQueue.length) && !buildStarved723 &&
+        elapsed() > budgetMs + 2) buildStarve723++; // 723
+    else if (!buildJob && !buildQueue.length) buildStarve723 = 0;
     // 560 occlusion/direction gate: chunks outside the always
     // radius (2 chunks) and well behind the camera skip draw +
     // shadow entirely (frustum culling alone still walks them).
