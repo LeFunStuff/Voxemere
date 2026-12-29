@@ -729,11 +729,47 @@ export function terrainHeight(x, z) {
 }
 
 const SEA_LEVEL = 12; // 148 water fills h+1..SEA_LEVEL in gen
+function dryAt(x, z) { // 690 continuous dryness behind biomeAt
+  return fbm(x * 0.006 - 300, z * 0.006 + 300, 3, 71);
+}
 function biomeAt(x, z) {
-  const dry = fbm(x * 0.006 - 300, z * 0.006 + 300, 3, 71);
+  const dry = dryAt(x, z);
   if (dry > 0.62) return 'desert';
   if (dry < 0.38) return 'wetland';
   return 'plains';
+}
+// 690 ecotone surface (probe692: 867/1,040 desert land edges were
+// sand against lime grass in one block; wetland had no mud or
+// pool at all). Sand takes over in patches as dryness rises past
+// the plains, grass islands linger into the desert edge, and the
+// wet side grows mud patches with shallow pool cores ringed by
+// mud (same patch field, pool where it peaks). Null = ordinary
+// grass/gravel rules. Static pool water like a waterfall splash.
+function ecotoneSurf(x, z, h, checkSlope = true) {
+  if (h < 14 || h >= 28) return null;
+  const dry = dryAt(x, z);
+  if (dry > 0.54) {
+    if (dry >= 0.68) return 7; // desert core stays sand
+    const p = smooth(clamp((dry - 0.54) / 0.14, 0, 1));
+    const patch = clamp(
+      (fbm(x * 0.08 - 1200, z * 0.08 + 1200, 2, 901) - 0.5) * 2.2 + 0.5,
+      0, 1);
+    return patch < p ? 7 : 1; // sand patches in dry grass, then reverse
+  }
+  if (dry < 0.46 && h <= 21 && !structureNear(x, z, 9) &&
+      (!checkSlope || slopeAt(x, z, h) <= 1)) {
+    const wet = smooth(clamp((0.46 - dry) / 0.16, 0, 1));
+    const patch = clamp(
+      (fbm(x * 0.07 + 1200, z * 0.07 - 1200, 2, 907) - 0.5) * 2.2 + 0.5,
+      0, 1);
+    // pool only on a flat bench: terraced pool columns stacked
+    // into a hanging water wall at the shore (cmd692 pool shot)
+    if (dry < 0.34 && h <= 16 && patch > 0.95 - 0.04 * wet &&
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dz]) =>
+          terrainHeight(x + dx, z + dz) === h)) return 16;
+    if (patch > 0.98 - 0.24 * wet) return 2; // mud, denser to the core
+  }
+  return null;
 }
 // 689 steepness of a column (probe691: surface ignored slope, so
 // cliff tops were grass/sand and faces were dirt/sand walls).
@@ -819,6 +855,8 @@ function surfaceBlock(x, z, h) {
   if (slope >= 3) return scree > 0.55 ? 14 : 3; // cliff top rock/scree
   if (h >= 40 && slope <= 1 && scree < 0.38) return 13; // snow hollows
   if (h >= 36 && slope >= 2) return scree > 0.60 ? 14 : 3; // high rock
+  const eco = ecotoneSurf(x, z, h); // 690 biome transition ground
+  if (eco !== null) return eco;
   if (biomeAt(x, z) === 'desert') {
     if (h >= 28) return scree > 0.52 ? 14 : 3; // dry highland rock
     return 7; // desert sand (no trees: grass only)
@@ -871,7 +909,8 @@ function undergroundBlock(x, y, z, h, surf) {
   if (y >= h - 4 && caveMouth(x, z, h, surf)) return 0; // 686 shaft
   if (y >= h - 3) {
     if (surf === 13) return y >= h - 1 ? 13 : 3; // snow over stone
-    if (surf === 3 || surf === 20 || surf === 16) return 3; // 689 rock/pool bed
+    if (surf === 16) return h <= 17 ? 2 : 3; // 690 pool mud / 689 spring rock
+    if (surf === 3 || surf === 20) return 3; // 689 rock/pool bed
     if (surf === 14) return y >= h - 2 ? 14 : 3; // scree over stone
     if (surf === 7) return h >= 20 && y <= h - 2 ? 3 : 7; // sand over rock high up
     return 2; // dirt under grass
@@ -924,7 +963,11 @@ function treeCandidate(cellX, cellZ) {
     // grass cols everywhere, densest near tile 6 trees in 36x36).
     const forest = fbm(x * 0.010 - 1100, z * 0.010 + 1100, 2, 717);
     // mean near the old 0.24 sprinkle, spread into stands/clearings
-    const density = clamp(0.26 + (forest - 0.5) * 1.9, 0.02, 0.70);
+    // 690 taper by dryness (probe692: full trees at the sand line)
+    const dry = dryAt(x, z);
+    const taper = (1 - 0.75 * smooth(clamp((dry - 0.56) / 0.14, 0, 1))) *
+      (1 + 0.25 * smooth(clamp((0.46 - dry) / 0.16, 0, 1)));
+    const density = clamp((0.26 + (forest - 0.5) * 1.9) * taper, 0.01, 0.72);
     if (hash2(cellX, cellZ, 703) < density)
       c = { x, z, prio: hash2(cellX, cellZ, 715) };
   }
@@ -1761,11 +1804,11 @@ export function createWorld(opts = {}) {
     // 130: per-column noise cache — grass/leaves faces recomputed
     // the same fbm patch value for every face of a column.
     const colNoise = new Map();
-    const colBiome = new Map(); // 685 wetland tint, per column
-    const biomeOf = (wx, wz) => {
+    const colDry = new Map(); // 690 dryness tint, per column
+    const dryOf = (wx, wz) => {
       const k = wx + ',' + wz;
-      let v = colBiome.get(k);
-      if (v === undefined) { v = biomeAt(wx, wz); colBiome.set(k, v); }
+      let v = colDry.get(k);
+      if (v === undefined) { v = dryAt(wx, wz); colDry.set(k, v); }
       return v;
     };
     const patchAt = (wx, wz, salt, scale, ox, oz) => {
@@ -2996,11 +3039,21 @@ export function createWorld(opts = {}) {
             if (b === 1 || b === 6) {
               const patch = patchAt(wx, wz, 813, 0.045, 300, -300); // 130 cached
               tr *= 0.90 + patch * 0.22; tg *= 0.97 + patch * 0.06; tb *= 0.88 + patch * 0.16;
-              // 685 wetland reads wet: deep teal-green, not plains
-              // lime (probe687: the two biomes were identical).
-              if (biomeOf(wx, wz) === 'wetland') {
-                tr *= 0.42; tg *= 0.92; tb *= 0.98;
-              }
+              // 690 gradient tint (probe692: wetland stepped only
+              // the red channel at an invisible line and stayed
+              // plains lime; dry grass never yellowed before sand).
+              // Wet side deepens to teal, dry side to olive-straw,
+              // leaves follow at reduced strength.
+              const dry = dryOf(wx, wz);
+              // spawn clearing keeps its colour (dryness there is
+              // wetland-low); wet tint fades in past it
+              const wetF = smooth(clamp((0.46 - dry) / 0.16, 0, 1)) *
+                smooth(clamp((Math.hypot(wx, wz) - 14) / 12, 0, 1));
+              const dryF = smooth(clamp((dry - 0.52) / 0.16, 0, 1));
+              const k = b === 6 ? 0.65 : 1;
+              tr *= (1 - 0.70 * wetF * k) * (1 + 0.90 * dryF * k);
+              tg *= (1 - 0.45 * wetF * k) * (1 - 0.15 * dryF * k);
+              tb *= (1 + 0.28 * wetF * k) * (1 - 0.65 * dryF * k);
               if (b === 6) { const v = 0.94 + hash3(wx, y, wz, 815) * 0.12; tr *= v; tg *= v; tb *= v;
                 if (face.kind === 'top') { tr *= 1.22; tg *= 1.30; tb *= 1.05; } // 688 sunlit crown
                 if (patch > 0.80) { tr *= 1.9; tg *= 0.95; tb *= 0.45; } } // autumn canopy patches
@@ -3062,7 +3115,7 @@ export function createWorld(opts = {}) {
                 const patch = patchAt(wx, wz, 899, 0.05, 700, -700);
                 const lift = 1.14 + patch * 0.22;
                 tr *= lift; tg *= lift; tb *= lift * 0.98;
-                if (biomeOf(wx, wz) === 'desert') { // warm sandstone rock
+                if (dryOf(wx, wz) > 0.58) { // 690 warm dry rock, graded in
                   tr *= 1.22; tg *= 1.05; tb *= 0.80; }
                 if (face.kind === 'side' && y % 4 === 0) {
                   tr *= 0.88; tg *= 0.88; tb *= 0.92; } // strata band
@@ -3203,7 +3256,8 @@ export function createWorld(opts = {}) {
           }
           if (!underCanopy) continue;
         }
-        if (topBlock !== 1 && topBlock !== 7 && topBlock !== 14) continue;
+        if (topBlock !== 1 && topBlock !== 7 && topBlock !== 14 &&
+            topBlock !== 2) continue; // 690 mud decor
         const aboveTop = local(lx, top + 1, lz);
         // 687 seabed decor needs water above, land decor air above
         // (probe689: above-seabed census was water only, no plants).
@@ -3215,11 +3269,13 @@ export function createWorld(opts = {}) {
         const ox = 0.25 + hash3(wx, top, wz, 823) * 0.5;
         const oz = 0.25 + hash3(wx, top, wz, 825) * 0.5;
         const meadow = fbm(wx * 0.05 - 700, wz * 0.05 + 700, 2, 833);
-        const decorBiome = biomeAt(wx, wz); // 685
-        const wet = decorBiome === 'wetland';
+        const decorDry = dryAt(wx, wz); // 690 blended decor
+        const wetF = smooth(clamp((0.46 - decorDry) / 0.16, 0, 1));
+        const dryF = smooth(clamp((decorDry - 0.52) / 0.16, 0, 1));
+        const wet = wetF > 0.5;
         const flowerP = (meadow > 0.62 ? 0.14 : 0.035) *
-          (wet ? 0.3 : 1); // 685 wetland: reeds, not meadow
-        const tuftP = wet ? 0.20 : 0.11; // 685 denser wetland cover
+          (1 - 0.7 * wetF) * (1 - 0.85 * dryF);
+        const tuftP = Math.max(0.035, 0.11 + 0.09 * wetF - 0.065 * dryF);
         if (submerged && h < 0.20) { // 687 seagrass / kelp / shells
           decorCount++;
           const v = 0.85 + hash3(wx, top, wz, 867) * 0.35;
@@ -3272,18 +3328,31 @@ export function createWorld(opts = {}) {
               quad(lx + ox + sox, top + 1 + hh - 0.22, lz + oz + soz, 0, 1, 0.055, 0.24, 13, 0.42, 0.26, 0.14, 1.0);
             }
           });
-        } else if (topBlock === 7 && top > 13 && decorBiome === 'desert' &&
-            h >= 0.03 && h < 0.10) { // 685 dry shrub on desert sand
+        } else if (topBlock === 2 && h < 0.20) { // 690 reeds on mud
+          decorCount++;
+          const v = 0.85 + hash3(wx, top, wz, 909) * 0.3;
+          const stalks = [[0, 0, 0.92], [0.16, 0.10, 0.70], [-0.13, 0.14, 0.56]];
+          stalks.forEach(([sox, soz, sh], si) => {
+            const hh = sh * (0.85 + hash3(wx + si, top, wz, 911) * 0.3);
+            quad(lx + ox + sox, top + 1, lz + oz + soz, 1, 0, 0.045, hh, 7, 0.20 * v, 0.56 * v, 0.34 * v, 1.08);
+            quad(lx + ox + sox, top + 1, lz + oz + soz, 0, 1, 0.045, hh * 0.94, 7, 0.20 * v, 0.56 * v, 0.34 * v, 1.08);
+            if (si === 0) {
+              quad(lx + ox + sox, top + 1 + hh - 0.22, lz + oz + soz, 1, 0, 0.055, 0.24, 13, 0.42, 0.26, 0.14, 1.0);
+              quad(lx + ox + sox, top + 1 + hh - 0.22, lz + oz + soz, 0, 1, 0.055, 0.24, 13, 0.42, 0.26, 0.14, 1.0);
+            }
+          });
+        } else if (topBlock === 7 && top > 13 && decorDry > 0.54 &&
+            h >= 0.03 && h < 0.05 + 0.05 * dryF) { // 690 dry shrub, ecotone in
           // probe687: dry desert was completely bare at any height.
           decorCount++;
           const v = 0.85 + hash3(wx, top, wz, 863) * 0.3;
           const hh = 0.34 + hash3(wx, top, wz, 865) * 0.18;
           quad(lx + ox, top + 1, lz + oz, 1, 0, 0.19, hh, 13,
-            0.55 * v, 0.52 * v, 0.26 * v, 1.05);
+            0.46 * v, 0.44 * v, 0.23 * v, 1.05);
           quad(lx + ox, top + 1, lz + oz, 0, 1, 0.19, hh * 0.9, 13,
-            0.55 * v, 0.52 * v, 0.26 * v, 1.05);
+            0.46 * v, 0.44 * v, 0.23 * v, 1.05);
           quad(lx + ox, top + 1 + hh * 0.55, lz + oz, 1, 0, 0.12,
-            hh * 0.5, 13, 0.63 * v, 0.59 * v, 0.30 * v, 1.1);
+            hh * 0.5, 13, 0.53 * v, 0.50 * v, 0.27 * v, 1.1);
         } else if (h < 0.025 && topBlock !== 1 || (topBlock === 1 && h >= 0.30 && h < 0.325)) { // pebble cluster
           decorCount++;
           const v = 0.95 + hash3(wx, top, wz, 843) * 0.40;
@@ -3318,11 +3387,13 @@ export function createWorld(opts = {}) {
         } else if (h < tuftP) { // tuft, varied height/width/hue; some tall grass
           decorCount++;
           const v = 0.85 + hash3(wx, top, wz, 827) * 0.35;
-          const tall = hash3(wx, top, wz, 849) > (wet ? 0.62 : 0.82);
+          const tall = hash3(wx, top, wz, 849) > 0.82 - 0.20 * wetF;
           const hh = (tall ? 0.78 : 0.34 + hash3(wx, top, wz, 851) * 0.2) +
-            (wet ? 0.14 : 0); // 685 wetland tufts stand taller
+            0.14 * wetF - 0.08 * dryF; // 690 tufts grade with dryness
           const ww = tall ? 0.10 : 0.12 + hash3(wx, top, wz, 853) * 0.05;
-          const tc = wet ? [0.20, 0.60, 0.40] : [0.40, 0.86, 0.34];
+          const tc = [0.40 - 0.20 * wetF + 0.30 * dryF,
+            0.86 - 0.26 * wetF - 0.18 * dryF,
+            0.34 + 0.06 * wetF - 0.14 * dryF];
           // 688 blade cluster (probe690: one solid slab read as a
           // dark cactus stick); narrow stalks, varied heights.
           const blades = [[0, 0, 1], [0.14, 0.07, 0.72], [-0.11, 0.12, 0.55]];
@@ -5368,10 +5439,12 @@ export function createWorld(opts = {}) {
       // thresholds made distant hills a grey/white checkerboard
       // where real terrain is green. 130 = rocky-snow blend.
       const biome = biomeAt(x, z);
+      const eco = h >= 14 && h < 28 ? ecotoneSurf(x, z, h, false) : null;
       const surf = lavaPoolAt(x, z, h) ? 20 // 541 distant lava no longer pops in
         : h < SEA_LEVEL ? 7 : h <= 13 ? 7 : h >= 52 ? 130
         : h >= 44 ? 13
         : biome === 'desert' && h >= 28 ? 14 // 689 dry highland rock
+        : eco !== null ? eco // 690 ecotone patches at range too
         : biome === 'desert' ? 7 // 542 distant desert is sand (was olive grass)
         : 1;
       return { h, surf, biome }; },
