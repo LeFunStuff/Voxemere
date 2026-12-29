@@ -2188,7 +2188,7 @@ export function createWorld(opts = {}) {
                   Math.max(x0, x1), y1, Math.max(z0, z1), tile, tr, tg, tb);
               };
               box4(0.22, 0.18, 0.78, 0.68, -0.012, 0.012, 14, 0.07, 0.06, 0.07); // 698 flat dark mouth
-              box4(0.30, 0.24, 0.70, 0.36, -0.02, 0.02, 14, 1.95, 0.72, 0.18);   // 698 flat ember slit
+              box4(0.28, 0.22, 0.72, 0.42, -0.02, 0.02, 14, 2.30, 0.85, 0.16);   // 702 taller/brighter ember (was thin tan slit)
               box4(0.18, 0.68, 0.82, 0.76, -0.012, 0.012, 14, 0.34, 0.32, 0.36); // 698 flat lintel
             }
             continue;
@@ -2219,8 +2219,8 @@ export function createWorld(opts = {}) {
             };
             bedBox(0.03, 0, 0.03, 0.97, 0.25, 0.97, 6, 1.08, 0.94, 0.74);        // frame
             bedBox(0.03, 0.25, 0.03, 0.97, 0.45, 0.97, 14, 1.30, 1.30, 1.28);   // mattress
-            bedBox(0.03, 0.45, 0.38, 0.97, 0.5625, 0.97, 10, 1.85, 0.42, 0.42); // red blanket
-            bedBox(0.12, 0.45, 0.08, 0.88, 0.5625, 0.34, 14, 1.38, 1.38, 1.36); // pillow
+            bedBox(0.03, 0.45, 0.42, 0.97, 0.5625, 0.97, 10, 1.85, 0.42, 0.42); // red blanket
+            bedBox(0.12, 0.45, 0.06, 0.88, 0.64, 0.38, 14, 1.38, 1.38, 1.36); // 702 pillow proud of blanket (was hidden)
             continue;
           }
           if (b === 100) { // chest: plank body, darker lid band, iron latch
@@ -2259,15 +2259,15 @@ export function createWorld(opts = {}) {
             // swings up/back over a dark mouth, latch rides with it.
             const lidUp667 = typeof window !== 'undefined' &&
               window.__voxChestLids?.has((x0 + lx) + ',' + y + ',' + (z0 + lz));
-            if (lidUp667) {
-              chestBox(0.14, 0.50, 0.14, 0.86, 0.60, 0.86, 14, 0.13, 0.10, 0.06); // 698 flat dark mouth
-              chestBox(0.0625, 0.82, -0.10, 0.9375, 1.14, 0.42, 6, 0.85, 0.60, 0.36); // lid up
-              chestBox(0.40, 0.62, 0.40, 0.60, 0.92, 0.47, 14, 0.26, 0.26, 0.30); // 698 flat latch up
+            if (lidUp667) { // 702 hinged upright (was floating slab)
+              chestBox(0.14, 0.50, 0.14, 0.86, 0.575, 0.86, 14, 0.13, 0.10, 0.06); // flat dark mouth, flush
+              chestBox(0.0625, 0.5625, 0.96, 0.9375, 1.34, 1.16, 6, 0.85, 0.60, 0.36); // lid up at far hinge
+              chestBox(0.42, 1.02, 0.90, 0.58, 1.30, 0.96, 14, 0.55, 0.58, 0.64); // latch on lid inner face
             } else {
               chestBox(0.0625, 0.5625, 0.0625, 0.9375, 0.875, 0.9375, 6, 0.72, 0.50, 0.30); // lid
-              // 576 latch on BOTH z faces, bigger dark iron
-              chestBox(0.40, 0.36, 0.0, 0.60, 0.72, 0.0625, 14, 0.26, 0.26, 0.30);         // 698 flat latch N
-              chestBox(0.40, 0.36, 0.9375, 0.60, 0.72, 1.0, 14, 0.26, 0.26, 0.30);         // 698 flat latch S
+              // 702 latch proud + pale iron (was dull, lost in the lid)
+              chestBox(0.42, 0.32, -0.03, 0.58, 0.70, 0.0625, 14, 0.55, 0.58, 0.64);         // latch N
+              chestBox(0.42, 0.32, 0.9375, 0.58, 0.70, 1.03, 14, 0.55, 0.58, 0.64);         // latch S
             }
             continue;
           }
@@ -2301,9 +2301,9 @@ export function createWorld(opts = {}) {
             // 667 open barrel: top boards lift over a dark mouth
             const barrelUp667 = typeof window !== 'undefined' &&
               window.__voxChestLids?.has((x0 + lx) + ',' + y + ',' + (z0 + lz));
-            if (barrelUp667) {
+            if (barrelUp667) { // 702 hinged upright (was floating slab)
               barrelBox(0.14, 0.90, 0.14, 0.86, 0.97, 0.86, 11, 0.16, 0.12, 0.08);
-              barrelBox(0.14, 1.16, -0.02, 0.86, 1.22, 0.58, 6, 1.30, 1.00, 0.64);
+              barrelBox(0.14, 0.97, 0.97, 0.86, 1.58, 1.05, 6, 1.30, 1.00, 0.64); // far hinge
             } else
               barrelBox(0.14, 0.97, 0.14, 0.86, 1.0, 0.86, 6, 1.30, 1.00, 0.64);         // top boards
             continue;
@@ -2335,14 +2335,14 @@ export function createWorld(opts = {}) {
             enderBox(0.0625, 0, 0.0625, 0.9375, 0.5625, 0.9375, 12, 0.34, 0.22, 0.52); // obsidian body
             const enderUp667 = typeof window !== 'undefined' &&
               window.__voxChestLids?.has((x0 + lx) + ',' + y + ',' + (z0 + lz));
-            if (enderUp667) { // 667 lid up over a glowing mouth
-              enderBox(0.14, 0.50, 0.14, 0.86, 0.60, 0.86, 13, 0.55, 0.30, 1.10);
-              enderBox(0.0625, 0.82, -0.10, 0.9375, 1.14, 0.42, 12, 0.92, 0.52, 1.35);
-              enderBox(0.40, 0.62, 0.40, 0.60, 0.92, 0.47, 13, 0.85, 0.45, 1.60);
+            if (enderUp667) { // 702 hinged lid, dark mouth (was pink slab)
+              enderBox(0.14, 0.50, 0.14, 0.86, 0.575, 0.86, 14, 0.30, 0.14, 0.55);
+              enderBox(0.0625, 0.5625, 0.96, 0.9375, 1.34, 1.16, 12, 0.92, 0.52, 1.35); // far hinge
+              enderBox(0.42, 1.02, 0.90, 0.58, 1.30, 0.96, 14, 0.20, 1.55, 1.25); // teal eye on lid inner face
             } else {
               enderBox(0.0625, 0.5625, 0.0625, 0.9375, 0.875, 0.9375, 12, 0.78, 0.42, 1.18); // purple lid
-              enderBox(0.40, 0.36, 0.0, 0.60, 0.72, 0.0625, 13, 0.85, 0.45, 1.60);           // glowing eye N
-              enderBox(0.40, 0.36, 0.9375, 0.60, 0.72, 1.0, 13, 0.85, 0.45, 1.60);          // glowing eye S (576)
+              enderBox(0.42, 0.32, -0.03, 0.58, 0.70, 0.0625, 14, 0.20, 1.55, 1.25);           // 702 teal eye N
+              enderBox(0.42, 0.32, 0.9375, 0.58, 0.70, 1.03, 14, 0.20, 1.55, 1.25);          // 702 teal eye S
             }
             continue;
           }
@@ -2749,13 +2749,13 @@ export function createWorld(opts = {}) {
               }
             };
             if (b === 157) { // anvil
-              stBox(0.14, 0, 0.26, 0.86, 0.18, 0.74, 11, 0.52, 0.56, 0.62);      // base
-              stBox(0.24, 0.18, 0.34, 0.76, 0.30, 0.66, 11, 0.42, 0.46, 0.52);   // foot
-              stBox(0.34, 0.30, 0.40, 0.66, 0.62, 0.60, 11, 0.38, 0.42, 0.48);   // waist
-              stBox(0.06, 0.62, 0.24, 0.94, 0.92, 0.76, 11, 0.78, 0.84, 0.92);   // top plate
-              stBox(0.06, 0.92, 0.24, 0.94, 1.0, 0.76, 11, 1.02, 1.08, 1.16);    // polished face
-              stBox(0.94, 0.68, 0.34, 1.0, 0.88, 0.66, 11, 0.68, 0.74, 0.82);    // horn step
-              stBox(0.0, 0.66, 0.30, 0.06, 0.90, 0.70, 11, 0.60, 0.66, 0.74);     // heel
+              stBox(0.14, 0, 0.26, 0.86, 0.18, 0.74, 14, 0.52, 0.56, 0.62); // 702 flat iron      // base
+              stBox(0.24, 0.18, 0.34, 0.76, 0.30, 0.66, 14, 0.42, 0.46, 0.52);   // foot
+              stBox(0.34, 0.30, 0.40, 0.66, 0.62, 0.60, 14, 0.38, 0.42, 0.48);   // waist
+              stBox(0.06, 0.62, 0.24, 0.94, 0.92, 0.76, 14, 0.78, 0.84, 0.92);   // top plate
+              stBox(0.06, 0.92, 0.24, 0.94, 1.0, 0.76, 14, 1.02, 1.08, 1.16);    // polished face
+              stBox(0.94, 0.68, 0.34, 1.0, 0.88, 0.66, 14, 0.68, 0.74, 0.82);    // horn step
+              stBox(0.0, 0.66, 0.30, 0.06, 0.90, 0.70, 14, 0.60, 0.66, 0.74);     // heel
             } else { // grindstone
               stBox(0.04, 0, 0.14, 0.18, 0.58, 0.86, 6, 1.05, 0.82, 0.55);       // support W
               stBox(0.82, 0, 0.14, 0.96, 0.58, 0.86, 6, 1.05, 0.82, 0.55);       // support E
@@ -2811,9 +2811,9 @@ export function createWorld(opts = {}) {
             // coloured liquid body, glass base
             const bottle = (cx, cz, lr, lg, lb) => {
               brewBox(cx - 0.045, 0.66, cz - 0.045, cx + 0.045, 0.74, cz + 0.045, 6, 0.85, 0.65, 0.42);
-              brewBox(cx - 0.06, 0.54, cz - 0.06, cx + 0.06, 0.66, cz + 0.06, 14, 0.75, 0.95, 1.05);
-              brewBox(cx - 0.11, 0.30, cz - 0.11, cx + 0.11, 0.54, cz + 0.11, 14, lr, lg, lb);
-              brewBox(cx - 0.11, 0.24, cz - 0.11, cx + 0.11, 0.30, cz + 0.11, 14, 0.75, 0.95, 1.05);
+              brewBox(cx - 0.05, 0.54, cz - 0.05, cx + 0.05, 0.66, cz + 0.05, 14, 0.75, 0.95, 1.05);
+              brewBox(cx - 0.085, 0.30, cz - 0.085, cx + 0.085, 0.54, cz + 0.085, 14, lr, lg, lb); // 702 slimmer
+              brewBox(cx - 0.085, 0.24, cz - 0.085, cx + 0.085, 0.30, cz + 0.085, 14, 0.75, 0.95, 1.05);
             };
             bottle(0.14, 0.50, 1.55, 0.35, 1.35); // magenta
             bottle(0.86, 0.50, 0.25, 1.25, 1.45); // teal
@@ -2884,13 +2884,17 @@ export function createWorld(opts = {}) {
               box(0.14, 0.1875, 0.70, 0.86, 0.22, 0.86, 0.48, 0.34, 0.20);
               box(0.40, 0.1875, 0.40, 0.60, 0.28, 0.60, 0.30, 0.30, 0.34); // dark iron ring
             } else if (hingeZ) { // open: swung up against the -z edge
-              box(0.02, 0, 0.02, 0.98, 0.98, 0.2075, 0.92, 0.70, 0.46);
+              box(0.02, 0, 0.02, 0.98, 0.98, 0.2075, 1.02, 0.78, 0.52); // 702 lighter oak
               box(0.14, 0.14, 0.2075, 0.86, 0.30, 0.24, 0.48, 0.34, 0.20);
               box(0.14, 0.70, 0.2075, 0.86, 0.86, 0.24, 0.48, 0.34, 0.20);
+              box(0.14, 0.14, -0.0125, 0.86, 0.30, 0.02, 0.48, 0.34, 0.20); // 702 back rails
+              box(0.14, 0.70, -0.0125, 0.86, 0.86, 0.02, 0.48, 0.34, 0.20);
             } else { // open: swung up against the -x edge
-              box(0.02, 0, 0.02, 0.2075, 0.98, 0.98, 0.92, 0.70, 0.46);
+              box(0.02, 0, 0.02, 0.2075, 0.98, 0.98, 1.02, 0.78, 0.52);
               box(0.2075, 0.14, 0.14, 0.24, 0.30, 0.86, 0.48, 0.34, 0.20);
               box(0.2075, 0.70, 0.14, 0.24, 0.86, 0.86, 0.48, 0.34, 0.20);
+              box(-0.0125, 0.14, 0.14, 0.02, 0.30, 0.86, 0.48, 0.34, 0.20); // 702 back rails
+              box(-0.0125, 0.70, 0.14, 0.02, 0.86, 0.86, 0.48, 0.34, 0.20);
             }
             continue;
           }
@@ -2929,7 +2933,7 @@ export function createWorld(opts = {}) {
             else if (!open)          { x0 = 0.406; x1 = 0.594; z0 = 0.03; z1 = 0.97; }
             else if (thinZ)          { x0 = 0.03; x1 = 0.97; z0 = 0.03; z1 = 0.218; }
             else                     { x0 = 0.03; x1 = 0.218; z0 = 0.03; z1 = 0.97; }
-            box(x0, 0, z0, x1, 1, z1, 0.92, 0.70, 0.46); // 573 door slab: deeper oak than plank walls (probe574 closed door vanished into the wall)
+            box(x0, 0, z0, x1, 1, z1, 1.06, 0.82, 0.55); // 702 lighter oak (probe702 near-black against floor/wall)
             // Recessed panels (darker, proud of both faces) + handle.
             const panel = (u0, u1, y0, y1) => { // 573 much darker recess
               if (thinZ) box(u0, y0, z0 - 0.012, u1, y1, z1 + 0.012, 0.48, 0.34, 0.20);
@@ -2945,8 +2949,8 @@ export function createWorld(opts = {}) {
             else {
               panel(0.16, 0.84, 0.14, 0.52); panel(0.16, 0.84, 0.62, 0.94);
               // iron handle near the opening edge of the lower half
-              if (thinZ) box(0.78, 0.74, z0 - 0.07, 0.92, 0.92, z1 + 0.07, 0.30, 0.30, 0.34);
-              else box(x0 - 0.07, 0.74, 0.78, x1 + 0.07, 0.92, 0.92, 0.30, 0.30, 0.34); // 573 dark iron, bigger
+              if (thinZ) box(0.78, 0.74, z0 - 0.07, 0.92, 0.92, z1 + 0.07, 0.85, 0.88, 0.94);
+              else box(x0 - 0.07, 0.74, 0.78, x1 + 0.07, 0.92, 0.92, 0.85, 0.88, 0.94); // 702 pale iron handle (was invisible)
             }
             continue;
           }
@@ -3215,6 +3219,8 @@ export function createWorld(opts = {}) {
               tr *= 1.85; tg *= 1.25; tb *= 0.62;
             } else if (b === 203) { // block of redstone: deep red
               tr *= 1.55; tg *= 0.30; tb *= 0.28;
+            } else if (b === 15) { // 702 crafting top grid washed out at noon
+              if (face.kind === 'top') { tr *= 0.80; tg *= 0.78; tb *= 0.76; }
             } else if (b === 151) { // obsidian: near-black purple glass
               const v = 0.30 + hash3(wx, y, wz, 831) * 0.14; tr *= v * 0.85; tg *= v * 0.62; tb *= v * 1.35;
             } else if (b === 158) { // iron block: pale steel
