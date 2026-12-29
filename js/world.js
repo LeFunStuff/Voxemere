@@ -2034,7 +2034,15 @@ export function createWorld(opts = {}) {
           if (b === 200) { // 142 redstone wire: flat dust, arms to neighbours
             const lvl = (typeof window !== 'undefined' &&
               window.__voxWirePower?.get((x0 + lx) + ',' + y + ',' + (z0 + lz))) || 0;
-            const bright = 0.38 + (lvl / 15) * 1.15;
+            // 709: probe711 powered wire at midnight was dark maroon,
+            // barely brighter than unpowered (Lambert night light ate
+            // the old 2.37 max red), and the noon gradient saturated
+            // uniform. Red now runs to ~4.2 (survives night) while
+            // green stays low, so level reads as deep-red -> bright
+            // orange-red by day and a real glow by night.
+            const wf = lvl / 15;
+            const wireCol = [0.59 + 3.6 * Math.pow(wf, 1.2),
+              0.09 + 0.25 * wf, 0.08 + 0.18 * wf];
             const tCol = 11 % 4, tRow = Math.floor(11 / 4);
             const quad = (qx0, qz0, qx1, qz1) => {
               if (vCount + 4 > cap) grow();
@@ -2046,8 +2054,8 @@ export function createWorld(opts = {}) {
                 normals[vi] = 0; normals[vi + 1] = 1; normals[vi + 2] = 0;
                 uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
                 uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
-                colours[vi] = 1.55 * bright; colours[vi + 1] = 0.24 * bright;
-                colours[vi + 2] = 0.20 * bright;
+                colours[vi] = wireCol[0]; colours[vi + 1] = wireCol[1];
+                colours[vi + 2] = wireCol[2];
                 vCount++;
               }
               indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
@@ -2055,19 +2063,61 @@ export function createWorld(opts = {}) {
               indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx;
               indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2; indices[iCount++] = ndx;
             };
-            quad(0.30, 0.30, 0.70, 0.70); // centre
             const connects = (nb) => [200, 203, 209, 210, 211, 212, 213, 214,
               215, 78, 79, 101, 102, 103, 104, 105, 106, 107, 108, 147].includes(nb) ||
               (nb >= 216 && nb <= 232);
+            const dirs = [];
             for (const [dx, dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
               const nb = local(lx + dx, y, lz + dz);
-              const step = local(lx + dx, y + 1, lz + dz) === 200 ||
-                           local(lx + dx, y - 1, lz + dz) === 200;
-              if (!connects(nb) && !step) continue;
-              if (dx === 1) quad(0.70, 0.36, 1.0, 0.64);
-              else if (dx === -1) quad(0.0, 0.36, 0.30, 0.64);
-              else if (dz === 1) quad(0.36, 0.70, 0.64, 1.0);
-              else quad(0.36, 0.0, 0.64, 0.30);
+              const stepUp = local(lx + dx, y + 1, lz + dz) === 200;
+              const step = stepUp || local(lx + dx, y - 1, lz + dz) === 200;
+              if (connects(nb) || step) dirs.push([dx, dz, stepUp]);
+            }
+            // 709: straight and single-connection wire is one uniform
+            // line across the cell (probe711: centre blob per cell
+            // beaded every straight run, and a stub ending at a stone
+            // block stopped mid-cell). Dot/corner/T/cross keep the
+            // centre + arms.
+            const ew = dirs.every(([dx]) => dx !== 0), ns = dirs.every(([, dz]) => dz !== 0);
+            if (dirs.length && ew && dirs.length <= 2) quad(0, 0.36, 1, 0.64);
+            else if (dirs.length && ns && dirs.length <= 2) quad(0.36, 0, 0.64, 1);
+            else {
+              quad(0.30, 0.30, 0.70, 0.70); // centre
+              for (const [dx, dz] of dirs) {
+                if (dx === 1) quad(0.70, 0.36, 1.0, 0.64);
+                else if (dx === -1) quad(0.0, 0.36, 0.30, 0.64);
+                else if (dz === 1) quad(0.36, 0.70, 0.64, 1.0);
+                else quad(0.36, 0.0, 0.64, 0.30);
+              }
+            }
+            // 709: wire climbing a step paints the block face too
+            // (probe711 step run had a bare vertical gap between the
+            // lower arm and the dust on top).
+            for (const [dx, dz, stepUp] of dirs) {
+              if (!stepUp) continue;
+              if (vCount + 4 > cap) grow();
+              const ndx = vCount, tCol = 11 % 4, tRow = Math.floor(11 / 4);
+              const ex = dx === 1 ? 1.0 : dx === -1 ? 0.0 : null;
+              const ez = dz === 1 ? 1.0 : dz === -1 ? 0.0 : null;
+              const cs = ex !== null
+                ? [[ex, 0.03, 0.36], [ex, 0.03, 0.64], [ex, 1.03, 0.64], [ex, 1.03, 0.36]]
+                : [[0.36, 0.03, ez], [0.64, 0.03, ez], [0.64, 1.03, ez], [0.36, 1.03, ez]];
+              cs.forEach((c, i) => {
+                const vi = vCount * 3, ui = vCount * 2, inset = 0.5 / 64;
+                positions[vi] = lx + c[0]; positions[vi + 1] = y + c[1];
+                positions[vi + 2] = lz + c[2];
+                normals[vi] = -dx; normals[vi + 1] = 0; normals[vi + 2] = -dz;
+                const u = i === 1 || i === 2 ? 1 : 0, v = i >= 2 ? 1 : 0;
+                uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
+                uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
+                colours[vi] = wireCol[0] * 0.82; colours[vi + 1] = wireCol[1] * 0.82;
+                colours[vi + 2] = wireCol[2] * 0.82;
+                vCount++;
+              });
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
+              indices[iCount++] = ndx; indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 3;
+              indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx;
+              indices[iCount++] = ndx + 3; indices[iCount++] = ndx + 2; indices[iCount++] = ndx;
             }
             continue;
           }
@@ -2543,14 +2593,22 @@ export function createWorld(opts = {}) {
               }
             };
             const lit = b === 212;
-            const pane = lit ? [1.90, 1.30, 0.66] : [1.05, 0.62, 0.34];
-            const frame = lit ? [0.52, 0.36, 0.24] : [0.40, 0.28, 0.20];
+            // 709: probe711 lit lamp was a black square from above
+            // (full-slab top rim covered the pane) and dark panes at
+            // midnight, unlit nearly as amber as lit at noon. Panes
+            // now self-bright when lit, dull brown when unlit, and
+            // rims are frame bars so the top pane shows.
+            const pane = lit ? [3.40, 2.10, 0.95] : [0.62, 0.40, 0.28];
+            const frame = lit ? [0.62, 0.44, 0.30] : [0.38, 0.27, 0.20];
             lampBox(0.03, 0.03, 0.03, 0.97, 0.97, 0.97, 13, pane[0], pane[1], pane[2]); // panes
             for (const [cx, cz] of [[0, 0], [0.86, 0], [0, 0.86], [0.86, 0.86]])
               lampBox(cx, 0, cz, cx + 0.14, 1, cz + 0.14, 11, frame[0], frame[1], frame[2]); // posts
-            lampBox(0, 0, 0, 1, 0.14, 1, 11, frame[0], frame[1], frame[2]);       // bottom rim
-            lampBox(0, 0.86, 0, 1, 1, 1, 11, frame[0], frame[1], frame[2]);       // top rim
-            lampBox(0, 0.45, 0, 1, 0.55, 1, 11, frame[0], frame[1], frame[2]);    // mid band
+            for (const [ry0, ry1] of [[0, 0.14], [0.45, 0.55], [0.86, 1]]) {
+              lampBox(0, ry0, 0, 1, ry1, 0.14, 11, frame[0], frame[1], frame[2]);
+              lampBox(0, ry0, 0.86, 1, ry1, 1, 11, frame[0], frame[1], frame[2]);
+              lampBox(0, ry0, 0.14, 0.14, ry1, 0.86, 11, frame[0], frame[1], frame[2]);
+              lampBox(0.86, ry0, 0.14, 1, ry1, 0.86, 11, frame[0], frame[1], frame[2]);
+            }
             continue;
           }
           if (b === 207) { // cartography table: plank body, parchment map top (original)
@@ -2682,31 +2740,37 @@ export function createWorld(opts = {}) {
               const [dx, dz] = DIRS[(b - (sticky ? 220 : 216)) % 4];
               const extended = local(lx + dx, y, lz + dz) === 224;
               const face = sticky ? [0.55, 1.25, 0.45] : [1.18, 0.92, 0.58];
-              boxA(dx, dz, 0, extended ? 0.72 : 1, 0, 1, 0, 1,
+              // 709: body stays a full cube extended too (probe711:
+              // shortened body left a black void under the arm and
+              // the iron band floated as a detached collar). The arm
+              // lives in the head cell, plate at its front.
+              boxA(dx, dz, 0, 1, 0, 1, 0, 1,
                    11, 0.92, 0.88, 0.84); // cobble body
               boxA(dx, dz, 0.78, 0.88, -0.01, 1.01, -0.01, 1.01,
                    11, 1.35, 1.35, 1.42); // iron band
-              if (extended)
-                boxA(dx, dz, 0.72, 1, 0.36, 0.64, 0.36, 0.64,
-                     6, 0.95, 0.78, 0.52); // arm into the head cell
-              else
+              if (!extended)
                 boxA(dx, dz, 0.92, 1.005, 0.05, 0.95, 0.05, 0.95,
                      6, face[0], face[1], face[2]); // wooden / slime face
             } else { // repeater: stone slab, two torches, direction arrow
               const [dx, dz] = DIRS[(b - 225) % 4];
               const powered = b >= 229;
-              box(0.02, 0, 0.02, 0.98, 0.125, 0.98, 3, 1.05, 1.05, 1.05);
-              const torch = powered ? [2.2, 0.38, 0.28] : [1.05, 0.24, 0.20];
+              // 709: probe711 unpowered repeater slab was the same
+              // stone tile/tint as a stone floor and vanished into
+              // it (only torch dots showed). Dark base + pale inset
+              // panel, like the 585 button treatment.
+              box(0.02, 0, 0.02, 0.98, 0.125, 0.98, 3, 0.66, 0.66, 0.70);
+              box(0.08, 0.125, 0.08, 0.92, 0.165, 0.92, 3, 1.28, 1.28, 1.30);
+              const torch = powered ? [3.4, 0.55, 0.38] : [0.85, 0.20, 0.18];
               for (const t of [0.24, 0.74]) { // input + output torches
                 boxA(dx, dz, t - 0.035, t + 0.035, 0.465, 0.535,
                      0.125, 0.32, 6, 0.80, 0.62, 0.42);
                 boxA(dx, dz, t - 0.05, t + 0.05, 0.45, 0.55,
                      0.32, 0.43, 13, torch[0], torch[1], torch[2]);
               }
-              const arrow = powered ? [1.7, 0.35, 0.30] : [0.95, 0.32, 0.30];
-              boxA(dx, dz, 0.36, 0.64, 0.46, 0.54, 0.125, 0.15,
-                   11, arrow[0], arrow[1], arrow[2]); // shaft
-              boxA(dx, dz, 0.60, 0.72, 0.40, 0.60, 0.125, 0.15,
+              const arrow = powered ? [2.6, 0.45, 0.36] : [0.75, 0.26, 0.24];
+              boxA(dx, dz, 0.36, 0.64, 0.46, 0.54, 0.165, 0.195,
+                   11, arrow[0], arrow[1], arrow[2]); // shaft on panel
+              boxA(dx, dz, 0.60, 0.72, 0.40, 0.60, 0.165, 0.195,
                    11, arrow[0], arrow[1], arrow[2]); // arrowhead
             }
             continue;
