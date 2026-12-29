@@ -147,7 +147,7 @@ export const BLOCKS = {
   10: { name: 'cobblestone',    tiles: { top: 11, side: 11, bottom: 11 }, solid: true,  opaque: true  },
   11: { name: 'bedrock',        tiles: { top: 12, side: 12, bottom: 12 }, solid: true,  opaque: true  },
   12: { name: 'glow',           tiles: { top: 13, side: 13, bottom: 13 }, solid: true,  opaque: true  },
-  13: { name: 'snow',           tiles: { top: 14, side: 18, bottom: 2  }, solid: true,  opaque: true  },
+  13: { name: 'snow',           tiles: { top: 14, side: 14, bottom: 14 }, solid: true,  opaque: true  }, // 685 white sides (18 snow_side read as dirt icing on peaks)
   14: { name: 'gravel',         tiles: { top: 15, side: 15, bottom: 15 }, solid: true,  opaque: true  },
   15: { name: 'crafting table', tiles: { top: 16, side: 17, bottom: 6  }, solid: true,  opaque: true  },
   16: { name: 'water',          tiles: { top: 13, side: 13, bottom: 13 }, solid: false, opaque: false, liquid: true, source: true },
@@ -745,7 +745,10 @@ function surfaceBlock(x, z, h) {
 // 148 shared underground: caves + lava pockets + ores. genBlock and
 // buildChunkData MUST agree, so both call this.
 function undergroundBlock(x, y, z, h, surf) {
-  if (y >= h - 3) return surf === 7 ? 7 : 2; // dirt (sand under beaches)
+  // 685 snow sits on snow over stone (probe687: 3 dirt under
+  // every snow block read as a dirt mountain with white icing).
+  if (y >= h - 3) return surf === 7 ? 7
+    : surf === 13 ? (y >= h - 1 ? 13 : 3) : 2; // dirt under grass
   // Caves: 3D-ish noise tunnels, never breaching the surface skin.
   if (y >= 3 && y <= h - 5 && Math.hypot(x, z) > 10) {
     const cave = fbm(x * 0.055 + y * 0.045, z * 0.055 - y * 0.03, 3, 79) +
@@ -786,6 +789,10 @@ function isTreeAt(x, z) {
   if (!me || x !== me.x || z !== me.z) return false;
   const h = terrainHeight(x, z);
   if (surfaceBlock(x, z, h) !== 1) return false; // grass only
+  // 685 structures stand in a clearing (probe687: ruin and well
+  // were invisible inside canopies, 37/84 leaf blocks within 6
+  // of centre; canopy wall against the hut).
+  if (structureNear(x, z, 8.5)) return false;
   for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
     if (!dx && !dz) continue;
     const other = treeCandidate(cellX + dx, cellZ + dz);
@@ -1562,6 +1569,13 @@ export function createWorld(opts = {}) {
     // 130: per-column noise cache — grass/leaves faces recomputed
     // the same fbm patch value for every face of a column.
     const colNoise = new Map();
+    const colBiome = new Map(); // 685 wetland tint, per column
+    const biomeOf = (wx, wz) => {
+      const k = wx + ',' + wz;
+      let v = colBiome.get(k);
+      if (v === undefined) { v = biomeAt(wx, wz); colBiome.set(k, v); }
+      return v;
+    };
     const patchAt = (wx, wz, salt, scale, ox, oz) => {
       const k = salt + ':' + wx + ',' + wz;
       let v = colNoise.get(k);
@@ -2790,6 +2804,11 @@ export function createWorld(opts = {}) {
             if (b === 1 || b === 6) {
               const patch = patchAt(wx, wz, 813, 0.045, 300, -300); // 130 cached
               tr *= 0.90 + patch * 0.22; tg *= 0.97 + patch * 0.06; tb *= 0.88 + patch * 0.16;
+              // 685 wetland reads wet: deep teal-green, not plains
+              // lime (probe687: the two biomes were identical).
+              if (biomeOf(wx, wz) === 'wetland') {
+                tr *= 0.42; tg *= 0.92; tb *= 0.98;
+              }
               if (b === 6) { const v = 0.94 + hash3(wx, y, wz, 815) * 0.12; tr *= v; tg *= v; tb *= v;
                 if (patch > 0.80) { tr *= 1.9; tg *= 0.95; tb *= 0.45; } } // autumn canopy patches
             } else if (b === 98) { // white wool: snow tile brightened, fluffy
@@ -2971,7 +2990,11 @@ export function createWorld(opts = {}) {
         const ox = 0.25 + hash3(wx, top, wz, 823) * 0.5;
         const oz = 0.25 + hash3(wx, top, wz, 825) * 0.5;
         const meadow = fbm(wx * 0.05 - 700, wz * 0.05 + 700, 2, 833);
-        const flowerP = meadow > 0.62 ? 0.14 : 0.035; // flower-meadow patches
+        const decorBiome = biomeAt(wx, wz); // 685
+        const wet = decorBiome === 'wetland';
+        const flowerP = (meadow > 0.62 ? 0.14 : 0.035) *
+          (wet ? 0.3 : 1); // 685 wetland: reeds, not meadow
+        const tuftP = wet ? 0.20 : 0.11; // 685 denser wetland cover
         if (topBlock === 7 && top <= 13 && h < 0.13) { // shore reeds
           // 543 cluster of three sage stalks + brown cattail tip:
           // single saturated cross read as a neon green stick
@@ -2988,6 +3011,18 @@ export function createWorld(opts = {}) {
               quad(lx + ox + sox, top + 1 + hh - 0.22, lz + oz + soz, 0, 1, 0.055, 0.24, 13, 0.42, 0.26, 0.14, 1.0);
             }
           });
+        } else if (topBlock === 7 && top > 13 && decorBiome === 'desert' &&
+            h >= 0.03 && h < 0.10) { // 685 dry shrub on desert sand
+          // probe687: dry desert was completely bare at any height.
+          decorCount++;
+          const v = 0.85 + hash3(wx, top, wz, 863) * 0.3;
+          const hh = 0.34 + hash3(wx, top, wz, 865) * 0.18;
+          quad(lx + ox, top + 1, lz + oz, 1, 0, 0.19, hh, 13,
+            0.55 * v, 0.52 * v, 0.26 * v, 1.05);
+          quad(lx + ox, top + 1, lz + oz, 0, 1, 0.19, hh * 0.9, 13,
+            0.55 * v, 0.52 * v, 0.26 * v, 1.05);
+          quad(lx + ox, top + 1 + hh * 0.55, lz + oz, 1, 0, 0.12,
+            hh * 0.5, 13, 0.63 * v, 0.59 * v, 0.30 * v, 1.1);
         } else if (h < 0.025 && topBlock !== 1 || (topBlock === 1 && h >= 0.30 && h < 0.325)) { // pebble cluster
           decorCount++;
           const v = 0.95 + hash3(wx, top, wz, 843) * 0.40;
@@ -2996,15 +3031,19 @@ export function createWorld(opts = {}) {
             flatQuad(lx + 1 - ox, top + 1.02, lz + 1 - oz, 0.10, 11, v * 0.85, v * 0.85, v * 0.9);
         } else if (topBlock !== 1) {
           // sand/gravel: no tufts/flowers
-        } else if (h < 0.11) { // tuft, varied height/width/hue; some tall grass
+        } else if (h < tuftP) { // tuft, varied height/width/hue; some tall grass
           decorCount++;
           const v = 0.85 + hash3(wx, top, wz, 827) * 0.35;
-          const tall = hash3(wx, top, wz, 849) > 0.82;
-          const hh = tall ? 0.78 : 0.34 + hash3(wx, top, wz, 851) * 0.2;
+          const tall = hash3(wx, top, wz, 849) > (wet ? 0.62 : 0.82);
+          const hh = (tall ? 0.78 : 0.34 + hash3(wx, top, wz, 851) * 0.2) +
+            (wet ? 0.14 : 0); // 685 wetland tufts stand taller
           const ww = tall ? 0.10 : 0.12 + hash3(wx, top, wz, 853) * 0.05;
-          quad(lx + ox, top + 1, lz + oz, 1, 0, ww, hh, 7, 0.34 * v, 0.78 * v, 0.32 * v, 1.08);
-          quad(lx + ox, top + 1, lz + oz, 0, 1, ww, hh * 0.92, 7, 0.34 * v, 0.78 * v, 0.32 * v, 1.08);
-        } else if (h < 0.11 + flowerP) { // flower: green stem cross + coloured head
+          const tc = wet ? [0.20, 0.60, 0.40] : [0.34, 0.78, 0.32];
+          quad(lx + ox, top + 1, lz + oz, 1, 0, ww, hh, 7,
+            tc[0] * v, tc[1] * v, tc[2] * v, 1.08);
+          quad(lx + ox, top + 1, lz + oz, 0, 1, ww, hh * 0.92, 7,
+            tc[0] * v, tc[1] * v, tc[2] * v, 1.08);
+        } else if (h < tuftP + flowerP) { // flower: green stem cross + coloured head
           decorCount++;
           quad(lx + ox, top + 1, lz + oz, 1, 0, 0.07, 0.34, 0, 0.35, 0.85, 0.30, 1.1);
           const cols = [[1.5,0.35,0.35],[1.5,1.25,0.30],[1.45,1.45,1.45],[1.25,0.55,1.35]];
