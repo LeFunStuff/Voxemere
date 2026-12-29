@@ -155,7 +155,8 @@ let hungerEl = null;
 let feedEl = null;
 let deathEl = null;
 let titleEl = null;
-let titleTimer = null;
+let titleLines705 = null; // 705: one line per kind (see showTitle)
+let titleTimers705 = {};
 let bossbarEl = null; // 513: /bossbar container
 // 507: /title times <fadeIn> <stay> <fadeOut> (ticks, Minecraft)
 // sets how long later titles stay; subtitle/actionbar are their
@@ -225,10 +226,15 @@ function componentText(node, depth = 0, hints = false) {
 }
 export function showTitle(text, kind = 'title') {
   buildHud();
-  if (!titleEl) return;
+  if (!titleEl || !titleLines705) return;
   if (kind === 'clear' || kind === 'reset') {
-    clearTimeout(titleTimer);
-    titleEl.style.opacity = '0'; titleEl.textContent = '';
+    for (const k of Object.keys(titleLines705)) {
+      clearTimeout(titleTimers705[k]);
+      titleLines705[k].style.opacity = '0';
+      titleLines705[k].textContent = '';
+    }
+    titleEl.dataset.kind = kind;
+    titleEl.dataset.clearAt = String(Date.now());
     if (kind === 'reset') titleStayMs = 2600;
     return;
   }
@@ -239,25 +245,28 @@ export function showTitle(text, kind = 'title') {
     return;
   }
   if (!text) return;
+  // 705 (Crimson cover, probe707): title, subtitle and
+  // actionbar shared this one element, so each new kind
+  // erased the last — the normal Minecraft sequence
+  // title-then-subtitle showed only the subtitle, and an
+  // actionbar wiped both. Each kind now owns a line inside
+  // #vox-title (title over subtitle, actionbar low) with
+  // its own fade timer; clear/reset still clear all three.
+  const line = titleLines705[kind] || titleLines705.title;
   // 517 (probe517): a remote title was uncapped (5000 chars
   // landed whole); titles cap at 240 like tellraw.
-  titleEl.textContent = String(text).slice(0, 240);
+  line.textContent = String(text).slice(0, 240);
   titleEl.dataset.kind = kind;
-  if (kind === 'subtitle') {
-    titleEl.style.top = '36%'; titleEl.style.bottom = '';
-    titleEl.style.fontSize = 'clamp(18px,4vmin,34px)';
-  } else if (kind === 'actionbar') {
-    titleEl.style.top = ''; titleEl.style.bottom =
-      'calc(max(16px,env(safe-area-inset-bottom)) + 150px)';
-    titleEl.style.fontSize = 'clamp(15px,3vmin,22px)';
-  } else {
-    titleEl.style.top = '26%'; titleEl.style.bottom = '';
-    titleEl.style.fontSize = 'clamp(26px,6vmin,52px)';
-  }
-  titleEl.style.opacity = '1';
-  clearTimeout(titleTimer);
-  titleTimer = setTimeout(() => { titleEl.style.opacity = '0'; },
-    titleStayMs);
+  line.style.opacity = '1';
+  clearTimeout(titleTimers705[kind]);
+  titleTimers705[kind] = setTimeout(() => {
+    line.style.opacity = '0';
+    // Drop the text once faded so a re-show cues again and
+    // the aria-live region does not keep stale lines.
+    setTimeout(() => {
+      if (line.style.opacity === '0') line.textContent = '';
+    }, 400);
+  }, titleStayMs);
 }
 
 // 513: /bossbar. One validated shape for local, persisted and
@@ -467,12 +476,39 @@ function buildHud() {
   card.appendChild(btn);
   deathEl.appendChild(card);
   document.body.appendChild(deathEl);
+  // 705: #vox-title is the stack (shell hide lists and the
+  // aria-live role target it); each kind is its own line so
+  // title + subtitle + actionbar can be up together.
+  // No transform on the stack: a transformed ancestor would
+  // become the containing block for the fixed actionbar
+  // line and park it off the top of the screen (probe707b).
   titleEl = el('div',
-    'position:fixed;left:50%;top:26%;transform:translate(-50%,-50%);z-index:38;' +
-    'font:900 clamp(26px,6vmin,52px) system-ui,sans-serif;color:#fff;text-align:center;' +
-    'text-shadow:3px 3px 0 rgba(0,0,0,.65);pointer-events:none;opacity:0;transition:opacity .35s;' +
-    'max-width:92vw;overflow-wrap:anywhere;');
+    'position:fixed;left:0;right:0;top:17%;z-index:38;' +
+    'display:flex;flex-direction:column;align-items:center;gap:6px;' +
+    'color:#fff;text-align:center;pointer-events:none;');
   titleEl.id = 'vox-title';
+  const titleLine705 = (id, kind, css) => {
+    const d = el('div',
+      'font:900 system-ui,sans-serif;text-shadow:3px 3px 0 rgba(0,0,0,.65);' +
+      'pointer-events:none;opacity:0;transition:opacity .35s;' +
+      'max-width:92vw;overflow-wrap:anywhere;' + css);
+    d.id = id; d.dataset.kind = kind;
+    titleEl.appendChild(d);
+    return d;
+  };
+  titleLines705 = {
+    title: titleLine705('vox-title-main', 'title',
+      'font-size:clamp(26px,6vmin,52px);'),
+    subtitle: titleLine705('vox-title-sub', 'subtitle',
+      'font-size:clamp(18px,4vmin,34px);'),
+    // Low line, clear of the shell action bar slab below it
+    // (probe707: at +150px a two-line actionbar sat under
+    // the slab's top edge in portrait).
+    actionbar: titleLine705('vox-title-action', 'actionbar',
+      'position:fixed;left:50%;transform:translateX(-50%);' +
+      'bottom:calc(max(16px,env(safe-area-inset-bottom)) + 216px);' +
+      'width:max-content;font-size:clamp(15px,3vmin,22px);'),
+  };
   document.body.appendChild(titleEl);
   // 513: bossbars stack top-centre like Minecraft.
   bossbarEl = el('div',
