@@ -728,7 +728,8 @@ function die(by, opts = {}) {
     'lava': 'tried to swim in lava', 'fire': 'burned to death', 'drowning': 'drowned', 'suffocation': 'suffocated in a wall',
     'starved': 'starved to death', 'poison': 'died of poison', 'the /kill command': 'was killed by /kill', 'the /damage command': 'was killed by /damage' }[by]
     || `was slain by ${String(by).replace(/^a ([aeiou])/i, 'an $1')}`;
-  if (sub) sub.textContent = `You ${deathMsg.replace(/^was /, 'were ')} · Score ${state.score.kills} kills / ${state.score.deaths} deaths`;
+  // 715 (Crimson cover, probe717): "1 deaths" on the death screen.
+  if (sub) sub.textContent = `You ${deathMsg.replace(/^was /, 'were ')} · Score ${state.score.kills} kill${state.score.kills === 1 ? '' : 's'} / ${state.score.deaths} death${state.score.deaths === 1 ? '' : 's'}`;
   deathEl.style.display = 'grid';
   try { document.exitPointerLock?.(); } catch {}
   // 0.0.0.122: death announced once (death screen), no kill-feed duplicate
