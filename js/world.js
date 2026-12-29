@@ -2065,7 +2065,7 @@ export function createWorld(opts = {}) {
                 indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
               }
             };
-            const fr = [1.45, 1.85, 1.95], e = 0.055; // pale cyan-white frame
+            const fr = [0.92, 1.14, 1.22], e = 0.04; // 698 pale cyan frame, no midnight glow
             for (const a of [0, 1 - e]) for (const c of [0, 1 - e]) {
               glassBox(a, 0, c, a + e, 1, c + e, fr[0], fr[1], fr[2]);       // verticals
               glassBox(0, a, c, 1, a + e, c + e, fr[0], fr[1], fr[2]);       // x-bars
@@ -2074,10 +2074,10 @@ export function createWorld(opts = {}) {
             // diagonal streaks, stepped, on the four sides
             for (let i = 0; i < 3; i++) {
               const t = 0.18 + i * 0.16;
-              glassBox(t, 0.62 - i * 0.16, -0.008, t + 0.20, 0.70 - i * 0.16, 0.008, 1.9, 2.1, 2.1);
-              glassBox(t, 0.62 - i * 0.16, 0.992, t + 0.20, 0.70 - i * 0.16, 1.008, 1.9, 2.1, 2.1);
-              glassBox(-0.008, 0.62 - i * 0.16, t, 0.008, 0.70 - i * 0.16, t + 0.20, 1.9, 2.1, 2.1);
-              glassBox(0.992, 0.62 - i * 0.16, t, 1.008, 0.70 - i * 0.16, t + 0.20, 1.9, 2.1, 2.1);
+              glassBox(t, 0.64 - i * 0.16, -0.008, t + 0.16, 0.685 - i * 0.16, 0.008, 1.12, 1.28, 1.34);
+              glassBox(t, 0.64 - i * 0.16, 0.992, t + 0.16, 0.685 - i * 0.16, 1.008, 1.12, 1.28, 1.34);
+              glassBox(-0.008, 0.64 - i * 0.16, t, 0.008, 0.685 - i * 0.16, t + 0.16, 1.12, 1.28, 1.34);
+              glassBox(0.992, 0.64 - i * 0.16, t, 1.008, 0.685 - i * 0.16, t + 0.16, 1.12, 1.28, 1.34);
             }
             continue;
           }
@@ -2187,9 +2187,9 @@ export function createWorld(opts = {}) {
                 furnBox(Math.min(x0, x1), y0, Math.min(z0, z1),
                   Math.max(x0, x1), y1, Math.max(z0, z1), tile, tr, tg, tb);
               };
-              box4(0.22, 0.18, 0.78, 0.68, -0.012, 0.012, 12, 0.10, 0.09, 0.10); // dark mouth
-              box4(0.30, 0.24, 0.70, 0.36, -0.02, 0.02, 13, 1.9, 0.75, 0.22);   // ember slit
-              box4(0.18, 0.68, 0.82, 0.76, -0.012, 0.012, 11, 0.38, 0.36, 0.40); // lintel
+              box4(0.22, 0.18, 0.78, 0.68, -0.012, 0.012, 14, 0.07, 0.06, 0.07); // 698 flat dark mouth
+              box4(0.30, 0.24, 0.70, 0.36, -0.02, 0.02, 14, 1.95, 0.72, 0.18);   // 698 flat ember slit
+              box4(0.18, 0.68, 0.82, 0.76, -0.012, 0.012, 14, 0.34, 0.32, 0.36); // 698 flat lintel
             }
             continue;
           }
@@ -2235,8 +2235,14 @@ export function createWorld(opts = {}) {
                   positions[vi + 1] = y + y0 + (y1 - y0) * c[1];
                   positions[vi + 2] = lz + z0 + (z1 - z0) * c[2];
                   normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
-                  const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
-                  const v = face.dir[1] !== 0 ? c[2] : c[1];
+                  // 698 UVs follow the sub-box footprint: plank
+                  // boards keep full-block size across body/lid.
+                  const u0 = face.dir[0] !== 0 ? z0 : x0;
+                  const uS = face.dir[0] !== 0 ? z1 - z0 : x1 - x0;
+                  const v0 = face.dir[1] !== 0 ? z0 : y0;
+                  const vS = face.dir[1] !== 0 ? z1 - z0 : y1 - y0;
+                  const u = u0 + (face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0])) * uS;
+                  const v = v0 + (face.dir[1] !== 0 ? c[2] : c[1]) * vS;
                   uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
                   uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
                   colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
@@ -2254,14 +2260,14 @@ export function createWorld(opts = {}) {
             const lidUp667 = typeof window !== 'undefined' &&
               window.__voxChestLids?.has((x0 + lx) + ',' + y + ',' + (z0 + lz));
             if (lidUp667) {
-              chestBox(0.14, 0.50, 0.14, 0.86, 0.60, 0.86, 11, 0.16, 0.12, 0.08); // dark mouth
+              chestBox(0.14, 0.50, 0.14, 0.86, 0.60, 0.86, 14, 0.13, 0.10, 0.06); // 698 flat dark mouth
               chestBox(0.0625, 0.82, -0.10, 0.9375, 1.14, 0.42, 6, 0.85, 0.60, 0.36); // lid up
-              chestBox(0.40, 0.62, 0.40, 0.60, 0.92, 0.47, 11, 0.30, 0.30, 0.34); // latch up
+              chestBox(0.40, 0.62, 0.40, 0.60, 0.92, 0.47, 14, 0.26, 0.26, 0.30); // 698 flat latch up
             } else {
               chestBox(0.0625, 0.5625, 0.0625, 0.9375, 0.875, 0.9375, 6, 0.72, 0.50, 0.30); // lid
               // 576 latch on BOTH z faces, bigger dark iron
-              chestBox(0.40, 0.36, 0.0, 0.60, 0.72, 0.0625, 11, 0.30, 0.30, 0.34);         // latch N
-              chestBox(0.40, 0.36, 0.9375, 0.60, 0.72, 1.0, 11, 0.30, 0.30, 0.34);         // latch S
+              chestBox(0.40, 0.36, 0.0, 0.60, 0.72, 0.0625, 14, 0.26, 0.26, 0.30);         // 698 flat latch N
+              chestBox(0.40, 0.36, 0.9375, 0.60, 0.72, 1.0, 14, 0.26, 0.26, 0.30);         // 698 flat latch S
             }
             continue;
           }
@@ -2420,21 +2426,26 @@ export function createWorld(opts = {}) {
                 indices[iCount++] = ndx + 2; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 3;
               }
             };
-            const fleck = { 34: [0.10, 0.10, 0.12], 39: [1.85, 1.25, 0.85],
-              52: [1.90, 1.50, 0.35], 46: [0.55, 1.85, 1.90],
-              149: [0.35, 0.55, 1.90], 180: [0.35, 1.70, 0.60],
-              199: [1.90, 0.32, 0.28] }[b];
+            const fleck = { 34: [0.15, 0.15, 0.17], 39: [1.68, 1.20, 0.80],
+              52: [1.85, 1.45, 0.40], 46: [0.55, 1.72, 1.78],
+              149: [0.36, 0.58, 1.80], 180: [0.40, 1.68, 0.62],
+              199: [1.85, 0.36, 0.30] }[b]; // 698 flat mineral colours, iron tan not cream
             oreBox(0, 0, 0, 1, 1, 1, 3, 0.98, 0.98, 1.0); // stone body
             const wxo = x0 + lx, wzo = z0 + lz;
-            for (let f = 0; f < 5; f++) for (let i = 0; i < 5; i++) {
-              const a = 0.06 + hash3(wxo, y, wzo, 900 + f * 17 + i * 3) * 0.64;
-              const c2 = 0.06 + hash3(wxo, y, wzo, 901 + f * 17 + i * 3) * 0.64;
-              const sz = 0.20 + hash3(wxo, y, wzo, 902 + f * 17 + i * 3) * 0.10;
-              if (f === 0) oreBox(a, c2, -0.012, a + sz, c2 + sz, 0.012, 11, fleck[0], fleck[1], fleck[2]);
-              else if (f === 1) oreBox(a, c2, 0.988, a + sz, c2 + sz, 1.012, 11, fleck[0], fleck[1], fleck[2]);
-              else if (f === 2) oreBox(-0.012, c2, a, 0.012, c2 + sz, a + sz, 11, fleck[0], fleck[1], fleck[2]);
-              else if (f === 3) oreBox(0.988, c2, a, 1.012, c2 + sz, a + sz, 11, fleck[0], fleck[1], fleck[2]);
-              else oreBox(a, 0.988, c2, a + sz, 1.012, c2 + sz, 11, fleck[0], fleck[1], fleck[2]);
+            for (let f = 0; f < 5; f++) for (let i = 0; i < 6; i++) {
+              const a = 0.05 + hash3(wxo, y, wzo, 900 + f * 17 + i * 3) * 0.72;
+              const c2 = 0.05 + hash3(wxo, y, wzo, 901 + f * 17 + i * 3) * 0.72;
+              const sz = 0.11 + hash3(wxo, y, wzo, 902 + f * 17 + i * 3) * 0.08;
+              // 698 main fleck + offset satellite: an irregular
+              // mineral cluster, not one dotted square sticker.
+              for (const [oa, oc, os] of [[0, 0, 1], [sz * 0.85, sz * 0.55, 0.58]]) {
+                const aa = Math.min(0.93, a + oa), cc = Math.min(0.93, c2 + oc), ss = sz * os;
+                if (f === 0) oreBox(aa, cc, -0.012, aa + ss, cc + ss, 0.012, 14, fleck[0], fleck[1], fleck[2]);
+                else if (f === 1) oreBox(aa, cc, 0.988, aa + ss, cc + ss, 1.012, 14, fleck[0], fleck[1], fleck[2]);
+                else if (f === 2) oreBox(-0.012, cc, aa, 0.012, cc + ss, aa + ss, 14, fleck[0], fleck[1], fleck[2]);
+                else if (f === 3) oreBox(0.988, cc, aa, 1.012, cc + ss, aa + ss, 14, fleck[0], fleck[1], fleck[2]);
+                else oreBox(aa, 0.988, cc, aa + ss, 1.012, cc + ss, 14, fleck[0], fleck[1], fleck[2]);
+              }
             }
             continue;
           }
@@ -2543,8 +2554,9 @@ export function createWorld(opts = {}) {
                   const v = face.dir[1] !== 0 ? c[2] : c[1];
                   uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
                   uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
-                  colours[vi] = face.shade * tr; colours[vi + 1] = face.shade * tg;
-                  colours[vi + 2] = face.shade * tb;
+                  const tTop = face.kind === 'top' ? 0.66 : 1; // 698 top not salmon
+                  colours[vi] = face.shade * tr * tTop; colours[vi + 1] = face.shade * tg * tTop;
+                  colours[vi + 2] = face.shade * tb * tTop;
                   vCount++;
                 }
                 indices[iCount++] = ndx; indices[iCount++] = ndx + 1; indices[iCount++] = ndx + 2;
@@ -2553,7 +2565,7 @@ export function createWorld(opts = {}) {
             };
             tntBox(0, 0, 0, 1, 1, 1, 14, 1.5, 0.15, 0.12);                 // 566 deep red body (was 2.3/.34/.28 pink)
             tntBox(-0.002, 0.36, -0.002, 1.002, 0.64, 1.002, 14, 0.98, 0.96, 0.90); // white band
-            tntBox(0.34, 0.99, 0.34, 0.66, 1.03, 0.66, 11, 0.4, 0.4, 0.46);      // fuse cap
+            tntBox(0.34, 0.99, 0.34, 0.66, 1.03, 0.66, 14, 0.36, 0.36, 0.42);      // 698 flat fuse cap
             continue;
           }
 
@@ -3169,8 +3181,12 @@ export function createWorld(opts = {}) {
               if (b === 6) { const v = 0.94 + hash3(wx, y, wz, 815) * 0.12; tr *= v; tg *= v; tb *= v;
                 if (face.kind === 'top') { tr *= 1.22; tg *= 1.30; tb *= 1.05; } // 688 sunlit crown
                 if (patch > 0.80) { tr *= 1.9; tg *= 0.95; tb *= 0.45; } } // autumn canopy patches
-            } else if (b === 98) { // white wool: snow tile brightened, fluffy
-              tr *= 1.28; tg *= 1.28; tb *= 1.26;
+            } else if (b === 98) { // 698 white wool: warm cream, texture not clipped white
+              tr *= 1.16; tg *= 1.09; tb *= 0.92;
+            } else if (b === 13) { // 698 snow: icy blue against wool cream
+              tr *= 0.90; tg *= 0.97; tb *= 1.12;
+            } else if (b === 7 && y >= 14) { // 698 dry sand warm gold; shore/seabed grades below keep theirs
+              tr *= 1.10; tg *= 0.96; tb *= 0.74;
             } else if (b === 86) { // farmland: dirt darkened to moist tilled soil
               tr *= 0.52; tg *= 0.40; tb *= 0.32;
             } else if (b === 241) { // 664 stripped log: bark tile bleached pale-smooth
@@ -3178,6 +3194,7 @@ export function createWorld(opts = {}) {
               else { tr *= 1.25; tg *= 1.12; tb *= 0.85; }
             } else if (b === 4) { // occasional pale birch-like trunk column
               if (hash2(wx, wz, 819) < 0.16) { tr *= 1.55; tg *= 1.48; tb *= 1.32; }
+              else if (face.kind === 'side') { tr *= 1.28; tg *= 1.16; tb *= 1.00; } // 698 bark grain readable
             } else if (b === 34) { // coal ore: stone darkened toward black flecks
               const v = 0.38 + hash3(wx, y, wz, 821) * 0.30; tr *= v; tg *= v; tb *= v * 1.05;
             } else if (b === 46) { // diamond ore: stone cooled toward cyan flecks
@@ -3253,7 +3270,7 @@ export function createWorld(opts = {}) {
               else if (y === 12) { tr *= 0.70; tg *= 0.66; tb *= 0.60; }
               else if (y === 13) { tr *= 0.88; tg *= 0.85; tb *= 0.80; }
               else { const sv = 0.94 + patchAt(wx, wz, 857, 0.05, 600, -600) * 0.14; // 542 dry-sand patches break flat bands
-                tr *= 1.07 * sv; tg *= 1.05 * sv; tb *= 0.98 * sv; }
+                tr *= 1.02 * sv; tg *= 1.04 * sv; tb *= 1.10 * sv; } // 698 base tint already warm
             } else if (b === 13 && face.kind === 'top') {
               const v = 0.96 + hash3(wx, y, wz, 835) * 0.10; tr *= v * 0.97; tg *= v; tb *= v * 1.08; // snow sparkle tint
             } else if (b === 6 && patchAt(wx, wz, 837, 0.03, -400, 400) > 0.87) { // 130 cached
@@ -3339,8 +3356,14 @@ export function createWorld(opts = {}) {
               const vi = vCount * 3, ui = vCount * 2;
               positions[vi] = lx + c[0]; positions[vi + 1] = y + c[1]; positions[vi + 2] = lz + c[2];
               normals[vi] = face.dir[0]; normals[vi + 1] = face.dir[1]; normals[vi + 2] = face.dir[2];
-              const u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
-              const v = face.dir[1] !== 0 ? c[2] : c[1];
+              let u = face.dir[1] !== 0 ? c[0] : (face.dir[0] !== 0 ? c[2] : c[0]);
+              let v = face.dir[1] !== 0 ? c[2] : c[1];
+              // 698 mirror per block so patches do not stamp the
+              // same cracks/spots/stones identically on every block.
+              if ([1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 13, 14, 161].includes(b) &&
+                  hash3(wx, y, wz, 851) > 0.5) u = 1 - u;
+              if (face.dir[1] !== 0 && [2, 3, 6, 7, 10, 11, 13, 14].includes(b) &&
+                  hash3(wx, y, wz, 853) > 0.5) v = 1 - v;
               const inset = 0.5 / 64;
               uvs[ui] = (tCol + inset + u * (1 - 2 * inset)) / 4;
               uvs[ui + 1] = 1 - (tRow + 1 - (inset + v * (1 - 2 * inset))) / 5;
