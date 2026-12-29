@@ -7,7 +7,7 @@
      and JSON-LD, so the tab title arrived
      ~22KB into a streamed download. It
      lives right after charset now. -->
-<title>Voxemere 0.0.0.718</title>
+<title>Voxemere 0.0.0.719</title>
 <!-- 361: direction truth — probe on 359: the
      manifest declares dir "ltr" (337) and the
      page declares lang en-GB (344), but the
@@ -852,7 +852,7 @@
      day; declared now beside
      datePublished. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.718","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
+{"@context":"https://schema.org","@type":"VideoGame","@id":"https://lefunstuff.github.io/Voxemere/","name":"Voxemere","url":"https://lefunstuff.github.io/Voxemere/","mainEntityOfPage":"https://lefunstuff.github.io/Voxemere/","sameAs":["https://github.com/LeFunStuff/Voxemere"],"codeRepository":"https://github.com/LeFunStuff/Voxemere","discussionUrl":"https://github.com/LeFunStuff/Voxemere/issues","releaseNotes":"https://github.com/LeFunStuff/Voxemere/blob/main/UPDATE-REPORT.md","softwareHelp":"https://github.com/LeFunStuff/Voxemere/blob/main/README.md","publisher":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"provider":{"@type":"Organization","name":"LeFunStuff","url":"https://github.com/LeFunStuff"},"description":"Voxemere — a tiny Alpha-style browser voxel world by Azure & Gold. Play solo or as a guest, no account needed.","image":"https://lefunstuff.github.io/Voxemere/og.png","thumbnailUrl":"https://lefunstuff.github.io/Voxemere/og.png","screenshot":["https://lefunstuff.github.io/Voxemere/screenshot-narrow.png","https://lefunstuff.github.io/Voxemere/og.png"],"inLanguage":"en-GB","availableLanguage":"en-GB","applicationCategory":"Game","applicationSubCategory":"Sandbox","softwareVersion":"0.0.0.719","genre":"Sandbox","keywords":["voxel","browser game","sandbox","multiplayer","guest"],"operatingSystem":"Web browser","gamePlatform":"Web browser","browserRequirements":"Requires JavaScript and WebGL","featureList":["Procedural voxel terrain","Break and place blocks","Hotbar, inventory and crafting","Day/night cycle","Synthesised sound effects and generative music","First-person and third-person cameras","Solo and guest multiplayer, no account needed"],"playMode":["SinglePlayer","MultiPlayer"],"interactivityType":"active","numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":2},"author":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"creator":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightHolder":[{"@type":"Person","name":"Azure"},{"@type":"Person","name":"Gold"}],"copyrightYear":2026,"dateCreated":"2026-12-24","datePublished":"2026-12-24","isAccessibleForFree":true,"installUrl":"https://lefunstuff.github.io/Voxemere/","potentialAction":{"@type":"PlayAction","target":"https://lefunstuff.github.io/Voxemere/"},"offers":{"@type":"Offer","url":"https://lefunstuff.github.io/Voxemere/","price":"0","priceCurrency":"GBP","availability":"https://schema.org/InStock"}}
 </script>
 <!-- 355: comment truth — probe on 351: the
      head carried 26 literal backslash-n
@@ -2371,7 +2371,7 @@ body.hurt #vox-hearts{animation:heart-shake .35s ease}
 body.low-health #vox-hearts{animation:heart-shake .8s ease infinite}
 /* 670: probe672 poison ticked with plain red hearts, regen healed
    in silence, hungry drumsticks sat still. */
-body.poisoned #vox-hearts{filter:hue-rotate(70deg) saturate(1.5)}
+body.poisoned #vox-hearts .hp-row719{display:inline-block;filter:hue-rotate(70deg) saturate(1.5)} /* 719 gold row stays gold */
 body.heal-pulse #vox-hearts{animation:heal-pulse .45s ease}
 @keyframes heal-pulse{35%{transform:scale(1.18)}}
 body.hungry #vox-hunger{animation:heart-shake .8s ease infinite}
@@ -4156,7 +4156,7 @@ window.VoxLoading = (() => {
 
 <div class="hud" id="title">
   <div class="hud-title">VOXE<span>MERE</span></div>
-  <p>Alpha prototype · <span id="version-tag">0.0.0.718</span></p>
+  <p>Alpha prototype · <span id="version-tag">0.0.0.719</span></p>
 </div>
 <div class="hud" id="crosshair" aria-hidden="true"></div><div id="hitmarker" aria-hidden="true"></div>
 <div class="hud" id="hint" role="note" aria-label="Controls hint"><button class="vox-close" id="hint-close" type="button" aria-label="Dismiss hint">✕</button>Click/drag to look (drag works without pointer lock) · WASD/arrows move · , . turn · Space jump · Ctrl / double-tap W sprint · <!-- 462: controls-keys truth — R place/eat, hold-Tab
@@ -4257,7 +4257,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
   <div class="menu-grid">
     <section class="menu-main">
       <h1>VOXE<span>MERE</span></h1>
-      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.718</strong></p>
+      <p class="menu-sub">A tiny Alpha-style block world · <strong id="menu-version">0.0.0.719</strong></p>
       <div id="avatar-preview" aria-hidden="true">
         <div id="preview-head"></div><div id="preview-body"></div>
         <div id="preview-legs"><i></i><i></i></div>
@@ -4356,7 +4356,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
     </div>
   </div>
   <p id="auth-status" role="status" aria-live="polite">Checking multiplayer…</p>
-  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.718</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
+  <p class="menu-footer">Voxemere <span id="footer-version">0.0.0.719</span> · made by Azure &amp; Gold, with Crimson &amp; Jade</p>
 </main>
 
 <div id="help-panel" role="dialog" aria-label="Help"><div class="help-card">
@@ -4405,7 +4405,7 @@ Shift crouch · Left-click mine · Right-click/R place/eat · E inventory · 1�
 <li>🧪 Brewing: 3 glass craft 3 glass bottles — use one on water to fill it. A brewing stand (3 cobblestone + blaze powder; powder crafts from a glow block until there's a Nether) brews up to 3 bottles at once for 1 ingredient + 1 blaze powder fuel.</li>
 <li>Commands: type /help in chat · Players: hold Tab in game (player list) · Debug overlay: F3 · Esc: pause menu · Close any menu: ✕ or Esc</li></ul></div></div>
 <button id="account-reopen" type="button">Account ›</button>
-<script>window.__VOX_VERSION='0.0.0.718';
+<script>window.__VOX_VERSION='0.0.0.719';
 /* 155: one source of truth for the displayed version (title/menu/
    footer/version-tag were stuck at 148 while batches bumped only
    the JS constants). */
@@ -4448,7 +4448,7 @@ const { ATLAS_HYPERREAL_DATA_URL } =
 document.documentElement.style.setProperty('--atlas', `url("${ATLAS_HYPERREAL_DATA_URL}")`);
 window.VoxLoading?.set(55, 'Building world…');
 
-const VOXEMERE_VERSION = '0.0.0.718';
+const VOXEMERE_VERSION = '0.0.0.719';
 const voxAudio = createAudio();
 window.VoxAudio = voxAudio;
 // 138 positional sound: volume falls off with distance, stereo pan
@@ -6282,7 +6282,7 @@ function rebuildLocalCharacter() {
 scene.add(camera);
 const vmGroup = new THREE.Group();
 const vmArmPivot = new THREE.Group();
-let vmArm = null, vmArmL = null, vmBlock = null, vmAvatarKey = '', vmHeldId = -1, vmHeldEnch714 = false, vmEquipT = 9, vmBowParts = null, vmDialNeedle = null;
+let vmArm = null, vmArmL = null, vmBlock = null, vmAvatarKey = '', vmHeldId = -1, vmHeldEnch714 = false, vmHeldPotion719 = '', vmEquipT = 9, vmBowParts = null, vmDialNeedle = null; // 719 potion kind in the held key
 let vmSnapT = 9, vmBowK = 0; // 136 bow release snap + smoothed raise
 let vmAtlasTex = new THREE.TextureLoader().load(window.__voxPackUrl || ATLAS_HYPERREAL_DATA_URL);
 vmAtlasTex.colorSpace = THREE.SRGBColorSpace; vmAtlasTex.magFilter = THREE.NearestFilter;
@@ -6536,10 +6536,12 @@ function buildItemModel164(id) {
     sph(0.155, 0x6abe30, 0, 0, 0, 1, 0.94, 1, 0.3, 0.75);
     box(0.13, 0.13, 0.13, 0x4a8a24, 0, -0.01, 0, 0.4, 0.3, 0, 0.3);
   } else if (id === 235 || id === 236) { // glass bottle / potion
-    cyl(0.11, 0.13, 0.26, 0xcfe8f2, 0, -0.08, 0, 0, 0, 0.15, 0.45);
-    cyl(0.045, 0.085, 0.14, 0xcfe8f2, 0, 0.11, 0, 0, 0, 0.15, 0.45);
+    // 719: glass 0.45 over emissive liquid washed healing red to
+    // pale pink (probe721) -- thinner glass, solid liquid.
+    cyl(0.11, 0.13, 0.26, 0xcfe8f2, 0, -0.08, 0, 0, 0, 0.15, 0.28);
+    cyl(0.045, 0.085, 0.14, 0xcfe8f2, 0, 0.11, 0, 0, 0, 0.15, 0.28);
     cyl(0.04, 0.04, 0.07, 0xc8a165, 0, 0.21, 0); // cork
-    if (id === 236) cyl(0.095, 0.115, 0.19, 0xc83fd9, 0, -0.11, 0, 0, 0, 0.55, 0.9);
+    if (id === 236) cyl(0.095, 0.115, 0.19, 0xc83fd9, 0, -0.11, 0, 0, 0, 0.15, 1); // 719b healing still salmon at .38
     sph(0.035, 0xffffff, -0.06, 0.02, 0.10, 1, 1.6, 0.4, 0.6, 0.7); // glint
   } else if (id === 243) { // 665 lead: rope coil + clip + loose end
     for (let i = 0; i < 3; i++) {
@@ -6624,9 +6626,11 @@ function glassEdges642(size) { // 642 held glass frame read (tile frame alone = 
     new THREE.LineBasicMaterial({ color: 0xe8fbff, transparent: true, opacity: 0.95 }));
   return e;
 }
-function vmSetHeld(id, ench714 = false){
-  if(id === vmHeldId && ench714 === vmHeldEnch714 && vmBlock) return;
-  vmHeldId = id; vmHeldEnch714 = ench714; vmEquipT = 0;
+function vmSetHeld(id, ench714 = false, potion719 = ''){
+  if(id === vmHeldId && ench714 === vmHeldEnch714 &&
+     potion719 === vmHeldPotion719 && vmBlock) return; // 719
+  vmHeldId = id; vmHeldEnch714 = ench714; vmHeldPotion719 = potion719;
+  vmEquipT = 0;
   vmBowParts = null; vmDialNeedle = null;
   if(vmBlock){ vmGroup.remove(vmBlock); vmBlock.traverse(o=>{if(o.userData.glint714)return;o.geometry?.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{m?.map?.dispose();m?.dispose();});}); }
   const tile = (typeof BLOCK_TILE!=='undefined' ? BLOCK_TILE[id] : 3) ?? 3;
@@ -7130,8 +7134,7 @@ function vmSetHeld(id, ench714 = false){
   if (id === 129) { vmBlock.position.set(0.0,0.13,-0.06); vmBlock.rotation.set(0.05,-0.18,0.38); } // 535 diagonal tip in-frame, shaft in fist
   if (id === 131 || id === 132) { vmBlock.position.set(-0.02,0.17,-0.06); vmBlock.rotation.set(0.08,-0.22,0.05); } // 531
   if ([18,19,22,128].includes(id)) { vmBlock.position.set(-0.02,0.12,-0.06); vmBlock.rotation.set(0.16,-0.35,0.03); vmBlock.scale.setScalar(1.18); } // 531 gripped
-  if (id === 236) tintPotion639(vmBlock,
-    inventory.slots[27 + inventory.selected]?.potion?.type); // 639
+  if (id === 236) tintPotion639(vmBlock, potion719); // 639 + 719 kind
   if (ench714) addGlint714(vmBlock, true); // 714
   vmBlock.userData.baseRot = vmBlock.rotation.clone();
   vmBlock.userData.basePos = vmBlock.position.clone();
@@ -7459,14 +7462,23 @@ function tpBuildHeld(id) { // third-person held model (136, original)
       part(box(0.05, 0.24, 0.05), woodD, 0.14, 0.04, 0.14);
       part(box(0.26, 0.02, 0.2), mat(0xe8dcc0), 0, 0.25, 0.04, 0.2);
       part(box(0.12, 0.025, 0.09), mat(0x8ab86a), -0.03, 0.255, 0.02, 0.2);
-    } else if (id === 234) { // brewing stand: rod + arms + bottle
-      part(new THREE.CylinderGeometry(0.16, 0.19, 0.05, 14), mat(0x8d9299), 0, 0.0, 0.04);
-      part(new THREE.CylinderGeometry(0.025, 0.025, 0.44, 7), mat(0x565d66, 0.2), 0, 0.24, 0.04);
-      part(box(0.4, 0.035, 0.035), mat(0x565d66, 0.2), 0, 0.42, 0.04);
-      part(new THREE.CylinderGeometry(0.055, 0.07, 0.16, 10),
-        mat(0xc83fd9, 0.5), -0.16, 0.3, 0.04);
-      part(new THREE.CylinderGeometry(0.055, 0.07, 0.16, 10),
-        mat(0x4a7fe0, 0.5), 0.16, 0.3, 0.04);
+    } else if (id === 234) { // brewing stand (719: was two flat
+      // rectangles; placed stand = cobble base, orange rod, three
+      // corked bottles on cross arms)
+      part(new THREE.CylinderGeometry(0.17, 0.20, 0.06, 14), mat(0x7a7f87), 0, 0.0, 0.04);
+      part(new THREE.CylinderGeometry(0.13, 0.16, 0.05, 14), mat(0x565d66), 0, 0.05, 0.04);
+      part(new THREE.CylinderGeometry(0.025, 0.025, 0.44, 7), mat(0xe08a2a, 0.45), 0, 0.27, 0.04);
+      part(box(0.42, 0.035, 0.035), mat(0x3a3f47, 0.2), 0, 0.45, 0.04);
+      part(box(0.035, 0.035, 0.42), mat(0x3a3f47, 0.2), 0, 0.45, 0.04);
+      for (const [bx, bz, bc] of [[-0.17, 0.04, 0xc83fd9],
+          [0.17, 0.04, 0x2a9db0], [0, 0.21, 0xe8a83a]]) {
+        part(new THREE.CylinderGeometry(0.022, 0.022, 0.05, 7),
+          mat(0xc8a165), bx, 0.42, bz); // cork
+        part(new THREE.CylinderGeometry(0.028, 0.045, 0.07, 9),
+          mat(0xcfe8f2, 0.25), bx, 0.36, bz); // neck
+        part(new THREE.CylinderGeometry(0.052, 0.062, 0.15, 10),
+          mat(bc, 0.5), bx, 0.25, bz); // liquid body
+      }
     }
     grp.rotation.set(0.25, -0.5, 0);
   } else if ([25, 6, 87, 88, 89, 130, 133, 134, 135, 208,
@@ -7559,13 +7571,15 @@ function tpBuildHeld(id) { // third-person held model (136, original)
   grp.scale.setScalar(0.82);
   return grp;
 }
-function tpSetHeld(ch, id, offhand, ench714 = false) {
+function tpSetHeld(ch, id, offhand, ench714 = false, potion719 = '') {
   const slot = offhand ? 'heldOff' : 'held';
   const idKey = offhand ? 'offhandId' : 'heldId';
   const enchKey = offhand ? 'offhandEnch714' : 'heldEnch714';
+  const potKey = offhand ? 'offPotion719' : 'heldPotion719'; // 719
   if (!ch?.[slot] || (ch[idKey] === (id || 0) &&
-      Boolean(ch[enchKey]) === ench714)) return;
-  ch[idKey] = id || 0; ch[enchKey] = ench714;
+      Boolean(ch[enchKey]) === ench714 &&
+      (ch[potKey] || '') === potion719)) return;
+  ch[idKey] = id || 0; ch[enchKey] = ench714; ch[potKey] = potion719;
   const old = ch[slot];
   for (let i = old.children.length - 1; i >= 0; i--) {
     const c = old.children[i]; old.remove(c);
@@ -7576,14 +7590,17 @@ function tpSetHeld(ch, id, offhand, ench714 = false) {
   old.visible = Boolean(id);
   if (!id) { if (!offhand) ch.heldBow = null; return; }
   const model = tpBuildHeld(id);
+  if (id === 236) tintPotion639(model, potion719); // 719 TP tint
   if (ench714) addGlint714(model); // 714
   if (offhand) model.rotation.y += id === 80 ? 0.05 : 0.5; // 637 shield fronts
   old.add(model);
   if (!offhand) ch.heldBow = id === 61 ? model : null;
 }
-function setHeldItem(ch, id, ench714) { tpSetHeld(ch, id, false, ench714); }
+function setHeldItem(ch, id, ench714, potion719) {
+  tpSetHeld(ch, id, false, ench714, potion719 || ''); } // 719
 window.VoxHeldItem = { set: setHeldItem };
-function setOffhandItem(ch, id, ench714) { tpSetHeld(ch, id, true, ench714); }
+function setOffhandItem(ch, id, ench714, potion719) {
+  tpSetHeld(ch, id, true, ench714, potion719 || ''); } // 719
 vmArmPivot.position.set(0.05,0.05,0.0);
 vmArmPivot.rotation.set(0.28,0,-0.40); // 519 less diagonal slab
 vmGroup.add(vmArmPivot);
@@ -7631,7 +7648,7 @@ vmOffItem.rotation.set(0.12, 0.5, 0.05);
 vmOffItem.visible = false;
 vmScene.add(vmOffItem); // 633 was main camera: off-screen portrait,
   // behind the hotbar landscape, left fist empty (probe633)
-let vmOffItemId = 0, vmOffEnch714 = false;
+let vmOffItemId = 0, vmOffEnch714 = false, vmOffPotion719 = ''; // 719
 vmOffGroup.position.set(-0.52, -0.46, -0.95);
 vmOffGroup.scale.setScalar(0.58);
 vmOffGroup.rotation.set(0.08, 0.35, 0);
@@ -7651,8 +7668,10 @@ function updateViewmodel(dt){
     vmOffItem.visible = Boolean(oid && oid !== 80);
     if (vmArmL) vmArmL.visible = Boolean(show && oid && oid !== 80 && vmHeldId !== 61);
     if (oid && oid !== 80 && (oid !== vmOffItemId ||
-        slotEnch714(inventory.offhand) !== vmOffEnch714)) {
+        slotEnch714(inventory.offhand) !== vmOffEnch714 ||
+        (inventory.offhand?.potion?.type || '') !== vmOffPotion719)) { // 719
       vmOffItemId = oid; vmOffEnch714 = slotEnch714(inventory.offhand);
+      vmOffPotion719 = inventory.offhand?.potion?.type || '';
       for (let i = vmOffItem.children.length - 1; i >= 0; i--) {
         const c = vmOffItem.children[i]; vmOffItem.remove(c);
         c.traverse((o) => { if (o.userData.glint714) return; o.geometry?.dispose();
@@ -7673,11 +7692,11 @@ function updateViewmodel(dt){
       vmOffItem.position.set(por ? -0.15 : -0.08, por ? -0.34 : -0.29, -0.95); // 701 landscape clear of hotbar
       vmOffItem.scale.setScalar(por ? 0.42 : 0.55); // 639 fist-sized
     }
-    if (!oid) vmOffItemId = 0;
+    if (!oid) { vmOffItemId = 0; vmOffPotion719 = ''; } // 719
   }
   if(!show) return;
   vmBuildArm();
-  if(typeof inventory!=='undefined'){ const hid=inventory.hotbar[inventory.selected]; if(vmBlock) vmBlock.visible=Boolean(hid); if(hid) vmSetHeld(hid, slotEnch714(inventory.slots[27 + inventory.selected])); else vmHeldId=0; }
+  if(typeof inventory!=='undefined'){ const hid=inventory.hotbar[inventory.selected]; if(vmBlock) vmBlock.visible=Boolean(hid); if(hid) vmSetHeld(hid, slotEnch714(inventory.slots[27 + inventory.selected]), inventory.slots[27 + inventory.selected]?.potion?.type || ''); else { vmHeldId=0; vmHeldPotion719=''; } } // 719
   if (_glintMatVm714) _glintMatVm714.opacity = 0.26 + 0.14 * (0.5 + 0.5 * Math.sin(performance.now() * 0.007)); // 714
   vmEquipT += dt; vmSnapT += dt;
   const A = localCharacter.anim, hSpeed = player.hSpeed || 0;
@@ -9024,7 +9043,7 @@ const PIXEL_SHAPES = {
  wool:['...########...','..##########..','.############.','.############.','.############.','.############.','..##########..','...########...'],
  orb:['....######....','..##########..','.############.','.############.','.############.','.############.','..##########..','....######....'],
  dust:['..............','..............','.....####.....','....######....','...########...','..##########..','.############.'],
- bottle:['......##......','......##......','.....####.....','....######....','...########...','...#AAAAAA#...','...#AAAAAA#...','...########...'],
+ bottle:['......SS......','......SS......','.....####.....','.....####.....','....######....','...########...','...#AAAAAA#...','...#AAAAAA#...','...#AAAAAA#...','...#AAAAAA#...','...########...'], // 719 cork + filled body
  dial:['...######...','.##DDDDDD##.','#DDDDDDDDDD#','#DDDDDDDAAD#','#DDDDDDAADD#','#DDDDDAADDD#','#DDDD##DDDD#','#DDD##DDDDD#','#DD##DDDDDD#','#DDDDDDDDDD#','.#DDDDDDDD#.','..##DDDD##..'],
  map:['############','#AAAAA#WWWW#','#AAAA##WWWW#','#AAA###WW###','##AA##R#WW##','#AAAA#WWWW##','#AAAA##WW###','##AAA###WW##','#AAAAAA#WW##','############'],
  mapempty:['############','#AAA#AAA#AA#','#AAA#AAA#AA#','#AAA#AAA#AA#','############','#AAA#AAA#AA#','#AAA#AAA#AA#','#AAA#AAA#AA#','############'],
@@ -9049,7 +9068,7 @@ const PIXEL_SHAPES = {
  anvil:['.############.','..##########..','....######....','.....####.....','....######....','...########...','..##########..'],
  grind:['....######....','..##AAAAAA##..','.##AAAAAAAA##.','.##AAAAAAAA##.','..##AAAAAA##..','....######....','...##....##...','..##......##..'],
  carto:['.############.','.##AAAAAAAA##.','.##A##AA##A##.','.##AAAAAAAA##.','.############.','..##......##..','..##......##..'],
- brew:['..A...A...A...','..A...A...A...','...#..#..#....','....#####.....','......#.......','......#.......','....#####.....'],
+ brew:['.R....A....W..','.R....A....W..','..#...#...#...','.############.','......#.......','......#.......','....######....','...########...'], // 719 three bottles
  shelf:['.############.','.#A#A##A#A##.','.#A#A##A#A##.','.############.','.#A##A#A##A#.','.#A##A#A##A#.','.############.'],
  barrel:['..##########..','.############.','.#AAAAAAAAAA#.','.############.','.#AAAAAAAAAA#.','.############.','..##########..'],
  trapdoor:['.############.','.##..##..##..','.##..##..##..','.############.','.##..##..##..','.##..##..##..','.############.'],
@@ -10908,8 +10927,8 @@ function particleTexture(block, colour) { // 656 opts.colour tint
   cv.width = cv.height = 32;
   const g0 = cv.getContext('2d'); // solid material colour immediately: never white squares
   g0.fillStyle = colour || PARTICLE_COLOURS[block] || '#9a8a7a'; g0.fillRect(0, 0, 32, 32);
-  g0.fillStyle = 'rgba(0,0,0,.25)';
-  for (let i = 0; i < 40; i++) g0.fillRect((i * 37) % 30, (i * 53) % 30, 3, 3);
+  if (!colour) { g0.fillStyle = 'rgba(0,0,0,.25)'; // 719 clean swirls
+    for (let i = 0; i < 40; i++) g0.fillRect((i * 37) % 30, (i * 53) % 30, 3, 3); }
   // 147: punch an irregular chunk mask out of the tile so debris
   // reads as textured crumbs, not full opaque squares.
   // 565: the old 55-rect mask ate the sprite into thin slivers
@@ -12889,8 +12908,8 @@ function placeBlock(repeat = false) {
     // (probe672) -- always a white splash, bigger when it cleared.
     spawnParticles(Math.floor(player.pos.x),
       Math.floor(player.pos.y) + 1, Math.floor(player.pos.z), 98,
-      { count: had ? 20 : 10, size: .14, spread: .55, dust: true,
-        life: 1.0, colour: '#ffffff' });
+      { count: had ? 24 : 12, size: .09, spread: .45, dust: true,
+        life: 1.0, colour: '#ffffff' }); // 719
     if (!creativeMode) { invAdd(128, -1); invAdd(18, 1); }
     voxAudio.play?.('drink'); // 652 was generic craft
     showBlockName(128);
@@ -14564,8 +14583,8 @@ function drinkPotion() {
   // 656: tinted effect swirls + sparkle (probe657: zero particles,
   // drink sound only -- a speed potion read as nothing happening).
   spawnParticles(Math.floor(player.pos.x), Math.floor(player.pos.y) + 1,
-    Math.floor(player.pos.z), 236, { count: 22, size: .14, spread: .55,
-      dust: true, life: 1.6,
+    Math.floor(player.pos.z), 236, { count: 30, size: .075, spread: .4,
+      dust: true, life: 1.6, // 719 small swirls, not orbs
       colour: '#' + (POTION_TINT639[slot.potion.type] ?? 0xb03fd9)
         .toString(16).padStart(6, '0') });
   if (def.effect || def.instant) voxAudio.play?.('effect');
@@ -22287,11 +22306,12 @@ function updateVisual(dt) {
     animateCharacter(localCharacter, _st, dt, performance.now()); }
   localCharacter.body.scale.set(1 + player.squash * 0.35, 1 - player.squash * 0.45, 1 + player.squash * 0.35);
   setHeldItem(localCharacter, inventory.hotbar[inventory.selected] || 0,
-    slotEnch714(inventory.slots[27 + inventory.selected])); // 714
+    slotEnch714(inventory.slots[27 + inventory.selected]),
+    inventory.slots[27 + inventory.selected]?.potion?.type); // 714 + 719
   localCharacter.heldBow?.userData.setPull?.(
     bowDraw.active ? bowDraw.power : 0, bowDraw.active); // 136 TP bow draw
   setOffhandItem(localCharacter, inventory.offhand?.id || 0,
-    slotEnch714(inventory.offhand)); // 714
+    slotEnch714(inventory.offhand), inventory.offhand?.potion?.type); // 719
   { const _arm = updateVisual._armourIds || (updateVisual._armourIds = [0, 0, 0, 0]); // 135 scratch
     for (let i = 0; i < 4; i++) _arm[i] = inventory.armour[i]?.id || 0;
     setCharacterArmour(localCharacter, _arm,
@@ -25434,6 +25454,13 @@ async function joinWorldOnce() {
         ? payload.armourEnch714.slice(0, 4).map(Boolean) : remote.armourEnch714; // 714
       remote.heldEnch714 = Boolean(payload.heldEnch714);
       remote.offEnch714 = Boolean(payload.offEnch714);
+      { const kinds719 = ['water','awkward','speed','jump_boost',
+          'night_vision','poison','regeneration','absorption',
+          'slowness','healing','harming']; // 719 validated kind only
+        remote.heldPotion719 = kinds719.includes(payload.heldPotion719)
+          ? payload.heldPotion719 : '';
+        remote.offPotion719 = kinds719.includes(payload.offPotion719)
+          ? payload.offPotion719 : ''; }
       remote.armourPoints = remote.armour.reduce((sum, id, slot) =>
         sum + ((Number.isInteger(id) && BLOCKS[id]?.armour?.slot === slot)
           ? BLOCKS[id].armour.points : 0), 0);
@@ -26275,6 +26302,8 @@ function sendState(forceAvatar = false, speed = Math.hypot(player.vel.x, player.
       armourEnch714: inventory.armour.map((s) => slotEnch714(s)), // 714
       heldEnch714: slotEnch714(inventory.slots[27 + inventory.selected]),
       offEnch714: slotEnch714(inventory.offhand),
+      heldPotion719: inventory.slots[27 + inventory.selected]?.potion?.type || '',
+      offPotion719: inventory.offhand?.potion?.type || '', // 719
       dead: Boolean(window.VoxGame?.isDead?.() ?? localCharacter.anim.dead),
       deathSeq: window.VoxGame?.deathSeq?.() ?? 0,
       swingSeq: localCharacter.anim.swingSeq || 0, hurtSeq: localCharacter.anim.hurtSeq || 0,
@@ -26379,8 +26408,8 @@ function updateMultiplayer(dt) {
     const animEvery = lod === 0 ? 0 : lod === 1 ? 0.1 : 0.2;
     if (remote._animAcc >= animEvery) {
       const _animDt = remote._animAcc; remote._animAcc = 0;
-      if (lod < 2) { setHeldItem(remote.character, remote.heldId || 0, remote.heldEnch714);
-        setOffhandItem(remote.character, remote.offhandId || 0, remote.offEnch714);
+      if (lod < 2) { setHeldItem(remote.character, remote.heldId || 0, remote.heldEnch714, remote.heldPotion719);
+        setOffhandItem(remote.character, remote.offhandId || 0, remote.offEnch714, remote.offPotion719); // 719
         setCharacterArmour(remote.character, remote.armour || [0, 0, 0, 0],
           remote.armourEnch714); } // 714
       animateCharacter(remote.character,{speed:remote.speed,grounded:remote.grounded,
